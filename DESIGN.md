@@ -140,6 +140,11 @@ those files.
 
 ## Sidebars
 
+Measurement 278px, map 458px, guide 340px wide (`Panel width`). From 1600px
+two stand side by side (`usePanels()`), the newer on the right; below one,
+opening another replaces it. On iPads upright a sheet from the right (at
+least 380px), on phones a page.
+
 - **Measurement**: the chart (its title is the menu, linear/log beside it
   where useful; the operating point red with a dashed line to the axis), the
   effect card (red dot, name, one or two sentences, the page in the notes, up

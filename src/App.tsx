@@ -9,7 +9,7 @@ import { MapPanel } from '@/components/map'
 import { MeasurementPanel } from '@/components/measurement'
 import { AppShell } from '@/components/ohmtools/app-shell'
 import { Area, type AreaSection } from '@/components/ohmtools/area'
-import { Panel, useArea } from '@/components/ohmtools/panel'
+import { Panel, useArea, usePanels } from '@/components/ohmtools/panel'
 import { languageName } from '@/components/ohmtools/settings'
 import { Views } from '@/components/ohmtools/views'
 import { PwaPrompt } from '@/components/pwa-prompt'
@@ -20,7 +20,6 @@ import { useInstallPrompt } from '@/hooks/use-install-prompt'
 import { getLocale, m } from '@/i18n'
 import { modelWarnings } from '@/lib/checks'
 import { DEFAULTS, changed, valueWarnings, withChanges, type Constants } from '@/lib/constants'
-import { transition } from '@/lib/ohmtools/motion'
 import { useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { SIMS, type Sim } from '@/lib/sims'
@@ -145,24 +144,14 @@ export default function App() {
   useEffect(() => save('tempo', tempoBy), [tempoBy])
   useEffect(() => save('sim', sim), [sim])
 
-  // Seitenleisten: höchstens eine offen; beim ersten Start die Messung
+  // Seitenleisten: ab 1600 px zwei nebeneinander, sonst eine (usePanels); beim ersten Start die Messung
   // (auf dem Telefon und hochkant wäre sie eine Seite oder ein Blatt über der Werkbank: dort zu)
-  const [panel, setPanelState] = useState<PanelKey | null>(() =>
-    load<PanelKey | null>('panel', step === 'wide' ? 'measure' : null, (v): v is PanelKey | null => v === null || v === 'measure' || v === 'map' || v === 'guide'),
+  const panels = usePanels<PanelKey>(
+    load<PanelKey[]>('panels', step === 'wide' ? ['measure'] : [], (v): v is PanelKey[] => Array.isArray(v) && v.every((k) => k === 'measure' || k === 'map' || k === 'guide')),
   )
-  const setPanel = useCallback(
-    (next: PanelKey | null) => {
-      const kind = step === 'wide' ? 'panel' : step === 'narrow' ? (next ? 'forward' : 'back') : null
-      const apply = () => {
-        setPanelState(next)
-        save('panel', next)
-      }
-      if (kind) transition(kind, apply)
-      else apply()
-    },
-    [step],
-  )
-  const togglePanel = (p: PanelKey) => setPanel(panel === p ? null : p)
+  useEffect(() => save('panels', panels.open), [panels.open.join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const isOpen = panels.isOpen
+  const togglePanel = panels.toggle
   const settingsArea = useArea()
 
   const params = paramsBy[sim]
@@ -206,12 +195,7 @@ export default function App() {
   const openConstants = useCallback(
     (key: string | null) => {
       setFocusConstant(key ?? warnValues[0] ?? warnModel[0]?.constants[0] ?? changedKeys[0] ?? null)
-      settingsArea.show()
-      // Die Einstellungen öffnen mit „Allgemein“; den Abschnitt „Konstanten“ wählen
-      window.setTimeout(() => {
-        const label = Array.from(document.querySelectorAll('nav button span')).find((el) => el.textContent?.trim() === m.constants)
-        label?.closest('button')?.click()
-      }, 80)
+      settingsArea.showSection('constants')
     },
     [settingsArea, warnValues, warnModel, changedKeys],
   )
@@ -299,19 +283,19 @@ export default function App() {
               </>
             )}
             {statusChip}
-            <HeaderButton label={m.measurement} pressed={panel === 'measure'} onClick={() => togglePanel('measure')}>
+            <HeaderButton label={m.measurement} pressed={isOpen('measure')} onClick={() => togglePanel('measure')}>
               <ChartLine />
             </HeaderButton>
-            <HeaderButton label={m.map} pressed={panel === 'map'} onClick={() => togglePanel('map')}>
+            <HeaderButton label={m.map} pressed={isOpen('map')} onClick={() => togglePanel('map')}>
               <MapIcon />
             </HeaderButton>
             {step === 'wide' ? (
-              <Button variant="ghost" className={cn('h-9 gap-2 px-2.5 min-[1440px]:px-3', panel === 'guide' && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={panel === 'guide'} aria-label={m.guide}>
+              <Button variant="ghost" className={cn('h-9 gap-2 px-2.5 min-[1440px]:px-3', isOpen('guide') && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={isOpen('guide')} aria-label={m.guide}>
                 <BookOpen />
                 <span className="hidden min-[1440px]:inline">{m.guide}</span>
               </Button>
             ) : (
-              <HeaderButton label={m.guide} pressed={panel === 'guide'} onClick={() => togglePanel('guide')}>
+              <HeaderButton label={m.guide} pressed={isOpen('guide')} onClick={() => togglePanel('guide')}>
                 <BookOpen />
               </HeaderButton>
             )}
@@ -342,12 +326,12 @@ export default function App() {
           shadows={shadowsBy[sim]}
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={
-            panel === 'guide' && step !== 'wide' ? (
-              <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => setPanel(null)} />
+            isOpen('guide') && step !== 'wide' ? (
+              <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
             ) : null
           }
         >
-          <Panel open={panel === 'measure'} onClose={() => setPanel(null)} title={m.measurement} closeLabel={m.close} backLabel={m.back}>
+          <Panel open={isOpen('measure')} onClose={() => panels.hide('measure')} title={m.measurement} width={278} closeLabel={m.close} backLabel={m.back}>
             {runtime && (
               <MeasurementPanel
                 ui={ui}
@@ -363,16 +347,16 @@ export default function App() {
               />
             )}
           </Panel>
-          <Panel open={panel === 'map'} onClose={() => setPanel(null)} title={m.map} closeLabel={m.close} backLabel={m.back}>
+          <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={458} closeLabel={m.close} backLabel={m.back}>
             {runtime && <MapPanel ui={ui} params={params} setParams={setParams} constants={constants} detected={runtime.detected} />}
           </Panel>
           {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit die
               Werkbank sichtbar und bedienbar bleibt */}
-          <Panel open={panel === 'guide' && step === 'wide'} onClose={() => setPanel(null)} title={m.guide} closeLabel={m.close} backLabel={m.back}>
+          <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} closeLabel={m.close} backLabel={m.back}>
             <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
           </Panel>
         </SimRoot>
-        <Area open={settingsArea.open} onClose={settingsArea.hide} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />
+        <Area open={settingsArea.open} onClose={settingsArea.hide} title={m.settings} sections={sections} section={settingsArea.section} closeLabel={m.close} backLabel={m.back} />
       </AppShell>
       <PwaPrompt />
     </TooltipProvider>

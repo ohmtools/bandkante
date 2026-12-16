@@ -13,6 +13,9 @@ export const SHORT_QUERY = "(height < 600px) and (orientation: landscape)";
 // or a small laptop (mouse). Tooltips and hover need `HOVER_QUERY`.
 export const HOVER_QUERY = "(hover: hover)";
 export const COARSE_QUERY = "(pointer: coarse)";
+// Wide and room for two panels beside the content (`usePanels()`): from
+// 100rem (1600px). No step of its own, the layout stays the wide one.
+export const TWO_PANELS_QUERY = "(width >= 100rem) and (height >= 700px)";
 
 // Narrow: phones upright. Compact: phones turned sideways, iPads upright,
 // small laptops. Wide: large iPads, iPads in landscape, desktops.

@@ -195,10 +195,13 @@ export function AppShell({
             >
               {children}
             </main>
+            {/* The panels of the wide step, each a column of its own with
+                its width and the line on its left (`Panel`), two side by
+                side where `usePanels()` keeps two open. */}
             <aside
               ref={refs.sidebar}
               data-vt="panel"
-              className="hidden min-h-0 w-[340px] shrink-0 flex-col border-l pr-[env(safe-area-inset-right)] wide:flex wide:empty:hidden"
+              className="hidden min-h-0 shrink-0 flex-row pr-[env(safe-area-inset-right)] wide:flex wide:empty:hidden"
             />
           </div>
           <div

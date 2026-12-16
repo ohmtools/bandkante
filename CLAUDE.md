@@ -24,8 +24,9 @@ sichtbaren Änderung beide lesen.
   Seitenleisten Messung, Landkarte, Anleitung, Einstellungen zuletzt; der Header bleibt einzeilig, siehe
   `DESIGN.md`). Die vier
   Simulationen (`src/lib/sims.ts`) sind `Views`: ab `compact:` Tabs im Header, auf dem Telefon in der
-  Leiste unten (kurze Namen). Messung, Landkarte und Anleitung sind `Panel` (breit eine Seitenleiste,
-  höchstens eine offen); die Anleitung steht unter `wide:` als Karte über dem Bauelement, damit die
+  Leiste unten (kurze Namen). Messung, Landkarte und Anleitung sind `Panel` mit `usePanels()`
+  (breit Seitenleisten, Messung 278 px, Landkarte 458 px, ab 1600 px zwei nebeneinander, sonst eine;
+  „Konstanten geändert“ öffnet die Einstellungen mit `showSection('constants')`); die Anleitung steht unter `wide:` als Karte über dem Bauelement, damit die
   Werkbank bedienbar bleibt. Einstellungen sind `Area` (Allgemein, Konstanten, Über). Alles, was sich
   an einem Ding öffnet (Material, Lebensdauer, Photonenenergie, Kanaldotierung, Formel zum Wert,
   Geschwindigkeit, Diagramm und Achsen wählen), ist `Popup`.

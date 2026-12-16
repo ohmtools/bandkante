@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/settings.tsx (copied by `ohmtools-design add`, do not edit)
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronRight, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -27,15 +27,32 @@ type Labels = { title: string; closeLabel?: string; backLabel?: string };
 
 // Wide screens: a dialog of up to 1000×720, the sections on the left, the
 // open one on the right with the close button, scrolling inside the dialog.
+// `section` selects a section whenever the dialog opens with it (or it
+// changes while open); without it the dialog shows the one shown last.
 export function SettingsDialog({
   open,
   onClose,
   sections,
+  section: at,
   title,
   closeLabel = "Close",
-}: Labels & { open: boolean; onClose: () => void; sections: readonly SettingsSection[] }) {
-  const [key, setKey] = useState(sections[0]?.key);
+}: Labels & {
+  open: boolean;
+  onClose: () => void;
+  sections: readonly SettingsSection[];
+  section?: string;
+}) {
+  const [key, setKey] = useState(at ?? sections[0]?.key);
+  // Adjusted while rendering, not in an effect: the right section from the
+  // dialog's first frame on.
+  const [seen, setSeen] = useState({ open, at });
+  if (seen.open !== open || seen.at !== at) {
+    setSeen({ open, at });
+    if (open && at) setKey(at);
+  }
   const section = sections.find((one) => one.key === key) ?? sections[0];
+  // The focus starts on the section shown, not on the first one.
+  const current = useRef<HTMLButtonElement | null>(null);
 
   return (
     <Dialog
@@ -46,6 +63,7 @@ export function SettingsDialog({
     >
       <DialogContent
         showCloseButton={false}
+        initialFocus={current}
         className="flex h-[min(45rem,calc(100dvh-3rem))] gap-0 overflow-hidden p-0 short:h-[calc(100dvh-1.5rem)] compact:max-w-[min(62.5rem,calc(100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right)))] compact:p-0"
       >
         <nav
@@ -58,6 +76,7 @@ export function SettingsDialog({
           {sections.map(({ key: one, icon: Icon, label }) => (
             <Button
               key={one}
+              ref={one === section?.key ? current : undefined}
               variant="ghost"
               aria-current={one === section?.key ? "page" : undefined}
               className="w-full justify-start px-2.5 aria-[current=page]:bg-accent aria-[current=page]:font-semibold"
@@ -87,14 +106,16 @@ export function SettingsDialog({
 // Phones and compact screens: a page listing the sections as 56px rows, each
 // with what is set now, and each section a page of its own one level deeper
 // (back goes to the list, the list's back closes the settings). The pages
-// come in by the view transitions `forward` and `back`.
+// come in by the view transitions `forward` and `back`. With `section` it
+// opens at that section's page; back still leads to the list.
 export function SettingsPage({
   onClose,
   sections,
+  section: at,
   title,
   backLabel = "Back",
-}: Labels & { onClose: () => void; sections: readonly SettingsSection[] }) {
-  const [key, setKey] = useState<string | null>(null);
+}: Labels & { onClose: () => void; sections: readonly SettingsSection[]; section?: string }) {
+  const [key, setKey] = useState<string | null>(at ?? null);
   const section = sections.find((one) => one.key === key);
   const go = (next: string | null) =>
     transition(next === null ? "back" : "forward", () => setKey(next));

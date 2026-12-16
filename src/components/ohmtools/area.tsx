@@ -9,12 +9,14 @@ export type AreaSection = SettingsSection;
 // The element group "Area" (DESIGN.md, "Which group"): an area of its own
 // with sections, visited rarely (the settings). A page listing the sections,
 // each a page of its own, on phones and compact screens; a large dialog with
-// the sections on the left on wide screens. `useArea()` holds the state.
+// the sections on the left on wide screens. `useArea()` holds the state;
+// `section` (from `useArea().showSection`) opens it at one section.
 export function Area({
   open,
   onClose,
   title,
   sections,
+  section,
   closeLabel = "Close",
   backLabel = "Back",
 }: {
@@ -22,6 +24,9 @@ export function Area({
   onClose: () => void;
   title: string;
   sections: readonly AreaSection[];
+  // The section to open at: selected in the dialog, on phones and compact
+  // screens its page (back leads to the list). Unset: as it was.
+  section?: string;
   closeLabel?: string;
   backLabel?: string;
 }) {
@@ -36,13 +41,20 @@ export function Area({
         onClose={onClose}
         title={title}
         sections={sections}
+        section={section}
         closeLabel={closeLabel}
       />
     );
   }
   if (!open || !target) return null;
   return createPortal(
-    <SettingsPage onClose={onClose} title={title} sections={sections} backLabel={backLabel} />,
+    <SettingsPage
+      onClose={onClose}
+      title={title}
+      sections={sections}
+      section={section}
+      backLabel={backLabel}
+    />,
     target,
   );
 }
