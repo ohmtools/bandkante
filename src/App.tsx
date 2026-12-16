@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
 import { Logo } from '@/components/brand'
@@ -249,12 +249,14 @@ export default function App() {
   )
 
   const tempo = tempoBy[sim]
-  const guideRef = useRef<{ apply: (p: Params, lens?: string, chart?: string) => void }>({ apply: () => {} })
-  guideRef.current.apply = (patch, lens, chart) => {
-    setParams(patch)
-    if (lens) setLensBy((l) => ({ ...l, [sim]: lens }))
-    if (chart) setChartBy((c) => ({ ...c, [sim]: chart }))
-  }
+  const applyGuide = useCallback(
+    (patch: Params, lens?: string, chart?: string) => {
+      setParams(patch)
+      if (lens) setLensBy((l) => ({ ...l, [sim]: lens }))
+      if (chart) setChartBy((c) => ({ ...c, [sim]: chart }))
+    },
+    [setParams, sim],
+  )
 
   return (
     <TooltipProvider>
@@ -303,7 +305,7 @@ export default function App() {
           onRuntime={onRuntime}
           guide={
             panel === 'guide' && step !== 'wide' ? (
-              <GuidePanel sim={sim} apply={(p, l, c) => guideRef.current.apply(p, l, c)} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => setPanel(null)} />
+              <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => setPanel(null)} />
             ) : null
           }
         >
@@ -329,7 +331,7 @@ export default function App() {
           {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit die
               Werkbank sichtbar und bedienbar bleibt */}
           <Panel open={panel === 'guide' && step === 'wide'} onClose={() => setPanel(null)} title={m.guide} closeLabel={m.close} backLabel={m.back}>
-            <GuidePanel sim={sim} apply={(p, l, c) => guideRef.current.apply(p, l, c)} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
+            <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
           </Panel>
         </SimRoot>
         <Area open={settingsArea.open} onClose={settingsArea.hide} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />

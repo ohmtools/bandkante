@@ -414,7 +414,7 @@ export function SimRoot(props: Props) {
   })()
   const lensBox = (
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="h-full rounded-lg border bg-card">
-      {scaleText && <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[11px] text-muted-foreground">{scaleText}</span>}
+      {scaleText && <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded-sm bg-card/80 px-1 font-mono text-[11px] whitespace-nowrap text-muted-foreground">{scaleText}</span>}
       {showU !== null && readout.length > 0 && (
         <div
           className="pointer-events-none absolute top-2 rounded-sm border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap"
@@ -811,9 +811,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
 /** Drähte des Stromkreises mit Punkten in technischer Stromrichtung */
 function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObject<SVGSVGElement | null>; base: number }) {
   const ref = useRef<HTMLDivElement>(null)
-  const baseRef = useRef(base)
-  baseRef.current = base
-  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number]; base: number } | null>(null)
+  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number] } | null>(null)
   useEffect(() => {
     const el = ref.current?.parentElement
     if (!el) return
@@ -824,14 +822,13 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
       const dev = kids[2]?.getBoundingClientRect()
       const src = kids[7]?.getBoundingClientRect()
       if (!dev || !src) return
-      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top], base: baseRef.current })
+      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top] })
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     measure()
     return () => ro.disconnect()
   }, [])
-  useEffect(() => setGeo((g) => (g && Math.abs(g.base - base) > 0.002 ? { ...g, base } : g)), [base])
   const paths: { d: string; flow: string }[] = []
   if (geo) {
     const { W, dev, src } = geo
@@ -852,7 +849,7 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
       const below = src[1] + 6
       const node = W / 2
       const bip = ui.sim === 'bipolar'
-      const bx = bip ? 16 + geo.base * (W - 32) : W / 2
+      const bx = bip ? 16 + base * (W - 32) : W / 2
       paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: bip ? 'jE' : 'ID' })
       paths.push({ d: `M${16 + sw} ${ySrc}H${W - 16 - sw}`, flow: bip ? 'jE' : 'ID' })
       paths.push({ d: `M${bx} ${dev[1]}V${dev[1] + 12}H${x0 + 7}V${ySrc}H16`, flow: bip ? 'jB' : 'IBS' })

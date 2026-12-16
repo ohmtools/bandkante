@@ -119,7 +119,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const cells = grid?.cells ?? []
+  const cells = useMemo(() => grid?.cells ?? [], [grid])
   const keys = useMemo(() => Array.from(new Set(cells.filter(Boolean))), [cells])
   useEffect(() => {
     const cv = canvas.current

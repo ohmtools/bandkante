@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 
 import { readPalette, type Palette } from '@/lib/draw/common'
 import { cn } from '@/lib/utils'
@@ -13,9 +13,10 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
   const size = useRef({ W: 0, H: 0, dpr: 1 })
   const pal = useRef<Palette | null>(null)
   const drawRef = useRef(draw)
-  drawRef.current = draw
-  const paint = useRef(() => {})
-  paint.current = () => {
+  useLayoutEffect(() => {
+    drawRef.current = draw
+  })
+  const paint = useRef(() => {
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx || size.current.W === 0) return
@@ -23,7 +24,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     const { W, H, dpr } = size.current
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     drawRef.current(ctx, W, H, pal.current)
-  }
+  })
   useLayoutEffect(() => {
     const b = box.current
     const cv = canvas.current
@@ -58,7 +59,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
       mo.disconnect()
     }
   }, [])
-  return { box, canvas, paint: () => paint.current(), size }
+  return useMemo(() => ({ box, canvas, paint: () => paint.current(), size }), [])
 }
 
 export function CanvasBox({

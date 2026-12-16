@@ -16,7 +16,11 @@ Halbleiterkristall im Gleichgewicht und mit Spannung oder Licht, der pn-Übergan
 Tunnel-, Schottky-, Fotodiode, Solarzelle und LED), der Bipolartransistor (npn und pnp) und der
 MOSFET (nFET und pFET, Anreicherung und Verarmung). Jede zeigt das Bauelement in einem Stromkreis,
 darunter eine Linse (Bänder, Feld, Dichten …) über derselben x-Achse, dazu eine Messung mit
-Kennlinien, eine Landkarte der Effekte und eine Anleitung.
+Kennlinien, eine Landkarte der Effekte und eine Anleitung; jeder berechnete Wert öffnet seine Formel
+mit eingesetzten Zahlen. Vorgänge wie das Abfließen der Speicherladung laufen in einstellbarer
+Zeitlupe, mit Pause und Einzelschritten. Jede Konstante (Naturkonstanten, Materialwerte,
+Modellwerte, Schwellen der Effekt-Erkennung) lässt sich in den Einstellungen ändern; der Zustand
+steht im Link.
 
 Vite + React 19 + TypeScript, shadcn/ui (`base-vega`, Base UI), Tailwind v4, KaTeX. Das
 Erscheinungsbild folgt dem [ohmtools-Design](https://github.com/ohmtools/design)
@@ -25,7 +29,9 @@ Erscheinungsbild folgt dem [ohmtools-Design](https://github.com/ohmtools/design)
 kommen von dort, geholt mit `npx --yes github:ohmtools/design add …`; die CI prüft, dass sie
 unverändert sind). Texte der Oberfläche: `src/messages.ts`. Kern: `src/lib/constants.ts` (Register
 aller Konstanten), `src/lib/physics/` (gemeinsame Gleichungen und Löser), `src/lib/sims/` (je
-Simulation ein Modell und die Erkennung der Effekte), `src/lib/formulas.ts` (Formel zum Wert).
+Simulation ein Modell und die Erkennung der Effekte), `src/lib/effects.ts` (wo jeder Effekt im
+Parameterraum liegt), `src/lib/formulas.ts` (Formel zum Wert), `src/lib/particles.ts` (Teilchen als
+reine Funktion der Zeit).
 
 ## Entwicklung
 
