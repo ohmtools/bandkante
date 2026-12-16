@@ -27,6 +27,7 @@ export function MeasurementPanel({
   setChart,
   shadow,
   storage,
+  transient,
 }: {
   ui: SimUI<unknown>
   state: unknown
@@ -37,6 +38,7 @@ export function MeasurementPanel({
   setChart: (c: string) => void
   shadow: { params: Params; state: unknown } | null
   storage: boolean
+  transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }) {
   const [log, setLog] = useState(true)
   const key = ui.charts.includes(chart) ? chart : ui.charts[0]
@@ -76,6 +78,7 @@ export function MeasurementPanel({
         {spec.note && <p className="text-xs text-muted-foreground">{spec.note}</p>}
         <p className="sr-only">{spec.description}</p>
       </div>
+      {transient && <TransientChart tr={transient} />}
       <EffectCard ui={ui} state={state} detected={detected} storage={storage} />
       <div className="flex flex-col">
         {ui.rows(state).map((r, i) => (
@@ -135,4 +138,31 @@ export function formatShare(x: number): string {
   const denom = 10 ** Math.ceil(-Math.log10(x) + 1)
   const k = Math.round(x * denom)
   return m.nIn(String(k), denom.toLocaleString())
+}
+
+/** Strom über der Zeit während eines Vorgangs (Speicherladung, Licht): blendet sich ein */
+function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {
+  const n = tr.times.length
+  const step = Math.max(1, Math.floor(n / 120))
+  const xs: number[] = []
+  const ys: number[] = []
+  for (let i = 0; i < n; i += step) {
+    if (tr.times[i] > tr.t) break
+    xs.push(tr.times[i] * 1e6)
+    ys.push(tr.j[i])
+  }
+  const all = Array.from(tr.j)
+  const spec = {
+    x: { label: 't in µs', min: 0, max: tr.times[n - 1] * 1e6 },
+    y: { label: 'j in A/cm²', min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, Math.abs(Math.min(...all)) * 3 || v))) * 1.05 },
+    series: [{ x: xs, y: ys, color: 'fg' as const, width: 2 }],
+    guides: Number.isFinite(tr.ts) ? [{ x: tr.ts * 1e6, text: 't_s' }] : [],
+    description: m.charts.current,
+  }
+  return (
+    <div className="animate-in rounded-lg border bg-card px-3 pt-2 pb-3 duration-560 fade-in-0">
+      <span className="text-sm font-semibold">{m.charts.current}</span>
+      <Chart spec={spec} height={130} />
+    </div>
+  )
 }

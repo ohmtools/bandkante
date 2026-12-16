@@ -1,7 +1,7 @@
 // Das Bauelement auf Canvas: Gebiete, Ionen, Licht, Leuchten, Teilchen, Lesekopf. Neutrale Gebiete
 // haben die Fläche ihrer Majorität (p orange, n blau) und zeigen die Ionen blass (30 %); in der RLZ
 // fehlt die Fläche, die Ionen stehen voll da.
-import { alpha, drawDots, drawFlashes, drawIon, drawReadhead, roundRect, type Palette } from '@/lib/draw/common'
+import { alpha, drawDot, drawDots, drawFlashes, drawIon, drawReadhead, roundRect, type Palette } from '@/lib/draw/common'
 import type { DrawnZone, Frame } from '@/lib/frame'
 import type { Dot, Flash } from '@/lib/particles'
 import { SURFACE } from '@/lib/plans'
@@ -270,4 +270,58 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   // Schnitt
   const cx = gx0 + (gx1 - gx0) * sc.cut
   drawReadhead(ctx, pal, cx, ys - sc.oxide - 30, H)
+}
+
+/**
+ * Gedankenexperiment (S. 99–103): p- und n-Gebiet schieben sich zusammen, Löcher und Elektronen
+ * diffundieren über die Grenze und rekombinieren, zurück bleiben die Ionen: die RLZ entsteht.
+ * t von 0 bis 1.
+ */
+export function drawThought(ctx: CanvasRenderingContext2D, pal: Palette, W: number, H: number, t: number, junction: number) {
+  ctx.clearRect(0, 0, W, H)
+  const push = Math.min(1, t / 0.45)
+  const form = Math.min(1, Math.max(0, (t - 0.45) / 0.45))
+  const gap = (1 - easeOut(push)) * W * 0.16
+  const jx = junction * W
+  const left = jx - gap / 2
+  const right = jx + gap / 2
+  const rlz = W * 0.06 * form
+  const block = (x0: number, x1: number, fill: string) => {
+    ctx.fillStyle = fill
+    roundRect(ctx, x0, 0.5, x1 - x0, H - 1, 10)
+    ctx.fill()
+    ctx.strokeStyle = pal.ring
+    ctx.stroke()
+  }
+  block(0.5, left, pal.hoFill)
+  block(right, W - 0.5, pal.elFill)
+  if (form > 0) {
+    ctx.fillStyle = pal.bg
+    ctx.fillRect(jx - rlz * 0.7, 1, rlz, H - 2)
+  }
+  const step = 18
+  for (let x = step / 2; x < W; x += step) {
+    const inP = x < left
+    const inN = x > right
+    if (!inP && !inN) continue
+    for (let y = step / 2 + 2; y < H - 6; y += step) {
+      const inRlz = form > 0 && x > jx - rlz * 0.7 && x < jx + rlz * 0.3
+      drawIon(ctx, pal, inP ? 'A' : 'D', x, y, inRlz ? 1 : 0.3)
+    }
+  }
+  // Träger: nahe der Grenze laufen sie hinüber und verschwinden
+  for (let k = 0; k < 26; k++) {
+    const r = ((k * 0.618) % 1)
+    const y = 14 + ((k * 0.37) % 1) * (H - 28)
+    const p = k % 2 === 0
+    const home = p ? r * (left - 10) + 5 : right + 5 + r * (W - right - 10)
+    const near = Math.abs(home - jx) < W * 0.12
+    const x = near && form > 0 ? home + (jx - home) * Math.min(1, form * 1.4) : home
+    if (near && form > 0.75) continue
+    drawDot(ctx, pal, p ? 'h' : 'e', x, y)
+  }
+}
+
+function easeOut(x: number): number {
+  return 1 - (1 - x) ** 3
 }

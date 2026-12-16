@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button'
 import { getLocale, m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
 import { DEFS, GROUPS, MATERIALS, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
-import { formatNumber, parseNumber } from '@/lib/format'
+import { formatTrim, parseNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatRef } from '@/components/bench/fields'
 
 const loc = () => getLocale()
 
 function shown(d: ConstDef, v: number): string {
-  return formatNumber(v / d.scale, loc(), 6)
+  return formatTrim(v / d.scale, loc(), 6)
 }
 
 /**
@@ -69,7 +69,7 @@ export function ConstantsSettings({
             <AlertTriangle className="size-4 shrink-0" />
             <span>
               <span className="font-medium">{m.modelWarningTitle}: </span>
-              {m.assumptions[w.assumption]} {m.affects(w.constants.map((k) => DEFS.find((d) => d.key === k)?.tex ?? k).join(', '))}
+              {m.assumptions[w.assumption]} {m.affects(w.constants.map((k) => { const d = DEFS.find((x) => x.key === k); return d ? `${m.constNames[d.base]}${d.material ? ` (${d.material})` : ''}` : k }).join(', '))}
             </span>
           </div>
         ))}

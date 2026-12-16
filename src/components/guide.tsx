@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { formatRef } from '@/components/bench/fields'
@@ -76,12 +76,14 @@ export function GuidePanel({
   constantsChanged,
   initial,
   compact = false,
+  onClose,
 }: {
   sim: Sim
   apply: (p: Params, lens?: string, chart?: string) => void
   constantsChanged: boolean
   initial: Params
   compact?: boolean
+  onClose?: () => void
 }) {
   const steps = useMemo(() => guideSteps(sim), [sim])
   const [index, setIndex] = useState(0)
@@ -127,6 +129,7 @@ export function GuidePanel({
     const target = { ...initial, ...next.patch }
     const before = next.before ? { ...initial, ...next.before } : null
     apply({}, next.lens, next.chart)
+    if (next.key === 'thoughtExperiment') window.dispatchEvent(new Event('bandkante:intro'))
     if (before) {
       glide(current.current, before, () => {
         window.setTimeout(() => apply(target), 900)
@@ -156,6 +159,11 @@ export function GuidePanel({
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted-foreground">{m.guideStep(index + 1, steps.length)}</span>
         <div className="flex gap-1">
+          {onClose && (
+            <Button variant="ghost" size="icon" aria-label={m.close} onClick={onClose}>
+              <X />
+            </Button>
+          )}
           <Button variant="outline" size="icon" aria-label={m.guidePrevious} disabled={index === 0} onClick={() => go(index - 1)}>
             <ChevronLeft />
           </Button>
@@ -164,8 +172,8 @@ export function GuidePanel({
           </Button>
         </div>
       </div>
-      <div ref={textRef} className="flex flex-col gap-2" aria-live="polite">
-        <h3 className="flex items-baseline gap-2 text-base font-semibold">
+      <div ref={textRef} className={compact ? 'relative flex max-h-28 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40' : 'flex flex-col gap-2'} aria-live="polite">
+        <h3 className={compact ? 'flex items-baseline gap-2 font-semibold' : 'flex items-baseline gap-2 text-base font-semibold'}>
           {step.title}
           {step.id && <span className="font-mono text-xs font-normal text-muted-foreground">{step.id}</span>}
         </h3>
@@ -176,7 +184,8 @@ export function GuidePanel({
             {m.guideLook} {step.chart ? m.guideLookChart(m.charts[step.chart]) : m.guideLookLens(lensName(step.lens ?? ''))}
           </p>
         )}
-        {step.atoms && <AtomBands />}
+        {step.atoms && !compact && <AtomBands />}
+        {step.atoms && compact && <AtomBands small />}
       </div>
       {!compact && (
         <Button variant="outline" className="self-start" onClick={() => go(index)}>
@@ -188,10 +197,10 @@ export function GuidePanel({
 }
 
 /** Schritt 1 des Halbleiters: 3s- und 3p-Niveaus spalten auf, wenn sich die Atome annähern (S. 24–25) */
-function AtomBands() {
+function AtomBands({ small = false }: { small?: boolean }) {
   const [d, setD] = useState(0.15)
   const W = 260
-  const H = 150
+  const H = small ? 90 : 150
   // Abstand d: 1 weit weg (scharfe Niveaus), 0 Gitterabstand (Bänder mit Lücke)
   const spread = (1 - d) ** 2
   const level = (y0: number, color: string, n: number, dir: number) =>
@@ -202,10 +211,10 @@ function AtomBands() {
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={m.guideTexts['crystal.bandsForm'].title}>
-        {level(50, 'var(--kind-ue-border)', 12, -1)}
-        {level(100, 'var(--kind-pr-border)', 12, 1)}
-        <text x={10} y={54} className="fill-current font-mono text-[11px]">3p</text>
-        <text x={10} y={104} className="fill-current font-mono text-[11px]">3s</text>
+        {level(H * 0.33, 'var(--kind-ue-border)', 12, -1)}
+        {level(H * 0.67, 'var(--kind-pr-border)', 12, 1)}
+        <text x={10} y={H * 0.33 + 4} className="fill-current font-mono text-[11px]">3p</text>
+        <text x={10} y={H * 0.67 + 4} className="fill-current font-mono text-[11px]">3s</text>
         <text x={60} y={30} className="fill-[var(--muted-foreground)] text-[11px]">W</text>
       </svg>
       <span className="text-xs text-muted-foreground">{m.guideAtomDistance}</span>

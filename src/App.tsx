@@ -197,9 +197,9 @@ export default function App() {
       settingsArea.show()
       // Die Einstellungen öffnen mit „Allgemein“; den Abschnitt „Konstanten“ wählen
       window.setTimeout(() => {
-        const btn = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] nav button, [data-settings-row]')).find((b) => b.textContent?.includes(m.constants))
-        btn?.click()
-      }, 60)
+        const label = Array.from(document.querySelectorAll('nav button span')).find((el) => el.textContent?.trim() === m.constants)
+        label?.closest('button')?.click()
+      }, 80)
     },
     [settingsArea, warnValues, warnModel, changedKeys],
   )
@@ -301,6 +301,11 @@ export default function App() {
           onReset={reset}
           openConstant={(k) => openConstants(k)}
           onRuntime={onRuntime}
+          guide={
+            panel === 'guide' && step !== 'wide' ? (
+              <GuidePanel sim={sim} apply={(p, l, c) => guideRef.current.apply(p, l, c)} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => setPanel(null)} />
+            ) : null
+          }
         >
           <Panel open={panel === 'measure'} onClose={() => setPanel(null)} title={m.measurement} closeLabel={m.close} backLabel={m.back}>
             {runtime && (
@@ -314,13 +319,16 @@ export default function App() {
                 setChart={(c) => setChartBy((all) => ({ ...all, [sim]: c }))}
                 shadow={runtime.shadow}
                 storage={runtime.storage}
+                transient={runtime.transient}
               />
             )}
           </Panel>
           <Panel open={panel === 'map'} onClose={() => setPanel(null)} title={m.map} closeLabel={m.close} backLabel={m.back}>
             {runtime && <MapPanel ui={ui} params={params} setParams={setParams} constants={constants} detected={runtime.detected} />}
           </Panel>
-          <Panel open={panel === 'guide'} onClose={() => setPanel(null)} title={m.guide} closeLabel={m.close} backLabel={m.back}>
+          {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit die
+              Werkbank sichtbar und bedienbar bleibt */}
+          <Panel open={panel === 'guide' && step === 'wide'} onClose={() => setPanel(null)} title={m.guide} closeLabel={m.close} backLabel={m.back}>
             <GuidePanel sim={sim} apply={(p, l, c) => guideRef.current.apply(p, l, c)} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
           </Panel>
         </SimRoot>

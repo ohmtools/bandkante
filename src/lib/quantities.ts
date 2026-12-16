@@ -188,7 +188,7 @@ export const QUANTITIES = {
   DB: q('D_n', 'D_n', one('cm²/s')),
   LE: q('L_p', 'L_p', LEN),
   LB: q('L_n', 'L_n', LEN),
-  tauB: q('\\tau_n', 'τ_n', TIME),
+  tauBase: q('\\tau_n', 'τ_n', TIME),
   jnE: q('j_{nE}', 'j_nE', JD),
   beta: q('\\beta_0', 'β₀', none),
   Ut0: q('U_{t0}', 'U_t0', V),

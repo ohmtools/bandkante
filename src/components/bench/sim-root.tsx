@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
+import { drawThought } from '@/lib/draw/device'
+import { load, save } from '@/lib/storage'
 import { getLocale, m } from '@/i18n'
 import type { Constants } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
@@ -37,6 +39,8 @@ export type SimRuntime = {
   shadow: { frame: Frame; params: Params; state: unknown } | null
   processActive: boolean
   storage: boolean
+  /** Strom über der Zeit des laufenden Vorgangs (Umschalten, Licht) */
+  transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }
 
 type Props = {
@@ -55,7 +59,8 @@ type Props = {
   openConstant: (key: string) => void
   /** Laufzeit an die Seitenleisten weitergeben */
   onRuntime: (r: SimRuntime) => void
-  /** Plakette überschreiben (Speicherladung während des Umschaltens) */
+  /** Anleitung als Karte über dem Bauelement (wo sie keine Seitenleiste ist) */
+  guide?: ReactNode
   children?: ReactNode
 }
 
@@ -139,10 +144,32 @@ export function SimRoot(props: Props) {
 
   // Lesekopf (u im Bild); beim MOSFET ist der Schnitt der Lesekopf
   const [readhead, setReadhead] = useState<number | null>(null)
+  const [hoverU, setHoverU] = useState<number | null>(null)
   const readU = sim === 'mosfet' ? WELL + (1 - 2 * WELL) * (params.cut as number) : readhead
+  const showU = sim === 'mosfet' ? readU : (hoverU ?? readhead)
 
   // Zeichnen
+  // Beim allerersten Öffnen des pn-Übergangs: das Gedankenexperiment (auch aus der Anleitung)
+  const intro = useRef<number | null>(null)
+  useEffect(() => {
+    if (sim !== 'junction' || reduce) return
+    const start = () => (intro.current = performance.now())
+    if (!load('intro', false, (v): v is boolean => typeof v === 'boolean')) {
+      start()
+      save('intro', true)
+    }
+    window.addEventListener('bandkante:intro', start)
+    return () => window.removeEventListener('bandkante:intro', start)
+  }, [sim, reduce])
   const device = useCanvas((ctx, W, H, pal) => {
+    if (intro.current !== null) {
+      const t = (performance.now() - intro.current) / 3600
+      if (t < 1) {
+        drawThought(ctx, pal, W, H, t, 0.42)
+        return
+      }
+      intro.current = null
+    }
     const fr = shownFrame(proc.current, clock.t)
     const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, clock.t / proc.current.duration) : 1
     const { dots, flashes } = layoutDots(anchored.current, clock.phase)
@@ -231,9 +258,13 @@ export function SimRoot(props: Props) {
   const frameNow = shownFrame(proc.current, clock.t)
   const storage = sim === 'junction' && proc.current.transient !== null && clock.t < proc.current.duration && (params.U as number) < 0
   const onRuntime = props.onRuntime
+  const tr = proc.current.transient
+  const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
+  const trKey = trNow ? Math.round(clock.t / (tr!.duration / 60)) : -1
   useEffect(() => {
-    onRuntime({ state, detected, values, frame: target, shadow, processActive, storage })
-  }, [onRuntime, state, detected, values, target, shadow, processActive, storage])
+    onRuntime({ state, detected, values, frame: target, shadow, processActive, storage, transient: trNow })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onRuntime, state, detected, values, target, shadow, processActive, storage, trKey])
 
   const bench: BenchValues = { sim, values, constants, material: (params.material as string) ?? 'Si', openConstant: props.openConstant }
   const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
@@ -356,18 +387,37 @@ export function SimRoot(props: Props) {
         frame={frameNow}
         readhead={readhead}
         setReadhead={setReadhead}
+        setHover={setHoverU}
         caseTitle={caseTitle}
+        extra={<DeviceExtras ui={ui} state={state} frame={frameNow} />}
       />
     </CanvasBox>
   )
 
-  const readout = readU !== null ? ui.readout(state, frameNow, readU, lens) : []
+  const readout = showU !== null ? ui.readout(state, frameNow, showU, lens) : []
+  // Lupe: wie viele Träger je cm³ ein Punkt bedeutet
+  const scaleText = (() => {
+    if (lens !== 'densities') return null
+    const best = (kind: 'e' | 'h') => {
+      const pops = plan.pops.filter((p) => p.kind === kind && p.count > 0)
+      if (!pops.length) return null
+      const pop = pops.reduce((a, b) => (b.count > a.count ? b : a))
+      const mid = (pop.u0 + pop.u1) / 2
+      const field = kind === 'e' ? 'n' : 'p'
+      const i = Math.round(mid * (frameNow.u.length - 1))
+      return frameNow[field][i] / pop.count
+    }
+    const e = best('e')
+    const h = best('h')
+    return [e && m.perDot(m.electronsPer, formatNumber(e, loc())), h && m.perDot(m.holesPer, formatNumber(h, loc()))].filter(Boolean).join(' · ')
+  })()
   const lensBox = (
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="h-full rounded-lg border bg-card">
-      {readU !== null && readout.length > 0 && (
+      {scaleText && <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[11px] text-muted-foreground">{scaleText}</span>}
+      {showU !== null && readout.length > 0 && (
         <div
           className="pointer-events-none absolute top-2 rounded-sm border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap"
-          style={sim === 'mosfet' && lens === 'cross' ? { right: 8 } : readU > 0.5 ? { right: `calc(${(1 - readU) * 100}% + 8px)` } : { left: `calc(${readU * 100}% + 8px)` }}
+          style={sim === 'mosfet' && lens === 'cross' ? { right: 8 } : showU > 0.5 ? { right: `calc(${(1 - showU) * 100}% + 8px)` } : { left: `calc(${showU * 100}% + 8px)` }}
         >
           {readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')}
         </div>
@@ -375,16 +425,18 @@ export function SimRoot(props: Props) {
     </CanvasBox>
   )
 
-  const manyBadges = ui.badges.length > 2 || step === 'narrow'
+  const narrow = step === 'narrow'
+  const manyBadges = ui.badges.length > 2 || narrow
   const setupButton = (
-    <Popup kind="popover" title={m.setup} align="start" side="top" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" className="h-10 compact:h-9"><SlidersHorizontal data-icon="inline-start" />{m.setup}</Button>}>
+    <Popup kind="popover" title={m.setup} align="start" side="top" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" size="icon" className="size-10 compact:size-9" aria-label={m.setup}><SlidersHorizontal /></Button>}>
       {setupContentRef.current}
     </Popup>
   )
   const timeRow = (
     <div className={cn('relative', manyBadges ? 'h-[68px]' : 'h-9')}>
       {badges}
-      {short && <div className={cn('absolute left-0', manyBadges ? 'top-7' : 'top-0')}>{setupButton}</div>}
+      {narrow && <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2">{setupButton}</div>}
+      {short && !narrow && <div className={cn('absolute left-0', manyBadges ? 'top-8' : 'top-0')}>{setupButton}</div>}
       <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>
         <TimeBar
           paused={clock.paused}
@@ -401,7 +453,6 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  const narrow = step === 'narrow'
   const wideLayout = step === 'wide'
   const setupContent = (
     <div className="flex flex-col gap-4">
@@ -422,7 +473,7 @@ export function SimRoot(props: Props) {
             <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
             <div className="mt-auto pt-2">{linkButtons}</div>
           </aside>
-          <section aria-label={m.simsLabel} className="relative flex min-w-0 flex-1 flex-col gap-2">
+          <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
             <div className="grid h-[72px] shrink-0 grid-cols-3 items-start gap-4 px-4">{head}</div>
             <div className="relative min-h-[110px] flex-[200] px-4">{deviceBox}</div>
@@ -445,14 +496,8 @@ export function SimRoot(props: Props) {
             </div>
           )}
           {!narrow && !short && <div className="grid shrink-0 grid-cols-3 items-start gap-4">{head}</div>}
-          {narrow && (
-            <div className="flex shrink-0 items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-xs text-muted-foreground">{ui.lensHint(state, lens) ?? ''}</span>
-              <Popup kind="popover" title={m.setup} align="end" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" className="h-10 compact:h-9"><SlidersHorizontal data-icon="inline-start" />{m.setup}</Button>}>
-                {setupContent}
-              </Popup>
-            </div>
-          )}
+          {props.guide && <div className="shrink-0 rounded-lg border bg-card p-3">{props.guide}</div>}
+
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -606,7 +651,9 @@ function DeviceOverlay({
   frame,
   readhead,
   setReadhead,
+  setHover,
   caseTitle,
+  extra,
 }: {
   ui: SimUI<unknown>
   params: Params
@@ -614,7 +661,9 @@ function DeviceOverlay({
   frame: Frame
   readhead: number | null
   setReadhead: (u: number | null) => void
+  setHover: (u: number | null) => void
   caseTitle: string
+  extra?: ReactNode
 }) {
   const sim = ui.sim
   const box = useRef<HTMLDivElement>(null)
@@ -643,6 +692,8 @@ function DeviceOverlay({
   }
   const move = (e: RPointerEvent) => {
     if (dragging.current) setFromU(dragging.current, uOf(e))
+    // mit der Maus: Darüberfahren zeigt die Werte an der Stelle
+    else if (e.pointerType === 'mouse') setHover(uOf(e))
   }
   const up = () => {
     if (dragging.current && dragging.current !== 'read') setParams({}, { commit: true })
@@ -657,9 +708,19 @@ function DeviceOverlay({
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      onPointerLeave={() => setHover(null)}
       role="group"
+      tabIndex={sim === 'mosfet' ? -1 : 0}
       aria-label={m.readheadHint}
+      onKeyDown={(e) => {
+        if (sim === 'mosfet') return
+        const d = e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0
+        if (!d) return
+        e.preventDefault()
+        setReadhead(Math.min(1, Math.max(0, (readhead ?? 0.5) + d)))
+      }}
     >
+      {extra}
       <span
         className={cn('pointer-events-none absolute flex h-6 -translate-x-1/2 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium whitespace-nowrap', badge.bottom ? 'bottom-2' : 'top-2')}
         style={{ left: `${Math.min(85, Math.max(15, badge.u * 100))}%` }}
@@ -799,4 +860,45 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
       )}
     </div>
   )
+}
+
+/** Was im Bauelement zusätzlich steht: Wellenlänge des Leuchtens, Maßpfeil L_n, Feld im Oxid */
+function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; frame: Frame }) {
+  if (ui.sim === 'junction') {
+    const s = state as { params: { U: number; material: string; metal: boolean }; lambda: number; j: { diffP: number; diffN: number; rlz: number } }
+    const direct = s.params.material === 'GaAs' || s.params.material === 'GaN'
+    const rec = s.j.diffP + s.j.diffN + s.j.rlz
+    if (!direct || s.params.U <= 0.08 || rec < 1e-6 || s.params.metal) return null
+    const nm = s.lambda * 1e7
+    const kind = nm > 780 ? 'ir' : nm < 380 ? 'uv' : 'visible'
+    const u = (frame.zones[1].u0 + frame.zones[1].u1) / 2
+    return (
+      <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${u * 100}%` }}>
+        {m.lightColour(`${formatTrim(Math.round(nm), loc())} nm`, kind)}
+      </span>
+    )
+  }
+  if (ui.sim === 'bipolar') {
+    const s = state as { LB: number; wB: number; params: { type: string } }
+    if (!(s.wB > 0)) return null
+    const z = frame.zones[2]
+    return (
+      <span className="group/ln absolute bottom-0 h-5" style={{ left: `${z.u0 * 100}%`, width: `${Math.max(4, (z.u1 - z.u0) * 100)}%` }}>
+        <span className="absolute bottom-5 left-0 hidden rounded-sm border bg-background px-1.5 text-xs group-hover/ln:block group-focus-within/ln:block">
+          <Computed formula="LB" quantity="Ln" value={s.LB}>
+            <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units, loc())}
+          </Computed>
+        </span>
+      </span>
+    )
+  }
+  if (ui.sim === 'mosfet') {
+    const s = state as { Eox: number; jG: number; sign: number }
+    return (
+      <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap">
+        <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(s.Eox)} />
+      </span>
+    )
+  }
+  return null
 }

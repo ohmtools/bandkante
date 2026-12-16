@@ -55,8 +55,8 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
 }
 
 /** Wie formatNumber, aber ohne Nullen am Ende (Skalen, Achsen) */
-export function formatTrim(v: number, locale: string): string {
-  const s = formatNumber(v, locale)
+export function formatTrim(v: number, locale: string, digits = 3): string {
+  const s = formatNumber(v, locale, digits)
   return s.includes('·') ? s : s.replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '')
 }
 

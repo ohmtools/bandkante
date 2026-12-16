@@ -125,7 +125,7 @@ export const FORMULAS: Record<string, Formula> = {
   rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{I_B}', sub: 'r_{BE} = \\frac{{UT}}{{jB}}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
   rCE: { result: 'rCE', tex: 'r_{CE} \\approx \\frac{U_{ea}}{I_C}', sub: 'r_{CE} \\approx \\frac{{Uea}}{{jC}}', ref: 'S. 201–202', vars: [c('Uea'), c('jC')] },
   fT: { result: 'fT', tex: 'f_T \\approx \\beta_0\\,f_\\beta,\\quad f_\\beta = \\frac{1}{2\\pi r_{BE}C}', sub: 'f_T \\approx {beta} \\cdot {fbeta}', ref: 'S. 228–231', vars: [c('beta'), c('fbeta')] },
-  LB: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{DB} \\cdot {tauB}}', ref: 'S. 92', vars: [c('DB'), c('tauB')] },
+  LB: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{DB} \\cdot {tauBase}}', ref: 'S. 92', vars: [c('DB'), c('tauBase')] },
   // MOSFET
   Cox: { result: 'Cox', tex: "C'_{ox} = \\frac{\\varepsilon_0\\varepsilon_{ox}}{d_{ox}}", sub: "C'_{ox} = \\frac{{eps0} \\cdot {epsox}}{{dox}}", ref: 'S. 264', vars: [k('eps0'), k('epsox'), p('dox')] },
   CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },

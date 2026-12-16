@@ -40,7 +40,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     LE: s.LE,
     LB: s.LB,
     Ln: s.LB,
-    tauB: s.tauB,
+    tauBase: s.tauB,
     jE: s.sign * s.j.E,
     jB: s.sign * s.j.B,
     jC: s.sign * s.j.C,
