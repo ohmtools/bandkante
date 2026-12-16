@@ -59,7 +59,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const toReal = (xi: number) => (side === 'p' ? to.params.Wp - to.wp - xi : to.params.Wp + to.wn + xi)
     const g = lg.g0 > 0 ? x.map((xi) => lg.at(toReal(xi))) : null
     const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g }
-    return { side, sd, x, c: c0, t, fwd: from[side].jDiff }
+    return { side, sd, x, c: c0 as Float64Array, t, fwd: from[side].jDiff }
   })
   // Sperrstrom über den Vorwiderstand, aufgeteilt nach den Durchlassströmen vorher
   const jR = to.params.U < 0 ? Math.abs(to.params.U) / cv(c, 'RV') : 0
@@ -111,7 +111,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const x = makeGrid(len, Math.min(to.L, len / 10), 400)
   const startX = from.grid
   const startEx = from.excess
-  let cur = startX && startEx ? x.map((xi) => interp(startX, startEx, (xi / len) * from.params.length)) : new Float64Array(x.length)
+  let cur: Float64Array = startX && startEx ? x.map((xi) => interp(startX, startEx, (xi / len) * from.params.length)) : new Float64Array(x.length)
   const half = (cv(c, 'coneCrystal') * len) / 2
   const center = prm.lamp * len
   const g = to.g0 > 0 ? x.map((xi) => (Math.abs(xi - center) <= half ? to.g0 : 0)) : null
