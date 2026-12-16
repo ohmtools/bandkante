@@ -236,8 +236,9 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       const xs: number[] = []
       const jc: number[] = []
       const jb: number[] = []
-      for (let i = 0; i <= 80; i++) {
-        const sPos = (i / 80) * 1
+      // über den ganzen Regler (auch U_BE < 0), auf seiner gestauchten Achse
+      for (let i = 0; i <= 100; i++) {
+        const sPos = -1 + (2 * i) / 100
         const UBE = BIPOLAR_UBE.toU(sPos)
         const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
         xs.push(sPos)
@@ -245,7 +246,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         jb.push(log ? Math.max(Math.abs(st.j.B), 1e-20) : st.j.B)
       }
       return {
-        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_BE' : '−U_BE'} in V`, ticks: voltageTicks(BIPOLAR_UBE, [0, 0.3, 0.6, 0.9]), min: 0, max: 1 },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_BE' : '−U_BE'} in V`, ticks: voltageTicks(BIPOLAR_UBE, [-5, -1, 0, 0.3, 0.6, 0.9]), min: -1, max: 1 },
         y: { label: `${m.axis.currentDensity} ${log ? '|j|' : sg > 0 ? 'j' : '−j'} in A/cm²`, log },
         series: [
           { x: xs, y: jc, color: 'fg', width: 2, label: 'j_C' },

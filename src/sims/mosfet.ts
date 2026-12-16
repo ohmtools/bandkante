@@ -4,7 +4,7 @@ import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, formatTrim } from '@/lib/format'
 import { mosfetFormulas } from '@/lib/formulas'
 import { frameAt } from '@/lib/frame'
 import { mosfetPlan } from '@/lib/plans'
@@ -293,8 +293,9 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const gs: number[] = []
       const gd: number[] = []
       const gb: number[] = []
-      for (let i = 0; i <= 60; i++) {
-        const UDS = (5 * i) / 60
+      // über den ganzen Bereich des Reglers, auch U_DS < 0 (Source und Drain vertauscht)
+      for (let i = 0; i <= 72; i++) {
+        const UDS = MOS_UDS.min + ((MOS_UDS.max - MOS_UDS.min) * i) / 72
         const st = evaluateMosfet({ ...prm, UDS }, c, { quick: true })
         xs.push(UDS)
         gs.push(st.CGS / st.CoxTotal)
@@ -302,7 +303,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         gb.push(st.CGB / st.CoxTotal)
       }
       return {
-        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, ticks: voltageTicks(MOS_UDS, [0, 1, 2, 3, 4, 5]).map((t) => ({ v: Number(t.text.replace(',', '.')), text: t.text })) },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, ticks: [-1, 0, 1, 2, 3, 4, 5].map((v) => ({ v, text: formatTrim(v) })), min: MOS_UDS.min, max: MOS_UDS.max },
         y: { label: `${m.axis.capacitanceRel} C/C_ox`, min: 0, max: 1.1 },
         series: [
           { x: xs, y: gs, color: 'el', width: 2, label: 'C_GS' },

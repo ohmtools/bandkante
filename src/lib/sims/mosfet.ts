@@ -12,7 +12,7 @@ import {
   type Carrier,
   type MaterialState,
 } from '@/lib/physics/semiconductor'
-import { emptyProfiles, type Profiles, type Zone } from '@/lib/sims/common'
+import { emptyProfiles, MOS_UBS, MOS_UGS, type Profiles, type Zone } from '@/lib/sims/common'
 
 /** Kanalweite, auf die sich alle Ströme und Kapazitäten beziehen: 1 µm */
 export const WIDTH = 1e-4
@@ -461,7 +461,8 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
 }
 
 /** C(V): Kapazität über U_GB bei U_CB = 0, je Fläche (S. 290) */
-export function capacitanceCurve(prm: MosfetParams, c: Constants, n = 120) {
+/** C–V über U_GB; der Bereich deckt alle Regler ab (U_GS −3…3 V, U_BS −3…0,5 V: U_GB −3,5…6 V) */
+export function capacitanceCurve(prm: MosfetParams, c: Constants, n = 160, Umin = MOS_UGS.min - MOS_UBS.max, Umax = MOS_UGS.max - MOS_UBS.min) {
   const b = base(prm, c)
   const UT = b.UT
   const twoPhi = 2 * b.phib
@@ -469,7 +470,7 @@ export function capacitanceCurve(prm: MosfetParams, c: Constants, n = 120) {
   const UFB = Uth00 - twoPhi - b.gamma * Math.sqrt(hFunction(twoPhi, UT, twoPhi))
   const out: { U: number; C: number }[] = []
   for (let i = 0; i < n; i++) {
-    const U = -3 + (6 * i) / (n - 1)
+    const U = Umin + ((Umax - Umin) * i) / (n - 1)
     const psi = surfacePotential(U - UFB, b.gamma, UT, twoPhi)
     const h = 1e-4
     const Q = (ps: number) => -Math.sign(ps) * b.gamma * b.Cox * Math.sqrt(hFunction(ps, UT, twoPhi))
