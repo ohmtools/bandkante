@@ -21,6 +21,7 @@ export function computeStored(job: StoredJob): Transient | null {
 export function transferables(tr: Transient | null): ArrayBuffer[] {
   if (!tr) return []
   const out = new Set<ArrayBuffer>([tr.times.buffer as ArrayBuffer, tr.j.buffer as ArrayBuffer])
+  if (tr.uj) out.add(tr.uj.buffer as ArrayBuffer)
   for (const list of Object.values(tr.snaps)) for (const a of list) out.add(a.buffer as ArrayBuffer)
   return [...out]
 }

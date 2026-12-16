@@ -51,7 +51,8 @@ sichtbaren Änderung beide lesen.
   (Test in `process.test.ts`).
 - Schwere Rechnungen laufen im Web Worker (`worker.ts`, Zugang über `compute.ts`): die gespeicherten
   Lösungen (`stored.ts`) und die Landkarte (`mapgrid.ts`), beide über `models.ts` ohne Oberfläche. Bis
-  eine Lösung da ist, hält der Vorgang die Dichten der Bahngebiete (`hold` in `process.ts`).
+  eine Lösung da ist, wartet das Bild; Bänder und RLZ folgen dann der Spannung am Übergang aus der Lösung
+  (`zoneProgress` in `process.ts`).
 - `src/sims/` verbindet je Simulation Modell und Werkbank (Werte, Marken, Diagramme, Zeichnen);
   `src/components/bench/` ist die Werkbank, `measurement.tsx`, `map.tsx`, `guide.tsx` und
   `constants-settings.tsx` die Seitenleisten und der Abschnitt der Einstellungen.

@@ -139,14 +139,18 @@ export function SimRoot(props: Props) {
         props.setTempo({ slow: next })
       }
     }
-    // Vorgang mit gespeicherter Lösung (Speicherladung, Licht): sofort im Worker rechnen. Bis die
-    // Lösung da ist, bleiben die Dichten der Bahngebiete stehen, Bänder und Zonen gleiten; dann beginnt
-    // der Vorgang bei genau diesen Dichten (kein Sprung). Beim Ziehen ersetzt jeder neue Auftrag den
-    // wartenden, gerechnet wird von den Einstellungen vor der Geste aus.
+    // Vorgang mit gespeicherter Lösung (Speicherladung, Licht): sofort im Worker rechnen. Bis sie da
+    // ist (50 bis 400 ms), wartet das Bild: Dichten, Bänder und Zonen stehen, denn die Lösung bestimmt
+    // auch die Spannung am Übergang (in der Speicherphase bleibt er in Durchlass). Dann beginnt der
+    // Vorgang genau bei diesem Bild. Beim Ziehen ersetzt jeder neue Auftrag den wartenden, gerechnet
+    // wird von den Einstellungen vor der Geste aus.
     const stored = crossfade ? undefined : ui.stored
     const needs = !!stored && stored.needed(settled.current.state, state)
-    const hold = needs && stored ? stored.regions(state) : []
-    proc.current = crossfade ? makeProcess(shown, target, 0.4 / slow, { crossfade: true }) : makeProcess(shown, target, Math.max(tau, 1e-30), { hold })
+    proc.current = crossfade
+      ? makeProcess(shown, target, 0.4 / slow, { crossfade: true })
+      : needs
+        ? makeProcess(shown, shown, 0)
+        : makeProcess(shown, target, Math.max(tau, 1e-30))
     if (crossfade) proc.current.duration = 0.5 / slow
     clock.restart()
     if (reduce || slow === 1) clock.finish(proc.current.duration)

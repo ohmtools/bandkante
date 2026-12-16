@@ -25,6 +25,11 @@ export type Transient = {
   trr: number
   /** Sperrstrom während der Speicherzeit */
   jR: number
+  /**
+   * pn-Übergang: Spannung am Übergang über der Zeit. In der Speicherphase bleibt sie in Durchlass,
+   * bis die Ladung am Rand der RLZ abgebaut ist; Bänder und RLZ folgen ihr.
+   */
+  uj?: Float64Array
 }
 
 function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float32Array {
@@ -77,10 +82,13 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const extra = to.j.rlz + (lg.g0 > 0 ? photoRlz : 0) + to.j.breakdown + to.j.tunnel
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
+  const uj = new Float64Array(steps + 1)
   const snaps: Record<string, Float32Array[]> = {}
   for (const s of setup) snaps[s.side] = [resample(s.x, s.c)]
-  // Strom zur Zeit 0: noch der alte
+  // Strom und Spannung zur Zeit 0: noch die alten
   jArr[0] = from.j.total
+  uj[0] = from.Uj
+  const UT = to.mat.UT
   let ts = NaN
   let trr = NaN
   const right: Boundary = { kind: 'value', value: 0 }
@@ -112,6 +120,8 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
         j += l.Fa + x * (l.Fb - l.Fa)
         snaps[s.side].push(resample(s.x, s.c))
       })
+      // Randwert n′ = n_p0·(e^(U_j/U_T) − 1): x = e^(U_j/U_T) − 1
+      uj[k] = limited ? UT * Math.log1p(Math.max(x, -1 + 1e-300)) : to.Uj
     } else {
       for (const s of setup) {
         const prev = s.c
@@ -119,12 +129,13 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
         j += q * boundaryFlux(s.x, s.t, s.c, 'left', prev, dtUse)
         snaps[s.side].push(resample(s.x, s.c))
       }
+      uj[k] = to.Uj
     }
     times[k] = k * dtUse
     jArr[k] = limited ? -jR + Math.min(0, extra) : j + extra
     if (!Number.isNaN(ts) && Number.isNaN(trr) && Math.abs(jArr[k]) < 0.1 * jR) trr = times[k]
   }
-  return { times, j: jArr, snaps, duration, ts, trr, jR }
+  return { times, j: jArr, snaps, duration, ts, trr, jR, uj }
 }
 
 /**

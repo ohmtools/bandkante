@@ -25,6 +25,8 @@ import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
 import type { Sim } from '@/lib/sims'
 import { junctionUI } from '@/sims/junction'
+import { computeStored } from '@/lib/stored'
+import { makeProcess, zoneProgress } from '@/lib/process'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
@@ -399,5 +401,20 @@ describe('Landkarte: jeder Regler kann eine Achse sein', () => {
     for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as { sim: Sim; mapAxes: readonly string[] }[]) {
       for (const sp of PARAMS[ui.sim]) if (sp.kind !== 'choice') expect(ui.mapAxes, `${ui.sim}.${sp.key}`).toContain(sp.key)
     }
+  })
+})
+
+describe('Speicherphase', () => {
+  it('der Übergang bleibt in Durchlass, bis die Ladung abgeflossen ist; Bänder folgen U_j', () => {
+    const tr = computeStored({ sim: 'junction', from: { ...JUNCTION_INITIAL, U: 0.6 }, to: { ...JUNCTION_INITIAL, U: -5 }, constants: C })!
+    expect(Number.isFinite(tr.ts)).toBe(true)
+    const mid = tr.uj![tr.times.findIndex((t) => t >= tr.ts / 2)]
+    expect(mid).toBeGreaterThan(0.3)
+    expect(tr.uj![tr.uj!.length - 1]).toBeCloseTo(-5, 3)
+    const a = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, C)
+    const b = evaluateJunction({ ...JUNCTION_INITIAL, U: -5 }, C)
+    const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, { transient: tr, regions: [] })
+    expect(zoneProgress(p, tr.ts / 2)).toBeLessThan(0.05)
+    expect(zoneProgress(p, tr.ts * 1.5)).toBeGreaterThan(0.95)
   })
 })
