@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="76 66 360 360" width="512" height="512">
+  <!-- `logo.svg` ohne Hintergrund. Ein schwarzer Saum hinter den weißen Bandkanten hält sie auf
+       hellen Tab-Leisten sichtbar. -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Saum -->
+    <path d="M96 150H190C246 150 266 220 322 220H416M96 240H190C246 240 266 310 322 310H416" stroke="#000000" stroke-width="36"/>
+    <path d="M96 230H416" stroke="#7C3AED" stroke-width="8" stroke-dasharray="20 16"/>
+    <path d="M96 150H190C246 150 266 220 322 220H416" stroke="#FAFAFA" stroke-width="16"/>
+    <path d="M96 240H190C246 240 266 310 322 310H416" stroke="#FAFAFA" stroke-width="16"/>
+    <circle cx="140" cy="272" r="15" stroke="#F97316" stroke-width="9"/>
+    <circle cx="372" cy="190" r="19" fill="#2563EB"/>
+    <path d="M256 368V132" stroke="#DC2626" stroke-width="10"/>
+    <circle cx="256" cy="122" r="22" fill="#DC2626"/>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+# Konfiguration von static-web-server im Container (https://static-web-server.net)
+# Das Image bringt alle Header mit, die die App braucht; der Reverse Proxy davor
+# übernimmt TLS und was dazugehört (HSTS) und komprimiert (Caddy: encode).
+
+[general]
+# Alle Adressen, IPv6 und IPv4: in einem reinen IPv6-Containernetz wäre der
+# Server mit "0.0.0.0" (nur IPv4) nicht erreichbar
+host = "::"
+port = 8080
+root = "/public"
+log-level = "warn"
+# Komprimieren übernimmt der Reverse Proxy
+compression = false
+directory-listing = false
+# Eigene Cache-Regeln statt der eingebauten (die würden auch sw.js lange cachen)
+cache-control-headers = false
+# Ein Worker-Thread pro CPU plus höchstens so viele für Dateizugriffe: bleibt
+# auf Hosts mit bis zu ~20 CPUs unter TasksMax=32 aus dem Quadlet
+max-blocking-threads = 8
+
+[advanced]
+
+# Jede Antwort: bei jedem Aufruf per Last-Modified prüfen (index.html, sw.js,
+# Manifest, Icons) und die Seite abschotten. Kein Server, keine Drittanbieter:
+# alles kommt vom eigenen Ursprung. 'unsafe-inline' bei Styles für die
+# style-Attribute von KaTeX; data: bei Schriften, weil Vite kleine
+# KaTeX-Schriften ins CSS einbettet. Inline-Scripts bleiben verboten (public/theme.js).
+[[advanced.headers]]
+source = "**"
+[advanced.headers.headers]
+Cache-Control = "no-cache"
+Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+Cross-Origin-Opener-Policy = "same-origin"
+Cross-Origin-Embedder-Policy = "require-corp"
+Cross-Origin-Resource-Policy = "same-origin"
+Permissions-Policy = "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
+Referrer-Policy = "strict-origin-when-cross-origin"
+X-Content-Type-Options = "nosniff"
+X-Frame-Options = "DENY"
+X-Permitted-Cross-Domain-Policies = "none"
+
+# Die gehashten Build-Dateien ändern sich nie
+[[advanced.headers]]
+source = "/assets/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
