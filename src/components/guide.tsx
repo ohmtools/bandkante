@@ -215,7 +215,8 @@ function AtomBands({ small = false }: { small?: boolean }) {
         {level(H * 0.67, 'var(--kind-pr-border)', 12, 1)}
         <text x={10} y={H * 0.33 + 4} className="fill-current font-mono text-[11px]">3p</text>
         <text x={10} y={H * 0.67 + 4} className="fill-current font-mono text-[11px]">3s</text>
-        <text x={60} y={30} className="fill-[var(--muted-foreground)] text-[11px]">W</text>
+        <text x={60} y={14} className="fill-[var(--muted-foreground)] text-[11px]">{m.guideEnergy}</text>
+        <text x={W - 10} y={H - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">{m.guideStates}</text>
       </svg>
       <span className="text-xs text-muted-foreground">{m.guideAtomDistance}</span>
       <Track pos={d} onChange={setD} label={m.guideAtomDistance} valueText={`${Math.round(d * 100)} %`} />

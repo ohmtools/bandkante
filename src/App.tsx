@@ -27,6 +27,7 @@ import { SIMS, type Sim } from '@/lib/sims'
 import { isRecord, isString, load, save } from '@/lib/storage'
 import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
+import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
@@ -128,6 +129,17 @@ export default function App() {
     const st = load<Record<string, unknown>>('tempo', {}, (v): v is Record<string, unknown> => isRecord(v))
     return Object.fromEntries(SIMS.map((s) => [s, isTempo(st[s]) ? st[s] : DEFAULT_TEMPO[s]])) as Record<Sim, Tempo>
   })
+  // Schatten je Simulation, lokal gemerkt; fehlende Parameter (ältere Fassung) aus dem Ausgangszustand
+  const [shadowsBy, setShadowsBy] = useState<Record<Sim, Shadow[]>>(() => {
+    const st = load<Record<string, unknown>>('shadows', {}, (v): v is Record<string, unknown> => isRecord(v))
+    return Object.fromEntries(
+      SIMS.map((s) => {
+        const list = Array.isArray(st[s]) ? (st[s] as unknown[]).filter(isShadow).slice(0, MAX_SHADOWS) : []
+        return [s, list.map((sh) => ({ ...sh, params: { ...INITIALS[s], ...sh.params } }))]
+      }),
+    ) as Record<Sim, Shadow[]>
+  })
+  useEffect(() => save('shadows', shadowsBy), [shadowsBy])
   useEffect(() => save('lens', lensBy), [lensBy])
   useEffect(() => save('chart', chartBy), [chartBy])
   useEffect(() => save('tempo', tempoBy), [tempoBy])
@@ -241,14 +253,24 @@ export default function App() {
   // Auf dem Telefon stehen die Tabs in der Leiste unten: kurze Namen
   const views = useMemo(() => SIMS.map((value) => ({ value, label: step === 'narrow' ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [step])
 
+  // Breit unter 1440 px und auf dem Telefon nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
+  const statusText = unreliable ? m.unreliable : m.constantsChanged
   const statusChip = changedKeys.length > 0 && (
-    <Button variant="ghost" className={cn('h-9 px-2 text-xs', unreliable ? 'text-warning' : 'text-muted-foreground')} onClick={() => openConstants(null)}>
-      {unreliable && <AlertTriangle data-icon="inline-start" />}
-      <span className={cn(step === 'narrow' && 'sr-only')}>{unreliable ? m.unreliable : m.constantsChanged}</span>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button variant="ghost" className={cn('h-9 px-2 text-xs', unreliable ? 'text-warning' : 'text-muted-foreground')} onClick={() => openConstants(null)} aria-label={statusText} />
+        }
+      >
+        {unreliable ? <AlertTriangle data-icon="inline-start" /> : <Sigma data-icon="inline-start" />}
+        <span className={cn(step === 'narrow' ? 'sr-only' : step === 'wide' ? 'hidden min-[1440px]:inline' : '')}>{statusText}</span>
+      </TooltipTrigger>
+      <TooltipContent>{statusText}</TooltipContent>
+    </Tooltip>
   )
 
   const tempo = tempoBy[sim]
+  const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
   const applyGuide = useCallback(
     (patch: Params, lens?: string, chart?: string) => {
       setParams(patch)
@@ -270,6 +292,12 @@ export default function App() {
         }
         actions={
           <>
+            {step === 'wide' && (
+              <>
+                <div ref={setTimeSlot} className="flex items-center" />
+                <div aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+              </>
+            )}
             {statusChip}
             <HeaderButton label={m.measurement} pressed={panel === 'measure'} onClick={() => togglePanel('measure')}>
               <ChartLine />
@@ -278,9 +306,9 @@ export default function App() {
               <MapIcon />
             </HeaderButton>
             {step === 'wide' ? (
-              <Button variant="ghost" className={cn('h-9 gap-2 px-3', panel === 'guide' && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={panel === 'guide'}>
+              <Button variant="ghost" className={cn('h-9 gap-2 px-2.5 min-[1440px]:px-3', panel === 'guide' && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={panel === 'guide'} aria-label={m.guide}>
                 <BookOpen />
-                {m.guide}
+                <span className="hidden min-[1440px]:inline">{m.guide}</span>
               </Button>
             ) : (
               <HeaderButton label={m.guide} pressed={panel === 'guide'} onClick={() => togglePanel('guide')}>
@@ -310,6 +338,9 @@ export default function App() {
           onReset={reset}
           openConstant={(k) => openConstants(k)}
           onRuntime={onRuntime}
+          timeSlot={step === 'wide' ? timeSlot : null}
+          shadows={shadowsBy[sim]}
+          setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={
             panel === 'guide' && step !== 'wide' ? (
               <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => setPanel(null)} />
@@ -326,7 +357,7 @@ export default function App() {
                 detected={runtime.detected}
                 chart={chartBy[sim]}
                 setChart={(c) => setChartBy((all) => ({ ...all, [sim]: c }))}
-                shadow={runtime.shadow}
+                shadows={runtime.shadows}
                 storage={runtime.storage}
                 transient={runtime.transient}
               />

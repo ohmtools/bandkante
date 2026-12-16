@@ -18,7 +18,8 @@ MOSFET (nFET und pFET, Anreicherung und Verarmung). Jede zeigt das Bauelement in
 darunter eine Linse (Bänder, Feld, Dichten …) über derselben x-Achse, dazu eine Messung mit
 Kennlinien, eine Landkarte der Effekte und eine Anleitung; jeder berechnete Wert öffnet seine Formel
 mit eingesetzten Zahlen. Vorgänge wie das Abfließen der Speicherladung laufen in einstellbarer
-Zeitlupe, mit Pause und Einzelschritten. Jede Konstante (Naturkonstanten, Materialwerte,
+Zeitlupe, mit Pause und Einzelschritten. Schatten frieren Einstellungen zum Vergleich ein (mehrere,
+in eigenen Farben, wieder anwendbar). Jede Konstante (Naturkonstanten, Materialwerte,
 Modellwerte, Schwellen der Effekt-Erkennung) lässt sich in den Einstellungen ändern; der Zustand
 steht im Link.
 

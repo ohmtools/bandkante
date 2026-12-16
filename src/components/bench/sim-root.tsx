@@ -1,8 +1,10 @@
-import { ChevronDown, Ghost, Link2, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, Link2, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
 import { BenchContext, Computed, fmtQ, type BenchValues } from '@/components/bench/fields'
+import { createPortal } from 'react-dom'
+import { ShadowControl } from '@/components/bench/shadows'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { ViewControls } from '@/components/ohmtools/views'
@@ -26,8 +28,9 @@ import type { Detected } from '@/lib/sims/common'
 import { autoSlow, type Tempo } from '@/lib/tempo'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
+import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
 import { WELL } from '@/lib/view'
-import type { MarkSpec, Params, SimUI } from '@/sims/types'
+import type { MarkSpec, Params, ShownShadow, SimUI } from '@/sims/types'
 
 const loc = () => getLocale()
 
@@ -36,7 +39,7 @@ export type SimRuntime = {
   detected: Detected
   values: Record<string, number>
   frame: Frame
-  shadow: { frame: Frame; params: Params; state: unknown } | null
+  shadows: readonly ShownShadow[]
   processActive: boolean
   storage: boolean
   /** Strom über der Zeit des laufenden Vorgangs (Umschalten, Licht) */
@@ -57,6 +60,10 @@ type Props = {
   onCopyLink: () => void
   onReset: () => void
   openConstant: (key: string) => void
+  /** Platz im Header für die Zeitsteuerung (breit) */
+  timeSlot?: HTMLElement | null
+  shadows: readonly Shadow[]
+  setShadows: (list: Shadow[]) => void
   /** Laufzeit an die Seitenleisten weitergeben */
   onRuntime: (r: SimRuntime) => void
   /** Anleitung als Karte über dem Bauelement (wo sie keine Seitenleiste ist) */
@@ -143,9 +150,16 @@ export function SimRoot(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
-  // Schatten
-  const [shadow, setShadow] = useState<SimRuntime['shadow']>(null)
-  const toggleShadow = () => setShadow((s) => (s ? null : { frame: shownFrame(proc.current, clock.t), params, state }))
+  // Schatten: aus ihren Einstellungen neu gerechnet (mit den Konstanten von damals)
+  const shadows = useMemo<ShownShadow[]>(
+    () =>
+      props.shadows.map((sh) => {
+        const c = shadowConstants(sh)
+        const st = ui.evaluate(sh.params, c)
+        return { id: sh.id, params: sh.params, constants: c, color: sh.color, state: st, frame: ui.frame(st) }
+      }),
+    [props.shadows, ui],
+  )
 
   // Lesekopf (u im Bild); beim MOSFET ist der Schnitt der Lesekopf
   const [readhead, setReadhead] = useState<number | null>(null)
@@ -184,7 +198,7 @@ export function SimRoot(props: Props) {
   const lastDots = useRef<ReturnType<typeof layoutDots>['dots']>([])
   const lensCanvas = useCanvas((ctx, W, H, pal) => {
     const fr = shownFrame(proc.current, clock.t)
-    ui.drawLens({ ctx, pal, W, H, lens, frame: fr, shadow: shadow?.frame ?? null, dots: lastDots.current, readhead: readU }, state)
+    ui.drawLens({ ctx, pal, W, H, lens, frame: fr, shadows: shadows.map((sh) => ({ frame: sh.frame, state: sh.state, color: shadowCanvasColor(pal, sh.color) })), dots: lastDots.current, readhead: readU }, state)
   })
   const wireRef = useRef<SVGSVGElement>(null)
 
@@ -267,9 +281,9 @@ export function SimRoot(props: Props) {
   const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
   const trKey = trNow ? Math.round(clock.t / (tr!.duration / 60)) : -1
   useEffect(() => {
-    onRuntime({ state, detected, values, frame: target, shadow, processActive, storage, transient: trNow })
+    onRuntime({ state, detected, values, frame: target, shadows, processActive, storage, transient: trNow })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onRuntime, state, detected, values, target, shadow, processActive, storage, trKey])
+  }, [onRuntime, state, detected, values, target, shadows, processActive, storage, trKey])
 
   const bench: BenchValues = { sim, values, constants, material: (params.material as string) ?? 'Si', openConstant: props.openConstant }
   const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
@@ -380,20 +394,38 @@ export function SimRoot(props: Props) {
 
   const lensTabs = (
     <div className="flex min-w-0 items-center gap-3">
-      <Tabs value={lens} onValueChange={(v) => props.setLens(v as string)} className="min-w-0">
-        <TabsList aria-label={m.lens} className="max-w-full overflow-x-auto">
+      {narrow || short ? (
+        // Telefon (hochkant und quer): die Linsen als Menü, damit kein Tab aus dem Bild läuft
+        <Popup
+          kind="menu"
+          title={m.lens}
+          checks
+          trigger={
+            <Button variant="outline" size="sm" className="min-w-0 gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
+              <span className="truncate">{lensName(lens)}</span>
+              <ChevronDown className="text-muted-foreground" />
+            </Button>
+          }
+        >
           {ui.lenses.map((l) => (
-            <TabsTrigger key={l} value={l}>
+            <PopupItem key={l} checked={l === lens} onSelect={() => props.setLens(l)}>
               {lensName(l)}
-            </TabsTrigger>
+            </PopupItem>
           ))}
-        </TabsList>
-      </Tabs>
+        </Popup>
+      ) : (
+        <Tabs value={lens} onValueChange={(v) => props.setLens(v as string)} className="min-w-0">
+          <TabsList aria-label={m.lens} className="max-w-full overflow-x-auto">
+            {ui.lenses.map((l) => (
+              <TabsTrigger key={l} value={l}>
+                {lensName(l)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      )}
       <span className="hidden min-w-0 flex-1 truncate text-right font-mono text-xs text-muted-foreground compact:inline">{ui.lensHint(state, lens) ?? ''}</span>
-      <Button variant="outline" size="sm" aria-pressed={!!shadow} aria-label={m.shadow} className={cn('ml-auto shrink-0 compact:ml-0', shadow && 'bg-accent')} onClick={toggleShadow} title={m.shadowTip}>
-        <Ghost data-icon="inline-start" />
-        <span className="hidden compact:inline">{m.shadow}</span>
-      </Button>
+      <ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} params={params} setParams={(p) => setParams(p, { commit: true })} constants={constants} />
     </div>
   )
 
@@ -434,11 +466,18 @@ export function SimRoot(props: Props) {
   })()
   const lensBox = (
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="h-full rounded-lg border bg-card">
-      {scaleText && <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded-sm bg-card/80 px-1 font-mono text-[11px] whitespace-nowrap text-muted-foreground">{scaleText}</span>}
+      {scaleText && <span className="pointer-events-none absolute bottom-1 left-2 max-w-[calc(100%-7rem)] truncate rounded-sm bg-card/80 px-1 font-mono text-[11px] text-muted-foreground">{scaleText}</span>}
       {showU !== null && readout.length > 0 && (
         <div
-          className="pointer-events-none absolute top-2 rounded-sm border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap"
-          style={sim === 'mosfet' && lens === 'cross' ? { right: 8 } : showU > 0.5 ? { right: `calc(${(1 - showU) * 100}% + 8px)` } : { left: `calc(${showU * 100}% + 8px)` }}
+          className="pointer-events-none absolute top-7 w-max rounded-sm border bg-background px-2 py-0.5 font-mono text-xs"
+          // unter den Achsentiteln, auf der Seite des Lesekopfs mit mehr Platz; bricht um statt hinauszuragen
+          style={
+            sim === 'mosfet' && lens === 'cross'
+              ? { right: 8, maxWidth: 'calc(100% - 1rem)' }
+              : showU > 0.5
+                ? { right: `calc(${(1 - showU) * 100}% + 8px)`, maxWidth: `calc(${showU * 100}% - 16px)` }
+                : { left: `calc(${showU * 100}% + 8px)`, maxWidth: `calc(${(1 - showU) * 100}% - 16px)` }
+          }
         >
           {readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')}
         </div>
@@ -452,6 +491,10 @@ export function SimRoot(props: Props) {
       {setupContentRef.current}
     </Popup>
   )
+  // Breit steht die Zeitsteuerung im Header (Platz dort von App), sonst über den Quellen
+  const inHeader = step === 'wide' && !!props.timeSlot
+  // iPad hochkant: oben rechts in der Zeile mit Thermometer und Kacheln
+  const onTop = step === 'compact' && !short
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -463,12 +506,12 @@ export function SimRoot(props: Props) {
       isDefault={props.tempoDefault}
       realTime={realTime}
       tauMain={tauMain}
-      short={narrow}
+      place={inHeader ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
     />
   )
   const timeRow = narrow ? (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-1 [&_*]:text-[11px]">
+      <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
         {ui.badges.map((b) => {
           const v = shownScalar(proc.current, b.scalar, clock.t)
           return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={b.formula} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
@@ -480,10 +523,10 @@ export function SimRoot(props: Props) {
       </div>
     </div>
   ) : (
-    <div className={cn('relative', manyBadges ? 'h-[68px]' : 'h-9')}>
+    <div className={cn('relative', inHeader || onTop ? 'h-6' : manyBadges ? 'h-[68px]' : 'h-9')}>
       {badges}
       {short && <div className={cn('absolute left-0', manyBadges ? 'top-8' : 'top-0')}>{setupButton}</div>}
-      <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{timeBar}</div>
+      {!inHeader && !onTop && <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{timeBar}</div>}
     </div>
   )
 
@@ -521,12 +564,15 @@ export function SimRoot(props: Props) {
       ) : (
         <div className={cn('flex min-h-0 flex-1 flex-col gap-2 pt-3 pb-2', GUTTER)}>
           {!narrow && !short && (
-            <div className="flex shrink-0 items-end gap-4">
-              <div className="w-56 shrink-0">
+            <div className="flex shrink-0 items-center gap-4">
+              <div className="w-52 shrink-0">
                 <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
               </div>
-              <div className="flex shrink-0 gap-2">{tiles}</div>
-              <div className="ml-auto">{linkButtons}</div>
+              <div className="flex shrink-0 items-center gap-2">
+                {tiles}
+                {linkButtons}
+              </div>
+              <div className="ml-auto">{timeBar}</div>
             </div>
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
@@ -568,6 +614,7 @@ export function SimRoot(props: Props) {
           )}
         </div>
       )}
+      {inHeader && props.timeSlot && createPortal(timeBar, props.timeSlot)}
       {props.children}
     </BenchContext>
   )

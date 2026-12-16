@@ -19,8 +19,10 @@ sichtbaren Änderung beide lesen.
   <name>…`, erste Zeile nennt die Quelle); nie hier bearbeiten, eine Änderung kommt zuerst ins
   Design, dann `add --force`. Die CI prüft sie mit `ohmtools-design check`, oxlint lässt sie aus.
 - Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“): `AppShell`
-  außen (Header mit Logo und Name, rechts „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die
-  Knöpfe der Seitenleisten Messung, Landkarte, Anleitung, Einstellungen zuletzt). Die vier
+  außen (Header mit Logo und Name, rechts breit zuerst die Zeitsteuerung, die `SimRoot` per Portal in
+  den Platz aus `App` setzt, dann „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die Knöpfe der
+  Seitenleisten Messung, Landkarte, Anleitung, Einstellungen zuletzt; der Header bleibt einzeilig, siehe
+  `DESIGN.md`). Die vier
   Simulationen (`src/lib/sims.ts`) sind `Views`: ab `compact:` Tabs im Header, auf dem Telefon in der
   Leiste unten (kurze Namen). Messung, Landkarte und Anleitung sind `Panel` (breit eine Seitenleiste,
   höchstens eine offen); die Anleitung steht unter `wide:` als Karte über dem Bauelement, damit die
@@ -38,6 +40,10 @@ sichtbaren Änderung beide lesen.
   `sims/` die vier Modelle (reine Funktionen: Parameter und Konstanten hinein, Zustand heraus) samt
   Erkennung der Fälle und Hinweise. `effects.ts` nennt für jeden Effekt K1.1 bis K5.16 die Parameter,
   die ihn auslösen: dieselben benutzen die Tests und die Anleitung.
+- `shadows.ts`: Schatten sind gemerkte Einstellungen (Parameter und geänderte Konstanten) mit Farbe;
+  nie zwei mit denselben Einstellungen (Test in `shadows.test.ts`). Das Bild rechnet die Werkbank neu.
+- Jede Achse jedes Diagramms trägt Größe, Formelzeichen und Einheit (`m.axis`, Linsen über
+  `src/sims/axes.ts`); ein neues Diagramm auch.
 - `frame.ts`, `view.ts`, `process.ts`, `transient.ts`, `particles.ts`, `plans.ts` und `draw/` machen
   das Bild: Profile über der Bildschirm-Position, ein Vorgang je Änderung (gespeicherte Lösungen der
   zeitabhängigen Diffusion), Teilchen als reine Funktion der Uhr. Kein Teilchen kommt aus dem Nichts

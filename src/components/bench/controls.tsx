@@ -408,9 +408,14 @@ export function TimeBar({
   isDefault,
   realTime,
   tauMain,
-  short = false,
+  place = 'bench',
 }: {
-  short?: boolean
+  /**
+   * header: im Header (breit); top: oben in der Werkbank (iPad hochkant), beide mit dem Popover nach
+   * unten; bench: über den Quellen; phone: in der Leiste unten, die Schritte mittig und die
+   * Geschwindigkeit rechts (die Gruppe fügt sich in die Zeile ein)
+   */
+  place?: 'header' | 'top' | 'bench' | 'phone'
   paused: boolean
   onPause: () => void
   onStep: (dir: 1 | -1) => void
@@ -423,9 +428,10 @@ export function TimeBar({
   tauMain: number
 }) {
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatNumber(tempo.slow, loc())}`
-  const label = short
-    ? `${paused ? `${m.paused} ` : ''}${ratio}`
-    : `${paused ? m.paused : m.slowMotion} ${tempo.slow === 1 ? '' : ratio}${realTime !== null && realTime > 0 ? ` · ${fmtQ(realTime, 'tau')}` : ''}`
+  // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
+  // Im Header unter 1180 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover
+  const stepHide = place === 'header' ? 'max-[1179px]:hidden' : undefined
+  const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
   const hold = (dir: 1 | -1) => {
     let timer = 0
     const start = () => {
@@ -439,30 +445,34 @@ export function TimeBar({
     return { onPointerDown: start, onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop }
   }
   return (
-    <div className="flex items-center gap-1">
-      <Button variant="ghost" size="icon" aria-label={m.stepBack} {...hold(-1)} onKeyDown={(e) => e.key === 'Enter' && onStep(-1)}>
+    <div className={cn('flex items-center gap-1', place === 'phone' && 'contents')} role="group" aria-label={m.speed}>
+      <div className="flex items-center gap-1">
+      <Button variant="ghost" size="icon" aria-label={m.stepBack} className={stepHide} {...hold(-1)} onKeyDown={(e) => e.key === 'Enter' && onStep(-1)}>
         <StepBack />
       </Button>
       <Button variant="ghost" size="icon" aria-label={paused ? m.play : m.pause} onClick={onPause}>
         {paused ? <Play /> : <Pause />}
       </Button>
-      <Button variant="ghost" size="icon" aria-label={m.stepForward} {...hold(1)} onKeyDown={(e) => e.key === 'Enter' && onStep(1)}>
+      <Button variant="ghost" size="icon" aria-label={m.stepForward} className={stepHide} {...hold(1)} onKeyDown={(e) => e.key === 'Enter' && onStep(1)}>
         <StepForward />
       </Button>
+      </div>
       <Popup
         kind="popover"
         title={m.speed}
-        side="top"
+        side={place === 'header' || place === 'top' ? 'bottom' : 'top'}
+        align={place === 'header' || place === 'top' ? 'end' : 'center'}
         className="w-[min(36rem,calc(100vw-2rem))]"
         trigger={
-          <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs">
+          <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs tabular-nums" aria-label={`${m.speed}: ${ratio}${time ? `, ${time}` : ''}${paused ? `, ${m.paused}` : ''}`}>
             <Gauge aria-hidden />
-            {label}
+            {ratio}
+            {time && <span className={cn('text-muted-foreground', place === 'header' && 'hidden min-[1440px]:inline')}>· {time}</span>}
             <ChevronDown aria-hidden className="text-muted-foreground" />
           </Button>
         }
       >
-        <SpeedPanel tempo={tempo} setTempo={setTempo} reset={resetTempo} isDefault={isDefault} tauMain={tauMain} />
+        <SpeedPanel tempo={tempo} setTempo={setTempo} reset={resetTempo} isDefault={isDefault} tauMain={tauMain} onStep={place === 'header' ? onStep : undefined} />
       </Popup>
     </div>
   )
@@ -473,7 +483,22 @@ function stepPos(steps: readonly number[], v: number) {
   return i / (steps.length - 1)
 }
 
-function SpeedPanel({ tempo, setTempo, reset, isDefault, tauMain }: { tempo: Tempo; setTempo: (t: Partial<Tempo>) => void; reset: () => void; isDefault: boolean; tauMain: number }) {
+function SpeedPanel({
+  tempo,
+  setTempo,
+  reset,
+  isDefault,
+  tauMain,
+  onStep,
+}: {
+  tempo: Tempo
+  setTempo: (t: Partial<Tempo>) => void
+  reset: () => void
+  isDefault: boolean
+  tauMain: number
+  /** Einzelschritte auch hier, wenn der Header sie bei knapper Breite ausblendet */
+  onStep?: (dir: 1 | -1) => void
+}) {
   // Zeitlupe als Exponent (1 : 10¹³ … 1 : 1), in Stufen 1, 2, 5; links die stärkste Dehnung
   const slowSteps = [...SLOW_STEPS].reverse()
   const realPerSecond = 1 / tempo.slow
@@ -511,7 +536,19 @@ function SpeedPanel({ tempo, setTempo, reset, isDefault, tauMain }: { tempo: Tem
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.stepSize}</span>
-            <span className="font-mono text-xs">{fmtQ(stepReal, 'tau')}</span>
+            <span className="flex items-center gap-1">
+              <span className="font-mono text-xs">{fmtQ(stepReal, 'tau')}</span>
+              {onStep && (
+                <>
+                  <Button variant="ghost" size="icon-sm" aria-label={m.stepBack} onClick={() => onStep(-1)}>
+                    <StepBack />
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={m.stepForward} onClick={() => onStep(1)}>
+                    <StepForward />
+                  </Button>
+                </>
+              )}
+            </span>
           </div>
           <Track
             pos={stepPos(STEP_SIZES, tempo.step)}

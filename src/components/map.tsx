@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 
 import { fmtQ, formatRef } from '@/components/bench/fields'
 import { paramText } from '@/components/bench/controls'
+import { HtmlSub } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { getLocale, m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
@@ -28,7 +29,7 @@ function axisDef(sim: Sim, key: string, sign: number): AxisDef {
   if (sim === 'bipolar' && key === 'UBC') {
     return {
       key,
-      label: 'U_BC',
+      label: `${m.axis.voltage} U_BC`,
       fromPos: (p) => UBC_MAP.toU(2 * p - 1),
       toPos: (v) => (UBC_MAP.toS(v) + 1) / 2,
       get: (p) => (p.UBE as number) - (p.UCE as number),
@@ -242,14 +243,14 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
       checks
       trigger={
         <button type="button" className="flex h-9 min-w-0 items-center gap-1 rounded-md border px-2 text-left text-sm hover:bg-accent">
-          <span className="truncate">{(which === 0 ? ax : ay).label}</span>
+          <span className="truncate"><HtmlSub text={(which === 0 ? ax : ay).label} /></span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
       }
     >
       {ui.mapAxes.filter((a) => a !== axes[1 - which]).map((a) => (
         <PopupItem key={a} checked={axes[which] === a} onSelect={() => setAxes(which === 0 ? [a, axes[1]] : [axes[0], a])}>
-          {axisDef(sim, a, sign).label}
+          <HtmlSub text={axisDef(sim, a, sign).label} />
         </PopupItem>
       ))}
     </Popup>
@@ -265,6 +266,18 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           {m.axisY}
           {axisMenu(1)}
         </label>
+      </div>
+      <div className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-1 gap-y-1">
+      {/* y-Achse: Titel senkrecht, unten der kleinste, oben der größte Wert */}
+      <div className="relative" aria-hidden>
+        <div
+          className="absolute top-0 left-0 flex origin-top-left items-center justify-between gap-2 font-mono text-[11px] leading-4 text-muted-foreground"
+          style={{ width: size.H, transform: `translateY(${size.H}px) rotate(-90deg)` }}
+        >
+          <span>{ay.text(ay.fromPos(0, constants, mat))}</span>
+          <span className="truncate font-sans"><HtmlSub text={ay.label} /> →</span>
+          <span>{ay.text(ay.fromPos(1, constants, mat))}</span>
+        </div>
       </div>
       <div ref={box} className="relative w-full rounded-lg border bg-card" style={{ height: size.H }}>
         <canvas
@@ -298,10 +311,15 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         <span className="pointer-events-none absolute -top-3 -translate-x-1/2 rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground" style={{ left: `${Math.min(88, Math.max(12, px * 100))}%` }}>
           {ax.text(ax.get(params))}
         </span>
-        <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[11px] text-muted-foreground">{ax.text(ax.fromPos(0, constants, mat))}</span>
-        <span className="pointer-events-none absolute right-2 bottom-1 font-mono text-[11px] text-muted-foreground">{ax.text(ax.fromPos(1, constants, mat))}</span>
-        <span className="pointer-events-none absolute top-1 left-2 font-mono text-[11px] text-muted-foreground">{ay.text(ay.fromPos(1, constants, mat))}</span>
         {(!grid || grid.key !== gridKey) && <span className="absolute inset-0 animate-pulse rounded-lg bg-muted/30" aria-hidden />}
+      </div>
+      {/* x-Achse: links der kleinste, rechts der größte Wert, dazwischen der Titel */}
+      <span aria-hidden />
+      <div aria-hidden className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+        <span>{ax.text(ax.fromPos(0, constants, mat))}</span>
+        <span className="truncate font-sans"><HtmlSub text={ax.label} /> →</span>
+        <span>{ax.text(ax.fromPos(1, constants, mat))}</span>
+      </div>
       </div>
       <div className="flex flex-col gap-1 rounded-lg border bg-card p-3" aria-live="polite">
         <span className="text-xs text-muted-foreground">{m.youAreHere}</span>

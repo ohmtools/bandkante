@@ -10,8 +10,9 @@ import type { Constants } from '@/lib/constants'
 import { effectOf } from '@/lib/effects'
 import { shownRecombination } from '@/lib/plans'
 import type { BipolarState } from '@/lib/sims/bipolar'
+import { SHADOW_VAR } from '@/lib/shadows'
 import type { Detected } from '@/lib/sims/common'
-import type { Params, SimUI } from '@/sims/types'
+import type { Params, ShownShadow, SimUI } from '@/sims/types'
 
 /**
  * Seitenleiste „Messung“: ein Diagramm (der Titel wählt es), die Karte „Effekt“ mit Erklärung, Seite
@@ -25,7 +26,7 @@ export function MeasurementPanel({
   detected,
   chart,
   setChart,
-  shadow,
+  shadows,
   storage,
   transient,
 }: {
@@ -36,14 +37,17 @@ export function MeasurementPanel({
   detected: Detected
   chart: string
   setChart: (c: string) => void
-  shadow: { params: Params; state: unknown } | null
+  shadows: readonly ShownShadow[]
   storage: boolean
   transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }) {
   const [log, setLog] = useState(true)
   const key = ui.charts.includes(chart) ? chart : ui.charts[0]
   const spec = useMemo(() => ui.chart(key, state, params, constants, { log }), [ui, key, state, params, constants, log])
-  const shadowSpec = useMemo(() => (shadow ? ui.chart(key, shadow.state, shadow.params, constants, { log }) : null), [ui, key, shadow, constants, log])
+  const shadowSpecs = useMemo(
+    () => shadows.map((sh) => ({ spec: ui.chart(key, sh.state, sh.params, sh.constants, { log }), color: `var(--${SHADOW_VAR[sh.color]})` })),
+    [ui, key, shadows, log],
+  )
   return (
     <div className="flex flex-col gap-2 pb-4">
       <div className="flex flex-col gap-2 rounded-lg border bg-card px-3 pt-1 pb-3">
@@ -74,7 +78,7 @@ export function MeasurementPanel({
             </Tabs>
           )}
         </div>
-        <Chart spec={spec} shadow={shadowSpec} />
+        <Chart spec={spec} shadows={shadowSpecs} />
         {spec.note && <p className="text-xs text-muted-foreground">{spec.note}</p>}
         <p className="sr-only">{spec.description}</p>
       </div>
@@ -153,8 +157,8 @@ function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t:
   }
   const all = Array.from(tr.j)
   const spec = {
-    x: { label: 't in µs', min: 0, max: tr.times[n - 1] * 1e6 },
-    y: { label: 'j in A/cm²', min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, Math.abs(Math.min(...all)) * 3 || v))) * 1.05 },
+    x: { label: `${m.axis.time} t in µs`, min: 0, max: tr.times[n - 1] * 1e6 },
+    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, Math.abs(Math.min(...all)) * 3 || v))) * 1.05 },
     series: [{ x: xs, y: ys, color: 'fg' as const, width: 2 }],
     guides: Number.isFinite(tr.ts) ? [{ x: tr.ts * 1e6, text: 't_s' }] : [],
     description: m.charts.current,

@@ -21,6 +21,7 @@ import {
 import { crystalTransient } from '@/lib/transient'
 import { crystalFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
+import { lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as CrystalParams
@@ -102,14 +103,14 @@ export const crystalUI: SimUI<CrystalState> = {
     })
   },
   drawLens: (l, s) => {
-    const base = { W: l.W, H: l.H, frame: l.frame, shadow: l.shadow, edges: [], readhead: l.readhead }
+    const base = { W: l.W, H: l.H, frame: l.frame, shadows: l.shadows, edges: [], readhead: l.readhead, axes: lensAxes({ y: m.axis.energyLeft }) }
     const prm = s.params
     if (l.lens === 'bands') {
       const levels = prm.material === 'SiO2' ? undefined : { donor: prm.ND > 0 ? s.eq.dWD || undefined : undefined, acceptor: prm.NA > 0 ? s.eq.dWA || undefined : undefined }
       const w = Math.min(130, l.W * 0.2)
       drawBands(l.ctx, l.pal, { ...base, dots: l.dots, levels, labelX: w + 16 })
-      drawOccupancy(l.ctx, l.pal, 8, 8, w, l.H - 16, { Wg: s.mat.Wg, eta: s.eq.eta, kT: s.mat.UT, lnN: s.eq.lnN, lnP: s.eq.lnP })
-    } else drawDensities(l.ctx, l.pal, { ...base, ni: s.mat.ni, lengths: s.lightOn ? [{ u: prm.lamp, len: Math.min(0.5, s.L / prm.length), label: 'L', dir: 1 }] : [] })
+      drawOccupancy(l.ctx, l.pal, 8, 8, w, l.H - 16, { Wg: s.mat.Wg, eta: s.eq.eta, kT: s.mat.UT, lnN: s.eq.lnN, lnP: s.eq.lnP }, m.axis.occupancy)
+    } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.lightOn ? [{ u: prm.lamp, len: Math.min(0.5, s.L / prm.length), label: 'L', dir: 1 }] : [] })
   },
   transient: (from, to, c) => {
     if (from.params.light === to.params.light && from.params.lamp === to.params.lamp) return null
@@ -179,11 +180,11 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         sg.push(Math.max(r.sigma, 1e-40))
       }
       const here = crystalAtT(prm, c, prm.T)
-      const ticks = [500, 200, 100, 50].map((T) => ({ v: 1000 / T, text: `${T} K` }))
+      const ticks = [300, 100, 50].map((T) => ({ v: 1000 / T, text: `${T} K` }))
       if (key === 'densityT') {
         return {
-          x: { label: '1000/T', ticks },
-          y: { label: 'n in cm⁻³', log: true, min: 1e6 },
+          x: { label: m.axis.temperatureInv, ticks },
+          y: { label: `${m.axis.electronDensity} n in cm⁻³`, log: true, min: 1e6 },
           series: [
             { x: xs, y: n, color: 'el', width: 2, label: 'n' },
             { x: xs, y: ni, color: 'ring', dashed: true, label: 'n_i' },
@@ -193,8 +194,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         }
       }
       return {
-        x: { label: '1000/T', ticks },
-        y: { label: 'σ in S/cm', log: true, min: 1e-12 },
+        x: { label: m.axis.temperatureInv, ticks },
+        y: { label: `${m.axis.conductivity} σ in S/cm`, log: true, min: 1e-12 },
         series: [{ x: xs, y: sg, color: 'fg', width: 2 }],
         point: { x: 1000 / prm.T, y: Math.max(here.sigma, 1e-40) },
         description: m.chartDescription(name, `σ = ${fmtQ(here.sigma, 'sigma')}`),
@@ -215,8 +216,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       }
       const E = Math.max(Math.abs(s.E), 10)
       return {
-        x: { label: 'E in V/cm', log: true },
-        y: { label: 'v_D in cm/s', log: true },
+        x: { label: `${m.axis.field} E in V/cm`, log: true },
+        y: { label: `${m.axis.driftVelocity} v_D in cm/s`, log: true },
         series: [
           { x: xs, y: vn, color: 'el', width: 2, label: m.electrons },
           { x: xs, y: vp, color: 'ho', width: 2, label: m.holes },
@@ -237,8 +238,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       }
       const N = Math.max(prm.ND + prm.NA, 1e13)
       return {
-        x: { label: 'N in cm⁻³', log: true },
-        y: { label: 'μ in cm²/(V·s)', log: true },
+        x: { label: `${m.axis.doping} N in cm⁻³`, log: true },
+        y: { label: `${m.axis.mobility} μ in cm²/(V·s)`, log: true },
         series: [
           { x: xs, y: un, color: 'el', width: 2, label: 'μ_n' },
           { x: xs, y: up, color: 'ho', width: 2, label: 'μ_p' },
@@ -252,8 +253,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       const bars = MATERIALS.map((mat) => ({ label: mat === 'SiO2' ? 'SiO₂' : mat, v: materialAt(c, mat, 300).Wg, color: (mat === 'SiO2' ? 'ring' : 'fg') as 'fg' | 'ring', highlight: mat === prm.material }))
       bars.splice(5, 0, { label: 'Si₃N₄', v: 5.1, color: 'ring' as const, highlight: false })
       return {
-        x: { label: '' },
-        y: { label: 'W_g in eV', min: 0, max: 9 },
+        x: { label: m.material },
+        y: { label: `${m.axis.bandGap} W_g in eV`, min: 0, max: 9 },
         series: [],
         bars,
         guides: [{ y: 4, text: m.metalLimit }],

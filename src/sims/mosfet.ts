@@ -18,6 +18,7 @@ import {
 } from '@/lib/sims/mosfet'
 import { mosfetFrame, WELL } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
+import { lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as MosfetParams
@@ -131,16 +132,19 @@ export const mosfetUI: SimUI<MosfetState> = {
         n: cr.n,
         p: cr.p,
         rho: cr.rho,
-        shadow: null,
+        shadows: l.shadows.flatMap((sh) => {
+          const c = (sh.state as typeof s).cross
+          return c ? [{ y: c.y, WL: c.WL, WV: c.WV, color: sh.color }] : []
+        }),
         labels: { gate: m.gate, oxide: m.oxide, substrate: `${m.substrate} · ${m.surface[cr.state]}` },
+        axes: lensAxes({ x: m.axis.depth, y: m.axis.energySubstrate, y2: m.axis.densitiesLog }),
       })
     } else {
-      const shadowFrame = l.shadow
       drawAlong(l.ctx, l.pal, {
         W: l.W,
         H: l.H,
         frame: l.frame,
-        shadow: shadowFrame,
+        shadows: [],
         edges: [WELL, 1 - WELL],
         readhead: WELL + (1 - 2 * WELL) * prm.cut,
         U: s.Ux,
@@ -148,8 +152,12 @@ export const mosfetUI: SimUI<MosfetState> = {
         WLs: s.profiles?.WL ?? s.Ux,
         ch0: WELL,
         ch1: 1 - WELL,
-        shadowU: shadowFrame ? null : null,
+        shadowLines: l.shadows.map((sh) => {
+          const o = sh.state as typeof s
+          return { U: o.Ux, Q: o.Qx, WLs: o.profiles?.WL ?? o.Ux, color: sh.color }
+        }),
         labels: { U: 'U', Q: 'Q_K', W: 'W_L' },
+        axes: lensAxes({ x: m.axis.positionChannel, rows: [m.axis.channelVoltage, m.axis.channelCharge, m.axis.channelBand] }),
       })
     }
   },
@@ -209,9 +217,9 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       }
       series.push({ x: satX, y: satY, color: 'fermi', dashed: true, label: 'U_DSsat' })
       return {
-        x: { label: sg > 0 ? 'U_DS in V' : '−U_DS in V', min: -1, max: 5 },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, min: -1, max: 5 },
         // die Substratdiode fällt nach unten aus dem Bild; die Kennlinien bleiben lesbar
-        y: { label: sg > 0 ? 'I_D in A/µm' : '−I_D in A/µm', min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
+        y: { label: `${m.axis.drainCurrent} ${sg > 0 ? 'I_D' : '−I_D'} in A/µm`, min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
         series,
         point: { x: prm.UDS, y: s.ID },
         description: m.chartDescription(name, `U_DS = ${fmtQ(sg * prm.UDS, 'UDS')}, I_D = ${fmtQ(sg * s.ID, 'ID')}`),
@@ -231,8 +239,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       }
       const gmb = Math.abs(s.ID) / s.mat.UT
       return {
-        x: { label: 'U_GS', ticks: voltageTicks(MOS_UGS, [-3, -1, 0, 1, 3]), min: -1, max: 1 },
-        y: { label: log ? '|I_D| in A/µm' : 'I_D in A/µm', log },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_GS' : '−U_GS'} in V`, ticks: voltageTicks(MOS_UGS, [-3, -1, 0, 1, 3]), min: -1, max: 1 },
+        y: { label: `${m.axis.drainCurrent} ${log ? '|I_D|' : 'I_D'} in A/µm`, log },
         series: [
           { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
           ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m' }]),

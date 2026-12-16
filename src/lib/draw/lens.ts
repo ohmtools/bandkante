@@ -1,22 +1,115 @@
 // Die Linse: ein Diagramm über derselben x-Achse wie das Bauelement (u · Breite). Bänder mit
 // Quasi-Fermi-Niveaus und Trägern auf den Bandkanten, Feld und Ladung, Dichten logarithmisch. Ein
-// Schatten (eingefrorenes Bild) liegt dünn und grau darunter.
+// Schatten (eingefrorene Einstellungen) liegt dünn in seiner Farbe darunter, mehrere übereinander.
 import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
 import type { Frame } from '@/lib/frame'
 import type { Dot } from '@/lib/particles'
+
+/** Ein Schatten in der Linse: sein Bild und seine Farbe (Canvas-Farbe) */
+export type ShadowLine = { frame: Frame; color: string }
+
+/**
+ * Beschriftung der Achsen (Texte kommen aus der Oberfläche): x unten rechts, y oben links, bei
+ * Linsen mit Zeilen je Zeile ein Titel; Zahlen mit dem Dezimalzeichen der Sprache.
+ */
+export type LensAxes = {
+  x: string
+  y?: string
+  rows?: readonly string[]
+  /** zweiter Titel (MOSFET quer: die Dichten unten) */
+  y2?: string
+  fmt: (v: number) => string
+}
 
 export type LensBase = {
   W: number
   H: number
   frame: Frame
-  shadow: Frame | null
+  axes?: LensAxes
+  shadows: readonly ShadowLine[]
   /** Ränder der RLZ in u, gestrichelt durch die Linse */
   edges: number[]
   readhead: number | null
 }
 
-const TOP = 16
-const BOTTOM = 12
+// Oben Platz für den Titel der y-Achse, unten für den der x-Achse
+const TOP = 24
+const BOTTOM = 18
+const AXIS_FONT = '11px "Geist Variable", system-ui, sans-serif'
+const AXIS_SUB = '9px "Geist Variable", system-ui, sans-serif'
+
+/** Achsentitel mit Indizes („Q_K“ → Q mit tiefgestelltem K), auf hellem Grund lesbar */
+export function axisText(ctx: CanvasRenderingContext2D, pal: Palette, text: string, x: number, y: number, align: 'left' | 'right' = 'left') {
+  const parts: { t: string; sub: boolean }[] = []
+  const re = /_([A-Za-z0-9]+)/g
+  let last = 0
+  for (let mt = re.exec(text); mt; mt = re.exec(text)) {
+    if (mt.index > last) parts.push({ t: text.slice(last, mt.index), sub: false })
+    parts.push({ t: mt[1], sub: true })
+    last = mt.index + mt[0].length
+  }
+  if (last < text.length) parts.push({ t: text.slice(last), sub: false })
+  const width = parts.reduce((a, q) => {
+    ctx.font = q.sub ? AXIS_SUB : AXIS_FONT
+    return a + ctx.measureText(q.t).width
+  }, 0)
+  let cx = align === 'right' ? x - width : x
+  ctx.save()
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = alpha(pal.card, 0.8)
+  ctx.fillRect(cx - 2, y - 10, width + 4, 14)
+  ctx.fillStyle = pal.mutedFg
+  for (const q of parts) {
+    ctx.font = q.sub ? AXIS_SUB : AXIS_FONT
+    ctx.fillText(q.t, cx, q.sub ? y + 3 : y)
+    cx += ctx.measureText(q.t).width
+  }
+  ctx.restore()
+}
+
+/** Zahlen an einer Achse rechts innen, dünne Gitterlinien */
+function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0) {
+  const span = hi - lo
+  const raw = span / 4
+  const mag = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw) ?? raw
+  ctx.save()
+  ctx.font = MONO
+  ctx.textAlign = 'right'
+  ctx.fillStyle = pal.hour
+  for (let v = Math.ceil((lo - ref) / step) * step; v <= hi - ref + 1e-9; v += step) {
+    const yy = y(v + ref)
+    if (yy < TOP - 2 || yy > 9999) continue
+    ctx.strokeStyle = pal.grid
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(0, Math.round(yy) + 0.5)
+    ctx.lineTo(W, Math.round(yy) + 0.5)
+    ctx.stroke()
+    ctx.fillText(fmt(Math.abs(v) < step * 1e-6 ? 0 : v), W - 4, yy - 3)
+  }
+  ctx.restore()
+}
+
+/** Zahl rechts an einer Achse, auf hellem Grund lesbar */
+function tickText(ctx: CanvasRenderingContext2D, pal: Palette, text: string, x: number, y: number) {
+  ctx.save()
+  ctx.font = MONO
+  ctx.textAlign = 'right'
+  const w = ctx.measureText(text).width
+  ctx.fillStyle = alpha(pal.card, 0.8)
+  ctx.fillRect(x - w - 2, y - 10, w + 4, 13)
+  ctx.fillStyle = pal.hour
+  ctx.fillText(text, x, y)
+  ctx.restore()
+}
+
+function axisTitles(ctx: CanvasRenderingContext2D, pal: Palette, b: LensBase) {
+  if (!b.axes) return
+  if (b.axes.y) axisText(ctx, pal, b.axes.y, 6, 14)
+  axisText(ctx, pal, b.axes.x, b.W - 6, b.H - 5, 'right')
+}
 
 function xs(frame: Frame, W: number): Float64Array {
   return frame.u.map((u) => u * W)
@@ -67,14 +160,16 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   const { W, H, frame } = sc
   ctx.clearRect(0, 0, W, H)
   const X = xs(frame, W)
-  const [lo, hi] = sc.fixed ?? range([frame.WL, frame.WV, frame.WFn, frame.WFp, ...(sc.shadow ? [sc.shadow.WL, sc.shadow.WV] : [])], 0.12)
+  const [lo, hi] = sc.fixed ?? range([frame.WL, frame.WV, frame.WFn, frame.WFp, ...sc.shadows.flatMap((sh) => [sh.frame.WL, sh.frame.WV])], 0.12)
   const y = (W_: number) => TOP + (1 - (W_ - lo) / (hi - lo)) * (H - TOP - BOTTOM)
+  // Zahlen der Energie, 0 beim Fermi-Niveau links
+  if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0])
   frameEdges(ctx, pal, sc)
-  if (sc.shadow) {
-    ctx.strokeStyle = pal.ring
+  for (const sh of sc.shadows) {
+    ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
-    const SX = xs(sc.shadow, W)
-    for (const arr of [sc.shadow.WL, sc.shadow.WV]) {
+    const SX = xs(sh.frame, W)
+    for (const arr of [sh.frame.WL, sh.frame.WV]) {
       polyline(ctx, SX, arr.map(y))
       ctx.stroke()
     }
@@ -126,11 +221,21 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   const li = Math.min(N - 1, Math.round((lx / W) * (N - 1)) + 2)
   drawSymbol(ctx, pal.mutedFg, 'W_L', lx, y(frame.WL[li]) - 8)
   drawSymbol(ctx, pal.mutedFg, 'W_V', lx, y(frame.WV[li]) + 18)
-  drawSymbol(ctx, pal.fermi, same ? 'W_F' : 'W_Fn', W - 6, y(frame.WFn[N - 3]) - 6, 'right')
-  if (!same) drawSymbol(ctx, pal.fermi, 'W_Fp', W - 6, y(frame.WFp[N - 3]) + 16, 'right')
+  // rechts stehen die Zahlen der Energie: W_F davor
+  const fx = sc.axes ? W - 40 : W - 6
+  const fi = Math.round(((fx - 10) / W) * (N - 1))
+  drawSymbol(ctx, pal.fermi, same ? 'W_F' : 'W_Fn', fx, y(frame.WFn[fi]) - 6, 'right')
+  if (!same) drawSymbol(ctx, pal.fermi, 'W_Fp', fx, y(frame.WFp[fi]) + 16, 'right')
+  // neben einem Einschub links (Halbleiter: Besetzung) beginnt der Titel rechts davon
+  if (sc.axes?.y) axisText(ctx, pal, sc.axes.y, sc.labelX ?? 6, 14)
+  if (sc.axes) axisText(ctx, pal, sc.axes.x, W - 6, H - 5, 'right')
 }
 
-export type FieldScene = LensBase & { labels: { rho: string; E: string; phi: string } }
+export type FieldScene = LensBase & {
+  labels: { rho: string; E: string; phi: string }
+  /** Faktor je Zeile von der Einheit im Bild zur Einheit im Titel (E: V/cm → kV/cm) */
+  rowScale?: [number, number, number]
+}
 
 /** Feld und Ladung: ϱ als Kästen, E als Dreieck mit heller Fläche, φ als Linie */
 export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: FieldScene) {
@@ -140,8 +245,8 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
   frameEdges(ctx, pal, sc)
   const band = (H - TOP - BOTTOM) / 3
   const rows = [TOP, TOP + band, TOP + 2 * band]
-  const draw = (arr: Float64Array, shadow: Float64Array | null, row: number, color: string, fill: string | null, sym: string) => {
-    const [lo, hi] = range([arr, ...(shadow ? [shadow] : []), [0]], 0.1)
+  const draw = (arr: Float64Array, pick: (f: Frame) => Float64Array, row: number, color: string, fill: string | null, sym: string) => {
+    const [lo, hi] = range([arr, ...sc.shadows.map((sh) => pick(sh.frame)), [0]], 0.1)
     const mag = Math.max(Math.abs(lo), Math.abs(hi))
     const y0 = row + band / 2
     const y = (v: number) => y0 - (v / mag) * (band / 2 - 4)
@@ -151,10 +256,10 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     ctx.moveTo(0, Math.round(y0) + 0.5)
     ctx.lineTo(W, Math.round(y0) + 0.5)
     ctx.stroke()
-    if (shadow && sc.shadow) {
-      ctx.strokeStyle = pal.ring
+    for (const sh of sc.shadows) {
+      ctx.strokeStyle = sh.color
       ctx.lineWidth = 1.5
-      polyline(ctx, xs(sc.shadow, W), shadow.map(y))
+      polyline(ctx, xs(sh.frame, W), pick(sh.frame).map(y))
       ctx.stroke()
     }
     if (fill) {
@@ -170,7 +275,18 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     ctx.lineWidth = 2
     polyline(ctx, X, arr.map(y))
     ctx.stroke()
-    drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
+    rowLabel(row, row === rows[1] ? 1 : 2, mag, sym)
+  }
+  // Titel der Zeile oben links, Größtwert oben und unten rechts
+  const rowLabel = (row: number, k: number, mag: number, sym: string) => {
+    const y0 = row + band / 2
+    const f = sc.rowScale?.[k] ?? 1
+    if (sc.axes?.rows?.[k]) {
+      axisText(ctx, pal, sc.axes.rows[k], 6, row + 12)
+      tickText(ctx, pal, `+${sc.axes.fmt(mag * f)}`, W - 4, y0 - (band / 2 - 4) + 10)
+      tickText(ctx, pal, `−${sc.axes.fmt(mag * f)}`, W - 4, y0 + (band / 2 - 4) - 2)
+      tickText(ctx, pal, '0', W - 4, y0 - 3)
+    } else drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
   }
   // ϱ: positive Ladung orange, negative blau
   const [lo, hi] = range([frame.rho, [0]], 0.1)
@@ -199,9 +315,10 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     ctx.lineTo(X[i + 1], y0 - h)
     ctx.stroke()
   }
-  drawSymbol(ctx, pal.mutedFg, sc.labels.rho, 6, rows[0] + 14)
-  draw(frame.E, sc.shadow?.E ?? null, rows[1], pal.field, alpha(pal.field, 0.15), sc.labels.E)
-  draw(frame.phi, sc.shadow?.phi ?? null, rows[2], pal.fg, null, sc.labels.phi)
+  rowLabel(rows[0], 0, mag, sc.labels.rho)
+  draw(frame.E, (f) => f.E, rows[1], pal.field, alpha(pal.field, 0.15), sc.labels.E)
+  draw(frame.phi, (f) => f.phi, rows[2], pal.fg, null, sc.labels.phi)
+  axisTitles(ctx, pal, { ...sc, axes: sc.axes ? { ...sc.axes, y: undefined } : undefined })
 }
 
 export type DensityScene = LensBase & {
@@ -258,13 +375,13 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     drawSymbol(ctx, pal.mutedFg, 'n_i', W - 40, y(sc.ni) - 5, 'right')
   }
   ctx.restore()
-  if (sc.shadow) {
-    ctx.strokeStyle = pal.ring
+  for (const sh of sc.shadows) {
+    ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
-    const SX = xs(sc.shadow, W)
-    polyline(ctx, SX, sc.shadow.n.map(y))
+    const SX = xs(sh.frame, W)
+    polyline(ctx, SX, sh.frame.n.map(y))
     ctx.stroke()
-    polyline(ctx, SX, sc.shadow.p.map(y))
+    polyline(ctx, SX, sh.frame.p.map(y))
     ctx.stroke()
   }
   ctx.lineWidth = 2
@@ -296,6 +413,7 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     ctx.stroke()
     drawSymbol(ctx, pal.mutedFg, l.label, (x0 + x1) / 2 - 6, yy - 5)
   }
+  axisTitles(ctx, pal, sc)
 }
 
 function sup(n: number): string {
@@ -376,6 +494,7 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.fillText(sc.labels[2], bm + t3 + 14, H * 0.7)
   ctx.textAlign = 'right'
   ctx.fillText(sc.labels[3], W - 8, H * 0.8 - 6)
+  axisTitles(ctx, pal, sc)
 }
 
 export type CrossScene = {
@@ -391,8 +510,10 @@ export type CrossScene = {
   n: Float64Array
   p: Float64Array
   rho: Float64Array
-  shadow: { WL: Float64Array; WV: Float64Array } | null
+  /** Schatten: ihre Bänder über derselben Tiefe */
+  shadows: readonly { y: Float64Array; WL: Float64Array; WV: Float64Array; color: string }[]
   labels: { gate: string; oxide: string; substrate: string }
+  axes?: LensAxes
 }
 
 /** MOSFET quer unter dem Gate: von links Gate, Oxid, Substrat; darunter klein log n, log p */
@@ -405,8 +526,8 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   const depth = sc.y[sc.y.length - 1]
   const X = sc.y.map((yy) => x0 + (yy / depth) * (W - x0))
   const top = H * 0.62
-  const [lo, hi] = range([sc.WL, sc.WV, [sc.WFn, sc.WFgate, 0]], 0.12)
-  const ey = (v: number) => 12 + (1 - (v - lo) / (hi - lo)) * (top - 20)
+  const [lo, hi] = range([sc.WL, sc.WV, [sc.WFn, sc.WFgate, 0], ...sc.shadows.flatMap((sh) => [sh.WL, sh.WV])], 0.12)
+  const ey = (v: number) => TOP + (1 - (v - lo) / (hi - lo)) * (top - TOP - 8)
   // Gate (Metall), Oxid
   ctx.fillStyle = alpha(pal.ring, 0.35)
   ctx.fillRect(0, 0, gateW, top)
@@ -442,12 +563,14 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.moveTo(gateW, ey(sc.WL[0] + sc.Uox))
   ctx.lineTo(x0, ey(sc.WL[0]))
   ctx.stroke()
-  if (sc.shadow) {
-    ctx.strokeStyle = pal.ring
+  for (const sh of sc.shadows) {
+    const SD = sh.y[sh.y.length - 1]
+    const SX = sh.y.map((yy) => x0 + (yy / SD) * (W - x0))
+    ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
-    polyline(ctx, X, sc.shadow.WL.map(ey))
+    polyline(ctx, SX, sh.WL.map(ey))
     ctx.stroke()
-    polyline(ctx, X, sc.shadow.WV.map(ey))
+    polyline(ctx, SX, sh.WV.map(ey))
     ctx.stroke()
   }
   ctx.strokeStyle = pal.fg
@@ -456,8 +579,18 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.stroke()
   polyline(ctx, X, sc.WV.map(ey))
   ctx.stroke()
-  drawSymbol(ctx, pal.mutedFg, 'W_L', W - 30, ey(sc.WL[sc.WL.length - 1]) - 6)
-  drawSymbol(ctx, pal.mutedFg, 'W_V', W - 30, ey(sc.WV[sc.WV.length - 1]) + 16)
+  drawSymbol(ctx, pal.mutedFg, 'W_L', W - (sc.axes ? 60 : 30), ey(sc.WL[sc.WL.length - 1]) - 6)
+  drawSymbol(ctx, pal.mutedFg, 'W_V', W - (sc.axes ? 60 : 30), ey(sc.WV[sc.WV.length - 1]) + 16)
+  if (sc.axes) {
+    // Zahlen der Energie rechts im Substrat, 0 bei W_F im Substrat; Titel über dem Substrat
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(x0, 0, W - x0, top)
+    ctx.clip()
+    rightTicks(ctx, pal, W, lo, hi, ey, sc.axes.fmt, 0)
+    ctx.restore()
+    if (sc.axes.y) axisText(ctx, pal, sc.axes.y, x0 + 6, 14)
+  }
   // klein: log n, log p über der Tiefe
   const by = top + 8
   const bh = H - by - 6
@@ -473,6 +606,20 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.strokeStyle = pal.ho
   polyline(ctx, X, sc.p.map(dy))
   ctx.stroke()
+  if (sc.axes) {
+    // Dekaden der Dichten rechts, Titel oben links, Tiefe unten rechts
+    ctx.font = MONO
+    ctx.textAlign = 'right'
+    ctx.fillStyle = pal.hour
+    const stepDec = dh - dl > 12 ? 6 : dh - dl > 6 ? 3 : 1
+    for (let d = Math.ceil(dl / stepDec) * stepDec; d <= dh; d += stepDec) {
+      const yy = by + 3 + (1 - (d - dl) / (dh - dl)) * (bh - 6)
+      if (yy < by + 24 || yy > by + bh - 4) continue
+      ctx.fillText(`10${sup(d)}`, W - 4, yy + 4)
+    }
+    if (sc.axes.y2) axisText(ctx, pal, sc.axes.y2, x0 + 6, by + 14)
+    axisText(ctx, pal, sc.axes.x, W - 6, H - 10, 'right')
+  }
   ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
   ctx.fillStyle = pal.mutedFg
   ctx.textAlign = 'center'
@@ -489,7 +636,10 @@ export type AlongScene = LensBase & {
   WLs: Float64Array
   ch0: number
   ch1: number
-  shadowU: Float64Array | null
+  /** Schatten: Spannung, Ladung und W_L im Kanal */
+  shadowLines: readonly { U: ArrayLike<number>; Q: ArrayLike<number>; WLs: ArrayLike<number>; color: string }[]
+  /** Faktor je Zeile zur Einheit im Titel */
+  rowScale?: [number, number, number]
   labels: { U: string; Q: string; W: string }
 }
 
@@ -502,13 +652,15 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
   const X = Array.from({ length: n }, (_, i) => (sc.ch0 + ((sc.ch1 - sc.ch0) * i) / (n - 1)) * W)
   const band = (H - TOP - BOTTOM) / 3
   const row = (k: number) => TOP + k * band
-  const plot = (arr: ArrayLike<number>, k: number, color: string, sym: string, shadow: ArrayLike<number> | null, fill = false) => {
-    const [lo, hi] = range([arr, ...(shadow ? [shadow] : [])], 0.15)
+  const plot = (arr: ArrayLike<number>, k: number, color: string, sym: string, pick: (l: AlongScene['shadowLines'][number]) => ArrayLike<number>, fill = false) => {
+    const [lo, hi] = range([arr, ...sc.shadowLines.map(pick)], 0.15)
     const y = (v: number) => row(k) + 4 + (1 - (v - lo) / (hi - lo)) * (band - 8)
-    if (shadow) {
-      ctx.strokeStyle = pal.ring
+    for (const sh of sc.shadowLines) {
+      const a = pick(sh)
+      const SX = Array.from({ length: a.length }, (_, i) => (sc.ch0 + ((sc.ch1 - sc.ch0) * i) / Math.max(1, a.length - 1)) * W)
+      ctx.strokeStyle = sh.color
       ctx.lineWidth = 1.5
-      polyline(ctx, X, Array.from(shadow, y))
+      polyline(ctx, SX, Array.from(a, y))
       ctx.stroke()
     }
     if (fill) {
@@ -524,11 +676,18 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
     ctx.lineWidth = 2
     polyline(ctx, X, Array.from(arr, y))
     ctx.stroke()
-    drawSymbol(ctx, pal.mutedFg, sym, 6, row(k) + 14)
+    if (sc.axes?.rows?.[k]) {
+      // Titel der Zeile, kleinster und größter Wert rechts
+      const f = sc.rowScale?.[k] ?? 1
+      axisText(ctx, pal, sc.axes.rows[k], 6, row(k) + 12)
+      tickText(ctx, pal, sc.axes.fmt(hi * f), W - 4, y(hi) + 10)
+      tickText(ctx, pal, sc.axes.fmt(lo * f), W - 4, y(lo) - 2)
+    } else drawSymbol(ctx, pal.mutedFg, sym, 6, row(k) + 14)
   }
-  plot(sc.U, 0, pal.fg, sc.labels.U, sc.shadowU)
-  plot(sc.Q, 1, pal.el, sc.labels.Q, null, true)
-  plot(sc.WLs, 2, pal.fg, sc.labels.W, null)
+  plot(sc.U, 0, pal.fg, sc.labels.U, (l) => l.U)
+  plot(sc.Q, 1, pal.el, sc.labels.Q, (l) => l.Q, true)
+  plot(sc.WLs, 2, pal.fg, sc.labels.W, (l) => l.WLs)
+  axisTitles(ctx, pal, { ...sc, axes: sc.axes ? { ...sc.axes, y: undefined } : undefined })
 }
 
 /** Halbleiter: Besetzung f(W) mal Zustandsdichte, klein links in der Linse */
@@ -540,6 +699,8 @@ export function drawOccupancy(
   w: number,
   h: number,
   p: { Wg: number; eta: number; kT: number; lnN: number; lnP: number },
+  /** Titel der waagrechten Achse (Besetzung f, von 0 bis 1) */
+  title?: string,
 ) {
   ctx.fillStyle = alpha(pal.card, 0.92)
   ctx.strokeStyle = pal.border
@@ -603,5 +764,13 @@ export function drawOccupancy(
   }
   if (Number.isFinite(p.lnN)) area(1, pal.el)
   if (Number.isFinite(p.lnP)) area(-1, pal.ho)
-  drawSymbol(ctx, pal.mutedFg, 'f', x0 + w - 16, y0 + 16)
+  if (title) {
+    axisText(ctx, pal, title, x0 + 4, y0 + 12)
+    ctx.font = MONO
+    ctx.fillStyle = pal.hour
+    ctx.textAlign = 'left'
+    ctx.fillText('0', ax + 2, y0 + h - 4)
+    ctx.textAlign = 'right'
+    ctx.fillText('1', ax + (w - 20), y0 + h - 4)
+  } else drawSymbol(ctx, pal.mutedFg, 'f', x0 + w - 16, y0 + 16)
 }

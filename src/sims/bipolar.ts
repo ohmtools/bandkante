@@ -11,6 +11,7 @@ import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
 import { bipolarFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
+import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as BipolarParams
@@ -122,9 +123,9 @@ export const bipolarUI: SimUI<BipolarState> = {
   drawLens: (l, s) => {
     const z = l.frame.zones
     const edges = [z[1].u0, z[1].u1, z[3].u0, z[3].u1]
-    const base = { W: l.W, H: l.H, frame: l.frame, shadow: l.shadow, edges, readhead: l.readhead }
+    const base = { W: l.W, H: l.H, frame: l.frame, shadows: l.shadows, edges, readhead: l.readhead, axes: lensAxes({ y: m.axis.energyLeft }) }
     if (l.lens === 'bands') drawBands(l.ctx, l.pal, { ...base, dots: l.dots })
-    else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
+    else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, axes: lensAxes({ rows: FIELD_ROWS() }), rowScale: FIELD_SCALE, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
     else if (l.lens === 'currents') {
       const r = shownRecombination(s.alphaT)
       const jE = Math.max(Math.abs(s.j.E), 1e-30)
@@ -134,11 +135,12 @@ export const bipolarUI: SimUI<BipolarState> = {
       const four = Math.abs(s.j.genBC) / jE
       drawCurrents(l.ctx, l.pal, {
         ...base,
+        axes: lensAxes({ y: m.axis.currentWidth }),
         parts: { one: Math.max(0, 1 - three - two), two: exaggerate ? Math.max(two, 0.05) : two, three, four: exaggerate ? Math.max(four, 0.04) : four },
         base: [z[2].u0, z[2].u1],
         labels: ['①', '②', '③', '④'],
       })
-    } else drawDensities(l.ctx, l.pal, { ...base, ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
+    } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
   },
   rows: (s) => [
     { quantity: 'B', formula: 'B', value: s.B },
@@ -188,8 +190,8 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       // Verlängerung bis U_ea
       if (Number.isFinite(s.Uea) && s.Uea > 0 && s.Uea < 1e4) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.C], color: 'ring', dashed: true })
       return {
-        x: { label: sg > 0 ? 'U_CE in V' : '−U_CE in V', min: Number.isFinite(s.Uea) && s.Uea < 60 ? -s.Uea : 0, max: 10 },
-        y: { label: sg > 0 ? 'j_C in A/cm²' : '−j_C in A/cm²', min: 0, max: top * 1.1 },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_CE' : '−U_CE'} in V`, min: Number.isFinite(s.Uea) && s.Uea < 60 ? -s.Uea : 0, max: 10 },
+        y: { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, min: 0, max: top * 1.1 },
         series,
         point: { x: prm.UCE, y: s.j.C },
         guides: Number.isFinite(s.Uea) && s.Uea < 60 ? [{ x: -s.Uea, text: `U_ea = ${fmtQ(s.Uea, 'Uea')}` }] : [],
@@ -209,8 +211,8 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         jb.push(log ? Math.max(Math.abs(st.j.B), 1e-20) : st.j.B)
       }
       return {
-        x: { label: 'U_BE', ticks: voltageTicks(BIPOLAR_UBE, [0, 0.3, 0.6, 0.9]), min: 0, max: 1 },
-        y: { label: 'j in A/cm²', log },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_BE' : '−U_BE'} in V`, ticks: voltageTicks(BIPOLAR_UBE, [0, 0.3, 0.6, 0.9]), min: 0, max: 1 },
+        y: { label: `${m.axis.currentDensity} j in A/cm²`, log },
         series: [
           { x: xs, y: jc, color: 'fg', width: 2, label: 'j_C' },
           { x: xs, y: jb, color: 'fermi', width: 2, label: 'j_B' },
@@ -232,8 +234,8 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         }
       }
       return {
-        x: { label: 'j_C in A/cm²', log: true },
-        y: { label: 'B', min: 0 },
+        x: { label: `${m.axis.collectorCurrent} j_C in A/cm²`, log: true },
+        y: { label: `${m.axis.gain} B`, min: 0 },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         point: s.j.C > 0 ? { x: s.j.C, y: s.B } : undefined,
         description: m.chartDescription(name, `B = ${formatNumber(s.B, loc())}`),
@@ -249,8 +251,8 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         ys.push(b0 / Math.sqrt(1 + (f / s.fbeta) ** 2))
       }
       return {
-        x: { label: 'f in Hz', log: true },
-        y: { label: '|β|', log: true },
+        x: { label: `${m.axis.frequency} f in Hz`, log: true },
+        y: { label: `${m.axis.smallSignalGain} |β|`, log: true },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         guides: [
           { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}` },

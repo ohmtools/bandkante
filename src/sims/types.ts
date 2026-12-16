@@ -4,10 +4,14 @@ import type { Frame } from '@/lib/frame'
 import type { Dot, Flash, Plan } from '@/lib/particles'
 import type { Process } from '@/lib/process'
 import type { QuantityKey } from '@/lib/quantities'
+import type { ShadowColor } from '@/lib/shadows'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
 export type Params = Record<string, unknown>
+
+/** Ein Schatten, wie ihn Linse und Messung zeigen: Einstellungen, gerechneter Zustand, Bild */
+export type ShownShadow = { id: string; params: Params; constants: Constants; color: ShadowColor; state: unknown; frame: Frame }
 
 /** Ein Element der Kopfleiste über dem Bauelement */
 export type HeadItem =
@@ -43,7 +47,8 @@ export type LensCtx = {
   H: number
   lens: string
   frame: Frame
-  shadow: Frame | null
+  /** Schatten: Bild, Zustand der Simulation und Farbe (Canvas) */
+  shadows: readonly { frame: Frame; state: unknown; color: string }[]
   dots: Dot[]
   readhead: number | null
 }

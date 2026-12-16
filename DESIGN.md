@@ -24,11 +24,16 @@ those files.
 
 ## The workbench (wide)
 
-- Header 56px: logo and name, the four simulations as tabs, then (when
-  constants differ from the defaults) "Constants changed" or, with a warning
-  triangle in `warning`, "Results unreliable"; the sidebar buttons
-  (measurement, map, guide) pressed while open, the guide with its name;
-  settings last.
+- Header 56px: logo and name, the four simulations as tabs, then the time
+  controls (step back, pause, step forward, the speed button with a gauge,
+  the ratio "1 : 50 000" and a chevron; no word "slow motion"), a 1px
+  divider, (when constants differ from the defaults) "Constants changed" or,
+  with a warning triangle in `warning`, "Results unreliable"; the sidebar
+  buttons (measurement, map, guide) pressed while open, the guide with its
+  name; settings last. The header must stay one row: below 1440px the status
+  and the guide show only their icon (name in the tooltip) and the speed
+  button leaves out the real time of a process; below 1180px the step buttons
+  move into the speed popover (beside the step size).
 - Below, with `GUTTER`: the environment column (84px: thermometer, two tiles,
   link and reset at the bottom), the stage (the rest, at most 1500px
   wide on very wide windows so charts stay readable) and the sidebar.
@@ -38,9 +43,8 @@ those files.
   junction's "p region" is the menu for metal), the lamp (narrower) or the
   gate source in the middle), the device (flex 200, at least 110px), the dimension row (36px),
   the lens tabs (with a mono hint on the right and the shadow toggle), the
-  lens (flex 250, at least 140px), the time row (badges on the wires, step
-  back, pause, step forward, the slow-motion button with a gauge and a
-  chevron) and the sources (72px).
+  lens (flex 250, at least 140px), the badges on the wires and the sources
+  (72px).
 - Wires are 1.5px `ring` along the 16px margin of the stage; dots in
   `foreground` run on them in conventional current direction, at a speed that
   follows the logarithm of the current; reversed for reverse current,
@@ -117,8 +121,22 @@ those files.
   dot that runs on through the lens; a small mono badge states what holds
   there. With a mouse, hovering shows the same values. In the MOSFET the cut
   is the read head.
-- Shadow: freezes the curves in lens and chart as thin `ring` lines (1.5px),
-  the old operating point as a grey dot.
+- Shadows: "Shadow" freezes the current settings (parameters and changed
+  constants) as a new shadow; its curves lie under lens and chart as thin
+  lines (1.5px) in its colour, its operating point as a dot. Never two with
+  the same settings (the button is greyed out then and a tap says so), at most
+  six. The chevron beside it opens the list: per shadow a colour dot (tap:
+  the seven colours grey `ring`, teal, green, amber, violet, blue, orange from
+  the data tokens), what differs from now ("U = 0.60 V", "as now"), apply its
+  settings, delete; "Delete all". New shadows take the first free colour.
+  Stored per simulation, not in the link; the picture is computed again from
+  the settings (the steady state, not a moment of a process).
+- Axes: every chart names both axes with quantity, symbol and unit
+  ("Current density j_C in A/cm²", indices set low). The lens: the energy
+  "Energy W in eV, 0 at W_F on the left" with numbers on the right, densities
+  with their decades, field and charge and the MOSFET along the channel one
+  title per row with the largest values of that row, "Position x →" at the
+  bottom; the map both axis titles with their first and last value.
 
 ## Sidebars
 
@@ -156,8 +174,8 @@ stays open while sliders move and updates.
   (lifetime, transit time). Storage charge and light on/off are real
   time-dependent diffusion, stored so the picture is a pure function of
   simulation time: a step forward and one back give the same picture.
-- The slow-motion button always shows the stretch ("Slow motion 1 : 50 000"),
-  during a process also the real time. Its popover (a drawer on phones) holds
+- The speed button shows the stretch ("1 : 50 000"), during a process on
+  desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on
   screen, shown as real time), particles and currents (0.25× … 4×) and
   "Adjust automatically" (keeps the main time on screen between 0.15 and 2 s,
@@ -170,18 +188,23 @@ stays open while sliders move and updates.
 
 ## Other steps
 
-- **Phone upright**: tabs at the bottom (short names), the time row and the
-  sources above them in the bar (`ViewControls narrow`). Device 160px high,
-  dimensions, lens tabs (shadow as an icon), the lens fills the rest. The
-  environment, the tiles and the head row are behind the setup button in the
-  time row (a drawer); the slow-motion button shows only the ratio. Sources
+- **Phone upright**: tabs at the bottom (short names), the badges, the time
+  row and the sources above them in the bar (`ViewControls narrow`). The time
+  row: setup button left, the three step buttons in the middle, the speed
+  button (only the ratio) right. Device 160px high, dimensions, the lens as a
+  menu (no tab may run out of the picture) with the shadow icon on the right,
+  the lens fills the rest. The environment, the tiles and the head row are
+  behind the setup button (a drawer). Sources
   without their scale. Measurement and map are pages of their own, the guide
   a card above the device.
 - **Phone sideways** (`short:`): device and lens side by side, both on their
-  own x axis over the same device; the setup button in the time row.
-- **iPad upright** (compact): the stage over the whole width, the thermometer
-  horizontal above it with the tiles beside, the head row below; measurement
-  and map as a sheet from the right.
+  own x axis over the same device; the lens as a menu; the setup button in
+  the time row.
+- **iPad upright** (compact): the stage over the whole width; one row on top
+  with the thermometer (horizontal), the tiles, link and reset, and on the
+  right the time controls (as in the header on desktop); the head row below;
+  above the sources only the badges. Measurement and map as a sheet from the
+  right.
 - **Desktop**: device and lens grow with the window height; the stage is at
   most 1500px wide. Hover shows values, handles have a resize cursor, every
   control works with the arrow keys.

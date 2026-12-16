@@ -16,6 +16,44 @@ const COLORS: Record<Series['color'], string> = {
   red: 'var(--accent-red)',
 }
 
+/** Text mit Indizes: „j_C in A/cm²“ → j mit tiefgestelltem C */
+function splitSub(text: string): { t: string; sub: boolean }[] {
+  const out: { t: string; sub: boolean }[] = []
+  const re = /_([A-Za-z0-9]+)/g
+  let last = 0
+  for (let mt = re.exec(text); mt; mt = re.exec(text)) {
+    if (mt.index > last) out.push({ t: text.slice(last, mt.index), sub: false })
+    out.push({ t: mt[1], sub: true })
+    last = mt.index + mt[0].length
+  }
+  if (last < text.length) out.push({ t: text.slice(last), sub: false })
+  return out
+}
+
+function SvgSub({ text }: { text: string }) {
+  return (
+    <>
+      {splitSub(text).map((p, i) =>
+        p.sub ? (
+          <tspan key={i} baselineShift="sub" fontSize="0.8em">
+            {p.t}
+          </tspan>
+        ) : (
+          <tspan key={i}>{p.t}</tspan>
+        ),
+      )}
+    </>
+  )
+}
+
+export function HtmlSub({ text }: { text: string }) {
+  return (
+    <>
+      {splitSub(text).map((p, i) => (p.sub ? <sub key={i}>{p.t}</sub> : <span key={i}>{p.t}</span>))}
+    </>
+  )
+}
+
 function niceTicks(lo: number, hi: number, n = 4): number[] {
   const span = hi - lo
   if (!(span > 0)) return [lo]
@@ -37,7 +75,10 @@ function sup(n: number): string {
  * gestrichelter Linie zur Achse, Schatten grau. Die Beschreibung mit den aktuellen Werten steht für
  * Screenreader daneben.
  */
-export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSpec; shadow?: ChartSpec | null; height?: number; className?: string }) {
+/** Ein Schatten im Diagramm: seine Kurven in seiner Farbe (CSS) */
+export type ChartShadow = { spec: ChartSpec; color: string }
+
+export function Chart({ spec, shadows = [], height = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
   const clipId = 'clip' + useId().replace(/:/g, '')
   const box = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(260)
@@ -52,8 +93,9 @@ export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSp
   const loc = getLocale()
   const padL = 44
   const padR = 8
-  const padT = 8
-  const padB = 30
+  // Oben steht der Titel der y-Achse, unten unter den Zahlen der der x-Achse
+  const padT = 22
+  const padB = 38
   const H = height
   const xs = spec.series.flatMap((s) => s.x)
   const ys = spec.series.flatMap((s) => s.y).filter((v) => Number.isFinite(v))
@@ -139,11 +181,11 @@ export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSp
           })}
         {zeroY !== null && <line x1={padL} x2={W - padR} y1={zeroY} y2={zeroY} stroke="var(--ring)" />}
         {zeroX !== null && <line x1={zeroX} x2={zeroX} y1={padT} y2={H - padB} stroke="var(--ring)" />}
-        <text x={W - padR} y={H - 2} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">
-          {spec.x.label}
+        <text x={W - padR} y={H - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">
+          <SvgSub text={spec.x.label} />
         </text>
-        <text x={padL} y={padT + 10} className="fill-[var(--muted-foreground)] text-[11px]" dx={4}>
-          {spec.y.label}
+        <text x={0} y={11} className="fill-[var(--muted-foreground)] text-[11px]">
+          <SvgSub text={spec.y.label} />
         </text>
         {/* Balken */}
         {spec.bars?.map((b, i) => {
@@ -165,14 +207,14 @@ export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSp
             <g key={`g${i}`}>
               <line x1={padL} x2={W - padR} y1={py(g.y)} y2={py(g.y)} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
               <text x={W - padR} y={py(g.y) - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">
-                {g.text}
+                <SvgSub text={g.text ?? ''} />
               </text>
             </g>
           ) : g.x !== undefined && Number.isFinite(g.x) ? (
             <g key={`g${i}`}>
               <line x1={px(g.x)} x2={px(g.x)} y1={padT} y2={H - padB} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
               <text x={Math.min(W - padR, Math.max(padL, px(g.x)))} y={padT + 22 + i * 12} textAnchor={px(g.x) > W * 0.6 ? 'end' : 'start'} dx={px(g.x) > W * 0.6 ? -4 : 4} className="fill-[var(--muted-foreground)] font-mono text-[11px]">
-                {g.text}
+                <SvgSub text={g.text ?? ''} />
               </text>
             </g>
           ) : null,
@@ -183,10 +225,14 @@ export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSp
         </clipPath>
         {/* Schatten */}
         <g clipPath={`url(#${clipId})`}>
-          {shadow?.series.map((s, i) => (
-            <path key={`s${i}`} d={path(s)} fill="none" stroke="var(--ring)" strokeWidth={1.5} />
+          {shadows.map((sh, k) => (
+            <g key={`s${k}`}>
+              {sh.spec.series.map((s, i) => (
+                <path key={i} d={path(s)} fill="none" stroke={sh.color} strokeWidth={1.5} opacity={s.color === 'ring' ? 0.5 : 1} />
+              ))}
+              {sh.spec.point && (!yLog || sh.spec.point.y > 0) && <circle cx={px(sh.spec.point.x)} cy={py(sh.spec.point.y)} r={4.5} fill={sh.color} />}
+            </g>
           ))}
-          {shadow?.point && (!yLog || shadow.point.y > 0) && <circle cx={px(shadow.point.x)} cy={py(shadow.point.y)} r={4.5} fill="var(--ring)" />}
           {spec.series.map((s, i) => (
             <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
           ))}
@@ -205,7 +251,7 @@ export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSp
             .map((s) => (
               <span key={s.label} className="inline-flex items-center gap-1">
                 <span aria-hidden className="inline-block h-0.5 w-3 rounded-full" style={{ background: COLORS[s.color] }} />
-                {s.label}
+                <HtmlSub text={s.label ?? ''} />
               </span>
             ))}
         </div>

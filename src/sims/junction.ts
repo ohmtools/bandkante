@@ -13,6 +13,7 @@ import { junctionU } from '@/lib/sims/common'
 import { detectJunction, evaluateJunction, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
 import { junctionTransient } from '@/lib/transient'
 import { junctionFrame, JUNCTION_AT } from '@/lib/view'
+import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const loc = () => getLocale()
@@ -131,16 +132,16 @@ export const junctionUI: SimUI<JunctionState> = {
     const f = l.frame
     const z = f.zones
     const edges = [z[1].u0, z[1].u1]
-    const base = { W: l.W, H: l.H, frame: f, shadow: l.shadow, edges, readhead: l.readhead }
+    const base = { W: l.W, H: l.H, frame: f, shadows: l.shadows, edges, readhead: l.readhead, axes: lensAxes({ y: m.axis.energyLeft }) }
     if (l.lens === 'bands') drawBands(l.ctx, l.pal, { ...base, dots: l.dots })
-    else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
+    else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, axes: lensAxes({ rows: FIELD_ROWS() }), rowScale: FIELD_SCALE, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
     else {
       const prm = s.params
       const lengths = [
         ...(prm.metal ? [] : [{ u: z[0].u1, len: Math.min(1, s.p.L / s.p.wNeutral) * (z[0].u1 - z[0].u0), label: 'L_n', dir: -1 as const }]),
         { u: z[2].u0, len: Math.min(1, s.n.L / s.n.wNeutral) * (z[2].u1 - z[2].u0), label: 'L_p', dir: 1 as const },
       ]
-      drawDensities(l.ctx, l.pal, { ...base, ni: s.mat.ni, lengths, min: 0 })
+      drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths, min: 0 })
     }
   },
   transient: (from, to, c) => {
@@ -213,8 +214,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       }
       const here = { x: map.toS(prm.U), y: log ? Math.abs(s.j.total) : s.j.total }
       return {
-        x: { label: 'U', ticks, min: -1, max: 1 },
-        y: { label: log ? '|j| in A/cm²' : 'j in A/cm²', log },
+        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
+        y: { label: `${m.axis.currentDensity} ${log ? '|j|' : 'j'} in A/cm²`, log },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         point: here,
         scaleToggle: true,
@@ -241,8 +242,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         cd.push(Math.max(st.CD, 1e-15))
       }
       return {
-        x: { label: 'U', ticks, min: -1, max: 1 },
-        y: { label: "C' in F/cm²", log: true },
+        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
+        y: { label: `${m.axis.capacitance} C′ in F/cm²`, log: true },
         series: [
           { x: xs, y: cs, color: 'field', width: 2, label: "C'_s" },
           { x: xs, y: cd, color: 'fermi', width: 2, label: "C'_D" },
@@ -263,8 +264,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       // Verlängerung bis zur U-Achse
       const ext = { x: [xs[xs.length - 1], s.UD], y: [ys[ys.length - 1], 0] }
       return {
-        x: { label: 'U in V' },
-        y: { label: '1/C′_s² in cm⁴/F²' },
+        x: { label: `${m.axis.voltage} U in V` },
+        y: { label: `${m.axis.inverseCapacitance} 1/C′_s² in cm⁴/F²` },
         series: [
           { x: xs, y: ys, color: 'field', width: 2 },
           { x: ext.x, y: ext.y, color: 'ring', dashed: true },
@@ -289,8 +290,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       }
       const fc = 1 / (2 * Math.PI * tau)
       return {
-        x: { label: 'f in Hz', log: true },
-        y: { label: "g'_d, C'_D (normiert)", log: true },
+        x: { label: `${m.axis.frequency} f in Hz`, log: true },
+        y: { label: m.axis.relativeToDc, log: true },
         series: [
           { x: xs, y: g.map((v) => v / s.gd), color: 'fg', width: 2, label: "g'_d" },
           { x: xs, y: cd.map((v) => v / Math.max(s.CD, 1e-30)), color: 'fermi', width: 2, label: "C'_D" },
