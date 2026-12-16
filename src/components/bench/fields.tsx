@@ -52,8 +52,8 @@ export function formatRef(ref: string): string {
 
 /**
  * Wert in einem kleinen Feld (24 px hoch, größere Tippfläche): Feld heißt änderbar. Tippen macht es
- * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix und Einheit (500n, 500 nm,
- * 300m); gültige Zahlen wirken sofort, Enter schließt,
+ * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix (500n, 300m), nie mit
+ * Einheit; gültige Zahlen wirken sofort, Enter schließt,
  * Esc stellt den alten Wert her. Darunter steht der Bereich; Unlesbares und Werte außerhalb werden
  * dort erklärt und nicht übernommen.
  */

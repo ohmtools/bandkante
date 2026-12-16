@@ -64,30 +64,55 @@ describe('Eingabe von Zahlen', () => {
     expect(parseNumber('1e3k')).toBe(1e6)
     expect(parseNumber('-2M')).toBe(-2e6)
   })
-  it('rechnet Präfix und Einheit in die Einheit des Felds um', () => {
-    expect(parseNumber('300m', 'V')).toBeCloseTo(0.3, 12)
-    expect(parseNumber('300 mV', 'V')).toBeCloseTo(0.3, 12)
-    expect(parseNumber('2 V', 'V')).toBe(2)
-    expect(parseNumber('500n', 'µm')).toBeCloseTo(0.5, 12)
-    expect(parseNumber('500 nm', 'µm')).toBeCloseTo(0.5, 12)
-    expect(parseNumber('2mm', 'µm')).toBeCloseTo(2000, 9)
-    expect(parseNumber('3 µm', 'µm')).toBe(3)
-    expect(parseNumber('3um', 'µm')).toBeCloseTo(3, 12)
-    expect(parseNumber('0,1µ', 'nm')).toBeCloseTo(100, 9)
-    expect(parseNumber('10n', 'µs')).toBeCloseTo(0.01, 12)
-    expect(parseNumber('1 ms', 'µs')).toBeCloseTo(1000, 9)
-    expect(parseNumber('500meV', 'eV')).toBeCloseTo(0.5, 12)
-    expect(parseNumber('1,1 eV', 'eV')).toBeCloseTo(1.1, 12)
-    expect(parseNumber('300K', 'K')).toBe(300)
-    expect(parseNumber('50 %', '%')).toBe(50)
-    expect(parseNumber('4,5e14 cm⁻³', 'cm⁻³')).toBe(4.5e14)
-    expect(parseNumber('4,5e14 cm^-3', 'cm⁻³')).toBe(4.5e14)
-    expect(parseNumber('450T', 'cm⁻³')).toBeCloseTo(4.5e14, 0)
-    expect(parseNumber('0,5 V', 'mV')).toBeCloseTo(500, 9)
+  it('setzt den Präfix an die Stelle des Präfixes der Feldeinheit', () => {
+    expect(parseNumber('300m', 'V')).toBe(0.3)
+    expect(parseNumber('2', 'V')).toBe(2)
+    expect(parseNumber('500n', 'µm')).toBe(0.5)
+    expect(parseNumber('2m', 'µm')).toBe(2000)
+    expect(parseNumber('5m', 'µm')).toBe(5000)
+    expect(parseNumber('5 m', 'µm')).toBe(5000)
+    expect(parseNumber('3u', 'µm')).toBe(3)
+    expect(parseNumber('3µ', 'µm')).toBe(3)
+    expect(parseNumber('0,1µ', 'nm')).toBe(100)
+    expect(parseNumber('10n', 'µs')).toBe(0.01)
+    expect(parseNumber('1m', 'µs')).toBe(1000)
+    expect(parseNumber('500m', 'eV')).toBe(0.5)
+    expect(parseNumber('300', 'K')).toBe(300)
+    expect(parseNumber('50', '%')).toBe(50)
+    expect(parseNumber('4,5e14', 'cm⁻³')).toBe(4.5e14)
+    expect(parseNumber('4,5·10^14', 'cm⁻³')).toBe(4.5e14)
+    expect(parseNumber('450T', 'cm⁻³')).toBe(4.5e14)
+    expect(parseNumber('0,5k', 'mV')).toBe(500_000)
+    expect(parseNumber('2', 'mV')).toBe(2)
+    // zusammengesetzte Einheiten haben keinen Präfix, der ersetzt würde: der eingetippte ist ein Faktor
+    expect(parseNumber('300m', 'fF/µm')).toBe(0.3)
+    expect(parseNumber('2k', 'kΩ·µm')).toBe(2000)
   })
   it('lehnt Unlesbares ab', () => {
-    for (const s of ['', 'abc', '1,2,3', 'e14', '4,5e', '5x', 'k', '5 nm', '5c']) expect(parseNumber(s, 'V')).toBeNaN()
-    expect(parseNumber('5 V', 'µm')).toBeNaN()
+    for (const s of ['', 'abc', '1,2,3', 'e14', '4,5e', '5x', 'k', '5c', 'm5', '5mm', '5kk']) expect(parseNumber(s, 'V')).toBeNaN()
+  })
+  it('lehnt Einheiten ab', () => {
+    const cases: [string, string][] = [
+      ['2 V', 'V'],
+      ['300 mV', 'V'],
+      ['2V', 'V'],
+      ['500 nm', 'µm'],
+      ['3 µm', 'µm'],
+      ['3um', 'µm'],
+      ['2mm', 'µm'],
+      ['1 ms', 'µs'],
+      ['500meV', 'eV'],
+      ['1,1 eV', 'eV'],
+      ['300K', 'K'],
+      ['300 K', 'K'],
+      ['50 %', '%'],
+      ['4,5e14 cm⁻³', 'cm⁻³'],
+      ['4,5e14 cm^-3', 'cm⁻³'],
+      ['0,5 V', 'mV'],
+      ['5 nm', 'V'],
+      ['0,3 fF/µm', 'fF/µm'],
+    ]
+    for (const [s, unit] of cases) expect(parseNumber(s, unit), `${s} im ${unit}-Feld`).toBeNaN()
   })
 })
 

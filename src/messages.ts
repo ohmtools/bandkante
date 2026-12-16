@@ -237,7 +237,7 @@ export const de = {
   // Wert eintippen
   range: (a: string, b: string) => `Bereich ${a} bis ${b}`,
   rangeWithNone: (a: string, b: string) => `„ohne“ (0) oder ${a} bis ${b}`,
-  notANumber: 'Keine lesbare Zahl. Beispiele: 4,5e14, 4,5·10^14, 300m oder 2,5k.',
+  notANumber: 'Keine lesbare Zahl. Ohne Einheit, zum Beispiel 4,5e14, 4,5·10^14, 300m oder 2,5k.',
   outOfRange: 'Außerhalb des Bereichs, nicht übernommen.',
   enterValue: (name: string, value: string) => `${name}: ${value}, Wert eingeben`,
   formulaFor: (name: string) => `Formel zu ${name}`,
@@ -580,7 +580,7 @@ export const en: Messages = {
 
   range: (a: string, b: string) => `Range ${a} to ${b}`,
   rangeWithNone: (a: string, b: string) => `“none” (0) or ${a} to ${b}`,
-  notANumber: 'Not a readable number. Examples: 4,5e14, 4,5·10^14, 300m or 2,5k.',
+  notANumber: 'Not a readable number. Without a unit, for example 4,5e14, 4,5·10^14, 300m or 2,5k.',
   outOfRange: 'Out of range, not applied.',
   enterValue: (name: string, value: string) => `${name}: ${value}, enter value`,
   formulaFor: (name: string) => `Formula for ${name}`,

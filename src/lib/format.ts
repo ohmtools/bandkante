@@ -127,29 +127,28 @@ export function formatDensity(v: number, none: string): string {
   return `${formatNumber(v)} cm⁻³`
 }
 
-/** Dezimalpräfixe beim Eintippen; „u“ steht für µ */
+/** Dezimalpräfixe beim Eintippen als Zehnerexponent; „u“ steht für µ */
 const PREFIXES: Record<string, number> = {
-  a: 1e-18,
-  f: 1e-15,
-  p: 1e-12,
-  n: 1e-9,
-  µ: 1e-6,
-  u: 1e-6,
-  m: 1e-3,
-  c: 1e-2,
-  k: 1e3,
-  M: 1e6,
-  G: 1e9,
-  T: 1e12,
-  P: 1e15,
+  a: -18,
+  f: -15,
+  p: -12,
+  n: -9,
+  µ: -6,
+  u: -6,
+  m: -3,
+  k: 3,
+  M: 6,
+  G: 9,
+  T: 12,
+  P: 15,
 }
 
-/** Einfache Einheiten, vor die ein Präfix treten kann (µm, mV, meV, ns, kK …) */
+/** Einfache Einheiten, vor die ein Präfix treten kann (µm, mV, meV, ns …) */
 const BASE_UNITS = new Set(['m', 's', 'V', 'eV', 'A', 'F', 'S', 'Ω', 'Hz', 'W', 'J', 'K'])
 
 /**
  * Gemeinsame Schreibweise für Eingabe und Einheit: ohne Leerraum, echtes µ, ASCII-Minus, „^“ vor
- * Exponenten (cm⁻³ → cm^-3, 10¹⁴ → 10^14, 10^(−3) → 10^-3), Malzeichen als „·“.
+ * Exponenten (10¹⁴ → 10^14, 10^(−3) → 10^-3), Malzeichen als „·“.
  */
 function canonical(input: string): string {
   const fromSup: Record<string, string> = Object.fromEntries(Object.entries(SUP).map(([k, v]) => [v, k]))
@@ -164,12 +163,11 @@ function canonical(input: string): string {
     .replace(/[*×⋅]/g, '·')
 }
 
-/** Präfix und Grundeinheit einer Feldeinheit: „µm“ → m mit 10⁻⁶, „V“ → V mit 1, „cm⁻³“ → keine */
-function splitUnit(unit: string): { base: string; factor: number } | null {
-  if (BASE_UNITS.has(unit)) return { base: unit, factor: 1 }
-  const p = PREFIXES[unit[0]]
-  if (p !== undefined && unit[0] !== 'u' && BASE_UNITS.has(unit.slice(1))) return { base: unit.slice(1), factor: p }
-  return null
+/** Zehnerexponent des Präfixes einer Feldeinheit: „µm“ → −6, „mV“ → −3, „V“ und „cm⁻³“ → 0 */
+function unitExponent(unit: string): number {
+  const u = canonical(unit)
+  const p = PREFIXES[u[0]]
+  return p !== undefined && u[0] !== 'u' && BASE_UNITS.has(u.slice(1)) ? p : 0
 }
 
 /**
@@ -187,33 +185,24 @@ function parsePlain(s: string): number {
 
 /**
  * Liest eine eingetippte Zahl: Dezimalkomma oder -punkt, „4,5e14“, „4,5·10^14“, „4,5×10¹⁴“,
- * „10^(−3)“, „1E-3“, dazu ein Dezimalpräfix („500m“, „2,5k“, „30n“, „5u“ für 5µ). Mit `unit`, der
- * Einheit des Felds, darf auch eine Einheit folgen: im µm-Feld wird „500 nm“ zu 0,5 und „500n“
- * ebenso (der Präfix gilt für die Grundeinheit m), im V-Feld „300m“ zu 0,3. Gibt NaN für Unlesbares.
+ * „10^(−3)“, „1E-3“, dazu ein Dezimalpräfix am Ende („500m“, „2,5k“, „30n“, „5u“ für 5µ). Eine
+ * Einheit darf nicht folgen. `unit` ist die Einheit des Felds: trägt sie selbst einen Präfix, ersetzt
+ * der eingetippte ihn (im µm-Feld ist „500n“ 500 nm, also 0,5; im mV-Feld ist „0,5k“ 500 V, also
+ * 500 000). Gibt NaN für Unlesbares.
  */
 export function parseNumber(input: string, unit = ''): number {
   const s = canonical(input.trim())
   if (!s) return NaN
   const plain = parsePlain(s)
   if (Number.isFinite(plain)) return plain
-  const u = canonical(unit)
-  const split = splitUnit(u)
-  const fieldFactor = split?.factor ?? 1
-  // Endungen, von der längsten Deutung her: die Einheit des Felds, die Grundeinheit, Präfix mit
-  // Grundeinheit, Präfix allein
-  const endings: [string, number][] = []
-  if (u) endings.push([u, 1])
-  if (split) {
-    endings.push([split.base, 1 / fieldFactor])
-    for (const [p, f] of Object.entries(PREFIXES)) endings.push([p + split.base, f / fieldFactor])
-  }
-  for (const [p, f] of Object.entries(PREFIXES)) if (p !== 'c') endings.push([p, f / fieldFactor])
-  for (const [end, factor] of endings) {
-    if (!s.endsWith(end) || s.length === end.length) continue
-    const v = parsePlain(s.slice(0, -end.length))
-    if (Number.isFinite(v)) return v * factor
-  }
-  return NaN
+  const p = PREFIXES[s.slice(-1)]
+  if (p === undefined) return NaN
+  const v = parsePlain(s.slice(0, -1))
+  if (!Number.isFinite(v)) return NaN
+  // ein Schritt mit einer genauen Zehnerpotenz: 300m ist 300 / 1000 = 0,3, nicht 300 · 0,001 und
+  // nicht 500 · 10⁻⁹ / 10⁻⁶ = 0,4999…
+  const k = p - unitExponent(unit)
+  return k < 0 ? v / Number(`1e${-k}`) : v * Number(`1e${k}`)
 }
 
 /** Kurz mit Dezimalpräfix: 50 000 → „50k“, 2·10⁹ → „2G“ (Zeitlupe, wo der Platz knapp ist) */
