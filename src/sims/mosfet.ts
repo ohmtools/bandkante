@@ -270,7 +270,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         y: { label: `${m.axis.drainCurrent} ${log ? '|I_D|' : sg > 0 ? 'I_D' : '−I_D'} in A/µm`, log },
         series: [
           { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
-          ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m' }]),
+          // g_m auf der Achse von I_D: mit 0,5 V malgenommen, damit Größe und Einheit stimmen (A/µm)
+          ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m · 0,5 V' }]),
         ],
         point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.Ich) : s.Ich },
         scaleToggle: true,

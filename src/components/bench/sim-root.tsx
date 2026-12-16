@@ -212,13 +212,13 @@ export function SimRoot(props: Props) {
     return () => window.removeEventListener('bandkante:intro', start)
   }, [sim, reduce])
   const device = useCanvas((ctx, W, H, pal) => {
+    // Schritte zurück dürfen unter 0 gehen (gezeichnet wird ab 0): n zurück und n vor geben dasselbe Bild
     if (intro.current !== null) {
-      const t = intro.current / 3.6
+      const t = Math.max(0, intro.current) / 3.6
       if (t < 1 && !params.metal) {
         drawThought(ctx, pal, W, H, t, 0.42)
         return
       }
-      intro.current = null
     }
     const fr = shownFrame(proc.current, clock.t)
     // vor dem Beginn (Schritt zurück) steht die Uhr unter 0: nicht unter das Überblenden hinaus
@@ -254,7 +254,11 @@ export function SimRoot(props: Props) {
       last = ts
       const tp = tempoRef.current
       clock.advance(dt, tp.slow, tp.particles, reduce)
-      if (intro.current !== null && !clock.paused) intro.current += dt
+      // vorbei ist es erst, wenn es ohne Pause zu Ende läuft (in der Pause bleibt es zurückschrittweise)
+      if (intro.current !== null && !clock.paused) {
+        intro.current += dt
+        if (intro.current > 3.6) intro.current = null
+      }
       const tShown = Math.min(clock.t, proc.current.duration)
       const moved = tShown !== shownT || clock.phase !== lastPhase || proc.current !== shownProc || intro.current !== null
       shownT = tShown
@@ -313,7 +317,7 @@ export function SimRoot(props: Props) {
       const tp = tempoRef.current
       clock.step(dir, tp.step, tp.slow, tp.particles)
       // auch das Gedankenexperiment geht um einen Schritt weiter oder zurück
-      if (intro.current !== null) intro.current = Math.max(0, intro.current + dir * tp.step)
+      if (intro.current !== null) intro.current += dir * tp.step
       setTick((x) => x + 1)
     },
     [clock],

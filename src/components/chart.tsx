@@ -214,12 +214,18 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
           ))}
         </g>
-        {spec.point && Number.isFinite(spec.point.y) && (!yLog || spec.point.y > 0) && ty(spec.point.y) >= Y0 - 1e-9 && (
-          <g>
-            <line x1={px(spec.point.x)} x2={px(spec.point.x)} y1={py(spec.point.y)} y2={zeroY ?? H - padB} stroke="var(--accent-red)" strokeDasharray="2 3" />
-            <circle cx={px(spec.point.x)} cy={py(spec.point.y)} r={5.5} fill="var(--accent-red)" stroke="var(--card)" strokeWidth={2} />
-          </g>
-        )}
+        {spec.point && Number.isFinite(spec.point.x) && Number.isFinite(spec.point.y) && (() => {
+          // logarithmisch liegt 0 (j = 0 im Gleichgewicht) oder ein Wert unter der Achse am unteren Rand:
+          // der Arbeitspunkt bleibt sichtbar
+          const below = yLog && (spec.point.y <= 0 || ty(spec.point.y) < Y0)
+          const cy = below ? H - padB : py(spec.point.y)
+          return (
+            <g>
+              <line x1={px(spec.point.x)} x2={px(spec.point.x)} y1={cy} y2={zeroY ?? H - padB} stroke="var(--accent-red)" strokeDasharray="2 3" />
+              <circle cx={px(spec.point.x)} cy={cy} r={5.5} fill="var(--accent-red)" stroke="var(--card)" strokeWidth={2} />
+            </g>
+          )
+        })()}
       </svg>
       {spec.series.some((s) => s.label) && (
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">

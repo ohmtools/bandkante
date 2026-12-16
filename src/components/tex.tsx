@@ -46,12 +46,15 @@ export function Tex({ math, display = false, className }: TexProps) {
   // außerhalb der Tailwind-Layer und gewinnt sonst, deshalb `!`.
   const cls = cn(
     display &&
-      'relative block overflow-x-auto overflow-y-hidden [&_.katex-display]:my-2! [&_.katex-display>.katex]:text-left!',
+      'relative block overflow-x-auto overflow-y-hidden rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_.katex-display]:my-2! [&_.katex-display>.katex]:text-left!',
     className,
   )
+  // Abgesetzte Formeln sind auf dem Telefon breiter als ihr Platz und scrollen: fokussierbar, damit
+  // auch die Tastatur sie verschieben kann
+  const focus = display ? 0 : undefined
   // Bis KaTeX da ist leer; schlägt das Laden fehl, die Formel als Quelltext
   if (html === undefined) {
     return <span className={cn(cls, failed && 'font-mono')}>{failed && math}</span>
   }
-  return <span className={cls} dangerouslySetInnerHTML={{ __html: html }} />
+  return <span className={cls} tabIndex={focus} dangerouslySetInnerHTML={{ __html: html }} />
 }
