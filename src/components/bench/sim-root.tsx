@@ -1,4 +1,4 @@
-import { Copy, Ghost, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, Ghost, Link2, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
@@ -64,13 +64,17 @@ type Props = {
   children?: ReactNode
 }
 
+/** Enden der Skala einer Quelle mit Einheit, die 0 in der Mitte */
+const ends = (a: number, b: number) => [`−${formatTrim(a, loc())} V`, '0', `+${formatTrim(b, loc())} V`]
+/** Beim gespiegelten Regler (pnp, pFET) tauschen die Enden ihr Vorzeichen */
+const flipTicks = (t: string[], sign: number) => (sign < 0 ? t.map((s) => (s[0] === '−' ? `+${s.slice(1)}` : s[0] === '+' ? `−${s.slice(1)}` : s)) : t)
 const SOURCE_TICKS: Record<string, (p: Params) => string[]> = {
-  U: (p) => (p.material === undefined || 'length' in p ? ['−20', '0', '20'] : ['−16', '0', `${formatTrim(p.material === 'GaN' ? 3.6 : p.material === 'GaAs' ? 1.5 : 1, loc())}`]),
-  UBE: () => ['−5', '0', formatTrim(0.9, loc())],
-  UCE: () => ['−2', '0', '10'],
-  UDS: () => ['−1', '0', '5'],
-  UBS: () => ['−3', '0', formatTrim(0.5, loc())],
-  UGS: () => ['−3', '0', '3'],
+  U: (p) => (p.material === undefined || 'length' in p ? ends(20, 20) : ends(16, p.material === 'GaN' ? 3.6 : p.material === 'GaAs' ? 1.5 : 1)),
+  UBE: () => ends(5, 0.9),
+  UCE: () => ends(2, 10),
+  UDS: () => ends(1, 5),
+  UBS: () => ends(3, 0.5),
+  UGS: () => ends(3, 3),
 }
 
 export function SimRoot(props: Props) {
@@ -308,7 +312,7 @@ export function SimRoot(props: Props) {
   const linkButtons = (
     <div className="flex gap-1">
       <IconTip label={m.copyLink} onClick={props.onCopyLink}>
-        <Copy />
+        <Link2 />
       </IconTip>
       <IconTip label={m.resetTip} onClick={props.onReset}>
         <RotateCcw />
@@ -320,18 +324,34 @@ export function SimRoot(props: Props) {
     if (h.kind === 'lamp') return <LampControl key={i} sim={sim} params={params} setParams={setParams} constants={constants} />
     if (h.kind === 'gate')
       return (
-        <div key={i} className="rounded-lg border border-ring px-3 pt-1">
-          <ParamSlider sim={sim} k="UGS" params={params} setParams={setParams} constants={constants} label={m.gateVoltage} marks={marksMemo.UGS} sign={sign} />
+        <div key={i} className="rounded-lg border border-ring px-3 py-1">
+          <ParamSlider sim={sim} k="UGS" params={params} setParams={setParams} constants={constants} label={m.gateVoltage} marks={marksMemo.UGS} sign={sign} centered />
+          <div aria-hidden className="flex justify-between font-mono text-[11px] leading-3 text-muted-foreground">
+            {flipTicks(SOURCE_TICKS.UGS(params), sign).map((t, j) => (
+              <span key={j}>{t}</span>
+            ))}
+          </div>
         </div>
       )
-    if (sim === 'junction' && h.key === 'NA' && params.metal) return <ContactChoice key={i} params={params} setParams={setParams} />
+    const contact = sim === 'junction' && h.key === 'NA'
+    if (contact && params.metal) return <ContactChoice key={i} params={params} setParams={setParams} />
     return (
-      <div key={i} className="flex min-w-0 flex-col">
-        <ParamSlider sim={sim} k={h.key} params={params} setParams={setParams} constants={constants} label={h.label()} />
-        {sim === 'junction' && h.key === 'NA' && <ContactChoice params={params} setParams={setParams} small />}
-      </div>
+      <ParamSlider
+        key={i}
+        sim={sim}
+        k={h.key}
+        params={params}
+        setParams={setParams}
+        constants={constants}
+        label={h.label()}
+        swatch={h.swatch?.(params)}
+        title={contact ? <ContactChoice params={params} setParams={setParams} /> : undefined}
+      />
     )
   })
+
+  // Die Lampe braucht weniger Platz als die Regler der Gebiete links und rechts
+  const headCols = ui.head[1]?.kind === 'lamp' ? 'grid-cols-[1fr_0.7fr_1fr]' : 'grid-cols-3'
 
   const sources = ui.sources.map((s) => (
     <Source
@@ -344,7 +364,7 @@ export function SimRoot(props: Props) {
       label={s.label()}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
-      ticks={narrow ? [] : (SOURCE_TICKS[s.key] ?? (() => []))(params)}
+      ticks={narrow ? [] : flipTicks((SOURCE_TICKS[s.key] ?? (() => []))(params), sign)}
       className={cn(s.at === 'center' ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]', narrow && 'h-14')}
     />
   ))
@@ -489,7 +509,7 @@ export function SimRoot(props: Props) {
           </aside>
           <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
-            <div className="grid h-[72px] shrink-0 grid-cols-3 items-start gap-4 px-4">{head}</div>
+            <div className={cn('grid h-[72px] shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
             <div className="relative min-h-[110px] flex-[200] px-4">{deviceBox}</div>
             <div className="h-9 shrink-0 px-4">{dims}</div>
             <div className="shrink-0 px-4">{lensTabs}</div>
@@ -509,7 +529,7 @@ export function SimRoot(props: Props) {
               <div className="ml-auto">{linkButtons}</div>
             </div>
           )}
-          {!narrow && !short && <div className="grid shrink-0 grid-cols-3 items-start gap-4">{head}</div>}
+          {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
           {props.guide && <div className="shrink-0 rounded-lg border bg-card p-3">{props.guide}</div>}
 
           {short ? (
@@ -588,7 +608,7 @@ function IconTip({ label, onClick, children }: { label: string; onClick: () => v
   )
 }
 
-function ContactChoice({ params, setParams, small = false }: { params: Params; setParams: SetParam; small?: boolean }) {
+function ContactChoice({ params, setParams }: { params: Params; setParams: SetParam }) {
   const metal = params.metal as boolean
   return (
     <Popup
@@ -596,9 +616,9 @@ function ContactChoice({ params, setParams, small = false }: { params: Params; s
       title={m.contactChoose}
       checks
       trigger={
-        <button type="button" className={cn('flex items-center gap-1 rounded-md text-left hover:bg-accent', small ? 'mt-0.5 h-5 text-xs text-muted-foreground' : 'h-6 font-medium')}>
+        <button type="button" className="-mx-1 flex h-6 items-center gap-1 rounded-md px-1 text-left font-medium hover:bg-accent">
           {metal ? m.metal : m.pRegion}
-          <span aria-hidden>▾</span>
+          <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
         </button>
       }
     >

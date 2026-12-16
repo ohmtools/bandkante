@@ -27,16 +27,20 @@ those files.
 - Header 56px: logo and name, the four simulations as tabs, then (when
   constants differ from the defaults) "Constants changed" or, with a warning
   triangle in `warning`, "Results unreliable"; the sidebar buttons
-  (measurement, map, guide) pressed while open; settings last.
+  (measurement, map, guide) pressed while open, the guide with its name;
+  settings last.
 - Below, with `GUTTER`: the environment column (84px: thermometer, two tiles,
-  copy link and reset at the bottom), the stage (the rest, at most 1500px
+  link and reset at the bottom), the stage (the rest, at most 1500px
   wide on very wide windows so charts stay readable) and the sidebar.
-- The stage from top to bottom: a head row (72px, three equal controls: the
-  dopings in the order of the regions, the lamp or the gate source in the
-  middle), the device (flex 200, at least 110px), the dimension row (36px),
+- The stage from top to bottom: a head row (72px, three controls: the
+  dopings in the order of the regions, each named after its region with a
+  swatch (n blue, p orange, flipping with npn/pnp and nFET/pFET; the pn
+  junction's "p region" is the menu for metal), the lamp (narrower) or the
+  gate source in the middle), the device (flex 200, at least 110px), the dimension row (36px),
   the lens tabs (with a mono hint on the right and the shadow toggle), the
   lens (flex 250, at least 140px), the time row (badges on the wires, step
-  back, pause, step forward, the slow-motion button) and the sources (72px).
+  back, pause, step forward, the slow-motion button with a gauge and a
+  chevron) and the sources (72px).
 - Wires are 1.5px `ring` along the 16px margin of the stage; dots in
   `foreground` run on them in conventional current direction, at a speed that
   follows the logarithm of the current; reversed for reverse current,
@@ -45,7 +49,9 @@ those files.
   device and parallel down to the left source, collector (drain) to the right
   source; the gate source sits in the head row with a short wire to the gate.
 - Controls: name on the left, symbol (KaTeX) and value field on the right,
-  the track below. The value field is 24px high in mono with a larger hit
+  the track below. In a source (and the gate) name, symbol and value are
+  centred, the scale below names both ends with their unit and the 0; for a
+  mirrored slider (pnp, pFET) the ends swap their signs. The value field is 24px high in mono with a larger hit
   area; typing accepts `4,5e14` and `4,5·10^14`, valid values apply at once,
   Enter closes, Esc restores, the range and errors show below. The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
@@ -72,6 +78,7 @@ those files.
 | Field | `kind-tu-border` | line with a light fill |
 | Band edges, characteristics | `foreground` | 2px |
 | Metal, wires, contacts, gate | `ring` | fill or line |
+| Names in the device (Source, Gate, Drain, n⁺, p substrate) | `foreground` | 12px medium, inside the contacts and regions |
 | Operating point, current effect, cut, read head | `accent-red` | dot; lines with a dot at the start |
 | Light | `warning` as a light fill | cone from the lamp |
 

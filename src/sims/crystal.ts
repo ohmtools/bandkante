@@ -64,9 +64,9 @@ export const crystalUI: SimUI<CrystalState> = {
   lenses: ['bands', 'densities'],
   charts: ['densityT', 'sigmaT', 'drift', 'mobility', 'gaps'],
   head: [
-    { kind: 'slider', key: 'ND', label: () => m.donors },
+    { kind: 'slider', key: 'ND', label: () => m.donors, swatch: () => 'n' },
     { kind: 'lamp' },
-    { kind: 'slider', key: 'NA', label: () => m.acceptors },
+    { kind: 'slider', key: 'NA', label: () => m.acceptors, swatch: () => 'p' },
   ],
   tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
   handles: [{ key: 'length', edge: 0, side: 'right', label: () => m.quantityNames.length }],

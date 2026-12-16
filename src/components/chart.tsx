@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { getLocale } from '@/i18n'
 import { formatTrim as formatNumber } from '@/lib/format'
@@ -38,6 +38,7 @@ function sup(n: number): string {
  * Screenreader daneben.
  */
 export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSpec; shadow?: ChartSpec | null; height?: number; className?: string }) {
+  const clipId = 'clip' + useId().replace(/:/g, '')
   const box = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(260)
   useEffect(() => {
@@ -176,14 +177,20 @@ export function Chart({ spec, shadow, height = 190, className }: { spec: ChartSp
             </g>
           ) : null,
         )}
+        {/* Kurven nur in der Fläche des Diagramms */}
+        <clipPath id={clipId}>
+          <rect x={padL} y={padT - 6} width={Math.max(0, W - padL - padR + 6)} height={Math.max(0, H - padT - padB + 12)} />
+        </clipPath>
         {/* Schatten */}
-        {shadow?.series.map((s, i) => (
-          <path key={`s${i}`} d={path(s)} fill="none" stroke="var(--ring)" strokeWidth={1.5} />
-        ))}
-        {shadow?.point && (!yLog || shadow.point.y > 0) && <circle cx={px(shadow.point.x)} cy={py(shadow.point.y)} r={4.5} fill="var(--ring)" />}
-        {spec.series.map((s, i) => (
-          <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
-        ))}
+        <g clipPath={`url(#${clipId})`}>
+          {shadow?.series.map((s, i) => (
+            <path key={`s${i}`} d={path(s)} fill="none" stroke="var(--ring)" strokeWidth={1.5} />
+          ))}
+          {shadow?.point && (!yLog || shadow.point.y > 0) && <circle cx={px(shadow.point.x)} cy={py(shadow.point.y)} r={4.5} fill="var(--ring)" />}
+          {spec.series.map((s, i) => (
+            <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
+          ))}
+        </g>
         {spec.point && Number.isFinite(spec.point.y) && (!yLog || spec.point.y > 0) && ty(spec.point.y) >= Y0 - 1e-9 && (
           <g>
             <line x1={px(spec.point.x)} x2={px(spec.point.x)} y1={py(spec.point.y)} y2={zeroY ?? H - padB} stroke="var(--accent-red)" strokeDasharray="2 3" />

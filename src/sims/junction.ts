@@ -89,9 +89,9 @@ export const junctionUI: SimUI<JunctionState> = {
   lenses: ['bands', 'field', 'densities'],
   charts: ['iv', 'caps', 'invC2', 'freq'],
   head: [
-    { kind: 'slider', key: 'NA', label: () => m.acceptors },
+    { kind: 'slider', key: 'NA', label: () => m.pRegion, swatch: () => 'p' },
     { kind: 'lamp' },
-    { kind: 'slider', key: 'ND', label: () => m.donors },
+    { kind: 'slider', key: 'ND', label: () => m.nRegion, swatch: () => 'n' },
   ],
   tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
   handles: [

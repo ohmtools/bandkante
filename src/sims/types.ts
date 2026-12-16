@@ -11,7 +11,8 @@ export type Params = Record<string, unknown>
 
 /** Ein Element der Kopfleiste über dem Bauelement */
 export type HeadItem =
-  | { kind: 'slider'; key: string; label: () => string }
+  /** swatch: Farbfeld des Gebiets (n blau, p orange) vor dem Titel */
+  | { kind: 'slider'; key: string; label: () => string; swatch?: (p: Params) => 'n' | 'p' }
   | { kind: 'lamp' }
   | { kind: 'gate' }
 

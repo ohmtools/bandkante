@@ -71,7 +71,7 @@ export const mosfetUI: SimUI<MosfetState> = {
   lenses: ['cross', 'along'],
   charts: ['output', 'transfer', 'cv', 'gateCaps'],
   head: [
-    { kind: 'slider', key: 'NA', label: () => m.substrate },
+    { kind: 'slider', key: 'NA', label: () => m.substrate, swatch: (p) => (p.type === 'pfet' ? 'n' : 'p') },
     { kind: 'gate' },
     { kind: 'slider', key: 'dox', label: () => m.oxideThickness },
   ],
@@ -111,6 +111,7 @@ export const mosfetUI: SimUI<MosfetState> = {
       pinch: prm.UDS > s.UDSsat && s.a > 0 ? 1 - s.dL / prm.L : null,
       cut: prm.cut,
       fade: d.fade,
+      labels: { source: m.source, gate: m.gate, drain: m.drain, substrate: prm.type === 'nfet' ? m.pSubstrate : m.nSubstrate },
     })
     void dep
   },

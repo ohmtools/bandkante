@@ -1,4 +1,4 @@
-import { ChevronDown, Lamp, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
+import { ChevronDown, Gauge, Lamp, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { Computed, fmtQ, ValueField } from '@/components/bench/fields'
@@ -41,6 +41,16 @@ function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
 export type SetParam = (patch: Params, opts?: { commit?: boolean }) => void
 
 /** Regler mit Name, Formelzeichen und Wertfeld; die Bahn darunter */
+/** Farbfeld eines Gebiets: n blau (Elektronen), p orange (Löcher), wie im Bauelement */
+export function Swatch({ kind }: { kind: 'n' | 'p' }) {
+  return (
+    <span
+      aria-hidden
+      className={cn('size-2.5 shrink-0 rounded-[3px] border-[1.5px]', kind === 'n' ? 'border-kind-ue-border bg-kind-ue' : 'border-kind-pr-border bg-kind-pr')}
+    />
+  )
+}
+
 export function ParamSlider({
   sim,
   k,
@@ -51,6 +61,9 @@ export function ParamSlider({
   marks = [],
   sign = 1,
   compact = false,
+  title,
+  swatch,
+  centered = false,
   className,
 }: {
   sim: Sim
@@ -59,6 +72,12 @@ export function ParamSlider({
   setParams: SetParam
   constants: Constants
   label: string
+  /** Statt des Namens als Text, z. B. ein Menü */
+  title?: ReactNode
+  /** Farbfeld des Gebiets vor dem Titel */
+  swatch?: 'n' | 'p'
+  /** Name, Formelzeichen und Wert mittig über der Bahn (Quellen) */
+  centered?: boolean
   marks?: MarkSpec[]
   sign?: number
   compact?: boolean
@@ -80,8 +99,13 @@ export function ParamSlider({
   const q = QUANTITIES[sp.quantity]
   return (
     <div className={cn('flex min-w-0 flex-col', className)}>
-      <div className="flex h-6 items-center justify-between gap-2">
-        {!compact && <span className="truncate font-medium">{label}</span>}
+      <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>
+        {!compact && (
+          <span className="flex min-w-0 items-center gap-2">
+            {swatch && <Swatch kind={swatch} />}
+            {title ?? <span className="truncate font-medium">{label}</span>}
+          </span>
+        )}
         <span className="flex shrink-0 items-center gap-1.5">
           <span className="font-math text-sm">
             <Tex math={q.tex} />
@@ -351,7 +375,7 @@ export function Source({
     <div className={cn('grid h-[72px] grid-cols-[16px_1fr_16px] items-center gap-x-2 rounded-lg border border-ring bg-background px-3 py-1', className)}>
       <span aria-hidden className="text-center font-mono text-base font-semibold">{plusLeft ? '+' : '−'}</span>
       <div className="flex min-w-0 flex-col">
-        <ParamSlider sim={sim} k={k} params={params} setParams={setParams} constants={constants} label={label} marks={marks} sign={sign} />
+        <ParamSlider sim={sim} k={k} params={params} setParams={setParams} constants={constants} label={label} marks={marks} sign={sign} centered />
         <div aria-hidden className="flex justify-between font-mono text-[11px] leading-3 text-muted-foreground">
           {ticks.map((t, i) => (
             <span key={i}>{t}</span>
@@ -431,8 +455,10 @@ export function TimeBar({
         side="top"
         className="w-[min(36rem,calc(100vw-2rem))]"
         trigger={
-          <Button variant="outline" size="sm" className="font-mono text-xs">
+          <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs">
+            <Gauge aria-hidden />
             {label}
+            <ChevronDown aria-hidden className="text-muted-foreground" />
           </Button>
         }
       >

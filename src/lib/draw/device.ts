@@ -174,6 +174,8 @@ export type MosScene = {
   pinch: number | null
   cut: number
   fade?: number
+  /** Namen der Kontakte und des Substrats (Texte kommen aus der Oberfläche) */
+  labels?: { source: string; gate: string; drain: string; substrate: string }
 }
 
 /** MOSFET im Querschnitt; die Oberfläche liegt bei einem Drittel der Höhe */
@@ -252,6 +254,28 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.fillRect(gx0, ys - sc.oxide - gateH, gx1 - gx0, gateH)
   ctx.fillRect(WELL * 0.15 * W, ys - 18, WELL * 0.6 * W, 18)
   ctx.fillRect(W - WELL * 0.75 * W, ys - 18, WELL * 0.6 * W, 18)
+  if (sc.labels) {
+    const lb = sc.labels
+    ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
+    ctx.fillStyle = pal.fg
+    const fits = (t: string, w: number) => ctx.measureText(t).width < w - 6
+    const sw = WELL * 0.6 * W
+    if (fits(lb.source, sw)) ctx.fillText(lb.source, WELL * 0.45 * W, ys - 9)
+    if (fits(lb.drain, sw)) ctx.fillText(lb.drain, W - WELL * 0.45 * W, ys - 9)
+    if (gateH >= 14) ctx.fillText(lb.gate, (gx0 + gx1) / 2, ys - sc.oxide - gateH / 2)
+    // Wannen n⁺ (p⁺ beim pFET) und das Substrat unten rechts
+    ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
+    ctx.textAlign = 'left'
+    const wellText = sc.nfet ? 'n⁺' : 'p⁺'
+    ctx.fillText(wellText, WELL * 0.5 * W, ys + dep * 0.25)
+    ctx.textAlign = 'right'
+    ctx.fillText(wellText, W - WELL * 0.5 * W, ys + dep * 0.3)
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillText(lb.substrate, W - PAD - 10, H - PAD - 8)
+    ctx.textAlign = 'left'
+  }
   ctx.globalAlpha = sc.fade ?? 1
   drawFlashes(ctx, pal, sc.flashes, (u, v) => [u * W, v * H])
   drawDots(ctx, pal, sc.dots, (u, v) => [u * W, v * H])

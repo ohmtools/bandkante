@@ -277,9 +277,16 @@ export default function App() {
             <HeaderButton label={m.map} pressed={panel === 'map'} onClick={() => togglePanel('map')}>
               <MapIcon />
             </HeaderButton>
-            <HeaderButton label={m.guide} pressed={panel === 'guide'} onClick={() => togglePanel('guide')}>
-              <BookOpen />
-            </HeaderButton>
+            {step === 'wide' ? (
+              <Button variant="ghost" className={cn('h-9 gap-2 px-3', panel === 'guide' && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={panel === 'guide'}>
+                <BookOpen />
+                {m.guide}
+              </Button>
+            ) : (
+              <HeaderButton label={m.guide} pressed={panel === 'guide'} onClick={() => togglePanel('guide')}>
+                <BookOpen />
+              </HeaderButton>
+            )}
             <HeaderButton label={m.settings} onClick={settingsArea.toggle}>
               <SlidersHorizontal />
             </HeaderButton>

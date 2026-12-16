@@ -61,9 +61,9 @@ export const bipolarUI: SimUI<BipolarState> = {
   lenses: ['bands', 'densities', 'currents', 'field'],
   charts: ['output', 'transfer', 'betaIc', 'betaF'],
   head: [
-    { kind: 'slider', key: 'NE', label: () => m.emitter },
-    { kind: 'slider', key: 'NB', label: () => m.base },
-    { kind: 'slider', key: 'NC', label: () => m.collector },
+    { kind: 'slider', key: 'NE', label: () => m.emitter, swatch: (p) => (p.type === 'pnp' ? 'p' : 'n') },
+    { kind: 'slider', key: 'NB', label: () => m.base, swatch: (p) => (p.type === 'pnp' ? 'n' : 'p') },
+    { kind: 'slider', key: 'NC', label: () => m.collector, swatch: (p) => (p.type === 'pnp' ? 'p' : 'n') },
   ],
   tiles: [
     { kind: 'toggle', key: 'type', label: () => m.type, text: (v) => v },
