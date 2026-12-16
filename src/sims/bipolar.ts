@@ -129,15 +129,18 @@ export const bipolarUI: SimUI<BipolarState> = {
     else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, axes: lensAxes({ rows: FIELD_ROWS() }), rowScale: FIELD_SCALE, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
     else if (l.lens === 'currents') {
       const r = shownRecombination(s.alphaT)
-      const jE = Math.max(Math.abs(s.j.E), 1e-30)
+      // Bezug: der größte Klemmenstrom; im Sperrbetrieb ist j_E fast 0 und ④ wäre 10³-mal breiter
+      const jRef = Math.max(Math.abs(s.j.E), Math.abs(s.j.C), Math.abs(s.j.genBC), 1e-30)
       const exaggerate = r.exaggerated
-      const two = Math.abs(s.j.pE) / jE
-      const three = exaggerate ? r.shown : r.real
-      const four = Math.abs(s.j.genBC) / jE
+      // alle Bänder im selben Maß: ① und ③ sind Anteile von j_E
+      const kE = Math.min(1, Math.abs(s.j.E) / jRef)
+      const two = Math.min(1, Math.abs(s.j.pE) / jRef)
+      const three = (exaggerate ? r.shown : r.real) * kE
+      const four = Math.min(1, Math.abs(s.j.genBC) / jRef)
       drawCurrents(l.ctx, l.pal, {
         ...base,
         axes: lensAxes({ y: m.axis.currentWidth }),
-        parts: { one: Math.max(0, 1 - three - two), two: exaggerate ? Math.max(two, 0.05) : two, three, four: exaggerate ? Math.max(four, 0.04) : four },
+        parts: { one: Math.max(0, kE - three - two), two: exaggerate ? Math.max(two, 0.05) : two, three, four: exaggerate ? Math.max(four, 0.04) : four },
         base: [z[2].u0, z[2].u1],
         pnp: s.params.type === 'pnp',
         labels: ['①', '②', '③', '④'],
@@ -214,7 +217,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       }
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_BE' : '−U_BE'} in V`, ticks: voltageTicks(BIPOLAR_UBE, [0, 0.3, 0.6, 0.9]), min: 0, max: 1 },
-        y: { label: `${m.axis.currentDensity} j in A/cm²`, log },
+        y: { label: `${m.axis.currentDensity} ${log ? '|j|' : sg > 0 ? 'j' : '−j'} in A/cm²`, log },
         series: [
           { x: xs, y: jc, color: 'fg', width: 2, label: 'j_C' },
           { x: xs, y: jb, color: 'fermi', width: 2, label: 'j_B' },
@@ -236,7 +239,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         }
       }
       return {
-        x: { label: `${m.axis.collectorCurrent} j_C in A/cm²`, log: true },
+        x: { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, log: true },
         y: { label: `${m.axis.gain} B`, min: 0 },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         point: s.j.C > 0 ? { x: s.j.C, y: s.B } : undefined,

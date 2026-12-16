@@ -109,7 +109,8 @@ export const mosfetUI: SimUI<MosfetState> = {
       flashes: d.flashes,
       nfet: prm.type === 'nfet',
       oxide: 4 + ((prm.dox - 2e-7) / 18e-7) * 10,
-      channel: (t) => Math.min(14, Math.max(0, (frameAt(fr, 'n', along(t)) / qRef) * 14)),
+      // Q_K aus ϱ = −Q_K (linear überblendet; n wird logarithmisch überblendet, der Kanal käme spät)
+      channel: (t) => Math.min(14, Math.max(0, (-frameAt(fr, 'rho', along(t)) / qRef) * 14)),
       depS: 0.12 + 0.45 * wd(psiAt(0)) * 0.6,
       depD: 0.12 + 0.45 * wd(psiAt(1)) * 0.6 + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) : 0),
       pinch: prm.UDS > s.UDSsat && s.a > 0 ? 1 - s.dL / prm.L : null,
@@ -121,7 +122,9 @@ export const mosfetUI: SimUI<MosfetState> = {
   drawLens: (l, s) => {
     const prm = s.params
     if (l.lens === 'cross' && s.cross) {
-      const cr = s.cross
+      // Das Modell rechnet in der Konvention des nFET: beim pFET Energien und Spannungen spiegeln
+      // (W_L = −W_V′, W_V = −W_L′) und Elektronen und Löcher tauschen, jeder Schatten nach seinem Typ
+      const cr = mirrorCross(s.cross, s.sign)
       drawCross(l.ctx, l.pal, {
         W: l.W,
         H: l.H,
@@ -135,16 +138,20 @@ export const mosfetUI: SimUI<MosfetState> = {
         p: cr.p,
         rho: cr.rho,
         shadows: l.shadows.flatMap((sh) => {
-          const c = (sh.state as typeof s).cross
+          const o = sh.state as typeof s
+          const c = o.cross ? mirrorCross(o.cross, o.sign) : null
           return c ? [{ y: c.y, WL: c.WL, WV: c.WV, color: sh.color }] : []
         }),
         labels: { gate: m.gate, oxide: m.oxide, substrate: `${m.substrate} · ${m.surface[cr.state]}` },
         axes: lensAxes({ x: m.axis.depth, y: m.axis.energySubstrate, y2: m.axis.densitiesLog }),
       })
     } else {
-      // längs des Kanals aus dem gezeigten Bild (gleitet mit der Uhr): U in φ, Q_K in n
+      // längs des Kanals aus dem gezeigten Bild (gleitet mit der Uhr): U in φ, Q_K = −ϱ (linear). Beim
+      // pFET gespiegelt: U negativ, statt W_L das Valenzband W_V = −W_L′, das die Löcher führt
       const N = Math.max(2, s.Ux.length)
-      const sample = (field: 'phi' | 'n' | 'WL') => Float64Array.from({ length: N }, (_, i) => frameAt(l.frame, field, WELL + ((1 - 2 * WELL) * i) / (N - 1)))
+      const sample = (field: 'phi' | 'rho' | 'WL', k = 1) => Float64Array.from({ length: N }, (_, i) => k * frameAt(l.frame, field, WELL + ((1 - 2 * WELL) * i) / (N - 1)))
+      const sg = s.sign
+      const flip = (a: Float64Array, k: number) => (k === 1 ? a : a.map((v) => k * v))
       drawAlong(l.ctx, l.pal, {
         W: l.W,
         H: l.H,
@@ -152,17 +159,17 @@ export const mosfetUI: SimUI<MosfetState> = {
         shadows: [],
         edges: [WELL, 1 - WELL],
         readhead: WELL + (1 - 2 * WELL) * prm.cut,
-        U: sample('phi'),
-        Q: sample('n'),
-        WLs: s.profiles ? sample('WL') : s.Ux,
+        U: sample('phi', sg),
+        Q: sample('rho', -1),
+        WLs: s.profiles ? sample('WL', sg) : flip(s.Ux, sg),
         ch0: WELL,
         ch1: 1 - WELL,
         shadowLines: l.shadows.map((sh) => {
           const o = sh.state as typeof s
-          return { U: o.Ux, Q: o.Qx, WLs: o.profiles?.WL ?? o.Ux, color: sh.color }
+          return { U: flip(o.Ux, o.sign), Q: o.Qx, WLs: flip(o.profiles?.WL ?? o.Ux, o.sign), color: sh.color }
         }),
-        labels: { U: 'U', Q: 'Q_K', W: 'W_L' },
-        axes: lensAxes({ x: m.axis.positionChannel, rows: [m.axis.channelVoltage, m.axis.channelCharge, m.axis.channelBand] }),
+        labels: { U: 'U', Q: 'Q_K', W: sg > 0 ? 'W_L' : 'W_V' },
+        axes: lensAxes({ x: m.axis.positionChannel, rows: [m.axis.channelVoltage, m.axis.channelCharge, sg > 0 ? m.axis.channelBand : m.axis.channelBandV] }),
       })
     }
   },
@@ -183,7 +190,7 @@ export const mosfetUI: SimUI<MosfetState> = {
   drag: { key: 'cut', zone: () => [WELL, 1 - WELL] },
   badgeAt: () => ({ u: 0.16, bottom: true }),
   readout: (s) => {
-    const cr = s.cross
+    const cr = s.cross ? mirrorCross(s.cross, s.sign) : null
     if (!cr) return []
     return [
       { q: 'ψ_s', v: cr.psis },
@@ -194,6 +201,13 @@ export const mosfetUI: SimUI<MosfetState> = {
   chart: (key, s, p, c, opts) => mosfetChart(key, s, P(p), c, opts.log),
   mapAxes: ['UGS', 'UDS', 'L', 'dox', 'NA', 'UBS', 'T'],
   mapDefault: ['UGS', 'UDS'],
+}
+
+/** Querschnitt beim pFET gespiegelt: Energien und Spannungen mit −1, Elektronen und Löcher getauscht */
+function mirrorCross(cr: NonNullable<MosfetState['cross']>, sign: number): NonNullable<MosfetState['cross']> {
+  if (sign > 0) return cr
+  const neg = (a: Float64Array) => a.map((v) => -v)
+  return { ...cr, psis: -cr.psis, VCB: -cr.VCB, WL: neg(cr.WV), WV: neg(cr.WL), WFn: -cr.WFn, WFgate: -cr.WFgate, Uox: -cr.Uox, n: cr.p, p: cr.n, rho: neg(cr.rho), psi: neg(cr.psi) }
 }
 
 function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constants, log: boolean): ChartSpec {
@@ -248,7 +262,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const gmb = Math.abs(s.ID) / s.mat.UT
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_GS' : '−U_GS'} in V`, ticks: voltageTicks(MOS_UGS, [-3, -1, 0, 1, 3]), min: -1, max: 1 },
-        y: { label: `${m.axis.drainCurrent} ${log ? '|I_D|' : 'I_D'} in A/µm`, log },
+        y: { label: `${m.axis.drainCurrent} ${log ? '|I_D|' : sg > 0 ? 'I_D' : '−I_D'} in A/µm`, log },
         series: [
           { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
           ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m' }]),
@@ -262,7 +276,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
     case 'cv': {
       const cvr = capacitanceCurve(prm, c)
       return {
-        x: { label: `${m.axis.voltage} U_GB in V` },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_GB' : '−U_GB'} in V` },
         y: { label: `${m.axis.capacitanceRel} C′/C′_ox`, min: 0, max: 1.1 },
         series: [{ x: cvr.points.map((pt) => pt.U), y: cvr.points.map((pt) => pt.C / cvr.Cox), color: 'fg', width: 2 }],
         point: { x: prm.UGS - prm.UBS, y: (cvr.points.reduce((a, pt) => (Math.abs(pt.U - (prm.UGS - prm.UBS)) < Math.abs(a.U - (prm.UGS - prm.UBS)) ? pt : a)).C) / cvr.Cox },
@@ -283,7 +297,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         gb.push(st.CGB / st.CoxTotal)
       }
       return {
-        x: { label: `${m.axis.voltage} U_DS in V`, ticks: voltageTicks(MOS_UDS, [0, 1, 2, 3, 4, 5]).map((t) => ({ v: Number(t.text.replace(',', '.')), text: t.text })) },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, ticks: voltageTicks(MOS_UDS, [0, 1, 2, 3, 4, 5]).map((t) => ({ v: Number(t.text.replace(',', '.')), text: t.text })) },
         y: { label: `${m.axis.capacitanceRel} C/C_ox`, min: 0, max: 1.1 },
         series: [
           { x: xs, y: gs, color: 'el', width: 2, label: 'C_GS' },

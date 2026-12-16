@@ -118,7 +118,10 @@ export const crystalUI: SimUI<CrystalState> = {
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.lightOn ? [{ u: prm.lamp, len: Math.min(0.5, s.L / prm.length), label: 'L', dir: 1 }] : [] })
   },
   transient: (from, to, c) => {
-    if (from.params.light === to.params.light && from.params.lamp === to.params.lamp) return null
+    // ohne Licht ändert der Ort der Lampe nichts
+    const a = from.params
+    const b = to.params
+    if (from.lightOn === to.lightOn && (!to.lightOn || (a.light === b.light && a.lamp === b.lamp))) return null
     if (to.params.material === 'SiO2') return null
     const tr = crystalTransient(from, to, c)
     const nType = to.eq.n >= to.eq.p

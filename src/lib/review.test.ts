@@ -18,6 +18,7 @@ import { fromHash, toHash } from '@/lib/url'
 import { bipolarFrame, junctionFrame, mosfetFrame } from '@/lib/view'
 import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
+import { junctionUI } from '@/sims/junction'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
@@ -273,5 +274,41 @@ describe('Zweite Durchsicht: Physik', () => {
     expect(Math.min(v.UGS - v.Uth, 0)).toBeCloseTo(s.sign * s.UDSsat, 9)
     expect(v.Uth).toBeLessThan(0)
     expect(f.ID).toBe('IDrev')
+  })
+})
+
+describe('Zweite Durchsicht: Bild und Vorgänge', () => {
+  it('pFET: Lesekopf mit Löchern an der Oberfläche und negativem ψ_s', () => {
+    const s = evaluateMosfet({ ...MOSFET_INITIAL, type: 'pfet', UGS: 2 }, C)
+    const r = Object.fromEntries(mosfetUI.readout(s, mosfetFrame(s), 0.5, 'cross').map((x) => [x.q, x.v]))
+    expect(r['ψ_s']).toBeLessThan(0)
+    expect(r.p).toBeGreaterThan(r.n)
+  })
+  it('MOSFET: auch unter der Schwelle eine Hauptzeit (sonst springt das Abschalten)', () => {
+    const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0 }, C)
+    expect(s.tauMain).toBeGreaterThan(0)
+    expect(Number.isFinite(s.tauMain)).toBe(true)
+  })
+  it('Transistor: eine neutrale Basis bleibt im Bild sichtbar', () => {
+    const s = evaluateBipolar({ ...BIPOLAR_INITIAL, NC: 1e18, UCE: 10 }, C)
+    expect(s.punch).toBe(false)
+    const z = bipolarFrame(s).zones
+    expect(z[2].u1 - z[2].u0).toBeGreaterThan(0.02)
+  })
+  it('Transistor beim Durchgriff: die Grenze im Bild teilt die RLZ wie die echte', () => {
+    const s = evaluateBipolar({ ...BIPOLAR_INITIAL, NE: 1.2e18, WE: 2.1e-4, NB: 1e15, WB: 0.088e-4, NC: 5.7e16, WC: 300e-4, UBE: 0.62, UCE: 10 }, C)
+    expect(s.punch).toBe(true)
+    const z = bipolarFrame(s).zones
+    const shareX = (z[1].x1 - z[1].x0) / (z[3].x1 - z[1].x0)
+    const shareU = (z[1].u1 - z[1].u0) / (z[3].u1 - z[1].u0)
+    expect(Math.abs(shareX - shareU)).toBeLessThan(0.05)
+  })
+  it('kein Vorgang für die Schottky-Diode und für die Lampe ohne Licht', () => {
+    const a = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: 0.3 }, C)
+    const b = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: -5 }, C)
+    expect(junctionUI.transient!(a, b, C)).toBeNull()
+    const c = evaluateJunction({ ...JUNCTION_INITIAL, U: -2, lamp: 0.2 }, C)
+    const d = evaluateJunction({ ...JUNCTION_INITIAL, U: -2, lamp: 0.7 }, C)
+    expect(junctionUI.transient!(c, d, C)).toBeNull()
   })
 })

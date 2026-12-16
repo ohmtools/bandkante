@@ -170,9 +170,10 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 191',
     vars: [c('jnC'), c('jnE')],
   },
-  gm: { result: 'gm', tex: 'g_m = \\frac{dI_C}{dU_{BE}} \\approx \\frac{I_C}{U_T}', sub: 'g_m \\approx \\frac{{jC}}{{UT}}', ref: 'S. 213–216', vars: [c('jC'), c('UT')] },
-  rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{I_B}', sub: 'r_{BE} = \\frac{{UT}}{{jB}}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
-  rCE: { result: 'rCE', tex: 'r_{CE} \\approx \\frac{U_{ea}}{I_C}', sub: 'r_{CE} \\approx \\frac{{Uea}}{{jC}}', ref: 'S. 201–202', vars: [c('Uea'), c('jC')] },
+  // Beträge: beim pnp sind j_C und j_B negativ, g_m und r_BE nicht
+  gm: { result: 'gm', tex: 'g_m = \\frac{dI_C}{dU_{BE}} \\approx \\frac{|I_C|}{U_T}', sub: 'g_m \\approx \\frac{|{jC}|}{{UT}}', ref: 'S. 213–216', vars: [c('jC'), c('UT')] },
+  rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{|I_B|}', sub: 'r_{BE} = \\frac{{UT}}{|{jB}|}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
+  rCE: { result: 'rCE', tex: 'r_{CE} \\approx \\frac{U_{ea}}{|I_C|}', sub: 'r_{CE} \\approx \\frac{{Uea}}{|{jC}|}', ref: 'S. 201–202', vars: [c('Uea'), c('jC')] },
   fT: { result: 'fT', tex: 'f_T \\approx \\beta_0\\,f_\\beta,\\quad f_\\beta = \\frac{1}{2\\pi r_{BE}C}', sub: 'f_T \\approx {beta} \\cdot {fbeta}', ref: 'S. 228–231', vars: [c('beta'), c('fbeta')] },
   LB: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{DB} \\cdot {tauBase}}', ref: 'S. 92', vars: [c('DB'), c('tauBase')] },
   // MOSFET

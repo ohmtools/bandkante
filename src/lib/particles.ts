@@ -256,6 +256,7 @@ export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
       let u = hu + j.du
       let v = hv + j.dv
       let edge: Dot['edge']
+      let alpha = 1
       if (pres < 1) {
         const e = easeInOut(pres)
         if (p.from) {
@@ -274,8 +275,11 @@ export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
           edge = 'pair'
           if (p.kind === 'e' && pres < 0.25) flashes.push({ u: hu, v: hv, kind: 'gen', age: pres / 0.25 })
         } else {
-          u = hu
-          v = hv
+          // löst sich von einer Störstelle: blendet dort ein und zittert erst allmählich (sprang sonst
+          // voll sichtbar ins Bild und beim Ende um die Zitterweite)
+          u = hu + j.du * e
+          v = hv + j.dv * e
+          alpha = e
           edge = 'ion'
         }
       } else if (p.drift !== 0) {
@@ -290,7 +294,7 @@ export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
         kind: p.kind,
         u: inside ? clamp(u, 0, 1) : clamp(u, geo.u0, geo.u1),
         v: clamp(v, 0.04, 0.96),
-        alpha: 1,
+        alpha,
         edge,
       })
     }

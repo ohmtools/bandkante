@@ -82,7 +82,10 @@ const SIM_SHORT: Record<Sim, () => string> = {
   mosfet: () => m.simMosfet,
 }
 
-const isTempo = (v: unknown): v is Tempo => isRecord(v) && typeof v.slow === 'number' && typeof v.step === 'number' && typeof v.particles === 'number' && typeof v.auto === 'boolean'
+// Gemerktes Tempo nur in den Bereichen der Regler: eine Zeitlupe von 0 teilte die Uhr durch 0
+const inRange = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi
+const isTempo = (v: unknown): v is Tempo =>
+  isRecord(v) && inRange(v.slow, 1, 1e13) && inRange(v.step, 0.01, 1) && inRange(v.particles, 0.25, 4) && typeof v.auto === 'boolean'
 
 export default function App() {
   const installPrompt = useInstallPrompt()

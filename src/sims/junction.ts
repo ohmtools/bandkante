@@ -116,7 +116,9 @@ export const junctionUI: SimUI<JunctionState> = {
     const direct = prm.material === 'GaAs' || prm.material === 'GaN'
     const rec = Math.max(0, s.j.diffP + s.j.diffN + s.j.rlz)
     const glowStrength = prm.U > 0.08 && rec > 1e-6 ? Math.min(1, Math.log10(rec / 1e-6) / 6) : 0
-    const glowColor = prm.material === 'GaN' ? '#6d28d9' : prm.material === 'GaAs' ? '#7f1d1d' : d.pal.warn
+    // Farbe von W_g aus den Tokens (blauviolett für GaN, rot für GaAs): feste Farben verschwanden im
+    // Dunkelmodus
+    const glowColor = prm.material === 'GaN' ? d.pal.fermi : prm.material === 'GaAs' ? d.pal.red : d.pal.warn
     drawBar(d.ctx, d.pal, {
       W: d.W,
       H: d.H,
@@ -149,7 +151,12 @@ export const junctionUI: SimUI<JunctionState> = {
   transient: (from, to, c) => {
     const a = from.params
     const b = to.params
-    if (a.U === b.U && a.light === b.light && a.lamp === b.lamp) return null
+    // Schottky: nur Majoritäten, keine Speicherladung (der Vorgang rechnete mit dem Löcherstrom allein
+    // und zeigte eine falsche Speicherphase)
+    if (b.metal) return null
+    // ohne Licht ändert der Ort der Lampe nichts
+    const light = from.lightOn !== to.lightOn || (to.lightOn && (a.light !== b.light || a.lamp !== b.lamp))
+    if (a.U === b.U && !light) return null
     const tr = junctionTransient(from, to, c)
     const fz = junctionFrame(to).zones
     // Die Gebiete folgen den Zonen des gezeigten Bildes (die RLZ gleitet in ihre neue Breite)

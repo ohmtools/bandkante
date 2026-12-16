@@ -89,7 +89,12 @@ export function shownFrame(p: Process, t: number): Frame {
       const a = Math.floor(pos)
       const b = Math.min(SNAP_POINTS - 1, a + 1)
       const ex = snap[a] + (snap[b] - snap[a]) * (pos - a)
-      const minorT = Math.max(r.minor0 + ex, 1e-300)
+      // Unter Sperr ist der Überschuss am RLZ-Rand fast −minor0: die Summe löscht sich zu 0 (oder
+      // Rundungsrauschen) aus, die Dichte fiele um Dutzende Dekaden und W_F um viele eV. Untergrenze:
+      // die kleinere der beiden stationären Dichten davor und danach (dazwischen liegt die Lösung)
+      const minorField = r.minorField
+      const floor = Math.max(Math.min(p.from[minorField][i], p.to[minorField][i]), 1e-300)
+      const minorT = Math.max(r.minor0 + ex, floor)
       const majorT = Math.max(r.major0 + ex, 1e-300)
       const nT = r.minorField === 'n' ? minorT : majorT
       const pT = r.minorField === 'n' ? majorT : minorT

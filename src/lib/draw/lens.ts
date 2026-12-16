@@ -449,11 +449,12 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.clearRect(0, 0, W, H)
   frameEdges(ctx, pal, sc)
   const yMid = H * 0.42
-  const scale = (H * 0.5) / Math.max(1e-9, sc.parts.one + sc.parts.two + sc.parts.three)
+  const scale = (H * 0.5) / Math.max(1e-9, sc.parts.one + sc.parts.two + sc.parts.three, sc.parts.four)
+  // ② und ④ laufen unten (ab 0,8·H) aus dem Bild: nie breiter als der Platz dort
   const t1 = Math.max(3, sc.parts.one * scale)
-  const t2 = Math.max(3, sc.parts.two * scale)
+  const t2 = Math.min(H * 0.18, Math.max(3, sc.parts.two * scale))
   const t3 = Math.max(3, sc.parts.three * scale)
-  const t4 = Math.max(3, sc.parts.four * scale)
+  const t4 = Math.min(H * 0.18, Math.max(3, sc.parts.four * scale))
   const [b0, b1] = sc.base.map((u) => u * W)
   const bm = (b0 + b1) / 2
   // ① Minoritäten der Basis vom Emitter bis zum Kollektor (npn Elektronen, pnp Löcher), hinter der

@@ -124,11 +124,14 @@ export function SimRoot(props: Props) {
     const running = clock.t < proc.current.duration
     const shown = shownFrame(proc.current, clock.t)
     const crossfade = ui.newDevice(p.params, params)
-    const tau = crossfade ? 0 : tauMain
-    // Automatisch anpassen: nie während eines laufenden Vorgangs
+    // Gleiten mit der längeren Hauptzeit von vorher und nachher: beim Abschalten des MOSFET (Hauptzeit
+    // 0 unter der Schwelle) sprang der Kanal sonst in einem Bild weg
+    const tau = crossfade ? 0 : Math.max(tauMain, ui.tauMain(p.state))
+    // Automatisch anpassen: nie während eines laufenden Vorgangs; auch nach einem neuen Bauelement
     let slow = tempoRef.current.slow
-    if (tempoRef.current.auto && !running && tau > 0) {
-      const next = autoSlow(slow, tau)
+    const tauAuto = crossfade ? tauMain : tau
+    if (tempoRef.current.auto && !running && tauAuto > 0) {
+      const next = autoSlow(slow, tauAuto)
       if (next !== slow) {
         slow = next
         props.setTempo({ slow: next })
@@ -146,10 +149,10 @@ export function SimRoot(props: Props) {
         const tr = ui.transient?.(from.state, state, constants)
         settled.current = { state, params }
         if (!tr || !tr.transient) return
-        // vom gezeigten Bild aus: Zonen und Bänder gleiten weiter statt zurückzuspringen, die Dichten der
-        // Bahngebiete kommen aus der gespeicherten Lösung
-        proc.current = makeProcess(shownFrame(proc.current, clock.t), target, Math.max(tau, 1e-30), tr)
-        clock.restart()
+        // Derselbe Vorgang, nur mit der gespeicherten Lösung: Zonen und Bänder gleiten vom selben Bild
+        // aus weiter, die Uhr läuft weiter (die Lösung beginnt mit der Änderung). Mit neu gestarteter
+        // Uhr sprangen die Dichten auf den Zustand vor der Änderung zurück
+        proc.current = makeProcess(proc.current.from, target, Math.max(tau, 1e-30), tr)
         if (reduce || tempoRef.current.slow === 1) clock.finish(proc.current.duration)
       }, 140)
     } else settled.current = { state, params }
@@ -199,7 +202,8 @@ export function SimRoot(props: Props) {
       intro.current = null
     }
     const fr = shownFrame(proc.current, clock.t)
-    const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, clock.t / proc.current.duration) : 1
+    // vor dem Beginn (Schritt zurück) steht die Uhr unter 0: nicht unter das Überblenden hinaus
+    const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, Math.max(0, clock.t / proc.current.duration)) : 1
     const { dots, flashes } = layoutDots(anchored.current, clock.phase)
     ui.drawDevice({ ctx, pal, W, H, frame: fr, dots, flashes, readhead: sim === 'mosfet' ? null : readU, fade: 0.25 + 0.75 * k }, state, params)
     lastDots.current = dots
@@ -217,8 +221,11 @@ export function SimRoot(props: Props) {
     let raf = 0
     let last = 0
     let lastUi = 0
-    // Versatz der Punkte je Draht, aufsummiert: Tempo mal Phase sprang, sobald sich das Tempo änderte
-    const offsets = new Map<string, number>()
+    // Punkte je Draht als reine Funktion der Teilchenzeit: Versatz = off0 + v·(Phase − phase0). Ein
+    // neuer Anker nur bei einem neuen Vorgang (dort stetig angesetzt), das Tempo aus dem Zielstrom; so
+    // geben Schritte vor und zurück dasselbe Bild (aufsummiert lag der Versatz danach daneben)
+    const wires = new Map<string, { phase0: number; off0: number; v: number }>()
+    let wireProc: Process | null = null
     let lastPhase = clock.phase
     // Gezeichnet wird nur, wenn sich etwas bewegt hat (Pause, reduzierte Bewegung nach dem Ende)
     let shownT = NaN
@@ -239,19 +246,28 @@ export function SimRoot(props: Props) {
       }
       // Punkte auf den Drähten: Tempo nach dem Logarithmus des Stroms
       const svg = wireRef.current
-      const dPhase = clock.phase - lastPhase
       lastPhase = clock.phase
       if (svg && moved) {
-        const j = shownScalar(proc.current, ui.badges[ui.badges.length - 1]?.scalar ?? 'j', clock.t)
+        const p = proc.current
+        const mainKey = ui.badges[ui.badges.length - 1]?.scalar ?? 'j'
+        const keyOf = (which: string) => (which === 'main' ? mainKey : which)
+        const velocity = (jj: number) => {
+          const a = Math.abs(jj)
+          return a > 1e-12 ? -Math.sign(jj) * (6 + 14 * Math.min(1, Math.log10(a / 1e-12) / 13)) : 0
+        }
+        const fresh = p !== wireProc
+        wireProc = p
         for (const el of svg.querySelectorAll<SVGPathElement>('[data-flow]')) {
           const which = el.dataset.flow as string
-          const jj = which === 'main' ? j : shownScalar(proc.current, which, clock.t)
-          const a = Math.abs(jj)
-          const speed = a > 1e-12 ? 6 + 14 * Math.min(1, Math.log10(a / 1e-12) / 13) : 0
-          el.style.opacity = which !== 'none' && a > 1e-12 ? '1' : '0'
-          const off = ((offsets.get(which) ?? 0) - Math.sign(jj) * speed * dPhase) % 24
-          offsets.set(which, off)
-          el.style.strokeDashoffset = String(off)
+          const jj = shownScalar(p, keyOf(which), clock.t)
+          el.style.opacity = which !== 'none' && Math.abs(jj) > 1e-12 ? '1' : '0'
+          let w = wires.get(which)
+          if (!w || fresh) {
+            const off0 = w ? (w.off0 + w.v * (clock.phase - w.phase0)) % 24 : 0
+            w = { phase0: clock.phase, off0, v: velocity(shownScalar(p, keyOf(which), Math.max(p.duration, 0))) }
+            wires.set(which, w)
+          }
+          el.style.strokeDashoffset = String((w.off0 + w.v * (clock.phase - w.phase0)) % 24)
         }
       }
       const active = clock.t < proc.current.duration
@@ -305,7 +321,9 @@ export function SimRoot(props: Props) {
 
   // Laufzeit an die Seitenleisten
   const frameNow = shownFrame(proc.current, clock.t)
-  const storage = sim === 'junction' && proc.current.transient !== null && clock.t < proc.current.duration && (params.U as number) < 0
+  // nur ein Vorgang mit Speicherzeit (Durchlass nach Sperr), nicht jeder Vorgang in Sperrrichtung
+  const storage =
+    sim === 'junction' && !params.metal && proc.current.transient !== null && Number.isFinite(proc.current.transient.ts) && clock.t < proc.current.duration && (params.U as number) < 0
   const onRuntime = props.onRuntime
   const tr = proc.current.transient
   const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null

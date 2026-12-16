@@ -294,7 +294,9 @@ export function evaluateMosfet(
   const UDw = b.UT * (Math.log(cv(c, 'Nwell')) + Math.log(prm.NA) - 2 * b.mat.lnNi)
   const wDrain = Math.sqrt((2 * eps * Math.max(UDw + prm.UDS - prm.UBS, b.Umin)) / (q * prm.NA))
   const CDB = (eps * cv(c, 'AD')) / wDrain
-  const tauMain = aa > 0 ? (prm.L * prm.L) / (b.muCh * aa) : 0
+  // Laufzeit durch den Kanal; unter der Schwelle mit einer kleinen Übersteuerung, damit Änderungen
+  // gleiten statt zu springen
+  const tauMain = (prm.L * prm.L) / (b.muCh * Math.max(aa, 4 * b.UT))
   const s: MosfetState = {
     params: prm,
     sign: prm.type === 'nfet' ? 1 : -1,

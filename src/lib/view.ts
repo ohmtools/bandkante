@@ -49,19 +49,32 @@ export function bipolarZones(s: BipolarState): DrawnZone[] {
   const w2 = dilatedWidth(s.UD_BC - s.UBC, 0.06, 0.72)
   const f1 = s.bBE / s.wBE
   const f2 = s.bBC / s.wBC
-  let a1 = j1 - w1 * (1 - f1)
+  const a1 = Math.max(j1 - w1 * (1 - f1), 0.02)
   let b1 = j1 + w1 * f1
   let a2 = j2 - w2 * f2
   const b2 = j2 + w2 * (1 - f2)
-  if (s.punch || b1 > a2) {
-    const mid = Math.min(Math.max((b1 + a2) / 2, j1 + 0.005), j2 - 0.005)
-    b1 = mid
-    a2 = mid
-  }
-  a1 = Math.max(a1, 0.02)
   // Emitter und Kollektor behalten wie im Modell einen neutralen Rest (w_E, w_C): die RLZ reicht nie
   // über die Kontakte hinaus, die Ränder bleiben aufsteigend
   const { eEdge, bE, bC, cEdge } = bipolarEdges(s)
+  if (s.punch) {
+    // beide RLZ stoßen aneinander: die Grenze im Bild teilt wie die echte (sonst läge die ganze RLZ
+    // auf einem Strich und die Bänder fielen dort um 10 eV)
+    const share = cEdge > eEdge ? (bE - eEdge) / (cEdge - eEdge) : 0.5
+    const mid = Math.min(Math.max(a1 + (b2 - a1) * share, a1 + 0.005), b2 - 0.005)
+    b1 = mid
+    a2 = mid
+  } else {
+    // Die gedehnten RLZ dürfen eine Basis, die noch neutral ist, nicht verschlucken: sie bleibt
+    // sichtbar, mindestens 15 % ihres Platzes und halb so viel, wie sie wirklich einnimmt
+    const minBase = (j2 - j1) * Math.max(0.15, (0.5 * s.wB) / prm.WB)
+    const parts = w1 * f1 + w2 * f2
+    const room = j2 - j1 - minBase
+    if (parts > room) {
+      const k = room / parts
+      b1 = j1 + w1 * f1 * k
+      a2 = j2 - w2 * f2 * k
+    }
+  }
   return [
     { kind: outer, x0: 0, x1: eEdge, u0: 0, u1: a1 },
     { kind: 'rlz', x0: eEdge, x1: bE, u0: a1, u1: b1 },
