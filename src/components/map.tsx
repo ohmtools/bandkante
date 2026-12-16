@@ -20,6 +20,42 @@ import type { Params, SimUI } from '@/sims/types'
 const NX = 48
 const NY = 32
 
+/** Reihenfolge der Zellen: erst jede 8., dann jede 4., 2. und zuletzt jede Zelle */
+function mapOrder(nx: number, ny: number): number[] {
+  const out: number[] = []
+  const seen = new Uint8Array(nx * ny)
+  for (const step of [8, 4, 2, 1]) {
+    for (let iy = 0; iy < ny; iy += step) {
+      for (let ix = 0; ix < nx; ix += step) {
+        const k = iy * nx + ix
+        if (!seen[k]) {
+          seen[k] = 1
+          out.push(k)
+        }
+      }
+    }
+  }
+  return out
+}
+
+/** Noch nicht gerechnete Zellen nehmen den Fall der nächsten groben Zelle links unten */
+function fillFromCoarse(cells: string[], known: Uint8Array, nx: number): string[] {
+  const out = cells.slice()
+  for (let k = 0; k < out.length; k++) {
+    if (known[k]) continue
+    const ix = k % nx
+    const iy = Math.floor(k / nx)
+    for (const step of [2, 4, 8]) {
+      const c = (iy - (iy % step)) * nx + (ix - (ix % step))
+      if (known[c]) {
+        out[k] = cells[c]
+        break
+      }
+    }
+  }
+  return out
+}
+
 /** Achse der Landkarte: Parameter oder U_BC beim Transistor (U_CE = U_BE − U_BC) */
 type AxisDef = { key: string; label: string; fromPos: (p: number, c: Constants, mat?: Material) => number; toPos: (v: number, c: Constants, mat?: Material) => number; get: (p: Params) => number; set: (p: Params, v: number) => Params; text: (v: number) => string }
 
@@ -81,26 +117,32 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
   useEffect(() => {
     let alive = true
     const cells: string[] = new Array(NX * NY).fill('')
+    // Grob zuerst, dann feiner: jede achte Zelle, dann jede vierte … So ist die Karte schon nach
+    // kurzer Zeit überall gefüllt, auch wenn die Werkbank daneben die meiste Rechenzeit braucht.
+    const order = mapOrder(NX, NY)
+    const known = new Uint8Array(NX * NY)
     let i = 0
     const base = JSON.parse(rest) as Params
     const work = () => {
       if (!alive) return
       const t0 = performance.now()
-      while (i < NX * NY && performance.now() - t0 < 12) {
-        const ix = i % NX
-        const iy = Math.floor(i / NX)
+      while (i < order.length && performance.now() - t0 < 12) {
+        const k = order[i]
+        const ix = k % NX
+        const iy = Math.floor(k / NX)
         let p: Params = { ...params, ...base }
         p = ax.set(p, ax.fromPos((ix + 0.5) / NX, constants, mat))
         p = ay.set(p, ay.fromPos((iy + 0.5) / NY, constants, mat))
         try {
-          cells[i] = ui.detect(ui.evaluate(p, constants, { quick: true }), constants).case
+          cells[k] = ui.detect(ui.evaluate(p, constants, { quick: true }), constants).case
         } catch {
-          cells[i] = ''
+          cells[k] = ''
         }
+        known[k] = 1
         i++
       }
-      setGrid({ key: gridKey, cells: cells.slice() })
-      if (i < NX * NY) timer = window.setTimeout(work, 0)
+      setGrid({ key: gridKey, cells: fillFromCoarse(cells, known, NX) })
+      if (i < order.length) timer = window.setTimeout(work, 0)
     }
     let timer = window.setTimeout(work, 30)
     return () => {
