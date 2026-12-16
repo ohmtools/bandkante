@@ -9,7 +9,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # Das Repository nutzt SHA-256 für Git-Objekte; actions/checkout kann das nicht holen,
+      # git selbst erkennt das Format beim Klonen.
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --detach "$GITHUB_SHA"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
