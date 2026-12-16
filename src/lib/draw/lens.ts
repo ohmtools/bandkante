@@ -453,6 +453,8 @@ export type CurrentsScene = LensBase & {
   labels: [string, string, string, string]
   /** pnp: ① sind Löcher, ② Elektronen */
   pnp?: boolean
+  /** Invers: der Kollektor injiziert, das Bild läuft von rechts nach links (gespiegelt) */
+  reversed?: boolean
 }
 
 /** Bipolar: Aufteilung der Ströme ①–④ als Flussbild über dem Bauelement */
@@ -467,8 +469,15 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   const t2 = Math.min(H * 0.18, Math.max(3, sc.parts.two * scale))
   const t3 = Math.max(3, sc.parts.three * scale)
   const t4 = Math.min(H * 0.18, Math.max(3, sc.parts.four * scale))
-  const [b0, b1] = sc.base.map((u) => u * W)
+  // invers gespiegelt: die Basis liegt dann an der gespiegelten Stelle, die Bänder laufen nach links
+  const rev = !!sc.reversed
+  const [b0, b1] = (rev ? [1 - sc.base[1], 1 - sc.base[0]] : sc.base).map((u) => u * W)
   const bm = (b0 + b1) / 2
+  ctx.save()
+  if (rev) {
+    ctx.translate(W, 0)
+    ctx.scale(-1, 1)
+  }
   // ① Minoritäten der Basis vom Emitter bis zum Kollektor (npn Elektronen, pnp Löcher), hinter der
   // Basis schmaler um ③
   const [major, minor] = sc.pnp ? [pal.ho, pal.el] : [pal.el, pal.ho]
@@ -512,15 +521,19 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.bezierCurveTo(b1 + 30, H * 0.8 + t4, b1 + 6 + t4, H * 0.86, b1 + 6 + t4, H)
   ctx.closePath()
   ctx.fill()
+  ctx.restore()
+  // Beschriftung nicht gespiegelt, aber an der gespiegelten Stelle
+  const mx = (x: number) => (rev ? W - x : x)
+  const side = (a: CanvasTextAlign): CanvasTextAlign => (!rev ? a : a === 'left' ? 'right' : a === 'right' ? 'left' : a)
   ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
   ctx.fillStyle = pal.fg
-  ctx.textAlign = 'left'
-  ctx.fillText(sc.labels[0], 8, yMid - (t1 + t3) / 2 - 6)
-  ctx.fillText(sc.labels[1], 8, H * 0.8 - 6)
+  ctx.textAlign = side('left')
+  ctx.fillText(sc.labels[0], mx(8), yMid - (t1 + t3) / 2 - 6)
+  ctx.fillText(sc.labels[1], mx(8), H * 0.8 - 6)
   ctx.textAlign = 'center'
-  ctx.fillText(sc.labels[2], bm + t3 + 14, H * 0.7)
-  ctx.textAlign = 'right'
-  ctx.fillText(sc.labels[3], W - 8, H * 0.8 - 6)
+  ctx.fillText(sc.labels[2], mx(bm + t3 + 14), H * 0.7)
+  ctx.textAlign = side('right')
+  ctx.fillText(sc.labels[3], mx(W - 8), H * 0.8 - 6)
   axisTitles(ctx, pal, sc)
 }
 
