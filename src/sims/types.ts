@@ -88,6 +88,8 @@ export type SimUI<S = unknown> = {
   values: (s: S, c: Constants) => Record<string, number>
   lenses: readonly string[]
   charts: readonly string[]
+  /** Diagramme, die linear beginnen (sonst logarithmisch, wo umschaltbar) */
+  linearCharts?: readonly string[]
   head: readonly HeadItem[]
   tiles: readonly TileItem[]
   handles: readonly HandleItem[]

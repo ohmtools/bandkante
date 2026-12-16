@@ -75,6 +75,7 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   lenses: ['cross', 'along'],
   charts: ['output', 'transfer', 'cv', 'gateCaps'],
+  linearCharts: ['output'],
   head: [
     { kind: 'slider', key: 'NA', label: () => m.substrate, swatch: (p) => (p.type === 'pfet' ? 'n' : 'p') },
     { kind: 'gate' },
@@ -220,6 +221,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const satY: number[] = []
       let lo = 0
       let hi = 0
+      // logarithmisch zeigt die Unterschwelle (und den Leckstrom) über viele Dekaden
+      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
       for (const UGS of ugs) {
         const xs: number[] = []
         const ys: number[] = []
@@ -227,22 +230,25 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           const UDS = -1 + (6 * i) / 60
           const st = evaluateMosfet({ ...prm, UGS, UDS }, c, { quick: true })
           xs.push(UDS)
-          ys.push(st.ID)
+          ys.push(show(st.ID))
           lo = Math.min(lo, st.ID)
           hi = Math.max(hi, st.ID)
         }
         series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
         const st = evaluateMosfet({ ...prm, UGS, UDS: Math.max(0, UGS - s.Uth) }, c, { quick: true })
         satX.push(Math.max(0, UGS - s.Uth))
-        satY.push(st.ID)
+        satY.push(show(st.ID))
       }
       series.push({ x: satX, y: satY, color: 'fermi', dashed: true, label: 'U_DSsat' })
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, min: -1, max: 5 },
         // die Substratdiode fällt nach unten aus dem Bild; die Kennlinien bleiben lesbar
-        y: { label: `${m.axis.drainCurrent} ${sg > 0 ? 'I_D' : '−I_D'} in A/µm`, min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
+        y: log
+          ? { label: `${m.axis.drainCurrent} |I_D| in A/µm`, log: true }
+          : { label: `${m.axis.drainCurrent} ${sg > 0 ? 'I_D' : '−I_D'} in A/µm`, min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
         series,
-        point: { x: prm.UDS, y: s.ID },
+        point: { x: prm.UDS, y: show(s.ID) },
+        scaleToggle: true,
         description: m.chartDescription(name, `U_DS = ${fmtQ(sg * prm.UDS, 'UDS')}, I_D = ${fmtQ(sg * s.ID, 'ID')}`),
       }
     }

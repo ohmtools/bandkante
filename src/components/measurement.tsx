@@ -43,8 +43,11 @@ export function MeasurementPanel({
   storage: boolean
   transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }) {
-  const [log, setLog] = useState(true)
+  // linear oder logarithmisch je Diagramm; Ausgangskennlinien beginnen linear, die anderen logarithmisch
+  const [logBy, setLogBy] = useState<Record<string, boolean>>({})
   const key = ui.charts.includes(chart) ? chart : ui.charts[0]
+  const log = logBy[key] ?? !(ui.linearCharts ?? []).includes(key)
+  const setLog = (v: boolean) => setLogBy((all) => ({ ...all, [key]: v }))
   const spec = useMemo(() => ui.chart(key, state, params, constants, { log }), [ui, key, state, params, constants, log])
   const shadowSpecs = useMemo(
     () => shadows.map((sh) => ({ spec: ui.chart(key, sh.state, sh.params, sh.constants, { log }), color: `var(--${SHADOW_VAR[sh.color]})` })),

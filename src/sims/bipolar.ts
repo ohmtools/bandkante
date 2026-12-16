@@ -88,6 +88,7 @@ export const bipolarUI: SimUI<BipolarState> = {
   }),
   lenses: ['bands', 'densities', 'currents', 'field'],
   charts: ['output', 'transfer', 'betaIc', 'betaF'],
+  linearCharts: ['output'],
   head: [
     { kind: 'slider', key: 'NE', label: () => m.emitter, swatch: (p) => (p.type === 'pnp' ? 'p' : 'n') },
     { kind: 'slider', key: 'NB', label: () => m.base, swatch: (p) => (p.type === 'pnp' ? 'n' : 'p') },
@@ -197,29 +198,37 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
   const sg = s.sign
   switch (key) {
     case 'output': {
+      // über den ganzen Bereich des Reglers (auch U_CE < 0, invers), linear oder logarithmisch
       const series: ChartSpec['series'] = []
       const ubes = [-0.06, -0.03, 0, 0.03, 0.06].map((d) => prm.UBE + d)
+      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
       let top = 0
+      let low = 0
       for (const UBE of ubes) {
         const xs: number[] = []
         const ys: number[] = []
-        for (let i = 0; i <= 60; i++) {
-          const UCE = (10 * i) / 60
+        for (let i = 0; i <= 72; i++) {
+          const UCE = BIPOLAR_UCE.min + ((BIPOLAR_UCE.max - BIPOLAR_UCE.min) * i) / 72
           const st = evaluateBipolar({ ...prm, UBE, UCE }, c, { quick: true })
           xs.push(UCE)
-          ys.push(st.j.C)
+          ys.push(show(st.j.C))
           top = Math.max(top, st.j.C)
+          low = Math.min(low, st.j.C)
         }
         series.push({ x: xs, y: ys, color: UBE === prm.UBE ? 'fg' : 'ring', width: UBE === prm.UBE ? 2 : 1 })
       }
-      // Verlängerung bis U_ea
-      if (Number.isFinite(s.Uea) && s.Uea > 0 && s.Uea < 1e4) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.C], color: 'ring', dashed: true })
+      // Verlängerung bis U_ea (nur linear: dort ist sie eine Gerade)
+      const early = !log && Number.isFinite(s.Uea) && s.Uea > 0 && s.Uea < 60
+      if (early) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.C], color: 'ring', dashed: true })
       return {
-        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_CE' : '−U_CE'} in V`, min: Number.isFinite(s.Uea) && s.Uea < 60 ? -s.Uea : 0, max: 10 },
-        y: { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, min: 0, max: top * 1.1 },
+        x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_CE' : '−U_CE'} in V`, min: early ? Math.min(-s.Uea, BIPOLAR_UCE.min) : BIPOLAR_UCE.min, max: BIPOLAR_UCE.max },
+        y: log
+          ? { label: `${m.axis.collectorCurrent} |j_C| in A/cm²`, log: true }
+          : { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, min: Math.max(low * 1.1, -0.5 * top), max: top * 1.1 },
         series,
-        point: { x: prm.UCE, y: s.j.C },
-        guides: Number.isFinite(s.Uea) && s.Uea < 60 ? [{ x: -s.Uea, text: `U_ea = ${fmtQ(s.Uea, 'Uea')}` }] : [],
+        point: { x: prm.UCE, y: show(s.j.C) },
+        scaleToggle: true,
+        guides: early ? [{ x: -s.Uea, text: `U_ea = ${fmtQ(s.Uea, 'Uea')}` }] : [],
         description: m.chartDescription(name, `U_CE = ${fmtQ(sg * prm.UCE, 'UCE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}, U_ea = ${fmtQ(s.Uea, 'Uea')}`),
       }
     }
