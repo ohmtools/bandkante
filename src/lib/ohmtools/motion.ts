@@ -53,6 +53,28 @@ export function transition(kind: string, update: () => void, ready?: () => boole
   });
 }
 
+// How a group's open state changes (`usePanels`, `useArea`). `also`: what
+// else changes with it, in the same update and so inside the same
+// transition (a sub view reset, a cell to flash); it runs even when the
+// state stays as it is. `motion: false`: at once, without a transition, for
+// a change while rendering or one that has to be on screen right away (a
+// shortcut that focuses what it opens).
+export type Change = { also?: () => void; motion?: boolean };
+
+// Applies a state change with `kind`'s transition (none for `null`).
+export function change(
+  kind: string | null,
+  update: () => void,
+  { also, motion = true }: Change = {},
+): void {
+  const all = () => {
+    update();
+    also?.();
+  };
+  if (kind && motion) transition(kind, all);
+  else all();
+}
+
 // Slides an element in from one side (1: from the right, -1: from the left,
 // 0: it just fades), after `delay` ms. Only the incoming state moves: nothing
 // waits for an old one to leave, and layout never changes.

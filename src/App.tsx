@@ -9,7 +9,8 @@ import { MapPanel } from '@/components/map'
 import { MeasurementPanel } from '@/components/measurement'
 import { AppShell } from '@/components/ohmtools/app-shell'
 import { Area, type AreaSection } from '@/components/ohmtools/area'
-import { Panel, useArea, usePanels } from '@/components/ohmtools/panel'
+import { Panel } from '@/components/ohmtools/panel'
+import { useArea, usePanels } from '@/lib/ohmtools/open-state'
 import { languageName } from '@/components/ohmtools/settings'
 import { Views } from '@/components/ohmtools/views'
 import { PwaPrompt } from '@/components/pwa-prompt'
@@ -146,9 +147,10 @@ export default function App() {
 
   // Seitenleisten: ab 1600 px zwei nebeneinander, sonst eine (usePanels); beim ersten Start die Messung
   // (auf dem Telefon und hochkant wäre sie eine Seite oder ein Blatt über der Werkbank: dort zu)
-  const panels = usePanels<PanelKey>(
-    load<PanelKey[]>('panels', step === 'wide' ? ['measure'] : [], (v): v is PanelKey[] => Array.isArray(v) && v.every((k) => k === 'measure' || k === 'map' || k === 'guide')),
-  )
+  const panels = usePanels<PanelKey>({
+    initial: load<PanelKey[]>('panels', step === 'wide' ? ['measure'] : [], (v): v is PanelKey[] => Array.isArray(v) && v.every((k) => k === 'measure' || k === 'map' || k === 'guide')),
+    max: 2,
+  })
   useEffect(() => save('panels', panels.open), [panels.open.join()]) // eslint-disable-line react-hooks/exhaustive-deps
   const isOpen = panels.isOpen
   const togglePanel = panels.toggle
@@ -299,7 +301,7 @@ export default function App() {
                 <BookOpen />
               </HeaderButton>
             )}
-            <HeaderButton label={m.settings} onClick={settingsArea.toggle}>
+            <HeaderButton label={m.settings} onClick={() => settingsArea.toggle()}>
               <SlidersHorizontal />
             </HeaderButton>
           </>
@@ -356,7 +358,7 @@ export default function App() {
             <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
           </Panel>
         </SimRoot>
-        <Area open={settingsArea.open} onClose={settingsArea.hide} title={m.settings} sections={sections} section={settingsArea.section} closeLabel={m.close} backLabel={m.back} />
+        <Area state={settingsArea} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />
       </AppShell>
       <PwaPrompt />
     </TooltipProvider>
