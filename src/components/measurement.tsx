@@ -1,11 +1,13 @@
 import { ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { Sub } from '@/components/sub'
 import { Computed, formatRef } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { m } from '@/i18n'
+import { getLocale, m } from '@/i18n'
+import { formatNumber, plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf } from '@/lib/effects'
 import { shownRecombination } from '@/lib/plans'
@@ -58,14 +60,14 @@ export function MeasurementPanel({
             checks
             trigger={
               <button type="button" className="-ml-1 flex h-11 items-center gap-1 rounded-md px-1 font-semibold hover:bg-accent" aria-label={`${m.chartChoose}: ${m.charts[key]}`}>
-                {m.charts[key]}
+                <Sub text={m.charts[key]} />
                 <ChevronDown className="size-4 text-muted-foreground" />
               </button>
             }
           >
             {ui.charts.map((c) => (
               <PopupItem key={c} checked={c === key} onSelect={() => setChart(c)}>
-                {m.charts[c]}
+                <Sub text={m.charts[c]} />
               </PopupItem>
             ))}
           </Popup>
@@ -79,15 +81,15 @@ export function MeasurementPanel({
           )}
         </div>
         <Chart spec={spec} shadows={shadowSpecs} />
-        {spec.note && <p className="text-xs text-muted-foreground">{spec.note}</p>}
-        <p className="sr-only">{spec.description}</p>
+        {spec.note && <p className="text-xs text-muted-foreground"><Sub text={spec.note} /></p>}
+        <p className="sr-only">{plainSub(spec.description)}</p>
       </div>
       {transient && <TransientChart tr={transient} />}
       <EffectCard ui={ui} state={state} detected={detected} storage={storage} />
       <div className="flex flex-col">
         {ui.rows(state).map((r, i) => (
           <div key={r.quantity} className={i ? 'flex h-10 items-center justify-between gap-2 border-t' : 'flex h-10 items-center justify-between gap-2'}>
-            <span className="truncate">{r.label ?? m.quantityNames[r.quantity]}</span>
+            <span className="truncate"><Sub text={r.label ?? m.quantityNames[r.quantity]} /></span>
             <Computed formula={r.formula} quantity={r.quantity} value={r.value} />
           </div>
         ))}
@@ -114,20 +116,20 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">
       <div className="flex items-center gap-2">
         <span className="size-2 shrink-0 rounded-full bg-red" />
-        <span className="font-semibold">{t?.title ?? key}</span>
+        <span className="font-semibold"><Sub text={t?.title ?? key} /></span>
         {eff && <span className="ml-auto font-mono text-xs text-muted-foreground">{eff.id}</span>}
       </div>
-      {t && <p>{t.text}</p>}
-      {extra && <p className="text-xs">{extra}</p>}
+      {t && <p><Sub text={t.text} /></p>}
+      {extra && <p className="text-xs"><Sub text={extra} /></p>}
       {eff && <p className="font-mono text-xs text-muted-foreground">{formatRef(eff.ref)}</p>}
       {hints.map((h) => {
         const ht = m.effects[`${ui.sim}.${h}`]
         const he = effectOf(ui.sim, h)
         return (
           <div key={h} className="border-t pt-2 text-xs">
-            <span className="font-medium">{ht.title}</span>
+            <span className="font-medium"><Sub text={ht.title} /></span>
             {he && <span className="ml-1 font-mono text-muted-foreground">{he.id}</span>}
-            <p className="text-muted-foreground">{ht.text}</p>
+            <p className="text-muted-foreground"><Sub text={ht.text} /></p>
           </div>
         )
       })}
@@ -141,7 +143,7 @@ export function formatShare(x: number): string {
   if (x >= 0.05) return `${Math.round(x * 100)} %`
   const denom = 10 ** Math.ceil(-Math.log10(x) + 1)
   const k = Math.round(x * denom)
-  return m.nIn(String(k), denom.toLocaleString())
+  return m.nIn(String(k), formatNumber(denom, getLocale()))
 }
 
 /** Strom über der Zeit während eines Vorgangs (Speicherladung, Licht): blendet sich ein */

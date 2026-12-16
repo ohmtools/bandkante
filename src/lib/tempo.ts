@@ -35,7 +35,7 @@ export const DEFAULT_TEMPO: Record<Sim, Tempo> = {
 export const SCREEN_MIN = 0.15
 export const SCREEN_MAX = 2
 
-/** Dauer eines Vorgangs auf dem Bildschirm: 3 × Hauptzeit × Faktor */
+/** Bildschirmzeit, bis ein Vorgang auf 5 % am Ziel ist: 3 × Hauptzeit × Faktor (er endet nach 5 ×) */
 export function processScreenTime(tauMain: number, slow: number): number {
   return 3 * tauMain * slow
 }

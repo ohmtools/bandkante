@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { Sub } from '@/components/sub'
 import { getLocale } from '@/i18n'
-import { formatTrim as formatNumber } from '@/lib/format'
+import { formatTrim as formatNumber, plainSub, splitSub } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ChartSpec, Series } from '@/sims/types'
 
@@ -14,20 +15,6 @@ const COLORS: Record<Series['color'], string> = {
   lime: 'var(--kind-wf-border)',
   ring: 'var(--ring)',
   red: 'var(--accent-red)',
-}
-
-/** Text mit Indizes: „j_C in A/cm²“ → j mit tiefgestelltem C */
-function splitSub(text: string): { t: string; sub: boolean }[] {
-  const out: { t: string; sub: boolean }[] = []
-  const re = /_([A-Za-z0-9]+)/g
-  let last = 0
-  for (let mt = re.exec(text); mt; mt = re.exec(text)) {
-    if (mt.index > last) out.push({ t: text.slice(last, mt.index), sub: false })
-    out.push({ t: mt[1], sub: true })
-    last = mt.index + mt[0].length
-  }
-  if (last < text.length) out.push({ t: text.slice(last), sub: false })
-  return out
 }
 
 function SvgSub({ text }: { text: string }) {
@@ -46,17 +33,9 @@ function SvgSub({ text }: { text: string }) {
   )
 }
 
-export function HtmlSub({ text }: { text: string }) {
-  return (
-    <>
-      {splitSub(text).map((p, i) => (p.sub ? <sub key={i}>{p.t}</sub> : <span key={i}>{p.t}</span>))}
-    </>
-  )
-}
-
 function niceTicks(lo: number, hi: number, n = 4): number[] {
   const span = hi - lo
-  if (!(span > 0)) return [lo]
+  if (!(span > 0) || !Number.isFinite(span)) return Number.isFinite(lo) ? [lo] : []
   const raw = span / n
   const mag = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 5, 10].map((k) => k * mag).find((s) => s >= raw) ?? raw
@@ -157,7 +136,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   const zeroX = !xLog && X0 < 0 && X1 > 0 && !spec.bars ? px(0) : null
   return (
     <div ref={box} className={cn('relative w-full', className)}>
-      <svg width={W} height={H} role="img" aria-label={spec.description} className="block overflow-visible">
+      <svg width={W} height={H} role="img" aria-label={plainSub(spec.description)} className="block overflow-visible">
         {/* Gitter und Achsen */}
         {yTicks.map((t, i) => (
           <g key={`y${i}`}>
@@ -251,7 +230,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             .map((s) => (
               <span key={s.label} className="inline-flex items-center gap-1">
                 <span aria-hidden className="inline-block h-0.5 w-3 rounded-full" style={{ background: COLORS[s.color] }} />
-                <HtmlSub text={s.label ?? ''} />
+                <Sub text={s.label ?? ''} />
               </span>
             ))}
         </div>

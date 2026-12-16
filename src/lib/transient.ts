@@ -4,9 +4,9 @@
 // Simulationszeit ist (Schritt vor und zurück ergeben dasselbe Bild). Der Zeitschritt hängt nicht
 // an der Zeitlupe.
 import { cv, type Constants } from '@/lib/constants'
-import { boundaryFlux, diffusionStep, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
+import { boundaryFlux, diffusionStep, gradedGrid, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
 import { interp } from '@/lib/physics/numeric'
-import { lightGeneration, neutralExcess, type JunctionState } from '@/lib/sims/junction'
+import { depletionEdges, lightGeneration, neutralExcess, type JunctionState } from '@/lib/sims/junction'
 import type { CrystalState } from '@/lib/sims/crystal'
 
 /** Punkte, mit denen jedes gespeicherte Profil abgelegt wird (gleichmäßig über das Gebiet) */
@@ -37,35 +37,44 @@ function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float
 /**
  * pn-Übergang: von `from` nach `to`. Gelöst wird in beiden Bahngebieten mit den Größen von `to`, in
  * örtlichen Koordinaten (0 am Rand der RLZ, die neutrale Weite am Kontakt). Springt U auf Sperr,
- * solange am Rand noch p′ > 0 ist, fließt der Sperrstrom konstant weiter: j_R = |U|/R_V.
+ * solange noch Ladung gespeichert ist, fließt der Sperrstrom konstant weiter: j_R = |U|/R_V. Die
+ * Spannung U_j am Übergang ist dabei für beide Seiten dieselbe: an den Rändern steht
+ * n′ = n_p0·(e^(U_j/U_T) − 1) und p′ = p_n0·(e^(U_j/U_T) − 1), nie unter −n_p0 und −p_n0.
  */
 export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants): Transient {
   const q = cv(c, 'q')
   const sides = (to.params.metal ? ['n'] : ['p', 'n']) as ('p' | 'n')[]
   const tauMin = Math.min(...sides.map((s) => to[s].tau))
+  // Sperrstrom über den Vorwiderstand, solange Ladung gespeichert ist
+  const jR = to.params.U < 0 ? Math.abs(to.params.U) / cv(c, 'RV') : 0
+  // Die Speicherzeit (t_s ≈ τ·ln(1 + j_F/j_R), S. 133) kommt zur Dauer hinzu
+  const jF = Math.max(0, from.j.total)
+  const tsEstimate = jR > 0 ? to.tauMain * Math.log1p(jF / jR) : 0
+  const duration = 6 * to.tauMain + tsEstimate
   const dt = tauMin / 100
-  const duration = 6 * to.tauMain
   const steps = Math.min(1500, Math.ceil(duration / dt))
   const dtUse = duration / steps
   const lg = lightGeneration(c, to.params, to.mat.Wg)
+  const [edgeP, edgeN] = depletionEdges(to.params, to.p, to.n)
   const setup = sides.map((side) => {
     const sd = to[side]
     const len = sd.wNeutral
-    const x = makeGrid(len, Math.min(sd.L, len), 400)
+    // fein am Rand der RLZ, nach außen gröber: höchstens 1500 Abstände je Seite
+    const x = gradedGrid(len, Math.min(sd.L, len))
     // Anfangsprofil: das Profil von `from`, über die relative Lage auf das neue Gitter gelegt
     const start = neutralExcess(c, from, side)
     const L0 = start.x[start.x.length - 1]
     const c0 = x.map((xi) => interp(start.x, start.ex, (xi / len) * L0))
-    const toReal = (xi: number) => (side === 'p' ? to.params.Wp - to.wp - xi : to.params.Wp + to.wn + xi)
+    const toReal = (xi: number) => (side === 'p' ? edgeP - xi : edgeN + xi)
     const g = lg.g0 > 0 ? x.map((xi) => lg.at(toReal(xi))) : null
     const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g }
-    return { side, sd, x, c: c0 as Float64Array, t, fwd: from[side].jDiff }
+    return { side, sd, x, c: c0 as Float64Array, t }
   })
-  // Sperrstrom über den Vorwiderstand, aufgeteilt nach den Durchlassströmen vorher
-  const jR = to.params.U < 0 ? Math.abs(to.params.U) / cv(c, 'RV') : 0
-  const fwdSum = setup.reduce((a, s) => a + Math.max(0, s.fwd), 0)
   let limited = jR > 0 && setup.some((s) => s.c[0] > 0)
-  const extra = to.j.rlz + to.j.photo + to.j.breakdown + to.j.tunnel
+  // Was nicht aus den Bahngebieten kommt: RLZ, Durchbruch, Tunnel und vom Licht nur der Teil in der
+  // RLZ (den Rest liefert der Fluss am Rand, die Erzeugung steckt im Transport)
+  const photoRlz = -q * lg.g0 * Math.max(0, Math.min(edgeN, lg.to) - Math.max(edgeP, lg.from))
+  const extra = to.j.rlz + (lg.g0 > 0 ? photoRlz : 0) + to.j.breakdown + to.j.tunnel
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
   const snaps: Record<string, Float32Array[]> = {}
@@ -74,26 +83,45 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   jArr[0] = from.j.total
   let ts = NaN
   let trr = NaN
+  const right: Boundary = { kind: 'value', value: 0 }
+  // Randwert relativ zur Minorität im Gleichgewicht, e^(U_j/U_T) − 1, am Ende des Vorgangs
+  const xEnd = Math.max(...setup.map((s) => s.sd.excess / s.sd.minor0))
   for (let k = 1; k <= steps; k++) {
     let j = 0
-    for (const s of setup) {
-      let left: Boundary
-      if (limited) {
-        const share = fwdSum > 0 ? Math.max(0, s.fwd) / fwdSum : 1 / setup.length
-        left = { kind: 'flux', flux: (-jR * share) / q }
-      } else left = { kind: 'value', value: s.sd.excess }
-      const right: Boundary = { kind: 'value', value: 0 }
-      const prev = s.c
-      s.c = diffusionStep(s.x, s.t, left, right, prev, dtUse)
-      j += q * (limited ? (left as { flux: number }).flux : boundaryFlux(s.x, s.t, s.c, 'left', prev, dtUse))
-      snaps[s.side].push(resample(s.x, s.c))
+    if (limited) {
+      // Die Lösung hängt linear vom Randwert ab: zwei Schritte je Seite, dann U_j aus j = −j_R
+      const lin = setup.map((s) => {
+        const a = diffusionStep(s.x, s.t, { kind: 'value', value: 0 }, right, s.c, dtUse)
+        const b = diffusionStep(s.x, s.t, { kind: 'value', value: s.sd.minor0 }, right, s.c, dtUse)
+        const Fa = q * boundaryFlux(s.x, s.t, a, 'left', s.c, dtUse)
+        const Fb = q * boundaryFlux(s.x, s.t, b, 'left', s.c, dtUse)
+        return { a, b, Fa, Fb }
+      })
+      const A = lin.reduce((acc, l) => acc + l.Fa, 0)
+      const B = lin.reduce((acc, l) => acc + (l.Fb - l.Fa), 0)
+      let x = B > 0 ? (-jR - A) / B : xEnd
+      if (x <= xEnd) {
+        // die Ladung ist abgebaut: ab hier die Spannung von `to` am Übergang
+        x = xEnd
+        limited = false
+        ts = k * dtUse
+      }
+      setup.forEach((s, i) => {
+        const l = lin[i]
+        s.c = l.a.map((va, m) => va + x * (l.b[m] - va))
+        j += l.Fa + x * (l.Fb - l.Fa)
+        snaps[s.side].push(resample(s.x, s.c))
+      })
+    } else {
+      for (const s of setup) {
+        const prev = s.c
+        s.c = diffusionStep(s.x, s.t, { kind: 'value', value: s.sd.excess }, right, prev, dtUse)
+        j += q * boundaryFlux(s.x, s.t, s.c, 'left', prev, dtUse)
+        snaps[s.side].push(resample(s.x, s.c))
+      }
     }
     times[k] = k * dtUse
     jArr[k] = limited ? -jR + Math.min(0, extra) : j + extra
-    if (limited && setup.every((s) => s.c[0] <= 0)) {
-      limited = false
-      ts = times[k]
-    }
     if (!Number.isNaN(ts) && Number.isNaN(trr) && Math.abs(jArr[k]) < 0.1 * jR) trr = times[k]
   }
   return { times, j: jArr, snaps, duration, ts, trr, jR }
@@ -108,17 +136,19 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const prm = to.params
   const len = prm.length
   const D = (to.L * to.L) / to.tau
-  const x = makeGrid(len, Math.min(to.L, len / 10), 400)
+  // Das Gitter wie die stationäre Lösung (mit Drift die kürzere Länge, der Lichtkegel), aber mit
+  // höchstens 4000 Abständen: 600 Zeitschritte auf 40 000 Punkten dauerten Sekunden
+  const lit = to.g0 > 0 ? to : from
+  const half = (cv(c, 'coneCrystal') * len) / 2
+  const shortest = Math.min(1 / (1 / to.L + Math.abs(to.E) / to.mat.UT), half / 5)
+  const x = makeGrid(len, Math.max(shortest, (20 * len) / 4000), 400)
   const startX = from.grid
   const startEx = from.excess
   let cur: Float64Array = startX && startEx ? x.map((xi) => interp(startX, startEx, (xi / len) * from.params.length)) : new Float64Array(x.length)
-  const half = (cv(c, 'coneCrystal') * len) / 2
   const center = prm.lamp * len
   const g = to.g0 > 0 ? x.map((xi) => (Math.abs(xi - center) <= half ? to.g0 : 0)) : null
-  const n0 = to.eq.n
-  const p0 = to.eq.p
-  const mua = n0 + p0 > 0 ? (n0 - p0) / (n0 / to.mup + p0 / to.mun) : 0
-  const t: Transport = { D, v: mua * to.E, tau: to.tau, g }
+  // ambipolare Beweglichkeit beim Überschuss mit Licht, wie in der stationären Lösung
+  const t: Transport = { D, v: lit.muAmbi * to.E, tau: to.tau, g }
   const duration = 6 * to.tau
   const steps = 600
   const dt = duration / steps

@@ -112,8 +112,11 @@ function substrateDiode(c: Constants, b: Base, prm: MosfetParams, U: number): nu
   const IS = (q * cv(c, 'AD') * Dn * ni2) / (prm.NA * Math.sqrt(Dn * cv(c, 'tauB')))
   const RB = cv(c, 'RB')
   if (U <= 0) return IS * Math.expm1(U / b.UT)
-  const f = (I: number) => IS * Math.expm1(Math.min(700, (U - I * RB) / b.UT)) - I
-  return bisect(f, 0, U / RB + IS, 1e-15)
+  // Bisektion über die Spannung am Übergang: eine feste Toleranz im Strom (I_S ≈ 10⁻²⁰ A) wäre
+  // viel zu grob. U_j + R_B·I(U_j) = U steigt monoton in U_j.
+  const I = (Uj: number) => IS * Math.expm1(Math.min(700, Uj / b.UT))
+  const Uj = bisect((x) => x + RB * I(x) - U, 0, U, 1e-12)
+  return I(Uj)
 }
 
 /** Funktion H(ψ) der Oberflächenladung (Zusatz MOS), ohne Überlauf */
@@ -156,6 +159,8 @@ export type MosfetState = {
   Cox: number
   CoxTotal: number
   phib: number
+  /** φ_b bei 300 K: damit rechnet die Schwelle, die Temperatur steckt in c_T */
+  phib300: number
   gamma: number
   Ut0: number
   Uth: number
@@ -297,6 +302,7 @@ export function evaluateMosfet(
     Cox: b.Cox,
     CoxTotal,
     phib: b.phib,
+    phib300: b.phib300,
     gamma: b.gamma,
     Ut0: b.Ut0,
     Uth: ch.swapped ? UthFwd : ch.Uth,
@@ -356,7 +362,8 @@ function crossSection(b: Base, c: Constants, prm: MosfetParams, UGB: number, UFB
   else if (psis < twoPhiV - UT) state = 'weak'
   else if (Math.abs(psis - twoPhiV) <= UT) state = 'threshold'
   else state = 'strong'
-  const psiLim = Math.min(psis, twoPhiV)
+  // Unter einer Inversion mit 2φ_b + U_CB < 0 (Drain in Durchlass) bliebe die Wurzel negativ
+  const psiLim = Math.max(0, Math.min(psis, twoPhiV))
   const wd = psis > 0 ? Math.sqrt((2 * eps * psiLim) / (q * prm.NA)) : 0
   const LD = Math.sqrt((eps * UT) / (q * prm.NA))
   const depth = Math.max(3 * Math.max(wd, 1e-6), 6 * LD, 0.3e-4)
@@ -445,12 +452,12 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
     if (rel < cv(c, 'thTempCross')) hints.push('tempCross')
     hints.push('interface')
   }
-  if (prm.NA >= 3e17 || prm.NA <= 3e16) hints.push('substrate')
-  if (s.cross && prm.cut > 0.7 && prm.UDS > 0.1 && a > 0) hints.push('quasiFermi')
+  if (prm.NA >= cv(c, 'thSubHi') || prm.NA <= cv(c, 'thSubLo')) hints.push('substrate')
+  if (s.cross && prm.cut > cv(c, 'thCutDrain') && prm.UDS > cv(c, 'thQuasiU') && a > 0) hints.push('quasiFermi')
   return { case: key, hints }
 }
 
-/** C(V): Kapazität über U_GB bei V_CB = 0, je Fläche (S. 290) */
+/** C(V): Kapazität über U_GB bei U_CB = 0, je Fläche (S. 290) */
 export function capacitanceCurve(prm: MosfetParams, c: Constants, n = 120) {
   const b = base(prm, c)
   const UT = b.UT

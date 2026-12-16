@@ -47,6 +47,11 @@ export const crystalUI: SimUI<CrystalState> = {
     NVT: s.mat.NV,
     n: s.eq.n,
     p: s.eq.p,
+    NDp: s.eq.NDp,
+    NAm: s.eq.NAm,
+    dnMean: s.meanExcess,
+    vn: s.vn,
+    vp: s.vp,
     n0: s.eq.n,
     p0: s.eq.p,
     mun: s.mun,
@@ -74,7 +79,7 @@ export const crystalUI: SimUI<CrystalState> = {
   sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
   badges: [
     { scalar: 'sigma', quantity: 'sigma', formula: 'sigma', at: 'left', prefix: 'σ' },
-    { scalar: 'j', quantity: 'j', formula: 'sigma', at: 'right', prefix: 'j' },
+    { scalar: 'j', quantity: 'j', formula: 'jCrystal', at: 'right', prefix: 'j' },
   ],
   lensHint: (s, lens) => (lens === 'bands' && s.params.U !== 0 ? m.notToScale : null),
   newDevice: (a, b) => ['material', 'ND', 'NA', 'length'].some((k) => a[k] !== b[k]),
@@ -97,7 +102,7 @@ export const crystalUI: SimUI<CrystalState> = {
         if (frozen > 0.02 && ((k * 0.618) % 1) < frozen) return 'N'
         return kind
       },
-      light: prm.light > 0 ? { u: prm.lamp, half: 0.1, strength: s.lightOn ? prm.light : prm.light * 0.3 } : undefined,
+      light: prm.light > 0 ? { u: prm.lamp, half: s.coneHalf, strength: s.lightOn ? prm.light : prm.light * 0.3 } : undefined,
       readhead: d.readhead,
       fade: d.fade,
     })
@@ -119,12 +124,13 @@ export const crystalUI: SimUI<CrystalState> = {
     const nType = to.eq.n >= to.eq.p
     return {
       transient: tr,
-      regions: [{ key: 'bar', u0: 0, u1: 1, major0: nType ? to.eq.n : to.eq.p, minor0: nType ? to.eq.p : to.eq.n, minorField: nType ? 'p' : 'n' }],
+      regions: [{ key: 'bar', u0: 0, u1: 1, major0: nType ? to.eq.n : to.eq.p, minor0: nType ? to.eq.p : to.eq.n, minorField: nType ? 'p' : 'n', UT: to.mat.UT }],
     }
   },
   rows: (s) => [
-    { quantity: 'n', formula: s.params.ND >= s.params.NA ? 'ni' : 'n0p', value: s.eq.n },
-    { quantity: 'p', formula: s.params.ND >= s.params.NA ? 'p0n' : 'ni', value: s.eq.p },
+    // Majorität aus der Neutralität, Minorität aus n·p = n_i²
+    { quantity: 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
+    { quantity: 'p', formula: s.eq.n >= s.eq.p ? 'pMin' : 'pMaj', value: s.eq.p },
     { quantity: 'ni', formula: 'ni', value: s.mat.ni },
   ],
   marks: (s, c, key) => {
@@ -153,7 +159,7 @@ export const crystalUI: SimUI<CrystalState> = {
     ]
     if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
     if (lens === 'densities' && s.lightOn) {
-      const d = crystalDiffusion(s, { q: 1.60206e-19 } as unknown as Constants, u * s.params.length)
+      const d = crystalDiffusion(s, u * s.params.length)
       out.push({ q: 'j_n,diff', v: d.jn })
     }
     return out

@@ -124,6 +124,8 @@ export type JunctionState = {
   CD: number
   /** Licht wirkt (Stärke > 0 und hν ≥ W_g) */
   lightOn: boolean
+  /** halbe Breite des Lichtkegels als Anteil der Länge (b_Licht/2) */
+  coneHalf: number
   /** Leerlaufspannung unter Licht (oder NaN) */
   Uoc: number
   /** Wellenlänge zu W_g in cm */
@@ -235,7 +237,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     jbr = -(br.avalanche * aval + (1 - br.avalanche) * zener)
   }
   const tun = prm.metal ? { jT: 0, jP: 0 } : tunnelCurrent(c, Neff, Uj)
-  const photo = photoCurrent(env2, wp, wn, p, n)
+  const photo = photoCurrent(env2, p, n)
   const total = diffP + diffN + rlz + jbr + tun.jT + photo
   return {
     mat,
@@ -256,12 +258,20 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
  * Photostrom j_ph = −q·∫g·η dx (S. 140, 179): in der RLZ zählt jedes Paar, im Bahngebiet nur der
  * Anteil, der die RLZ erreicht.
  */
-function photoCurrent(env: Env, wp: number, wn: number, p: Side, n: Side): number {
+/**
+ * Ränder der RLZ von x = 0 (Kontakt links) aus: W_p − w_p und W_p + w_n, aber nie über die Kontakte
+ * hinaus. Reicht die RLZ bis an einen Kontakt (Durchgriff), bleibt dort der kleinste neutrale Rest,
+ * mit dem auch die Ströme rechnen.
+ */
+export function depletionEdges(prm: JunctionParams, p: Side, n: Side): [number, number] {
+  return [p.wNeutral, prm.Wp + prm.Wn - n.wNeutral]
+}
+
+function photoCurrent(env: Env, p: Side, n: Side): number {
   const { c, prm, q } = env
   const lg = lightGeneration(c, prm, env.mat.Wg)
   if (lg.g0 === 0) return 0
-  const edgeP = prm.Wp - wp
-  const edgeN = prm.Wp + wn
+  const [edgeP, edgeN] = depletionEdges(prm, p, n)
   const overlap = (a: number, b: number) => Math.max(0, Math.min(b, lg.to) - Math.max(a, lg.from))
   // RLZ
   let collected = overlap(edgeP, edgeN)
@@ -373,8 +383,7 @@ export function evaluateJunction(
     Uoc = bisect((U) => currentsAt(env, U, prm.T).j.total, 0, junctionMaxU(m2.Wg) * 1.2, 1e-6)
   }
   const tauMain = lifetime(c, prm.tau0, prm.metal ? prm.ND : Math.min(prm.NA, prm.ND))
-  const edgeP = prm.Wp - inner.wp
-  const edgeN = prm.Wp + inner.wn
+  const [edgeP, edgeN] = depletionEdges(prm, inner.p, inner.n)
   const zones: Zone[] = [
     { from: 0, to: Math.max(edgeP, inner.p.wNeutral), kind: prm.metal ? 'metal' : 'p', share: 0 },
     { from: edgeP, to: edgeN, kind: 'rlz', share: 0 },
@@ -406,6 +415,7 @@ export function evaluateJunction(
     rd: 1 / gd,
     CD,
     lightOn,
+    coneHalf: cv(c, 'coneJunction') / 2,
     Uoc,
     lambda: wavelength(c, m2.Wg),
     tauMain,
@@ -455,8 +465,7 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   const UT = s.mat.UT
   const q = cv(c, 'q')
   const eps = cv(c, 'eps0') * s.mat.epsr
-  const edgeP = prm.Wp - s.wp
-  const edgeN = prm.Wp + s.wn
+  const [edgeP, edgeN] = depletionEdges(prm, s.p, s.n)
   const exP = prm.metal ? null : neutralExcess(c, s, 'p')
   const exN = neutralExcess(c, s, 'n')
   const NL = s.mat.NL
@@ -466,26 +475,47 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   const WVp = -UT * Math.log(NV / pp0)
   const WLp = WVp + s.mat.Wg
   const barrier = Math.max(s.barrier, 1e-3)
-  const sample = (k: number, x: number, n: number, p: number, psi: number, E: number, rho: number) => {
+  // Die Quasi-Fermi-Niveaus über den Logarithmus der Dichten: in der RLZ unter Sperrspannung sind die
+  // Dichten kleiner als die kleinste darstellbare Zahl, ihr Kehrwert wäre unendlich
+  const lnNL = Math.log(NL)
+  const lnNV = Math.log(NV)
+  const sampleLn = (k: number, x: number, lnN: number, lnP: number, psi: number, E: number, rho: number) => {
     pr.x[k] = x
-    pr.n[k] = n
-    pr.p[k] = p
+    pr.n[k] = Math.exp(lnN)
+    pr.p[k] = Math.exp(lnP)
     pr.WL[k] = WLp - psi
     pr.WV[k] = WLp - psi - s.mat.Wg
-    pr.WFn[k] = pr.WL[k] - UT * Math.log(NL / Math.max(n, 1e-300))
-    pr.WFp[k] = pr.WV[k] + UT * Math.log(NV / Math.max(p, 1e-300))
+    pr.WFn[k] = pr.WL[k] - UT * (lnNL - lnN)
+    pr.WFp[k] = pr.WV[k] + UT * (lnNV - lnP)
     pr.E[k] = E
     pr.phi[k] = psi
     pr.rho[k] = rho
   }
+  const sample = (k: number, x: number, n: number, p: number, psi: number, E: number, rho: number) =>
+    sampleLn(k, x, Math.log(Math.max(n, 1e-300)), Math.log(Math.max(p, 1e-300)), psi, E, rho)
+  // Minoritäten unter Sperr: am Rand der RLZ minor0·e^(U_j/U_T), nach außen mehr. minor0 + Überschuss
+  // ergäbe dort 0 (Auslöschung), ihr Quasi-Fermi-Niveau läge Elektronenvolt daneben.
+  const lnMinor = (minor0: number, ex: number) => {
+    const v = Math.log(Math.max(minor0 + ex, 0))
+    return s.Uj < 0 ? Math.max(v, Math.log(minor0) + s.Uj / UT) : Math.log(Math.max(minor0 + ex, 1e-300))
+  }
   // p-Seite (oder Metall): vom Kontakt bis zum Rand der RLZ
+  // Im Metall gibt es keine Halbleiterdichten; beide Niveaus sind sein Fermi-Niveau, um U_j unter dem
+  // des n-Gebiets
+  const WFmetal = WLp - barrier - UT * Math.log(NL / s.n.major0) - s.Uj
   for (let i = 0; i < per; i++) {
     const x = (edgeP * i) / per
     if (exP) {
       const local = edgeP - x
       const ex = interpLocal(exP.x, exP.ex, local)
-      sample(i, x, s.p.minor0 + ex, s.p.major0 + ex, 0, 0, 0)
-    } else sample(i, x, 0, 0, 0, 0, 0)
+      sampleLn(i, x, lnMinor(s.p.minor0, ex), Math.log(s.p.major0 + ex), 0, 0, 0)
+    } else {
+      sample(i, x, 0, 0, 0, 0, 0)
+      pr.n[i] = 0
+      pr.p[i] = 0
+      pr.WFn[i] = WFmetal
+      pr.WFp[i] = WFmetal
+    }
   }
   // Ränder der RLZ: Boltzmann aus den Rändern
   const nEdgeN = s.n.major0 + s.n.excess
@@ -506,15 +536,16 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
       rho = q * prm.ND
     }
     if (prm.metal) psi = barrier - ((q * prm.ND) / (2 * eps)) * Math.max(0, s.wn - xr) ** 2
-    const n = nEdgeN * Math.exp(-(barrier - psi) / UT)
-    const p = prm.metal ? s.n.minor0 * Math.exp(-(barrier - psi) / UT) : pEdgeP * Math.exp(-psi / UT)
-    sample(per + i, x, n, p, psi, E, rho)
+    // Boltzmann von den Rändern: n fällt zum p-Gebiet (Metall) hin, p steigt (n·p bleibt gleich)
+    const lnN = Math.log(nEdgeN) - (barrier - psi) / UT
+    const lnP = prm.metal ? lnMinor(s.n.minor0, s.n.excess) + (barrier - psi) / UT : Math.log(pEdgeP) - psi / UT
+    sampleLn(per + i, x, lnN, lnP, psi, E, rho)
   }
   // n-Seite: vom Rand der RLZ bis zum Kontakt
   for (let i = 0; i < per; i++) {
     const x = edgeN + (s.n.wNeutral * (i + 1)) / per
     const ex = interpLocal(exN.x, exN.ex, x - edgeN)
-    sample(per + nR + i, x, s.n.major0 + ex, s.n.minor0 + ex, barrier, 0, 0)
+    sampleLn(per + nR + i, x, Math.log(s.n.major0 + ex), lnMinor(s.n.minor0, ex), barrier, 0, 0)
   }
   return pr
 }
@@ -567,6 +598,6 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
   const side = prm.metal || prm.ND <= prm.NA ? s.n : s.p
   if (side.wNeutral < cv(c, 'thShort') * side.L) hints.push('shortRegion')
   else if (side.wNeutral > cv(c, 'thLong') * side.L) hints.push('longRegion')
-  if (Math.abs(prm.T - 300) > 25 && key !== 'thermal') hints.push('temperature')
+  if (Math.abs(prm.T - 300) > cv(c, 'thTempDev') && key !== 'thermal') hints.push('temperature')
   return { case: key, hints }
 }

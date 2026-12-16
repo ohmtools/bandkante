@@ -22,6 +22,7 @@ export function Track({
   disabled = false,
   className,
   onCommit,
+  offEnd,
 }: {
   pos: number
   onChange: (pos: number) => void
@@ -35,6 +36,8 @@ export function Track({
   className?: string
   /** Ende einer Geste (Loslassen, Taste) */
   onCommit?: () => void
+  /** Regler mit „ohne“ am Anfang: darunter heißt es „ohne“; ein Pfeilschritt springt darüber */
+  offEnd?: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -87,6 +90,10 @@ export function Track({
     }
     if (next === null) return
     e.preventDefault()
+    if (offEnd !== undefined && e.key !== 'Home' && e.key !== 'End') {
+      if (next > pos && pos < offEnd) next = Math.max(next, offEnd)
+      else if (next < pos && next < offEnd) next = 0
+    }
     onChange(Math.min(1, Math.max(0, next)))
     onCommit?.()
   }

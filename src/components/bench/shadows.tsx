@@ -69,6 +69,7 @@ export function ShadowControl({
   params,
   setParams,
   constants,
+  setConstantChanges,
 }: {
   sim: Sim
   shadows: readonly Shadow[]
@@ -76,6 +77,8 @@ export function ShadowControl({
   params: Params
   setParams: (p: Params) => void
   constants: Constants
+  /** Abweichungen der Konstanten setzen: ein Schatten bringt seine mit */
+  setConstantChanges: (c: Record<string, number>) => void
 }) {
   const [picking, setPicking] = useState<string | null>(null)
   const existing = findShadow(shadows, params, constants)
@@ -88,6 +91,11 @@ export function ShadowControl({
   }
   const recolor = (id: string, color: ShadowColor) => setShadows(shadows.map((s) => (s.id === id ? { ...s, color } : s)))
   const remove = (id: string) => setShadows(shadows.filter((s) => s.id !== id))
+  // Die Einstellungen eines Schattens sind Parameter und Konstanten
+  const apply = (s: Shadow) => {
+    setParams(s.params)
+    if (settingsKey({}, s.constants) !== settingsKey({}, constantChanges(constants))) setConstantChanges({ ...s.constants })
+  }
   return (
     <div className="ml-auto flex shrink-0 items-center compact:ml-0">
       <Button
@@ -152,7 +160,7 @@ export function ShadowControl({
                       <span className="text-xs text-muted-foreground">{m.shadowName(i + 1)}</span>
                       <Differences sim={sim} shadow={s} params={params} constants={constants} />
                     </div>
-                    <Button variant="ghost" size="icon" aria-label={m.shadowApply} title={m.shadowApply} disabled={same} onClick={() => setParams(s.params)}>
+                    <Button variant="ghost" size="icon" aria-label={m.shadowApply} title={m.shadowApply} disabled={same} onClick={() => apply(s)}>
                       <RotateCcw />
                     </Button>
                     <Button variant="ghost" size="icon" aria-label={m.shadowDelete} title={m.shadowDelete} onClick={() => remove(s.id)}>

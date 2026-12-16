@@ -131,6 +131,13 @@ type Core = Omit<
   'gm' | 'rBE' | 'beta' | 'Uea' | 'rCE' | 'CD' | 'CSBE' | 'CSBC' | 'fbeta' | 'fT' | 'profiles' | 'zones' | 'tauMain' | 'Bshort' | 'transit'
 >
 
+/** Glattes Minimum von U und U_D (Knie über U_T/4): unterhalb gleich U, darüber knapp unter U_D */
+function softBelow(U: number, UD: number, UT: number): number {
+  const k = UT / 4
+  const d = (UD - U) / k
+  return d > 40 ? U : UD - k * Math.log1p(Math.exp(d))
+}
+
 function core(prm: BipolarParams, c: Constants): Core {
   const mat = materialAt(c, 'Si', prm.T)
   const UT = mat.UT
@@ -161,8 +168,13 @@ function core(prm: BipolarParams, c: Constants): Core {
   const tauB = lifetime(c, prm.tau0, prm.NB)
   const LB = diffusionLength(DB, tauB)
   const np0 = fullIonization(mat.ni, 0, prm.NB).n
-  const exE = injectedExcess(mat.ni, prm.NB, UBE, UT)
-  const exC = injectedExcess(mat.ni, prm.NB, UBC, UT)
+  // Durchlass über die Diffusionsspannung hinaus (U_CE = −2 V gibt U_BC ≈ 2,7 V): die Übergänge
+  // bleiben knapp unter U_D, der Rest fällt an den Bahngebieten ab (unten). Ohne das wüchsen die
+  // Ströme mit e^(U/U_T) auf 10³⁴ A/cm².
+  const UjBE = softBelow(UBE, UD_BE, UT)
+  const UjBC = softBelow(UBC, UD_BC, UT)
+  const exE = injectedExcess(mat.ni, prm.NB, UjBE, UT)
+  const exC = injectedExcess(mat.ni, prm.NB, UjBC, UT)
   const r = wB / LB
   const coth = r > 20 ? 1 : 1 / Math.tanh(r)
   const csch = r > 20 ? 0 : 1 / Math.sinh(r)
@@ -177,15 +189,15 @@ function core(prm: BipolarParams, c: Constants): Core {
   const NBGN = cv(c, 'NBGN')
   const dWg = prm.NE > NBGN ? cv(c, 'dWgBGN') * Math.log(prm.NE / NBGN) : 0
   const pnE0 = fullIonization(mat.ni, prm.NE, 0).p * Math.exp(dWg / UT)
-  const pE = ((q * DE * pnE0) / effectiveLength(wE, LE)) * Math.expm1(Math.min(700, UBE / UT))
+  const pE = ((q * DE * pnE0) / effectiveLength(wE, LE)) * Math.expm1(Math.min(700, UjBE / UT))
   // Kollektor
   const muC = mobility(c, 'Si', eCar, prm.NC, prm.T)
   const DC = diffusionConstant(UT, muC)
   const LC = diffusionLength(DC, lifetime(c, prm.tau0, prm.NC))
   const pnC0 = fullIonization(mat.ni, prm.NC, 0).p
-  const pC = ((q * DC * pnC0) / effectiveLength(wC, LC)) * Math.expm1(Math.min(700, UBC / UT))
-  const rek = rlzCurrent(q, mat.ni, wBE, lifetime(c, prm.tau0, Math.min(prm.NE, prm.NB)), UBE, UT)
-  const genBC = rlzCurrent(q, mat.ni, wBC, lifetime(c, prm.tau0, Math.min(prm.NB, prm.NC)), UBC, UT)
+  const pC = ((q * DC * pnC0) / effectiveLength(wC, LC)) * Math.expm1(Math.min(700, UjBC / UT))
+  const rek = rlzCurrent(q, mat.ni, wBE, lifetime(c, prm.tau0, Math.min(prm.NE, prm.NB)), UjBE, UT)
+  const genBC = rlzCurrent(q, mat.ni, wBC, lifetime(c, prm.tau0, Math.min(prm.NB, prm.NC)), UjBC, UT)
   // Lawine in der BC-RLZ
   const UCB = -UBC
   const brk = breakdown(c, mat.Wg, prm.NB, prm.NC, prm.T)
@@ -203,10 +215,13 @@ function core(prm: BipolarParams, c: Constants): Core {
   const av = Math.max(0, UCB - brk.U * 0.999)
   const extraPt = pt / Rbulk
   const extraAv = av / Rbulk
+  // Durchlass jenseits von U_D über die Bahnwiderstände
+  const fwdBE = (UBE - UjBE) / Rbulk
+  const fwdBC = (UBC - UjBC) / Rbulk
   const aval = (M - 1) * nC + extraAv
-  const E = nE + pE + rek + extraPt
-  const C = M * nC - pC - genBC + extraPt + extraAv
-  const B = pE + rek + recombBase + pC + genBC - (M - 1) * nC - extraAv
+  const E = nE + pE + rek + extraPt + fwdBE
+  const C = M * nC - pC - genBC + extraPt + extraAv - fwdBC
+  const B = pE + rek + recombBase + pC + genBC - (M - 1) * nC - extraAv + fwdBE + fwdBC
   const gamma = nE / E
   const alphaT = nE !== 0 ? nC / nE : 0
   return {
@@ -286,13 +301,15 @@ export function evaluateBipolar(
   const npn = prm.type === 'npn'
   // Näherung für kurze Basis (S. 205), mit den Weiten der neutralen Gebiete
   const Bshort = 1 / ((k.DE * k.wB * prm.NB) / (k.DB * effectiveLength(k.wE, k.LE) * prm.NE) + (k.wB * k.wB) / (2 * k.LB * k.LB))
-  const e0 = prm.WE - k.eBE
+  // Ränder der RLZ nie über die Kontakte hinaus: Emitter und Kollektor behalten ihren neutralen Rest
+  const e0 = k.wE
+  const c0 = prm.WE + prm.WB + prm.WC - k.wC
   const zones: Zone[] = [
     { from: 0, to: e0, kind: npn ? 'n' : 'p', share: 0 },
     { from: e0, to: prm.WE + k.bBE, kind: 'rlz', share: 0 },
     { from: prm.WE + k.bBE, to: prm.WE + prm.WB - k.bBC, kind: npn ? 'p' : 'n', share: 0 },
-    { from: prm.WE + prm.WB - k.bBC, to: prm.WE + prm.WB + k.cBC, kind: 'rlz', share: 0 },
-    { from: prm.WE + prm.WB + k.cBC, to: prm.WE + prm.WB + prm.WC, kind: npn ? 'n' : 'p', share: 0 },
+    { from: prm.WE + prm.WB - k.bBC, to: c0, kind: 'rlz', share: 0 },
+    { from: c0, to: prm.WE + prm.WB + prm.WC, kind: npn ? 'n' : 'p', share: 0 },
   ]
   const s: BipolarState = {
     ...k,
@@ -332,13 +349,13 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const pnE0plain = fullIonization(mat.ni, prm.NE, 0).p
   const VBE = Math.max(s.UD_BE - prm.UBE, 1e-3)
   const VBC = Math.max(s.UD_BC - s.UBC, 1e-3)
-  const xa = prm.WE - s.eBE
+  const xa = s.wE
   const xj1 = prm.WE
   const xb = prm.WE + s.bBE
   const xa2 = prm.WE + prm.WB - s.bBC
   const xj2 = prm.WE + prm.WB
-  const xb2 = prm.WE + prm.WB + s.cBC
   const xend = prm.WE + prm.WB + prm.WC
+  const xb2 = xend - s.wC
   const punch = s.punch
   // Bandverbiegung b(x) in V (Energie der Elektronen über dem Emitter)
   const bAt = (x: number): { b: number; E: number; rho: number } => {
@@ -409,8 +426,9 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
     pr.p[i] = p
     pr.WL[i] = WL
     pr.WV[i] = WV
-    pr.WFn[i] = WL - UT * Math.log(NL / Math.max(n, 1e-300))
-    pr.WFp[i] = WV + UT * Math.log(NV / Math.max(p, 1e-300))
+    // als Differenz der Logarithmen: N_L/10⁻³⁰⁰ liefe über
+    pr.WFn[i] = WL - UT * (Math.log(NL) - Math.log(Math.max(n, 1e-300)))
+    pr.WFp[i] = WV + UT * (Math.log(NV) - Math.log(Math.max(p, 1e-300)))
     pr.E[i] = E
     pr.phi[i] = -b
     pr.rho[i] = rho
@@ -448,7 +466,7 @@ export function detectBipolar(s: BipolarState, c: Constants): { case: string; hi
   const hints: string[] = []
   if (key === 'active' || key === 'saturation') {
     if (s.wB < cv(c, 'thShortBase') * s.LB) hints.push('shortBase')
-    else if (s.wB > s.LB) hints.push('longBase')
+    else if (s.wB > cv(c, 'thLongBase') * s.LB) hints.push('longBase')
   }
   if (s.gamma < cv(c, 'thGamma') && (key === 'active' || key === 'saturation')) hints.push('emitterDoping')
   if (key === 'active') {
@@ -456,9 +474,9 @@ export function detectBipolar(s: BipolarState, c: Constants): { case: string; hi
     // B über I_C an beiden Enden: Rekombination in der BE-RLZ oder starke Injektion
     if (s.j.rek > cv(c, 'thBLow') * s.j.B) hints.push('lowCurrent')
     else if (s.exE > cv(c, 'thStrong') * prm.NB) hints.push('highCurrent')
-    if (1 - s.alphaT > 0.05) hints.push('baseLifetime')
+    if (1 - s.alphaT > cv(c, 'thBaseLoss')) hints.push('baseLifetime')
   }
-  if (Math.abs(prm.T - 300) > 25) hints.push('temperature')
+  if (Math.abs(prm.T - 300) > cv(c, 'thTempDev')) hints.push('temperature')
   if (key === 'active' || key === 'saturation' || key === 'cutoff' || key === 'inverse') hints.push('profileEnds')
   if (prm.type === 'pnp') hints.push('pnp')
   return { case: key, hints }

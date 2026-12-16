@@ -1,6 +1,7 @@
 import { ChevronDown, Link2, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 
+import { Sub } from '@/components/sub'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
 import { BenchContext, Computed, fmtQ, type BenchValues } from '@/components/bench/fields'
 import { createPortal } from 'react-dom'
@@ -16,7 +17,7 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { drawThought } from '@/lib/draw/device'
 import { load, save } from '@/lib/storage'
 import { getLocale, m } from '@/i18n'
-import type { Constants } from '@/lib/constants'
+import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
 import { GUTTER } from '@/lib/layout'
@@ -30,11 +31,15 @@ import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
 import { WELL } from '@/lib/view'
+import type { Sim } from '@/lib/sims'
 import type { MarkSpec, Params, ShownShadow, SimUI } from '@/sims/types'
 
 const loc = () => getLocale()
 
 export type SimRuntime = {
+  /** Zu welcher Simulation der Zustand gehört: beim Wechsel rendert App einmal mit der neuen
+   *  Simulation, bevor deren Laufzeit da ist */
+  sim: Sim
   state: unknown
   detected: Detected
   values: Record<string, number>
@@ -51,6 +56,7 @@ type Props = {
   params: Params
   setParams: SetParam
   constants: Constants
+  setConstantChanges: (c: Record<string, number>) => void
   lens: string
   setLens: (l: string) => void
   tempo: Tempo
@@ -75,13 +81,11 @@ type Props = {
 const ends = (a: number, b: number) => [`−${formatTrim(a, loc())} V`, '0', `+${formatTrim(b, loc())} V`]
 /** Beim gespiegelten Regler (pnp, pFET) tauschen die Enden ihr Vorzeichen */
 const flipTicks = (t: string[], sign: number) => (sign < 0 ? t.map((s) => (s[0] === '−' ? `+${s.slice(1)}` : s[0] === '+' ? `−${s.slice(1)}` : s)) : t)
-const SOURCE_TICKS: Record<string, (p: Params) => string[]> = {
-  U: (p) => (p.material === undefined || 'length' in p ? ends(20, 20) : ends(16, p.material === 'GaN' ? 3.6 : p.material === 'GaAs' ? 1.5 : 1)),
-  UBE: () => ends(5, 0.9),
-  UCE: () => ends(2, 10),
-  UDS: () => ends(1, 5),
-  UBS: () => ends(3, 0.5),
-  UGS: () => ends(3, 3),
+/** Die Enden einer Quelle aus ihrem Regler: beim pn-Übergang nach Material und W_g */
+const sourceTicks = (sim: Sim, key: string, p: Params, c: Constants): string[] => {
+  const sp = spec(sim, key)
+  const mat = p.material as Material | undefined
+  return ends(-sp.fromPos(0, c, mat), sp.fromPos(1, c, mat))
 }
 
 export function SimRoot(props: Props) {
@@ -115,7 +119,7 @@ export function SimRoot(props: Props) {
     const p = prev.current
     if (p && p.state === state) return
     prev.current = { state, params }
-    anchored.current = reanchor(anchored.current, plan, clock.phase)
+    anchored.current = reanchor(anchored.current, plan, clock.phase, reduce)
     if (!p) return
     const running = clock.t < proc.current.duration
     const shown = shownFrame(proc.current, clock.t)
@@ -142,13 +146,17 @@ export function SimRoot(props: Props) {
         const tr = ui.transient?.(from.state, state, constants)
         settled.current = { state, params }
         if (!tr || !tr.transient) return
-        proc.current = makeProcess(ui.frame(from.state), target, Math.max(tau, 1e-30), tr)
+        // vom gezeigten Bild aus: Zonen und Bänder gleiten weiter statt zurückzuspringen, die Dichten der
+        // Bahngebiete kommen aus der gespeicherten Lösung
+        proc.current = makeProcess(shownFrame(proc.current, clock.t), target, Math.max(tau, 1e-30), tr)
         clock.restart()
         if (reduce || tempoRef.current.slow === 1) clock.finish(proc.current.duration)
       }, 140)
     } else settled.current = { state, params }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
+  // Beim Wechsel der Simulation keine Rechnung mehr für die alte
+  useEffect(() => () => window.clearTimeout(transientTimer.current), [])
 
   // Schatten: aus ihren Einstellungen neu gerechnet (mit den Konstanten von damals)
   const shadows = useMemo<ShownShadow[]>(
@@ -168,11 +176,12 @@ export function SimRoot(props: Props) {
   const showU = sim === 'mosfet' ? readU : (hoverU ?? readhead)
 
   // Zeichnen
-  // Beim allerersten Öffnen des pn-Übergangs: das Gedankenexperiment (auch aus der Anleitung)
+  // Beim allerersten Öffnen des pn-Übergangs: das Gedankenexperiment (auch aus der Anleitung). Es zählt
+  // Bildschirmzeit in s, die nur ohne Pause läuft; mit Metall statt p-Gebiet gibt es keins.
   const intro = useRef<number | null>(null)
   useEffect(() => {
     if (sim !== 'junction' || reduce) return
-    const start = () => (intro.current = performance.now())
+    const start = () => (intro.current = 0)
     if (!load('intro', false, (v): v is boolean => typeof v === 'boolean')) {
       start()
       save('intro', true)
@@ -182,8 +191,8 @@ export function SimRoot(props: Props) {
   }, [sim, reduce])
   const device = useCanvas((ctx, W, H, pal) => {
     if (intro.current !== null) {
-      const t = (performance.now() - intro.current) / 3600
-      if (t < 1) {
+      const t = intro.current / 3.6
+      if (t < 1 && !params.metal) {
         drawThought(ctx, pal, W, H, t, 0.42)
         return
       }
@@ -208,16 +217,31 @@ export function SimRoot(props: Props) {
     let raf = 0
     let last = 0
     let lastUi = 0
+    // Versatz der Punkte je Draht, aufsummiert: Tempo mal Phase sprang, sobald sich das Tempo änderte
+    const offsets = new Map<string, number>()
+    let lastPhase = clock.phase
+    // Gezeichnet wird nur, wenn sich etwas bewegt hat (Pause, reduzierte Bewegung nach dem Ende)
+    let shownT = NaN
+    let shownProc: Process | null = null
     const frame = (ts: number) => {
       const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0
       last = ts
       const tp = tempoRef.current
       clock.advance(dt, tp.slow, tp.particles, reduce)
-      device.paint()
-      lensCanvas.paint()
+      if (intro.current !== null && !clock.paused) intro.current += dt
+      const tShown = Math.min(clock.t, proc.current.duration)
+      const moved = tShown !== shownT || clock.phase !== lastPhase || proc.current !== shownProc || intro.current !== null
+      shownT = tShown
+      shownProc = proc.current
+      if (moved) {
+        device.paint()
+        lensCanvas.paint()
+      }
       // Punkte auf den Drähten: Tempo nach dem Logarithmus des Stroms
       const svg = wireRef.current
-      if (svg) {
+      const dPhase = clock.phase - lastPhase
+      lastPhase = clock.phase
+      if (svg && moved) {
         const j = shownScalar(proc.current, ui.badges[ui.badges.length - 1]?.scalar ?? 'j', clock.t)
         for (const el of svg.querySelectorAll<SVGPathElement>('[data-flow]')) {
           const which = el.dataset.flow as string
@@ -225,14 +249,17 @@ export function SimRoot(props: Props) {
           const a = Math.abs(jj)
           const speed = a > 1e-12 ? 6 + 14 * Math.min(1, Math.log10(a / 1e-12) / 13) : 0
           el.style.opacity = which !== 'none' && a > 1e-12 ? '1' : '0'
-          el.style.strokeDashoffset = String(-(Math.sign(jj) * clock.phase * speed) % 24)
+          const off = ((offsets.get(which) ?? 0) - Math.sign(jj) * speed * dPhase) % 24
+          offsets.set(which, off)
+          el.style.strokeDashoffset = String(off)
         }
       }
       const active = clock.t < proc.current.duration
       if (ts - lastUi > 100) {
         lastUi = ts
         setProcessActive(active && !clock.paused)
-        if (active || clock.paused) setTick((x) => x + 1)
+        // in der Pause rendern die Schritte selbst neu
+        if (active && !clock.paused) setTick((x) => x + 1)
       }
       raf = requestAnimationFrame(frame)
     }
@@ -250,6 +277,8 @@ export function SimRoot(props: Props) {
     (dir: 1 | -1) => {
       const tp = tempoRef.current
       clock.step(dir, tp.step, tp.slow, tp.particles)
+      // auch das Gedankenexperiment geht um einen Schritt weiter oder zurück
+      if (intro.current !== null) intro.current = Math.max(0, intro.current + dir * tp.step)
       setTick((x) => x + 1)
     },
     [clock],
@@ -265,7 +294,8 @@ export function SimRoot(props: Props) {
       if (e.key === ' ') {
         if (t?.closest('button')) return
         e.preventDefault()
-        togglePause()
+        // gehaltene Leertaste schaltet nicht im Takt der Wiederholung hin und her
+        if (!e.repeat) togglePause()
       } else if (e.key === ',') stepBy(-1)
       else if (e.key === '.') stepBy(1)
     }
@@ -281,9 +311,9 @@ export function SimRoot(props: Props) {
   const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
   const trKey = trNow ? Math.round(clock.t / (tr!.duration / 60)) : -1
   useEffect(() => {
-    onRuntime({ state, detected, values, frame: target, shadows, processActive, storage, transient: trNow })
+    onRuntime({ sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onRuntime, state, detected, values, target, shadows, processActive, storage, trKey])
+  }, [onRuntime, sim, state, detected, values, target, shadows, processActive, storage, trKey])
 
   const bench: BenchValues = { sim, values, constants, material: (params.material as string) ?? 'Si', openConstant: props.openConstant }
   const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
@@ -341,7 +371,7 @@ export function SimRoot(props: Props) {
         <div key={i} className="rounded-lg border border-ring px-3 py-1">
           <ParamSlider sim={sim} k="UGS" params={params} setParams={setParams} constants={constants} label={m.gateVoltage} marks={marksMemo.UGS} sign={sign} centered />
           <div aria-hidden className="flex justify-between font-mono text-[11px] leading-3 text-muted-foreground">
-            {flipTicks(SOURCE_TICKS.UGS(params), sign).map((t, j) => (
+            {flipTicks(sourceTicks(sim, 'UGS', params, constants), sign).map((t, j) => (
               <span key={j}>{t}</span>
             ))}
           </div>
@@ -378,7 +408,7 @@ export function SimRoot(props: Props) {
       label={s.label()}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
-      ticks={narrow ? [] : flipTicks((SOURCE_TICKS[s.key] ?? (() => []))(params), sign)}
+      ticks={narrow ? [] : flipTicks(sourceTicks(sim, s.key, params, constants), sign)}
       className={cn(s.at === 'center' ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]', narrow && 'h-14')}
     />
   ))
@@ -425,7 +455,7 @@ export function SimRoot(props: Props) {
         </Tabs>
       )}
       <span className="hidden min-w-0 flex-1 truncate text-right font-mono text-xs text-muted-foreground compact:inline">{ui.lensHint(state, lens) ?? ''}</span>
-      <ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} params={params} setParams={(p) => setParams(p, { commit: true })} constants={constants} />
+      <ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} params={params} setParams={(p) => setParams(p, { commit: true })} constants={constants} setConstantChanges={props.setConstantChanges} />
     </div>
   )
 
@@ -479,7 +509,7 @@ export function SimRoot(props: Props) {
                 : { left: `calc(${showU * 100}% + 8px)`, maxWidth: `calc(${(1 - showU) * 100}% - 16px)` }
           }
         >
-          {readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')}
+          <Sub text={readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')} />
         </div>
       )}
     </CanvasBox>
@@ -576,7 +606,8 @@ export function SimRoot(props: Props) {
             </div>
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
-          {props.guide && <div className="shrink-0 rounded-lg border bg-card p-3">{props.guide}</div>}
+          {/* Telefon quer: knapp, damit Bauelement und Linse bleiben */}
+          {props.guide && <div className="shrink-0 rounded-lg border bg-card p-3 short:px-3 short:py-1.5">{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
@@ -626,6 +657,7 @@ function readValue(q: string, v: number): string {
   if (q === 'WL−WF') return `${formatNumber(v, loc())} eV`
   if (q === 'ϱ') return `${formatNumber(v, loc())} A·s/cm³`
   if (q === 'ψ_s') return `${formatNumber(v, loc())} V`
+  if (q.startsWith('j_')) return formatWithUnits(v, QUANTITIES.j.units, loc())
   return formatNumber(v, loc())
 }
 
@@ -791,14 +823,20 @@ function DeviceOverlay({
       onPointerCancel={up}
       onPointerLeave={() => setHover(null)}
       role="group"
-      tabIndex={sim === 'mosfet' ? -1 : 0}
-      aria-label={m.readheadHint}
+      tabIndex={0}
+      aria-label={sim === 'mosfet' ? m.cutHint : lampU !== null && (params.light as number) > 0 ? `${m.readheadHint} ${m.lampHint}` : m.readheadHint}
       onKeyDown={(e) => {
-        if (sim === 'mosfet') return
+        // Pfeiltasten auf einem Griff oder Wert darin gehören diesem
+        if (e.target !== e.currentTarget) return
         const d = e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0
         if (!d) return
         e.preventDefault()
-        setReadhead(Math.min(1, Math.max(0, (readhead ?? 0.5) + d)))
+        if (sim === 'mosfet') {
+          setParams({ cut: Math.min(1, Math.max(0, (params.cut as number) + d)) }, { commit: true })
+        } else if (e.shiftKey && lampU !== null && (params.light as number) > 0) {
+          setFromU('lamp', Math.min(1, Math.max(0, lampU + d)))
+          setParams({}, { commit: true })
+        } else setReadhead(Math.min(1, Math.max(0, (readhead ?? 0.5) + d)))
       }}
     >
       {extra}
@@ -962,7 +1000,8 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
     const z = frame.zones[2]
     return (
       <span className="group/ln absolute bottom-0 h-5" style={{ left: `${z.u0 * 100}%`, width: `${Math.max(4, (z.u1 - z.u0) * 100)}%` }}>
-        <span className="absolute bottom-5 left-0 hidden rounded-sm border bg-background px-1.5 text-xs group-hover/ln:block group-focus-within/ln:block">
+        {/* unsichtbar statt ausgeblendet: so erreicht die Tastatur den Wert, beim Fokus erscheint er */}
+        <span className="pointer-events-none absolute bottom-5 left-0 rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
           <Computed formula="LB" quantity="Ln" value={s.LB}>
             <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units, loc())}
           </Computed>

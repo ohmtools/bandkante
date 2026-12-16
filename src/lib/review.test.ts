@@ -1,0 +1,217 @@
+// Fehler aus dem Code-Review: jeder Test hält fest, was vorher schiefging.
+import { describe, expect, it } from 'vitest'
+
+import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
+import type { Palette } from '@/lib/draw/common'
+import { drawBands } from '@/lib/draw/lens'
+import { formatInput, formatNumber, formatTrim, parseNumber } from '@/lib/format'
+import { fillFormula, FORMULAS } from '@/lib/formulas'
+import { reanchor } from '@/lib/particles'
+import { mosfetPlan } from '@/lib/plans'
+import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
+import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
+import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
+import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
+import { crystalTransient, junctionTransient } from '@/lib/transient'
+import { fromHash, toHash } from '@/lib/url'
+import { bipolarFrame, junctionFrame, mosfetFrame } from '@/lib/view'
+import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
+
+const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
+const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
+
+describe('Eingabe und Anzeige von Zahlen', () => {
+  it('liest „100“ als hundert, nicht als 10⁰', () => {
+    expect(parseNumber('100')).toBe(100)
+    expect(parseNumber('1000')).toBe(1000)
+    expect(parseNumber('105')).toBe(105)
+    expect(parseNumber('-100')).toBe(-100)
+    expect(parseNumber('1 000')).toBe(1000)
+    expect(parseNumber('0,00105')).toBe(0.00105)
+  })
+  it('liest Zehnerpotenzen nur mit ^, Malzeichen oder Hochzahl, und genau', () => {
+    expect(parseNumber('4,5e14')).toBe(4.5e14)
+    expect(parseNumber('4,5·10^14')).toBe(4.5e14)
+    expect(parseNumber('4,5×10¹⁴')).toBe(4.5e14)
+    expect(parseNumber('10^14')).toBe(1e14)
+    expect(parseNumber('10⁻⁵')).toBe(1e-5)
+    expect(parseNumber('−10³')).toBe(-1000)
+    expect(parseNumber('10')).toBe(10)
+  })
+  it('kürzt im Englischen keine Tausender weg', () => {
+    expect(formatTrim(1000, 'en')).toBe('1,000')
+    expect(formatTrim(1500, 'en')).toBe('1,500')
+    expect(formatTrim(1.5, 'en')).toBe('1.5')
+    expect(formatTrim(2.5, 'de')).toBe('2,5')
+  })
+  it('hält bei mehr Stellen auch über 1 000 die Nachkommastellen', () => {
+    expect(formatNumber(1234.5, 'de', 6)).toBe('1 234,50')
+    expect(formatNumber(1234, 'de')).toBe('1 230')
+  })
+  it('füllt das Eingabefeld so, dass es sich genau wieder liest', () => {
+    for (const v of [1e18, 4.5e14, 1e-4, 1000, 0.03, -16, 300, 9.9996e20]) {
+      for (const loc of ['de', 'en']) expect(parseNumber(formatInput(v, loc))).toBeCloseTo(v, -Math.floor(Math.log10(Math.abs(v))) + 3)
+    }
+    expect(formatInput(1e18, 'de')).toBe('1e18')
+    expect(formatInput(4.5e14, 'de')).toBe('4,5e14')
+  })
+})
+
+describe('Link und gemerkte Konstanten', () => {
+  const initials = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL } as Record<string, Record<string, unknown>>
+  it('gibt Parameter und Konstanten genau zurück, auch mit einer 0 am Ende des Exponenten', () => {
+    const params = { ...JUNCTION_INITIAL, NA: 1.23456789e18, U: -6.60691e-10, Wp: 0.0123456789 }
+    const constants = { c: 2.99792458e10, NTunnel: 1.23456e20 }
+    const back = fromHash(toHash('junction', params, 'bands', constants), initials as never)
+    expect(back?.params).toEqual(params)
+    expect(back?.constants).toEqual(constants)
+  })
+  it('prüft Spannungen gegen den Regler des Materials und der Konstanten im Link', () => {
+    expect(fromHash('#sim=junction&material=Si&U=3.5', initials as never)?.params.U).toBe(J0.U)
+    expect(fromHash('#sim=junction&material=GaN&U=3.5', initials as never)?.params.U).toBe(3.5)
+    expect(fromHash('#sim=junction&material=GaN&U=5.25&c.Wg_GaN=5', initials as never)?.params.U).toBe(5.25)
+    expect(fromHash('#sim=junction&U=-16', initials as never)?.params.U).toBe(-16)
+    // „ohne“ oder im Bereich, nichts dazwischen
+    expect(fromHash('#sim=crystal&ND=1', initials as never)?.params.ND).toBe(CRYSTAL_INITIAL.ND)
+    expect(fromHash('#sim=crystal&ND=0', initials as never)?.params.ND).toBe(0)
+  })
+  it('erkennt den eigenen Link nach dem Neuladen an denselben Konstanten', () => {
+    expect(sameChanges({ c: 3e10 }, { c: 3e10 })).toBe(true)
+    expect(sameChanges({ c: 3e10 }, {})).toBe(false)
+    // ungültige oder dem Standard gleiche Einträge zählen nicht
+    expect(sameChanges({ c: DEF.c.value, foo: 1 }, {})).toBe(true)
+    expect(validChanges({ c: null, q: 'x', NTunnel: 1e19 } as never)).toEqual({ NTunnel: 1e19 })
+  })
+})
+
+describe('Formel zum Wert', () => {
+  it('setzt nur die Größen der Legende ein, U_{th} bleibt tiefgestellt', () => {
+    const sub = fillFormula(FORMULAS.Uth, (k) => (k === 'Ut0' ? '0{,}5' : '1'))
+    expect(sub).toContain('U_{th}')
+    expect(sub).toContain('0{,}5')
+  })
+  it('jede Vorlage nennt genau die Größen ihrer Legende', () => {
+    for (const [name, f] of Object.entries(FORMULAS)) {
+      const vars = f.vars.map((v) => v.key)
+      const used = [...f.sub.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map((x) => x[1]).filter((k) => vars.includes(k))
+      expect(new Set(used), name).toEqual(new Set(vars))
+    }
+  })
+})
+
+describe('Modelle an den Rändern des Bereichs', () => {
+  it('Schottky: endliche Quasi-Fermi-Niveaus, im Metall dessen Fermi-Niveau', () => {
+    for (const U of [0.2, 0, -16]) {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U }, C)
+      const pr = s.profiles!
+      expect(finite(pr.WFn) && finite(pr.WFp), `U = ${U}`).toBe(true)
+      expect(pr.WFn[0]).toBe(pr.WFp[0])
+    }
+  })
+  it('Schottky: zum Metall hin weniger Elektronen und mehr Löcher (n·p bleibt)', () => {
+    const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, U: 0.25 }, C)
+    const pr = s.profiles!
+    const i0 = pr.x.findIndex((x) => x >= s.params.Wp)
+    expect(pr.p[i0]).toBeGreaterThan(pr.p[i0 + 100])
+    expect(pr.n[i0]).toBeLessThan(pr.n[i0 + 100])
+  })
+  it('die Bänder-Linse zeichnet auch für die Schottky-Diode in endlich vielen Schritten', () => {
+    let calls = 0
+    const ctx = new Proxy({} as CanvasRenderingContext2D, {
+      get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : () => void calls++),
+      set: () => true,
+    })
+    const pal = new Proxy({} as Palette, { get: () => '#000000' })
+    const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true }, C)
+    drawBands(ctx, pal, { W: 600, H: 300, frame: junctionFrame(s), shadows: [], edges: [], readhead: null, dots: [], axes: { x: 'x', y: 'W', fmt: String } } as never)
+    expect(calls).toBeLessThan(1e5)
+  })
+  it('Durchgriff: die RLZ endet an den Kontakten, das Bild bleibt geordnet', () => {
+    for (const p of [{ NA: 1e14, ND: 1e19, Wp: 0.1e-4, U: -16 }, { NA: 1e19, ND: 1e14, Wn: 0.1e-4, U: -16 }, { ND: 1e14, Wn: 1e-4, U: 0 }]) {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C)
+      const fr = junctionFrame(s)
+      expect(monotonic(s.profiles!.x), JSON.stringify(p)).toBe(true)
+      for (const z of fr.zones) expect(z.x1 >= z.x0 && z.x0 >= 0 && z.x1 <= s.params.Wp + s.params.Wn + 1e-12, JSON.stringify(p)).toBe(true)
+      expect(finite(s.profiles!.WFn) && finite(s.profiles!.WFp)).toBe(true)
+    }
+    const b = evaluateBipolar({ ...BIPOLAR_INITIAL, NC: 1e14, WC: 0.1e-4, UCE: 10 }, C)
+    expect(monotonic(b.profiles!.x)).toBe(true)
+    for (const z of bipolarFrame(b).zones) expect(z.x1 >= z.x0).toBe(true)
+  })
+  it('Transistor rückwärts weit in Durchlass (U_CE = −2 V): endliche Ströme und Kleinsignalwerte', () => {
+    for (const UBE of [0.65, 0.9]) {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE, UCE: -2 }, C)
+      expect(Math.abs(s.j.C)).toBeLessThan(1e6)
+      expect(Number.isFinite(s.beta) && Number.isFinite(s.rBE)).toBe(true)
+    }
+  })
+  it('MOSFET: Querschnitt ohne NaN, auch wenn der Drain in Durchlass liegt', () => {
+    const s = evaluateMosfet({ ...MOSFET_INITIAL, UDS: -1, UBS: 0, cut: 1 }, C)
+    expect(finite(s.cross!.y) && finite(s.cross!.WL)).toBe(true)
+  })
+  it('MOSFET: die Substratdiode folgt der Diodengleichung auch bei kleiner Spannung', () => {
+    const small = evaluateMosfet({ ...MOSFET_INITIAL, UBS: 0.05 }, C).IBS
+    const larger = evaluateMosfet({ ...MOSFET_INITIAL, UBS: 0.1 }, C).IBS
+    const UT = evaluateMosfet(MOSFET_INITIAL, C).mat.UT
+    // ohne Spannungsabfall am Bahnwiderstand: Verhältnis (e^(0,1/U_T) − 1)/(e^(0,05/U_T) − 1)
+    expect(larger / small).toBeCloseTo(Math.expm1(0.1 / UT) / Math.expm1(0.05 / UT), 2)
+  })
+  it('Halbleiter: mit U > 0 steigen die Bänder nach rechts (E = U/l zeigt nach rechts)', () => {
+    const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U: 5 }, C)
+    const pr = s.profiles!
+    expect(pr.WL[pr.WL.length - 1]).toBeGreaterThan(pr.WL[0])
+    expect(s.E).toBeGreaterThan(0)
+  })
+  it('U_P und c_T behalten ihr Vorzeichen', () => {
+    expect(DEF.UP.min).toBeGreaterThan(0)
+    expect(DEF.cT.max).toBeLessThan(0)
+    expect(withChanges({ UP: 0 }).UP).toBe(DEF.UP.value)
+  })
+})
+
+describe('Vorgänge in der Zeit', () => {
+  const J = (p: Record<string, unknown>) => evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C)
+  it('Licht an: der Strom endet beim stationären Wert (Photostrom nicht doppelt)', () => {
+    const to = J({ light: 1 })
+    const tr = junctionTransient(J({}), to, C)
+    expect(tr.j[tr.j.length - 1] / to.j.total).toBeCloseTo(1, 1)
+  })
+  it('Umschalten auf Sperr: keine Dichte unter 0, der Strom endet nahe am stationären Wert', () => {
+    for (const [a, b] of [[0.75, -1], [0.8, -0.1]]) {
+      const from = J({ U: a })
+      const to = J({ U: b })
+      const tr = junctionTransient(from, to, C)
+      for (const side of ['p', 'n'] as const) {
+        const floor = -to[side].minor0 * (1 + 1e-6)
+        for (const snap of tr.snaps[side]) for (const v of snap) expect(v).toBeGreaterThanOrEqual(floor)
+      }
+      expect(Number.isFinite(tr.ts)).toBe(true)
+      expect(Math.abs(tr.j[tr.j.length - 1] / to.j.total - 1)).toBeLessThan(0.2)
+    }
+  })
+  it('Halbleiter: auch ein langer, stark dotierter Stab rechnet den Vorgang schnell', () => {
+    const p = { ...CRYSTAL_INITIAL, length: 0.1, ND: 1e19, tau0: 10e-9 }
+    const t0 = performance.now()
+    crystalTransient(evaluateCrystal(p, C), evaluateCrystal({ ...p, light: 1 }, C), C)
+    expect(performance.now() - t0).toBeLessThan(1000)
+  })
+})
+
+describe('Teilchen', () => {
+  it('bei stehender Teilchenzeit wachsen die Abschnitte nicht mit jedem Wechsel', () => {
+    const s1 = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1 }, C)
+    const s2 = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1.5 }, C)
+    let an = reanchor(null, mosfetPlan(s1, mosfetFrame(s1)), 3)
+    for (let i = 0; i < 200; i++) {
+      const s = i % 2 ? s1 : s2
+      an = reanchor(an, mosfetPlan(s, mosfetFrame(s)), 3, true)
+    }
+    for (const a of Object.values(an.anchors)) expect(a.epochs.length).toBeLessThan(5)
+  })
+  it('die Löcher der Akkumulation stehen immer im Plan (sonst kämen sie aus dem Nichts)', () => {
+    const acc = evaluateMosfet({ ...MOSFET_INITIAL, UGS: -2 }, C)
+    const inv = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1 }, C)
+    expect(mosfetPlan(acc, mosfetFrame(acc)).pops.find((p) => p.id === 'acc')?.count).toBeGreaterThan(0)
+    expect(mosfetPlan(inv, mosfetFrame(inv)).pops.find((p) => p.id === 'acc')?.count).toBe(0)
+  })
+})

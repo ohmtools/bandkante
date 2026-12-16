@@ -1,5 +1,5 @@
 import { ChevronDown, Gauge, Lamp, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { Computed, fmtQ, ValueField } from '@/components/bench/fields'
 import { Track, type Mark } from '@/components/bench/track'
@@ -89,7 +89,7 @@ export function ParamSlider({
   const pos = sp.toPos(v, constants, mat)
   const fu = fieldUnit(sp)
   const voltage = sp.kind === 'voltage'
-  const vmin = voltage ? sp.fromPos(0, constants, mat) : sp.kind === 'logOff' ? sp.fromPos(0.04 + 1e-9) : sp.min
+  const vmin = voltage ? sp.fromPos(0, constants, mat) : (sp.low ?? sp.min)
   const vmax = sp.fromPos(1, constants, mat)
   const trackMarks: Mark[] = marks.map((mk) => ({
     pos: sp.toPos(mk.at, constants, mat),
@@ -131,6 +131,7 @@ export function ParamSlider({
         label={label}
         valueText={paramText(sp, v, sign)}
         step={sp.step}
+        offEnd={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
         onChange={(p) => setParams({ [k]: sp.fromPos(p, constants, mat) })}
         onCommit={() => setParams({}, { commit: true })}
       />
@@ -164,6 +165,7 @@ export function Thermometer({
       min={sp.min}
       max={sp.max}
       unit="K"
+      boxStart={!horizontal}
       onChange={(x) => setParams({ T: x }, { commit: true })}
     />
   )
@@ -230,7 +232,7 @@ export function MaterialTile({ sim, params, setParams }: { sim: Sim; params: Par
   const choices = spec(sim, 'material').choices ?? []
   const label = (x: string) => (x === 'SiO2' ? 'SiO₂' : x)
   return (
-    <Popup kind="menu" title={m.materialChoose} checks align="start" trigger={<Tile value={label(params.material as string)} label={m.material} aria-label={m.materialChoose} />}>
+    <Popup kind="menu" title={m.materialChoose} checks align="start" trigger={<Tile value={label(params.material as string)} label={m.material} aria-label={`${m.materialChoose}: ${label(params.material as string)}`} />}>
       {choices.map((c) => (
         <PopupItem key={c} checked={params.material === c} onSelect={() => setParams({ material: c }, { commit: true })}>
           {label(c)}
@@ -249,7 +251,7 @@ export function LifetimeTile({ sim, params, setParams, constants }: { sim: Sim; 
       align="start"
       side="right"
       className="w-72"
-      trigger={<Tile value={<span className="font-mono text-xs">{fmtQ(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={m.recombinationCentres} />}
+      trigger={<Tile value={<span className="font-mono text-xs">{fmtQ(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={`${m.recombinationCentres}: ${fmtQ(tau0, 'tau0')}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.recombinationCentres}</span>
@@ -269,7 +271,7 @@ export function ChannelTile({ params, setParams, constants }: { params: Params; 
       align="start"
       side="right"
       className="w-72"
-      trigger={<Tile value={<span className="font-mono text-xs">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={m.channelDoping} aria-label={m.channelDoping} />}
+      trigger={<Tile value={<span className="font-mono text-xs">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={m.channelDoping} aria-label={`${m.channelDoping}: ${NK > 0 ? fmtQ(NK, 'NK') : m.none}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.channelDoping}</span>
@@ -432,28 +434,47 @@ export function TimeBar({
   // Im Header unter 1180 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover
   const stepHide = place === 'header' ? 'max-[1179px]:hidden' : undefined
   const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
+  // Halten wiederholt den Schritt. Der Zeitgeber steht in einem Ref: jeder Schritt rendert neu, ein
+  // Zeitgeber im Closure ließe sich danach nicht mehr anhalten.
+  const timer = useRef(0)
+  const stepRef = useRef(onStep)
+  useLayoutEffect(() => {
+    stepRef.current = onStep
+  })
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   const hold = (dir: 1 | -1) => {
-    let timer = 0
-    const start = () => {
-      onStep(dir)
-      timer = window.setTimeout(function rep() {
-        onStep(dir)
-        timer = window.setTimeout(rep, 90)
+    const stop = () => window.clearTimeout(timer.current)
+    const start = (e: PointerEvent) => {
+      if (e.button !== 0) return
+      stop()
+      stepRef.current(dir)
+      timer.current = window.setTimeout(function rep() {
+        stepRef.current(dir)
+        timer.current = window.setTimeout(rep, 90)
       }, 420)
     }
-    const stop = () => window.clearTimeout(timer)
-    return { onPointerDown: start, onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop }
+    return {
+      onPointerDown: start,
+      onPointerUp: stop,
+      onPointerLeave: stop,
+      onPointerCancel: stop,
+      onLostPointerCapture: stop,
+      // Tastatur und Bildschirmleser lösen einen Klick ohne Zeiger aus (detail 0)
+      onClick: (e: MouseEvent) => {
+        if (e.detail === 0) stepRef.current(dir)
+      },
+    }
   }
   return (
     <div className={cn('flex items-center gap-1', place === 'phone' && 'contents')} role="group" aria-label={m.speed}>
       <div className="flex items-center gap-1">
-      <Button variant="ghost" size="icon" aria-label={m.stepBack} className={stepHide} {...hold(-1)} onKeyDown={(e) => e.key === 'Enter' && onStep(-1)}>
+      <Button variant="ghost" size="icon" aria-label={m.stepBack} className={stepHide} {...hold(-1)}>
         <StepBack />
       </Button>
       <Button variant="ghost" size="icon" aria-label={paused ? m.play : m.pause} onClick={onPause}>
         {paused ? <Play /> : <Pause />}
       </Button>
-      <Button variant="ghost" size="icon" aria-label={m.stepForward} className={stepHide} {...hold(1)} onKeyDown={(e) => e.key === 'Enter' && onStep(1)}>
+      <Button variant="ghost" size="icon" aria-label={m.stepForward} className={stepHide} {...hold(1)}>
         <StepForward />
       </Button>
       </div>

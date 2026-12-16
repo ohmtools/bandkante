@@ -20,11 +20,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useInstallPrompt } from '@/hooks/use-install-prompt'
 import { getLocale, m } from '@/i18n'
 import { modelWarnings } from '@/lib/checks'
-import { DEFAULTS, changed, valueWarnings, withChanges, type Constants } from '@/lib/constants'
+import { DEFAULTS, changed, sameChanges, validChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
 import { useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { SIMS, type Sim } from '@/lib/sims'
-import { isRecord, isString, load, save } from '@/lib/storage'
+import { isRecord, load, save } from '@/lib/storage'
 import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
@@ -91,16 +91,19 @@ export default function App() {
   // Start: aus dem Link oder dem Ausgangszustand
   const [boot] = useState(() => {
     const link = fromHash(window.location.hash, INITIALS)
-    const stored = load<Record<string, number>>('constants', {}, (v): v is Record<string, number> => isRecord(v))
-    return { link, stored }
+    const stored = validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
+    // Die Adresse trägt immer alle Parameter: nach dem Neuladen (auch beim Sprachwechsel) ist es der
+    // eigene Link mit den gemerkten Konstanten. Nur ein Link mit anderen Konstanten ist fremd.
+    const foreign = link !== null && link.hasParams && !sameChanges(link.constants, stored)
+    return { link, stored, foreign }
   })
-  const [sim, setSim] = useState<Sim>(boot.link?.sim ?? (load('sim', 'junction', isString) as Sim))
+  const [sim, setSim] = useState<Sim>(boot.link?.sim ?? load('sim', 'junction', (v): v is Sim => SIMS.includes(v as Sim)))
   const [paramsBy, setParamsBy] = useState<Record<Sim, Params>>(() => ({
     ...INITIALS,
     ...(boot.link ? { [boot.link.sim]: boot.link.params } : {}),
   }))
   // Hat ein Link Parameter, gelten genau seine Konstanten; die lokal gemerkten bleiben unberührt
-  const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.link?.hasParams ? boot.link.constants : null)
+  const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.foreign && boot.link ? boot.link.constants : null)
   const [storedConstants, setStoredConstants] = useState<Record<string, number>>(boot.stored)
   const constantChanges = linkConstants ?? storedConstants
   const constants: Constants = useMemo(() => withChanges(constantChanges), [constantChanges])
@@ -166,10 +169,18 @@ export default function App() {
     [sim],
   )
 
-  // Zustand in der Adresse, ohne neuen Eintrag im Verlauf
+  // Zustand in der Adresse, ohne neuen Eintrag im Verlauf. Gedrosselt: beim Ziehen änderte sie sich
+  // 60-mal je Sekunde, Safari wirft nach 100 Aufrufen in kurzer Zeit einen Fehler.
   useEffect(() => {
     const hash = toHash(sim, params, lensBy[sim], constantChanges)
-    if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
+    const id = window.setTimeout(() => {
+      try {
+        if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
+      } catch {
+        /* zu viele Aufrufe: der nächste Stand schreibt sie */
+      }
+    }, 250)
+    return () => window.clearTimeout(id)
   }, [sim, params, lensBy, constantChanges])
 
   const copyLink = useCallback(async () => {
@@ -185,8 +196,10 @@ export default function App() {
   const reset = useCallback(() => setParamsBy((all) => ({ ...all, [sim]: INITIALS[sim] })), [sim])
 
   // Laufzeit der Simulation für die Seitenleisten
-  const [runtime, setRuntime] = useState<SimRuntime | null>(null)
+  const [lastRuntime, setRuntime] = useState<SimRuntime | null>(null)
   const onRuntime = useCallback((r: SimRuntime) => setRuntime(r), [])
+  // Nach einem Wechsel gehört die gemerkte Laufzeit noch zur vorigen Simulation: nicht zeigen
+  const runtime = lastRuntime?.sim === sim ? lastRuntime : null
 
   // Warnungen der Konstanten
   const changedKeys = changed(constants)
@@ -314,6 +327,7 @@ export default function App() {
           params={params}
           setParams={setParams}
           constants={constants}
+          setConstantChanges={setConstantChanges}
           lens={lensBy[sim]}
           setLens={(l) => setLensBy((all) => ({ ...all, [sim]: l }))}
           tempo={tempo}
@@ -329,7 +343,7 @@ export default function App() {
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={
             isOpen('guide') && step !== 'wide' ? (
-              <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
+              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
             ) : null
           }
         >
@@ -338,7 +352,8 @@ export default function App() {
               <MeasurementPanel
                 ui={ui}
                 state={runtime.state}
-                params={params}
+                // die Parameter des Zustands: die aktuellen wären einen Schritt voraus
+                params={(runtime.state as { params: Params }).params}
                 constants={constants}
                 detected={runtime.detected}
                 chart={chartBy[sim]}
@@ -355,7 +370,7 @@ export default function App() {
           {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit die
               Werkbank sichtbar und bedienbar bleibt */}
           <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} closeLabel={m.close} backLabel={m.back}>
-            <GuidePanel sim={sim} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
+            <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
           </Panel>
         </SimRoot>
         <Area state={settingsArea} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />

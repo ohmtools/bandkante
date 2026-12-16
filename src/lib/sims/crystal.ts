@@ -70,11 +70,19 @@ export type CrystalState = {
   j: number
   /** Licht wirkt */
   lightOn: boolean
+  /** halbe Breite des Lichtkegels als Anteil der Länge (b_Licht/2) */
+  coneHalf: number
   g0: number
   /** Überschuss n′ = p′ auf dem Gitter */
   grid: Float64Array | null
   excess: Float64Array | null
   maxExcess: number
+  /** mittlerer Überschuss über den Stab (Licht) */
+  meanExcess: number
+  /** ambipolare Beweglichkeit beim Überschuss mit Licht (für den Vorgang) */
+  muAmbi: number
+  /** Elementarladung aus den Konstanten (für Ströme aus dem Profil) */
+  q: number
   /** Diffusionsstrom je Trägerart am Lesekopf wird in der Oberfläche aus dem Profil berechnet */
   majority0: number
   minority0: number
@@ -179,10 +187,14 @@ export function evaluateCrystal(
     jDriftP,
     j,
     lightOn,
+    coneHalf: cv(c, 'coneCrystal') / 2,
     g0,
     grid,
     excess,
     maxExcess,
+    meanExcess: meanEx,
+    muAmbi: a.mua,
+    q,
     majority0,
     minority0,
     tauMain: tau,
@@ -200,9 +212,9 @@ function mean(x: Float64Array, y: Float64Array): number {
 }
 
 /** Diffusionsstrom je Trägerart an der Stelle x aus dem Profil des Überschusses */
-export function crystalDiffusion(s: CrystalState, c: Constants, x: number): { jn: number; jp: number } {
+export function crystalDiffusion(s: CrystalState, x: number): { jn: number; jp: number } {
   if (!s.grid || !s.excess) return { jn: 0, jp: 0 }
-  const q = cv(c, 'q')
+  const q = s.q
   const h = s.params.length / 400
   const d = (interp(s.grid, s.excess, x + h) - interp(s.grid, s.excess, x - h)) / (2 * h)
   // j_n = q·D_n·dn/dx, j_p = −q·D_p·dp/dx
@@ -229,7 +241,9 @@ function crystalProfiles(s: CrystalState): Profiles {
     const ex = s.excess && s.grid ? Math.max(0, interp(s.grid, s.excess, x)) : 0
     const n = s.eq.n + ex
     const p = s.eq.p + ex
-    const tilt = -0.6 * Wg * Math.tanh(prm.U / 5) * (x / prm.length)
+    // U > 0: der linke Kontakt ist +, das Feld E = U/l zeigt nach rechts, die Energie der Elektronen
+    // steigt nach rechts; sie driften bergab nach links
+    const tilt = 0.6 * Wg * Math.tanh(prm.U / 5) * (x / prm.length)
     pr.x[i] = x
     pr.n[i] = n
     pr.p[i] = p
@@ -239,15 +253,15 @@ function crystalProfiles(s: CrystalState): Profiles {
       pr.WFn[i] = tilt + s.eq.eta
       pr.WFp[i] = tilt + s.eq.eta
     } else {
-      pr.WFn[i] = pr.WL[i] - UT * Math.log(s.mat.NL / Math.max(n, 1e-300))
-      pr.WFp[i] = pr.WV[i] + UT * Math.log(s.mat.NV / Math.max(p, 1e-300))
+      pr.WFn[i] = pr.WL[i] - UT * (Math.log(s.mat.NL) - Math.log(Math.max(n, 1e-300)))
+      pr.WFp[i] = pr.WV[i] + UT * (Math.log(s.mat.NV) - Math.log(Math.max(p, 1e-300)))
       if (ex === 0) {
         pr.WFn[i] = tilt + s.eq.eta
         pr.WFp[i] = tilt + s.eq.eta
       }
     }
     pr.E[i] = s.E
-    pr.phi[i] = prm.U * (x / prm.length)
+    pr.phi[i] = -prm.U * (x / prm.length)
     pr.rho[i] = 0
   }
   return pr
@@ -308,7 +322,7 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     hints.push(b.sigma < a.sigma ? 'ptc' : 'ntc')
     const N = prm.ND + prm.NA
     if (mobility(c, prm.material, 'n', N, prm.T + dT) > mobility(c, prm.material, 'n', N, prm.T - dT)) hints.push('scattering')
-    if (prm.T < 120) hints.push('fermiEdge')
+    if (prm.T < cv(c, 'thFermiEdge')) hints.push('fermiEdge')
   }
   return { case: key, hints }
 }

@@ -291,7 +291,7 @@ one({ base: 'dTmax', group: 'junction', kind: 'model', tex: '\\Delta T_{max}', u
 one({ base: 'jP0', group: 'junction', kind: 'model', tex: 'j_{P,0}', unit: 'A/cm²', source: 'model' }, 5)
 one({ base: 'kTunnel', group: 'junction', kind: 'model', tex: 'k_T', unit: '', source: 'model' }, 18)
 one({ base: 'NTunnel', group: 'junction', kind: 'model', tex: 'N_T', unit: 'cm⁻³', source: 'model' }, 5e18)
-one({ base: 'UP', group: 'junction', kind: 'voltage', tex: 'U_P', unit: 'V', source: 'S. 174' }, 0.1)
+one({ base: 'UP', group: 'junction', kind: 'model', tex: 'U_P', unit: 'V', source: 'S. 174' }, 0.1)
 one({ base: 'gmaxJunction', group: 'junction', kind: 'model', tex: 'g_{max}', unit: 'cm⁻³s⁻¹', source: 'model' }, 2e19)
 one({ base: 'coneJunction', group: 'junction', kind: 'model', tex: 'b_{Licht}', unit: '%', scale: 0.01, source: 'model' }, 0.2)
 one({ base: 'RV', group: 'junction', kind: 'model', tex: 'R_V', unit: 'Ω·cm²', source: 'model' }, 10)
@@ -308,7 +308,7 @@ one({ base: 'PhiMH', group: 'mosfet', kind: 'voltage', tex: '\\Phi_{MH}', unit: 
 one({ base: 'dK', group: 'mosfet', kind: 'model', tex: 'd_K', unit: 'nm', scale: 1e-7, source: 'model' }, 50e-7)
 one({ base: 'sigma0', group: 'mosfet', kind: 'model', tex: '\\sigma_0', unit: '', source: 'model' }, 0.1)
 one({ base: 'Lsigma', group: 'mosfet', kind: 'model', tex: 'L_\\sigma', unit: 'µm', scale: 1e-4, source: 'model' }, 0.1e-4)
-one({ base: 'cT', group: 'mosfet', kind: 'voltage', tex: 'c_T', unit: 'mV/K', scale: 1e-3, source: 'S. 283' }, -2e-3)
+one({ base: 'cT', group: 'mosfet', kind: 'model', tex: 'c_T', unit: 'mV/K', scale: 1e-3, source: 'S. 283' }, -2e-3)
 one({ base: 'mIf', group: 'mosfet', kind: 'model', tex: '\\Delta m', unit: '', source: 'model' }, 0.27)
 one({ base: 'muChN', group: 'mosfet', kind: 'transport', tex: '\\mu_{K,n}', unit: 'cm²/(V·s)', source: 'S. 280' }, 200)
 one({ base: 'muChP', group: 'mosfet', kind: 'transport', tex: '\\mu_{K,p}', unit: 'cm²/(V·s)', source: 'model' }, 70)
@@ -337,17 +337,21 @@ th('thSat', 'k_{sat}', 0.5)
 th('thInjection', 'k_{inj}', 0.1)
 th('thShort', 'k_{kurz}', 0.3)
 th('thLong', 'k_{lang}', 3)
+th('thFermiEdge', 'T_F', 120, 'K')
 // pn-Übergang
 th('thVanish', 'k_{0}', 0.5)
 th('thEq', 'U_{GG}', 0.08, 'V')
 th('thTunnelN', 'N_{T,min}', 2e18, 'cm⁻³')
 th('thStrong', 'k_{stark}', 0.1)
 th('thAsym', 'k_{asym}', 10)
+th('thTempDev', '\\Delta T_{300}', 25, 'K')
 // Bipolartransistor
 th('thEqBip', 'U_{GG,B}', 0.02, 'V')
 th('thShortBase', 'k_{B,kurz}', 0.3)
 th('thGamma', '\\gamma_{min}', 0.9)
 th('thBLow', 'k_{B}', 0.1)
+th('thLongBase', 'k_{B,lang}', 1)
+th('thBaseLoss', 'k_{rek}', 0.05)
 // MOSFET
 th('thSubDiode', 'U_{BD}', 0.6, 'V')
 th('thPinchLo', 'k_{ab,1}', 0.95)
@@ -355,6 +359,10 @@ th('thPinchHi', 'k_{ab,2}', 1.05)
 th('thEox', 'E_{ox,max}', 5e6, 'MV/cm', 1e6)
 th('thDibl', '\\sigma U_{DS}', 0.02, 'mV', 1e-3)
 th('thTempCross', 'k_T', 2.5e-4, '1/K')
+th('thSubLo', 'N_{A,schwach}', 3e16, 'cm⁻³')
+th('thSubHi', 'N_{A,stark}', 3e17, 'cm⁻³')
+th('thCutDrain', 'k_{QF}', 0.7)
+th('thQuasiU', 'U_{QF}', 0.1, 'V')
 
 export const DEFS: readonly ConstDef[] = defs
 export const DEF: Readonly<Record<string, ConstDef>> = Object.fromEntries(defs.map((d) => [d.key, d]))
@@ -391,6 +399,8 @@ export const ORDERED: readonly [string, string][] = [
   ['thShort', 'thLong'],
   ['thPinchLo', 'thPinchHi'],
   ['UZener', 'UAval'],
+  ['thShortBase', 'thLongBase'],
+  ['thSubLo', 'thSubHi'],
 ]
 
 /** Die Abweichungen vom Standard */
@@ -403,6 +413,23 @@ export function withChanges(changes: Readonly<Record<string, number>>): Constant
   const out: Record<string, number> = { ...DEFAULTS }
   for (const [k, v] of Object.entries(changes)) if (withinLimits(k, v)) out[k] = v
   return Object.freeze(out)
+}
+
+/** Nur die gültigen Abweichungen: bekannter Schlüssel, Zahl in den festen Grenzen, nicht der Standard */
+export function validChanges(changes: Readonly<Record<string, unknown>>): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [k, v] of Object.entries(changes)) {
+    if (Object.hasOwn(DEF, k) && typeof v === 'number' && withinLimits(k, v) && v !== DEF[k].value) out[k] = v
+  }
+  return out
+}
+
+/** Ob zwei Sätze von Abweichungen dieselben Konstanten ergeben */
+export function sameChanges(a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>>): boolean {
+  const x = validChanges(a)
+  const y = validChanges(b)
+  const keys = Object.keys(x)
+  return keys.length === Object.keys(y).length && keys.every((k) => x[k] === y[k])
 }
 
 /** Einzelne Warnungen: geänderte Werte außerhalb ihres Vertrauensbereichs und verletzte Reihenfolgen */

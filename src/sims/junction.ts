@@ -107,7 +107,7 @@ export const junctionUI: SimUI<JunctionState> = {
     const prm = s.params
     const f = d.frame
     const len = prm.Wp + prm.Wn
-    const half = (0.1 * len)
+    const half = s.coneHalf * len
     const lampU = xToU(f.zones, prm.lamp * len)
     const u0 = xToU(f.zones, prm.lamp * len - half)
     const u1 = xToU(f.zones, prm.lamp * len + half)
@@ -150,9 +150,11 @@ export const junctionUI: SimUI<JunctionState> = {
     if (a.U === b.U && a.light === b.light && a.lamp === b.lamp) return null
     const tr = junctionTransient(from, to, c)
     const fz = junctionFrame(to).zones
+    // Die Gebiete folgen den Zonen des gezeigten Bildes (die RLZ gleitet in ihre neue Breite)
+    const UT = to.mat.UT
     const regions = [
-      { key: 'n', u0: fz[2].u0, u1: 1, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const },
-      ...(b.metal ? [] : [{ key: 'p', u0: fz[0].u1, u1: 0, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const }]),
+      { key: 'n', u0: fz[2].u0, u1: 1, zone: 2, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const, UT },
+      ...(b.metal ? [] : [{ key: 'p', u0: fz[0].u1, u1: 0, zone: 0, reversed: true, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const, UT }]),
     ]
     return { transient: tr, regions }
   },

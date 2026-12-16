@@ -5,6 +5,7 @@ import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
 import { formatNumber } from '@/lib/format'
+import { frameAt } from '@/lib/frame'
 import { mosfetPlan } from '@/lib/plans'
 import { MOS_UDS, MOS_UGS } from '@/lib/sims/common'
 import {
@@ -48,6 +49,7 @@ export const mosfetUI: SimUI<MosfetState> = {
       Cox: s.Cox,
       CoxTotal: s.CoxTotal,
       phib: s.phib,
+      phib300: s.phib300,
       gammaBody: s.gamma,
       Ut0: s.Ut0,
       Uth: s.Uth,
@@ -91,9 +93,11 @@ export const mosfetUI: SimUI<MosfetState> = {
   drawDevice: (d, s) => {
     const prm = s.params
     const H = d.H
-    const dep = H * (2 / 3)
     const qRef = s.Cox * 1.5
-    const n = s.Qx.length
+    // aus dem gezeigten Bild, damit der Kanal mit der Uhr gleitet: Q_K steht in n, ψ_s in W_L
+    const fr = d.frame
+    const along = (t: number) => WELL + (1 - 2 * WELL) * t
+    const psiAt = (t: number) => s.mat.Wg - s.mat.UT * Math.log(s.mat.NV / prm.NA) - frameAt(fr, 'WL', along(t))
     const wd = (psi: number) => Math.sqrt(Math.max(psi, 0) / 1.5)
     drawMos(d.ctx, d.pal, {
       W: d.W,
@@ -102,19 +106,14 @@ export const mosfetUI: SimUI<MosfetState> = {
       flashes: d.flashes,
       nfet: prm.type === 'nfet',
       oxide: 4 + ((prm.dox - 2e-7) / 18e-7) * 10,
-      channel: (t) => {
-        if (n === 0) return 0
-        const i = Math.min(n - 1, Math.round(t * (n - 1)))
-        return Math.min(14, (s.Qx[i] / qRef) * 14)
-      },
-      depS: 0.12 + 0.45 * wd(s.psix[0] ?? 0) * 0.6,
-      depD: 0.12 + 0.45 * wd(s.psix[n - 1] ?? 0) * 0.6 + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) : 0),
+      channel: (t) => Math.min(14, Math.max(0, (frameAt(fr, 'n', along(t)) / qRef) * 14)),
+      depS: 0.12 + 0.45 * wd(psiAt(0)) * 0.6,
+      depD: 0.12 + 0.45 * wd(psiAt(1)) * 0.6 + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) : 0),
       pinch: prm.UDS > s.UDSsat && s.a > 0 ? 1 - s.dL / prm.L : null,
       cut: prm.cut,
       fade: d.fade,
       labels: { source: m.source, gate: m.gate, drain: m.drain, substrate: prm.type === 'nfet' ? m.pSubstrate : m.nSubstrate },
     })
-    void dep
   },
   drawLens: (l, s) => {
     const prm = s.params
@@ -140,6 +139,9 @@ export const mosfetUI: SimUI<MosfetState> = {
         axes: lensAxes({ x: m.axis.depth, y: m.axis.energySubstrate, y2: m.axis.densitiesLog }),
       })
     } else {
+      // längs des Kanals aus dem gezeigten Bild (gleitet mit der Uhr): U in φ, Q_K in n
+      const N = Math.max(2, s.Ux.length)
+      const sample = (field: 'phi' | 'n' | 'WL') => Float64Array.from({ length: N }, (_, i) => frameAt(l.frame, field, WELL + ((1 - 2 * WELL) * i) / (N - 1)))
       drawAlong(l.ctx, l.pal, {
         W: l.W,
         H: l.H,
@@ -147,9 +149,9 @@ export const mosfetUI: SimUI<MosfetState> = {
         shadows: [],
         edges: [WELL, 1 - WELL],
         readhead: WELL + (1 - 2 * WELL) * prm.cut,
-        U: s.Ux,
-        Q: s.Qx,
-        WLs: s.profiles?.WL ?? s.Ux,
+        U: sample('phi'),
+        Q: sample('n'),
+        WLs: s.profiles ? sample('WL') : s.Ux,
         ch0: WELL,
         ch1: 1 - WELL,
         shadowLines: l.shadows.map((sh) => {
@@ -254,8 +256,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
     case 'cv': {
       const cvr = capacitanceCurve(prm, c)
       return {
-        x: { label: 'U_GB in V' },
-        y: { label: "C' / C'_ox", min: 0, max: 1.1 },
+        x: { label: `${m.axis.voltage} U_GB in V` },
+        y: { label: `${m.axis.capacitanceRel} C′/C′_ox`, min: 0, max: 1.1 },
         series: [{ x: cvr.points.map((pt) => pt.U), y: cvr.points.map((pt) => pt.C / cvr.Cox), color: 'fg', width: 2 }],
         point: { x: prm.UGS - prm.UBS, y: (cvr.points.reduce((a, pt) => (Math.abs(pt.U - (prm.UGS - prm.UBS)) < Math.abs(a.U - (prm.UGS - prm.UBS)) ? pt : a)).C) / cvr.Cox },
         description: m.chartDescription(name, `C′_ox = ${fmtQ(s.Cox, 'Cox')}`),
@@ -275,8 +277,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         gb.push(st.CGB / st.CoxTotal)
       }
       return {
-        x: { label: 'U_DS in V', ticks: voltageTicks(MOS_UDS, [0, 1, 2, 3, 4, 5]).map((t) => ({ v: Number(t.text.replace(',', '.')), text: t.text })) },
-        y: { label: 'C / C_ox', min: 0, max: 1.1 },
+        x: { label: `${m.axis.voltage} U_DS in V`, ticks: voltageTicks(MOS_UDS, [0, 1, 2, 3, 4, 5]).map((t) => ({ v: Number(t.text.replace(',', '.')), text: t.text })) },
+        y: { label: `${m.axis.capacitanceRel} C/C_ox`, min: 0, max: 1.1 },
         series: [
           { x: xs, y: gs, color: 'el', width: 2, label: 'C_GS' },
           { x: xs, y: gd, color: 'ho', width: 2, label: 'C_GD' },

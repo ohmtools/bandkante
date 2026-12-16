@@ -22,6 +22,9 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     if (!cv || !ctx || size.current.W === 0) return
     pal.current ??= readPalette()
     const { W, H, dpr } = size.current
+    // die ganze Fläche in Gerätepixeln: gerundet kann sie einen halben Pixel größer sein als W·dpr
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, cv.width, cv.height)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     drawRef.current(ctx, W, H, pal.current)
   })
@@ -42,7 +45,22 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     const ro = new ResizeObserver(resize)
     ro.observe(b)
     resize()
-    return () => ro.disconnect()
+    // Auf einen Bildschirm mit anderer Pixeldichte gezogen: gleiche Größe, neue Auflösung
+    let mq: MediaQueryList | null = null
+    const onDpr = () => {
+      resize()
+      watch()
+    }
+    const watch = () => {
+      mq?.removeEventListener('change', onDpr)
+      mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
+      mq.addEventListener('change', onDpr)
+    }
+    watch()
+    return () => {
+      ro.disconnect()
+      mq?.removeEventListener('change', onDpr)
+    }
   }, [])
   useEffect(() => {
     let alive = true

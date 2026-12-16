@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { getLocale, m } from '@/i18n'
 import { DEF, type Constants } from '@/lib/constants'
 import { parseRef } from '@/lib/effects'
-import { formatNumber, formatWithUnits, parseNumber } from '@/lib/format'
-import { FORMULAS } from '@/lib/formulas'
+import { formatInput, formatNumber, formatWithUnits, parseNumber } from '@/lib/format'
+import { fillFormula, FORMULAS } from '@/lib/formulas'
 import { QUANTITIES, pickUnit, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
@@ -66,6 +67,7 @@ export function ValueField({
   fromInternal = (v) => v,
   unit,
   className,
+  boxStart = false,
 }: {
   value: number
   display: string
@@ -79,6 +81,8 @@ export function ValueField({
   fromInternal?: (v: number) => number
   unit?: string
   className?: string
+  /** Bereich und Fehler links bündig darunter (am linken Rand, wo rechts bündig hinausragte) */
+  boxStart?: boolean
 }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
@@ -88,7 +92,7 @@ export function ValueField({
   useEffect(() => {
     if (editing) input.current?.select()
   }, [editing])
-  const fmtShown = (v: number) => formatNumber(fromInternal(v), locale(), 4).replace('·10', 'e').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (s) => s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, (c) => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]))
+  const fmtShown = (v: number) => formatInput(fromInternal(v), locale())
   const start = () => {
     original.current = value
     setText(fmtShown(value))
@@ -103,17 +107,21 @@ export function ValueField({
       return
     }
     const v = toInternal(shown)
-    const ok = (allowZero && v === 0) || (v >= min * (1 - 1e-9) && v <= max * (1 + 1e-9))
+    // Spielraum für Rundung beim Umrechnen, auch bei negativen Grenzen (−16 V)
+    const tol = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
+    const ok = (allowZero && v === 0) || (v >= min - tol && v <= max + tol)
     if (!ok) {
       setError(m.outOfRange)
       return
     }
     setError(null)
-    onChange(v)
+    onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v)))
   }
   const rangeText = () => {
-    const a = formatNumber(fromInternal(min), locale())
-    const b = formatNumber(fromInternal(max), locale())
+    // gespiegelt (pnp, pFET) vertauschen sich die Enden: das kleinere zuerst
+    const ends = [fromInternal(min), fromInternal(max)].sort((x, y) => x - y)
+    const a = formatNumber(ends[0], locale())
+    const b = formatNumber(ends[1], locale())
     const u = unit ? ` ${unit}` : ''
     return allowZero ? m.rangeWithNone(a + u, b + u) : m.range(a + u, b + u)
   }
@@ -122,6 +130,8 @@ export function ValueField({
       <span className={cn('relative inline-flex', className)}>
         <input
           ref={input}
+          // im selben Tippen fokussieren, sonst öffnet iOS die Tastatur erst beim zweiten
+          autoFocus
           aria-label={label}
           inputMode="decimal"
           value={text}
@@ -140,7 +150,7 @@ export function ValueField({
             error && 'border-destructive',
           )}
         />
-        <span className="absolute top-7 right-0 z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md">
+        <span className={cn('absolute top-7 z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md', boxStart ? 'left-0' : 'right-0')}>
           <span className="block text-muted-foreground">{rangeText()}</span>
           {error && <span className="block text-destructive">{error}</span>}
         </span>
@@ -174,12 +184,28 @@ export function texNumber(v: number, units?: readonly { label: string; factor: n
   if (x === 0) s = '0'
   else if (a >= 1e-3 && a < 1e5) s = String(Number(x.toPrecision(3))).replace('.', dec).replace('-', '-')
   else {
-    const e = Math.floor(Math.log10(a))
-    const mant = Number((x / 10 ** e).toPrecision(3))
+    let e = Math.floor(Math.log10(a))
+    let mant = Number((x / 10 ** e).toPrecision(3))
+    // 9,9996·10²⁰ rundet auf 10,0: eine Stelle weiter
+    if (Math.abs(mant) >= 10) {
+      mant = Number((mant / 10).toPrecision(3))
+      e += 1
+    }
     s = `${String(mant).replace('.', dec)} \\cdot 10^{${e}}`
   }
-  const unit = u.label ? `\\,\\mathrm{${u.label.replace('µ', '\\mu ').replace('Ω', '\\Omega ').replace('⁻³', '^{-3}').replace('²', '^2').replace('·', '\\cdot ')}}` : ''
-  return s + unit
+  return s + (u.label ? `\\,\\mathrm{${texUnit(u.label)}}` : '')
+}
+
+const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'
+
+/** Einheit für TeX: µ, Ω, ·, % und Hochzahlen (cm⁻³s⁻¹, A/(cm²·K²)) überall ersetzt */
+function texUnit(label: string): string {
+  return label
+    .replaceAll('µ', '\\mu ')
+    .replaceAll('Ω', '\\Omega ')
+    .replaceAll('·', '\\cdot ')
+    .replaceAll('%', '\\%')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^{${[...run].map((c) => '0123456789-'[SUPER.indexOf(c)]).join('')}}`)
 }
 
 /** Größe einer Formel: Name, Zeichen, Einheiten, Wert */
@@ -227,10 +253,12 @@ export function Computed({
   const name = m.quantityNames[quantity] ?? quantity
   const text = children ?? fmtQ(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
-  const sub = f.sub.replace(/\{([A-Za-z0-9_]+)\}/g, (_, k: string) => {
+  const sub = fillFormula(f, (k) => {
     const info = varInfo(k, ctx)
-    return info.value === undefined ? k : texNumber(info.value, info.units)
+    return info.value === undefined ? null : texNumber(info.value, info.units)
   })
+  // Die Formeln stehen mit Dezimalkomma ({,}); im Englischen ein Punkt
+  const tex = locale() === 'de' ? f.tex : f.tex.replaceAll('{,}', '.')
   return (
     <Popup
       kind="popover"
@@ -241,7 +269,7 @@ export function Computed({
       trigger={
         <button
           type="button"
-          aria-label={`${name}: ${typeof text === 'string' ? text : ''}`}
+          aria-label={`${name}: ${fmtQ(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >
           {text}
@@ -250,10 +278,10 @@ export function Computed({
     >
       <div className="flex flex-col gap-3 text-sm">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-semibold">{name}</span>
+          <span className="font-semibold"><Sub text={name} /></span>
           <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatRef(f.ref)}</span>
         </div>
-        <Tex math={f.tex} display />
+        <Tex math={tex} display />
         <div>
           <div className="text-xs text-muted-foreground">{m.substituted}</div>
           <Tex math={sub} display className="font-mono" />
@@ -275,7 +303,7 @@ export function Computed({
                     <Tex math={info.tex} />
                   </span>
                   <span className="min-w-0 flex-1 text-left">
-                    {info.name}
+                    <Sub text={info.name} />
                     <span className="block text-xs text-muted-foreground">{kind}</span>
                   </span>
                   <span className="shrink-0 font-mono text-xs">{val}</span>

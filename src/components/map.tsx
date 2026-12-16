@@ -1,15 +1,15 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
-import { fmtQ, formatRef } from '@/components/bench/fields'
+import { Sub } from '@/components/sub'
+import { formatRef } from '@/components/bench/fields'
 import { paramText } from '@/components/bench/controls'
-import { HtmlSub } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { getLocale, m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { readPalette, alpha } from '@/lib/draw/common'
 import { effectOf } from '@/lib/effects'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, plainSub } from '@/lib/format'
 import { spec, type ParamSpec } from '@/lib/params'
 import { voltageMap } from '@/lib/sims/common'
 import type { Detected } from '@/lib/sims/common'
@@ -106,10 +106,9 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     const r = { ...params }
     delete r[axes[0]]
     delete r[axes[1]]
-    if (sim === 'bipolar' && (axes.includes('UBE') || axes.includes('UBC'))) {
-      delete r.UBE
-      delete r.UCE
-    }
+    // U_BC als Achse setzt U_CE = U_BE − U_BC: dann bestimmt U_CE die Karte nicht. Mit U_BE allein
+    // als Achse bleibt U_CE fest und gehört zum Schlüssel.
+    if (sim === 'bipolar' && axes.includes('UBC')) delete r.UCE
     return JSON.stringify(r)
   }, [params, axes, sim])
   const [grid, setGrid] = useState<{ key: string; cells: string[] } | null>(null)
@@ -285,14 +284,14 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
       checks
       trigger={
         <button type="button" className="flex h-9 min-w-0 items-center gap-1 rounded-md border px-2 text-left text-sm hover:bg-accent">
-          <span className="truncate"><HtmlSub text={(which === 0 ? ax : ay).label} /></span>
+          <span className="truncate"><Sub text={(which === 0 ? ax : ay).label} /></span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
       }
     >
       {ui.mapAxes.filter((a) => a !== axes[1 - which]).map((a) => (
         <PopupItem key={a} checked={axes[which] === a} onSelect={() => setAxes(which === 0 ? [a, axes[1]] : [axes[0], a])}>
-          <HtmlSub text={axisDef(sim, a, sign).label} />
+          <Sub text={axisDef(sim, a, sign).label} />
         </PopupItem>
       ))}
     </Popup>
@@ -317,7 +316,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           style={{ width: size.H, transform: `translateY(${size.H}px) rotate(-90deg)` }}
         >
           <span>{ay.text(ay.fromPos(0, constants, mat))}</span>
-          <span className="truncate font-sans"><HtmlSub text={ay.label} /> →</span>
+          <span className="truncate font-sans"><Sub text={ay.label} /> →</span>
           <span>{ay.text(ay.fromPos(1, constants, mat))}</span>
         </div>
       </div>
@@ -326,7 +325,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           ref={canvas}
           className="absolute inset-0 size-full touch-none rounded-lg"
           role="img"
-          aria-label={m.mapDescription(ax.label, ay.label, here?.title ?? detected.case)}
+          aria-label={plainSub(m.mapDescription(ax.label, ay.label, here?.title ?? detected.case))}
           onPointerDown={(e) => {
             dragging.current = true
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -342,7 +341,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           role="slider"
           tabIndex={0}
           aria-label={m.mapPoint}
-          aria-valuetext={`${ax.label} ${ax.text(ax.get(params))}, ${ay.label} ${ay.text(ay.get(params))}`}
+          aria-valuetext={plainSub(`${ax.label} ${ax.text(ax.get(params))}, ${ay.label} ${ay.text(ay.get(params))}`)}
           aria-valuenow={Math.round(px * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -353,13 +352,13 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         <span className="pointer-events-none absolute -top-3 -translate-x-1/2 rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground" style={{ left: `${Math.min(88, Math.max(12, px * 100))}%` }}>
           {ax.text(ax.get(params))}
         </span>
-        {(!grid || grid.key !== gridKey) && <span className="absolute inset-0 animate-pulse rounded-lg bg-muted/30" aria-hidden />}
+        {(!grid || grid.key !== gridKey) && <span className="absolute inset-0 motion-safe:animate-pulse rounded-lg bg-muted/30" aria-hidden />}
       </div>
       {/* x-Achse: links der kleinste, rechts der größte Wert, dazwischen der Titel */}
       <span aria-hidden />
       <div aria-hidden className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
         <span>{ax.text(ax.fromPos(0, constants, mat))}</span>
-        <span className="truncate font-sans"><HtmlSub text={ax.label} /> →</span>
+        <span className="truncate font-sans"><Sub text={ax.label} /> →</span>
         <span>{ax.text(ax.fromPos(1, constants, mat))}</span>
       </div>
       </div>
@@ -367,13 +366,12 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         <span className="text-xs text-muted-foreground">{m.youAreHere}</span>
         <span className={cn('flex items-center gap-2 font-semibold')}>
           <span className="size-2 rounded-full bg-red" />
-          {here?.title ?? detected.case}
+          <Sub text={here?.title ?? detected.case} />
           {eff && <span className="ml-auto font-mono text-xs font-normal text-muted-foreground">{eff.id}</span>}
         </span>
-        {here && <p>{here.text}</p>}
+        {here && <p><Sub text={here.text} /></p>}
         {eff && <p className="font-mono text-xs text-muted-foreground">{formatRef(eff.ref)}</p>}
       </div>
-      <span className="sr-only">{fmtQ(0, 'U')}</span>
     </div>
   )
 }

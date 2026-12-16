@@ -15,6 +15,15 @@ export type Formula = {
   vars: FormulaVar[]
 }
 
+/**
+ * Die Vorlage mit Zahlen: nur die Größen der Legende werden eingesetzt; andere Gruppen wie das
+ * {th} in U_{th} bleiben, wie sie sind. `number` gibt TeX für die Zahl oder null (unbekannt).
+ */
+export function fillFormula(f: Formula, number: (key: string) => string | null): string {
+  const keys = new Set(f.vars.map((v) => v.key))
+  return f.sub.replace(/\{([A-Za-z0-9_]+)\}/g, (whole, key: string) => (keys.has(key) ? (number(key) ?? key) : whole))
+}
+
 const p = (key: string): FormulaVar => ({ key, kind: 'param' })
 const k = (key: string): FormulaVar => ({ key, kind: 'const' })
 const c = (key: string): FormulaVar => ({ key, kind: 'computed' })
@@ -30,13 +39,38 @@ export const FORMULAS: Record<string, Formula> = {
   },
   p0n: { result: 'p0', tex: 'p = \\frac{n_i^2}{N_D}', sub: 'p = \\frac{({ni})^2}{{ND}}', ref: 'S. 49–53', vars: [c('ni'), p('ND')] },
   n0p: { result: 'n0', tex: 'n = \\frac{n_i^2}{N_A}', sub: 'n = \\frac{({ni})^2}{{NA}}', ref: 'S. 49–53', vars: [c('ni'), p('NA')] },
+  // Mit Licht kommt der mittlere Überschuss Δn̄ = Δp̄ zu beiden Dichten
   sigma: {
     result: 'sigma',
-    tex: '\\sigma = q\\,(n\\mu_n + p\\mu_p)',
-    sub: '\\sigma = {q} \\cdot ({n} \\cdot {mun} + {p} \\cdot {mup})',
+    tex: '\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)',
+    sub: '\\sigma = {q} \\cdot \\big(({n} + {dnMean}) \\cdot {mun} + ({p} + {dnMean}) \\cdot {mup}\\big)',
     ref: 'S. 73',
-    vars: [k('q'), c('n'), c('mun'), c('p'), c('mup')],
+    vars: [k('q'), c('n'), c('dnMean'), c('mun'), c('p'), c('mup')],
   },
+  jCrystal: {
+    result: 'j',
+    tex: 'j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)',
+    sub: 'j = {q} \\cdot \\big(({n} + {dnMean}) \\cdot {vn} + ({p} + {dnMean}) \\cdot {vp}\\big)',
+    ref: 'S. 73, 84',
+    vars: [k('q'), c('n'), c('dnMean'), c('vn'), c('p'), c('vp')],
+  },
+  // Neutralität mit den ionisierten Störstellen und n·p = n_i²
+  nMaj: {
+    result: 'n',
+    tex: 'n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}',
+    sub: 'n = \\frac{{NDp}-{NAm}}{2}+\\sqrt{\\left(\\frac{{NDp}-{NAm}}{2}\\right)^2+({ni})^2}',
+    ref: 'S. 49–53',
+    vars: [c('NDp'), c('NAm'), c('ni')],
+  },
+  pMaj: {
+    result: 'p',
+    tex: 'p = \\frac{N_A^--N_D^+}{2}+\\sqrt{\\left(\\frac{N_A^--N_D^+}{2}\\right)^2+n_i^2}',
+    sub: 'p = \\frac{{NAm}-{NDp}}{2}+\\sqrt{\\left(\\frac{{NAm}-{NDp}}{2}\\right)^2+({ni})^2}',
+    ref: 'S. 49–53',
+    vars: [c('NAm'), c('NDp'), c('ni')],
+  },
+  pMin: { result: 'p', tex: 'p = \\frac{n_i^2}{n}', sub: 'p = \\frac{({ni})^2}{{n}}', ref: 'S. 49–53', vars: [c('ni'), c('n')] },
+  nMin: { result: 'n', tex: 'n = \\frac{n_i^2}{p}', sub: 'n = \\frac{({ni})^2}{{p}}', ref: 'S. 49–53', vars: [c('ni'), c('p')] },
   Dp: { result: 'Dp', tex: 'D_p = U_T\\,\\mu_p', sub: 'D_p = {UT} \\cdot {mup}', ref: 'S. 79, 92', vars: [c('UT'), c('mup')] },
   Dn: { result: 'Dn', tex: 'D_n = U_T\\,\\mu_n', sub: 'D_n = {UT} \\cdot {mun}', ref: 'S. 79, 92', vars: [c('UT'), c('mun')] },
   Lp: { result: 'Lp', tex: 'L_p = \\sqrt{D_p\\,\\tau_p}', sub: 'L_p = \\sqrt{{Dp} \\cdot {taup}}', ref: 'S. 92', vars: [c('Dp'), c('taup')] },
@@ -105,6 +139,10 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 201–202',
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
+  // Die Ströme an den Klemmen: Knotenregel und Stromverstärkung
+  jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: 'j_E = {jC} + {jB}', ref: 'S. 190', vars: [c('jC'), c('jB')] },
+  jBdiff: { result: 'jB', tex: 'j_B = j_E - j_C', sub: 'j_B = {jE} - ({jC})', ref: 'S. 190', vars: [c('jE'), c('jC')] },
+  jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot {jB}', ref: 'S. 198', vars: [c('B'), c('jB')] },
   B: { result: 'B', tex: 'B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}', sub: 'B = \\frac{{jC}}{{jB}}', ref: 'S. 198, 205', vars: [c('jC'), c('jB')] },
   Bshort: {
     result: 'B',
@@ -131,17 +169,18 @@ export const FORMULAS: Record<string, Formula> = {
   CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },
   Uth: {
     result: 'Uth',
-    tex: 'U_{th} = U_{t0}+\\gamma\\left(\\sqrt{2\\varphi_b-U_{BS}}-\\sqrt{2\\varphi_b}\\right)-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)',
-    sub: 'U_{th} = {Ut0} + {gammaBody} \\cdot \\left(\\sqrt{2 \\cdot {phib} - ({UBS})}-\\sqrt{2 \\cdot {phib}}\\right) - {sigmaD} \\cdot {UDS} + {cT} \\cdot ({T} - 300)',
+    // φ_b bei 300 K: die Temperatur steckt im letzten Glied c_T·(T − 300 K)
+    tex: 'U_{th} = U_{t0}+\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)',
+    sub: 'U_{th} = {Ut0} + {gammaBody} \\cdot \\left(\\sqrt{2 \\cdot {phib300} - ({UBS})}-\\sqrt{2 \\cdot {phib300}}\\right) - {sigmaD} \\cdot {UDS} + {cT} \\cdot ({T} - 300)',
     ref: 'S. 301–304, 321',
-    vars: [c('Ut0'), c('gammaBody'), c('phib'), p('UBS'), c('sigmaD'), p('UDS'), k('cT'), p('T')],
+    vars: [c('Ut0'), c('gammaBody'), c('phib300'), p('UBS'), c('sigmaD'), p('UDS'), k('cT'), p('T')],
   },
   Ut0: {
     result: 'Ut0',
-    tex: "U_{t0} = \\Phi_{MH}+\\varphi_b+\\gamma\\sqrt{2\\varphi_b}-\\frac{q\\,N_K\\,d_K}{C'_{ox}}",
-    sub: "U_{t0} = {PhiMH} + {phib} + {gammaBody} \\cdot \\sqrt{2 \\cdot {phib}} - \\frac{{q} \\cdot {NK} \\cdot {dK}}{{Cox}}",
+    tex: "U_{t0} = \\Phi_{MH}+\\varphi_{b,300}+\\gamma\\sqrt{2\\varphi_{b,300}}-\\frac{q\\,N_K\\,d_K}{C'_{ox}}",
+    sub: "U_{t0} = {PhiMH} + {phib300} + {gammaBody} \\cdot \\sqrt{2 \\cdot {phib300}} - \\frac{{q} \\cdot {NK} \\cdot {dK}}{{Cox}}",
     ref: 'S. 264, 321',
-    vars: [k('PhiMH'), c('phib'), c('gammaBody'), k('q'), p('NK'), k('dK'), c('Cox')],
+    vars: [k('PhiMH'), c('phib300'), c('gammaBody'), k('q'), p('NK'), k('dK'), c('Cox')],
   },
   phib: { result: 'phib', tex: '\\varphi_b = U_T\\ln\\frac{N_A}{n_i}', sub: '\\varphi_b = {UT} \\cdot \\ln\\frac{{NA}}{{ni}}', ref: 'S. 321', vars: [c('UT'), p('NA'), c('ni')] },
   ID: {

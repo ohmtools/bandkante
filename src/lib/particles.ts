@@ -154,21 +154,28 @@ function posOf(a: Anchor | undefined, rate: number, phase: number): number {
   return e.pos + e.rate * (phase - e.phase)
 }
 
-/** Neue Anker beim Wechsel: der gezeigte Stand bleibt, nur Zahl, Weg und Tempo ändern sich */
-export function reanchor(prev: Anchored | null, plan: Plan, phase: number): Anchored {
+/**
+ * Neue Anker beim Wechsel: der gezeigte Stand bleibt, nur Zahl, Weg und Tempo ändern sich. Mit
+ * `instant` (reduzierte Bewegung, die Teilchenzeit steht) gilt der neue Plan sofort: neue Ströme
+ * laufen schon, Mengen haben gleich ihre neue Zahl und ihren Platz, alte Ströme sind weg.
+ */
+export function reanchor(prev: Anchored | null, plan: Plan, phase: number, instant = false): Anchored {
   const anchors: Record<string, Anchor> = {}
   const old = prev?.anchors ?? {}
   const ghosts: Stream[] = []
   const add = (id: string, st: Stream | null, count: number, rate: number) => {
-    const a = old[id]
-    const pos = posOf(a, rate, phase)
+    const a = instant ? undefined : old[id]
+    const pos = posOf(old[id], rate, phase)
     // ältere Abschnitte, in denen kein laufender Durchlauf mehr begonnen haben kann, fallen weg
     const keep = (a?.epochs ?? []).filter((_e, i, arr) => i === arr.length - 1 || (arr[i + 1]?.pos ?? pos) > pos - 1.01)
-    const start: Epoch[] = a ? keep : [{ phase, pos: pos - 2, rate, count: 0, stream: st }]
+    // ein Abschnitt ohne Länge (beim selben Stand ersetzt) erreicht kein Durchlauf: Ohne das wüchse die
+    // Liste bei stehender Teilchenzeit mit jedem Wechsel
+    while (keep.length > 0 && Math.abs(keep[keep.length - 1].pos - pos) < 1e-9) keep.pop()
+    const start: Epoch[] = a ? keep : [{ phase, pos: pos - 2, rate, count: instant ? count : 0, stream: st }]
     anchors[id] = { epochs: [...start, { phase, pos, rate, count, stream: st }] }
   }
   for (const s of plan.streams) add(s.id, s, s.count, s.rate)
-  if (prev) {
+  if (prev && !instant) {
     for (const st of [...prev.plan.streams, ...prev.ghosts]) {
       if (plan.streams.some((s) => s.id === st.id) || ghosts.some((g) => g.id === st.id)) continue
       const a = old[st.id]
@@ -186,8 +193,9 @@ export function reanchor(prev: Anchored | null, plan: Plan, phase: number): Anch
     const before = prev?.plan.pops.find((q) => q.id === p.id)
     const pos = o ? o.pos + o.rate * (phase - o.phase) : p.drift * phase
     // auch der Platz der Menge gleitet, wenn sich das Bild ändert
-    const g = before && o ? popGeometry(o, before, phase) : p
-    pops[p.id] = { phase, pos, rate: p.drift, from: before && o ? popCount(o, before.count, phase) : p.count, u0: g.u0, u1: g.u1, v0: g.v0, v1: g.v1 }
+    const g = before && o && !instant ? popGeometry(o, before, phase) : p
+    const from = before && o && !instant ? popCount(o, before.count, phase) : p.count
+    pops[p.id] = { phase, pos, rate: p.drift, from, u0: g.u0, u1: g.u1, v0: g.v0, v1: g.v1 }
   }
   return { plan, anchors, ghosts, pops }
 }

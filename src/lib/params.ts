@@ -34,6 +34,8 @@ export type ParamSpec = {
   place: Place
   min: number
   max: number
+  /** „ohne“, dann logarithmisch: der kleinste Wert außer 0 */
+  low?: number
   choices?: readonly string[]
   /** Position 0…1 zum Wert; bei Spannungen hängt der Bereich vom Material ab (U_max) */
   fromPos: (pos: number, c?: Constants, material?: Material) => number
@@ -86,6 +88,7 @@ function logOff(key: string, quantity: QuantityKey, place: Place, min: number, m
     place,
     min: 0,
     max,
+    low: min,
     step: 0.01,
     fromPos: (p) => (p < OFF ? 0 : 10 ** (a + ((b - a) * (clamp01(p) - OFF)) / (1 - OFF))),
     toPos: (v) => (v <= 0 ? 0 : OFF + (1 - OFF) * clamp01((Math.log10(v) - a) / (b - a))),

@@ -24,6 +24,31 @@ export function superscript(n: number | string): string {
     .join('')
 }
 
+/**
+ * Text mit Indizes zerlegen: „j_C in A/cm²“ → j, tiefgestelltes C, „ in A/cm²“. Ein Index sind
+ * Buchstaben und Ziffern, auch mit „,0“ dahinter (d_ox,0); ein Komma mit Leerzeichen danach gehört
+ * zum Satz (U_th, …).
+ */
+export function splitSub(text: string): { t: string; sub: boolean }[] {
+  const out: { t: string; sub: boolean }[] = []
+  const re = /_([A-Za-z0-9]+(?:,\d+)?)/g
+  let last = 0
+  for (let mt = re.exec(text); mt; mt = re.exec(text)) {
+    if (mt.index > last) out.push({ t: text.slice(last, mt.index), sub: false })
+    out.push({ t: mt[1], sub: true })
+    last = mt.index + mt[0].length
+  }
+  if (last < text.length) out.push({ t: text.slice(last), sub: false })
+  return out
+}
+
+/** Für Bildschirmleser: Indizes ohne Unterstrich („U_CE“ → „UCE“, nicht „U Unterstrich CE“) */
+export function plainSub(text: string): string {
+  return splitSub(text)
+    .map((p) => p.t)
+    .join('')
+}
+
 function decimal(locale: string): string {
   return locale === 'de' ? ',' : '.'
 }
@@ -36,10 +61,11 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
   const sign = v < 0 ? '−' : ''
   if (a >= 1e-3 && a < 1e5) {
     const s = Number(a.toPrecision(digits))
-    if (s >= 1000) return sign + groups(Math.round(s), locale)
-    // drei geltende Stellen, auch mit Nullen am Ende (0,991; 1,00)
-    const str = a.toPrecision(digits)
-    return sign + (str.includes('e') ? String(s) : str).replace('.', decimal(locale))
+    // drei geltende Stellen, auch mit Nullen am Ende (0,991; 1,00); ab 1 000 gruppiert
+    const str = s >= 1000 && Number.isInteger(s) ? String(s) : a.toPrecision(digits)
+    const [int, frac] = (str.includes('e') ? String(s) : str).split('.')
+    const whole = Number(int) >= 1000 ? groups(Number(int), locale) : int
+    return sign + whole + (frac ? decimal(locale) + frac : '')
   }
   // ganze Zahlen bis 10⁷ mit Tausendertrennung (Zeitlupe 1 : 50 000)
   if (Number.isInteger(a) && a < 1e7 && String(a).replace(/0+$/, '').length <= digits) return sign + groups(a, locale)
@@ -54,10 +80,31 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
   return `${sign}${m === '1' ? '' : `${m}·`}10${superscript(e)}`
 }
 
-/** Wie formatNumber, aber ohne Nullen am Ende (Skalen, Achsen) */
+/** Wie formatNumber, aber ohne Nullen am Ende (Skalen, Achsen); die Tausender bleiben */
 export function formatTrim(v: number, locale: string, digits = 3): string {
   const s = formatNumber(v, locale, digits)
-  return s.includes('·') ? s : s.replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '')
+  const d = decimal(locale)
+  if (s.includes('·') || !s.includes(d)) return s
+  const t = s.replace(/0+$/, '')
+  return t.endsWith(d) ? t.slice(0, -1) : t
+}
+
+/**
+ * Für ein Eingabefeld: ohne Tausendertrennung und Hochzahlen, große und kleine mit e (4,5e14,
+ * 1e18), damit `parseNumber` genau das wieder liest.
+ */
+export function formatInput(v: number, locale: string, digits = 4): string {
+  if (!Number.isFinite(v)) return ''
+  if (v === 0) return '0'
+  const a = Math.abs(v)
+  const sign = v < 0 ? '-' : ''
+  let s: string
+  if (a >= 1e-3 && a < 1e5) s = String(Number(a.toPrecision(digits)))
+  else {
+    const [mant, exp] = a.toExponential(digits - 1).split('e')
+    s = `${Number(mant)}e${Number(exp)}`
+  }
+  return sign + s.replace('.', decimal(locale))
 }
 
 function groups(n: number, locale: string): string {
@@ -91,15 +138,14 @@ export function formatDensity(v: number, locale: string, none: string): string {
 export function parseNumber(input: string): number {
   let s = input.trim().replace(/\s+/g, '').replace(/−/g, '-')
   if (!s) return NaN
+  // Hochzahlen sind ein Exponent: 10¹⁴ → 10^14
   const fromSup: Record<string, string> = Object.fromEntries(Object.entries(SUP).map(([k, v]) => [v, k]))
-  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, (ch) => fromSup[ch] ?? ch)
+  s = s.replace(/\^?([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, run: string) => `^${[...run].map((ch) => fromSup[ch]).join('')}`)
   s = s.replace(',', '.')
-  // 4.5·10^14, 4.5*10^14, 4.5x10^14, 10^14
-  const pow = s.match(/^([+-]?\d*\.?\d*)?(?:[·*×x])?10\^?([+-]?\d+)$/)
-  if (pow) {
-    const m = pow[1] === undefined || pow[1] === '' || pow[1] === '+' || pow[1] === '-' ? Number(`${pow[1] ?? ''}1`) : Number(pow[1])
-    return m * 10 ** Number(pow[2])
-  }
+  // 4.5·10^14, 4.5*10^14, 4.5x10^14, 10^14: das Zeichen ^ (oder eine Hochzahl) muss dastehen,
+  // sonst wäre „100“ eine Zehnerpotenz
+  const pow = s.match(/^(?:([+-]?(?:\d+\.?\d*|\.\d+))[·*×x]|([+-]?)[·*×x]?)10\^([+-]?\d+)$/)
+  if (pow) return Number(`${pow[1] ?? `${pow[2]}1`}e${pow[3]}`)
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN
   return Number(s)
 }

@@ -32,6 +32,38 @@ export function makeGrid(length: number, shortest: number, minPoints = 1000): Fl
   return x
 }
 
+/**
+ * Gitter über [0, length], fein am Anfang (x = 0, der Rand der RLZ) und nach außen gröber: der erste
+ * Abstand ist 1/20 der kürzesten Länge, höchstens `maxPoints` Abstände. Reicht das gleichmäßig, ist
+ * es gleichmäßig (wie `makeGrid`). Für die Vorgänge, die viele Zeitschritte rechnen.
+ */
+export function gradedGrid(length: number, shortest: number, maxPoints = 1500): Float64Array {
+  const h0 = shortest / 20
+  if (length / h0 <= maxPoints) return makeGrid(length, shortest, 400)
+  const n = maxPoints
+  // h_i = h0·rⁱ mit Σ h_i = length: r aus (rⁿ − 1)/(r − 1) = length/h0
+  const target = length / h0
+  const sum = (r: number) => (r === 1 ? n : (r ** n - 1) / (r - 1))
+  let lo = 1
+  let hi = 2
+  while (sum(hi) < target) hi *= 2
+  for (let k = 0; k < 80; k++) {
+    const mid = 0.5 * (lo + hi)
+    if (sum(mid) < target) lo = mid
+    else hi = mid
+  }
+  const r = 0.5 * (lo + hi)
+  const x = new Float64Array(n + 1)
+  let h = h0
+  for (let i = 1; i <= n; i++) {
+    x[i] = x[i - 1] + h
+    h *= r
+  }
+  const scale = length / x[n]
+  for (let i = 0; i <= n; i++) x[i] *= scale
+  return x
+}
+
 function edgeCoeffs(x: Float64Array, t: Transport) {
   const n = x.length
   const alpha = new Float64Array(n - 1)

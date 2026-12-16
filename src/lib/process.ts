@@ -13,11 +13,31 @@ export type Process = {
   /** Ende des Vorgangs in echter Zeit */
   duration: number
   transient: Transient | null
-  /** wo die gespeicherten Profile im Bild liegen: Gebiet, Anfang (am RLZ-Rand) und Ende in u */
-  regions: { key: string; u0: number; u1: number; major0: number; minor0: number; minorField: 'n' | 'p' }[]
+  /**
+   * wo die gespeicherten Profile im Bild liegen: Gebiet, Anfang (am RLZ-Rand) und Ende in u. Mit
+   * `zone` folgen Anfang und Ende dieser Zone des gezeigten Bildes (die Ränder gleiten mit),
+   * `reversed` heißt: der RLZ-Rand ist das rechte Ende der Zone.
+   */
+  regions: Region[]
   /** ein anderes Bauelement: das Bild blendet einmal über */
   crossfade: boolean
 }
+
+export type Region = {
+  key: string
+  u0: number
+  u1: number
+  zone?: number
+  reversed?: boolean
+  major0: number
+  minor0: number
+  minorField: 'n' | 'p'
+  /** U_T: die Quasi-Fermi-Niveaus folgen den Dichten */
+  UT?: number
+}
+
+/** Anteil am Ende eines Vorgangs, in dem die gespeicherte Lösung (logarithmisch) in den Endzustand übergeht */
+const BLEND = 0.15
 
 /** Vorgänge, die kürzer als ein Bild sind, springen; danach steht der Endzustand */
 export function makeProcess(from: Frame, to: Frame, tau: number, opts: Partial<Process> = {}): Process {
@@ -41,39 +61,65 @@ export function shownFrame(p: Process, t: number): Frame {
   const k = progress(p, t)
   const base = lerpFrame(p.from, p.to, k)
   if (!p.transient) return base
-  const fr: Frame = { ...base, n: Float64Array.from(base.n), p: Float64Array.from(base.p), scalars: { ...base.scalars } }
+  const fr: Frame = {
+    ...base,
+    n: Float64Array.from(base.n),
+    p: Float64Array.from(base.p),
+    WFn: Float64Array.from(base.WFn),
+    WFp: Float64Array.from(base.WFp),
+    scalars: { ...base.scalars },
+  }
+  // Gegen Ende geht die gespeicherte Lösung im Logarithmus in den Endzustand über: der Rest des
+  // Abklingens springt sonst auf der logarithmischen Achse um Dekaden
+  const w = Math.min(1, Math.max(0, (t / p.duration - (1 - BLEND)) / BLEND))
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
     if (!snap) continue
+    const z = r.zone !== undefined ? fr.zones[r.zone] : null
+    const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
+    const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
     const N = fr.u.length
     for (let i = 0; i < N; i++) {
       const u = fr.u[i]
-      const lo = Math.min(r.u0, r.u1)
-      const hi = Math.max(r.u0, r.u1)
-      if (u < lo || u > hi) continue
-      const s = (u - r.u0) / (r.u1 - r.u0)
+      const lo = Math.min(u0, u1)
+      const hi = Math.max(u0, u1)
+      if (u < lo || u > hi || hi <= lo) continue
+      const s = (u - u0) / (u1 - u0)
       const pos = Math.min(SNAP_POINTS - 1, Math.max(0, s * (SNAP_POINTS - 1)))
       const a = Math.floor(pos)
       const b = Math.min(SNAP_POINTS - 1, a + 1)
       const ex = snap[a] + (snap[b] - snap[a]) * (pos - a)
-      const minor = Math.max(r.minor0 + ex, 1e-300)
-      const major = Math.max(r.major0 + ex, 1e-300)
-      if (r.minorField === 'n') {
-        fr.n[i] = minor
-        fr.p[i] = major
-      } else {
-        fr.p[i] = minor
-        fr.n[i] = major
+      const minorT = Math.max(r.minor0 + ex, 1e-300)
+      const majorT = Math.max(r.major0 + ex, 1e-300)
+      const nT = r.minorField === 'n' ? minorT : majorT
+      const pT = r.minorField === 'n' ? majorT : minorT
+      const nB = Math.max(base.n[i], 1e-300)
+      const pB = Math.max(base.p[i], 1e-300)
+      const n = Math.exp((1 - w) * Math.log(nT) + w * Math.log(nB))
+      const pp = Math.exp((1 - w) * Math.log(pT) + w * Math.log(pB))
+      fr.n[i] = n
+      fr.p[i] = pp
+      // Die Quasi-Fermi-Niveaus folgen den Dichten: W_Fn = W_L − U_T·ln(N_L/n) bei festem W_L
+      if (r.UT) {
+        fr.WFn[i] = base.WFn[i] + r.UT * Math.log(n / nB)
+        fr.WFp[i] = base.WFp[i] - r.UT * Math.log(pp / pB)
       }
     }
   }
-  fr.scalars.j = currentAt(p.transient, Math.max(0, t))
+  const jT = currentAt(p.transient, Math.max(0, t))
+  const jEnd = p.to.scalars.j
+  fr.scalars.j = jEnd !== undefined && Number.isFinite(jEnd) ? (1 - w) * jT + w * jEnd : jT
   return fr
 }
 
 /** Ein Wert des Bildes zur Zeit t (für die Plaketten), ohne das ganze Bild zu rechnen */
 export function shownScalar(p: Process, key: string, t: number): number {
-  if (p.transient && key === 'j' && t < p.duration) return currentAt(p.transient, Math.max(0, t))
+  if (p.transient && key === 'j' && t < p.duration) {
+    const w = Math.min(1, Math.max(0, (t / p.duration - (1 - BLEND)) / BLEND))
+    const jT = currentAt(p.transient, Math.max(0, t))
+    const jEnd = p.to.scalars.j
+    return jEnd !== undefined && Number.isFinite(jEnd) ? (1 - w) * jT + w * jEnd : jT
+  }
   const a = p.from.scalars[key]
   const b = p.to.scalars[key]
   if (b === undefined) return NaN

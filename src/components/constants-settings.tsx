@@ -1,13 +1,14 @@
 import { AlertTriangle, ChevronDown, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { Sub } from '@/components/sub'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
 import { getLocale, m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
 import { DEFS, GROUPS, MATERIALS, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
-import { formatTrim, parseNumber } from '@/lib/format'
+import { formatTrim, parseNumber, plainSub } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatRef } from '@/components/bench/fields'
 
@@ -44,7 +45,8 @@ export function ConstantsSettings({
     if (!d) return
     if (d.material) setMaterial(d.material)
     setOpen((o) => ({ ...o, [d.group]: true }))
-    window.setTimeout(() => document.getElementById(`const-${focus}`)?.scrollIntoView({ block: 'center' }), 80)
+    const id = window.setTimeout(() => document.getElementById(`const-${focus}`)?.scrollIntoView({ block: 'center' }), 80)
+    return () => window.clearTimeout(id)
   }, [focus])
   const set = (key: string, v: number | null) => {
     const next = { ...changes }
@@ -69,7 +71,7 @@ export function ConstantsSettings({
             <AlertTriangle className="size-4 shrink-0" />
             <span>
               <span className="font-medium">{m.modelWarningTitle}: </span>
-              {m.assumptions[w.assumption]} {m.affects(w.constants.map((k) => { const d = DEFS.find((x) => x.key === k); return d ? `${m.constNames[d.base]}${d.material ? ` (${d.material})` : ''}` : k }).join(', '))}
+              <Sub text={`${m.assumptions[w.assumption]} ${m.affects(w.constants.map((k) => { const d = DEFS.find((x) => x.key === k); return d ? `${m.constNames[d.base]}${d.material ? ` (${d.material})` : ''}` : k }).join(', '))}`} />
             </span>
           </div>
         ))}
@@ -158,14 +160,14 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
           <Tex math={d.tex} />
         </span>
         <span className="min-w-0 flex-1 text-sm">
-          {name}
+          <Sub text={name} />
           <span className="block text-xs text-muted-foreground">
             {source}
             {isChanged && <span className="ml-1 text-foreground">· {m.changedMark}</span>}
           </span>
         </span>
         <input
-          aria-label={name}
+          aria-label={plainSub(name)}
           inputMode="decimal"
           value={text}
           onFocus={() => (focused.current = true)}
@@ -176,7 +178,8 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
           }}
           onChange={(e) => {
             setText(e.target.value)
-            const v = parseNumber(e.target.value) * d.scale
+            // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
+            const v = Number((parseNumber(e.target.value) * d.scale).toPrecision(15))
             if (!Number.isFinite(v)) return setError(m.notANumber)
             if (!withinLimits(d.key, v)) return setError(m.limitError(shown(d, d.min), shown(d, d.max)))
             setError(null)
@@ -204,7 +207,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
       {warning && (
         <p className="flex items-start gap-1 text-xs text-warning">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-          {warning}
+          <Sub text={warning} />
         </p>
       )}
     </div>

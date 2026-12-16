@@ -4,7 +4,7 @@
 import { dilatedWidth, makeFrame, type DrawnZone, type Frame } from '@/lib/frame'
 import type { BipolarState } from '@/lib/sims/bipolar'
 import type { CrystalState } from '@/lib/sims/crystal'
-import type { JunctionState } from '@/lib/sims/junction'
+import { depletionEdges, type JunctionState } from '@/lib/sims/junction'
 import type { MosfetState } from '@/lib/sims/mosfet'
 
 /** Lage des Übergangs im Bild (pn): 42 % der Breite */
@@ -22,8 +22,7 @@ export function junctionZones(s: JunctionState): DrawnZone[] {
   const fp = prm.metal ? 0 : s.wp / s.w
   const a = JUNCTION_AT - wd * fp
   const b = JUNCTION_AT + wd * (1 - fp)
-  const edgeP = prm.Wp - s.wp
-  const edgeN = prm.Wp + s.wn
+  const [edgeP, edgeN] = depletionEdges(prm, s.p, s.n)
   return [
     { kind: prm.metal ? 'metal' : 'p', x0: 0, x1: edgeP, u0: 0, u1: a },
     { kind: 'rlz', x0: edgeP, x1: edgeN, u0: a, u1: b },
@@ -62,12 +61,16 @@ export function bipolarZones(s: BipolarState): DrawnZone[] {
   a1 = Math.max(a1, 0.02)
   const xE = prm.WE
   const xC = prm.WE + prm.WB
+  // Emitter und Kollektor behalten wie im Modell einen neutralen Rest (w_E, w_C): die RLZ reicht nie
+  // über die Kontakte hinaus
+  const eEdge = s.wE
+  const cEdge = xC + prm.WC - s.wC
   return [
-    { kind: outer, x0: 0, x1: xE - s.eBE, u0: 0, u1: a1 },
-    { kind: 'rlz', x0: xE - s.eBE, x1: xE + s.bBE, u0: a1, u1: b1 },
+    { kind: outer, x0: 0, x1: eEdge, u0: 0, u1: a1 },
+    { kind: 'rlz', x0: eEdge, x1: xE + s.bBE, u0: a1, u1: b1 },
     { kind: inner, x0: xE + s.bBE, x1: Math.max(xE + s.bBE, xC - s.bBC), u0: b1, u1: a2 },
-    { kind: 'rlz', x0: Math.max(xE + s.bBE, xC - s.bBC), x1: xC + s.cBC, u0: a2, u1: b2 },
-    { kind: outer, x0: xC + s.cBC, x1: xC + prm.WC, u0: b2, u1: 1 },
+    { kind: 'rlz', x0: Math.max(xE + s.bBE, xC - s.bBC), x1: cEdge, u0: a2, u1: b2 },
+    { kind: outer, x0: cEdge, x1: xC + prm.WC, u0: b2, u1: 1 },
   ]
 }
 

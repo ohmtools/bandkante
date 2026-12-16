@@ -51,6 +51,11 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
   const intrinsic = s.mat.ni > 0.3 * Math.abs(prm.ND - prm.NA)
   const n = s.eq.n
   const p = s.eq.p
+  // Eigenleitung: Elektronen und Löcher als Paare an denselben Plätzen. Die Majorität behält dabei ihre
+  // Plätze (11 für Elektronen, 13 für Löcher), nur die wenigen Minoritäten ziehen um; sonst sprängen an
+  // der Schwelle alle Punkte
+  const seedE = nType || !intrinsic ? 11 : 13
+  const seedH = !nType || !intrinsic ? 13 : 11
   const pops: Population[] = [
     {
       id: 'e',
@@ -62,7 +67,7 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
       count: dotsFor(n, 1, nType || intrinsic ? 1 : 1),
       drift: -driftSpeed(s.vn),
       enter: intrinsic ? 'pair' : nType ? 'ion' : 'left',
-      seed: intrinsic ? 77 : 11,
+      seed: seedE,
     },
     {
       id: 'h',
@@ -74,7 +79,7 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
       count: dotsFor(p, 1, 1),
       drift: driftSpeed(s.vp),
       enter: intrinsic ? 'pair' : !nType ? 'ion' : 'left',
-      seed: intrinsic ? 77 : 13,
+      seed: seedH,
     },
   ]
   const streams: Stream[] = []
@@ -82,7 +87,7 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
   streams.push(blink('gr', 0.5, 0.5, 0.45, 1, 0.08))
   if (s.lightOn) {
     const center = prm.lamp
-    const half = 0.1
+    const half = s.coneHalf
     const ex = fr.scalars.excess ?? s.maxExcess
     const count = Math.min(10, Math.max(1, 1.2 * Math.log10(Math.max(ex, 1e8) / 1e8)))
     // Drift verschiebt den Ort der Rekombination in Feldrichtung
@@ -147,8 +152,8 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   if (s.j.breakdown < 0) streams.push(genStream('br', streamCount(s.j.breakdown, 1e-9, 1.6), (k) => a + (b - a) * rnd(k), a, b, contactL, contactR))
   if (s.lightOn) {
     const len = prm.Wp + prm.Wn
-    const c0 = xToU(fr.zones, (prm.lamp - 0.1) * len)
-    const c1 = xToU(fr.zones, (prm.lamp + 0.1) * len)
+    const c0 = xToU(fr.zones, (prm.lamp - s.coneHalf) * len)
+    const c1 = xToU(fr.zones, (prm.lamp + s.coneHalf) * len)
     streams.push(genStream('light', streamCount(s.j.photo, 1e-9, 1.4), (k) => c0 + (c1 - c0) * rnd(k), a, b, contactL, contactR))
   }
   return { pops, streams }
@@ -301,14 +306,18 @@ export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
   const car: 'e' | 'h' = nfet ? 'e' : 'h'
   const sub: 'e' | 'h' = nfet ? 'h' : 'e'
   const top = SURFACE + 0.04
+  // Kontakte von Source und Drain: die Mitte ihrer Flächen an der Oberfläche (draw/device.ts)
+  const sourcePad: Pt = { u: WELL * 0.45, v: SURFACE }
+  const drainPad: Pt = { u: 1 - WELL * 0.45, v: SURFACE }
   const pops: Population[] = [
-    { id: 'S', kind: car, u0: 0.02, u1: WELL - 0.02, v0: top, v1: 0.62, count: 7, drift: 0, enter: 'left' },
-    { id: 'D', kind: car, u0: 1 - WELL + 0.02, u1: 0.98, v0: top, v1: 0.62, count: 7, drift: 0, enter: 'right' },
+    { id: 'S', kind: car, u0: 0.02, u1: WELL - 0.02, v0: top, v1: 0.62, count: 7, drift: 0, enter: 'left', from: sourcePad },
+    { id: 'D', kind: car, u0: 1 - WELL + 0.02, u1: 0.98, v0: top, v1: 0.62, count: 7, drift: 0, enter: 'right', from: drainPad },
     { id: 'B', kind: sub, u0: 0.03, u1: 0.97, v0: 0.72, v1: 0.95, count: 9, drift: 0, enter: 'left', from: { u: 0.5, v: 1 } },
   ]
-  // Akkumulation: Löcher unter dem Gate
+  // Akkumulation: Löcher unter dem Gate. Immer im Plan (sonst 0), damit sie aus dem Substrat kommen und
+  // dorthin gehen statt aufzutauchen und zu verschwinden
   const st = s.cross?.state
-  if (st === 'accumulation') pops.push({ id: 'acc', kind: sub, u0: WELL, u1: 1 - WELL, v0: top, v1: top + 0.06, count: 6, drift: 0, enter: 'left', from: { u: 0.5, v: 1 } })
+  pops.push({ id: 'acc', kind: sub, u0: WELL, u1: 1 - WELL, v0: top, v1: top + 0.06, count: st === 'accumulation' ? 6 : 0, drift: 0, enter: 'left', from: { u: 0.5, v: 1 } })
   const streams: Stream[] = []
   const I = Math.abs(s.Ich)
   const count = Math.min(16, Math.max(0, 2.2 * Math.log10(Math.max(I, 1e-18) / 1e-12)))
@@ -322,9 +331,12 @@ export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
       rate: 0.3,
       legs: (slot) => {
         const v = top + 0.015 + 0.03 * rnd(slot)
-        const a: Pt = { u: WELL * 0.5, v: top + 0.08 }
-        const b: Pt = { u: 1 - WELL * 0.5, v: top + 0.08 }
-        const path = fwd ? [a, { u: WELL, v }, { u: pinch, v }, { u: 1 - WELL, v: v + 0.06 }, b] : [b, { u: 1 - WELL, v }, { u: WELL, v }, a]
+        // vom Kontakt der Source durch die Wanne, den Kanal entlang und in den Kontakt des Drains
+        const a: Pt = sourcePad
+        const b: Pt = drainPad
+        const ia: Pt = { u: WELL * 0.5, v: top + 0.08 }
+        const ib: Pt = { u: 1 - WELL * 0.5, v: top + 0.08 }
+        const path = fwd ? [a, ia, { u: WELL, v }, { u: pinch, v }, { u: 1 - WELL, v: v + 0.06 }, ib, b] : [b, ib, { u: 1 - WELL, v }, { u: WELL, v }, ia, a]
         return [{ kind: car, path, wiggle: 0.004 } satisfies Leg]
       },
     })

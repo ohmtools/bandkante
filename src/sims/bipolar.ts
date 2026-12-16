@@ -9,7 +9,7 @@ import { formatNumber } from '@/lib/format'
 import { bipolarPlan, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
-import { bipolarFrame } from '@/lib/view'
+import { baseDrawnWidth, bipolarFrame, EMITTER_END } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
@@ -80,9 +80,9 @@ export const bipolarUI: SimUI<BipolarState> = {
     { key: 'UCE', at: 'right', label: () => m.srcCE },
   ],
   badges: [
-    { scalar: 'jE', quantity: 'jE', formula: 'B', at: 'left', prefix: 'j_E' },
-    { scalar: 'jB', quantity: 'jB', formula: 'rBE', at: 'base', prefix: 'j_B' },
-    { scalar: 'jC', quantity: 'jC', formula: 'gm', at: 'right', prefix: 'j_C' },
+    { scalar: 'jE', quantity: 'jE', formula: 'jEsum', at: 'left', prefix: 'j_E' },
+    { scalar: 'jB', quantity: 'jB', formula: 'jBdiff', at: 'base', prefix: 'j_B' },
+    { scalar: 'jC', quantity: 'jC', formula: 'jCgain', at: 'right', prefix: 'j_C' },
   ],
   lensHint: (s, lens) => {
     if (lens === 'currents' || lens === 'densities') {
@@ -108,9 +108,9 @@ export const bipolarUI: SimUI<BipolarState> = {
         const outer: 'A' | 'D' = npn ? 'D' : 'A'
         const inner: 'A' | 'D' = npn ? 'A' : 'D'
         if (zone.kind === 'rlz') {
-          const j1 = (z[1].u0 + z[1].u1) / 2
-          void j1
-          const inBaseSide = zone === z[1] ? u > (z[1].u0 + z[1].u1) / 2 - (z[1].u1 - z[1].u0) * 0.4 : u < (z[3].u0 + z[3].u1) / 2 + (z[3].u1 - z[3].u0) * 0.1
+          // Die Übergänge liegen fest im Bild (bipolarZones): die RLZ teilt sich dort nach den
+          // Dotierungen, wie die Raumladung in der Linse
+          const inBaseSide = zone === z[1] ? u > EMITTER_END : u < EMITTER_END + baseDrawnWidth(s.params.WB)
           return inBaseSide ? inner : outer
         }
         return zone.kind === (npn ? 'p' : 'n') ? inner : outer
@@ -138,6 +138,7 @@ export const bipolarUI: SimUI<BipolarState> = {
         axes: lensAxes({ y: m.axis.currentWidth }),
         parts: { one: Math.max(0, 1 - three - two), two: exaggerate ? Math.max(two, 0.05) : two, three, four: exaggerate ? Math.max(four, 0.04) : four },
         base: [z[2].u0, z[2].u1],
+        pnp: s.params.type === 'pnp',
         labels: ['①', '②', '③', '④'],
       })
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })

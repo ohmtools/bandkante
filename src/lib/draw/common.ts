@@ -94,7 +94,9 @@ export const SANS = '500 12px "Geist Variable", system-ui, sans-serif'
 
 /** Elektron: gefüllter Punkt; Loch: Ring (beide 8 px) */
 export function drawDot(ctx: CanvasRenderingContext2D, pal: Palette, kind: 'e' | 'h', x: number, y: number, size = 8, a = 1) {
-  ctx.globalAlpha = a
+  // mit der Deckkraft davor multipliziert: das Überblenden eines neuen Bauelements gilt auch hier
+  const base = ctx.globalAlpha
+  ctx.globalAlpha = base * a
   ctx.beginPath()
   if (kind === 'e') {
     ctx.fillStyle = pal.el
@@ -106,7 +108,7 @@ export function drawDot(ctx: CanvasRenderingContext2D, pal: Palette, kind: 'e' |
     ctx.arc(x, y, size / 2 - 1, 0, Math.PI * 2)
     ctx.stroke()
   }
-  ctx.globalAlpha = 1
+  ctx.globalAlpha = base
 }
 
 export function drawDots(ctx: CanvasRenderingContext2D, pal: Palette, dots: Dot[], map: (u: number, v: number) => [number, number], size = 8) {

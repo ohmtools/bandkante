@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { Sub } from '@/components/sub'
 import { formatRef } from '@/components/bench/fields'
 import { lensName } from '@/components/bench/sim-root'
 import { Track } from '@/components/bench/track'
@@ -72,6 +73,7 @@ export function guideSteps(sim: Sim): Step[] {
  */
 export function GuidePanel({
   sim,
+  params,
   apply,
   constantsChanged,
   initial,
@@ -79,6 +81,8 @@ export function GuidePanel({
   onClose,
 }: {
   sim: Sim
+  /** die aktuellen Parameter: von dort gleiten die Regler */
+  params: Params
   apply: (p: Params, lens?: string, chart?: string) => void
   constantsChanged: boolean
   initial: Params
@@ -89,8 +93,19 @@ export function GuidePanel({
   const [index, setIndex] = useState(0)
   const dir = useRef<1 | -1>(1)
   const textRef = useRef<HTMLDivElement>(null)
-  const current = useRef<Params>(initial)
+  const current = useRef<Params>(params)
+  useEffect(() => {
+    current.current = params
+  }, [params])
   const step = steps[Math.min(index, steps.length - 1)]
+  // Ein neuer Schritt bricht das Gleiten und das verzögerte Setzen des vorigen ab, ebenso das Schließen
+  const raf = useRef(0)
+  const timeout = useRef(0)
+  const cancel = () => {
+    cancelAnimationFrame(raf.current)
+    window.clearTimeout(timeout.current)
+  }
+  useEffect(() => cancel, [])
 
   // Die Regler gleiten in die neuen Werte (Positionen der Regler), dann bleibt der Schritt stehen
   const glide = (from: Params, to: Params, done?: () => void) => {
@@ -116,14 +131,15 @@ export function GuidePanel({
       }
       for (const extra of ['lamp', 'cut']) if (extra in to) p[extra] = to[extra]
       apply(p)
-      if (k < 1) requestAnimationFrame(frame)
+      if (k < 1) raf.current = requestAnimationFrame(frame)
       else done?.()
     }
-    requestAnimationFrame(frame)
+    raf.current = requestAnimationFrame(frame)
   }
 
   const go = (i: number) => {
     const next = steps[Math.max(0, Math.min(steps.length - 1, i))]
+    cancel()
     dir.current = i >= index ? 1 : -1
     setIndex(Math.max(0, Math.min(steps.length - 1, i)))
     const target = { ...initial, ...next.patch }
@@ -132,10 +148,9 @@ export function GuidePanel({
     if (next.key === 'thoughtExperiment') window.dispatchEvent(new Event('bandkante:intro'))
     if (before) {
       glide(current.current, before, () => {
-        window.setTimeout(() => apply(target), 900)
+        timeout.current = window.setTimeout(() => apply(target), 900)
       })
     } else glide(current.current, target)
-    current.current = target
   }
 
   useLayoutEffect(() => {
@@ -146,8 +161,10 @@ export function GuidePanel({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       if (t?.closest('input, textarea, [role="slider"]')) return
-      if (e.key === 'ArrowRight' && e.altKey) go(index + 1)
-      if (e.key === 'ArrowLeft' && e.altKey) go(index - 1)
+      if (!e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
+      // Alt+← wäre sonst „Zurück“ im Browser
+      e.preventDefault()
+      go(index + (e.key === 'ArrowRight' ? 1 : -1))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -160,28 +177,28 @@ export function GuidePanel({
         <span className="font-mono text-xs text-muted-foreground">{m.guideStep(index + 1, steps.length)}</span>
         <div className="flex gap-1">
           {onClose && (
-            <Button variant="ghost" size="icon" aria-label={m.close} onClick={onClose}>
+            <Button variant="ghost" size="icon" className="short:size-8" aria-label={m.close} onClick={onClose}>
               <X />
             </Button>
           )}
-          <Button variant="outline" size="icon" aria-label={m.guidePrevious} disabled={index === 0} onClick={() => go(index - 1)}>
+          <Button variant="outline" size="icon" className="short:size-8" aria-label={m.guidePrevious} disabled={index === 0} onClick={() => go(index - 1)}>
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="icon" aria-label={m.guideNext} disabled={index === steps.length - 1} onClick={() => go(index + 1)}>
+          <Button variant="outline" size="icon" className="short:size-8" aria-label={m.guideNext} disabled={index === steps.length - 1} onClick={() => go(index + 1)}>
             <ChevronRight />
           </Button>
         </div>
       </div>
-      <div ref={textRef} className={compact ? 'relative flex max-h-28 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40' : 'flex flex-col gap-2'} aria-live="polite">
+      <div ref={textRef} className={compact ? 'relative flex max-h-28 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10' : 'flex flex-col gap-2'} aria-live="polite">
         <h3 className={compact ? 'flex items-baseline gap-2 font-semibold' : 'flex items-baseline gap-2 text-base font-semibold'}>
-          {step.title}
+          <Sub text={step.title} />
           {step.id && <span className="font-mono text-xs font-normal text-muted-foreground">{step.id}</span>}
         </h3>
-        <p>{step.text}</p>
+        <p><Sub text={step.text} /></p>
         {step.ref && <p className="font-mono text-xs text-muted-foreground">{formatRef(step.ref)}</p>}
         {(step.lens || step.chart) && (
           <p className="text-xs text-muted-foreground">
-            {m.guideLook} {step.chart ? m.guideLookChart(m.charts[step.chart]) : m.guideLookLens(lensName(step.lens ?? ''))}
+            {m.guideLook} <Sub text={step.chart ? m.guideLookChart(m.charts[step.chart]) : m.guideLookLens(lensName(step.lens ?? ''))} />
           </p>
         )}
         {step.atoms && !compact && <AtomBands />}
@@ -210,7 +227,7 @@ function AtomBands({ small = false }: { small?: boolean }) {
     })
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={m.guideTexts['crystal.bandsForm'].title}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={small ? 'w-full max-w-80' : 'w-full'} role="img" aria-label={m.guideTexts['crystal.bandsForm'].title}>
         {level(H * 0.33, 'var(--kind-ue-border)', 12, -1)}
         {level(H * 0.67, 'var(--kind-pr-border)', 12, 1)}
         <text x={10} y={H * 0.33 + 4} className="fill-current font-mono text-[11px]">3p</text>

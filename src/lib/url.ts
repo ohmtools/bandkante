@@ -1,7 +1,7 @@
 // Zustand im Link (Abschnitt 7): alle Parameter, die gewählte Linse und die vom Standard
 // abweichenden Konstanten stehen in der Adresse. Fehlende oder ungültige Werte fallen auf den
 // Ausgangszustand bzw. den Standardwert zurück. Die Geschwindigkeit steht nicht im Link.
-import { DEF, withinLimits } from '@/lib/constants'
+import { DEF, withChanges, withinLimits, type Material } from '@/lib/constants'
 import { PARAMS } from '@/lib/params'
 import { SIMS, type Sim } from '@/lib/sims'
 
@@ -15,8 +15,11 @@ export type LinkState = {
   hasParams: boolean
 }
 
+/** Genau (liest sich als dieselbe Zahl), in der kürzeren Form: 0.03, 300, 4.5e14, 1e18 */
 function fmt(v: number): string {
-  return Number.isInteger(v) && Math.abs(v) < 1e6 ? String(v) : v.toPrecision(6).replace(/\.?0+(e|$)/, '$1')
+  const plain = String(v)
+  const exp = v.toExponential().replace('e+', 'e')
+  return exp.length < plain.length ? exp : plain
 }
 
 export function toHash(sim: Sim, params: Record<string, unknown>, lens: string | null, constants: Record<string, number>): string {
@@ -47,6 +50,15 @@ export function fromHash(hash: string, initials: Record<Sim, Record<string, unkn
   if (!sim) return null
   const initial = initials[sim]
   const params: Record<string, unknown> = { ...initial }
+  // Zuerst die Konstanten: von ihnen (und vom Material) hängen die Grenzen der Spannungen ab
+  const constants: Record<string, number> = {}
+  for (const [k, s] of sp.entries()) {
+    if (!k.startsWith('c.')) continue
+    const key = k.slice(2)
+    const v = Number(s)
+    if (Object.hasOwn(DEF, key) && withinLimits(key, v) && v !== DEF[key].value) constants[key] = v
+  }
+  const c = withChanges(constants)
   let hasParams = false
   for (const spec of PARAMS[sim]) {
     const s = sp.get(spec.key)
@@ -59,8 +71,12 @@ export function fromHash(hash: string, initials: Record<Sim, Record<string, unkn
       if (spec.choices?.includes(s)) params[spec.key] = s
     } else {
       const v = Number(s)
-      if (Number.isFinite(v) && v >= spec.min - 1e-12 * Math.abs(spec.min) && v <= spec.max * (1 + 1e-9)) params[spec.key] = v
-      else if (Number.isFinite(v) && spec.kind === 'voltage' && v >= spec.min && v <= Math.max(spec.max, 3.7)) params[spec.key] = v
+      const material = typeof params.material === 'string' ? (params.material as Material) : undefined
+      // Spannungen: der Bereich des Reglers für das Material und die Konstanten des Links
+      const lo = spec.kind === 'voltage' ? spec.fromPos(0, c, material) : (spec.low ?? spec.min)
+      const hi = spec.kind === 'voltage' ? spec.fromPos(1, c, material) : spec.max
+      const tol = 1e-9 * Math.max(Math.abs(lo), Math.abs(hi))
+      if (Number.isFinite(v) && ((spec.kind === 'logOff' && v === 0) || (v >= lo - tol && v <= hi + tol))) params[spec.key] = v
     }
   }
   for (const extra of ['lamp', 'cut']) {
@@ -68,13 +84,6 @@ export function fromHash(hash: string, initials: Record<Sim, Record<string, unkn
     if (s === null || !(extra in initial)) continue
     const v = Number(s)
     if (Number.isFinite(v) && v >= 0 && v <= 1) params[extra] = v
-  }
-  const constants: Record<string, number> = {}
-  for (const [k, s] of sp.entries()) {
-    if (!k.startsWith('c.')) continue
-    const key = k.slice(2)
-    const v = Number(s)
-    if (DEF[key] && withinLimits(key, v) && v !== DEF[key].value) constants[key] = v
   }
   return { sim, params, lens: sp.get('lens'), constants, hasParams }
 }

@@ -74,6 +74,9 @@ function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: 
   const raw = span / 4
   const mag = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw) ?? raw
+  // Ein unendlicher Bezug oder Schritt liefe ohne Ende
+  if (!Number.isFinite(ref)) ref = 0
+  if (!(step > 0) || !Number.isFinite(step) || !Number.isFinite(lo) || !Number.isFinite(hi)) return
   ctx.save()
   ctx.font = MONO
   ctx.textAlign = 'right'
@@ -375,6 +378,11 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     drawSymbol(ctx, pal.mutedFg, 'n_i', W - 40, y(sc.ni) - 5, 'right')
   }
   ctx.restore()
+  // Kurven unter der Skala (Minoritäten unter Sperr bei 10⁻⁸⁰, Schatten) bleiben im Diagramm
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, TOP, W, H - TOP - BOTTOM)
+  ctx.clip()
   for (const sh of sc.shadows) {
     ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
@@ -391,9 +399,11 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   ctx.strokeStyle = pal.ho
   polyline(ctx, X, frame.p.map(y))
   ctx.stroke()
+  ctx.restore()
   const N = frame.u.length
-  drawSymbol(ctx, pal.el, 'n', 6, y(frame.n[3]) - 6)
-  drawSymbol(ctx, pal.ho, 'p', 6, y(frame.p[3]) + 16)
+  const inside = (yy: number) => Math.min(H - BOTTOM, Math.max(TOP + 12, yy))
+  drawSymbol(ctx, pal.el, 'n', 6, inside(y(frame.n[3]) - 6))
+  drawSymbol(ctx, pal.ho, 'p', 6, inside(y(frame.p[3]) + 16))
   void N
   // Diffusionslängen
   for (const l of sc.lengths ?? []) {
@@ -429,6 +439,8 @@ export type CurrentsScene = LensBase & {
   parts: { one: number; two: number; three: number; four: number }
   base: [number, number]
   labels: [string, string, string, string]
+  /** pnp: ① sind Löcher, ② Elektronen */
+  pnp?: boolean
 }
 
 /** Bipolar: Aufteilung der Ströme ①–④ als Flussbild über dem Bauelement */
@@ -444,8 +456,10 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   const t4 = Math.max(3, sc.parts.four * scale)
   const [b0, b1] = sc.base.map((u) => u * W)
   const bm = (b0 + b1) / 2
-  // ① Elektronen vom Emitter bis zum Kollektor, hinter der Basis schmaler um ③
-  ctx.fillStyle = alpha(pal.el, 0.35)
+  // ① Minoritäten der Basis vom Emitter bis zum Kollektor (npn Elektronen, pnp Löcher), hinter der
+  // Basis schmaler um ③
+  const [major, minor] = sc.pnp ? [pal.ho, pal.el] : [pal.el, pal.ho]
+  ctx.fillStyle = alpha(major, 0.35)
   ctx.beginPath()
   ctx.moveTo(0, yMid - (t1 + t3) / 2)
   ctx.lineTo(b0, yMid - (t1 + t3) / 2)
@@ -467,8 +481,8 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.bezierCurveTo(bm + t3 / 2, H * 0.75, bm + t3, yMid + t1 / 2 + t3, b0, yMid + (t1 + t3) / 2)
   ctx.closePath()
   ctx.fill()
-  // ② Löcher aus der Basis in den Emitter
-  ctx.fillStyle = alpha(pal.ho, 0.4)
+  // ② Majoritäten der Basis in den Emitter (npn Löcher, pnp Elektronen)
+  ctx.fillStyle = alpha(minor, 0.4)
   ctx.beginPath()
   ctx.moveTo(bm - t3 / 2 - 4 - t2, H)
   ctx.bezierCurveTo(bm - t3 / 2 - 4 - t2, H * 0.82, b0 * 0.6, H * 0.8, 0, H * 0.8)
