@@ -63,12 +63,6 @@ Das Image enthält nur `dist/` und [static-web-server](https://static-web-server
 Permissions-Policy, Caching; siehe `static-web-server.toml`). Der Proxy ergänzt TLS, HSTS und
 Komprimierung.
 
-Das Image ist privat; einmalig mit einem Token mit `read:packages` anmelden:
-
-```bash
-podman login ghcr.io --username <github-name> --authfile ~/.config/containers/auth.json
-```
-
 Rootless-Quadlet in `~/.config/containers/systemd/`, `bandkante.network`:
 
 ```ini
