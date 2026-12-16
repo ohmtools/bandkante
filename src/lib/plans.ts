@@ -143,12 +143,26 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   const Lp = Math.min(1, s.p.L / s.p.wNeutral) * (zp.u1 - zp.u0)
   const Ln = Math.min(1, s.n.L / s.n.wNeutral) * (zn.u1 - zn.u0)
   if (!prm.metal && diffP > 0) streams.push(recStream('injP', streamCount(diffP), contactR, contactL, (k) => Math.max(zp.u0 + 0.01, a - Lp * -Math.log(1 - 0.9 * rnd(k)))))
-  if (diffN > 0) streams.push(recStream('injN', streamCount(diffN), contactR, contactL, (k) => Math.min(zn.u1 - 0.01, b + Ln * -Math.log(1 - 0.9 * rnd(k)))))
-  if (s.j.rlz > 0) streams.push(recStream('rlz', streamCount(s.j.rlz, 1e-12, 0.8, 6), contactR, contactL, (k) => a + (b - a) * rnd(k)))
+  // Schottky: der Strom sind Elektronen, die über die Barriere ins Metall laufen (rückwärts aus dem
+  // Metall heraus); die Löcherinjektion zeigt nur ihren echten, winzigen Anteil daran
+  const therm = s.j.therm
+  if (prm.metal && therm !== 0) {
+    const metalEdge: Pt = { u: a, v: 0.5 }
+    streams.push(therm > 0 ? flowStream('therm', streamCount(therm), contactR, metalEdge, 'e') : flowStream('therm', streamCount(therm), metalEdge, contactR, 'e'))
+  }
+  // Bei der Schottky-Diode tragen die Elektronen fast den ganzen Strom: Löcher und RLZ bekommen nur
+  // ihren Anteil an den Teilchen (beim pn-Übergang jeder Anteil nach seinem Logarithmus)
+  const total = Math.max(Math.abs(s.j.total), 1e-300)
+  const share = (j: number, own: number) => (prm.metal ? streamCount(s.j.total) * Math.min(1, Math.abs(j) / total) : own)
+  const injN = share(diffN, streamCount(diffN))
+  if (diffN > 0 && injN > 0) streams.push(recStream('injN', injN, contactR, contactL, (k) => Math.min(zn.u1 - 0.01, b + Ln * -Math.log(1 - 0.9 * rnd(k)))))
+  const rlzN = share(s.j.rlz, streamCount(s.j.rlz, 1e-12, 0.8, 6))
+  if (s.j.rlz > 0 && rlzN > 0) streams.push(recStream('rlz', rlzN, contactR, contactL, (k) => a + (b - a) * rnd(k)))
   if (s.j.tunnel > 0) streams.push(recStream('tunnel', streamCount(s.j.tunnel, 1e-9, 1.4), contactR, contactL, (k) => a + (b - a) * (0.4 + 0.2 * rnd(k))))
   // Sperr: Generation in der RLZ (und Durchbruch), Licht
   const gen = Math.abs(Math.min(0, s.j.rlz)) + Math.abs(Math.min(0, diffN + diffP))
-  if (prm.U < 0 && gen > 0) streams.push(genStream('gen', streamCount(gen, 1e-12, 0.6, 4), () => a + (b - a) * 0.5, a, b, contactL, contactR))
+  const genN = share(gen, streamCount(gen, 1e-12, 0.6, 4))
+  if (prm.U < 0 && gen > 0 && genN > 0) streams.push(genStream('gen', genN, () => a + (b - a) * 0.5, a, b, contactL, contactR))
   if (s.j.breakdown < 0) streams.push(genStream('br', streamCount(s.j.breakdown, 1e-9, 1.6), (k) => a + (b - a) * rnd(k), a, b, contactL, contactR))
   if (s.lightOn) {
     const len = prm.Wp + prm.Wn
@@ -171,6 +185,19 @@ function recStream(id: string, count: number, eFrom: Pt, hFrom: Pt, at: (k: numb
         { kind: 'e', path: [{ ...eFrom, v: r.v }, r], wiggle: 0.01 },
         { kind: 'h', path: [{ ...hFrom, v: r.v }, r], wiggle: 0.01 },
       ]
+    },
+  }
+}
+
+/** Träger einer Art laufen von einem Kontakt zum anderen (Majoritäten, kein Partner) */
+function flowStream(id: string, count: number, from: Pt, to: Pt, kind: 'e' | 'h'): Stream {
+  return {
+    id,
+    count,
+    rate: 0.4,
+    legs: (slot) => {
+      const v = V0 + (V1 - V0) * rnd(slot + 3)
+      return [{ kind, path: [{ ...from, v }, { ...to, v }], wiggle: 0.01 }]
     },
   }
 }

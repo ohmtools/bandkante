@@ -136,6 +136,14 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 120–140',
     vars: [c('js'), c('Uj'), c('UT')],
   },
+  // Schottky: thermische Emission (Richardson), dazu die kleinen Anteile der Löcher und der RLZ
+  jS: {
+    result: 'j',
+    tex: 'j = A^{**}T^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) + j_p + j_{RLZ} + j_{BR} + j_{ph}',
+    sub: 'j = {Astar} \\cdot ({T})^2 \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) + \\ldots',
+    ref: 'S. 175–178',
+    vars: [k('Astar'), p('T'), k('PhiB'), c('UT'), c('Uj')],
+  },
   js: {
     result: 'js',
     tex: 'j_s = \\frac{qD_pp_{n0}}{L_p\\tanh(W_n\'/L_p)}+\\frac{qD_nn_{p0}}{L_n\\tanh(W_p\'/L_n)}',

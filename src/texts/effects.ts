@@ -50,7 +50,7 @@ export const effectsDe: Record<string, EffectText> = {
   'junction.solar': { title: 'Solarzelle', text: 'Zwischen 0 und der Leerlaufspannung liegt die Kennlinie im vierten Quadranten: Die Diode gibt Leistung ab.' },
   'junction.led': { title: 'Leuchten', text: 'Im direkten Halbleiter wird die Rekombination zu Licht in der Farbe von W_g.' },
   'junction.heat': { title: 'Wärme statt Licht', text: 'Im indirekten Halbleiter (Si, Ge) wird die Rekombination zu Wärme.' },
-  'junction.schottky': { title: 'Schottky-Diode', text: 'Metall statt p-Gebiet: kleinere Schwelle, steilerer Anstieg, keine Minoritäteninjektion und keine Speicherladung.' },
+  'junction.schottky': { title: 'Schottky-Diode', text: 'Metall statt p-Gebiet: Den Strom tragen Elektronen, die über die Barriere ins Metall laufen (thermische Emission). Kleinere Schwelle, kaum Minoritäteninjektion, kaum Speicherladung, schnelles Schalten.' },
   'junction.measureUD': { title: 'U_D messen', text: 'Aufgetragen als 1/C_s² über U liegen die Werte auf einer Geraden; sie schneidet die U-Achse bei U_D.' },
   'junction.equilibrium': { title: 'Gleichgewicht', text: 'Diffusion und Drift heben sich auf: W_F ist ortskonstant, es fließt kein Strom.' },
   // Bipolartransistor
@@ -140,7 +140,7 @@ export const effectsEn: Record<string, EffectText> = {
   'junction.solar': { title: 'Solar cell', text: 'Between 0 and the open-circuit voltage the characteristic lies in the fourth quadrant: the diode delivers power.' },
   'junction.led': { title: 'Light emission', text: 'In a direct semiconductor recombination becomes light in the colour of W_g.' },
   'junction.heat': { title: 'Heat instead of light', text: 'In an indirect semiconductor (Si, Ge) recombination becomes heat.' },
-  'junction.schottky': { title: 'Schottky diode', text: 'Metal instead of the p region: a lower threshold, a steeper rise, no minority injection and no stored charge.' },
+  'junction.schottky': { title: 'Schottky diode', text: 'Metal instead of the p region: the current is carried by electrons that cross the barrier into the metal (thermionic emission). A lower threshold, hardly any minority injection, hardly any stored charge, fast switching.' },
   'junction.measureUD': { title: 'Measuring U_D', text: 'Plotted as 1/C_s² over U the values lie on a straight line; it crosses the U axis at U_D.' },
   'junction.equilibrium': { title: 'Equilibrium', text: 'Diffusion and drift cancel: W_F is constant in space, no current flows.' },
   'bipolar.shortBase': { title: 'Short base', text: 'w_B ≪ L_n: the profile is a straight line, almost all electrons get through, α_T ≈ 1, B is large.' },

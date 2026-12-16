@@ -83,8 +83,11 @@ export type Side = {
 }
 
 export type JunctionCurrents = {
+  /** Diffusion der Minoritäten: Elektronen ins p-Gebiet, Löcher ins n-Gebiet */
   diffP: number
   diffN: number
+  /** Schottky: thermische Emission der Elektronen über die Barriere (Majoritäten), sonst 0 */
+  therm: number
   rlz: number
   breakdown: number
   tunnel: number
@@ -209,25 +212,29 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   const p = sideAt(env2, 'p', Tm, wp, Uj)
   const n = sideAt(env2, 'n', Tm, wn, Uj)
   let diffP = 0
-  let diffN = n.jDiff
+  // Löcher ins n-Gebiet: beim pn-Übergang wie bei der Schottky-Diode (dort klein gegen die thermische
+  // Emission, aber da: am Rand stehen die Löcher im Gleichgewicht mit dem Metall)
+  const diffN = n.jDiff
   let js = (q * n.D * n.minor0) / effectiveLength(n.wNeutral, n.L)
-  let rlz = 0
+  let therm = 0
   if (prm.metal) {
+    // Majoritäten: Elektronen über die Barriere ins Metall (Richardson), der Hauptstrom
     const jsS = schottkySaturation(cv(c, 'Astar', prm.material), Tm, cv(c, 'PhiB', prm.material), UT)
-    diffN = jsS * Math.expm1(Math.min(700, Uj / UT))
-    js = jsS
+    therm = jsS * Math.expm1(Math.min(700, Uj / UT))
+    js += jsS
   } else {
     diffP = p.jDiff
     js += (q * p.D * p.minor0) / effectiveLength(p.wNeutral, p.L)
-    const tauR = lifetime(c, prm.tau0, Math.min(prm.NA, prm.ND))
-    rlz = rlzCurrent(q, mat.ni, w, tauR, Uj, UT)
   }
+  // Rekombination und Generation in der RLZ, auch unter dem Metall (die Löcher kommen von dort)
+  const tauR = lifetime(c, prm.tau0, prm.metal ? prm.ND : Math.min(prm.NA, prm.ND))
+  const rlz = rlzCurrent(q, mat.ni, w, tauR, Uj, UT)
   const NAe = prm.metal ? Infinity : prm.NA
   const Neff = prm.metal ? prm.ND : (prm.NA * prm.ND) / (prm.NA + prm.ND)
   const br = breakdown(c, mat.Wg, NAe === Infinity ? 1e30 : NAe, prm.ND, Tm)
   let jbr = 0
   if (Uj < 0) {
-    const base = Math.abs(diffP + diffN + rlz)
+    const base = Math.abs(diffP + diffN + rlz + therm)
     const x = Math.abs(Uj) / br.U
     const d = 1 - x ** cv(c, 'expAval')
     // Lawine: M − 1; an U_BR unbegrenzt, das begrenzt der Bahnwiderstand
@@ -238,7 +245,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   }
   const tun = prm.metal ? { jT: 0, jP: 0 } : tunnelCurrent(c, Neff, Uj)
   const photo = photoCurrent(env2, p, n)
-  const total = diffP + diffN + rlz + jbr + tun.jT + photo
+  const total = diffP + diffN + therm + rlz + jbr + tun.jT + photo
   return {
     mat,
     UD,
@@ -250,7 +257,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     js,
     br,
     jP: tun.jP,
-    j: { diffP, diffN, rlz, breakdown: jbr, tunnel: tun.jT, photo, total },
+    j: { diffP, diffN, therm, rlz, breakdown: jbr, tunnel: tun.jT, photo, total },
   }
 }
 
@@ -336,7 +343,7 @@ export function evaluateJunction(
     const dTmax = cv(c, 'dTmax')
     const heat = (Tm: number) => {
       const i = currentsAt(env, prm.U, Tm).j
-      return prm.T + Rth * Math.abs(prm.U * (i.diffP + i.diffN + i.rlz)) - Tm
+      return prm.T + Rth * Math.abs(prm.U * (i.diffP + i.diffN + i.therm + i.rlz)) - Tm
     }
     // die erste stabile Lösung: Vorzeichenwechsel von + nach − beim Aufwärmen. Meist erwärmt sich
     // der Übergang kaum: dann reicht ein Schritt.
@@ -379,7 +386,8 @@ export function evaluateJunction(
   // Diffusionskapazität: τ·g_d je Seite (S. 154–157), ohne Speicherladung beim Schottky
   const UT = m2.UT
   const gDiff = (s: Side) => Math.max(0, (s.jDiff + q * s.D * s.minor0 / effectiveLength(s.wNeutral, s.L)) / UT)
-  const CD = prm.metal ? 0 : inner.p.tau * gDiff(inner.p) + inner.n.tau * gDiff(inner.n)
+  // Schottky: nur die kleine Speicherladung der injizierten Löcher (die Elektronen speichern nichts)
+  const CD = prm.metal ? inner.n.tau * gDiff(inner.n) : inner.p.tau * gDiff(inner.p) + inner.n.tau * gDiff(inner.n)
   const lightOn = lightGeneration(c, prm, m2.Wg).g0 > 0
   let Uoc = NaN
   if (lightOn && inner.j.photo < 0 && !opts.quick) {
@@ -589,7 +597,9 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
   else key = 'ideal'
 
   const hints: string[] = []
-  if (key === 'reverse' || key === 'photodiode') {
+  // Generation gegen Diffusion der Minoritäten: bei der Schottky-Diode ist der Sperrstrom die thermische
+  // Emission aus dem Metall, keins von beiden
+  if ((key === 'reverse' || key === 'photodiode') && !prm.metal) {
     hints.push(Math.abs(s.j.rlz) > Math.abs(s.j.diffP + s.j.diffN) ? 'reverseGen' : 'reverseDiff')
   }
   if (U > thEq && !prm.metal && !['tunnel'].includes(key)) hints.push(s.mat.material === 'GaAs' || s.mat.material === 'GaN' ? 'led' : 'heat')

@@ -10,7 +10,7 @@ import { MIRROR, shownQuantity } from '@/lib/quantities'
 import { effectText } from '@/i18n'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
-import { mosfetPlan } from '@/lib/plans'
+import { junctionPlan, mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
@@ -346,5 +346,29 @@ describe('pnp und pFET: gespiegelte Zeichen', () => {
     expect(effectText('bipolar', 'active', true)!.text).toMatch(/Löcher|holes/)
     expect(effectText('bipolar', 'active', false)!.text).toMatch(/Elektronen|electrons/)
     expect(effectText('mosfet', 'substrate', true)!.text).toContain('N_D')
+  })
+})
+
+describe('Schottky-Diode', () => {
+  const at = (U: number) => evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, U }, C)
+  it('den Strom tragen die Elektronen über die Barriere, die Löcher nur einen winzigen Teil', () => {
+    const s = at(0.4)
+    expect(s.j.therm / s.j.total).toBeGreaterThan(0.99)
+    expect(s.j.diffN).toBeGreaterThan(0)
+    expect(s.j.diffN / s.j.therm).toBeLessThan(1e-3)
+  })
+  it('im Teilchenbild laufen Elektronen ins Metall (rückwärts heraus), keine sichtbare Rekombination', () => {
+    for (const U of [0.4, -5]) {
+      const s = at(U)
+      const plan = junctionPlan(s, junctionFrame(s))
+      const therm = plan.streams.find((x) => x.id === 'therm')!
+      expect(therm.count, String(U)).toBeGreaterThan(5)
+      const legs = therm.legs(0)
+      expect(legs.map((l) => l.kind)).toEqual(['e'])
+      // vorwärts zum Metall (links), rückwärts zum n-Kontakt (rechts)
+      const end = legs[0].path[legs[0].path.length - 1].u
+      expect(U > 0 ? end < 0.5 : end > 0.9).toBe(true)
+      for (const id of ['injN', 'rlz', 'gen']) expect(plan.streams.find((x) => x.id === id)?.count ?? 0, `${U} ${id}`).toBeLessThan(0.5)
+    }
   })
 })

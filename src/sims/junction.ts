@@ -101,7 +101,7 @@ export const junctionUI: SimUI<JunctionState> = {
     { key: 'Wn', edge: 2, side: 'right', label: () => m.quantityNames.Wn },
   ],
   sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
-  badges: [{ scalar: 'j', quantity: 'j', formula: 'j', at: 'right', prefix: 'j' }],
+  badges: [{ scalar: 'j', quantity: 'j', formula: (p) => (p.metal ? 'jS' : 'j'), at: 'right', prefix: 'j' }],
   lensHint: (_s, lens) => (lens === 'bands' || lens === 'field' || lens === 'densities' ? m.rlzStretched : null),
   newDevice: (a, b) => ['material', 'NA', 'ND', 'Wp', 'Wn', 'metal'].some((k) => a[k] !== b[k]),
   drawDevice: (d, s) => {

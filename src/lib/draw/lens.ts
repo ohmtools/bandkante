@@ -168,14 +168,28 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   // Zahlen der Energie, 0 beim Fermi-Niveau links
   if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0])
   frameEdges(ctx, pal, sc)
+  // Ein Metall hat keine Bandlücke: dort keine Bandkanten, sondern die bis W_F gefüllten Zustände
+  const metalEnd = (f: Frame) => f.zones.reduce((e, z) => (z.kind === 'metal' ? Math.max(e, z.u1) : e), 0)
+  const firstOutside = (f: Frame) => {
+    const e = metalEnd(f)
+    const i = f.u.findIndex((u) => u >= e)
+    return i < 0 ? 0 : i
+  }
+  const bandLine = (f: Frame, FX: ArrayLike<number>, arr: Float64Array) => {
+    polyline(ctx, FX, arr.map(y), firstOutside(f))
+    ctx.stroke()
+  }
+  const mEnd = metalEnd(frame)
+  if (mEnd > 0) {
+    const yF = y(frame.WFn[0])
+    ctx.fillStyle = alpha(pal.ring, 0.3)
+    ctx.fillRect(0, yF, mEnd * W, Math.max(0, H - BOTTOM - yF))
+  }
   for (const sh of sc.shadows) {
     ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
     const SX = xs(sh.frame, W)
-    for (const arr of [sh.frame.WL, sh.frame.WV]) {
-      polyline(ctx, SX, arr.map(y))
-      ctx.stroke()
-    }
+    for (const arr of [sh.frame.WL, sh.frame.WV]) bandLine(sh.frame, SX, arr)
   }
   // Störstellenniveaus
   if (sc.levels) {
@@ -209,10 +223,8 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   ctx.restore()
   ctx.strokeStyle = pal.fg
   ctx.lineWidth = 2
-  polyline(ctx, X, frame.WL.map(y))
-  ctx.stroke()
-  polyline(ctx, X, frame.WV.map(y))
-  ctx.stroke()
+  bandLine(frame, X, frame.WL)
+  bandLine(frame, X, frame.WV)
   // dieselben Teilchen auf den Bandkanten, an derselben Stelle x
   const N = frame.u.length
   for (const d of sc.dots) {
@@ -220,7 +232,7 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
     const yy = d.kind === 'e' ? y(frame.WL[i]) - 5 - d.v * 9 : y(frame.WV[i]) + 5 + d.v * 9
     drawDot(ctx, pal, d.kind, d.u * W, yy, 6, d.alpha)
   }
-  const lx = sc.labelX ?? 6
+  const lx = Math.max(sc.labelX ?? 6, mEnd > 0 ? mEnd * W + 6 : 0)
   const li = Math.min(N - 1, Math.round((lx / W) * (N - 1)) + 2)
   drawSymbol(ctx, pal.mutedFg, 'W_L', lx, y(frame.WL[li]) - 8)
   drawSymbol(ctx, pal.mutedFg, 'W_V', lx, y(frame.WV[li]) + 18)
