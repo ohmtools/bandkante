@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+
+import { DEFAULTS as C, withChanges } from '@/lib/constants'
+import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
+import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
+import { crystalTransient, currentAt, junctionTransient, snapAt } from '@/lib/transient'
+import { expectRel } from '@/lib/test-utils'
+
+describe('Umschalten der Diode (S. 165–166)', () => {
+  const from = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, C)
+  const to = evaluateJunction({ ...JUNCTION_INITIAL, U: -5 }, C)
+  const tr = junctionTransient(from, to, C)
+
+  it('Sperrstrom fließt zuerst konstant weiter, dann fällt er', () => {
+    expect(currentAt(tr, tr.ts * 0.5)).toBeLessThan(0)
+    expectRel(-currentAt(tr, tr.ts * 0.5), 5 / C.RV, 0.02)
+    expect(Math.abs(currentAt(tr, tr.duration))).toBeLessThan(0.01 * tr.jR)
+  })
+  it('t_s ≈ τ·ln(1 + j_F/j_R) zur Kontrolle (Ladungssteuerung, für j_F ≫ j_R)', () => {
+    const f = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.75 }, C)
+    const t = evaluateJunction({ ...JUNCTION_INITIAL, U: -1 }, C)
+    const r = junctionTransient(f, t, C)
+    const jF = f.j.diffP + f.j.diffN
+    const expected = t.tauMain * Math.log(1 + jF / r.jR)
+    expect(jF / r.jR).toBeGreaterThan(5)
+    expect(r.ts).toBeGreaterThan(0.4 * expected)
+    expect(r.ts).toBeLessThan(1.5 * expected)
+    expect(r.trr).toBeGreaterThan(r.ts)
+  })
+  it('kürzere Lebensdauer macht die Diode schneller', () => {
+    const f2 = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6, tau0: 100e-9 }, C)
+    const t2 = evaluateJunction({ ...JUNCTION_INITIAL, U: -5, tau0: 100e-9 }, C)
+    expect(junctionTransient(f2, t2, C).ts).toBeLessThan(tr.ts / 10)
+  })
+  it('R_V wirkt auf die Speicherzeit', () => {
+    const c2 = withChanges({ RV: 20 })
+    const t2 = junctionTransient(evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, c2), evaluateJunction({ ...JUNCTION_INITIAL, U: -5 }, c2), c2)
+    expect(t2.ts).toBeGreaterThan(tr.ts)
+  })
+  it('endet im Endzustand', () => {
+    const end = snapAt(tr, 'n', tr.duration)!
+    expect(Math.abs(end[0] - to.n.excess)).toBeLessThan(1e-6 * to.n.minor0 + 1)
+  })
+})
+
+describe('Licht aus und an (S. 93–94)', () => {
+  it('die Dichte klingt mit τ ab', () => {
+    const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.01, length: 1000e-4, tau0: 10e-9 }, C)
+    const off = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0, length: 1000e-4, tau0: 10e-9 }, C)
+    const tr = crystalTransient(on, off, C)
+    const mid = (t: number) => snapAt(tr, 'bar', t)![80]
+    expectRel(mid(off.tau) / mid(0), Math.exp(-1), 0.02)
+  })
+})

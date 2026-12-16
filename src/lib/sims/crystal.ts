@@ -130,7 +130,7 @@ export function evaluateCrystal(
       a = ambi(ex0)
       const L = diffusionLength(a.Da, tau)
       const shortest = 1 / (1 / L + Math.abs(E) / mat.UT)
-      grid = makeGrid(prm.length, Math.min(shortest, half / 5) / 20)
+      grid = makeGrid(prm.length, Math.min(shortest, half / 5))
       const g = grid.map((x) => (Math.abs(x - center) <= half ? g0 : 0))
       excess = diffusionSteady(
         grid,

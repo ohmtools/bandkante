@@ -184,7 +184,7 @@ perMaterial(
 )
 perMaterial(
   { base: 'epsr', group: 'material', kind: 'eps', tex: '\\varepsilon_r', unit: '', source: 'S. 81' },
-  { Si: 11.9, Ge: 16, GaAs: 12.9, GaN: 8.9, AlN: 8.5, SiO2: 3.9 },
+  { Si: 11.9, Ge: 16, GaAs: 12.9, GaN: 8.9, SiO2: 3.9 },
 )
 perMaterial(
   { base: 'NL', group: 'material', kind: 'nlnv', tex: 'N_L', unit: 'cm⁻³', source: 'lit' },

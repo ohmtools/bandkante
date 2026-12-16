@@ -279,7 +279,8 @@ export function evaluateBipolar(
   const Ctot = CD + CSBE + CSBC
   const fbeta = 1 / (2 * Math.PI * rBE * Ctot)
   const fT = beta * fbeta
-  const transit = (Math.max(k.wB, 1e-6) ** 2) / (2 * k.DB)
+  // Laufzeit durch die Basis und die halbe BC-RLZ (dort mit Sättigungsgeschwindigkeit)
+  const transit = k.wB ** 2 / (2 * k.DB) + k.wBC / (2 * cv(c, 'vsat', 'Si'))
   const saturated = prm.UBE > 0 && k.UBC >= 0
   const tauMain = saturated ? k.tauB : transit
   const npn = prm.type === 'npn'

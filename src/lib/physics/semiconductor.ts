@@ -29,7 +29,8 @@ export type MaterialState = {
 export function materialAt(c: Constants, material: Material, T: number): MaterialState {
   const UT = thermalVoltage(c, T)
   const Wg = cv(c, 'Wg', material)
-  const epsr = cv(c, 'epsr', material)
+  // ε_r von AlN braucht keine Rechnung (AlN gibt es nur als Stab ohne RLZ)
+  const epsr = material === 'AlN' ? NaN : cv(c, 'epsr', material)
   if (material === 'SiO2') {
     return { material, T, UT, Wg, epsr, NL: 0, NV: 0, lnNi: -Infinity, ni: 0 }
   }

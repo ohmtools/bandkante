@@ -431,7 +431,7 @@ export function neutralExcess(
   const sd = side === 'p' ? s.p : s.n
   const len = sd.wNeutral
   const lg = lightGeneration(c, prm, s.mat.Wg)
-  const x = makeGrid(len, Math.min(sd.L, len) / 20)
+  const x = makeGrid(len, Math.min(sd.L, len))
   const edge = edgeValue ?? sd.excess
   // lokale Koordinate: 0 am Rand der RLZ, len am Kontakt
   const toReal = (xi: number) => (side === 'p' ? prm.Wp - s.wp - xi : prm.Wp + s.wn + xi)

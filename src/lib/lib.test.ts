@@ -1,0 +1,205 @@
+import { describe, expect, it } from 'vitest'
+
+import { modelWarnings, violated } from '@/lib/checks'
+import { DEFAULTS as C, DEFS, changed, trusted, valueWarnings, withChanges } from '@/lib/constants'
+import { allFinite } from '@/lib/physics/numeric'
+import { PARAMS } from '@/lib/params'
+import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
+import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
+import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
+import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
+import { SIMS, type Sim } from '@/lib/sims'
+import { autoSlow, DEFAULT_TEMPO, processScreenTime, SCREEN_MAX, SCREEN_MIN } from '@/lib/tempo'
+import { fromHash, toHash } from '@/lib/url'
+
+const INITIALS = {
+  crystal: CRYSTAL_INITIAL,
+  junction: JUNCTION_INITIAL,
+  bipolar: BIPOLAR_INITIAL,
+  mosfet: MOSFET_INITIAL,
+} as Record<Sim, Record<string, unknown>>
+
+describe('Zustand im Link', () => {
+  it('in die Adresse und zurück ergibt denselben Zustand', () => {
+    for (const sim of SIMS) {
+      const params = { ...INITIALS[sim] }
+      for (const spec of PARAMS[sim]) {
+        if (spec.kind === 'choice') continue
+        params[spec.key] = spec.fromPos(0.37)
+      }
+      const hash = toHash(sim, params, 'bands', { Wg_Si: 1.2 })
+      const back = fromHash(hash, INITIALS)
+      expect(back?.sim).toBe(sim)
+      expect(back?.lens).toBe('bands')
+      expect(back?.constants).toEqual({ Wg_Si: 1.2 })
+      for (const spec of PARAMS[sim]) {
+        const a = back?.params[spec.key]
+        const b = params[spec.key]
+        if (typeof b === 'number') expect(Math.abs((a as number) - b) / Math.max(Math.abs(b), 1e-30)).toBeLessThan(1e-5)
+        else expect(a).toBe(b)
+      }
+    }
+  })
+  it('kaputte Werte fallen auf den Ausgangszustand zurück', () => {
+    const back = fromHash('#sim=junction&NA=abc&ND=1e30&T=-5&material=Unobtainium&c.Wg_Si=-3&c.foo=2', INITIALS)
+    expect(back?.params).toEqual(JUNCTION_INITIAL)
+    expect(back?.constants).toEqual({})
+    expect(fromHash('#sim=nichts', INITIALS)).toBeNull()
+    expect(fromHash('', INITIALS)).toBeNull()
+  })
+})
+
+describe('Konstanten', () => {
+  it('jeder Eintrag hat Einheit, Grenzen, Vertrauensbereich und Quelle', () => {
+    for (const d of DEFS) {
+      expect(d.min, d.key).toBeLessThan(d.max)
+      expect(d.value, d.key).toBeGreaterThanOrEqual(d.min)
+      expect(d.value, d.key).toBeLessThanOrEqual(d.max)
+      expect(d.trust[0], d.key).toBeLessThanOrEqual(d.value)
+      expect(d.trust[1], d.key).toBeGreaterThanOrEqual(d.value)
+      expect(d.source.length, d.key).toBeGreaterThan(0)
+      expect(typeof d.unit).toBe('string')
+      expect(d.tex.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('mit Standardwerten erscheint keine Warnung, in keinem Reglerzustand', () => {
+    expect(valueWarnings(C)).toEqual([])
+    for (const sim of SIMS) {
+      for (const pos of [0, 0.5, 1]) {
+        const params = { ...INITIALS[sim] }
+        for (const spec of PARAMS[sim]) if (spec.kind !== 'choice') params[spec.key] = spec.fromPos(pos)
+        expect(modelWarnings(sim, params, C)).toEqual([])
+      }
+    }
+  })
+
+  it('knapp außerhalb jedes Vertrauensbereichs erscheint eine Warnung', () => {
+    for (const d of DEFS) {
+      const outside = d.trust[1] * (d.trust[1] >= 0 ? 1.01 : 0.99) + (d.trust[1] === 0 ? 1e-6 : 0)
+      const v = outside <= d.max ? outside : d.trust[0] * (d.trust[0] >= 0 ? 0.99 : 1.01)
+      expect(trusted(d.key, v), d.key).toBe(false)
+      expect(valueWarnings(withChanges({ [d.key]: v })), d.key).toContain(d.key)
+    }
+  })
+
+  it('verletzte Reihenfolge der Schwellen warnt', () => {
+    expect(valueWarnings(withChanges({ thShort: 4 }))).toContain('thShort')
+  })
+
+  it('innerhalb seiner Grenzen geändert ändert jede Konstante mindestens ein Ergebnis, ohne NaN', () => {
+    // Zustände, in denen jede Konstante wirkt
+    const probes: { sim: Sim; p: Record<string, unknown> }[] = [
+      { sim: 'crystal', p: { ...CRYSTAL_INITIAL, light: 0.3, U: 5, T: 300 } },
+      { sim: 'crystal', p: { ...CRYSTAL_INITIAL, ND: 1e15, T: 60 } },
+      { sim: 'crystal', p: { ...CRYSTAL_INITIAL, ND: 0, NA: 1e15, T: 60 } },
+      ...(['Ge', 'GaAs', 'GaN', 'AlN'] as const).flatMap((material) => [
+        { sim: 'crystal' as Sim, p: { ...CRYSTAL_INITIAL, material, light: 0.3, hnu: 3.5, U: 20, length: 1e-4, ND: 1e15, T: 300 } },
+        { sim: 'crystal' as Sim, p: { ...CRYSTAL_INITIAL, material, ND: 1e16, T: 60 } },
+        { sim: 'crystal' as Sim, p: { ...CRYSTAL_INITIAL, material, ND: 0, NA: 1e16, T: 200 } },
+      ]),
+      { sim: 'crystal', p: { ...CRYSTAL_INITIAL, material: 'SiO2' } },
+      { sim: 'crystal', p: { ...CRYSTAL_INITIAL, U: 20, length: 1e-4 } },
+      { sim: 'crystal', p: { ...CRYSTAL_INITIAL, ND: 0, NA: 1e16, U: 20, length: 1e-4 } },
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, U: 0.4, light: 0.5 } },
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 5e18, ND: 5e18, U: 0.1 } },
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 1e19, ND: 1e19, U: -1 } },
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 1e18, ND: 1e17, U: -16 } },
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 5e17, ND: 5e17, U: -8 } },
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, ND: 1e15, tau0: 10e-9, T: 450, U: -16 } },
+      ...(['Si', 'Ge', 'GaAs', 'GaN'] as const).map((material) => ({
+        sim: 'junction' as Sim,
+        p: { ...JUNCTION_INITIAL, material, metal: true, ND: 1e16, U: 0.2 },
+      })),
+      { sim: 'bipolar', p: { ...BIPOLAR_INITIAL } },
+      { sim: 'bipolar', p: { ...BIPOLAR_INITIAL, NB: 5e17, NC: 5e17, UCE: 10 } },
+      { sim: 'mosfet', p: { ...MOSFET_INITIAL, UBS: -1, NK: 1e17, L: 0.1e-4, UDS: 1.5, UGS: 2, T: 350, dox: 2e-7 } },
+      { sim: 'mosfet', p: { ...MOSFET_INITIAL, UDS: -2, UGS: 0, UBS: 0 } },
+      { sim: 'mosfet', p: { ...MOSFET_INITIAL, UDS: 0.3, UGS: 2 } },
+      { sim: 'mosfet', p: { ...MOSFET_INITIAL, type: 'pfet' } },
+    ]
+    const signature = (sim: Sim, p: Record<string, unknown>, c: typeof C): number[] => {
+      switch (sim) {
+        case 'crystal': {
+          const s = evaluateCrystal(p as never, c, { profiles: false })
+          return [s.eq.n, s.eq.p, s.j, s.sigma, s.maxExcess, s.L, s.eq.eta, s.ionized]
+        }
+        case 'junction': {
+          const s = evaluateJunction(p as never, c, { profiles: false })
+          return [s.j.total, s.UD, s.w, s.Tj, s.gd, s.lambda, s.CD, s.Emax]
+        }
+        case 'bipolar': {
+          const s = evaluateBipolar(p as never, c, { profiles: false })
+          return [s.j.C, s.j.B, s.wB, s.B]
+        }
+        case 'mosfet': {
+          const s = evaluateMosfet(p as never, c, { profiles: false })
+          return [s.ID, s.Uth, s.CGS, s.CDB, s.jG, s.Eox, s.cross!.psis, s.IBD]
+        }
+      }
+    }
+    const base = probes.map(({ sim, p }) => signature(sim, p, C))
+    // Schwellen der Erkennung ändern Fälle, keine Ergebnisse; R_V wirkt nur beim Umschalten
+    // (src/lib/transient.test.ts)
+    for (const d of DEFS.filter((d) => d.group !== 'detection' && d.key !== 'RV')) {
+      const v = d.value === 0 ? 0.1 : d.value * (d.value > 0 ? 1.3 : 0.7)
+      const v2 = Math.min(d.max, Math.max(d.min, v))
+      const c = withChanges({ [d.key]: v2 })
+      let differs = false
+      probes.forEach(({ sim, p }, i) => {
+        const sig = signature(sim, p, c)
+        expect(allFinite(sig), `${d.key} in ${sim}`).toBe(true)
+        if (sig.some((x, k) => Math.abs(x - base[i][k]) > 1e-9 * Math.abs(base[i][k]) + 1e-300)) differs = true
+      })
+      expect(differs, `${d.key} ändert kein Ergebnis`).toBe(true)
+    }
+  }, 60000)
+
+  it('Zurücksetzen stellt genau die Standardwerte her', () => {
+    expect(changed(withChanges({}))).toEqual([])
+    expect(withChanges({})).toEqual(C)
+  })
+
+  it('jede Voraussetzung der zweiten Prüfung hat einen Auslöser', () => {
+    const w = (sim: Sim, p: object, ch: Record<string, number>) => modelWarnings(sim, p as Record<string, unknown>, withChanges(ch)).map((x) => x.assumption)
+    expect(w('junction', JUNCTION_INITIAL, { Wg_Si: 0.5, NL_Si: 1e21, NV_Si: 1e21 })).toContain('doping')
+    expect(w('crystal', { ...CRYSTAL_INITIAL, ND: 1e16 }, { NL_Si: 1e15 })).toContain('boltzmann')
+    expect(w('junction', JUNCTION_INITIAL, { Wg_Si: 0.5, NL_Si: 1e21, NV_Si: 1e21 })).toContain('barrier')
+    expect(w('junction', { ...JUNCTION_INITIAL, Wn: 10e-4 }, { muMaxP_Si: 48000, muMinP_Si: 5500 })).toContain('collisions')
+    // Der Löser: ein nicht endliches Ergebnis zählt als Fehlschlag
+    expect(violated('junction', { ...JUNCTION_INITIAL, NA: Number.NaN }, C)).toContain('solver')
+    // und die betroffenen Konstanten werden genannt
+    const mw = modelWarnings('crystal', { ...CRYSTAL_INITIAL } as Record<string, unknown>, withChanges({ NL_Si: 1e15, q: 1.7e-19 }))
+    expect(mw.find((x) => x.assumption === 'boltzmann')?.constants).toEqual(['NL_Si'])
+  })
+})
+
+describe('Geschwindigkeit', () => {
+  it('„Automatisch anpassen“ hält die Hauptzeit für jede Lebensdauer und Basisweite zwischen 0,15 und 2 s', () => {
+    for (let i = 0; i <= 40; i++) {
+      const tau0 = 10 ** (-8 + (4 * i) / 40)
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, tau0 }, C, { quick: true })
+      const slow = autoSlow(DEFAULT_TEMPO.junction.slow, s.tauMain)
+      expect(s.tauMain * slow).toBeGreaterThanOrEqual(SCREEN_MIN)
+      expect(s.tauMain * slow).toBeLessThanOrEqual(SCREEN_MAX)
+    }
+    for (let i = 0; i <= 40; i++) {
+      const WB = 10 ** (Math.log10(0.05e-4) + ((Math.log10(20e-4) - Math.log10(0.05e-4)) * i) / 40)
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, WB }, C, { quick: true })
+      const slow = autoSlow(DEFAULT_TEMPO.bipolar.slow, s.tauMain)
+      expect(s.tauMain * slow).toBeGreaterThanOrEqual(SCREEN_MIN)
+      expect(s.tauMain * slow).toBeLessThanOrEqual(SCREEN_MAX)
+    }
+  })
+  it('die Standardwerte lassen einen Vorgang in ein bis zwei Sekunden ablaufen', () => {
+    const j = evaluateJunction(JUNCTION_INITIAL, C, { quick: true })
+    expect(processScreenTime(j.tauMain, DEFAULT_TEMPO.junction.slow)).toBeGreaterThan(1)
+    expect(processScreenTime(j.tauMain, DEFAULT_TEMPO.junction.slow)).toBeLessThan(2)
+    const b = evaluateBipolar(BIPOLAR_INITIAL, C, { quick: true })
+    expect(b.tauMain * DEFAULT_TEMPO.bipolar.slow).toBeGreaterThan(0.2)
+    expect(b.tauMain * DEFAULT_TEMPO.bipolar.slow).toBeLessThan(0.7)
+    const m = evaluateMosfet(MOSFET_INITIAL, C, { quick: true })
+    expect(m.tauMain * DEFAULT_TEMPO.mosfet.slow).toBeGreaterThan(0.2)
+    expect(m.tauMain * DEFAULT_TEMPO.mosfet.slow).toBeLessThan(0.7)
+  })
+})

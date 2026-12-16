@@ -140,7 +140,7 @@ describe('Diffusion auf dem Gitter', () => {
 
   it('stationär ohne Feld trifft die sinh-Lösung', () => {
     const w = 2 * L
-    const x = makeGrid(w, L / 20)
+    const x = makeGrid(w, L)
     const sol = diffusionSteady(x, { D, v: 0, tau, g: null }, { kind: 'value', value: 1 }, { kind: 'value', value: 0 })
     for (const xi of [0.1 * w, 0.5 * w, 0.9 * w]) {
       expectRel(interp(x, sol, xi), sinhProfile(1, 0, w, L, xi), 1e-3)
@@ -150,7 +150,7 @@ describe('Diffusion auf dem Gitter', () => {
 
   it('homogen beleuchtet: p′ = g·τ, Abklingen mit τ (S. 93–94)', () => {
     const w = 400 * L
-    const x = makeGrid(w, L / 20, 1000)
+    const x = makeGrid(w, L, 1000)
     const g = new Float64Array(x.length).fill(1e20)
     const t = { D, v: 0, tau, g }
     const flux = { kind: 'flux', flux: 0 } as const
@@ -178,9 +178,9 @@ describe('Diffusion auf dem Gitter', () => {
       const sol = diffusionSteady(x, { D, v, tau: tau2, g: g(x) }, { kind: 'value', value: 0 }, { kind: 'value', value: 0 })
       return { x, sol }
     }
-    const a = solve(Lmin / 20)
+    const a = solve(Lmin)
     for (const v2 of a.sol) expect(v2).toBeGreaterThanOrEqual(0)
-    const b = solve(Lmin / 40)
+    const b = solve(Lmin / 2)
     // Verdoppeln der Punkte ändert die Lösung um weniger als 1 %
     for (const xi of [0.45 * len, 0.5 * len, 0.58 * len]) {
       expectRel(interp(a.x, a.sol, xi), interp(b.x, b.sol, xi), 0.01)
