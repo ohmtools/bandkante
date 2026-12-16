@@ -16,6 +16,33 @@ import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as BipolarParams
 
+/**
+ * Anteile ①–④ der Linse „Ströme“ in jedem Betrieb. Es injiziert der Übergang mit der größeren
+ * Spannung (normal BE, invers BC, das Bild läuft dann gespiegelt): ① Minoritäten durch die Basis bis
+ * zum anderen Übergang, ② Majoritäten der Basis in das injizierende Gebiet, ③ Rekombination in der
+ * Basis, ④ der eigene Strom des anderen Übergangs (gesperrt sein Sperrstrom, in Sättigung sein
+ * Durchlassstrom). Alle im selben Maß: dem größten Klemmenstrom.
+ */
+export function currentParts(s: BipolarState): { parts: { one: number; two: number; three: number; four: number }; inverse: boolean } {
+  const j = s.j
+  const inverse = s.UjBC > s.UjBE
+  const n1 = inverse ? j.nC : j.nE
+  const n2 = inverse ? j.nE : j.nC
+  const p1 = inverse ? j.pC : j.pE
+  const own2 = inverse ? j.pE + j.rek : j.pC + j.genBC
+  const jRef = Math.max(Math.abs(j.E), Math.abs(j.C), Math.abs(n1) + Math.abs(p1), Math.abs(own2), 1e-30)
+  const alpha = n1 !== 0 ? n2 / n1 : 0
+  const r = shownRecombination(alpha)
+  const inj = Math.min(1, Math.abs(n1) / jRef)
+  const three = (r.exaggerated ? r.shown : r.real) * inj
+  const two = Math.min(1, Math.abs(p1) / jRef)
+  const four = Math.min(1, Math.abs(own2) / jRef)
+  return {
+    parts: { one: Math.max(0, inj - three), two: r.exaggerated ? Math.max(two, 0.05) : two, three, four: r.exaggerated ? Math.max(four, 0.04) : four },
+    inverse,
+  }
+}
+
 export const bipolarUI: SimUI<BipolarState> = {
   sim: 'bipolar',
   initial: BIPOLAR_INITIAL as unknown as Params,
@@ -85,6 +112,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     { scalar: 'jC', quantity: 'jC', formula: 'jCgain', at: 'right', prefix: 'j_C' },
   ],
   lensHint: (s, lens) => {
+    if (lens === 'currents' && currentParts(s).inverse) return m.currentsInverse
     if (lens === 'currents' || lens === 'densities') {
       const r = shownRecombination(s.alphaT)
       if (r.exaggerated) return m.sideExaggerated
@@ -127,21 +155,14 @@ export const bipolarUI: SimUI<BipolarState> = {
     if (l.lens === 'bands') drawBands(l.ctx, l.pal, { ...base, dots: l.dots })
     else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, axes: lensAxes({ rows: FIELD_ROWS() }), rowScale: FIELD_SCALE, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
     else if (l.lens === 'currents') {
-      const r = shownRecombination(s.alphaT)
-      // Bezug: der größte Klemmenstrom; im Sperrbetrieb ist j_E fast 0 und ④ wäre 10³-mal breiter
-      const jRef = Math.max(Math.abs(s.j.E), Math.abs(s.j.C), Math.abs(s.j.genBC), 1e-30)
-      const exaggerate = r.exaggerated
-      // alle Bänder im selben Maß: ① und ③ sind Anteile von j_E
-      const kE = Math.min(1, Math.abs(s.j.E) / jRef)
-      const two = Math.min(1, Math.abs(s.j.pE) / jRef)
-      const three = (exaggerate ? r.shown : r.real) * kE
-      const four = Math.min(1, Math.abs(s.j.genBC) / jRef)
+      const p = currentParts(s)
       drawCurrents(l.ctx, l.pal, {
         ...base,
         axes: lensAxes({ y: m.axis.currentWidth }),
-        parts: { one: Math.max(0, kE - three - two), two: exaggerate ? Math.max(two, 0.05) : two, three, four: exaggerate ? Math.max(four, 0.04) : four },
+        parts: p.parts,
         base: [z[2].u0, z[2].u1],
         pnp: s.params.type === 'pnp',
+        reversed: p.inverse,
         labels: ['①', '②', '③', '④'],
       })
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })

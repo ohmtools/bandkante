@@ -20,6 +20,7 @@ import { fromHash, toHash } from '@/lib/url'
 import { bipolarFrame, junctionFrame, mosfetFrame } from '@/lib/view'
 import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
+import { currentParts } from '@/sims/bipolar'
 import { junctionUI } from '@/sims/junction'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
@@ -371,5 +372,21 @@ describe('Schottky-Diode', () => {
       expect(U > 0 ? end < 0.5 : end > 0.9).toBe(true)
       for (const id of ['injN', 'rlz', 'gen']) expect(plan.streams.find((x) => x.id === id)?.count ?? 0, `${U} ${id}`).toBeLessThan(0.5)
     }
+  })
+})
+
+describe('Ströme-Linse in jedem Betrieb', () => {
+  const parts = (p: object) => currentParts(evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C))
+  it('normal: ① überwiegt, gesperrt: ④, invers gespiegelt mit ② in den Kollektor', () => {
+    expect(parts({}).inverse).toBe(false)
+    expect(parts({}).parts.one).toBeGreaterThan(0.9)
+    expect(parts({ UBE: 0 }).parts.four).toBeCloseTo(1, 6)
+    expect(parts({ UBE: 0 }).parts.one).toBeLessThan(0.01)
+    const inv = parts({ UBE: 0, UCE: -0.65 })
+    expect(inv.inverse).toBe(true)
+    // der schwach dotierte Kollektor ist ein schlechter Emitter: viel ②
+    expect(inv.parts.two).toBeGreaterThan(inv.parts.one)
+    for (const p of [{}, { UBE: 0 }, { UCE: 0.1 }, { UBE: 0, UCE: -0.65 }, { UCE: -2 }, { type: 'pnp' }])
+      for (const v of Object.values(parts(p).parts)) expect(v >= 0 && v <= 1, JSON.stringify(p)).toBe(true)
   })
 })

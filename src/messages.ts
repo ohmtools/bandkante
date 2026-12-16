@@ -128,6 +128,7 @@ export const de = {
   rlzStretched: 'RLZ gedehnt',
   notToScale: 'nicht maßstäblich',
   sideExaggerated: 'Nebenströme übertrieben',
+  currentsInverse: 'invers: Kollektor injiziert',
   guideEnergy: 'Energie W ↑',
   guideStates: 'Zustände der Atome →',
   axis: {
@@ -471,6 +472,7 @@ export const en: Messages = {
   rlzStretched: 'Depletion zone stretched',
   notToScale: 'not to scale',
   sideExaggerated: 'Side currents exaggerated',
+  currentsInverse: 'inverse: the collector injects',
   guideEnergy: 'Energy W ↑',
   guideStates: 'States of the atoms →',
   axis: {
