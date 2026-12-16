@@ -322,6 +322,7 @@ one({ base: 'ddox', group: 'mosfet', kind: 'model', tex: '\\Delta d_{ox}', unit:
 one({ base: 'AD', group: 'mosfet', kind: 'model', tex: 'A_D', unit: 'µm²', scale: 1e-8, source: 'model' }, 1e-8)
 one({ base: 'tauB', group: 'mosfet', kind: 'model', tex: '\\tau_B', unit: 'µs', scale: 1e-6, source: 'model' }, 1e-6)
 one({ base: 'RB', group: 'mosfet', kind: 'model', tex: 'R_B', unit: 'kΩ·µm', scale: 1e3, source: 'model' }, 1e3)
+one({ base: 'Nwell', group: 'mosfet', kind: 'model', tex: 'N_{D,W}', unit: 'cm⁻³', source: 'model' }, 1e20)
 one({ base: 'Umin', group: 'mosfet', kind: 'model', tex: 'U_{min}', unit: 'V', source: 'model' }, 0.1)
 
 // --- Effekt-Erkennung -------------------------------------------------------------------------
@@ -353,7 +354,7 @@ th('thPinchLo', 'k_{ab,1}', 0.95)
 th('thPinchHi', 'k_{ab,2}', 1.05)
 th('thEox', 'E_{ox,max}', 5e6, 'MV/cm', 1e6)
 th('thDibl', '\\sigma U_{DS}', 0.02, 'mV', 1e-3)
-th('thTempCross', 'k_T', 0.002, '1/K')
+th('thTempCross', 'k_T', 2.5e-4, '1/K')
 
 export const DEFS: readonly ConstDef[] = defs
 export const DEF: Readonly<Record<string, ConstDef>> = Object.fromEntries(defs.map((d) => [d.key, d]))
