@@ -454,7 +454,7 @@ export function detectBipolar(s: BipolarState, c: Constants): { case: string; hi
   if (key === 'active') {
     hints.push(prm.NB <= prm.NC ? 'earlyStrong' : 'earlyWeak')
     // B über I_C an beiden Enden: Rekombination in der BE-RLZ oder starke Injektion
-    if (s.j.rek > 0.1 * s.j.B) hints.push('lowCurrent')
+    if (s.j.rek > cv(c, 'thBLow') * s.j.B) hints.push('lowCurrent')
     else if (s.exE > cv(c, 'thStrong') * prm.NB) hints.push('highCurrent')
     if (1 - s.alphaT > 0.05) hints.push('baseLifetime')
   }

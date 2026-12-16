@@ -347,7 +347,7 @@ th('thAsym', 'k_{asym}', 10)
 th('thEqBip', 'U_{GG,B}', 0.02, 'V')
 th('thShortBase', 'k_{B,kurz}', 0.3)
 th('thGamma', '\\gamma_{min}', 0.9)
-th('thBLow', 'k_{B}', 0.5)
+th('thBLow', 'k_{B}', 0.1)
 // MOSFET
 th('thSubDiode', 'U_{BD}', 0.6, 'V')
 th('thPinchLo', 'k_{ab,1}', 0.95)
