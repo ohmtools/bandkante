@@ -100,37 +100,45 @@ export function Track({
   const a = Math.min(zero, pos)
   const b = Math.max(zero, pos)
   const pct = (p: number) => `calc(8px + (100% - 16px) * ${p})`
+  // Die Marken liegen neben dem Regler, nicht darin: Knöpfe in einem role="slider" sind verschachtelt
+  // bedienbar, und die Pfeiltasten auf einer Marke bewegten den Regler
   return (
-    <div
-      ref={ref}
-      role="slider"
-      tabIndex={disabled ? -1 : 0}
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(pos * 100)}
-      aria-valuetext={valueText}
-      aria-orientation={vertical ? 'vertical' : 'horizontal'}
-      aria-disabled={disabled || undefined}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onKeyDown={key}
-      className={cn(
-        'group/track relative touch-none select-none outline-none',
-        vertical ? 'h-full w-7 cursor-ns-resize' : 'h-7 w-full cursor-ew-resize',
-        disabled && 'pointer-events-none opacity-50',
-        className,
-      )}
-    >
+    <div className={cn('relative', vertical ? 'h-full w-7' : 'h-7 w-full', disabled && 'pointer-events-none opacity-50', className)}>
       <div
-        className={cn('absolute rounded-full bg-muted ring-1 ring-border/70', vertical ? 'inset-y-2 left-1/2 w-1.5 -translate-x-1/2' : 'inset-x-2 top-1/2 h-1.5 -translate-y-1/2')}
-      />
-      <div
-        className={cn('absolute rounded-full bg-foreground', vertical ? 'left-1/2 w-1.5 -translate-x-1/2' : 'top-1/2 h-1.5 -translate-y-1/2')}
-        style={vertical ? { bottom: pct(a), top: `calc(100% - ${pct(b)})` } : { left: pct(a), right: `calc(100% - ${pct(b)})` }}
-      />
+        ref={ref}
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pos * 100)}
+        aria-valuetext={valueText}
+        aria-orientation={vertical ? 'vertical' : 'horizontal'}
+        aria-disabled={disabled || undefined}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onLostPointerCapture={up}
+        onKeyDown={key}
+        className={cn('group/track absolute inset-0 touch-none select-none outline-none', vertical ? 'cursor-ns-resize' : 'cursor-ew-resize')}
+      >
+        <div
+          className={cn('absolute rounded-full bg-muted ring-1 ring-border/70', vertical ? 'inset-y-2 left-1/2 w-1.5 -translate-x-1/2' : 'inset-x-2 top-1/2 h-1.5 -translate-y-1/2')}
+        />
+        <div
+          className={cn('absolute rounded-full bg-foreground', vertical ? 'left-1/2 w-1.5 -translate-x-1/2' : 'top-1/2 h-1.5 -translate-y-1/2')}
+          style={vertical ? { bottom: pct(a), top: `calc(100% - ${pct(b)})` } : { left: pct(a), right: `calc(100% - ${pct(b)})` }}
+        />
+        <div
+          aria-hidden
+          className={cn(
+            'absolute size-4 rounded-full border border-foreground bg-white shadow-sm transition-shadow group-focus-visible/track:ring-3 group-focus-visible/track:ring-ring/50',
+            vertical ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-x-1/2 -translate-y-1/2',
+          )}
+          style={vertical ? { bottom: pct(pos) } : { left: pct(pos) }}
+        />
+      </div>
       {marks.map((m, i) => (
         <Tooltip key={i}>
           <TooltipTrigger
@@ -143,7 +151,7 @@ export function Track({
                   e.stopPropagation()
                   m.onSelect()
                 }}
-                className={cn('absolute flex items-center justify-center', vertical ? 'left-0 h-3 w-3 -translate-y-1/2' : 'top-[-6px] h-4 w-3 -translate-x-1/2')}
+                className={cn('absolute z-10 flex items-center justify-center', vertical ? 'left-0 h-3 w-3 -translate-y-1/2' : 'top-[-6px] h-4 w-3 -translate-x-1/2')}
                 style={vertical ? { bottom: pct(m.pos) } : { left: pct(m.pos) }}
               />
             }
@@ -153,14 +161,6 @@ export function Track({
           <TooltipContent>{m.label}</TooltipContent>
         </Tooltip>
       ))}
-      <div
-        aria-hidden
-        className={cn(
-          'absolute size-4 rounded-full border border-foreground bg-white shadow-sm transition-shadow group-focus-visible/track:ring-3 group-focus-visible/track:ring-ring/50',
-          vertical ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-x-1/2 -translate-y-1/2',
-        )}
-        style={vertical ? { bottom: pct(pos) } : { left: pct(pos) }}
-      />
     </div>
   )
 }

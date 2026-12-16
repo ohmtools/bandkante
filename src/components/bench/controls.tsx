@@ -232,7 +232,7 @@ export function MaterialTile({ sim, params, setParams }: { sim: Sim; params: Par
   const choices = spec(sim, 'material').choices ?? []
   const label = (x: string) => (x === 'SiO2' ? 'SiO₂' : x)
   return (
-    <Popup kind="menu" title={m.materialChoose} checks align="start" trigger={<Tile value={label(params.material as string)} label={m.material} aria-label={`${m.materialChoose}: ${label(params.material as string)}`} />}>
+    <Popup kind="menu" title={m.materialChoose} checks align="start" trigger={<Tile value={label(params.material as string)} label={m.material} aria-label={`${label(params.material as string)} ${m.material}, ${m.materialChoose}`} />}>
       {choices.map((c) => (
         <PopupItem key={c} checked={params.material === c} onSelect={() => setParams({ material: c }, { commit: true })}>
           {label(c)}
@@ -251,7 +251,7 @@ export function LifetimeTile({ sim, params, setParams, constants }: { sim: Sim; 
       align="start"
       side="right"
       className="w-72"
-      trigger={<Tile value={<span className="font-mono text-xs">{fmtQ(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={`${m.recombinationCentres}: ${fmtQ(tau0, 'tau0')}`} />}
+      trigger={<Tile value={<span className="font-mono text-xs">{fmtQ(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={`${fmtQ(tau0, 'tau0')} ${m.lifetime}, ${m.recombinationCentres}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.recombinationCentres}</span>
@@ -271,7 +271,7 @@ export function ChannelTile({ params, setParams, constants }: { params: Params; 
       align="start"
       side="right"
       className="w-72"
-      trigger={<Tile value={<span className="font-mono text-xs">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={m.channelDoping} aria-label={`${m.channelDoping}: ${NK > 0 ? fmtQ(NK, 'NK') : m.none}`} />}
+      trigger={<Tile value={<span className="font-mono text-xs">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={m.channelDoping} aria-label={`${NK > 0 ? fmtQ(NK, 'NK') : m.none} ${m.channelDoping}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.channelDoping}</span>
@@ -296,7 +296,7 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
           align="center"
           className="w-80"
           trigger={
-            <button type="button" className="-ml-1 flex items-center gap-1 rounded-md px-1 font-medium hover:bg-accent" aria-label={m.photonEnergy}>
+            <button type="button" className="-ml-1 flex items-center gap-1 rounded-md px-1 font-medium hover:bg-accent" aria-label={`${m.light}, ${m.photonEnergy}`}>
               <Lamp className="size-4" />
               {m.light}
               <ChevronDown className="size-3 text-muted-foreground" />
@@ -545,7 +545,7 @@ function SpeedPanel({
           <Track
             pos={stepPos(slowSteps, tempo.slow)}
             label={m.slowMotion}
-            valueText={`1 : ${tempo.slow}`}
+            valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow, loc())}`}
             step={1 / (slowSteps.length - 1)}
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
@@ -574,7 +574,7 @@ function SpeedPanel({
           <Track
             pos={stepPos(STEP_SIZES, tempo.step)}
             label={m.stepSize}
-            valueText={`${tempo.step} s`}
+            valueText={`${formatTrim(tempo.step, loc())} s`}
             step={1 / (STEP_SIZES.length - 1)}
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
@@ -591,7 +591,7 @@ function SpeedPanel({
           <Track
             pos={stepPos(PARTICLE_FACTORS, tempo.particles)}
             label={m.particlesAndCurrents}
-            valueText={`${tempo.particles}×`}
+            valueText={`${formatTrim(tempo.particles, loc())}×`}
             step={1 / (PARTICLE_FACTORS.length - 1)}
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />

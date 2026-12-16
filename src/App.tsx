@@ -198,12 +198,6 @@ export default function App() {
 
   const reset = useCallback(() => setParamsBy((all) => ({ ...all, [sim]: INITIALS[sim] })), [sim])
 
-  // Laufzeit der Simulation für die Seitenleisten
-  const [lastRuntime, setRuntime] = useState<SimRuntime | null>(null)
-  const onRuntime = useCallback((r: SimRuntime) => setRuntime(r), [])
-  // Nach einem Wechsel gehört die gemerkte Laufzeit noch zur vorigen Simulation: nicht zeigen
-  const runtime = lastRuntime?.sim === sim ? lastRuntime : null
-
   // Warnungen der Konstanten
   const changedKeys = changed(constants)
   const warnValues = valueWarnings(constants)
@@ -308,16 +302,31 @@ export default function App() {
               <MapIcon />
             </HeaderButton>
             {step === 'wide' ? (
-              <Button variant="ghost" className={cn('h-9 gap-2 px-2.5 min-[1440px]:px-3', isOpen('guide') && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={isOpen('guide')} aria-label={m.guide}>
-                <BookOpen />
-                <span className="hidden min-[1440px]:inline">{m.guide}</span>
-              </Button>
+              // unter 1440 px nur das Symbol: der Name steht dann im Tooltip (DESIGN.md)
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button variant="ghost" className={cn('h-9 gap-2 px-2.5 min-[1440px]:px-3', isOpen('guide') && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={isOpen('guide')} aria-label={m.guide} />
+                  }
+                >
+                  <BookOpen />
+                  <span className="hidden min-[1440px]:inline">{m.guide}</span>
+                </TooltipTrigger>
+                <TooltipContent className="min-[1440px]:hidden">{m.guide}</TooltipContent>
+              </Tooltip>
             ) : (
               <HeaderButton label={m.guide} pressed={isOpen('guide')} onClick={() => togglePanel('guide')}>
                 <BookOpen />
               </HeaderButton>
             )}
-            <HeaderButton label={m.settings} onClick={() => settingsArea.toggle()}>
+            <HeaderButton
+              label={m.settings}
+              onClick={() => {
+                // über das Zahnrad ohne Ziel: sonst sprang der Abschnitt Konstanten zur zuletzt gezeigten
+                setFocusConstant(null)
+                settingsArea.toggle()
+              }}
+            >
               <SlidersHorizontal />
             </HeaderButton>
           </>
@@ -340,7 +349,6 @@ export default function App() {
           onCopyLink={copyLink}
           onReset={reset}
           openConstant={(k) => openConstants(k)}
-          onRuntime={onRuntime}
           timeSlot={step === 'wide' ? timeSlot : null}
           shadows={shadowsBy[sim]}
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
@@ -349,33 +357,33 @@ export default function App() {
               <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
             ) : null
           }
-        >
-          <Panel open={isOpen('measure')} onClose={() => panels.hide('measure')} title={m.measurement} width={278} closeLabel={m.close} backLabel={m.back}>
-            {runtime && (
-              <MeasurementPanel
-                ui={ui}
-                state={runtime.state}
-                // die Parameter des Zustands: die aktuellen wären einen Schritt voraus
-                params={(runtime.state as { params: Params }).params}
-                constants={constants}
-                detected={runtime.detected}
-                chart={chartBy[sim]}
-                setChart={(c) => setChartBy((all) => ({ ...all, [sim]: c }))}
-                shadows={runtime.shadows}
-                storage={runtime.storage}
-                transient={runtime.transient}
-              />
-            )}
-          </Panel>
-          <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={458} closeLabel={m.close} backLabel={m.back}>
-            {runtime && <MapPanel ui={ui} params={params} setParams={setParams} constants={constants} detected={runtime.detected} />}
-          </Panel>
-          {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit die
-              Werkbank sichtbar und bedienbar bleibt */}
-          <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} closeLabel={m.close} backLabel={m.back}>
-            <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
-          </Panel>
-        </SimRoot>
+          panels={(runtime: SimRuntime) => (
+            <>
+              <Panel open={isOpen('measure')} onClose={() => panels.hide('measure')} title={m.measurement} width={278} closeLabel={m.close} backLabel={m.back}>
+                <MeasurementPanel
+                  ui={ui}
+                  state={runtime.state}
+                  params={(runtime.state as { params: Params }).params}
+                  constants={constants}
+                  detected={runtime.detected}
+                  chart={chartBy[sim]}
+                  setChart={(c) => setChartBy((all) => ({ ...all, [sim]: c }))}
+                  shadows={runtime.shadows}
+                  storage={runtime.storage}
+                  transient={runtime.transient}
+                />
+              </Panel>
+              <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={458} closeLabel={m.close} backLabel={m.back}>
+                <MapPanel ui={ui} params={params} setParams={setParams} constants={constants} detected={runtime.detected} />
+              </Panel>
+              {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit
+                  die Werkbank sichtbar und bedienbar bleibt */}
+              <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} closeLabel={m.close} backLabel={m.back}>
+                <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
+              </Panel>
+            </>
+          )}
+        />
         <Area state={settingsArea} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />
       </AppShell>
       <PwaPrompt />

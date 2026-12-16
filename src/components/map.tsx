@@ -61,7 +61,7 @@ type AxisDef = { key: string; label: string; fromPos: (p: number, c: Constants, 
 
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
 
-function axisDef(sim: Sim, key: string, sign: number): AxisDef {
+function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   if (sim === 'bipolar' && key === 'UBC') {
     return {
       key,
@@ -80,7 +80,9 @@ function axisDef(sim: Sim, key: string, sign: number): AxisDef {
     fromPos: (p, c, mat) => sp.fromPos(p, c, mat),
     toPos: (v, c, mat) => sp.toPos(v, c, mat),
     get: (p) => p[key] as number,
-    set: (p, v) => (sim === 'bipolar' && key === 'UBE' ? { ...p, UBE: v, UCE: v - ((p.UBE as number) - (p.UCE as number)) } : { ...p, [key]: v }),
+    // U_BE neben U_BC: U_BC bleibt, U_CE folgt. Sonst ändert die Karte nur ihre zwei Parameter (U_CE
+    // gehört dann zum Schlüssel der Karte und darf sich nicht verschieben)
+    set: (p, v) => (sim === 'bipolar' && key === 'UBE' && other === 'UBC' ? { ...p, UBE: v, UCE: v - ((p.UBE as number) - (p.UCE as number)) } : { ...p, [key]: v }),
     text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1),
   }
 }
@@ -98,8 +100,8 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
   const sim = ui.sim
   const [axes, setAxes] = useState<[string, string]>(ui.mapDefault)
   const sign = (sim === 'bipolar' && params.type === 'pnp') || (sim === 'mosfet' && params.type === 'pfet') ? -1 : 1
-  const ax = axisDef(sim, axes[0], sign)
-  const ay = axisDef(sim, axes[1], sign)
+  const ax = axisDef(sim, axes[0], sign, axes[1])
+  const ay = axisDef(sim, axes[1], sign, axes[0])
   const mat = params.material as Material | undefined
   // Der Rest der Parameter bestimmt die Grenzen
   const rest = useMemo(() => {
@@ -160,6 +162,13 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     const ro = new ResizeObserver(() => setSize({ W: el.clientWidth, H: Math.max(220, Math.min(420, el.clientWidth * 0.85)) }))
     ro.observe(el)
     return () => ro.disconnect()
+  }, [])
+  // Farben neu, sobald das Farbschema wechselt (die Klasse .dark am html-Element)
+  const [theme, setTheme] = useState(0)
+  useEffect(() => {
+    const mo = new MutationObserver(() => setTheme((t) => t + 1))
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => mo.disconnect()
   }, [])
   const cells = useMemo(() => grid?.cells ?? [], [grid])
   const keys = useMemo(() => Array.from(new Set(cells.filter(Boolean))), [cells])
@@ -245,7 +254,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
       ctx.fillText(label, 0, 0)
       ctx.restore()
     }
-  }, [cells, keys, size, sim])
+  }, [cells, keys, size, sim, theme])
 
   const px = ax.toPos(ax.get(params), constants, mat)
   const py = ay.toPos(ay.get(params), constants, mat)
@@ -327,15 +336,22 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           role="img"
           aria-label={plainSub(m.mapDescription(ax.label, ay.label, here?.title ?? detected.case))}
           onPointerDown={(e) => {
+            // nur die Hauptmaustaste (ein Rechtsklick zog sonst den Punkt)
+            if (e.pointerType === 'mouse' && e.button !== 0) return
             dragging.current = true
             e.currentTarget.setPointerCapture(e.pointerId)
             setFrom(e)
           }}
           onPointerMove={(e) => dragging.current && setFrom(e)}
           onPointerUp={() => {
+            if (!dragging.current) return
             dragging.current = false
             setParams({}, { commit: true })
           }}
+          // abgebrochen (System-Geste, verlorene Erfassung): nicht weiter ziehen, sonst zog später
+          // schon das Überfahren mit der Maus den Punkt
+          onPointerCancel={() => (dragging.current = false)}
+          onLostPointerCapture={() => (dragging.current = false)}
         />
         <div
           role="slider"

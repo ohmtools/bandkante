@@ -37,8 +37,6 @@ import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI 
 const loc = () => getLocale()
 
 export type SimRuntime = {
-  /** Zu welcher Simulation der Zustand gehört: beim Wechsel rendert App einmal mit der neuen
-   *  Simulation, bevor deren Laufzeit da ist */
   sim: Sim
   state: unknown
   detected: Detected
@@ -70,11 +68,13 @@ type Props = {
   timeSlot?: HTMLElement | null
   shadows: readonly Shadow[]
   setShadows: (list: Shadow[]) => void
-  /** Laufzeit an die Seitenleisten weitergeben */
-  onRuntime: (r: SimRuntime) => void
   /** Anleitung als Karte über dem Bauelement (wo sie keine Seitenleiste ist) */
   guide?: ReactNode
-  children?: ReactNode
+  /**
+   * Die Seitenleisten mit der Laufzeit dieses Renderns. Früher meldete ein Effekt sie an App zurück:
+   * jedes Ändern renderte zweimal, beim Gleiten der Anleitung bis zur Warnung „Maximum update depth“
+   */
+  panels: (r: SimRuntime) => ReactNode
 }
 
 /** Enden der Skala einer Quelle mit Einheit, die 0 in der Mitte */
@@ -324,14 +324,9 @@ export function SimRoot(props: Props) {
   // nur ein Vorgang mit Speicherzeit (Durchlass nach Sperr), nicht jeder Vorgang in Sperrrichtung
   const storage =
     sim === 'junction' && !params.metal && proc.current.transient !== null && Number.isFinite(proc.current.transient.ts) && clock.t < proc.current.duration && (params.U as number) < 0
-  const onRuntime = props.onRuntime
   const tr = proc.current.transient
   const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
-  const trKey = trNow ? Math.round(clock.t / (tr!.duration / 60)) : -1
-  useEffect(() => {
-    onRuntime({ sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onRuntime, sim, state, detected, values, target, shadows, processActive, storage, trKey])
+  const runtime: SimRuntime = { sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow }
 
   const bench: BenchValues = { sim, values, constants, material: (params.material as string) ?? 'Si', openConstant: props.openConstant }
   const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
@@ -350,7 +345,6 @@ export function SimRoot(props: Props) {
   const caseKey = storage ? 'storage' : detected.case
   const caseTitle = m.effects[`${sim}.${caseKey}`]?.title ?? caseKey
   const realTime = clock.t < proc.current.duration && clock.t >= 0 ? clock.t : null
-  const setupContentRef = useRef<ReactNode>(null)
 
   // --- Teile der Werkbank -------------------------------------------------------------------
   const tiles = ui.tiles.map((t, i) => {
@@ -534,9 +528,18 @@ export function SimRoot(props: Props) {
   )
 
   const manyBadges = ui.badges.length > 2
+  // Inhalt des Aufbaus aus diesem Rendern (über eine Ref lag er ein Rendern zurück)
+  const setupContent = (
+    <div className="flex flex-col gap-4">
+      <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
+      <div className="grid grid-cols-2 gap-2">{tiles}</div>
+      {head}
+      {linkButtons}
+    </div>
+  )
   const setupButton = (
     <Popup kind="popover" title={m.setup} align="start" side="top" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" size="icon" className="size-10 compact:size-9" aria-label={m.setup}><SlidersHorizontal /></Button>}>
-      {setupContentRef.current}
+      {setupContent}
     </Popup>
   )
   // Breit steht die Zeitsteuerung im Header (Platz dort von App), sonst über den Quellen
@@ -579,16 +582,6 @@ export function SimRoot(props: Props) {
   )
 
   const wideLayout = step === 'wide'
-  const setupContent = (
-    <div className="flex flex-col gap-4">
-      <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
-      <div className="grid grid-cols-2 gap-2">{tiles}</div>
-      {head}
-      {linkButtons}
-    </div>
-  )
-
-  setupContentRef.current = setupContent
   return (
     <BenchContext value={bench}>
       {wideLayout ? (
@@ -664,7 +657,7 @@ export function SimRoot(props: Props) {
         </div>
       )}
       {inHeader && props.timeSlot && createPortal(timeBar, props.timeSlot)}
-      {props.children}
+      {props.panels(runtime)}
     </BenchContext>
   )
 }
@@ -713,9 +706,10 @@ function ContactChoice({ params, setParams }: { params: Params; setParams: SetPa
       title={m.contactChoose}
       checks
       trigger={
-        <button type="button" className="-mx-1 flex h-6 items-center gap-1 rounded-md px-1 text-left font-medium hover:bg-accent">
-          {metal ? m.metal : m.pRegion}
-          <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+        // einzeilig: bei 1024 px mit offener Messung brach „p-Gebiet“ um und lag über der Bahn
+        <button type="button" className="-mx-1 flex h-6 min-w-0 items-center gap-1 rounded-md px-1 text-left font-medium whitespace-nowrap hover:bg-accent">
+          <span className="truncate">{metal ? m.metal : m.pRegion}</span>
+          <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
       }
     >
@@ -844,8 +838,9 @@ function DeviceOverlay({
       tabIndex={0}
       aria-label={sim === 'mosfet' ? m.cutHint : lampU !== null && (params.light as number) > 0 ? `${m.readheadHint} ${m.lampHint}` : m.readheadHint}
       onKeyDown={(e) => {
-        // Pfeiltasten auf einem Griff oder Wert darin gehören diesem
-        if (e.target !== e.currentTarget) return
+        // Pfeiltasten auf einem Griff oder Wert darin gehören diesem; Alt+Pfeil ist der Schritt der
+        // Anleitung, mit Strg oder ⌘ gehören sie dem Browser
+        if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return
         const d = e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0
         if (!d) return
         e.preventDefault()
@@ -907,6 +902,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       style={{ left: `calc(${u * 100}% + ${u < 0.01 ? 4 : u > 0.99 ? -4 : 0}px)` }}
       onPointerDown={(e) => {
         e.stopPropagation()
+        if (e.pointerType === 'mouse' && e.button !== 0) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const w = (e.currentTarget.parentElement?.clientWidth ?? 600) * 0.6
         start.current = { x: e.clientX, pos: sp.toPos(v), w }
@@ -918,9 +914,12 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
         setParams({ [h.key]: sp.fromPos(pos) })
       }}
       onPointerUp={() => {
+        if (!start.current) return
         start.current = null
         setParams({}, { commit: true })
       }}
+      onPointerCancel={() => (start.current = null)}
+      onLostPointerCapture={() => (start.current = null)}
       onKeyDown={(e) => {
         const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.02 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.02 : 0
         if (!d) return
@@ -1020,7 +1019,7 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
       <span className="group/ln absolute bottom-0 h-5" style={{ left: `${z.u0 * 100}%`, width: `${Math.max(4, (z.u1 - z.u0) * 100)}%` }}>
         {/* unsichtbar statt ausgeblendet: so erreicht die Tastatur den Wert, beim Fokus erscheint er */}
         <span className="pointer-events-none absolute bottom-5 left-0 rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
-          <Computed formula="LB" quantity="Ln" value={s.LB}>
+          <Computed formula="LB" quantity={s.params.type === 'pnp' ? 'Lp' : 'Ln'} value={s.LB}>
             <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units, loc())}
           </Computed>
         </span>

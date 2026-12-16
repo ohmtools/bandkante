@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
@@ -6,7 +6,7 @@ import { Tex } from '@/components/tex'
 import { getLocale, m } from '@/i18n'
 import { DEF, type Constants } from '@/lib/constants'
 import { parseRef } from '@/lib/effects'
-import { formatInput, formatNumber, formatWithUnits, parseNumber } from '@/lib/format'
+import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
 import { fillFormula, FORMULAS } from '@/lib/formulas'
 import { QUANTITIES, pickUnit, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
@@ -88,16 +88,29 @@ export function ValueField({
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Bereich und Fehler über dem Feld, wenn darunter kein Platz ist (die Quellen unten am Rand)
+  const [above, setAbove] = useState(false)
   const original = useRef(value)
   const input = useRef<HTMLInputElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  // Nach Enter oder Esc zurück auf den Knopf (sonst landete der Fokus auf der Seite); nach dem
+  // Verlassen des Felds nicht
+  const refocus = useRef(false)
+  const boxId = useId()
   useEffect(() => {
     if (editing) input.current?.select()
+    else if (refocus.current) {
+      refocus.current = false
+      button.current?.focus()
+    }
   }, [editing])
   const fmtShown = (v: number) => formatInput(fromInternal(v), locale())
   const start = () => {
     original.current = value
     setText(fmtShown(value))
     setError(null)
+    const r = button.current?.getBoundingClientRect()
+    setAbove(!!r && r.bottom + 96 > window.innerHeight)
     setEditing(true)
   }
   const apply = (s: string) => {
@@ -134,6 +147,8 @@ export function ValueField({
           // im selben Tippen fokussieren, sonst öffnet iOS die Tastatur erst beim zweiten
           autoFocus
           aria-label={label}
+          aria-invalid={error !== null}
+          aria-describedby={boxId}
           inputMode="text"
           autoComplete="off"
           autoCapitalize="off"
@@ -143,10 +158,17 @@ export function ValueField({
           onChange={(e) => apply(e.target.value)}
           onBlur={() => setEditing(false)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') setEditing(false)
+            if (e.key === 'Enter') {
+              // ohne preventDefault ginge das keypress an den wieder fokussierten Knopf und öffnete
+              // das Feld sofort neu
+              e.preventDefault()
+              refocus.current = true
+              setEditing(false)
+            }
             if (e.key === 'Escape') {
               e.stopPropagation()
               onChange(original.current)
+              refocus.current = true
               setEditing(false)
             }
           }}
@@ -155,7 +177,7 @@ export function ValueField({
             error && 'border-destructive',
           )}
         />
-        <span className={cn('absolute top-7 z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md', boxStart ? 'left-0' : 'right-0')}>
+        <span id={boxId} className={cn('absolute z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md', above ? 'bottom-7' : 'top-7', boxStart ? 'left-0' : 'right-0')}>
           <span className="block text-muted-foreground">{rangeText()}</span>
           {error && <span className="block text-destructive">{error}</span>}
         </span>
@@ -164,8 +186,10 @@ export function ValueField({
   }
   return (
     <button
+      ref={button}
       type="button"
-      aria-label={m.enterValue(label)}
+      // der sichtbare Wert gehört zum Namen (sonst hört ein Bildschirmleser nur „Wert eingeben“)
+      aria-label={m.enterValue(label, display)}
       onClick={start}
       className={cn(
         'relative inline-flex h-6 cursor-text items-center justify-center rounded-sm border bg-muted px-[7px] font-mono text-xs font-medium whitespace-nowrap after:absolute after:-inset-2.5 hover:border-ring',
@@ -274,7 +298,8 @@ export function Computed({
       trigger={
         <button
           type="button"
-          aria-label={`${name}: ${fmtQ(value, quantity)}`}
+          // mit sichtbarem Formelzeichen („w_B = 895 nm“) gehört es auch in den Namen
+          aria-label={children ? `${plainSub(QUANTITIES[quantity]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >
           {text}

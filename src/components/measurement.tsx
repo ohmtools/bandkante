@@ -109,8 +109,11 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
     const s = state as BipolarState
     const r = shownRecombination(s.alphaT)
     const real = formatShare(r.real)
-    if (r.exaggerated && (detected.case === 'active' || detected.case === 'saturation')) extra = m.recombinedShown(m.oneIn('20'), real)
-    else if (r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real))
+    // nur wo Minoritäten durch die Basis laufen (α_T ist sonst kein Anteil); beim pnp sind es Löcher
+    const carriers = s.params.type === 'pnp' ? m.holesWord : m.electronsWord
+    const flowing = (detected.case === 'active' || detected.case === 'saturation') && s.alphaT >= 0 && s.alphaT <= 1
+    if (flowing && r.exaggerated) extra = m.recombinedShown(m.oneIn('20'), real, carriers)
+    else if (flowing && r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real), carriers)
   }
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">

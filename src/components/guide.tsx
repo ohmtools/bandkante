@@ -176,6 +176,12 @@ export function GuidePanel({
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted-foreground">{m.guideStep(index + 1, steps.length)}</span>
         <div className="flex gap-1">
+          {/* Einstellen auch auf Telefon und Tablet: sonst gab es Schritt 1 nur über Weiter und Zurück */}
+          {compact && (
+            <Button variant="outline" size="sm" className="h-9 short:h-8" onClick={() => go(index)}>
+              {m.guideApply}
+            </Button>
+          )}
           {onClose && (
             <Button variant="ghost" size="icon" className="short:size-8" aria-label={m.close} onClick={onClose}>
               <X />
