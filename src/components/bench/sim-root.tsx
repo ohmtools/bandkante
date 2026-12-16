@@ -1,0 +1,802 @@
+import { Copy, Ghost, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+
+import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
+import { BenchContext, Computed, fmtQ, type BenchValues } from '@/components/bench/fields'
+import { CanvasBox, useCanvas } from '@/components/bench/stage'
+import { Popup, PopupItem } from '@/components/ohmtools/popup'
+import { ViewControls } from '@/components/ohmtools/views'
+import { Tex } from '@/components/tex'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
+import { getLocale, m } from '@/i18n'
+import type { Constants } from '@/lib/constants'
+import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
+import { uToX, xToU, type Frame } from '@/lib/frame'
+import { GUTTER } from '@/lib/layout'
+import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
+import { spec } from '@/lib/params'
+import { Clock, makeProcess, shownFrame, shownScalar, type Process } from '@/lib/process'
+import { QUANTITIES } from '@/lib/quantities'
+import type { Detected } from '@/lib/sims/common'
+import { autoSlow, type Tempo } from '@/lib/tempo'
+import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
+import { cn } from '@/lib/utils'
+import { WELL } from '@/lib/view'
+import type { MarkSpec, Params, SimUI } from '@/sims/types'
+
+const loc = () => getLocale()
+
+export type SimRuntime = {
+  state: unknown
+  detected: Detected
+  values: Record<string, number>
+  frame: Frame
+  shadow: { frame: Frame; params: Params; state: unknown } | null
+  processActive: boolean
+  storage: boolean
+}
+
+type Props = {
+  ui: SimUI<unknown>
+  params: Params
+  setParams: SetParam
+  constants: Constants
+  lens: string
+  setLens: (l: string) => void
+  tempo: Tempo
+  setTempo: (t: Partial<Tempo>) => void
+  resetTempo: () => void
+  tempoDefault: boolean
+  onCopyLink: () => void
+  onReset: () => void
+  openConstant: (key: string) => void
+  /** Laufzeit an die Seitenleisten weitergeben */
+  onRuntime: (r: SimRuntime) => void
+  /** Plakette überschreiben (Speicherladung während des Umschaltens) */
+  children?: ReactNode
+}
+
+const SOURCE_TICKS: Record<string, (p: Params) => string[]> = {
+  U: (p) => (p.material === undefined || 'length' in p ? ['−20', '0', '20'] : ['−16', '0', `${formatTrim(p.material === 'GaN' ? 3.6 : p.material === 'GaAs' ? 1.5 : 1, loc())}`]),
+  UBE: () => ['−5', '0', formatTrim(0.9, loc())],
+  UCE: () => ['−2', '0', '10'],
+  UDS: () => ['−1', '0', '5'],
+  UBS: () => ['−3', '0', formatTrim(0.5, loc())],
+  UGS: () => ['−3', '0', '3'],
+}
+
+export function SimRoot(props: Props) {
+  const { ui, params, setParams, constants, lens } = props
+  const sim = ui.sim
+  const reduce = useReducedMotion()
+  const step = useStep()
+  const short = useMedia(SHORT_QUERY)
+
+  // Modell, Erkennung, Bild
+  const state = useMemo(() => ui.evaluate(params, constants), [ui, params, constants])
+  const detected = useMemo(() => ui.detect(state, constants), [ui, state, constants])
+  const target = useMemo(() => ui.frame(state), [ui, state])
+  const plan = useMemo(() => ui.plan(state, target), [ui, state, target])
+  const values = useMemo(() => ui.values(state, constants), [ui, state, constants])
+  const tauMain = ui.tauMain(state)
+
+  // Uhr und Vorgang
+  const clock = useRef(new Clock()).current
+  const proc = useRef<Process>(makeProcess(target, target, 0))
+  const prev = useRef<{ state: unknown; params: Params } | null>(null)
+  const anchored = useRef<Anchored>(reanchor(null, plan, 0))
+  const settled = useRef<{ state: unknown; params: Params }>({ state, params })
+  const transientTimer = useRef(0)
+  const [processActive, setProcessActive] = useState(false)
+  const tempoRef = useRef(props.tempo)
+  tempoRef.current = props.tempo
+
+  useEffect(() => {
+    const p = prev.current
+    if (p && p.state === state) return
+    prev.current = { state, params }
+    anchored.current = reanchor(anchored.current, plan, clock.phase)
+    if (!p) return
+    const running = clock.t < proc.current.duration
+    const shown = shownFrame(proc.current, clock.t)
+    const crossfade = ui.newDevice(p.params, params)
+    const tau = crossfade ? 0 : tauMain
+    // Automatisch anpassen: nie während eines laufenden Vorgangs
+    let slow = tempoRef.current.slow
+    if (tempoRef.current.auto && !running && tau > 0) {
+      const next = autoSlow(slow, tau)
+      if (next !== slow) {
+        slow = next
+        props.setTempo({ slow: next })
+      }
+    }
+    proc.current = crossfade ? makeProcess(shown, target, 0.4 / slow, { crossfade: true }) : makeProcess(shown, target, Math.max(tau, 1e-30))
+    if (crossfade) proc.current.duration = 0.5 / slow
+    clock.restart()
+    if (reduce || slow === 1) clock.finish(proc.current.duration)
+    // zeitabhängige Diffusion erst, wenn die Geste ruht (Ziehen eines Reglers)
+    window.clearTimeout(transientTimer.current)
+    if (ui.transient && !crossfade) {
+      const from = settled.current
+      transientTimer.current = window.setTimeout(() => {
+        const tr = ui.transient?.(from.state, state, constants)
+        settled.current = { state, params }
+        if (!tr || !tr.transient) return
+        proc.current = makeProcess(ui.frame(from.state), target, Math.max(tau, 1e-30), tr)
+        clock.restart()
+        if (reduce || tempoRef.current.slow === 1) clock.finish(proc.current.duration)
+      }, 140)
+    } else settled.current = { state, params }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state])
+
+  // Schatten
+  const [shadow, setShadow] = useState<SimRuntime['shadow']>(null)
+  const toggleShadow = () => setShadow((s) => (s ? null : { frame: shownFrame(proc.current, clock.t), params, state }))
+
+  // Lesekopf (u im Bild); beim MOSFET ist der Schnitt der Lesekopf
+  const [readhead, setReadhead] = useState<number | null>(null)
+  const readU = sim === 'mosfet' ? WELL + (1 - 2 * WELL) * (params.cut as number) : readhead
+
+  // Zeichnen
+  const device = useCanvas((ctx, W, H, pal) => {
+    const fr = shownFrame(proc.current, clock.t)
+    const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, clock.t / proc.current.duration) : 1
+    const { dots, flashes } = layoutDots(anchored.current, clock.phase)
+    ui.drawDevice({ ctx, pal, W, H, frame: fr, dots, flashes, readhead: sim === 'mosfet' ? null : readU, fade: 0.25 + 0.75 * k }, state, params)
+    lastDots.current = dots
+  })
+  const lastDots = useRef<ReturnType<typeof layoutDots>['dots']>([])
+  const lensCanvas = useCanvas((ctx, W, H, pal) => {
+    const fr = shownFrame(proc.current, clock.t)
+    ui.drawLens({ ctx, pal, W, H, lens, frame: fr, shadow: shadow?.frame ?? null, dots: lastDots.current, readhead: readU }, state)
+  })
+  const wireRef = useRef<SVGSVGElement>(null)
+
+  // Schleife: läuft, solange sich etwas bewegt
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    let last = 0
+    let lastUi = 0
+    const frame = (ts: number) => {
+      const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0
+      last = ts
+      const tp = tempoRef.current
+      clock.advance(dt, tp.slow, tp.particles, reduce)
+      device.paint()
+      lensCanvas.paint()
+      // Punkte auf den Drähten: Tempo nach dem Logarithmus des Stroms
+      const svg = wireRef.current
+      if (svg) {
+        const j = shownScalar(proc.current, ui.badges[ui.badges.length - 1]?.scalar ?? 'j', clock.t)
+        for (const el of svg.querySelectorAll<SVGPathElement>('[data-flow]')) {
+          const which = el.dataset.flow as string
+          const jj = which === 'main' ? j : shownScalar(proc.current, which, clock.t)
+          const a = Math.abs(jj)
+          const speed = a > 1e-12 ? 6 + 14 * Math.min(1, Math.log10(a / 1e-12) / 13) : 0
+          el.style.opacity = which !== 'none' && a > 1e-12 ? '1' : '0'
+          el.style.strokeDashoffset = String(-(Math.sign(jj) * clock.phase * speed) % 24)
+        }
+      }
+      const active = clock.t < proc.current.duration
+      if (ts - lastUi > 100) {
+        lastUi = ts
+        setProcessActive(active && !clock.paused)
+        if (active || clock.paused) setTick((x) => x + 1)
+      }
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [clock, device, lensCanvas, reduce, ui])
+
+  useEffect(() => {
+    device.paint()
+    lensCanvas.paint()
+  })
+
+  // Tastatur: Leertaste Pause, Komma und Punkt Schritte (nicht in Eingabefeldern)
+  const stepBy = useCallback(
+    (dir: 1 | -1) => {
+      const tp = tempoRef.current
+      clock.step(dir, tp.step, tp.slow, tp.particles)
+      setTick((x) => x + 1)
+    },
+    [clock],
+  )
+  const togglePause = useCallback(() => {
+    clock.setPaused(!clock.paused)
+    setTick((x) => x + 1)
+  }, [clock])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (e.ctrlKey || e.metaKey || e.altKey || (t && t.closest('input, textarea, [contenteditable], [role="slider"], [role="dialog"], [role="menu"]'))) return
+      if (e.key === ' ') {
+        if (t?.closest('button')) return
+        e.preventDefault()
+        togglePause()
+      } else if (e.key === ',') stepBy(-1)
+      else if (e.key === '.') stepBy(1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [stepBy, togglePause])
+
+  // Laufzeit an die Seitenleisten
+  const frameNow = shownFrame(proc.current, clock.t)
+  const storage = sim === 'junction' && proc.current.transient !== null && clock.t < proc.current.duration && (params.U as number) < 0
+  const onRuntime = props.onRuntime
+  useEffect(() => {
+    onRuntime({ state, detected, values, frame: target, shadow, processActive, storage })
+  }, [onRuntime, state, detected, values, target, shadow, processActive, storage])
+
+  const bench: BenchValues = { sim, values, constants, material: (params.material as string) ?? 'Si', openConstant: props.openConstant }
+  const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
+  const marksMemo = useMemo(() => {
+    const out: Record<string, MarkSpec[]> = {}
+    for (const k of ['U', 'T', 'UCE', 'UGS', 'UDS']) out[k] = []
+    for (const s of ui.sources) out[s.key] = ui.marks(state, constants, s.key)
+    out.T = ui.marks(state, constants, 'T')
+    out.UGS = ui.marks(state, constants, 'UGS')
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, constants])
+  void marksFor
+  const sign = (state as { sign?: number }).sign ?? 1
+
+  const caseKey = storage ? 'storage' : detected.case
+  const caseTitle = m.effects[`${sim}.${caseKey}`]?.title ?? caseKey
+  const realTime = clock.t < proc.current.duration && clock.t >= 0 ? clock.t : null
+  const setupContentRef = useRef<ReactNode>(null)
+
+  // --- Teile der Werkbank -------------------------------------------------------------------
+  const tiles = ui.tiles.map((t, i) => {
+    switch (t.kind) {
+      case 'material':
+        return <MaterialTile key={i} sim={sim} params={params} setParams={setParams} />
+      case 'lifetime':
+        return <LifetimeTile key={i} sim={sim} params={params} setParams={setParams} constants={constants} />
+      case 'channel':
+        return <ChannelTile key={i} params={params} setParams={setParams} constants={constants} />
+      case 'toggle': {
+        const sp = spec(sim, t.key)
+        const v = params[t.key] as string
+        const choices = sp.choices ?? []
+        const next = choices[(choices.indexOf(v) + 1) % choices.length]
+        return <Tile key={i} value={t.text(v)} label={t.label()} onClick={() => setParams({ [t.key]: next }, { commit: true })} aria-label={`${t.label()}: ${t.text(v)}`} />
+      }
+    }
+  })
+
+  const linkButtons = (
+    <div className="flex gap-1">
+      <IconTip label={m.copyLink} onClick={props.onCopyLink}>
+        <Copy />
+      </IconTip>
+      <IconTip label={m.resetTip} onClick={props.onReset}>
+        <RotateCcw />
+      </IconTip>
+    </div>
+  )
+
+  const head = ui.head.map((h, i) => {
+    if (h.kind === 'lamp') return <LampControl key={i} sim={sim} params={params} setParams={setParams} constants={constants} />
+    if (h.kind === 'gate')
+      return (
+        <div key={i} className="rounded-lg border border-ring px-3 pt-1">
+          <ParamSlider sim={sim} k="UGS" params={params} setParams={setParams} constants={constants} label={m.gateVoltage} marks={marksMemo.UGS} sign={sign} />
+        </div>
+      )
+    if (sim === 'junction' && h.key === 'NA' && params.metal) return <ContactChoice key={i} params={params} setParams={setParams} />
+    return (
+      <div key={i} className="flex min-w-0 flex-col">
+        <ParamSlider sim={sim} k={h.key} params={params} setParams={setParams} constants={constants} label={h.label()} />
+        {sim === 'junction' && h.key === 'NA' && <ContactChoice params={params} setParams={setParams} small />}
+      </div>
+    )
+  })
+
+  const sources = ui.sources.map((s) => (
+    <Source
+      key={s.key}
+      sim={sim}
+      k={s.key}
+      params={params}
+      setParams={setParams}
+      constants={constants}
+      label={s.label()}
+      marks={marksMemo[s.key] ?? []}
+      sign={sign}
+      ticks={(SOURCE_TICKS[s.key] ?? (() => []))(params)}
+      className={cn(s.at === 'center' ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]')}
+    />
+  ))
+
+  const badges = ui.badges.map((b) => {
+    const v = shownScalar(proc.current, b.scalar, clock.t)
+    return (
+      <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
+        <Badge prefix={b.prefix} quantity={b.quantity} formula={b.formula} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+      </span>
+    )
+  })
+
+  const lensTabs = (
+    <div className="flex min-w-0 items-center gap-3">
+      <Tabs value={lens} onValueChange={(v) => props.setLens(v as string)} className="min-w-0">
+        <TabsList aria-label={m.lens} className="max-w-full overflow-x-auto">
+          {ui.lenses.map((l) => (
+            <TabsTrigger key={l} value={l}>
+              {lensName(l)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <span className="hidden min-w-0 flex-1 truncate text-right font-mono text-xs text-muted-foreground compact:inline">{ui.lensHint(state, lens) ?? ''}</span>
+      <Button variant="outline" size="sm" aria-pressed={!!shadow} aria-label={m.shadow} className={cn('ml-auto shrink-0 compact:ml-0', shadow && 'bg-accent')} onClick={toggleShadow} title={m.shadowTip}>
+        <Ghost data-icon="inline-start" />
+        <span className="hidden compact:inline">{m.shadow}</span>
+      </Button>
+    </div>
+  )
+
+  const dims = <Dimensions ui={ui} state={state} frame={frameNow} />
+
+  const deviceBox = (
+    <CanvasBox c={device} label={`${m.effect}: ${caseTitle}`} className="h-full">
+      <DeviceOverlay
+        ui={ui}
+        params={params}
+        setParams={setParams}
+        frame={frameNow}
+        readhead={readhead}
+        setReadhead={setReadhead}
+        caseTitle={caseTitle}
+      />
+    </CanvasBox>
+  )
+
+  const readout = readU !== null ? ui.readout(state, frameNow, readU, lens) : []
+  const lensBox = (
+    <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="h-full rounded-lg border bg-card">
+      {readU !== null && readout.length > 0 && (
+        <div
+          className="pointer-events-none absolute top-2 rounded-sm border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap"
+          style={sim === 'mosfet' && lens === 'cross' ? { right: 8 } : readU > 0.5 ? { right: `calc(${(1 - readU) * 100}% + 8px)` } : { left: `calc(${readU * 100}% + 8px)` }}
+        >
+          {readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')}
+        </div>
+      )}
+    </CanvasBox>
+  )
+
+  const manyBadges = ui.badges.length > 2 || step === 'narrow'
+  const setupButton = (
+    <Popup kind="popover" title={m.setup} align="start" side="top" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" className="h-10 compact:h-9"><SlidersHorizontal data-icon="inline-start" />{m.setup}</Button>}>
+      {setupContentRef.current}
+    </Popup>
+  )
+  const timeRow = (
+    <div className={cn('relative', manyBadges ? 'h-[68px]' : 'h-9')}>
+      {badges}
+      {short && <div className={cn('absolute left-0', manyBadges ? 'top-7' : 'top-0')}>{setupButton}</div>}
+      <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>
+        <TimeBar
+          paused={clock.paused}
+          onPause={togglePause}
+          onStep={stepBy}
+          tempo={props.tempo}
+          setTempo={props.setTempo}
+          resetTempo={props.resetTempo}
+          isDefault={props.tempoDefault}
+          realTime={realTime}
+          tauMain={tauMain}
+        />
+      </div>
+    </div>
+  )
+
+  const narrow = step === 'narrow'
+  const wideLayout = step === 'wide'
+  const setupContent = (
+    <div className="flex flex-col gap-4">
+      <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
+      <div className="grid grid-cols-2 gap-2">{tiles}</div>
+      {head}
+      {linkButtons}
+    </div>
+  )
+
+  setupContentRef.current = setupContent
+  return (
+    <BenchContext value={bench}>
+      {wideLayout ? (
+        <div className={cn('flex min-h-0 flex-1 gap-2 pt-4 pb-3', GUTTER)}>
+          <aside aria-label={m.environment} className="flex w-[84px] shrink-0 flex-col items-center gap-2">
+            <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} />
+            <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
+            <div className="mt-auto pt-2">{linkButtons}</div>
+          </aside>
+          <section aria-label={m.simsLabel} className="relative flex min-w-0 flex-1 flex-col gap-2">
+            <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
+            <div className="grid h-[72px] shrink-0 grid-cols-3 items-start gap-4 px-4">{head}</div>
+            <div className="relative min-h-[110px] flex-[200] px-4">{deviceBox}</div>
+            <div className="h-9 shrink-0 px-4">{dims}</div>
+            <div className="shrink-0 px-4">{lensTabs}</div>
+            <div className="min-h-[140px] flex-[250] px-4">{lensBox}</div>
+            <div className="shrink-0 px-4">{timeRow}</div>
+            <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
+          </section>
+        </div>
+      ) : (
+        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 pt-3 pb-2', GUTTER)}>
+          {!narrow && !short && (
+            <div className="flex shrink-0 items-end gap-4">
+              <div className="w-56 shrink-0">
+                <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
+              </div>
+              <div className="flex shrink-0 gap-2">{tiles}</div>
+              <div className="ml-auto">{linkButtons}</div>
+            </div>
+          )}
+          {!narrow && !short && <div className="grid shrink-0 grid-cols-3 items-start gap-4">{head}</div>}
+          {narrow && (
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{ui.lensHint(state, lens) ?? ''}</span>
+              <Popup kind="popover" title={m.setup} align="end" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" className="h-10 compact:h-9"><SlidersHorizontal data-icon="inline-start" />{m.setup}</Button>}>
+                {setupContent}
+              </Popup>
+            </div>
+          )}
+          {short ? (
+            <div className="flex min-h-0 flex-1 gap-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="min-h-0 flex-1">{deviceBox}</div>
+                <div className="h-8 shrink-0">{dims}</div>
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                {lensTabs}
+                <div className="min-h-0 flex-1">{lensBox}</div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className={cn('relative shrink-0', narrow ? 'h-40' : 'min-h-[160px] flex-[200]')}>{deviceBox}</div>
+              <div className="h-8 shrink-0">{dims}</div>
+              <div className="shrink-0">{lensTabs}</div>
+              <div className="min-h-[120px] flex-[250]">{lensBox}</div>
+            </>
+          )}
+          {narrow ? (
+            <ViewControls
+              narrow={
+                <div className="-order-1 flex flex-col gap-2">
+                  {timeRow}
+                  <div className="flex flex-col gap-2">{sources}</div>
+                </div>
+              }
+            />
+          ) : (
+            <>
+              <div className="shrink-0">{timeRow}</div>
+              <div className={cn('flex shrink-0 gap-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
+            </>
+          )}
+        </div>
+      )}
+      {props.children}
+    </BenchContext>
+  )
+}
+
+function readValue(q: string, v: number): string {
+  if (q === 'n' || q === 'p') return `${formatNumber(v, loc())} cm⁻³`
+  if (q === 'E') return formatWithUnits(v, QUANTITIES.E.units, loc())
+  if (q === 'WL−WF') return `${formatNumber(v, loc())} eV`
+  if (q === 'ϱ') return `${formatNumber(v, loc())} A·s/cm³`
+  if (q === 'ψ_s') return `${formatNumber(v, loc())} V`
+  return formatNumber(v, loc())
+}
+
+export function lensName(l: string): string {
+  switch (l) {
+    case 'bands':
+      return m.lensBands
+    case 'field':
+      return m.lensField
+    case 'densities':
+      return m.lensDensities
+    case 'currents':
+      return m.lensCurrents
+    case 'cross':
+      return m.lensCross
+    default:
+      return m.lensAlong
+  }
+}
+
+function IconTip({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<Button variant="ghost" size="icon" className="size-11 compact:size-10" aria-label={label} onClick={onClick} />}>{children}</TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+function ContactChoice({ params, setParams, small = false }: { params: Params; setParams: SetParam; small?: boolean }) {
+  const metal = params.metal as boolean
+  return (
+    <Popup
+      kind="menu"
+      title={m.contactChoose}
+      checks
+      trigger={
+        <button type="button" className={cn('flex items-center gap-1 rounded-md text-left hover:bg-accent', small ? 'mt-0.5 h-5 text-xs text-muted-foreground' : 'h-6 font-medium')}>
+          {metal ? m.metal : m.pRegion}
+          <span aria-hidden>▾</span>
+        </button>
+      }
+    >
+      <PopupItemsContact metal={metal} setParams={setParams} />
+    </Popup>
+  )
+}
+
+function PopupItemsContact({ metal, setParams }: { metal: boolean; setParams: SetParam }) {
+  return (
+    <>
+      <PopupItem checked={!metal} onSelect={() => setParams({ metal: false }, { commit: true })}>
+        {m.pRegion}
+      </PopupItem>
+      <PopupItem checked={metal} onSelect={() => setParams({ metal: true }, { commit: true })}>
+        {m.metal}
+      </PopupItem>
+    </>
+  )
+}
+
+/** Maßzeile: echte Weiten unter den Gebieten */
+function Dimensions({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; frame: Frame }) {
+  const z = frame.zones
+  const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
+  const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units, loc())
+  if (ui.sim === 'junction') {
+    const s = state as { w: number; params: { Wp: number; Wn: number; metal: boolean } }
+    if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: <span>{len(s.params.Wp)}</span> })
+    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula="w" quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
+    items.push({ u0: z[2].u0, u1: z[2].u1, node: <span>{len(s.params.Wn)}</span> })
+  } else if (ui.sim === 'bipolar') {
+    const s = state as { wB: number; params: { WE: number; WB: number; WC: number } }
+    items.push({ u0: z[0].u0, u1: z[1].u1, node: <span>{len(s.params.WE)}</span> })
+    items.push({ u0: z[2].u0, u1: Math.max(z[2].u1, z[2].u0 + 0.06), strong: true, node: <Computed formula="wB" quantity="wB" value={s.wB}><Tex math="w_B" /> = {len(s.wB)}</Computed> })
+    items.push({ u0: z[3].u1, u1: z[4].u1, node: <span>{len(s.params.WC)}</span> })
+  } else if (ui.sim === 'crystal') {
+    const s = state as { params: { length: number } }
+    items.push({ u0: 0, u1: 1, node: <span><Tex math="l" /> = {len(s.params.length)}</span> })
+  } else {
+    const s = state as { params: { L: number; dox: number } }
+    items.push({ u0: WELL, u1: 1 - WELL, node: <span><Tex math="L" /> = {len(s.params.L)}</span> })
+  }
+  return (
+    <div className="relative h-full font-mono text-xs text-muted-foreground">
+      {items.map((it, i) => (
+        <span
+          key={i}
+          className={cn('absolute top-3 flex justify-center border-t pt-0.5 whitespace-nowrap', it.strong ? 'border-foreground text-foreground' : 'border-ring')}
+          style={{ left: `${it.u0 * 100}%`, width: `${(it.u1 - it.u0) * 100}%` }}
+        >
+          {it.node}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** Über dem Bauelement: Griffe, Lampe, Lesekopf, Effekt-Plakette */
+function DeviceOverlay({
+  ui,
+  params,
+  setParams,
+  frame,
+  readhead,
+  setReadhead,
+  caseTitle,
+}: {
+  ui: SimUI<unknown>
+  params: Params
+  setParams: SetParam
+  frame: Frame
+  readhead: number | null
+  setReadhead: (u: number | null) => void
+  caseTitle: string
+}) {
+  const sim = ui.sim
+  const box = useRef<HTMLDivElement>(null)
+  const uOf = (e: { clientX: number }) => {
+    const r = box.current?.getBoundingClientRect()
+    if (!r) return 0
+    return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
+  }
+  const dragging = useRef<null | 'read' | 'lamp' | 'cut'>(null)
+  const lampU = sim === 'junction' ? xToU(frame.zones, (params.lamp as number) * ((params.Wp as number) + (params.Wn as number))) : sim === 'crystal' ? (params.lamp as number) : null
+  const setFromU = (kind: 'read' | 'lamp' | 'cut', u: number) => {
+    if (kind === 'read') setReadhead(u)
+    else if (kind === 'lamp') {
+      const lamp = sim === 'junction' ? uToX(frame.zones, u) / ((params.Wp as number) + (params.Wn as number)) : u
+      setParams({ lamp: Math.min(1, Math.max(0, lamp)) })
+    } else setParams({ cut: Math.min(1, Math.max(0, (u - WELL) / (1 - 2 * WELL))) })
+  }
+  const down = (e: RPointerEvent) => {
+    if (e.target !== e.currentTarget) return
+    const u = uOf(e)
+    let kind: 'read' | 'lamp' | 'cut' = sim === 'mosfet' ? 'cut' : 'read'
+    if (lampU !== null && (params.light as number) > 0 && Math.abs(u - lampU) < 0.04 && e.nativeEvent.offsetY < 40) kind = 'lamp'
+    dragging.current = kind
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setFromU(kind, u)
+  }
+  const move = (e: RPointerEvent) => {
+    if (dragging.current) setFromU(dragging.current, uOf(e))
+  }
+  const up = () => {
+    if (dragging.current && dragging.current !== 'read') setParams({}, { commit: true })
+    dragging.current = null
+  }
+  const badge = ui.badgeAt(frame)
+  return (
+    <div
+      ref={box}
+      className="absolute inset-0 cursor-crosshair touch-none"
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      role="group"
+      aria-label={m.readheadHint}
+    >
+      <span
+        className={cn('pointer-events-none absolute flex h-6 -translate-x-1/2 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium whitespace-nowrap', badge.bottom ? 'bottom-2' : 'top-2')}
+        style={{ left: `${Math.min(85, Math.max(15, badge.u * 100))}%` }}
+      >
+        <span className="size-2 rounded-full bg-red" />
+        {caseTitle}
+      </span>
+      {readhead !== null && sim !== 'mosfet' && (
+        <button
+          type="button"
+          aria-label={m.readheadRemove}
+          className="absolute top-0 size-6 -translate-x-1/2 rounded-full"
+          style={{ left: `${readhead * 100}%` }}
+          onClick={() => setReadhead(null)}
+        />
+      )}
+      {lampU !== null && (params.light as number) > 0 && (
+        <span aria-label={m.lamp} role="img" className="pointer-events-none absolute top-0 h-2 w-8 -translate-x-1/2 rounded-b-md bg-warning/70" style={{ left: `${lampU * 100}%` }} />
+      )}
+      {ui.handles.map((h) => (
+        <Handle key={h.key} ui={ui} h={h} params={params} setParams={setParams} frame={frame} />
+      ))}
+    </div>
+  )
+}
+
+function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: SimUI<unknown>['handles'][number]; params: Params; setParams: SetParam; frame: Frame }) {
+  const sp = spec(ui.sim, h.key)
+  const z = frame.zones[h.edge]
+  const u = ui.sim === 'mosfet' ? 1 - WELL : h.side === 'left' ? z?.u0 ?? 0 : z?.u1 ?? 1
+  const start = useRef<{ x: number; pos: number; w: number } | null>(null)
+  const v = params[h.key] as number
+  const label = h.label()
+  return (
+    <button
+      type="button"
+      role="slider"
+      aria-label={m.drag(label)}
+      aria-valuetext={fmtQ(v, sp.quantity)}
+      aria-valuenow={Math.round(sp.toPos(v) * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={cn(
+        'absolute top-1/2 h-11 w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
+        h.strong ? 'after:bg-foreground' : 'after:bg-ring',
+      )}
+      style={{ left: `calc(${u * 100}% + ${u < 0.01 ? 4 : u > 0.99 ? -4 : 0}px)` }}
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        e.currentTarget.setPointerCapture(e.pointerId)
+        const w = (e.currentTarget.parentElement?.clientWidth ?? 600) * 0.6
+        start.current = { x: e.clientX, pos: sp.toPos(v), w }
+      }}
+      onPointerMove={(e) => {
+        const s = start.current
+        if (!s) return
+        const pos = Math.min(1, Math.max(0, s.pos + (e.clientX - s.x) / s.w))
+        setParams({ [h.key]: sp.fromPos(pos) })
+      }}
+      onPointerUp={() => {
+        start.current = null
+        setParams({}, { commit: true })
+      }}
+      onKeyDown={(e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.02 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.02 : 0
+        if (!d) return
+        e.preventDefault()
+        setParams({ [h.key]: sp.fromPos(Math.min(1, Math.max(0, sp.toPos(v) + d))) }, { commit: true })
+      }}
+    />
+  )
+}
+
+/** Drähte des Stromkreises mit Punkten in technischer Stromrichtung */
+function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObject<SVGSVGElement | null>; base: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const baseRef = useRef(base)
+  baseRef.current = base
+  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number]; base: number } | null>(null)
+  useEffect(() => {
+    const el = ref.current?.parentElement
+    if (!el) return
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      const kids = Array.from(el.children) as HTMLElement[]
+      // Zeilen: [Drähte, Kopf, Bauelement, Maße, Tabs, Linse, Zeit, Quellen]
+      const dev = kids[2]?.getBoundingClientRect()
+      const src = kids[7]?.getBoundingClientRect()
+      if (!dev || !src) return
+      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top], base: baseRef.current })
+    }
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    measure()
+    return () => ro.disconnect()
+  }, [])
+  useEffect(() => setGeo((g) => (g && Math.abs(g.base - base) > 0.002 ? { ...g, base } : g)), [base])
+  const paths: { d: string; flow: string }[] = []
+  if (geo) {
+    const { W, dev, src } = geo
+    const yDev = (dev[0] + dev[1]) / 2
+    const ySrc = (src[0] + src[1]) / 2
+    const x0 = 6
+    const x1 = W - 6
+    if (ui.sources.length === 1) {
+      const sw = Math.min(420, W - 32)
+      const sl = (W - sw) / 2
+      paths.push({ d: `M${sl} ${ySrc}H${x0}V${yDev}H16`, flow: 'main' })
+      paths.push({ d: `M${W - 16} ${yDev}H${x1}V${ySrc}H${sl + sw}`, flow: 'main' })
+    } else {
+      // Emitter (Source) links herunter zum Knoten zwischen den Quellen, Basis (Substrat) unten aus dem
+      // Bauelement nach links und parallel herunter zur linken Quelle, Kollektor (Drain) rechts zur
+      // rechten Quelle
+      const sw = Math.min(360, (W - 48) / 2)
+      const below = src[1] + 6
+      const node = W / 2
+      const bip = ui.sim === 'bipolar'
+      const bx = bip ? 16 + geo.base * (W - 32) : W / 2
+      paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: bip ? 'jE' : 'ID' })
+      paths.push({ d: `M${16 + sw} ${ySrc}H${W - 16 - sw}`, flow: bip ? 'jE' : 'ID' })
+      paths.push({ d: `M${bx} ${dev[1]}V${dev[1] + 12}H${x0 + 7}V${ySrc}H16`, flow: bip ? 'jB' : 'IBS' })
+      paths.push({ d: `M${W - 16} ${yDev}H${x1}V${ySrc}H${W - 16}`, flow: bip ? 'jC' : 'ID' })
+      if (ui.sim === 'mosfet') paths.push({ d: `M${W / 2} ${dev[0] - 12}V${dev[0] + 24}`, flow: 'none' })
+    }
+  }
+  return (
+    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0">
+      {geo && (
+        <svg ref={svgRef} width={geo.W} height={geo.H} className="absolute inset-0">
+          {paths.map((p, i) => (
+            <g key={i}>
+              <path d={p.d} fill="none" stroke="var(--ring)" strokeWidth="1.5" />
+              <path data-flow={p.flow} d={p.d} fill="none" stroke="var(--foreground)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 23" style={{ opacity: 0 }} />
+            </g>
+          ))}
+        </svg>
+      )}
+    </div>
+  )
+}

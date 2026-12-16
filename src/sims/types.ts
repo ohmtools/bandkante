@@ -1,0 +1,143 @@
+import type { Constants } from '@/lib/constants'
+import type { Palette } from '@/lib/draw/common'
+import type { Frame } from '@/lib/frame'
+import type { Dot, Flash, Plan } from '@/lib/particles'
+import type { Process } from '@/lib/process'
+import type { QuantityKey } from '@/lib/quantities'
+import type { Detected } from '@/lib/sims/common'
+import type { Sim } from '@/lib/sims'
+
+export type Params = Record<string, unknown>
+
+/** Ein Element der Kopfleiste über dem Bauelement */
+export type HeadItem =
+  | { kind: 'slider'; key: string; label: () => string }
+  | { kind: 'lamp' }
+  | { kind: 'gate' }
+
+/** Eine Kachel unter dem Thermometer */
+export type TileItem =
+  | { kind: 'material' }
+  | { kind: 'lifetime' }
+  | { kind: 'toggle'; key: string; label: () => string; text: (v: string) => string }
+  | { kind: 'channel' }
+
+/** Ein Griff an einer Grenze eines Gebiets: welche Weite, an welcher Grenze (Index in den Zonen) */
+export type HandleItem = { key: string; edge: number; side: 'left' | 'right'; strong?: boolean; label: () => string }
+
+/** Eine Quelle im Stromkreis */
+export type SourceItem = { key: string; at: 'center' | 'left' | 'right'; label: () => string }
+
+/** Eine Plakette auf einem Draht */
+export type BadgeItem = { scalar: string; quantity: QuantityKey; formula: string; at: 'left' | 'right' | 'center' | 'base'; prefix: string }
+
+export type ValueRow = { quantity: QuantityKey; formula: string; value: number; label?: string }
+
+export type MarkSpec = { key: string; at: number; label: string }
+
+export type LensCtx = {
+  ctx: CanvasRenderingContext2D
+  pal: Palette
+  W: number
+  H: number
+  lens: string
+  frame: Frame
+  shadow: Frame | null
+  dots: Dot[]
+  readhead: number | null
+}
+
+export type DeviceCtx = {
+  ctx: CanvasRenderingContext2D
+  pal: Palette
+  W: number
+  H: number
+  frame: Frame
+  dots: Dot[]
+  flashes: Flash[]
+  readhead: number | null
+  fade: number
+}
+
+export type SimUI<S = unknown> = {
+  sim: Sim
+  initial: Params
+  evaluate: (p: Params, c: Constants, opts?: { profiles?: boolean; quick?: boolean }) => S
+  detect: (s: S, c: Constants) => Detected
+  frame: (s: S) => Frame
+  plan: (s: S, f: Frame) => Plan
+  tauMain: (s: S) => number
+  /** Werte für Formeln, Lesekopf und Messung */
+  values: (s: S, c: Constants) => Record<string, number>
+  lenses: readonly string[]
+  charts: readonly string[]
+  head: readonly HeadItem[]
+  tiles: readonly TileItem[]
+  handles: readonly HandleItem[]
+  sources: readonly SourceItem[]
+  badges: readonly BadgeItem[]
+  /** Hinweis neben den Linsen-Tabs */
+  lensHint: (s: S, lens: string) => string | null
+  drawDevice: (d: DeviceCtx, s: S, p: Params) => void
+  drawLens: (l: LensCtx, s: S) => void
+  /** Zeitabhängige Diffusion beim Wechsel, sonst null */
+  transient?: (from: S, to: S, c: Constants) => Pick<Process, 'transient' | 'regions'> | null
+  /** ein anderes Bauelement (Überblenden) */
+  newDevice: (a: Params, b: Params) => boolean
+  /** Messwerte: drei Zeilen */
+  rows: (s: S) => ValueRow[]
+  /** Marken am Regler `key` als Wert des Parameters */
+  marks: (s: S, c: Constants, key: string) => MarkSpec[]
+  /** Wo das Licht hinfällt / der Schnitt liegt (Parameter, der im Bild gezogen wird) */
+  drag?: { key: 'lamp' | 'cut'; zone: (f: Frame) => [number, number] }
+  /** Lage der Effekt-Plakette im Bauelement (u, oben oder unten) */
+  badgeAt: (f: Frame) => { u: number; bottom: boolean }
+  /** Lesekopf: was an der Stelle u gilt */
+  readout: (s: S, f: Frame, u: number, lens: string) => { q: QuantityKey | string; v: number; unit?: string }[]
+  /** Messwerte fürs Lesen der Lupe: wie viele Teilchen je cm³ ein Punkt bedeutet */
+  scale?: (s: S, f: Frame, dots: Dot[]) => { e: number; h: number } | null
+  /** Ein Diagramm der Messung */
+  chart: (key: string, s: S, p: Params, c: Constants, opts: { log: boolean }) => ChartSpec
+  /** Achsen der Landkarte: wählbare Parameter, der Standard zuerst */
+  mapAxes: readonly string[]
+  mapDefault: [string, string]
+}
+
+/** Ein Diagramm der Messung: Achsen, Kurven, Punkte, Marken */
+export type Series = {
+  x: number[]
+  y: number[]
+  color: 'fg' | 'el' | 'ho' | 'fermi' | 'field' | 'lime' | 'ring' | 'red'
+  width?: number
+  dashed?: boolean
+  label?: string
+}
+
+export type Axis = {
+  label: string
+  log?: boolean
+  /** Werte für die Beschriftung; Text je Wert */
+  ticks?: { v: number; text: string }[]
+  min?: number
+  max?: number
+}
+
+export type ChartSpec = {
+  x: Axis
+  y: Axis
+  series: Series[]
+  /** Arbeitspunkt (rot, mit gestrichelter Linie zur Achse) */
+  point?: { x: number; y: number }
+  /** weitere graue Punkte (Schatten) */
+  ghostPoint?: { x: number; y: number } | null
+  /** Balken (Bandlücken) */
+  bars?: { label: string; v: number; color: Series['color']; highlight?: boolean }[]
+  /** senkrechte oder waagrechte Hilfslinien mit Text */
+  guides?: { x?: number; y?: number; text: string }[]
+  /** Text unter dem Diagramm (Erklärung, Werte) */
+  note?: string
+  /** Textbeschreibung mit den aktuellen Werten */
+  description: string
+  /** linear/log umschaltbar */
+  scaleToggle?: boolean
+}

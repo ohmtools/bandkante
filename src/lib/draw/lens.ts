@@ -58,6 +58,8 @@ export type BandsScene = LensBase & {
   levels?: { donor?: number; acceptor?: number }
   /** Energieskala fest (sonst aus den Kurven) */
   fixed?: [number, number]
+  /** Ort der Beschriftung W_L, W_V */
+  labelX?: number
 }
 
 /** Bänder über x */
@@ -120,8 +122,10 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
     const yy = d.kind === 'e' ? y(frame.WL[i]) - 5 - d.v * 9 : y(frame.WV[i]) + 5 + d.v * 9
     drawDot(ctx, pal, d.kind, d.u * W, yy, 6, d.alpha)
   }
-  drawSymbol(ctx, pal.mutedFg, 'W_L', 6, y(frame.WL[2]) - 8)
-  drawSymbol(ctx, pal.mutedFg, 'W_V', 6, y(frame.WV[2]) + 18)
+  const lx = sc.labelX ?? 6
+  const li = Math.min(N - 1, Math.round((lx / W) * (N - 1)) + 2)
+  drawSymbol(ctx, pal.mutedFg, 'W_L', lx, y(frame.WL[li]) - 8)
+  drawSymbol(ctx, pal.mutedFg, 'W_V', lx, y(frame.WV[li]) + 18)
   drawSymbol(ctx, pal.fermi, same ? 'W_F' : 'W_Fn', W - 6, y(frame.WFn[N - 3]) - 6, 'right')
   if (!same) drawSymbol(ctx, pal.fermi, 'W_Fp', W - 6, y(frame.WFp[N - 3]) + 16, 'right')
 }

@@ -1,0 +1,308 @@
+// pn-Übergang auf der Werkbank: Bild, Teilchen, Linsen, Werte, Marken, Diagramme.
+import { fmtQ } from '@/components/bench/fields'
+import { getLocale, m } from '@/i18n'
+import { cv, type Constants } from '@/lib/constants'
+import { diffusionAtFrequency } from '@/lib/physics/devices'
+import { drawBar } from '@/lib/draw/device'
+import { drawBands, drawDensities, drawField } from '@/lib/draw/lens'
+import { frameAt, xToU, type Frame } from '@/lib/frame'
+import { formatTrim } from '@/lib/format'
+import { junctionPlan } from '@/lib/plans'
+import { effectiveLength } from '@/lib/physics/semiconductor'
+import { junctionU } from '@/lib/sims/common'
+import { detectJunction, evaluateJunction, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
+import { junctionTransient } from '@/lib/transient'
+import { junctionFrame, JUNCTION_AT } from '@/lib/view'
+import type { ChartSpec, Params, SimUI } from '@/sims/types'
+
+const loc = () => getLocale()
+const P = (p: Params) => p as unknown as JunctionParams
+
+export function voltageTicks(map: { toS: (U: number) => number }, values: number[]) {
+  return values.map((v) => ({ v: map.toS(v), text: formatTrim(v, loc()) }))
+}
+
+/** Spannungsachse gestaucht wie der Regler: x ist die Position s von −1 bis 1 */
+function axisU(c: Constants, material: string) {
+  const map = junctionU(cv(c, 'Wg', material as 'Si'))
+  const top = map.max
+  const ticks = voltageTicks(map, [-16, -4, -1, 0, Math.round(top * 0.5 * 10) / 10, top])
+  return { map, ticks }
+}
+
+function jAt(prm: JunctionParams, c: Constants, U: number) {
+  return evaluateJunction({ ...prm, U }, c, { quick: true })
+}
+
+export const junctionUI: SimUI<JunctionState> = {
+  sim: 'junction',
+  initial: JUNCTION_INITIAL as unknown as Params,
+  evaluate: (p, c, opts) => evaluateJunction(P(p), c, opts),
+  detect: detectJunction,
+  frame: junctionFrame,
+  plan: junctionPlan,
+  tauMain: (s) => (s.params.metal ? 0 : s.tauMain),
+  values: (s, c) => {
+    const prm = s.params
+    return {
+      T: prm.T,
+      NA: prm.NA,
+      ND: prm.ND,
+      tau0: prm.tau0,
+      UT: s.mat.UT,
+      kT: s.mat.UT,
+      ni: s.mat.ni,
+      NLT: s.mat.NL,
+      NVT: s.mat.NV,
+      UD: s.UD,
+      Uj: s.Uj,
+      barrier: s.barrier,
+      w: s.w,
+      wn: s.wn,
+      wp: s.wp,
+      Emax: s.Emax,
+      Cs: s.Cs,
+      CD: s.CD,
+      gd: s.gd,
+      rd: s.rd,
+      js: s.js,
+      j: s.j.total,
+      Dp: s.n.D,
+      Dn: s.p.D,
+      Lp: s.n.L,
+      Ln: s.p.L,
+      taup: s.n.tau,
+      taun: s.p.tau,
+      pn0: s.n.minor0,
+      np0: s.p.minor0,
+      LpEff: effectiveLength(s.n.wNeutral, s.n.L),
+      LnEff: effectiveLength(s.p.wNeutral, s.p.L),
+      Nside: prm.ND,
+      Neff: s.Neff,
+      UBR: s.br.U,
+      lambda: s.lambda,
+      Wg: s.mat.Wg,
+      Tj: s.Tj,
+      q: cv(c, 'q'),
+    }
+  },
+  lenses: ['bands', 'field', 'densities'],
+  charts: ['iv', 'caps', 'invC2', 'freq'],
+  head: [
+    { kind: 'slider', key: 'NA', label: () => m.acceptors },
+    { kind: 'lamp' },
+    { kind: 'slider', key: 'ND', label: () => m.donors },
+  ],
+  tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
+  handles: [
+    { key: 'Wp', edge: 0, side: 'left', label: () => m.quantityNames.Wp },
+    { key: 'Wn', edge: 2, side: 'right', label: () => m.quantityNames.Wn },
+  ],
+  sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
+  badges: [{ scalar: 'j', quantity: 'j', formula: 'j', at: 'right', prefix: 'j' }],
+  lensHint: (_s, lens) => (lens === 'bands' || lens === 'field' || lens === 'densities' ? m.rlzStretched : null),
+  newDevice: (a, b) => ['material', 'NA', 'ND', 'Wp', 'Wn', 'metal'].some((k) => a[k] !== b[k]),
+  drawDevice: (d, s) => {
+    const prm = s.params
+    const f = d.frame
+    const len = prm.Wp + prm.Wn
+    const half = (0.1 * len)
+    const lampU = xToU(f.zones, prm.lamp * len)
+    const u0 = xToU(f.zones, prm.lamp * len - half)
+    const u1 = xToU(f.zones, prm.lamp * len + half)
+    const direct = prm.material === 'GaAs' || prm.material === 'GaN'
+    const rec = Math.max(0, s.j.diffP + s.j.diffN + s.j.rlz)
+    const glowStrength = prm.U > 0.08 && rec > 1e-6 ? Math.min(1, Math.log10(rec / 1e-6) / 6) : 0
+    const glowColor = prm.material === 'GaN' ? '#6d28d9' : prm.material === 'GaAs' ? '#7f1d1d' : d.pal.warn
+    drawBar(d.ctx, d.pal, {
+      W: d.W,
+      H: d.H,
+      frame: f,
+      dots: d.dots,
+      flashes: d.flashes,
+      ions: (z, u) => (z.kind === 'p' ? 'A' : z.kind === 'n' ? 'D' : z.kind === 'rlz' ? (u < JUNCTION_AT ? 'A' : 'D') : null),
+      light: prm.light > 0 ? { u: lampU, half: Math.max(0.02, (u1 - u0) / 2), strength: s.lightOn ? prm.light : prm.light * 0.3 } : undefined,
+      glow: glowStrength > 0 ? { u: JUNCTION_AT, color: glowColor, strength: glowStrength, heat: !direct } : undefined,
+      readhead: d.readhead,
+      fade: d.fade,
+    })
+  },
+  drawLens: (l, s) => {
+    const f = l.frame
+    const z = f.zones
+    const edges = [z[1].u0, z[1].u1]
+    const base = { W: l.W, H: l.H, frame: f, shadow: l.shadow, edges, readhead: l.readhead }
+    if (l.lens === 'bands') drawBands(l.ctx, l.pal, { ...base, dots: l.dots })
+    else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
+    else {
+      const prm = s.params
+      const lengths = [
+        ...(prm.metal ? [] : [{ u: z[0].u1, len: Math.min(1, s.p.L / s.p.wNeutral) * (z[0].u1 - z[0].u0), label: 'L_n', dir: -1 as const }]),
+        { u: z[2].u0, len: Math.min(1, s.n.L / s.n.wNeutral) * (z[2].u1 - z[2].u0), label: 'L_p', dir: 1 as const },
+      ]
+      drawDensities(l.ctx, l.pal, { ...base, ni: s.mat.ni, lengths, min: 0 })
+    }
+  },
+  transient: (from, to, c) => {
+    const a = from.params
+    const b = to.params
+    if (a.U === b.U && a.light === b.light && a.lamp === b.lamp) return null
+    const tr = junctionTransient(from, to, c)
+    const fz = junctionFrame(to).zones
+    const regions = [
+      { key: 'n', u0: fz[2].u0, u1: 1, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const },
+      ...(b.metal ? [] : [{ key: 'p', u0: fz[0].u1, u1: 0, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const }]),
+    ]
+    return { transient: tr, regions }
+  },
+  rows: (s) => [
+    { quantity: 'UD', formula: s.params.metal ? 'UDs' : 'UD', value: s.UD },
+    { quantity: 'barrier', formula: 'barrier', value: s.barrier },
+    { quantity: 'Emax', formula: 'Emax', value: s.Emax },
+  ],
+  marks: (s, c, key) => {
+    if (key !== 'U') return []
+    const prm = s.params
+    const out: { key: string; at: number; label: string }[] = []
+    if (s.br.U <= 16) out.push({ key: 'breakdown', at: -s.br.U, label: m.marks.breakdown })
+    if (prm.metal) return out
+    const top = junctionU(s.mat.Wg).max
+    let idealAt = NaN
+    let strongAt = NaN
+    for (let i = 1; i <= 60; i++) {
+      const U = (top * i) / 60
+      const st = jAt(prm, c, U)
+      if (Number.isNaN(idealAt) && st.j.diffP + st.j.diffN > st.j.rlz) idealAt = U
+      if (Number.isNaN(strongAt) && (st.n.excess > cv(c, 'thStrong') * prm.ND || st.p.excess > cv(c, 'thStrong') * prm.NA)) strongAt = U
+    }
+    if (Number.isFinite(idealAt)) out.push({ key: 'ideal', at: idealAt, label: m.marks.ideal })
+    if (Number.isFinite(strongAt)) out.push({ key: 'strong', at: strongAt, label: m.marks.strong })
+    return out
+  },
+  drag: { key: 'lamp', zone: () => [0, 1] },
+  badgeAt: (f) => ({ u: (f.zones[1].u0 + f.zones[1].u1) / 2, bottom: false }),
+  readout: (s, f, u, lens) => {
+    const out: { q: string; v: number }[] = [
+      { q: 'n', v: frameAt(f, 'n', u) },
+      { q: 'p', v: frameAt(f, 'p', u) },
+      { q: 'E', v: frameAt(f, 'E', u) },
+    ]
+    if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
+    if (lens === 'field') out.push({ q: 'ϱ', v: frameAt(f, 'rho', u) })
+    void s
+    return out
+  },
+  chart: (key, s, p, c, opts) => junctionChart(key, s, P(p), c, opts.log),
+  mapAxes: ['U', 'ND', 'NA', 'T', 'light'],
+  mapDefault: ['U', 'ND'],
+}
+
+function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Constants, log: boolean): ChartSpec {
+  const { map, ticks } = axisU(c, prm.material)
+  const name = m.charts[key]
+  switch (key) {
+    case 'iv': {
+      const xs: number[] = []
+      const ys: number[] = []
+      for (let i = 0; i <= 120; i++) {
+        const sPos = -1 + (2 * i) / 120
+        const U = map.toU(sPos)
+        const st = jAt(prm, c, U)
+        xs.push(sPos)
+        ys.push(log ? Math.abs(st.j.total) : st.j.total)
+      }
+      const here = { x: map.toS(prm.U), y: log ? Math.abs(s.j.total) : s.j.total }
+      return {
+        x: { label: 'U', ticks, min: -1, max: 1 },
+        y: { label: log ? '|j| in A/cm²' : 'j in A/cm²', log },
+        series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
+        point: here,
+        scaleToggle: true,
+        note:
+          prm.U < -s.br.U * 0.9
+            ? `${m.quantityNames.UBR}: ${fmtQ(s.br.U, 'UBR')}`
+            : Math.abs(prm.U) > 0.08 && Math.abs(s.j.total) > 0
+              ? m.comparedTo(`r′_d = ${fmtQ(s.rd, 'rd')}`, fmtQ(Math.abs(prm.U / s.j.total), 'rd'))
+              : undefined,
+        description: m.chartDescription(name, `U = ${fmtQ(prm.U, 'U')}, j = ${fmtQ(s.j.total, 'j')}`),
+      }
+    }
+    case 'caps': {
+      const xs: number[] = []
+      const cs: number[] = []
+      const cd: number[] = []
+      for (let i = 0; i <= 80; i++) {
+        const sPos = -1 + (2 * i) / 80
+        const U = map.toU(sPos)
+        if (U > s.UD * 0.98) continue
+        const st = evaluateJunction({ ...prm, U }, c, { profiles: false })
+        xs.push(sPos)
+        cs.push(st.Cs)
+        cd.push(Math.max(st.CD, 1e-15))
+      }
+      return {
+        x: { label: 'U', ticks, min: -1, max: 1 },
+        y: { label: "C' in F/cm²", log: true },
+        series: [
+          { x: xs, y: cs, color: 'field', width: 2, label: "C'_s" },
+          { x: xs, y: cd, color: 'fermi', width: 2, label: "C'_D" },
+        ],
+        point: { x: map.toS(prm.U), y: s.Cs },
+        description: m.chartDescription(name, `C′_s = ${fmtQ(s.Cs, 'Cs')}, C′_D = ${fmtQ(s.CD, 'CD')}`),
+      }
+    }
+    case 'invC2': {
+      const xs: number[] = []
+      const ys: number[] = []
+      for (let i = 0; i <= 60; i++) {
+        const U = -16 + ((s.UD * 0.95 + 16) * i) / 60
+        const st = evaluateJunction({ ...prm, U }, c, { quick: true })
+        xs.push(U)
+        ys.push(1 / (st.Cs * st.Cs))
+      }
+      // Verlängerung bis zur U-Achse
+      const ext = { x: [xs[xs.length - 1], s.UD], y: [ys[ys.length - 1], 0] }
+      return {
+        x: { label: 'U in V' },
+        y: { label: '1/C′_s² in cm⁴/F²' },
+        series: [
+          { x: xs, y: ys, color: 'field', width: 2 },
+          { x: ext.x, y: ext.y, color: 'ring', dashed: true },
+        ],
+        point: { x: prm.U, y: 1 / (s.Cs * s.Cs) },
+        guides: [{ x: s.UD, text: `U_D = ${fmtQ(s.UD, 'UD')}` }],
+        description: m.chartDescription(name, `U_D = ${fmtQ(s.UD, 'UD')}`),
+      }
+    }
+    default: {
+      // C_D und g_d über f
+      const xs: number[] = []
+      const g: number[] = []
+      const cd: number[] = []
+      const tau = s.n.tau
+      for (let i = 0; i <= 80; i++) {
+        const f = 10 ** (1 + (9 * i) / 80)
+        const r = diffusionAtFrequency(s.gd, Math.max(s.CD, 1e-30), tau, f)
+        xs.push(f)
+        g.push(r.gd)
+        cd.push(r.CD)
+      }
+      const fc = 1 / (2 * Math.PI * tau)
+      return {
+        x: { label: 'f in Hz', log: true },
+        y: { label: "g'_d, C'_D (normiert)", log: true },
+        series: [
+          { x: xs, y: g.map((v) => v / s.gd), color: 'fg', width: 2, label: "g'_d" },
+          { x: xs, y: cd.map((v) => v / Math.max(s.CD, 1e-30)), color: 'fermi', width: 2, label: "C'_D" },
+        ],
+        guides: [{ x: fc, text: `1/(2πτ) = ${fmtQ(fc, 'fT')}` }],
+        description: m.chartDescription(name, `g′_d = ${fmtQ(s.gd, 'gd')}, C′_D = ${fmtQ(s.CD, 'CD')}, τ = ${fmtQ(tau, 'tau')}`),
+      }
+    }
+  }
+}
+
+/** Lage der Lampe im Bild (für das Ziehen) */
+export function lampU(f: Frame, prm: JunctionParams): number {
+  return xToU(f.zones, prm.lamp * (prm.Wp + prm.Wn))
+}

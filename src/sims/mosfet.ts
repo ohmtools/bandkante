@@ -1,0 +1,282 @@
+// MOSFET auf der Werkbank.
+import { fmtQ } from '@/components/bench/fields'
+import { getLocale, m } from '@/i18n'
+import { cv, type Constants } from '@/lib/constants'
+import { drawMos } from '@/lib/draw/device'
+import { drawAlong, drawCross } from '@/lib/draw/lens'
+import { formatNumber } from '@/lib/format'
+import { mosfetPlan } from '@/lib/plans'
+import { MOS_UDS, MOS_UGS } from '@/lib/sims/common'
+import {
+  capacitanceCurve,
+  detectMosfet,
+  evaluateMosfet,
+  MOSFET_INITIAL,
+  WIDTH,
+  type MosfetParams,
+  type MosfetState,
+} from '@/lib/sims/mosfet'
+import { mosfetFrame, WELL } from '@/lib/view'
+import { voltageTicks } from '@/sims/junction'
+import type { ChartSpec, Params, SimUI } from '@/sims/types'
+
+const P = (p: Params) => p as unknown as MosfetParams
+const loc = () => getLocale()
+
+export const mosfetUI: SimUI<MosfetState> = {
+  sim: 'mosfet',
+  initial: MOSFET_INITIAL as unknown as Params,
+  evaluate: (p, c, opts) => evaluateMosfet(P(p), c, opts),
+  detect: detectMosfet,
+  frame: mosfetFrame,
+  plan: mosfetPlan,
+  tauMain: (s) => s.tauMain,
+  values: (s, c) => {
+    const prm = s.params
+    return {
+      T: prm.T,
+      NA: prm.NA,
+      NK: prm.NK,
+      dox: prm.dox,
+      L: prm.L,
+      UGS: prm.UGS,
+      UDS: prm.UDS,
+      UBS: prm.UBS,
+      UT: s.mat.UT,
+      ni: s.mat.ni,
+      Cox: s.Cox,
+      CoxTotal: s.CoxTotal,
+      phib: s.phib,
+      gammaBody: s.gamma,
+      Ut0: s.Ut0,
+      Uth: s.Uth,
+      a: s.a,
+      m: s.m,
+      S: s.S,
+      K: s.K,
+      muCh: s.muCh,
+      lambdaM: s.lambda,
+      sigmaD: s.sigma,
+      UDSsat: s.UDSsat,
+      ID: s.sign * s.ID,
+      gm: s.gm,
+      Eox: s.Eox,
+      Uox: s.Eox * prm.dox,
+      jG: s.jG,
+      W: WIDTH,
+      IBD: s.IBD,
+      q: cv(c, 'q'),
+    }
+  },
+  lenses: ['cross', 'along'],
+  charts: ['output', 'transfer', 'cv', 'gateCaps'],
+  head: [
+    { kind: 'slider', key: 'NA', label: () => m.substrate },
+    { kind: 'gate' },
+    { kind: 'slider', key: 'dox', label: () => m.oxideThickness },
+  ],
+  tiles: [
+    { kind: 'toggle', key: 'type', label: () => m.type, text: (v) => (v === 'nfet' ? 'nFET' : 'pFET') },
+    { kind: 'channel' },
+  ],
+  handles: [{ key: 'L', edge: 2, side: 'left', label: () => m.quantityNames.L }],
+  sources: [
+    { key: 'UBS', at: 'left', label: () => m.srcBS },
+    { key: 'UDS', at: 'right', label: () => m.srcDS },
+  ],
+  badges: [{ scalar: 'ID', quantity: 'ID', formula: 'ID', at: 'right', prefix: 'I_D' }],
+  lensHint: () => m.notToScale,
+  newDevice: (a, b) => ['type', 'NA', 'NK', 'dox', 'L'].some((k) => a[k] !== b[k]),
+  drawDevice: (d, s) => {
+    const prm = s.params
+    const H = d.H
+    const dep = H * (2 / 3)
+    const qRef = s.Cox * 1.5
+    const n = s.Qx.length
+    const wd = (psi: number) => Math.sqrt(Math.max(psi, 0) / 1.5)
+    drawMos(d.ctx, d.pal, {
+      W: d.W,
+      H,
+      dots: d.dots,
+      flashes: d.flashes,
+      nfet: prm.type === 'nfet',
+      oxide: 4 + ((prm.dox - 2e-7) / 18e-7) * 10,
+      channel: (t) => {
+        if (n === 0) return 0
+        const i = Math.min(n - 1, Math.round(t * (n - 1)))
+        return Math.min(14, (s.Qx[i] / qRef) * 14)
+      },
+      depS: 0.12 + 0.45 * wd(s.psix[0] ?? 0) * 0.6,
+      depD: 0.12 + 0.45 * wd(s.psix[n - 1] ?? 0) * 0.6 + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) : 0),
+      pinch: prm.UDS > s.UDSsat && s.a > 0 ? 1 - s.dL / prm.L : null,
+      cut: prm.cut,
+      fade: d.fade,
+    })
+    void dep
+  },
+  drawLens: (l, s) => {
+    const prm = s.params
+    if (l.lens === 'cross' && s.cross) {
+      const cr = s.cross
+      drawCross(l.ctx, l.pal, {
+        W: l.W,
+        H: l.H,
+        y: cr.y,
+        WL: cr.WL,
+        WV: cr.WV,
+        WFn: cr.WFn,
+        WFgate: cr.WFgate,
+        Uox: cr.Uox,
+        n: cr.n,
+        p: cr.p,
+        rho: cr.rho,
+        shadow: null,
+        labels: { gate: m.gate, oxide: m.oxide, substrate: `${m.substrate} · ${m.surface[cr.state]}` },
+      })
+    } else {
+      const shadowFrame = l.shadow
+      drawAlong(l.ctx, l.pal, {
+        W: l.W,
+        H: l.H,
+        frame: l.frame,
+        shadow: shadowFrame,
+        edges: [WELL, 1 - WELL],
+        readhead: WELL + (1 - 2 * WELL) * prm.cut,
+        U: s.Ux,
+        Q: s.Qx,
+        WLs: s.profiles?.WL ?? s.Ux,
+        ch0: WELL,
+        ch1: 1 - WELL,
+        shadowU: shadowFrame ? null : null,
+        labels: { U: 'U', Q: 'Q_K', W: 'W_L' },
+      })
+    }
+  },
+  rows: (s) => [
+    { quantity: 'Uth', formula: 'Uth', value: s.sign * s.Uth },
+    { quantity: 'UDSsat', formula: 'UDSsat', value: s.sign * s.UDSsat },
+    { quantity: 'gm', formula: 'gmMos', value: s.gm },
+  ],
+  marks: (s, c, key) => {
+    void c
+    if (key === 'UGS') return [{ key: 'threshold', at: s.Uth, label: m.marks.threshold }]
+    if (key === 'UDS' && s.a > 0) return [{ key: 'pinch', at: s.UDSsat, label: m.marks.pinch }]
+    return []
+  },
+  drag: { key: 'cut', zone: () => [WELL, 1 - WELL] },
+  badgeAt: () => ({ u: 0.16, bottom: true }),
+  readout: (s) => {
+    const cr = s.cross
+    if (!cr) return []
+    return [
+      { q: 'ψ_s', v: cr.psis },
+      { q: 'n', v: cr.n[0] },
+      { q: 'p', v: cr.p[0] },
+    ]
+  },
+  chart: (key, s, p, c, opts) => mosfetChart(key, s, P(p), c, opts.log),
+  mapAxes: ['UGS', 'UDS', 'L', 'dox', 'NA', 'UBS', 'T'],
+  mapDefault: ['UGS', 'UDS'],
+}
+
+function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constants, log: boolean): ChartSpec {
+  const name = m.charts[key]
+  const sg = s.sign
+  switch (key) {
+    case 'output': {
+      const series: ChartSpec['series'] = []
+      const ugs = [-0.4, -0.2, 0, 0.2, 0.4].map((d) => prm.UGS + d)
+      const satX: number[] = []
+      const satY: number[] = []
+      let lo = 0
+      let hi = 0
+      for (const UGS of ugs) {
+        const xs: number[] = []
+        const ys: number[] = []
+        for (let i = 0; i <= 60; i++) {
+          const UDS = -1 + (6 * i) / 60
+          const st = evaluateMosfet({ ...prm, UGS, UDS }, c, { quick: true })
+          xs.push(UDS)
+          ys.push(st.ID)
+          lo = Math.min(lo, st.ID)
+          hi = Math.max(hi, st.ID)
+        }
+        series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
+        const st = evaluateMosfet({ ...prm, UGS, UDS: Math.max(0, UGS - s.Uth) }, c, { quick: true })
+        satX.push(Math.max(0, UGS - s.Uth))
+        satY.push(st.ID)
+      }
+      series.push({ x: satX, y: satY, color: 'fermi', dashed: true, label: 'U_DSsat' })
+      return {
+        x: { label: sg > 0 ? 'U_DS in V' : '−U_DS in V', min: -1, max: 5 },
+        // die Substratdiode fällt nach unten aus dem Bild; die Kennlinien bleiben lesbar
+        y: { label: sg > 0 ? 'I_D in A/µm' : '−I_D in A/µm', min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
+        series,
+        point: { x: prm.UDS, y: s.ID },
+        description: m.chartDescription(name, `U_DS = ${fmtQ(sg * prm.UDS, 'UDS')}, I_D = ${fmtQ(sg * s.ID, 'ID')}`),
+      }
+    }
+    case 'transfer': {
+      const xs: number[] = []
+      const ys: number[] = []
+      const gm: number[] = []
+      for (let i = 0; i <= 90; i++) {
+        const UGS = -3 + (6 * i) / 90
+        const st = evaluateMosfet({ ...prm, UGS }, c, { quick: true })
+        const st2 = evaluateMosfet({ ...prm, UGS: UGS + 1e-3 }, c, { quick: true })
+        xs.push(MOS_UGS.toS(UGS))
+        ys.push(log ? Math.max(Math.abs(st.Ich), 1e-18) : st.Ich)
+        gm.push(Math.max((st2.Ich - st.Ich) / 1e-3, 1e-18))
+      }
+      const gmb = Math.abs(s.ID) / s.mat.UT
+      return {
+        x: { label: 'U_GS', ticks: voltageTicks(MOS_UGS, [-3, -1, 0, 1, 3]), min: -1, max: 1 },
+        y: { label: log ? '|I_D| in A/µm' : 'I_D in A/µm', log },
+        series: [
+          { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
+          ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m' }]),
+        ],
+        point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.Ich) : s.Ich },
+        scaleToggle: true,
+        note: m.vsBipolar(fmtQ(s.gm, 'gm'), fmtQ(gmb, 'gm')),
+        description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000, loc())} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),
+      }
+    }
+    case 'cv': {
+      const cvr = capacitanceCurve(prm, c)
+      return {
+        x: { label: 'U_GB in V' },
+        y: { label: "C' / C'_ox", min: 0, max: 1.1 },
+        series: [{ x: cvr.points.map((pt) => pt.U), y: cvr.points.map((pt) => pt.C / cvr.Cox), color: 'fg', width: 2 }],
+        point: { x: prm.UGS - prm.UBS, y: (cvr.points.reduce((a, pt) => (Math.abs(pt.U - (prm.UGS - prm.UBS)) < Math.abs(a.U - (prm.UGS - prm.UBS)) ? pt : a)).C) / cvr.Cox },
+        description: m.chartDescription(name, `C′_ox = ${fmtQ(s.Cox, 'Cox')}`),
+      }
+    }
+    default: {
+      const xs: number[] = []
+      const gs: number[] = []
+      const gd: number[] = []
+      const gb: number[] = []
+      for (let i = 0; i <= 60; i++) {
+        const UDS = (5 * i) / 60
+        const st = evaluateMosfet({ ...prm, UDS }, c, { quick: true })
+        xs.push(UDS)
+        gs.push(st.CGS / st.CoxTotal)
+        gd.push(st.CGD / st.CoxTotal)
+        gb.push(st.CGB / st.CoxTotal)
+      }
+      return {
+        x: { label: 'U_DS in V', ticks: voltageTicks(MOS_UDS, [0, 1, 2, 3, 4, 5]).map((t) => ({ v: Number(t.text.replace(',', '.')), text: t.text })) },
+        y: { label: 'C / C_ox', min: 0, max: 1.1 },
+        series: [
+          { x: xs, y: gs, color: 'el', width: 2, label: 'C_GS' },
+          { x: xs, y: gd, color: 'ho', width: 2, label: 'C_GD' },
+          { x: xs, y: gb, color: 'ring', width: 2, label: 'C_GB' },
+        ],
+        point: { x: prm.UDS, y: s.CGS / s.CoxTotal },
+        note: `C_iss = ${fmtQ(s.Ciss, 'CoxTotal')}, C_rss = ${fmtQ(s.Crss, 'CoxTotal')}, C_oss = ${fmtQ(s.Coss, 'CoxTotal')}`,
+        description: m.chartDescription(name, `C_GS = ${fmtQ(s.CGS, 'CoxTotal')}, C_GD = ${fmtQ(s.CGD, 'CoxTotal')}`),
+      }
+    }
+  }
+}

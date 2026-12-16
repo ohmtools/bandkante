@@ -36,10 +36,13 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
   const sign = v < 0 ? '−' : ''
   if (a >= 1e-3 && a < 1e5) {
     const s = Number(a.toPrecision(digits))
-    let str = String(s)
-    if (str.includes('e')) str = s.toFixed(0)
-    return sign + str.replace('.', decimal(locale))
+    if (s >= 1000) return sign + groups(Math.round(s), locale)
+    // drei geltende Stellen, auch mit Nullen am Ende (0,991; 1,00)
+    const str = a.toPrecision(digits)
+    return sign + (str.includes('e') ? String(s) : str).replace('.', decimal(locale))
   }
+  // ganze Zahlen bis 10⁷ mit Tausendertrennung (Zeitlupe 1 : 50 000)
+  if (Number.isInteger(a) && a < 1e7 && String(a).replace(/0+$/, '').length <= digits) return sign + groups(a, locale)
   const exp = Math.floor(Math.log10(a))
   let mant = Number((a / 10 ** exp).toPrecision(digits))
   let e = exp
@@ -49,6 +52,16 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
   }
   const m = String(Number(mant.toPrecision(digits))).replace('.', decimal(locale))
   return `${sign}${m === '1' ? '' : `${m}·`}10${superscript(e)}`
+}
+
+/** Wie formatNumber, aber ohne Nullen am Ende (Skalen, Achsen) */
+export function formatTrim(v: number, locale: string): string {
+  const s = formatNumber(v, locale)
+  return s.includes('·') ? s : s.replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '')
+}
+
+function groups(n: number, locale: string): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'de' ? '\u202f' : ',')
 }
 
 /** Wert mit Einheit, in der passenden Einheit der Größe */

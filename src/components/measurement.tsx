@@ -1,0 +1,138 @@
+import { ChevronDown } from 'lucide-react'
+import { useMemo, useState } from 'react'
+
+import { Computed, formatRef } from '@/components/bench/fields'
+import { Chart } from '@/components/chart'
+import { Popup, PopupItem } from '@/components/ohmtools/popup'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { m } from '@/i18n'
+import type { Constants } from '@/lib/constants'
+import { effectOf } from '@/lib/effects'
+import { shownRecombination } from '@/lib/plans'
+import type { BipolarState } from '@/lib/sims/bipolar'
+import type { Detected } from '@/lib/sims/common'
+import type { Params, SimUI } from '@/sims/types'
+
+/**
+ * Seitenleiste „Messung“: ein Diagramm (der Titel wählt es), die Karte „Effekt“ mit Erklärung, Seite
+ * und bis zu zwei Hinweisen, darunter drei Werte; jeder Wert öffnet beim Tippen seine Formel.
+ */
+export function MeasurementPanel({
+  ui,
+  state,
+  params,
+  constants,
+  detected,
+  chart,
+  setChart,
+  shadow,
+  storage,
+}: {
+  ui: SimUI<unknown>
+  state: unknown
+  params: Params
+  constants: Constants
+  detected: Detected
+  chart: string
+  setChart: (c: string) => void
+  shadow: { params: Params; state: unknown } | null
+  storage: boolean
+}) {
+  const [log, setLog] = useState(true)
+  const key = ui.charts.includes(chart) ? chart : ui.charts[0]
+  const spec = useMemo(() => ui.chart(key, state, params, constants, { log }), [ui, key, state, params, constants, log])
+  const shadowSpec = useMemo(() => (shadow ? ui.chart(key, shadow.state, shadow.params, constants, { log }) : null), [ui, key, shadow, constants, log])
+  return (
+    <div className="flex flex-col gap-2 pb-4">
+      <div className="flex flex-col gap-2 rounded-lg border bg-card px-3 pt-1 pb-3">
+        <div className="flex h-11 items-center justify-between gap-2">
+          <Popup
+            kind="menu"
+            title={m.chartChoose}
+            checks
+            trigger={
+              <button type="button" className="-ml-1 flex h-11 items-center gap-1 rounded-md px-1 font-semibold hover:bg-accent" aria-label={`${m.chartChoose}: ${m.charts[key]}`}>
+                {m.charts[key]}
+                <ChevronDown className="size-4 text-muted-foreground" />
+              </button>
+            }
+          >
+            {ui.charts.map((c) => (
+              <PopupItem key={c} checked={c === key} onSelect={() => setChart(c)}>
+                {m.charts[c]}
+              </PopupItem>
+            ))}
+          </Popup>
+          {spec.scaleToggle && (
+            <Tabs value={log ? 'log' : 'lin'} onValueChange={(v) => setLog(v === 'log')}>
+              <TabsList aria-label={m.scale}>
+                <TabsTrigger value="lin">{m.linear}</TabsTrigger>
+                <TabsTrigger value="log">{m.log}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+        </div>
+        <Chart spec={spec} shadow={shadowSpec} />
+        {spec.note && <p className="text-xs text-muted-foreground">{spec.note}</p>}
+        <p className="sr-only">{spec.description}</p>
+      </div>
+      <EffectCard ui={ui} state={state} detected={detected} storage={storage} />
+      <div className="flex flex-col">
+        {ui.rows(state).map((r, i) => (
+          <div key={r.quantity} className={i ? 'flex h-10 items-center justify-between gap-2 border-t' : 'flex h-10 items-center justify-between gap-2'}>
+            <span className="truncate">{r.label ?? m.quantityNames[r.quantity]}</span>
+            <Computed formula={r.formula} quantity={r.quantity} value={r.value} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Karte „Effekt“: roter Punkt, Name des Falls, Erklärung, Seite; darunter bis zu zwei Hinweise */
+export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown>; state: unknown; detected: Detected; storage: boolean }) {
+  const key = storage ? 'storage' : detected.case
+  const t = m.effects[`${ui.sim}.${key}`]
+  const eff = effectOf(ui.sim, key)
+  const hints = detected.hints.filter((h) => h !== key && m.effects[`${ui.sim}.${h}`]).slice(0, 2)
+  let extra: string | null = null
+  if (ui.sim === 'bipolar') {
+    const s = state as BipolarState
+    const r = shownRecombination(s.alphaT)
+    const real = formatShare(r.real)
+    if (r.exaggerated && (detected.case === 'active' || detected.case === 'saturation')) extra = m.recombinedShown(m.oneIn('20'), real)
+    else if (r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real))
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">
+      <div className="flex items-center gap-2">
+        <span className="size-2 shrink-0 rounded-full bg-red" />
+        <span className="font-semibold">{t?.title ?? key}</span>
+        {eff && <span className="ml-auto font-mono text-xs text-muted-foreground">{eff.id}</span>}
+      </div>
+      {t && <p>{t.text}</p>}
+      {extra && <p className="text-xs">{extra}</p>}
+      {eff && <p className="font-mono text-xs text-muted-foreground">{formatRef(eff.ref)}</p>}
+      {hints.map((h) => {
+        const ht = m.effects[`${ui.sim}.${h}`]
+        const he = effectOf(ui.sim, h)
+        return (
+          <div key={h} className="border-t pt-2 text-xs">
+            <span className="font-medium">{ht.title}</span>
+            {he && <span className="ml-1 font-mono text-muted-foreground">{he.id}</span>}
+            <p className="text-muted-foreground">{ht.text}</p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Anteil als „3 von 10 000“ */
+export function formatShare(x: number): string {
+  if (x <= 0) return '0'
+  if (x >= 0.05) return `${Math.round(x * 100)} %`
+  const denom = 10 ** Math.ceil(-Math.log10(x) + 1)
+  const k = Math.round(x * denom)
+  return m.nIn(String(k), denom.toLocaleString())
+}

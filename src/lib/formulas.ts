@@ -1,0 +1,159 @@
+// Formel zum Wert (Abschnitt 7): je berechnetem Wert die Formel aus der Umsetzungsanweisung (KaTeX),
+// eine Vorlage, in die die aktuellen Zahlen eingesetzt werden, die Seite im Skript und die Größen
+// der Legende. Werte kommen aus `values` der jeweiligen Simulation (Schlüssel wie in
+// `src/lib/quantities.ts` oder Konstanten aus dem Register).
+
+export type FormulaVar = { key: string; kind: 'param' | 'const' | 'computed' }
+
+export type Formula = {
+  /** Schlüssel der Größe, die herauskommt */
+  result: string
+  tex: string
+  /** Vorlage mit {schlüssel} für eingesetzte Zahlen (TeX) */
+  sub: string
+  ref: string
+  vars: FormulaVar[]
+}
+
+const p = (key: string): FormulaVar => ({ key, kind: 'param' })
+const k = (key: string): FormulaVar => ({ key, kind: 'const' })
+const c = (key: string): FormulaVar => ({ key, kind: 'computed' })
+
+export const FORMULAS: Record<string, Formula> = {
+  UT: { result: 'UT', tex: 'U_T = \\frac{k\\,T}{q}', sub: 'U_T = \\frac{{k} \\cdot {T}}{{q}}', ref: 'S. 81', vars: [k('k'), p('T'), k('q')] },
+  ni: {
+    result: 'ni',
+    tex: 'n_i = \\sqrt{N_L N_V}\\;e^{-W_g/2kT}',
+    sub: 'n_i = \\sqrt{{NLT} \\cdot {NVT}}\\;e^{-{Wg}/(2 \\cdot {kT})}',
+    ref: 'S. 34–44',
+    vars: [c('NLT'), c('NVT'), k('Wg'), c('kT')],
+  },
+  p0n: { result: 'p0', tex: 'p = \\frac{n_i^2}{N_D}', sub: 'p = \\frac{({ni})^2}{{ND}}', ref: 'S. 49–53', vars: [c('ni'), p('ND')] },
+  n0p: { result: 'n0', tex: 'n = \\frac{n_i^2}{N_A}', sub: 'n = \\frac{({ni})^2}{{NA}}', ref: 'S. 49–53', vars: [c('ni'), p('NA')] },
+  sigma: {
+    result: 'sigma',
+    tex: '\\sigma = q\\,(n\\mu_n + p\\mu_p)',
+    sub: '\\sigma = {q} \\cdot ({n} \\cdot {mun} + {p} \\cdot {mup})',
+    ref: 'S. 73',
+    vars: [k('q'), c('n'), c('mun'), c('p'), c('mup')],
+  },
+  Dp: { result: 'Dp', tex: 'D_p = U_T\\,\\mu_p', sub: 'D_p = {UT} \\cdot {mup}', ref: 'S. 79, 92', vars: [c('UT'), c('mup')] },
+  Dn: { result: 'Dn', tex: 'D_n = U_T\\,\\mu_n', sub: 'D_n = {UT} \\cdot {mun}', ref: 'S. 79, 92', vars: [c('UT'), c('mun')] },
+  Lp: { result: 'Lp', tex: 'L_p = \\sqrt{D_p\\,\\tau_p}', sub: 'L_p = \\sqrt{{Dp} \\cdot {taup}}', ref: 'S. 92', vars: [c('Dp'), c('taup')] },
+  Ln: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{Dn} \\cdot {taun}}', ref: 'S. 92', vars: [c('Dn'), c('taun')] },
+  Ldiff: { result: 'Ldiff', tex: 'L = \\sqrt{D\\,\\tau}', sub: 'L = \\sqrt{{Da} \\cdot {tau}}', ref: 'S. 92', vars: [c('Da'), c('tau')] },
+  taup: { result: 'taup', tex: '\\tau = \\frac{\\tau_0}{1+N/N_\\tau}', sub: '\\tau = \\frac{{tau0}}{1+{Nside}/{Ntau}}', ref: 'S. 84–92', vars: [p('tau0'), c('Nside'), k('Ntau')] },
+  UD: {
+    result: 'UD',
+    tex: 'U_D = U_T\\ln\\frac{N_A N_D}{n_i^2}',
+    sub: 'U_D = {UT} \\cdot \\ln\\frac{{NA} \\cdot {ND}}{({ni})^2}',
+    ref: 'S. 116–119',
+    vars: [c('UT'), p('NA'), p('ND'), c('ni')],
+  },
+  UDs: {
+    result: 'UD',
+    tex: 'U_D = \\Phi_B-\\frac{W_L-W_F}{q}',
+    sub: 'U_D = {PhiB} - {UT} \\cdot \\ln\\frac{{NLT}}{{ND}}',
+    ref: 'S. 175–178',
+    vars: [k('PhiB'), c('UT'), c('NLT'), p('ND')],
+  },
+  barrier: { result: 'barrier', tex: 'U_D - U', sub: '{UD} - ({Uj})', ref: 'S. 117', vars: [c('UD'), c('Uj')] },
+  w: {
+    result: 'w',
+    tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q}\\,(U_D-U)\\left(\\frac1{N_D}+\\frac1{N_A}\\right)}',
+    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q}} \\cdot ({UD} - ({Uj})) \\cdot \\left(\\frac1{{ND}}+\\frac1{{NA}}\\right)}',
+    ref: 'S. 118–122',
+    vars: [k('eps0'), k('epsr'), k('q'), c('UD'), c('Uj'), p('ND'), p('NA')],
+  },
+  Emax: {
+    result: 'Emax',
+    tex: '|E|_{max} = \\frac{q N_D w_n}{\\varepsilon_0\\varepsilon_r}',
+    sub: '|E|_{max} = \\frac{{q} \\cdot {ND} \\cdot {wn}}{{eps0} \\cdot {epsr}}',
+    ref: 'S. 110–112',
+    vars: [k('q'), p('ND'), c('wn'), k('eps0'), k('epsr')],
+  },
+  Cs: { result: 'Cs', tex: "C'_s = \\frac{\\varepsilon_0\\varepsilon_r}{w}", sub: "C'_s = \\frac{{eps0} \\cdot {epsr}}{{w}}", ref: 'S. 154–161', vars: [k('eps0'), k('epsr'), c('w')] },
+  j: {
+    result: 'j',
+    tex: 'j = j_s\\left(e^{U/U_T}-1\\right) + j_{RLZ} + j_{BR} + j_T + j_{ph}',
+    sub: 'j = {js} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) + \\ldots',
+    ref: 'S. 120–140',
+    vars: [c('js'), c('Uj'), c('UT')],
+  },
+  js: {
+    result: 'js',
+    tex: 'j_s = \\frac{qD_pp_{n0}}{L_p\\tanh(W_n\'/L_p)}+\\frac{qD_nn_{p0}}{L_n\\tanh(W_p\'/L_n)}',
+    sub: 'j_s = \\frac{{q} \\cdot {Dp} \\cdot {pn0}}{{LpEff}}+\\frac{{q} \\cdot {Dn} \\cdot {np0}}{{LnEff}}',
+    ref: 'S. 120–128, 189',
+    vars: [k('q'), c('Dp'), c('pn0'), c('LpEff'), c('Dn'), c('np0'), c('LnEff')],
+  },
+  gd: { result: 'gd', tex: "g'_d = \\frac{dj}{dU} \\approx \\frac{j}{U_T}", sub: "g'_d \\approx \\frac{{j}}{{UT}}", ref: 'S. 150–153', vars: [c('j'), c('UT')] },
+  CD: { result: 'CD', tex: "C'_D = \\tau\\,g'_d", sub: "C'_D = {taup} \\cdot {gd}", ref: 'S. 154–157', vars: [c('taup'), c('gd')] },
+  UBR: {
+    result: 'UBR',
+    tex: 'U_{BR} = 60\\,\\mathrm V\\left(\\frac{W_g}{1{,}1\\,\\mathrm{eV}}\\right)^{3/2}\\left(\\frac{N_{eff}}{10^{16}\\,\\mathrm{cm^{-3}}}\\right)^{-3/4}',
+    sub: 'U_{BR} = {UBR0} \\cdot \\left(\\frac{{Wg}}{{WgBR}}\\right)^{{expBRg}} \\cdot \\left(\\frac{{Neff}}{{NBR}}\\right)^{-{expBRN}}',
+    ref: 'S. 143–149',
+    vars: [k('UBR0'), k('Wg'), k('WgBR'), k('expBRg'), c('Neff'), k('NBR'), k('expBRN')],
+  },
+  lambda: { result: 'lambda', tex: '\\lambda = \\frac{h\\,c}{W_g}', sub: '\\lambda = \\frac{{h} \\cdot {c}}{{Wg} \\cdot {q}}', ref: 'S. 86, 180', vars: [k('h'), k('c'), k('Wg'), k('q')] },
+  // Bipolartransistor
+  wB: {
+    result: 'wB',
+    tex: 'w_B = W_B - w_{BE,B} - w_{BC,B}',
+    sub: 'w_B = {WB} - {bBE} - {bBC}',
+    ref: 'S. 201–202',
+    vars: [p('WB'), c('bBE'), c('bBC')],
+  },
+  B: { result: 'B', tex: 'B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}', sub: 'B = \\frac{{jC}}{{jB}}', ref: 'S. 198, 205', vars: [c('jC'), c('jB')] },
+  Bshort: {
+    result: 'B',
+    tex: '\\frac1B \\approx \\frac{D_p\\,w_B\\,N_A^B}{D_n\\,L_p\\,N_D^E}+\\frac{w_B^2}{2L_{nB}^2}',
+    sub: '\\frac1B \\approx \\frac{{DE} \\cdot {wB} \\cdot {NB}}{{DB} \\cdot {LE} \\cdot {NE}}+\\frac{({wB})^2}{2 \\cdot ({LB})^2}',
+    ref: 'S. 205',
+    vars: [c('DE'), c('wB'), p('NB'), c('DB'), c('LE'), p('NE'), c('LB')],
+  },
+  gamma: { result: 'gamma', tex: '\\gamma = \\frac{j_{nE}}{j_E}', sub: '\\gamma = \\frac{{jnE}}{{jE}}', ref: 'S. 190', vars: [c('jnE'), c('jE')] },
+  alphaT: {
+    result: 'alphaT',
+    tex: '\\alpha_T = \\frac{j_{nC}}{j_{nE}} = \\frac{1}{\\cosh(w_B/L_n)}',
+    sub: '\\alpha_T = \\frac{1}{\\cosh({wB}/{LB})}',
+    ref: 'S. 191',
+    vars: [c('wB'), c('LB')],
+  },
+  gm: { result: 'gm', tex: 'g_m = \\frac{dI_C}{dU_{BE}} \\approx \\frac{I_C}{U_T}', sub: 'g_m \\approx \\frac{{jC}}{{UT}}', ref: 'S. 213–216', vars: [c('jC'), c('UT')] },
+  rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{I_B}', sub: 'r_{BE} = \\frac{{UT}}{{jB}}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
+  rCE: { result: 'rCE', tex: 'r_{CE} \\approx \\frac{U_{ea}}{I_C}', sub: 'r_{CE} \\approx \\frac{{Uea}}{{jC}}', ref: 'S. 201–202', vars: [c('Uea'), c('jC')] },
+  fT: { result: 'fT', tex: 'f_T \\approx \\beta_0\\,f_\\beta,\\quad f_\\beta = \\frac{1}{2\\pi r_{BE}C}', sub: 'f_T \\approx {beta} \\cdot {fbeta}', ref: 'S. 228–231', vars: [c('beta'), c('fbeta')] },
+  LB: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{DB} \\cdot {tauB}}', ref: 'S. 92', vars: [c('DB'), c('tauB')] },
+  // MOSFET
+  Cox: { result: 'Cox', tex: "C'_{ox} = \\frac{\\varepsilon_0\\varepsilon_{ox}}{d_{ox}}", sub: "C'_{ox} = \\frac{{eps0} \\cdot {epsox}}{{dox}}", ref: 'S. 264', vars: [k('eps0'), k('epsox'), p('dox')] },
+  CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },
+  Uth: {
+    result: 'Uth',
+    tex: 'U_{th} = U_{t0}+\\gamma\\left(\\sqrt{2\\varphi_b-U_{BS}}-\\sqrt{2\\varphi_b}\\right)-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)',
+    sub: 'U_{th} = {Ut0} + {gammaBody} \\cdot \\left(\\sqrt{2 \\cdot {phib} - ({UBS})}-\\sqrt{2 \\cdot {phib}}\\right) - {sigmaD} \\cdot {UDS} + {cT} \\cdot ({T} - 300)',
+    ref: 'S. 301–304, 321',
+    vars: [c('Ut0'), c('gammaBody'), c('phib'), p('UBS'), c('sigmaD'), p('UDS'), k('cT'), p('T')],
+  },
+  Ut0: {
+    result: 'Ut0',
+    tex: "U_{t0} = \\Phi_{MH}+\\varphi_b+\\gamma\\sqrt{2\\varphi_b}-\\frac{q\\,N_K\\,d_K}{C'_{ox}}",
+    sub: "U_{t0} = {PhiMH} + {phib} + {gammaBody} \\cdot \\sqrt{2 \\cdot {phib}} - \\frac{{q} \\cdot {NK} \\cdot {dK}}{{Cox}}",
+    ref: 'S. 264, 321',
+    vars: [k('PhiMH'), c('phib'), c('gammaBody'), k('q'), p('NK'), k('dK'), c('Cox')],
+  },
+  phib: { result: 'phib', tex: '\\varphi_b = U_T\\ln\\frac{N_A}{n_i}', sub: '\\varphi_b = {UT} \\cdot \\ln\\frac{{NA}}{{ni}}', ref: 'S. 321', vars: [c('UT'), p('NA'), c('ni')] },
+  ID: {
+    result: 'ID',
+    tex: 'I_D = \\frac K2\\left[F(U_{GS}-U_{th})^2-F(U_{GS}-U_{th}-U_{DS})^2\\right](1+\\lambda U_{DS})',
+    sub: 'I_D = \\frac{{K}}{2} \\cdot \\left[F({a})^2 - F({a} - ({UDS}))^2\\right] \\cdot (1 + {lambdaM} \\cdot {UDS})',
+    ref: 'S. 270–282, 320',
+    vars: [c('K'), c('a'), p('UDS'), c('lambdaM')],
+  },
+  K: { result: 'K', tex: "K = \\mu_n\\,C'_{ox}\\,\\frac WL", sub: "K = {muCh} \\cdot {Cox} \\cdot \\frac{{W}}{{L}}", ref: 'S. 278–280', vars: [c('muCh'), c('Cox'), c('W'), p('L')] },
+  UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = U_{GS}-U_{th}', sub: 'U_{DSsat} = {UGS} - {Uth}', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
+  gmMos: { result: 'gm', tex: 'g_m = K\\,(U_{GS}-U_{th}) = \\sqrt{2KI_D}', sub: 'g_m = \\sqrt{2 \\cdot {K} \\cdot {ID}}', ref: 'S. 278', vars: [c('K'), c('ID')] },
+  Eox: { result: 'Eox', tex: 'E_{ox} = \\frac{U_{ox}}{d_{ox}}', sub: 'E_{ox} = \\frac{{Uox}}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
+  S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
+}

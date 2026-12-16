@@ -171,6 +171,38 @@ export const QUANTITIES = {
   psis: q('\\psi_s', 'ψ_s', V),
   S: q('S', 'S', one('mV/dec')),
   Tj: q('T_j', 'T_j', one('K')),
+  // Hilfsgrößen der Formeln
+  NLT: q('N_L', 'N_L', DENS),
+  NVT: q('N_V', 'N_V', DENS),
+  kT: q('kT', 'kT', one('eV')),
+  Nside: q('N', 'N', DENS),
+  pn0: q('p_{n0}', 'p_n0', DENS),
+  np0: q('n_{p0}', 'n_p0', DENS),
+  LpEff: q("L_p\\tanh(W_n'/L_p)", 'L_p·tanh', LEN),
+  LnEff: q("L_n\\tanh(W_p'/L_n)", 'L_n·tanh', LEN),
+  Uj: q('U', 'U', V),
+  Neff: q('N_{eff}', 'N_eff', DENS),
+  bBE: q('w_{BE,B}', 'w_BE,B', LEN),
+  bBC: q('w_{BC,B}', 'w_BC,B', LEN),
+  DE: q('D_p', 'D_p', one('cm²/s')),
+  DB: q('D_n', 'D_n', one('cm²/s')),
+  LE: q('L_p', 'L_p', LEN),
+  LB: q('L_n', 'L_n', LEN),
+  tauB: q('\\tau_n', 'τ_n', TIME),
+  jnE: q('j_{nE}', 'j_nE', JD),
+  beta: q('\\beta_0', 'β₀', none),
+  Ut0: q('U_{t0}', 'U_t0', V),
+  sigmaD: q('\\sigma', 'σ', none),
+  a: q('U_{GS}-U_{th}', 'U_GS − U_th', V),
+  lambdaM: q('\\lambda', 'λ', one('1/V')),
+  muCh: q('\\mu_n', 'μ_n', one('cm²/(V·s)')),
+  W: q('W', 'W', LEN),
+  Uox: q('U_{ox}', 'U_ox', V),
+  m: q('m', 'm', none),
+  Da: q('D', 'D', one('cm²/s')),
+  tauMain: q('\\tau', 'τ', TIME),
+  jG: q('j_G', 'j_G', JD),
+  IBD: q('I_{BD}', 'I_BD', CUR),
 } as const satisfies Record<string, Quantity>
 
 export type QuantityKey = keyof typeof QUANTITIES
@@ -178,6 +210,7 @@ export type QuantityKey = keyof typeof QUANTITIES
 /** Die passende Einheit für einen Wert: die größte, in der er mindestens 1 ist */
 export function pickUnit(units: readonly Unit[], v: number): Unit {
   const a = Math.abs(v)
+  if (a === 0 || !Number.isFinite(a)) return units.find((u) => u.factor === 1) ?? units[0]
   let best = units[0]
   for (const u of units) if (a >= u.factor * 0.9995) best = u
   return best

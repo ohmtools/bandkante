@@ -1,0 +1,265 @@
+// Bipolartransistor auf der Werkbank.
+import { fmtQ } from '@/components/bench/fields'
+import { getLocale, m } from '@/i18n'
+import { cv, type Constants } from '@/lib/constants'
+import { drawBar } from '@/lib/draw/device'
+import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
+import { frameAt } from '@/lib/frame'
+import { formatNumber } from '@/lib/format'
+import { bipolarPlan, shownRecombination } from '@/lib/plans'
+import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
+import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
+import { bipolarFrame } from '@/lib/view'
+import { voltageTicks } from '@/sims/junction'
+import type { ChartSpec, Params, SimUI } from '@/sims/types'
+
+const P = (p: Params) => p as unknown as BipolarParams
+const loc = () => getLocale()
+
+export const bipolarUI: SimUI<BipolarState> = {
+  sim: 'bipolar',
+  initial: BIPOLAR_INITIAL as unknown as Params,
+  evaluate: (p, c, opts) => evaluateBipolar(P(p), c, opts),
+  detect: detectBipolar,
+  frame: bipolarFrame,
+  plan: bipolarPlan,
+  tauMain: (s) => s.tauMain,
+  values: (s, c) => ({
+    T: s.params.T,
+    NE: s.params.NE,
+    NB: s.params.NB,
+    NC: s.params.NC,
+    WB: s.params.WB,
+    UT: s.mat.UT,
+    ni: s.mat.ni,
+    wB: s.wB,
+    bBE: s.bBE,
+    bBC: s.bBC,
+    DE: s.DE,
+    DB: s.DB,
+    LE: s.LE,
+    LB: s.LB,
+    Ln: s.LB,
+    tauB: s.tauB,
+    jE: s.sign * s.j.E,
+    jB: s.sign * s.j.B,
+    jC: s.sign * s.j.C,
+    jnE: s.sign * s.j.nE,
+    B: s.B,
+    gamma: s.gamma,
+    alphaT: s.alphaT,
+    AV: s.AV,
+    gm: s.gm,
+    rBE: s.rBE,
+    rCE: s.rCE,
+    Uea: s.Uea,
+    beta: s.beta,
+    fbeta: s.fbeta,
+    fT: s.fT,
+    q: cv(c, 'q'),
+  }),
+  lenses: ['bands', 'densities', 'currents', 'field'],
+  charts: ['output', 'transfer', 'betaIc', 'betaF'],
+  head: [
+    { kind: 'slider', key: 'NE', label: () => m.emitter },
+    { kind: 'slider', key: 'NB', label: () => m.base },
+    { kind: 'slider', key: 'NC', label: () => m.collector },
+  ],
+  tiles: [
+    { kind: 'toggle', key: 'type', label: () => m.type, text: (v) => v },
+    { kind: 'lifetime' },
+  ],
+  handles: [
+    { key: 'WE', edge: 0, side: 'left', label: () => m.quantityNames.WE },
+    { key: 'WB', edge: 3, side: 'left', strong: true, label: () => m.quantityNames.WB },
+    { key: 'WC', edge: 4, side: 'right', label: () => m.quantityNames.WC },
+  ],
+  sources: [
+    { key: 'UBE', at: 'left', label: () => m.srcBE },
+    { key: 'UCE', at: 'right', label: () => m.srcCE },
+  ],
+  badges: [
+    { scalar: 'jE', quantity: 'jE', formula: 'B', at: 'left', prefix: 'j_E' },
+    { scalar: 'jB', quantity: 'jB', formula: 'rBE', at: 'base', prefix: 'j_B' },
+    { scalar: 'jC', quantity: 'jC', formula: 'gm', at: 'right', prefix: 'j_C' },
+  ],
+  lensHint: (s, lens) => {
+    if (lens === 'currents' || lens === 'densities') {
+      const r = shownRecombination(s.alphaT)
+      if (r.exaggerated) return m.sideExaggerated
+    }
+    return m.rlzStretched
+  },
+  newDevice: (a, b) => ['type', 'NE', 'NB', 'NC', 'WE', 'WC'].some((k) => a[k] !== b[k]),
+  drawDevice: (d, s) => {
+    const npn = s.params.type === 'npn'
+    const z = d.frame.zones
+    const L = s.LB
+    const baseDrawn = z[2].u1 - z[2].u0
+    const lenU = s.wB > 0 ? (L / s.wB) * baseDrawn : 0
+    drawBar(d.ctx, d.pal, {
+      W: d.W,
+      H: d.H,
+      frame: d.frame,
+      dots: d.dots,
+      flashes: d.flashes,
+      ions: (zone, u) => {
+        const outer: 'A' | 'D' = npn ? 'D' : 'A'
+        const inner: 'A' | 'D' = npn ? 'A' : 'D'
+        if (zone.kind === 'rlz') {
+          const j1 = (z[1].u0 + z[1].u1) / 2
+          void j1
+          const inBaseSide = zone === z[1] ? u > (z[1].u0 + z[1].u1) / 2 - (z[1].u1 - z[1].u0) * 0.4 : u < (z[3].u0 + z[3].u1) / 2 + (z[3].u1 - z[3].u0) * 0.1
+          return inBaseSide ? inner : outer
+        }
+        return zone.kind === (npn ? 'p' : 'n') ? inner : outer
+      },
+      readhead: d.readhead,
+      fade: d.fade,
+      arrow: s.wB > 0 ? { u: z[2].u0, len: Math.min(lenU, baseDrawn * 1.25), broken: lenU > baseDrawn * 1.25, label: npn ? 'L_n' : 'L_p' } : undefined,
+    })
+  },
+  drawLens: (l, s) => {
+    const z = l.frame.zones
+    const edges = [z[1].u0, z[1].u1, z[3].u0, z[3].u1]
+    const base = { W: l.W, H: l.H, frame: l.frame, shadow: l.shadow, edges, readhead: l.readhead }
+    if (l.lens === 'bands') drawBands(l.ctx, l.pal, { ...base, dots: l.dots })
+    else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
+    else if (l.lens === 'currents') {
+      const r = shownRecombination(s.alphaT)
+      const jE = Math.max(Math.abs(s.j.E), 1e-30)
+      const exaggerate = r.exaggerated
+      const two = Math.abs(s.j.pE) / jE
+      const three = exaggerate ? r.shown : r.real
+      const four = Math.abs(s.j.genBC) / jE
+      drawCurrents(l.ctx, l.pal, {
+        ...base,
+        parts: { one: Math.max(0, 1 - three - two), two: exaggerate ? Math.max(two, 0.05) : two, three, four: exaggerate ? Math.max(four, 0.04) : four },
+        base: [z[2].u0, z[2].u1],
+        labels: ['①', '②', '③', '④'],
+      })
+    } else drawDensities(l.ctx, l.pal, { ...base, ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
+  },
+  rows: (s) => [
+    { quantity: 'B', formula: 'B', value: s.B },
+    { quantity: 'gamma', formula: 'gamma', value: s.gamma },
+    { quantity: 'alphaT', formula: 'alphaT', value: s.alphaT },
+  ],
+  marks: (s, c, key) => {
+    if (key !== 'UCE') return []
+    const out: { key: string; at: number; label: string }[] = [{ key: 'satBorder', at: s.params.UBE, label: m.marks.satBorder }]
+    const pt = s.params.UBE + s.Upt
+    if (pt > -2 && pt < 10) out.push({ key: 'punch', at: pt, label: m.marks.punch })
+    void c
+    return out
+  },
+  badgeAt: (f) => ({ u: (f.zones[2].u0 + f.zones[2].u1) / 2, bottom: false }),
+  readout: (s, f, u) => [
+    { q: 'n', v: frameAt(f, 'n', u) },
+    { q: 'p', v: frameAt(f, 'p', u) },
+    { q: 'E', v: frameAt(f, 'E', u) },
+    { q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) },
+  ].slice(0, s ? 4 : 0),
+  chart: (key, s, p, c, opts) => bipolarChart(key, s, P(p), c, opts.log),
+  mapAxes: ['UBE', 'UBC', 'WB', 'NB', 'T'],
+  mapDefault: ['UBE', 'UBC'],
+}
+
+function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Constants, log: boolean): ChartSpec {
+  const name = m.charts[key]
+  const sg = s.sign
+  switch (key) {
+    case 'output': {
+      const series: ChartSpec['series'] = []
+      const ubes = [-0.06, -0.03, 0, 0.03, 0.06].map((d) => prm.UBE + d)
+      let top = 0
+      for (const UBE of ubes) {
+        const xs: number[] = []
+        const ys: number[] = []
+        for (let i = 0; i <= 60; i++) {
+          const UCE = (10 * i) / 60
+          const st = evaluateBipolar({ ...prm, UBE, UCE }, c, { quick: true })
+          xs.push(UCE)
+          ys.push(st.j.C)
+          top = Math.max(top, st.j.C)
+        }
+        series.push({ x: xs, y: ys, color: UBE === prm.UBE ? 'fg' : 'ring', width: UBE === prm.UBE ? 2 : 1 })
+      }
+      // Verlängerung bis U_ea
+      if (Number.isFinite(s.Uea) && s.Uea > 0 && s.Uea < 1e4) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.C], color: 'ring', dashed: true })
+      return {
+        x: { label: sg > 0 ? 'U_CE in V' : '−U_CE in V', min: Number.isFinite(s.Uea) && s.Uea < 60 ? -s.Uea : 0, max: 10 },
+        y: { label: sg > 0 ? 'j_C in A/cm²' : '−j_C in A/cm²', min: 0, max: top * 1.1 },
+        series,
+        point: { x: prm.UCE, y: s.j.C },
+        guides: Number.isFinite(s.Uea) && s.Uea < 60 ? [{ x: -s.Uea, text: `U_ea = ${fmtQ(s.Uea, 'Uea')}` }] : [],
+        description: m.chartDescription(name, `U_CE = ${fmtQ(sg * prm.UCE, 'UCE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}, U_ea = ${fmtQ(s.Uea, 'Uea')}`),
+      }
+    }
+    case 'transfer': {
+      const xs: number[] = []
+      const jc: number[] = []
+      const jb: number[] = []
+      for (let i = 0; i <= 80; i++) {
+        const sPos = (i / 80) * 1
+        const UBE = BIPOLAR_UBE.toU(sPos)
+        const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
+        xs.push(sPos)
+        jc.push(log ? Math.max(Math.abs(st.j.C), 1e-20) : st.j.C)
+        jb.push(log ? Math.max(Math.abs(st.j.B), 1e-20) : st.j.B)
+      }
+      return {
+        x: { label: 'U_BE', ticks: voltageTicks(BIPOLAR_UBE, [0, 0.3, 0.6, 0.9]), min: 0, max: 1 },
+        y: { label: 'j in A/cm²', log },
+        series: [
+          { x: xs, y: jc, color: 'fg', width: 2, label: 'j_C' },
+          { x: xs, y: jb, color: 'fermi', width: 2, label: 'j_B' },
+        ],
+        point: { x: BIPOLAR_UBE.toS(prm.UBE), y: log ? Math.abs(s.j.C) : s.j.C },
+        scaleToggle: true,
+        description: m.chartDescription(name, `U_BE = ${fmtQ(sg * prm.UBE, 'UBE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}, j_B = ${fmtQ(sg * s.j.B, 'jB')}`),
+      }
+    }
+    case 'betaIc': {
+      const xs: number[] = []
+      const ys: number[] = []
+      for (let i = 0; i <= 80; i++) {
+        const UBE = 0.2 + (0.75 * i) / 80
+        const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
+        if (st.j.C > 0 && st.B > 0) {
+          xs.push(st.j.C)
+          ys.push(st.B)
+        }
+      }
+      return {
+        x: { label: 'j_C in A/cm²', log: true },
+        y: { label: 'B', min: 0 },
+        series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
+        point: s.j.C > 0 ? { x: s.j.C, y: s.B } : undefined,
+        description: m.chartDescription(name, `B = ${formatNumber(s.B, loc())}`),
+      }
+    }
+    default: {
+      const xs: number[] = []
+      const ys: number[] = []
+      const b0 = s.beta
+      for (let i = 0; i <= 80; i++) {
+        const f = 10 ** (3 + (9 * i) / 80)
+        xs.push(f)
+        ys.push(b0 / Math.sqrt(1 + (f / s.fbeta) ** 2))
+      }
+      return {
+        x: { label: 'f in Hz', log: true },
+        y: { label: '|β|', log: true },
+        series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
+        guides: [
+          { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}` },
+          { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}` },
+        ],
+        description: m.chartDescription(name, `β₀ = ${formatNumber(b0, loc())}, f_β = ${fmtQ(s.fbeta, 'fbeta')}, f_T = ${fmtQ(s.fT, 'fT')}`),
+      }
+    }
+  }
+}
+
+export const bipolarTicks = { UBE: () => voltageTicks(BIPOLAR_UBE, [-5, -1, 0, 0.6, 0.9]), UCE: () => voltageTicks(BIPOLAR_UCE, [-2, 0, 1, 5, 10]) }

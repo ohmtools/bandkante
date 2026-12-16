@@ -90,8 +90,8 @@ export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceS
   }
   if (sc.glow && sc.glow.strength > 0) {
     const cx = sc.glow.u * W
-    const g = ctx.createRadialGradient(cx, H / 2, 2, cx, H / 2, H * 0.7)
-    const a = Math.min(0.7, sc.glow.strength)
+    const g = ctx.createRadialGradient(cx, H / 2, 2, cx, H / 2, H * (sc.glow.heat ? 0.35 : 0.7))
+    const a = Math.min(sc.glow.heat ? 0.25 : 0.7, sc.glow.strength * (sc.glow.heat ? 0.4 : 1))
     g.addColorStop(0, alpha(sc.glow.color, a))
     g.addColorStop(1, alpha(sc.glow.color, 0))
     ctx.fillStyle = g
