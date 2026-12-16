@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatPrefixed, parseNumber, splitSub } from '@/lib/format'
+import { formatNumber, formatPrefixed, parseNumber, splitSub } from '@/lib/format'
 import { SLOW_STEPS } from '@/lib/tempo'
 
 describe('Dezimalpräfixe der Zeitlupe', () => {
@@ -12,6 +12,8 @@ describe('Dezimalpräfixe der Zeitlupe', () => {
     expect(formatPrefixed(5e7)).toBe('50M')
     expect(formatPrefixed(1e13)).toBe('10T')
     expect(formatPrefixed(2500)).toBe('2,5k')
+    // das Präfix nach dem Runden
+    expect(formatPrefixed(999_999)).toBe('1M')
   })
   it('jede Stufe der Zeitlupe ist kurz und eindeutig', () => {
     const texts = SLOW_STEPS.map((s) => formatPrefixed(s))
@@ -86,5 +88,22 @@ describe('Eingabe von Zahlen', () => {
   it('lehnt Unlesbares ab', () => {
     for (const s of ['', 'abc', '1,2,3', 'e14', '4,5e', '5x', 'k', '5 nm', '5c']) expect(parseNumber(s, 'V')).toBeNaN()
     expect(parseNumber('5 V', 'µm')).toBeNaN()
+  })
+})
+
+describe('Zahlen an den Rändern', () => {
+  it('Zehnerpotenzen bis an die Grenze der Gleitkommazahlen', () => {
+    expect(formatNumber(4.5e14)).toBe('4,5·10¹⁴')
+    expect(formatNumber(9.9951e-7)).toBe('10⁻⁶')
+    expect(formatNumber(-2e-20)).toBe('−2·10⁻²⁰')
+    expect(formatNumber(5e-324)).toBe('4,94·10⁻³²⁴')
+    expect(formatNumber(1.7e308)).toBe('1,7·10³⁰⁸')
+  })
+  it('griechische Indizes', () => {
+    expect(splitSub('f_β = 3 MHz')).toEqual([
+      { t: 'f', sub: false },
+      { t: 'β', sub: true },
+      { t: ' = 3 MHz', sub: false },
+    ])
   })
 })

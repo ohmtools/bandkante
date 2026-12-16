@@ -32,6 +32,21 @@ export type Transient = {
   uj?: Float64Array
 }
 
+/**
+ * Löst ein Vorgang einen noch laufenden ab, beginnt er bei dessen gezeigtem Stand: dem Überschuss je
+ * Gebiet (wie die gespeicherten Profile gleichmäßig über die relative Lage abgelegt), dem Strom und
+ * beim pn-Übergang der Spannung am Übergang. Ohne ihn beginnt er im stationären Zustand von `from`.
+ */
+export type TransientStart = { snaps: Record<string, Float32Array>; j: number; uj?: number }
+
+/** Wert eines gleichmäßig abgelegten Profils an der relativen Lage s (0 bis 1) */
+function sampleRel(a: ArrayLike<number>, s: number): number {
+  if (a.length < 2) return a[0] ?? 0
+  const pos = Math.min(a.length - 1, Math.max(0, s * (a.length - 1)))
+  const i = Math.min(a.length - 2, Math.floor(pos))
+  return a[i] + (a[i + 1] - a[i]) * (pos - i)
+}
+
 function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float32Array {
   const out = new Float32Array(n)
   const L = x[x.length - 1]
@@ -46,19 +61,12 @@ function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float
  * Spannung U_j am Übergang ist dabei für beide Seiten dieselbe: an den Rändern steht
  * n′ = n_p0·(e^(U_j/U_T) − 1) und p′ = p_n0·(e^(U_j/U_T) − 1), nie unter −n_p0 und −p_n0.
  */
-export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants): Transient {
+export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants, start?: TransientStart): Transient {
   const q = cv(c, 'q')
   const sides = (to.params.metal ? ['n'] : ['p', 'n']) as ('p' | 'n')[]
   const tauMin = Math.min(...sides.map((s) => to[s].tau))
   // Sperrstrom über den Vorwiderstand, solange Ladung gespeichert ist
   const jR = to.params.U < 0 ? Math.abs(to.params.U) / cv(c, 'RV') : 0
-  // Die Speicherzeit (t_s ≈ τ·ln(1 + j_F/j_R), S. 133) kommt zur Dauer hinzu
-  const jF = Math.max(0, from.j.total)
-  const tsEstimate = jR > 0 ? to.tauMain * Math.log1p(jF / jR) : 0
-  const duration = 6 * to.tauMain + tsEstimate
-  const dt = tauMin / 100
-  const steps = Math.min(1500, Math.ceil(duration / dt))
-  const dtUse = duration / steps
   const lg = lightGeneration(c, to.params, to.mat.Wg)
   const [edgeP, edgeN] = depletionEdges(to.params, to.p, to.n)
   const setup = sides.map((side) => {
@@ -66,15 +74,27 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const len = sd.wNeutral
     // fein am Rand der RLZ, nach außen gröber: höchstens 1500 Abstände je Seite
     const x = gradedGrid(len, Math.min(sd.L, len))
-    // Anfangsprofil: das Profil von `from`, über die relative Lage auf das neue Gitter gelegt
-    const start = neutralExcess(c, from, side)
-    const L0 = start.x[start.x.length - 1]
-    const c0 = x.map((xi) => interp(start.x, start.ex, (xi / len) * L0))
+    // Anfangsprofil: das gezeigte eines abgelösten Vorgangs oder das stationäre von `from`, über die
+    // relative Lage auf das neue Gitter gelegt
+    const shown = start?.snaps[side]
+    const steady = shown ? null : neutralExcess(c, from, side)
+    const c0 = shown
+      ? x.map((xi) => sampleRel(shown, xi / len))
+      : x.map((xi) => interp(steady!.x, steady!.ex, (xi / len) * steady!.x[steady!.x.length - 1]))
     const toReal = (xi: number) => (side === 'p' ? edgeP - xi : edgeN + xi)
     const g = lg.g0 > 0 ? x.map((xi) => lg.at(toReal(xi))) : null
     const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g }
     return { side, sd, x, c: c0 as Float64Array, t }
   })
+  // Die Speicherzeit (t_s ≈ τ·ln(1 + j_F/j_R), S. 133) kommt zur Dauer hinzu. Beginnt der Vorgang
+  // mitten in einem anderen, zählt die gespeicherte Ladung: j_F = Q/τ
+  const charge = start ? setup.reduce((acc, s) => acc + (q * trapezoid(s.x, s.c)) / s.sd.tau, 0) : 0
+  const jF = Math.max(0, start ? Math.max(start.j, charge) : from.j.total)
+  const tsEstimate = jR > 0 ? to.tauMain * Math.log1p(jF / jR) : 0
+  const duration = 6 * to.tauMain + tsEstimate
+  const dt = tauMin / 100
+  const steps = Math.min(1500, Math.ceil(duration / dt))
+  const dtUse = duration / steps
   let limited = jR > 0 && setup.some((s) => s.c[0] > 0)
   // Was nicht aus den Bahngebieten kommt: RLZ, Durchbruch, Tunnel und vom Licht nur der Teil in der
   // RLZ (den Rest liefert der Fluss am Rand, die Erzeugung steckt im Transport)
@@ -85,9 +105,9 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const uj = new Float64Array(steps + 1)
   const snaps: Record<string, Float32Array[]> = {}
   for (const s of setup) snaps[s.side] = [resample(s.x, s.c)]
-  // Strom und Spannung zur Zeit 0: noch die alten
-  jArr[0] = from.j.total
-  uj[0] = from.Uj
+  // Strom und Spannung zur Zeit 0: noch die alten (die gezeigten eines abgelösten Vorgangs)
+  jArr[0] = start ? start.j : from.j.total
+  uj[0] = start?.uj ?? from.Uj
   const UT = to.mat.UT
   let ts = NaN
   let trr = NaN
@@ -142,7 +162,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
  * Halbleiter: Licht an oder aus. Ambipolar mit den Größen von `to` über den ganzen Stab, c = 0 an
  * beiden Kontakten.
  */
-export function crystalTransient(from: CrystalState, to: CrystalState, c: Constants): Transient {
+export function crystalTransient(from: CrystalState, to: CrystalState, c: Constants, start?: TransientStart): Transient {
   const q = cv(c, 'q')
   const prm = to.params
   const len = prm.length
@@ -155,7 +175,12 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const x = makeGrid(len, Math.max(shortest, (20 * len) / 4000), 400)
   const startX = from.grid
   const startEx = from.excess
-  let cur: Float64Array = startX && startEx ? x.map((xi) => interp(startX, startEx, (xi / len) * from.params.length)) : new Float64Array(x.length)
+  const shown = start?.snaps.bar
+  let cur: Float64Array = shown
+    ? x.map((xi) => sampleRel(shown, xi / len))
+    : startX && startEx
+      ? x.map((xi) => interp(startX, startEx, (xi / len) * from.params.length))
+      : new Float64Array(x.length)
   const center = prm.lamp * len
   const g = to.g0 > 0 ? x.map((xi) => (Math.abs(xi - center) <= half ? to.g0 : 0)) : null
   // ambipolare Beweglichkeit beim Überschuss mit Licht, wie in der stationären Lösung
@@ -167,7 +192,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const jArr = new Float64Array(steps + 1)
   const snaps: Record<string, Float32Array[]> = { bar: [resample(x, cur)] }
   const mean = (y: Float64Array) => y.reduce((a, b) => a + b, 0) / y.length
-  jArr[0] = from.j
+  jArr[0] = start ? start.j : from.j
   for (let k = 1; k <= steps; k++) {
     cur = diffusionStep(x, t, { kind: 'value', value: 0 }, { kind: 'value', value: 0 }, cur, dt)
     times[k] = k * dt
@@ -192,6 +217,12 @@ export function snapAt(tr: Transient, key: string, t: number): Float32Array | nu
   const out = new Float32Array(a.length)
   for (let k = 0; k < a.length; k++) out[k] = a[k] + f * (b[k] - a[k])
   return out
+}
+
+function trapezoid(x: ArrayLike<number>, y: ArrayLike<number>): number {
+  let sum = 0
+  for (let i = 1; i < x.length; i++) sum += 0.5 * (y[i] + y[i - 1]) * (x[i] - x[i - 1])
+  return sum
 }
 
 export function currentAt(tr: Transient, t: number): number {

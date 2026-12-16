@@ -354,7 +354,7 @@ export default function App() {
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={
             isOpen('guide') && step !== 'wide' ? (
-              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
+              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
             ) : null
           }
           panels={(runtime: SimRuntime) => (
@@ -379,7 +379,7 @@ export default function App() {
               {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit
                   die Werkbank sichtbar und bedienbar bleibt */}
               <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} closeLabel={m.close} backLabel={m.back}>
-                <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} initial={INITIALS[sim]} />
+                <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} />
               </Panel>
             </>
           )}

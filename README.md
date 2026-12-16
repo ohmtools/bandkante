@@ -55,7 +55,8 @@ npm run release   # aktuelle Version taggen und den Tag pushen
 `npm run release` pusht den Tag `v<version>` aus `package.json`; der Workflow baut
 `bandkante-<tag>.zip` und das Image `ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und
 veröffentlicht dann das Release (Releases sind unveränderlich, also nie von Hand auf GitHub
-anlegen). Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen.
+anlegen). Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen; das Image liefert
+weiterhin unter `/` aus, der Proxy muss das Präfix also entfernen (Caddy: `handle_path`).
 
 Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) auf Port
 8080, läuft als `nobody` und sendet alle Header selbst (CSP, COOP/COEP/CORP,

@@ -172,6 +172,15 @@ describe('Konstanten', () => {
     const mw = modelWarnings('crystal', { ...CRYSTAL_INITIAL } as Record<string, unknown>, withChanges({ NL_Si: 1e15, q: 1.7e-19 }))
     expect(mw.find((x) => x.assumption === 'boltzmann')?.constants).toEqual(['NL_Si'])
   })
+
+  it('Boltzmann beim pnp und pFET mit den gespiegelten Bändern (p-Emitter gegen N_V, n-Substrat gegen N_L)', () => {
+    const c = withChanges({ NV_Si: 5e18 })
+    expect(violated('bipolar', { ...BIPOLAR_INITIAL, type: 'pnp', NE: 1e18 }, c)).toContain('boltzmann')
+    expect(violated('bipolar', { ...BIPOLAR_INITIAL, type: 'npn', NE: 1e18 }, c)).not.toContain('boltzmann')
+    const n = withChanges({ NL_Si: 5e17 })
+    expect(violated('mosfet', { ...MOSFET_INITIAL, type: 'pfet', NA: 1e17 }, n)).toContain('boltzmann')
+    expect(violated('mosfet', { ...MOSFET_INITIAL, type: 'nfet', NA: 1e17 }, n)).not.toContain('boltzmann')
+  })
 })
 
 describe('Geschwindigkeit', () => {

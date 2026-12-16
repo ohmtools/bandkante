@@ -194,14 +194,48 @@ export function depletionWidth(c: Constants, epsr: number, UD: number, U: number
   return Math.sqrt(((2 * cv(c, 'eps0') * epsr) / cv(c, 'q')) * barrier * inv)
 }
 
-/** Anteile w_n und w_p der Raumladungszone (N_A·w_p = N_D·w_n) */
-export function depletionShares(w: number, NA: number, ND: number): { wn: number; wp: number } {
-  return { wn: (w * NA) / (NA + ND), wp: (w * ND) / (NA + ND) }
-}
+/**
+ * Raumladungszone eines Übergangs zwischen Seite a (Dotierung Na, Platz bis zum Kontakt Wa) und
+ * Seite b (Nb, Wb). Reicht eine Seite bis an ihren Kontakt (Durchgriff), endet die RLZ dort; die
+ * übrige Spannung trägt ein gleichförmiges Feld (Ea0, Eb0: Betrag des Felds am Kontakt, gehalten von
+ * einer Flächenladung dort), und die andere Seite wächst mit, bis die Ladungen wieder gleich sind:
+ * Na·wa + ε·Ea0/q = Nb·wb + ε·Eb0/q. U_D − U nach unten auf 1 mV begrenzt. Na = 0: Schottky, nur
+ * Seite b. `Emax`: Betrag des Felds am Übergang, das größte.
+ */
+export type Depletion = { w: number; wa: number; wb: number; Ea0: number; Eb0: number; Emax: number; reach: boolean }
 
-/** |E|max = q·N_D·w_n/(ε₀·ε_r) */
-export function maxField(c: Constants, epsr: number, ND: number, wn: number): number {
-  return (cv(c, 'q') * ND * wn) / (cv(c, 'eps0') * epsr)
+export function depletion(c: Constants, epsr: number, UD: number, U: number, Na: number, Nb: number, Wa = Infinity, Wb = Infinity): Depletion {
+  const q = cv(c, 'q')
+  const eps = cv(c, 'eps0') * epsr
+  const b = Math.max(UD - U, 1e-3)
+  const k = (2 * eps) / q
+  if (!(Na > 0)) {
+    const w0 = Math.sqrt((k * b) / Nb)
+    if (w0 <= Wb) return { w: w0, wa: 0, wb: w0, Ea0: 0, Eb0: 0, Emax: (q * Nb * w0) / eps, reach: false }
+    const Eb0 = b / Wb - (q * Nb * Wb) / (2 * eps)
+    return { w: Wb, wa: 0, wb: Wb, Ea0: 0, Eb0, Emax: Eb0 + (q * Nb * Wb) / eps, reach: true }
+  }
+  const w0 = Math.sqrt(k * b * (1 / Na + 1 / Nb))
+  const wa0 = (w0 * Nb) / (Na + Nb)
+  const wb0 = (w0 * Na) / (Na + Nb)
+  if (wa0 <= Wa && wb0 <= Wb) return { w: w0, wa: wa0, wb: wb0, Ea0: 0, Eb0: 0, Emax: (q * Nb * wb0) / eps, reach: false }
+  // eine Seite am Kontakt: U_D − U = q/ε·(N·w²/2 + N·w·W − N′·W²/2) für die andere Weite w
+  if (wb0 > Wb) {
+    const wa = -Wb + Math.sqrt(Wb * Wb + (Nb * Wb * Wb + k * b) / Na)
+    if (wa <= Wa) {
+      const Emax = (q * Na * wa) / eps
+      return { w: wa + Wb, wa, wb: Wb, Ea0: 0, Eb0: Emax - (q * Nb * Wb) / eps, Emax, reach: true }
+    }
+  } else {
+    const wb = -Wa + Math.sqrt(Wa * Wa + (Na * Wa * Wa + k * b) / Nb)
+    if (wb <= Wb) {
+      const Emax = (q * Nb * wb) / eps
+      return { w: Wa + wb, wa: Wa, wb, Ea0: Emax - (q * Na * Wa) / eps, Eb0: 0, Emax, reach: true }
+    }
+  }
+  // beide Seiten am Kontakt
+  const Emax = (b + (q * (Na * Wa * Wa + Nb * Wb * Wb)) / (2 * eps)) / (Wa + Wb)
+  return { w: Wa + Wb, wa: Wa, wb: Wb, Ea0: Emax - (q * Na * Wa) / eps, Eb0: Emax - (q * Nb * Wb) / eps, Emax, reach: true }
 }
 
 /** Sperrschichtkapazität je Fläche C_s = ε₀·ε_r/w */

@@ -7,6 +7,7 @@ import { lensName } from '@/components/bench/sim-root'
 import { Track } from '@/components/bench/track'
 import { Button } from '@/components/ui/button'
 import { m } from '@/i18n'
+import type { Constants, Material } from '@/lib/constants'
 import { EFFECTS, type Effect } from '@/lib/effects'
 import { easeInOut, reducedMotion, slideIn } from '@/lib/ohmtools/motion'
 import { PARAMS } from '@/lib/params'
@@ -76,6 +77,7 @@ export function GuidePanel({
   params,
   apply,
   constantsChanged,
+  constants,
   initial,
   compact = false,
   onClose,
@@ -85,6 +87,8 @@ export function GuidePanel({
   params: Params
   apply: (p: Params, lens?: string, chart?: string) => void
   constantsChanged: boolean
+  /** für die Bereiche der Spannungsregler (hängen wie das Material an W_g) */
+  constants: Constants
   initial: Params
   compact?: boolean
   onClose?: () => void
@@ -124,9 +128,16 @@ export function GuidePanel({
         const a = from[sp.key]
         const b = to[sp.key]
         if (typeof a === 'number' && typeof b === 'number' && sp.kind !== 'choice') {
-          const pa = sp.toPos(a)
-          const pb = sp.toPos(b)
-          p[sp.key] = k >= 1 ? b : sp.fromPos(pa + (pb - pa) * k)
+          // Spannungen auf dem Regler des Materials (und der Konstanten); wechselt das Material
+          // unterwegs, gleitet der Wert selbst (sonst spränge er beim Wechsel der Skala)
+          const ma = from.material as Material | undefined
+          const mb = to.material as Material | undefined
+          if (sp.kind === 'voltage' && ma !== mb) p[sp.key] = k >= 1 ? b : a + (b - a) * k
+          else {
+            const pa = sp.toPos(a, constants, mb)
+            const pb = sp.toPos(b, constants, mb)
+            p[sp.key] = k >= 1 ? b : sp.fromPos(pa + (pb - pa) * k, constants, mb)
+          }
         } else p[sp.key] = k >= 0.5 ? b : a
       }
       for (const extra of ['lamp', 'cut']) if (extra in to) p[extra] = to[extra]

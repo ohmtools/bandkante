@@ -13,7 +13,7 @@ import {
   type VoltageMap,
 } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
-import type { QuantityKey } from '@/lib/quantities'
+import { QUANTITIES, type QuantityKey } from '@/lib/quantities'
 
 export type Place =
   | 'thermo'
@@ -189,4 +189,15 @@ export function spec(sim: Sim, key: string): ParamSpec {
   const s = PARAMS[sim].find((p) => p.key === key)
   if (!s) throw new Error(`Parameter ${key} fehlt in ${sim}`)
   return s
+}
+
+/** Einheit eines Parameters im Eingabefeld und im Titel einer Achse der Landkarte */
+export function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
+  if (sp.key === 'light') return { unit: '%', factor: 0.01 }
+  const units = QUANTITIES[sp.quantity].units
+  if (sp.quantity === 'tau0') return { unit: 'µs', factor: 1e-6 }
+  if (units[0].label === 'nm' && sp.key === 'dox') return { unit: 'nm', factor: 1e-7 }
+  if (units[0].label === 'nm') return { unit: 'µm', factor: 1e-4 }
+  const u = units.find((x) => x.factor === 1) ?? units[0]
+  return { unit: u.label, factor: u.factor }
 }

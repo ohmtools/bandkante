@@ -105,21 +105,31 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 175–178',
     vars: [k('PhiB'), c('UT'), c('NLT'), p('ND')],
   },
-  barrier: { result: 'barrier', tex: 'U_D - U', sub: '{UD} - ({Uj})', ref: 'S. 117', vars: [c('UD'), c('Uj')] },
+  // Weiter als bis U_j = U_D trägt die Formel nicht (starke Injektion): nach unten auf 1 mV begrenzt,
+  // wie gerechnet
+  barrier: {
+    result: 'barrier',
+    tex: '\\max(U_D - U,\\ 1\\,\\mathrm{mV})',
+    sub: '\\max\\big({UD} - ({Uj}),\\ 1\\,\\mathrm{mV}\\big)',
+    ref: 'S. 117',
+    vars: [c('UD'), c('Uj')],
+  },
   w: {
     result: 'w',
     tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q}\\,(U_D-U)\\left(\\frac1{N_D}+\\frac1{N_A}\\right)}',
-    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q}} \\cdot ({UD} - ({Uj})) \\cdot \\left(\\frac1{{ND}}+\\frac1{{NA}}\\right)}',
+    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q}} \\cdot {barrier} \\cdot \\left(\\frac1{{ND}}+\\frac1{{NA}}\\right)}',
     ref: 'S. 118–122',
-    vars: [k('eps0'), k('epsr'), k('q'), c('UD'), c('Uj'), p('ND'), p('NA')],
+    vars: [k('eps0'), k('epsr'), k('q'), c('barrier'), p('ND'), p('NA')],
   },
+  // Durchgriff: die RLZ reicht bis an einen Kontakt, w ist die Summe der (dort begrenzten) Anteile
+  wReach: { result: 'w', tex: 'w = w_p + w_n', sub: 'w = {wp} + {wn}', ref: 'derived: S. 118–122', vars: [c('wp'), c('wn')] },
   // Schottky-Diode: die RLZ liegt nur im n-Gebiet
   wS: {
     result: 'w',
     tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}',
-    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q} \\cdot {ND}} \\cdot ({UD} - ({Uj}))}',
+    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q} \\cdot {ND}} \\cdot {barrier}}',
     ref: 'S. 175–178',
-    vars: [k('eps0'), k('epsr'), k('q'), c('UD'), c('Uj'), p('ND')],
+    vars: [k('eps0'), k('epsr'), k('q'), c('barrier'), p('ND')],
   },
   Emax: {
     result: 'Emax',
@@ -127,6 +137,14 @@ export const FORMULAS: Record<string, Formula> = {
     sub: '|E|_{max} = \\frac{{q} \\cdot {ND} \\cdot {wn}}{{eps0} \\cdot {epsr}}',
     ref: 'S. 110–112',
     vars: [k('q'), p('ND'), c('wn'), k('eps0'), k('epsr')],
+  },
+  // Durchgriff: zum Dreieck kommt das gleichförmige Feld bis an den Kontakt; aus U_D − U = ∫|E| dx
+  EmaxReach: {
+    result: 'Emax',
+    tex: '|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,(N_A w_p^2 + N_D w_n^2)}{2\\varepsilon_0\\varepsilon_r\\,w}',
+    sub: '|E|_{max} = \\frac{{barrier}}{{w}} + \\frac{{q} \\cdot ({NA} \\cdot ({wp})^2 + {ND} \\cdot ({wn})^2)}{2 \\cdot {eps0} \\cdot {epsr} \\cdot {w}}',
+    ref: 'derived: S. 110–112',
+    vars: [c('barrier'), c('w'), k('q'), p('NA'), c('wp'), p('ND'), c('wn'), k('eps0'), k('epsr')],
   },
   Cs: { result: 'Cs', tex: "C'_s = \\frac{\\varepsilon_0\\varepsilon_r}{w}", sub: "C'_s = \\frac{{eps0} \\cdot {epsr}}{{w}}", ref: 'S. 154–161', vars: [k('eps0'), k('epsr'), c('w')] },
   j: {
@@ -139,10 +157,11 @@ export const FORMULAS: Record<string, Formula> = {
   // Schottky: thermische Emission (Richardson), dazu die kleinen Anteile der Löcher und der RLZ
   jS: {
     result: 'j',
-    tex: 'j = A^{**}T^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) + j_p + j_{RLZ} + j_{BR} + j_{ph}',
-    sub: 'j = {Astar} \\cdot ({T})^2 \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) + \\ldots',
+    tex: 'j = A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) + j_p + j_{RLZ} + j_{BR} + j_{ph}',
+    // mit der Temperatur des Übergangs, wie gerechnet (Eigenerwärmung)
+    sub: 'j = {Astar} \\cdot ({Tj})^2 \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) + \\ldots',
     ref: 'S. 175–178',
-    vars: [k('Astar'), p('T'), k('PhiB'), c('UT'), c('Uj')],
+    vars: [k('Astar'), c('Tj'), k('PhiB'), c('UT'), c('Uj')],
   },
   js: {
     result: 'js',

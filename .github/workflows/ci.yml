@@ -16,6 +16,9 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          # Bei Pull Requests ist GITHUB_SHA der Merge-Commit unter refs/pull/N/merge, den ein
+          # einfacher Klon nicht mitbringt
+          git fetch --no-tags origin "+${GITHUB_REF}:refs/remotes/origin/ci-ref"
           git checkout --detach "$GITHUB_SHA"
       - uses: actions/setup-node@v5
         with:

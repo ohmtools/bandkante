@@ -22,7 +22,8 @@ function resolveLocale(): Locale {
   } catch {
     /* Speicher nicht verfügbar */
   }
-  for (const tag of navigator.languages ?? [navigator.language]) {
+  // manche WebViews melden eine leere Liste: dann die eine Sprache
+  for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
     const base = tag.toLowerCase().split('-')[0]
     if (isLocale(base)) return base
   }

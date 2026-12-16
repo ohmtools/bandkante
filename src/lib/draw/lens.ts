@@ -575,7 +575,10 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   const depth = sc.y[sc.y.length - 1]
   const X = sc.y.map((yy) => x0 + (yy / depth) * (W - x0))
   const top = H * 0.62
-  const [lo, hi] = range([sc.WL, sc.WV, [sc.WFn, sc.WFgate, 0], ...sc.shadows.flatMap((sh) => [sh.WL, sh.WV])], 0.12)
+  // Energie im Oxid an der Grenze zum Gate: um U_ox unter W_L an der Oberfläche (ein positives Gate
+  // zieht die Elektronen an, die Energie fällt zum Gate hin)
+  const WLgate = sc.WL[0] - sc.Uox
+  const [lo, hi] = range([sc.WL, sc.WV, [sc.WFn, sc.WFgate, 0, WLgate], ...sc.shadows.flatMap((sh) => [sh.WL, sh.WV])], 0.12)
   const ey = (v: number) => TOP + (1 - (v - lo) / (hi - lo)) * (top - TOP - 8)
   // Gate (Metall), Oxid
   ctx.fillStyle = alpha(pal.ring, 0.35)
@@ -609,7 +612,7 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.strokeStyle = pal.fg
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(gateW, ey(sc.WL[0] + sc.Uox))
+  ctx.moveTo(gateW, ey(WLgate))
   ctx.lineTo(x0, ey(sc.WL[0]))
   ctx.stroke()
   for (const sh of sc.shadows) {

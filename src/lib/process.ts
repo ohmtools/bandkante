@@ -4,7 +4,7 @@
 // gespeicherten Lösungen. Das Bild ist eine reine Funktion der Simulationszeit t.
 import { frameAt as fieldAt, lerpFrame, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
-import { SNAP_POINTS, currentAt, snapAt, type Transient } from '@/lib/transient'
+import { SNAP_POINTS, currentAt, snapAt, type Transient, type TransientStart } from '@/lib/transient'
 
 export type Process = {
   from: Frame
@@ -40,6 +40,11 @@ export type Region = {
 /** Anteil am Ende eines Vorgangs, in dem die gespeicherte Lösung (logarithmisch) in den Endzustand übergeht */
 const BLEND = 0.15
 
+/** Wie weit die gespeicherte Lösung zur Zeit t schon in den Endzustand übergegangen ist (0 bis 1) */
+function blendAt(p: Process, t: number): number {
+  return Math.min(1, Math.max(0, (t / p.duration - (1 - BLEND)) / BLEND))
+}
+
 /** Vorgänge, die kürzer als ein Bild sind, springen; danach steht der Endzustand */
 export function makeProcess(from: Frame, to: Frame, tau: number, opts: Partial<Process> = {}): Process {
   const transient = opts.transient ?? null
@@ -56,12 +61,15 @@ export function progress(p: Process, t: number): number {
 }
 
 /**
- * Wie weit Bänder und Zonen sind: beim pn-Übergang nach der Spannung am Übergang aus der gespeicherten
- * Lösung (in der Speicherphase bleibt sie in Durchlass), sonst exponentiell mit der Hauptzeit.
+ * Wie weit Bänder und Zonen sind: beim pn-Übergang mit Speicherphase nach der Spannung am Übergang
+ * aus der gespeicherten Lösung (sie bleibt in Durchlass, bis die Ladung am Rand abgebaut ist), sonst
+ * exponentiell mit der Hauptzeit. Ohne Speicherphase setzt die ideale Quelle U_j im ersten Schritt:
+ * danach zu richten hieße springen statt gleiten.
  */
 export function zoneProgress(p: Process, t: number): number {
   const uj = p.transient?.uj
-  if (!uj || t <= 0 || t >= p.duration) return progress(p, t)
+  const storage = !!uj && uj.length > 1 && Math.abs(uj[1] - uj[uj.length - 1]) > 1e-9
+  if (!uj || !storage || t <= 0 || t >= p.duration) return progress(p, t)
   const a = uj[0]
   const b = uj[uj.length - 1]
   if (!(Math.abs(b - a) > 1e-9)) return progress(p, t)
@@ -86,7 +94,7 @@ export function shownFrame(p: Process, t: number): Frame {
   }
   // Gegen Ende geht die gespeicherte Lösung im Logarithmus in den Endzustand über: der Rest des
   // Abklingens springt sonst auf der logarithmischen Achse um Dekaden
-  const w = Math.min(1, Math.max(0, (t / p.duration - (1 - BLEND)) / BLEND))
+  const w = blendAt(p, t)
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
     if (!snap) continue
@@ -135,7 +143,7 @@ export function shownFrame(p: Process, t: number): Frame {
 /** Ein Wert des Bildes zur Zeit t (für die Plaketten), ohne das ganze Bild zu rechnen */
 export function shownScalar(p: Process, key: string, t: number): number {
   if (p.transient && key === 'j' && t < p.duration) {
-    const w = Math.min(1, Math.max(0, (t / p.duration - (1 - BLEND)) / BLEND))
+    const w = blendAt(p, t)
     const jT = currentAt(p.transient, Math.max(0, t))
     const jEnd = p.to.scalars.j
     return jEnd !== undefined && Number.isFinite(jEnd) ? (1 - w) * jT + w * jEnd : jT
@@ -149,6 +157,40 @@ export function shownScalar(p: Process, key: string, t: number): number {
 }
 
 export { fieldAt }
+
+/**
+ * Der gezeigte Stand eines laufenden Vorgangs mit gespeicherter Lösung als Anfang des nächsten: der
+ * Überschuss je Gebiet (wie gezeigt, auch im Übergang in den Endzustand), Strom und U_j. Ohne
+ * gespeicherte Lösung oder nach dem Ende nichts: dann beginnt der nächste im stationären Zustand.
+ */
+export function transientStart(p: Process, t: number): TransientStart | undefined {
+  const tr = p.transient
+  if (!tr || t >= p.duration) return undefined
+  const tt = Math.max(0, t)
+  const w = blendAt(p, tt)
+  const snaps: Record<string, Float32Array> = {}
+  for (const r of p.regions) {
+    const snap = snapAt(tr, r.key, tt)
+    if (!snap) continue
+    if (w <= 0) {
+      snaps[r.key] = snap
+      continue
+    }
+    // Wie in shownFrame: gegen Ende im Logarithmus der Dichte zum Endzustand hin (die Zonen stehen
+    // dann schon praktisch am Ziel)
+    const z = r.zone !== undefined ? p.to.zones[r.zone] : null
+    const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
+    const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
+    const out = new Float32Array(snap.length)
+    for (let k = 0; k < snap.length; k++) {
+      const a = Math.max(r.minor0 + snap[k], 1e-300)
+      const b = Math.max(fieldAt(p.to, r.minorField, u0 + ((u1 - u0) * k) / (snap.length - 1)), 1e-300)
+      out[k] = Math.exp((1 - w) * Math.log(a) + w * Math.log(b)) - r.minor0
+    }
+    snaps[r.key] = out
+  }
+  return { snaps, j: shownScalar(p, 'j', tt), uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined }
+}
 
 /**
  * Die Uhr einer Simulation: t ist die echte Zeit seit Beginn des letzten Vorgangs, `phase` die
@@ -181,12 +223,13 @@ export class Clock {
   /**
    * Ein Schritt um die Schrittweite (Bildschirmzeit), vor oder zurück. Vor dem Beginn zeigt das Bild
    * den Zustand davor, nach dem Ende den Endzustand; die Uhr selbst wird nicht begrenzt, damit n
-   * Schritte vor und n zurück genau dasselbe Bild ergeben.
+   * Schritte vor und n zurück genau dasselbe Bild ergeben. Mit `still` (reduzierte Bewegung) stehen
+   * die Teilchen, nur der Vorgang macht den Schritt.
    */
-  step(dir: 1 | -1, stepScreen: number, slow: number, factor: number) {
+  step(dir: 1 | -1, stepScreen: number, slow: number, factor: number, still = false) {
     this.paused = true
     this.t += (dir * stepScreen) / slow
-    this.phase += dir * stepScreen * factor
+    if (!still) this.phase += dir * stepScreen * factor
     this.emit()
   }
 

@@ -254,8 +254,10 @@ perMaterial(
 // --- Transport und Lebensdauer ----------------------------------------------------------------
 one({ base: 'expLattice', group: 'transport', kind: 'exponent', tex: '\\alpha_L', unit: '', source: 'S. 64' }, 2.4)
 one({ base: 'expImpurity', group: 'transport', kind: 'exponent', tex: '\\alpha_I', unit: '', source: 'S. 66' }, 1.5)
-one({ base: 'bN', group: 'transport', kind: 'exponent', tex: 'b_n', unit: '', source: 'S. 72' }, 2)
-one({ base: 'bP', group: 'transport', kind: 'exponent', tex: 'b_p', unit: '', source: 'S. 72' }, 1)
+// b in der Sättigung der Driftgeschwindigkeit (1/b) und x_M im Lawinenfaktor ((U/U_BR)^0 = 1, M stets
+// am Anschlag) brauchen einen Exponenten über 0: Grenzen ein Zehntel bis das Zehnfache
+one({ base: 'bN', group: 'transport', kind: 'exponent', tex: 'b_n', unit: '', source: 'S. 72', limits: [0.2, 20] }, 2)
+one({ base: 'bP', group: 'transport', kind: 'exponent', tex: 'b_p', unit: '', source: 'S. 72', limits: [0.1, 10] }, 1)
 one({ base: 'Ntau', group: 'transport', kind: 'model', tex: 'N_\\tau', unit: 'cm⁻³', source: 'model' }, 5e17)
 
 // --- Durchbruch -------------------------------------------------------------------------------
@@ -268,7 +270,7 @@ one({ base: 'UZener', group: 'breakdown', kind: 'model', tex: 'U_Z', unit: 'V', 
 one({ base: 'UAval', group: 'breakdown', kind: 'model', tex: 'U_L', unit: 'V', source: 'S. 146' }, 6)
 one({ base: 'alphaBR', group: 'breakdown', kind: 'model', tex: '\\alpha_0', unit: '1/K', source: 'model' }, 1e-3)
 one({ base: 'UalphaBR', group: 'breakdown', kind: 'model', tex: 'U_\\alpha', unit: 'V', source: 'model' }, 5.5)
-one({ base: 'expAval', group: 'breakdown', kind: 'exponent', tex: 'x_M', unit: '', source: 'model' }, 4)
+one({ base: 'expAval', group: 'breakdown', kind: 'exponent', tex: 'x_M', unit: '', source: 'model', limits: [0.4, 40] }, 4)
 one(
   { base: 'jZener', group: 'breakdown', kind: 'model', tex: 'j_Z', unit: 'A/cm²', source: 'model' },
   1e-3,

@@ -121,7 +121,9 @@ export function ValueField({
       setError(m.notANumber)
       return
     }
-    const v = toInternal(shown)
+    // auf 15 Stellen: 5 µs sind sonst 4,9999999999999996·10⁻⁶ s (im Link, und ein Schatten mit genau
+    // 5 µs gälte als anders)
+    const v = Number(toInternal(shown).toPrecision(15))
     // Spielraum für Rundung beim Umrechnen, auch bei negativen Grenzen (−16 V)
     const tol = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
     const ok = (allowZero && v === 0) || (v >= min - tol && v <= max + tol)
@@ -212,7 +214,11 @@ export function texNumber(v: number, units?: readonly { label: string; factor: n
   let s: string
   const a = Math.abs(x)
   if (x === 0) s = '0'
-  else if (a >= 1e-3 && a < 1e5) s = String(Number(x.toPrecision(3))).replace('.', dec).replace('-', '-')
+  else if (a >= 1e-3 && a < 1e5) {
+    // ab 1 000 mit schmalem Abstand zwischen den Tausendern, wie überall (1 350)
+    const [int, frac] = String(Number(x.toPrecision(3))).split('.')
+    s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
+  }
   else {
     let e = Math.floor(Math.log10(a))
     let mant = Number((x / 10 ** e).toPrecision(3))

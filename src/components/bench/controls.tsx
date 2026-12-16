@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { m } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { formatNumber, formatPrefixed, formatTrim, formatWithUnits } from '@/lib/format'
-import { spec, type ParamSpec } from '@/lib/params'
+import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { nearestStep, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } from '@/lib/tempo'
@@ -24,17 +24,6 @@ export function paramText(sp: ParamSpec, v: number, sign = 1): string {
   if (sp.key === 'hnu') return `${formatNumber(v)} eV`
   if (sp.key === 'T') return `${formatTrim(Math.round(v))} K`
   return formatWithUnits(sign * v, QUANTITIES[sp.quantity].units)
-}
-
-/** Anzeige-Einheit eines Parameters für das Eingabefeld */
-function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
-  if (sp.key === 'light') return { unit: '%', factor: 0.01 }
-  const units = QUANTITIES[sp.quantity].units
-  if (sp.quantity === 'tau0') return { unit: 'µs', factor: 1e-6 }
-  if (units[0].label === 'nm' && sp.key === 'dox') return { unit: 'nm', factor: 1e-7 }
-  if (units[0].label === 'nm') return { unit: 'µm', factor: 1e-4 }
-  const u = units.find((x) => x.factor === 1) ?? units[0]
-  return { unit: u.label, factor: u.factor }
 }
 
 export type SetParam = (patch: Params, opts?: { commit?: boolean }) => void

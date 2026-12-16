@@ -7,7 +7,7 @@ import { rlzCurrent } from '@/lib/physics/devices'
 import {
   breakdown,
   builtIn,
-  depletionWidth,
+  depletion,
   diffusionConstant,
   diffusionLength,
   effectiveLength,
@@ -86,6 +86,12 @@ export type BipolarState = {
   bBE: number
   bBC: number
   cBC: number
+  /**
+   * Durchgriff durch Emitter oder Kollektor bis an den Kontakt: Betrag des gleichförmigen Felds dort
+   * (sonst 0), es hält den Rest der Spannung
+   */
+  EcE: number
+  EcC: number
   wB: number
   wE: number
   wC: number
@@ -153,12 +159,14 @@ function core(prm: BipolarParams, c: Constants): Core {
   const UBC = UBE - UCE
   const UD_BE = builtIn(UT, prm.NE, prm.NB, mat.ni)
   const UD_BC = builtIn(UT, prm.NB, prm.NC, mat.ni)
-  const wBE = depletionWidth(c, mat.epsr, UD_BE, UBE, prm.NE, prm.NB)
-  const wBC = depletionWidth(c, mat.epsr, UD_BC, UBC, prm.NB, prm.NC)
-  const eBE = (wBE * prm.NB) / (prm.NE + prm.NB)
-  const bBE = (wBE * prm.NE) / (prm.NE + prm.NB)
-  const bBC = (wBC * prm.NC) / (prm.NB + prm.NC)
-  const cBC = (wBC * prm.NB) / (prm.NB + prm.NC)
+  // Emitter und Kollektor behalten 1 % neutralen Rest: reicht die RLZ dorthin (dünn und schwach
+  // dotiert, hohe Sperrspannung), endet sie am Kontakt (Durchgriff); die Basis begrenzt unten der
+  // Durchgriff der beiden RLZ aufeinander
+  const room = 0.99
+  const dBE = depletion(c, mat.epsr, UD_BE, UBE, prm.NE, prm.NB, room * prm.WE, Infinity)
+  const dBC = depletion(c, mat.epsr, UD_BC, UBC, prm.NB, prm.NC, Infinity, room * prm.WC)
+  const { w: wBE, wa: eBE, wb: bBE } = dBE
+  const { w: wBC, wa: bBC, wb: cBC } = dBC
   const wBraw = prm.WB - bBE - bBC
   const punch = wBraw <= 0
   // ohne Basis rechnet die sinh-Lösung mit einem Rest, der Strom kommt dann aus dem Durchgriff
@@ -243,6 +251,8 @@ function core(prm: BipolarParams, c: Constants): Core {
     bBE,
     bBC,
     cBC,
+    EcE: dBE.Ea0,
+    EcC: dBC.Eb0,
     wB: punch ? 0 : wB,
     wE,
     wC,
@@ -376,8 +386,9 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const bAt = (x: number): { b: number; E: number; rho: number } => {
     if (x < xa) return { b: 0, E: 0, rho: 0 }
     if (x < xj1) {
+      // beim Durchgriff durch den Emitter kommt das gleichförmige Feld am Kontakt dazu
       const d = x - xa
-      return { b: ((q * prm.NE) / (2 * eps)) * d * d, E: ((q * prm.NE) / eps) * d, rho: q * prm.NE }
+      return { b: s.EcE * d + ((q * prm.NE) / (2 * eps)) * d * d, E: s.EcE + ((q * prm.NE) / eps) * d, rho: q * prm.NE }
     }
     if (x < xb) {
       const d = xb - x
@@ -389,8 +400,9 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
       return { b: VBE - ((q * prm.NB) / (2 * eps)) * d * d, E: -((q * prm.NB) / eps) * d, rho: -q * prm.NB }
     }
     if (x < xb2) {
+      // ebenso durch den Kollektor
       const d = xb2 - x
-      return { b: VBE - VBC + ((q * prm.NC) / (2 * eps)) * d * d, E: -((q * prm.NC) / eps) * d, rho: q * prm.NC }
+      return { b: VBE - VBC + s.EcC * d + ((q * prm.NC) / (2 * eps)) * d * d, E: -(s.EcC + ((q * prm.NC) / eps) * d), rho: q * prm.NC }
     }
     return { b: VBE - VBC, E: 0, rho: 0 }
   }

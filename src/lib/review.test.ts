@@ -27,6 +27,7 @@ import type { Sim } from '@/lib/sims'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
 import { makeProcess, zoneProgress } from '@/lib/process'
+import { expectRel } from '@/lib/test-utils'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
@@ -333,7 +334,7 @@ describe('pnp und pFET: gespiegelte Zeichen', () => {
     for (const [key, f] of Object.entries(FORMULAS)) {
       if (!carrier.test(f.tex)) continue
       // die Diode und der Halbleiter werden nie gespiegelt; U_DSsat hat für den pFET eine eigene Formel
-      if (['UD', 'w', 'wS', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
+      if (['UD', 'w', 'wS', 'EmaxReach', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
       expect(f.mirror, key).toBeDefined()
       // 1/B nennt beim pnp zu Recht D_n und N_A (die Elektronen im p-Emitter)
       if (key !== 'Bshort') expect(carrier.test(f.mirror!.tex), key).toBe(false)
@@ -420,4 +421,91 @@ describe('Speicherphase', () => {
     expect(zoneProgress(p, tr.ts / 2)).toBeLessThan(0.05)
     expect(zoneProgress(p, tr.ts * 1.5)).toBeGreaterThan(0.95)
   })
+  it('ohne Speicherphase gleiten Bänder und Zonen mit der Hauptzeit (kein Sprung im ersten Schritt)', () => {
+    for (const [u0, u1] of [
+      [0.3, 0.6],
+      [-5, 0.6],
+    ]) {
+      const tr = computeStored({ sim: 'junction', from: { ...JUNCTION_INITIAL, U: u0 }, to: { ...JUNCTION_INITIAL, U: u1 }, constants: C })!
+      const a = evaluateJunction({ ...JUNCTION_INITIAL, U: u0 }, C)
+      const b = evaluateJunction({ ...JUNCTION_INITIAL, U: u1 }, C)
+      const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, { transient: tr, regions: [] })
+      expect(zoneProgress(p, tr.times[1])).toBeLessThan(0.05)
+      expect(zoneProgress(p, b.tauMain)).toBeGreaterThan(0.5)
+    }
+  })
+})
+
+describe('Durchgriff: die RLZ reicht bis an den Kontakt', () => {
+  const steps = (phi: Float64Array, barrier: number) => {
+    let worst = 0
+    for (let i = 1; i < phi.length; i++) worst = Math.max(worst, Math.abs(phi[i] - phi[i - 1]))
+    return worst / barrier
+  }
+  const q = C.q
+  for (const [name, prm] of [
+    ['dünnes n-Gebiet, Sperr', { NA: 1e18, ND: 1e14, Wn: 1e-4, U: -5 }],
+    ['dünnes n-Gebiet, Gleichgewicht', { NA: 1e18, ND: 1e14, Wn: 1e-4, U: 0 }],
+    ['sehr dünn, −16 V', { NA: 1e18, ND: 1e14, Wn: 0.1e-4, U: -16 }],
+    ['dünnes p-Gebiet', { NA: 1e14, ND: 1e18, Wp: 1e-4, U: -5 }],
+    ['beide Seiten', { NA: 1e14, ND: 1e14, Wp: 0.5e-4, Wn: 0.5e-4, U: -10 }],
+    ['Schottky', { metal: true, ND: 1e14, Wn: 1e-4, U: -5 }],
+  ] as const) {
+    it(`Bänder ohne Sprung, |E|max und w passen zur Spannung (${name})`, () => {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, ...prm }, C)
+      expect(s.reach).toBe(true)
+      expect(steps(s.profiles!.phi, s.barrier)).toBeLessThan(0.05)
+      // U_D − U = ∫|E| dx über die RLZ (Trapez über die Profile; nicht über die Sprünge des Felds an
+      // ihren Rändern, wo die Flächenladung am Kontakt sitzt)
+      const pr = s.profiles!
+      let integral = 0
+      for (let i = 1; i < pr.x.length; i++) if (pr.E[i] !== 0 && pr.E[i - 1] !== 0) integral += 0.5 * (Math.abs(pr.E[i]) + Math.abs(pr.E[i - 1])) * (pr.x[i] - pr.x[i - 1])
+      expectRel(integral, s.barrier, 0.02)
+      expectRel(Math.max(...Array.from(pr.E, Math.abs)), s.Emax, 0.02)
+      expect(s.w).toBeLessThanOrEqual(s.params.Wp + s.params.Wn)
+      expectRel(s.Cs, (C.eps0 * s.mat.epsr) / s.w, 1e-9)
+    })
+  }
+  it('stetig an der Schwelle: w und |E|max ändern sich ohne Sprung, wenn die Weite unter w_n fällt', () => {
+    const at = (Wn: number) => evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e18, ND: 1e14, U: -5, Wn }, C)
+    let prev = at(30e-4)
+    expect(prev.reach).toBe(false)
+    let crossed = false
+    for (let k = 1; k <= 200; k++) {
+      const s = at(30e-4 * 0.98 ** k)
+      if (s.reach) crossed = true
+      expect(Math.abs(s.w - prev.w) / prev.w).toBeLessThan(0.03)
+      expect(Math.abs(s.Emax - prev.Emax) / prev.Emax).toBeLessThan(0.05)
+      prev = s
+    }
+    expect(crossed).toBe(true)
+    // ganz ohne Durchgriff wie im Skript: |E|max = q·N_D·w_n/ε
+    const s = at(300e-4)
+    expectRel(s.Emax, (q * 1e14 * s.wn) / (C.eps0 * s.mat.epsr), 1e-9)
+  })
+  it('die Barriere wird nie negativ (U_j > U_D bei dünnen, schwach dotierten Gebieten)', () => {
+    const s = evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e14, ND: 1e14, U: 1 }, C)
+    expect(s.Uj).toBeGreaterThan(s.UD)
+    expect(s.barrier).toBeGreaterThan(0)
+    expect(fillFormula(FORMULAS.barrier, () => '1')).toContain('\\max')
+  })
+})
+
+describe('Durchgriff durch Emitter und Kollektor', () => {
+  for (const [name, prm] of [
+    ['Kollektor', { NC: 1e14, WC: 0.1e-4, UCE: 10 }],
+    ['Emitter', { NB: 1e19, NE: 1e17, WE: 0.1e-4, UBE: -5 }],
+    ['pnp, Kollektor', { type: 'pnp', NC: 1e14, WC: 0.1e-4, UCE: 10 }],
+  ] as const) {
+    it(`Bänder ohne Sprung am Kontakt (${name})`, () => {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...prm }, C)
+      const pr = s.profiles!
+      let worst = 0
+      for (let i = 1; i < pr.WL.length; i++) worst = Math.max(worst, Math.abs(pr.WL[i] - pr.WL[i - 1]))
+      // die größte Stufe zwischen zwei Punkten: höchstens ein Zehntel der ganzen Bandverbiegung
+      const span = Math.max(...pr.WL) - Math.min(...pr.WL)
+      expect(worst / span).toBeLessThan(0.1)
+      expect(s.EcE + s.EcC).toBeGreaterThan(0)
+    })
+  }
 })

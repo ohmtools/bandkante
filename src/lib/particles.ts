@@ -142,8 +142,27 @@ export type Anchored = {
   anchors: Record<string, Anchor>
   /** Ströme, die es nicht mehr gibt: ihre laufenden Durchläufe enden noch */
   ghosts: Stream[]
-  /** Mengen: Zahl vor dem Wechsel und Zeitpunkt, für das Gleiten */
-  pops: Record<string, { phase: number; pos: number; rate: number; from: number; u0: number; u1: number; v0: number; v1: number }>
+  /**
+   * Mengen: Zahl vor dem Wechsel und Zeitpunkt, für das Gleiten; mit `seedFrom` und `enterFrom` gleiten
+   * die Punkte von den Plätzen eines anderen Samens und der anderen Art des Hereinkommens (seit
+   * `seedPhase`) zu ihren neuen
+   */
+  pops: Record<
+    string,
+    {
+      phase: number
+      pos: number
+      rate: number
+      from: number
+      u0: number
+      u1: number
+      v0: number
+      v1: number
+      seedFrom?: number
+      enterFrom?: Population['enter']
+      seedPhase?: number
+    }
+  >
 }
 
 const RAMP = 2
@@ -195,7 +214,35 @@ export function reanchor(prev: Anchored | null, plan: Plan, phase: number, insta
     // auch der Platz der Menge gleitet, wenn sich das Bild ändert
     const g = before && o && !instant ? popGeometry(o, before, phase) : p
     const from = before && o && !instant ? popCount(o, before.count, phase) : p.count
-    pops[p.id] = { phase, pos, rate: p.drift, from, u0: g.u0, u1: g.u1, v0: g.v0, v1: g.v1 }
+    // Wechseln Same und Art des Hereinkommens (Halbleiter an der Eigenleitungsschwelle), gleiten die
+    // Punkte zu ihren neuen Plätzen statt zu springen; ein Wechsel während des Gleitens setzt es fort
+    const seed = p.seed ?? strHash(p.id)
+    const cfg = { seed, enter: p.enter }
+    const cfgBefore = before ? { seed: before.seed ?? strHash(before.id), enter: before.enter } : cfg
+    const same = (x: { seed?: number; enter?: Population['enter'] }, y: { seed?: number; enter?: Population['enter'] }) => x.seed === y.seed && x.enter === y.enter
+    let seedFrom: number | undefined
+    let enterFrom: Population['enter'] | undefined
+    let seedPhase: number | undefined
+    if (o && before && !instant) {
+      const r = o.seedPhase !== undefined ? Math.min(1, Math.max(0, (phase - o.seedPhase) / RAMP)) : 1
+      const was = { seed: o.seedFrom, enter: o.enterFrom }
+      if (!same(cfgBefore, cfg) && o.seedFrom !== undefined && same(was, cfg) && r < 1) {
+        // zurück, bevor das Gleiten fertig war: vom gezeigten Stand aus zurück (smoothstep ist
+        // symmetrisch, 1 − e(r) = e(1 − r))
+        seedFrom = cfgBefore.seed
+        enterFrom = cfgBefore.enter
+        seedPhase = phase - (1 - r) * RAMP
+      } else if (!same(cfgBefore, cfg)) {
+        seedFrom = cfgBefore.seed
+        enterFrom = cfgBefore.enter
+        seedPhase = phase
+      } else if (o.seedFrom !== undefined && o.seedPhase !== undefined && !same(was, cfg) && r < 1) {
+        seedFrom = o.seedFrom
+        enterFrom = o.enterFrom
+        seedPhase = o.seedPhase
+      }
+    }
+    pops[p.id] = { phase, pos, rate: p.drift, from, u0: g.u0, u1: g.u1, v0: g.v0, v1: g.v1, seedFrom, enterFrom, seedPhase }
   }
   return { plan, anchors, ghosts, pops }
 }
@@ -243,50 +290,75 @@ export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
     const shift = o ? o.pos + o.rate * (phase - o.phase) : p.drift * phase
     const geo = o ? popGeometry(o, p, phase) : p
     const span = geo.u1 - geo.u0
+    // Gleiten von den Plätzen des vorigen Samens
+    const sr = o?.seedFrom !== undefined && o.seedPhase !== undefined ? Math.min(1, Math.max(0, (phase - o.seedPhase) / RAMP)) : 1
+    const se = sr * sr * (3 - 2 * sr)
     for (let k = 0; k < n; k++) {
       const pres = Math.min(1, Math.max(0, count - k))
       if (pres <= 0) continue
       const h = home(seed, k)
+      const j = jitter(seed + k * 131, phase, jitterAmp)
+      if (se < 1 && o?.seedFrom !== undefined) {
+        const h0 = home(o.seedFrom, k)
+        const j0 = jitter(o.seedFrom + k * 131, phase, jitterAmp)
+        h.a = h0.a + (h.a - h0.a) * se
+        h.b = h0.b + (h.b - h0.b) * se
+        j.du = j0.du + (j.du - j0.du) * se
+        j.dv = j0.dv + (j.dv - j0.dv) * se
+      }
       const raw = h.a + shift
       const lap = Math.floor(raw)
       const a = raw - lap
       const hu = geo.u0 + span * a
       const hv = geo.v0 + (geo.v1 - geo.v0) * h.b
-      const j = jitter(seed + k * 131, phase, jitterAmp)
-      let u = hu + j.du
-      let v = hv + j.dv
-      let edge: Dot['edge']
-      let alpha = 1
-      if (pres < 1) {
-        const e = easeInOut(pres)
-        if (p.from) {
-          u = p.from.u + (u - p.from.u) * e
-          v = p.from.v + (v - p.from.v) * e
-          edge = pres < 0.05 ? 'contact' : undefined
-        } else if (p.enter === 'left' || p.enter === 'right') {
-          const cu = p.enter === 'left' ? geo.u0 : geo.u1
-          u = cu + (u - cu) * e
-          edge = pres < 0.05 ? 'contact' : undefined
-        } else if (p.enter === 'pair') {
-          // Paar: beide Partner entstehen am selben Ort und laufen dort wieder zusammen
-          const off = (p.kind === 'e' ? 1 : -1) * 0.012 * e
-          u = hu + off + j.du * e
-          v = hv + j.dv * e
-          edge = 'pair'
-          if (p.kind === 'e' && pres < 0.25) flashes.push({ u: hu, v: hv, kind: 'gen', age: pres / 0.25 })
-        } else {
-          // löst sich von einer Störstelle: blendet dort ein und zittert erst allmählich (sprang sonst
-          // voll sichtbar ins Bild und beim Ende um die Zitterweite)
-          u = hu + j.du * e
-          v = hv + j.dv * e
-          alpha = e
-          edge = 'ion'
+      // Ort nach der Art des Hereinkommens (ein Teilchen mit pres < 1 ist noch unterwegs)
+      const place = (enter: Population['enter']) => {
+        let u = hu + j.du
+        let v = hv + j.dv
+        let edge: Dot['edge']
+        let alpha = 1
+        if (pres < 1) {
+          const e = easeInOut(pres)
+          if (p.from) {
+            u = p.from.u + (u - p.from.u) * e
+            v = p.from.v + (v - p.from.v) * e
+            edge = pres < 0.05 ? 'contact' : undefined
+          } else if (enter === 'left' || enter === 'right') {
+            const cu = enter === 'left' ? geo.u0 : geo.u1
+            u = cu + (u - cu) * e
+            edge = pres < 0.05 ? 'contact' : undefined
+          } else if (enter === 'pair') {
+            // Paar: beide Partner entstehen am selben Ort und laufen dort wieder zusammen
+            const off = (p.kind === 'e' ? 1 : -1) * 0.012 * e
+            u = hu + off + j.du * e
+            v = hv + j.dv * e
+            edge = 'pair'
+          } else {
+            // löst sich von einer Störstelle: blendet dort ein und zittert erst allmählich (sprang sonst
+            // voll sichtbar ins Bild und beim Ende um die Zitterweite)
+            u = hu + j.du * e
+            v = hv + j.dv * e
+            alpha = e
+            edge = 'ion'
+          }
+        } else if (p.drift !== 0) {
+          // beim Durchtreten der Kontakte: hinein oder hinaus
+          if (a < 0.03 || a > 0.97) edge = 'contact'
         }
-      } else if (p.drift !== 0) {
-        // beim Durchtreten der Kontakte: hinein oder hinaus
-        if (a < 0.03 || a > 0.97) edge = 'contact'
+        if (enter === 'pair' && pres >= 1) u += (p.kind === 'e' ? 1 : -1) * 0.012
+        return { u, v, edge, alpha }
       }
-      if (p.enter === 'pair' && pres >= 1) u += (p.kind === 'e' ? 1 : -1) * 0.012
+      const here = place(p.enter)
+      let { u, v, alpha } = here
+      const edge = here.edge
+      // eine andere Art des Hereinkommens (an der Eigenleitungsschwelle): vom alten Ort her gleiten
+      if (se < 1 && o?.enterFrom !== undefined && o.enterFrom !== p.enter) {
+        const was = place(o.enterFrom)
+        u = was.u + (u - was.u) * se
+        v = was.v + (v - was.v) * se
+        alpha = was.alpha + (alpha - was.alpha) * se
+      }
+      if (p.enter === 'pair' && pres < 0.25 && p.kind === 'e' && !p.from) flashes.push({ u: hu, v: hv, kind: 'gen', age: pres / 0.25 })
       const inside = p.from && pres < 1
       dots.push({
         // wer an einem Kontakt hinausgeht, ist ein anderes Teilchen als das, das am anderen hereinkommt

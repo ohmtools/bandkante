@@ -24,7 +24,8 @@ import { GUTTER } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
 import { spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
-import { Clock, makeProcess, shownFrame, shownScalar, type Process } from '@/lib/process'
+import { Clock, makeProcess, shownFrame, shownScalar, transientStart, type Process } from '@/lib/process'
+import type { TransientStart } from '@/lib/transient'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import { autoSlow, type Tempo } from '@/lib/tempo'
@@ -112,6 +113,8 @@ export function SimRoot(props: Props) {
   const settled = useRef<{ state: unknown; params: Params }>({ state, params })
   // Nummer der gespeicherten Lösung, auf die gewartet wird (0: keine); ältere Antworten sind veraltet
   const pendingJob = useRef(0)
+  // der gezeigte Stand des abgelösten Vorgangs, bei dem der wartende Auftrag beginnt
+  const pendingStart = useRef<TransientStart | undefined>(undefined)
   const alive = useRef(true)
   const [processActive, setProcessActive] = useState(false)
   const tempoRef = useRef(props.tempo)
@@ -123,6 +126,8 @@ export function SimRoot(props: Props) {
     prev.current = { state, params }
     anchored.current = reanchor(anchored.current, plan, clock.phase, reduce)
     if (!p) return
+    const before = proc.current
+    const tBefore = clock.t
     const running = clock.t < proc.current.duration
     const shown = shownFrame(proc.current, clock.t)
     const crossfade = ui.newDevice(p.params, params)
@@ -155,10 +160,16 @@ export function SimRoot(props: Props) {
     clock.restart()
     if (reduce || slow === 1) clock.finish(proc.current.duration)
     if (needs && stored) {
+      // Löst er einen laufenden Vorgang mit gespeicherter Lösung ab, beginnt er genau bei dessen Bild
+      // (sonst sprängen Dichten und Bänder auf den stationären Zustand davor). Wartet schon ein
+      // Auftrag, steht das Bild bei dem Stand, den jener mitbekam.
+      const start = pendingJob.current !== 0 ? pendingStart.current : transientStart(before, tBefore)
+      pendingStart.current = start
       const to = { state, params }
-      const id = storedClient.request({ sim, from: settled.current.params, to: params, constants }, (tr) => {
+      const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start }, (tr) => {
         if (!alive.current || pendingJob.current !== id) return
         pendingJob.current = 0
+        pendingStart.current = undefined
         settled.current = to
         const now = shownFrame(proc.current, clock.t)
         proc.current = tr ? makeProcess(now, target, Math.max(tau, 1e-30), { transient: tr, regions: stored.regions(state) }) : makeProcess(now, target, Math.max(tau, 1e-30))
@@ -168,6 +179,7 @@ export function SimRoot(props: Props) {
       pendingJob.current = id
     } else {
       pendingJob.current = 0
+      pendingStart.current = undefined
       settled.current = { state, params }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -249,6 +261,7 @@ export function SimRoot(props: Props) {
     // Gezeichnet wird nur, wenn sich etwas bewegt hat (Pause, reduzierte Bewegung nach dem Ende)
     let shownT = NaN
     let shownProc: Process | null = null
+    let trWasShown = false
     const frame = (ts: number) => {
       const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0
       last = ts
@@ -294,11 +307,15 @@ export function SimRoot(props: Props) {
         }
       }
       const active = clock.t < proc.current.duration
+      // das Diagramm „Strom über der Zeit“ bleibt bis 1,5 × Dauer: so lange weiter rendern, danach
+      // einmal, damit es verschwindet
+      const trShown = proc.current.transient !== null && clock.t < proc.current.duration * 1.5
       if (ts - lastUi > 100) {
         lastUi = ts
         setProcessActive(active && !clock.paused)
         // in der Pause rendern die Schritte selbst neu
-        if (active && !clock.paused) setTick((x) => x + 1)
+        if ((active || trShown || trWasShown) && !clock.paused) setTick((x) => x + 1)
+        trWasShown = trShown
       }
       raf = requestAnimationFrame(frame)
     }
@@ -311,16 +328,17 @@ export function SimRoot(props: Props) {
     lensCanvas.paint()
   })
 
-  // Tastatur: Leertaste Pause, Komma und Punkt Schritte (nicht in Eingabefeldern)
+  // Tastatur: Leertaste Pause, Komma und Punkt Schritte (nicht in Eingabefeldern; auf Reglern schon,
+  // die nutzen nur Pfeile, Bild auf/ab, Pos1 und Ende, und dort steht die Tastatur meistens)
   const stepBy = useCallback(
     (dir: 1 | -1) => {
       const tp = tempoRef.current
-      clock.step(dir, tp.step, tp.slow, tp.particles)
+      clock.step(dir, tp.step, tp.slow, tp.particles, reduce)
       // auch das Gedankenexperiment geht um einen Schritt weiter oder zurück
       if (intro.current !== null) intro.current += dir * tp.step
       setTick((x) => x + 1)
     },
-    [clock],
+    [clock, reduce],
   )
   const togglePause = useCallback(() => {
     clock.setPaused(!clock.paused)
@@ -329,7 +347,7 @@ export function SimRoot(props: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (e.ctrlKey || e.metaKey || e.altKey || (t && t.closest('input, textarea, [contenteditable], [role="slider"], [role="dialog"], [role="menu"]'))) return
+      if (e.ctrlKey || e.metaKey || e.altKey || (t && t.closest('input, textarea, [contenteditable], [role="dialog"], [role="menu"]'))) return
       if (e.key === ' ') {
         if (t?.closest('button')) return
         e.preventDefault()
@@ -767,9 +785,9 @@ function Dimensions({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; 
   const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
   const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units)
   if (ui.sim === 'junction') {
-    const s = state as { w: number; params: { Wp: number; Wn: number; metal: boolean } }
+    const s = state as { w: number; reach: boolean; params: { Wp: number; Wn: number; metal: boolean } }
     if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: <span>{len(s.params.Wp)}</span> })
-    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula={s.params.metal ? 'wS' : 'w'} quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
+    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula={s.reach ? 'wReach' : s.params.metal ? 'wS' : 'w'} quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
     items.push({ u0: z[2].u0, u1: z[2].u1, node: <span>{len(s.params.Wn)}</span> })
   } else if (ui.sim === 'bipolar') {
     const s = state as { wB: number; params: { WE: number; WB: number; WC: number } }
@@ -902,7 +920,7 @@ function DeviceOverlay({
       {lampU !== null && (params.light as number) > 0 && (
         <span aria-label={m.lamp} role="img" className="pointer-events-none absolute top-0 h-2 w-8 -translate-x-1/2 rounded-b-md bg-warning/70" style={{ left: `${lampU * 100}%` }} />
       )}
-      {ui.handles.map((h) => (
+      {ui.handles.filter((h) => !h.hidden?.(params)).map((h) => (
         <Handle key={h.key} ui={ui} h={h} params={params} setParams={setParams} frame={frame} />
       ))}
     </div>

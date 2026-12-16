@@ -28,7 +28,8 @@ export type TileItem =
   | { kind: 'channel' }
 
 /** Ein Griff an einer Grenze eines Gebiets: welche Weite, an welcher Grenze (Index in den Zonen) */
-export type HandleItem = { key: string; edge: number; side: 'left' | 'right'; strong?: boolean; label: () => string }
+/** Griff an einer Gebietsgrenze; `hidden`: ohne das Gebiet (Metall statt p-Gebiet) kein Griff */
+export type HandleItem = { key: string; edge: number; side: 'left' | 'right'; strong?: boolean; label: () => string; hidden?: (p: Params) => boolean }
 
 /** Eine Quelle im Stromkreis */
 export type SourceItem = { key: string; at: 'center' | 'left' | 'right'; label: () => string }

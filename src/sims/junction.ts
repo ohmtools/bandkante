@@ -96,7 +96,7 @@ export const junctionUI: SimUI<JunctionState> = {
   ],
   tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
   handles: [
-    { key: 'Wp', edge: 0, side: 'left', label: () => m.quantityNames.Wp },
+    { key: 'Wp', edge: 0, side: 'left', label: () => m.quantityNames.Wp, hidden: (p) => !!p.metal },
     { key: 'Wn', edge: 2, side: 'right', label: () => m.quantityNames.Wn },
   ],
   sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
@@ -169,7 +169,7 @@ export const junctionUI: SimUI<JunctionState> = {
   rows: (s) => [
     { quantity: 'UD', formula: s.params.metal ? 'UDs' : 'UD', value: s.UD },
     { quantity: 'barrier', formula: 'barrier', value: s.barrier },
-    { quantity: 'Emax', formula: 'Emax', value: s.Emax },
+    { quantity: 'Emax', formula: s.reach ? 'EmaxReach' : 'Emax', value: s.Emax },
   ],
   marks: (s, c, key) => {
     if (key !== 'U') return []
@@ -290,7 +290,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       const xs: number[] = []
       const g: number[] = []
       const cd: number[] = []
-      const tau = s.n.tau
+      // die Lebensdauer der Seite, die den Strom trägt (bei N_A ≪ N_D die Elektronen im p-Gebiet)
+      const tau = s.tauD
       for (let i = 0; i <= 80; i++) {
         const f = 10 ** (1 + (9 * i) / 80)
         const r = diffusionAtFrequency(s.gd, Math.max(s.CD, 1e-30), tau, f)

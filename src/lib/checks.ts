@@ -53,7 +53,9 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
         if (!allFinite([s.j.C, s.j.B, s.j.E, s.wB])) out.add('solver')
         if (s.mat.ni > 0.1 * Math.min(p.NE, p.NB, p.NC)) out.add('doping')
         const e3 = Math.exp(-3)
-        if (Math.max(p.NE, p.NC) > e3 * s.mat.NL || p.NB > e3 * s.mat.NV) out.add('boltzmann')
+        // npn: Emitter und Kollektor n (gegen N_L), Basis p (gegen N_V); beim pnp umgekehrt
+        const [Nn, Np] = p.type === 'pnp' ? [s.mat.NV, s.mat.NL] : [s.mat.NL, s.mat.NV]
+        if (Math.max(p.NE, p.NC) > e3 * Nn || p.NB > e3 * Np) out.add('boltzmann')
         if (Math.min(s.UD_BE, s.UD_BC) < 4 * s.mat.UT) out.add('barrier')
         const mfp = (3 * Math.max(s.DB, s.DE, s.DC)) / VTH
         if (!s.punch && mfp > Math.min(s.wB, s.wE, s.wC) / 5) out.add('collisions')
@@ -64,7 +66,8 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
         const s = evaluateMosfet(p, c, { quick: true })
         if (!allFinite([s.ID, s.Uth, s.gm])) out.add('solver')
         if (s.mat.ni > 0.1 * p.NA) out.add('doping')
-        if (p.NA > Math.exp(-3) * s.mat.NV) out.add('boltzmann')
+        // nFET: p-Substrat (gegen N_V), pFET: n-Substrat (gegen N_L)
+        if (p.NA > Math.exp(-3) * (p.type === 'pfet' ? s.mat.NL : s.mat.NV)) out.add('boltzmann')
         if (2 * s.phib < 4 * s.mat.UT) out.add('barrier')
         break
       }

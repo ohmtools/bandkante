@@ -9,8 +9,8 @@ import { bisect, expClamp } from '@/lib/physics/numeric'
 import {
   breakdown,
   builtIn,
-  depletionShares,
-  depletionWidth,
+  depletion,
+  type Depletion,
   diffusionConstant,
   diffusionLength,
   effectiveLength,
@@ -19,7 +19,6 @@ import {
   junctionCapacitance,
   lifetime,
   materialAt,
-  maxField,
   mobility,
   sinhProfile,
   wavelength,
@@ -27,6 +26,9 @@ import {
   type MaterialState,
 } from '@/lib/physics/semiconductor'
 import { emptyProfiles, type Profiles, type Zone } from '@/lib/sims/common'
+
+/** Kleinster neutraler Rest eines Bahngebiets (Anteil seiner Weite), auch beim Durchgriff */
+const MIN_NEUTRAL = 0.01
 
 export type JunctionParams = {
   material: Material
@@ -106,11 +108,19 @@ export type JunctionState = {
   UD: number
   /** Spannung am Übergang nach dem Bahnwiderstand */
   Uj: number
+  /** U_D − U_j, nach unten auf 1 mV begrenzt (darüber gilt Shockley nicht mehr: starke Injektion) */
   barrier: number
   w: number
   wp: number
   wn: number
   Emax: number
+  /**
+   * Durchgriff: die RLZ reicht bis an einen Kontakt; dort hält ein gleichförmiges Feld den Rest der
+   * Spannung (Betrag am p- und am n-seitigen Kontakt, sonst 0)
+   */
+  reach: boolean
+  Ep0: number
+  En0: number
   Cs: number
   /** Sättigungsstromdichte (Diffusion) */
   js: number
@@ -125,6 +135,11 @@ export type JunctionState = {
   gd: number
   rd: number
   CD: number
+  /**
+   * Lebensdauer, mit der g′_d und C′_D über der Frequenz abfallen: Mittel der Seiten, gewichtet mit
+   * ihrem Anteil am Diffusionsleitwert (die Seite, die den Strom trägt, bestimmt es)
+   */
+  tauD: number
   /** Licht wirkt (Stärke > 0 und hν ≥ W_g) */
   lightOn: boolean
   /** halbe Breite des Lichtkegels als Anteil der Länge (b_Licht/2) */
@@ -168,7 +183,7 @@ function sideAt(env: Env, kind: 'p' | 'n', Tm: number, w: number, Uj: number): S
   const D = diffusionConstant(mat.UT, muMinor)
   const tau = lifetime(c, prm.tau0, N)
   const L = diffusionLength(D, tau)
-  const wNeutral = Math.max(width - w, 0.01 * width)
+  const wNeutral = Math.max(width - w, MIN_NEUTRAL * width)
   const excess = injectedExcess(mat.ni, N, Uj, mat.UT)
   const jDiff = (env.q * D * excess) / effectiveLength(wNeutral, L)
   return { N, major0, minor0, muMinor, muMajor, D, tau, L, wNeutral, excess, jDiff }
@@ -180,6 +195,7 @@ type Inner = {
   w: number
   wp: number
   wn: number
+  dep: Depletion
   p: Side
   n: Side
   j: JunctionCurrents
@@ -194,20 +210,14 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   const mat = Tm === env.mat.T ? env.mat : materialAt(c, prm.material, Tm)
   const UT = mat.UT
   let UD: number
-  let w: number
-  let wp: number
-  let wn: number
   if (prm.metal) {
     const n0 = fullIonization(mat.ni, prm.ND, 0).n
     UD = Math.max(cv(c, 'PhiB', prm.material) - UT * Math.log(mat.NL / n0), 1e-3)
-    w = depletionWidth(c, mat.epsr, UD, Uj, 0, prm.ND)
-    wp = 0
-    wn = w
-  } else {
-    UD = builtIn(UT, prm.NA, prm.ND, mat.ni)
-    w = depletionWidth(c, mat.epsr, UD, Uj, prm.NA, prm.ND)
-    ;({ wn, wp } = depletionShares(w, prm.NA, prm.ND))
-  }
+  } else UD = builtIn(UT, prm.NA, prm.ND, mat.ni)
+  // Die RLZ endet spätestens am neutralen Rest vor dem Kontakt (Durchgriff, siehe depletion)
+  const room = 1 - MIN_NEUTRAL
+  const dep = prm.metal ? depletion(c, mat.epsr, UD, Uj, 0, prm.ND, 0, room * prm.Wn) : depletion(c, mat.epsr, UD, Uj, prm.NA, prm.ND, room * prm.Wp, room * prm.Wn)
+  const { w, wa: wp, wb: wn } = dep
   const env2 = { ...env, mat }
   const p = sideAt(env2, 'p', Tm, wp, Uj)
   const n = sideAt(env2, 'n', Tm, wn, Uj)
@@ -252,6 +262,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     w,
     wp,
     wn,
+    dep,
     p,
     n,
     js,
@@ -373,7 +384,7 @@ export function evaluateJunction(
   const { Uj, inner, R } = sol
   const m2 = inner.mat
   const q = env.q
-  const Emax = maxField(c, m2.epsr, prm.ND, inner.wn)
+  const Emax = inner.dep.Emax
   const Cs = junctionCapacitance(c, m2.epsr, inner.w)
   // Kleinsignal: Steigung der Kennlinie mit Bahnwiderstand
   const dU = 1e-4
@@ -382,12 +393,15 @@ export function evaluateJunction(
     return solveJunction(e2, Tj).inner.j.total
   }
   const j0 = inner.j.total
-  const gd = opts.quick ? NaN : Math.max((jAt(prm.U + dU) - j0) / dU, 1e-300)
+  // mit Vorzeichen: im fallenden Ast der Tunneldiode ist der differentielle Widerstand negativ
+  const gd = opts.quick ? NaN : (jAt(prm.U + dU) - j0) / dU
   // Diffusionskapazität: τ·g_d je Seite (S. 154–157), ohne Speicherladung beim Schottky
   const UT = m2.UT
   const gDiff = (s: Side) => Math.max(0, (s.jDiff + q * s.D * s.minor0 / effectiveLength(s.wNeutral, s.L)) / UT)
   // Schottky: nur die kleine Speicherladung der injizierten Löcher (die Elektronen speichern nichts)
   const CD = prm.metal ? inner.n.tau * gDiff(inner.n) : inner.p.tau * gDiff(inner.p) + inner.n.tau * gDiff(inner.n)
+  const gDiffSum = prm.metal ? gDiff(inner.n) : gDiff(inner.p) + gDiff(inner.n)
+  const tauD = gDiffSum > 0 ? CD / gDiffSum : inner.n.tau
   const lightOn = lightGeneration(c, prm, m2.Wg).g0 > 0
   let Uoc = NaN
   if (lightOn && inner.j.photo < 0 && !opts.quick) {
@@ -408,11 +422,14 @@ export function evaluateJunction(
     runaway,
     UD: inner.UD,
     Uj,
-    barrier: inner.UD - Uj,
+    barrier: Math.max(inner.UD - Uj, 1e-3),
     w: inner.w,
     wp: inner.wp,
     wn: inner.wn,
     Emax,
+    reach: inner.dep.reach,
+    Ep0: inner.dep.Ea0,
+    En0: inner.dep.Eb0,
     Cs,
     js: inner.js,
     p: inner.p,
@@ -425,6 +442,7 @@ export function evaluateJunction(
     gd,
     rd: 1 / gd,
     CD,
+    tauD,
     lightOn,
     coneHalf: cv(c, 'coneJunction') / 2,
     Uoc,
@@ -538,16 +556,18 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
     let psi: number
     let E: number
     let rho: number
+    // beim Durchgriff kommt das gleichförmige Feld am Kontakt dazu (Ep0, En0; sonst 0)
     if (xr < 0) {
-      psi = ((q * prm.NA) / (2 * eps)) * (xr + s.wp) ** 2
-      E = -((q * prm.NA) / eps) * (xr + s.wp)
+      const d = Math.max(0, xr + s.wp)
+      psi = s.Ep0 * d + ((q * prm.NA) / (2 * eps)) * d * d
+      E = -(s.Ep0 + ((q * prm.NA) / eps) * d)
       rho = -q * prm.NA
     } else {
-      psi = barrier - ((q * prm.ND) / (2 * eps)) * (s.wn - xr) ** 2
-      E = -((q * prm.ND) / eps) * (s.wn - xr)
+      const d = Math.max(0, s.wn - xr)
+      psi = barrier - s.En0 * d - ((q * prm.ND) / (2 * eps)) * d * d
+      E = -(s.En0 + ((q * prm.ND) / eps) * d)
       rho = q * prm.ND
     }
-    if (prm.metal) psi = barrier - ((q * prm.ND) / (2 * eps)) * Math.max(0, s.wn - xr) ** 2
     // Boltzmann von den Rändern: n fällt zum p-Gebiet (Metall) hin, p steigt (n·p bleibt gleich)
     const lnN = Math.log(nEdgeN) - (barrier - psi) / UT
     const lnP = prm.metal ? lnMinor(s.n.minor0, s.n.excess) + (barrier - psi) / UT : Math.log(pEdgeP) - psi / UT

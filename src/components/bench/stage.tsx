@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { readPalette, type Palette } from '@/lib/draw/common'
 import { cn } from '@/lib/utils'
@@ -8,8 +8,15 @@ import { cn } from '@/lib/utils'
  * neu zeichnet. `draw` bekommt den Kontext in CSS-Pixeln.
  */
 export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: number, pal: Palette) => void) {
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
+  // Box und Canvas als Zustand: wechselt das Layout (breit, hochkant, Telefon quer), steht der Kasten an
+  // anderer Stelle im Baum und ist ein neues Element; das Messen hing sonst am alten, abgelösten
+  const [boxEl, setBoxEl] = useState<HTMLDivElement | null>(null)
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null)
+  const canvas = useRef<HTMLCanvasElement | null>(null)
+  const canvasRef = useCallback((el: HTMLCanvasElement | null) => {
+    canvas.current = el
+    setCanvasEl(el)
+  }, [])
   const size = useRef({ W: 0, H: 0, dpr: 1 })
   const pal = useRef<Palette | null>(null)
   const drawRef = useRef(draw)
@@ -29,9 +36,12 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     drawRef.current(ctx, W, H, pal.current)
   })
   useLayoutEffect(() => {
-    const b = box.current
+    const b = boxEl
+    // dasselbe Element wie canvasEl, über die Ref (Zustand wird nicht verändert)
     const cv = canvas.current
-    if (!b || !cv) return
+    if (!b || !cv || !canvasEl) return
+    // ein neues Canvas hat noch keine Größe
+    size.current = { W: 0, H: 0, dpr: 1 }
     const resize = () => {
       const W = b.clientWidth
       const H = b.clientHeight
@@ -61,7 +71,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
       ro.disconnect()
       mq?.removeEventListener('change', onDpr)
     }
-  }, [])
+  }, [boxEl, canvasEl])
   useEffect(() => {
     let alive = true
     const reset = () => {
@@ -77,7 +87,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
       mo.disconnect()
     }
   }, [])
-  return useMemo(() => ({ box, canvas, paint: () => paint.current(), size }), [])
+  return useMemo(() => ({ box: setBoxEl, canvas: canvasRef, paint: () => paint.current(), size }), [canvasRef])
 }
 
 export function CanvasBox({

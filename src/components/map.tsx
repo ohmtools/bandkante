@@ -10,9 +10,10 @@ import type { Constants, Material } from '@/lib/constants'
 import { readPalette, alpha } from '@/lib/draw/common'
 import { effectOf } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
-import { spec, type ParamSpec } from '@/lib/params'
+import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
 import { axisCore, NX, NY, type AxisCore } from '@/lib/mapgrid'
+import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
@@ -24,11 +25,17 @@ type AxisDef = AxisCore & { key: string; label: string; text: (v: number) => str
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const core = axisCore(sim, key, other)
   if (sim === 'bipolar' && key === 'UBC') {
-    return { ...core, key, label: `${m.axis.voltage} U_BC`, text: (v) => `${formatNumber(sign * v)} V` }
+    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
-  return { ...core, key, label: m.quantityNames[sp.quantity] ?? key, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
+  // Größe, Formelzeichen und Einheit wie an jeder Achse (beim pnp und pFET die gespiegelten Zeichen)
+  const q = shownQuantity(sp.quantity, sign < 0)
+  const label = `${m.quantityNames[q] ?? key} ${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
+  return { ...core, key, label, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
+
+/** U_BC setzt U_CE = U_BE − U_BC: neben U_CE als zweiter Achse überschrieben sich beide */
+const clash = (sim: Sim, a: string, b: string) => sim === 'bipolar' && ((a === 'UBC' && b === 'UCE') || (a === 'UCE' && b === 'UBC'))
 
 /** Neutrale Normalfälle (grau) und Durchbrüche (orange) */
 const NEUTRAL = new Set(['exhaustion', 'equilibrium', 'ideal', 'active', 'saturation', 'ohm'])
@@ -217,7 +224,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         </button>
       }
     >
-      {ui.mapAxes.filter((a) => a !== axes[1 - which]).map((a) => (
+      {ui.mapAxes.filter((a) => a !== axes[1 - which] && !clash(sim, a, axes[1 - which])).map((a) => (
         <PopupItem key={a} checked={axes[which] === a} onSelect={() => setAxes(which === 0 ? [a, axes[1]] : [axes[0], a])}>
           <Sub text={axisDef(sim, a, sign).label} />
         </PopupItem>

@@ -78,11 +78,13 @@ class MapClient {
   private worker: Worker | null | undefined
   private seq = 0
   private current = 0
+  private job: MapJob | null = null
   private onCells: ((cells: string[], done: boolean) => void) | null = null
 
   start(job: MapJob, onCells: (cells: string[], done: boolean) => void): () => void {
     const id = ++this.seq
     this.current = id
+    this.job = job
     this.onCells = onCells
     if (this.worker === undefined) {
       this.worker = spawn()
@@ -90,19 +92,27 @@ class MapClient {
         const d = e.data
         if (d.kind === 'map' && d.id === this.current) this.onCells?.(d.cells, d.done)
       })
+      // Worker ausgefallen: ab jetzt im Hauptprogramm, die laufende Karte noch einmal (sonst bliebe
+      // sie leer, bis sich Achsen oder Parameter ändern)
       this.worker?.addEventListener('error', () => {
         this.worker?.terminate()
         this.worker = null
+        if (this.current && this.job && this.onCells) this.local(this.current, this.job, this.onCells)
       })
     }
     if (this.worker) this.worker.postMessage({ kind: 'map', id, job } satisfies WorkerIn)
-    else void computeMap(job, (cells, done) => id === this.current && onCells(cells, done), () => id !== this.current)
+    else this.local(id, job, onCells)
     return () => {
       if (this.current !== id) return
       this.current = 0
+      this.job = null
       this.onCells = null
       this.worker?.postMessage({ kind: 'mapStop' } satisfies WorkerIn)
     }
+  }
+
+  private local(id: number, job: MapJob, onCells: (cells: string[], done: boolean) => void) {
+    void computeMap(job, (cells, done) => id === this.current && onCells(cells, done), () => id !== this.current)
   }
 }
 

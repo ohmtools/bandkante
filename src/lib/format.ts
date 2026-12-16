@@ -26,12 +26,12 @@ export function superscript(n: number | string): string {
 
 /**
  * Text mit Indizes zerlegen: „j_C in A/cm²“ → j, tiefgestelltes C, „ in A/cm²“. Ein Index sind
- * Buchstaben und Ziffern, auch mit „,0“ dahinter (d_ox,0); ein Komma mit Leerzeichen danach gehört
+ * Buchstaben (auch griechische: f_β) und Ziffern, auch mit „,0“ dahinter (d_ox,0); ein Komma mit Leerzeichen danach gehört
  * zum Satz (U_th, …).
  */
 export function splitSub(text: string): { t: string; sub: boolean }[] {
   const out: { t: string; sub: boolean }[] = []
-  const re = /_([A-Za-z0-9]+(?:,\d+)?)/g
+  const re = /_([A-Za-z0-9\u0370-\u03FF]+(?:,\d+)?)/g
   let last = 0
   for (let mt = re.exec(text); mt; mt = re.exec(text)) {
     if (mt.index > last) out.push({ t: text.slice(last, mt.index), sub: false })
@@ -69,14 +69,10 @@ export function formatNumber(v: number, digits = 3): string {
   }
   // ganze Zahlen bis 10⁷ mit Tausendertrennung (Zeitlupe 1 : 50 000)
   if (Number.isInteger(a) && a < 1e7 && String(a).replace(/0+$/, '').length <= digits) return sign + groups(a)
-  const exp = Math.floor(Math.log10(a))
-  let mant = Number((a / 10 ** exp).toPrecision(digits))
-  let e = exp
-  if (mant >= 10) {
-    mant /= 10
-    e += 1
-  }
-  const m = String(Number(mant.toPrecision(digits))).replace('.', DECIMAL)
+  // Mantisse und Exponent gerundet aus der e-Schreibweise (a / 10 ** exp unterlief bei 5e-324)
+  const [ms, es] = a.toExponential(digits - 1).split('e')
+  const e = Number(es)
+  const m = String(Number(ms)).replace('.', DECIMAL)
   return `${sign}${m === '1' ? '' : `${m}·`}10${superscript(e)}`
 }
 
@@ -224,6 +220,7 @@ export function parseNumber(input: string, unit = ''): number {
 export function formatPrefixed(v: number): string {
   const prefixes = ['', 'k', 'M', 'G', 'T']
   let i = 0
-  while (i < prefixes.length - 1 && Math.abs(v) >= 1000 ** (i + 1)) i++
+  // nach dem Runden auf drei Stellen gewählt: 999 999 ist „1M“, nicht „1 000k“
+  while (i < prefixes.length - 1 && Math.abs(Number((v / 1000 ** i).toPrecision(3))) >= 1000) i++
   return `${formatTrim(v / 1000 ** i)}${prefixes[i]}`
 }
