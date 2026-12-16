@@ -327,7 +327,14 @@ export function SimRoot(props: Props) {
   const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
   const runtime: SimRuntime = { sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow }
 
-  const bench: BenchValues = { sim, values, constants, material: (params.material as string) ?? 'Si', openConstant: props.openConstant }
+  const bench: BenchValues = {
+    sim,
+    values,
+    constants,
+    material: (params.material as string) ?? 'Si',
+    openConstant: props.openConstant,
+    mirrored: params.type === 'pnp' || params.type === 'pfet',
+  }
   const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
   const marksMemo = useMemo(() => {
     const out: Record<string, MarkSpec[]> = {}
@@ -1018,7 +1025,7 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
       <span className="group/ln absolute bottom-0 h-5" style={{ left: `${z.u0 * 100}%`, width: `${Math.max(4, (z.u1 - z.u0) * 100)}%` }}>
         {/* unsichtbar statt ausgeblendet: so erreicht die Tastatur den Wert, beim Fokus erscheint er */}
         <span className="pointer-events-none absolute bottom-5 left-0 rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
-          <Computed formula="LB" quantity={s.params.type === 'pnp' ? 'Lp' : 'Ln'} value={s.LB}>
+          <Computed formula="LB" quantity="Ln" value={s.LB}>
             <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units)}
           </Computed>
         </span>

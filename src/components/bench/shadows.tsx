@@ -9,7 +9,7 @@ import { m } from '@/i18n'
 import type { Constants } from '@/lib/constants'
 import { toast } from '@/lib/ohmtools/toast'
 import { PARAMS } from '@/lib/params'
-import { QUANTITIES } from '@/lib/quantities'
+import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import { addShadow, constantChanges, differingParams, findShadow, MAX_SHADOWS, SHADOW_COLORS, SHADOW_VAR, settingsKey, type Shadow, type ShadowColor } from '@/lib/shadows'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
@@ -38,7 +38,8 @@ function Differences({ sim, shadow, params, constants }: { sim: Sim; shadow: Sha
       const sg = sp.kind === 'voltage' ? (shadow.params.type === 'pnp' || shadow.params.type === 'pfet' ? -1 : 1) : 1
       parts.push(
         <span className="whitespace-nowrap">
-          <Tex math={QUANTITIES[sp.quantity].tex} /> = <span className="font-mono">{paramText(sp, v, sg)}</span>
+          <Tex math={QUANTITIES[shownQuantity(sp.quantity, shadow.params.type === 'pnp' || shadow.params.type === 'pfet')].tex} /> ={' '}
+          <span className="font-mono">{paramText(sp, v, sg)}</span>
         </span>,
       )
     }

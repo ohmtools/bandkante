@@ -10,7 +10,7 @@ import { m } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { formatNumber, formatPrefixed, formatTrim, formatWithUnits } from '@/lib/format'
 import { spec, type ParamSpec } from '@/lib/params'
-import { QUANTITIES, type QuantityKey } from '@/lib/quantities'
+import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { nearestStep, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
@@ -95,7 +95,8 @@ export function ParamSlider({
     label: m.markGoTo(mk.label),
     onSelect: () => setParams({ [k]: mk.at }, { commit: true }),
   }))
-  const q = QUANTITIES[sp.quantity]
+  // n-Substrat des pFET heißt N_D (Gegenstück der Größe)
+  const q = QUANTITIES[shownQuantity(sp.quantity, params.type === 'pnp' || params.type === 'pfet')]
   return (
     <div className={cn('flex min-w-0 flex-col', className)}>
       <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>

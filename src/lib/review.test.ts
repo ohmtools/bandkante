@@ -5,7 +5,9 @@ import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/li
 import type { Palette } from '@/lib/draw/common'
 import { drawBands } from '@/lib/draw/lens'
 import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } from '@/lib/format'
-import { fillFormula, FORMULAS, mosfetFormulas } from '@/lib/formulas'
+import { fillFormula, FORMULAS, mosfetFormulas, shownFormula } from '@/lib/formulas'
+import { MIRROR, shownQuantity } from '@/lib/quantities'
+import { effectText } from '@/i18n'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { mosfetPlan } from '@/lib/plans'
@@ -312,5 +314,37 @@ describe('Zweite Durchsicht: Bild und Vorgänge', () => {
     const c = evaluateJunction({ ...JUNCTION_INITIAL, U: -2, lamp: 0.2 }, C)
     const d = evaluateJunction({ ...JUNCTION_INITIAL, U: -2, lamp: 0.7 }, C)
     expect(junctionUI.transient!(c, d, C)).toBeNull()
+  })
+})
+
+describe('pnp und pFET: gespiegelte Zeichen', () => {
+  const carrier = /j_\{n|L_n|D_n|\\mu_n|\\tau_n|N_A|U_\{GS\}-U_\{th\}/
+  it('jede Formel mit Zeichen der Elektronen hat eine gespiegelte Fassung ohne sie', () => {
+    for (const [key, f] of Object.entries(FORMULAS)) {
+      if (!carrier.test(f.tex)) continue
+      // die Diode und der Halbleiter werden nie gespiegelt; U_DSsat hat für den pFET eine eigene Formel
+      if (['UD', 'w', 'wS', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
+      expect(f.mirror, key).toBeDefined()
+      // 1/B nennt beim pnp zu Recht D_n und N_A (die Elektronen im p-Emitter)
+      if (key !== 'Bshort') expect(carrier.test(f.mirror!.tex), key).toBe(false)
+      else expect(f.mirror!.tex).not.toBe(f.tex)
+    }
+  })
+  it('jede Größe hat ihr Gegenstück und zurück', () => {
+    for (const [a, b] of Object.entries(MIRROR)) expect(MIRROR[b!], a).toBe(a)
+    expect(shownQuantity('jnE', true)).toBe('jpE')
+    expect(shownQuantity('NSub', true)).toBe('NSubD')
+    expect(shownQuantity('jnE', false)).toBe('jnE')
+  })
+  it('die Formel zum Wert zeigt beim pnp L_p und j_pE', () => {
+    expect(shownFormula('LB', true)!.tex).toContain('L_p')
+    expect(shownFormula('gamma', true)!.tex).toContain('j_{pE}')
+    expect(shownFormula('gamma', false)!.tex).toContain('j_{nE}')
+    expect(shownFormula('gmSatRev', true)!.tex).toContain('-K')
+  })
+  it('Effekt-Texte: beim pnp Löcher, beim pFET N_D', () => {
+    expect(effectText('bipolar', 'active', true)!.text).toMatch(/Löcher|holes/)
+    expect(effectText('bipolar', 'active', false)!.text).toMatch(/Elektronen|electrons/)
+    expect(effectText('mosfet', 'substrate', true)!.text).toContain('N_D')
   })
 })

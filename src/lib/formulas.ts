@@ -13,6 +13,18 @@ export type Formula = {
   sub: string
   ref: string
   vars: FormulaVar[]
+  /**
+   * pnp und pFET: dieselbe Formel mit den Zeichen der Löcher (bzw. des n-Substrats), wo die Zeichen
+   * im Text stehen; die Größen der Legende spiegelt MIRROR in quantities.ts.
+   */
+  mirror?: { tex: string; sub?: string }
+}
+
+/** Die Formel, wie sie gezeigt wird: beim pnp und pFET mit den gespiegelten Zeichen */
+export function shownFormula(key: string, mirrored: boolean): Formula | undefined {
+  const f = FORMULAS[key]
+  if (!f || !mirrored || !f.mirror) return f
+  return { ...f, tex: f.mirror.tex, sub: f.mirror.sub ?? f.sub }
 }
 
 /**
@@ -160,8 +172,9 @@ export const FORMULAS: Record<string, Formula> = {
     sub: '\\frac1B \\approx \\frac{{DE} \\cdot {wB} \\cdot {NB}}{{DB} \\cdot {LE} \\cdot {NE}}+\\frac{({wB})^2}{2 \\cdot ({LB})^2}',
     ref: 'S. 205',
     vars: [c('DE'), c('wB'), p('NB'), c('DB'), c('LE'), p('NE'), c('LB')],
+    mirror: { tex: '\\frac1B \\approx \\frac{D_n\\,w_B\\,N_D^B}{D_p\\,L_n\\,N_A^E}+\\frac{w_B^2}{2L_{pB}^2}' },
   },
-  gamma: { result: 'gamma', tex: '\\gamma = \\frac{j_{nE}}{j_E}', sub: '\\gamma = \\frac{{jnE}}{{jE}}', ref: 'S. 190', vars: [c('jnE'), c('jE')] },
+  gamma: { result: 'gamma', tex: '\\gamma = \\frac{j_{nE}}{j_E}', sub: '\\gamma = \\frac{{jnE}}{{jE}}', ref: 'S. 190', vars: [c('jnE'), c('jE')], mirror: { tex: '\\gamma = \\frac{j_{pE}}{j_E}' } },
   // Eingesetzt wird das Verhältnis der Ströme, wie gerechnet; 1/cosh gilt nur aktiv-normal
   alphaT: {
     result: 'alphaT',
@@ -169,13 +182,21 @@ export const FORMULAS: Record<string, Formula> = {
     sub: '\\alpha_T = \\frac{{jnC}}{{jnE}}',
     ref: 'S. 191',
     vars: [c('jnC'), c('jnE')],
+    mirror: { tex: '\\alpha_T = \\frac{j_{pC}}{j_{pE}} \\approx \\frac{1}{\\cosh(w_B/L_p)}' },
   },
   // Beträge: beim pnp sind j_C und j_B negativ, g_m und r_BE nicht
   gm: { result: 'gm', tex: 'g_m = \\frac{dI_C}{dU_{BE}} \\approx \\frac{|I_C|}{U_T}', sub: 'g_m \\approx \\frac{|{jC}|}{{UT}}', ref: 'S. 213–216', vars: [c('jC'), c('UT')] },
   rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{|I_B|}', sub: 'r_{BE} = \\frac{{UT}}{|{jB}|}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
   rCE: { result: 'rCE', tex: 'r_{CE} \\approx \\frac{U_{ea}}{|I_C|}', sub: 'r_{CE} \\approx \\frac{{Uea}}{|{jC}|}', ref: 'S. 201–202', vars: [c('Uea'), c('jC')] },
   fT: { result: 'fT', tex: 'f_T \\approx \\beta_0\\,f_\\beta,\\quad f_\\beta = \\frac{1}{2\\pi r_{BE}C}', sub: 'f_T \\approx {beta} \\cdot {fbeta}', ref: 'S. 228–231', vars: [c('beta'), c('fbeta')] },
-  LB: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{DB} \\cdot {tauBase}}', ref: 'S. 92', vars: [c('DB'), c('tauBase')] },
+  LB: {
+    result: 'Ln',
+    tex: 'L_n = \\sqrt{D_n\\,\\tau_n}',
+    sub: 'L_n = \\sqrt{{DB} \\cdot {tauBase}}',
+    ref: 'S. 92',
+    vars: [c('DB'), c('tauBase')],
+    mirror: { tex: 'L_p = \\sqrt{D_p\\,\\tau_p}', sub: 'L_p = \\sqrt{{DB} \\cdot {tauBase}}' },
+  },
   // MOSFET
   Cox: { result: 'Cox', tex: "C'_{ox} = \\frac{\\varepsilon_0\\varepsilon_{ox}}{d_{ox}}", sub: "C'_{ox} = \\frac{{eps0} \\cdot {epsox}}{{dox}}", ref: 'S. 264', vars: [k('eps0'), k('epsox'), p('dox')] },
   CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },
@@ -194,7 +215,14 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 264, 321',
     vars: [k('PhiMH'), c('phib300'), c('gammaBody'), k('q'), p('NK'), k('dK'), c('Cox')],
   },
-  phib: { result: 'phib', tex: '\\varphi_b = U_T\\ln\\frac{N_A}{n_i}', sub: '\\varphi_b = {UT} \\cdot \\ln\\frac{{NA}}{{ni}}', ref: 'S. 321', vars: [c('UT'), p('NA'), c('ni')] },
+  phib: {
+    result: 'phib',
+    tex: '\\varphi_b = U_T\\ln\\frac{N_A}{n_i}',
+    sub: '\\varphi_b = {UT} \\cdot \\ln\\frac{{NA}}{{ni}}',
+    ref: 'S. 321',
+    vars: [c('UT'), p('NA'), c('ni')],
+    mirror: { tex: '\\varphi_b = U_T\\ln\\frac{N_D}{n_i}' },
+  },
   ID: {
     result: 'ID',
     tex: 'I_D = \\frac K2\\left[F(U_{GS}-U_{th})^2-F(U_{GS}-U_{th}-U_{DS})^2\\right](1+\\lambda U_{DS})',
@@ -202,7 +230,14 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 270–282, 320',
     vars: [c('K'), c('a'), p('UDS'), c('lambdaM')],
   },
-  K: { result: 'K', tex: "K = \\mu_n\\,C'_{ox}\\,\\frac WL", sub: "K = {muCh} \\cdot {Cox} \\cdot \\frac{{W}}{{L}}", ref: 'S. 278–280', vars: [c('muCh'), c('Cox'), c('W'), p('L')] },
+  K: {
+    result: 'K',
+    tex: "K = \\mu_n\\,C'_{ox}\\,\\frac WL",
+    sub: "K = {muCh} \\cdot {Cox} \\cdot \\frac{{W}}{{L}}",
+    ref: 'S. 278–280',
+    vars: [c('muCh'), c('Cox'), c('W'), p('L')],
+    mirror: { tex: "K = \\mu_p\\,C'_{ox}\\,\\frac WL" },
+  },
   UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: 'U_{DSsat} = \\max({UGS} - ({Uth}),\\,0)', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
   // Steilheit je Arbeitsbereich: unter der Schwelle, im Widerstandsbereich, in der Sättigung
   gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_D|}{m\\,U_T}', sub: 'g_m \\approx \\frac{|{ID}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('ID'), c('m'), c('UT')] },
@@ -219,6 +254,7 @@ export const FORMULAS: Record<string, Formula> = {
     sub: 'g_m \\approx {K} \\cdot {a} \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
     ref: 'S. 278',
     vars: [c('K'), c('a'), c('lambdaM'), p('UDS')],
+    mirror: { tex: 'g_m \\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) = \\sqrt{2K|I_D|}' },
   },
   Eox: { result: 'Eox', tex: '|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}', sub: '|E_{ox}| = \\frac{|{Uox}|}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
   S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
@@ -251,7 +287,8 @@ for (const key of ['Uth', 'UthP']) {
 // die Sättigung liegt bei der Übersteuerung a des getauschten Kanals
 for (const key of ['gmSub', 'gmTri', 'gmSat']) {
   const f = FORMULAS[key]
-  FORMULAS[`${key}Rev`] = { ...f, tex: f.tex.replace('\\approx ', '\\approx -'), sub: f.sub.replace('\\approx ', '\\approx -') }
+  const neg = (t: string) => t.replace('\\approx ', '\\approx -')
+  FORMULAS[`${key}Rev`] = { ...f, tex: neg(f.tex), sub: neg(f.sub), mirror: f.mirror && { tex: neg(f.mirror.tex), sub: f.mirror.sub && neg(f.mirror.sub) } }
 }
 FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({a},\\,0)', vars: [c('a')] }
 FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({a},\\,0)', vars: [c('a')] }

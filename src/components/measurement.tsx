@@ -6,7 +6,7 @@ import { Computed, formatRef } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { m } from '@/i18n'
+import { effectText, m } from '@/i18n'
 import { formatNumber, plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf } from '@/lib/effects'
@@ -101,7 +101,10 @@ export function MeasurementPanel({
 /** Karte „Effekt“: roter Punkt, Name des Falls, Erklärung, Seite; darunter bis zu zwei Hinweise */
 export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown>; state: unknown; detected: Detected; storage: boolean }) {
   const key = storage ? 'storage' : detected.case
-  const t = m.effects[`${ui.sim}.${key}`]
+  // pnp und pFET: Texte mit Löchern statt Elektronen und gespiegelten Spannungen
+  const prmType = (state as { params?: { type?: string } }).params?.type
+  const mirrored = prmType === 'pnp' || prmType === 'pfet'
+  const t = effectText(ui.sim, key, mirrored)
   const eff = effectOf(ui.sim, key)
   const hints = detected.hints.filter((h) => h !== key && m.effects[`${ui.sim}.${h}`]).slice(0, 2)
   let extra: string | null = null
@@ -126,7 +129,7 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
       {extra && <p className="text-xs"><Sub text={extra} /></p>}
       {eff && <p className="font-mono text-xs text-muted-foreground">{formatRef(eff.ref)}</p>}
       {hints.map((h) => {
-        const ht = m.effects[`${ui.sim}.${h}`]
+        const ht = effectText(ui.sim, h, mirrored)!
         const he = effectOf(ui.sim, h)
         return (
           <div key={h} className="border-t pt-2 text-xs">

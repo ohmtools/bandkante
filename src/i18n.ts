@@ -54,6 +54,16 @@ export function followLocaleOfOtherTabs() {
   })
 }
 
+/**
+ * Text eines Effekts, beim pnp und pFET (`mirrored`) mit Löchern statt Elektronen und gespiegelten
+ * Spannungen, wo es darauf ankommt.
+ */
+export function effectText(sim: string, key: string, mirrored = false): { title: string; text: string } | undefined {
+  const t = m.effects[`${sim}.${key}`]
+  const mt = mirrored ? m.effectsMirrored[`${sim}.${key}`] : undefined
+  return t && mt ? { ...t, text: mt } : t
+}
+
 export type Localized = { de: string; en: string }
 
 export function localized(v: Localized): string {

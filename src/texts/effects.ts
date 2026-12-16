@@ -199,3 +199,53 @@ export const surfaceEn: Record<string, string> = {
   threshold: 'Threshold',
   strong: 'Strong inversion',
 }
+
+// pnp und pFET: dieselben Effekte mit Löchern statt Elektronen (und umgekehrt), gespiegelten Spannungen
+// und n-Substrat. Nur die Texte, die vom Träger oder vom Vorzeichen abhängen; die übrigen gelten so.
+export const effectsMirroredDe: Record<string, string> = {
+  'bipolar.shortBase': 'w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1, B ist groß.',
+  'bipolar.longBase': 'w_B ≳ L_p: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.',
+  'bipolar.profileEnds': 'Beide Enden folgen dem Boltzmann-Faktor: links mit U_EB, rechts mit U_CB. Bei U_CB = 0 steht dort genau p_n0.',
+  'bipolar.emitterDoping': 'Der Emitter ist nicht viel höher dotiert als die Basis: Viele Elektronen diffundieren in den Emitter, γ und B brechen ein.',
+  'bipolar.earlyWeak': 'Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: schwacher Early-Effekt, hohe U_EC möglich.',
+  'bipolar.baseLifetime': 'Kurze τ_p bringt mehr Rekombination ③, B sinkt.',
+  'bipolar.temperature': 'Bei fester U_EB steigt |I_C| stark mit T, weil U_EB bei festem Strom um etwa 2 mV/K sinkt.',
+  'bipolar.avalanche': 'Hohe U_BC löst Stoßionisation in der BC-RLZ aus; der Kollektorstrom steigt steil.',
+  'bipolar.active': 'BE in Durchlass, BC gesperrt: Die Löcher diffundieren durch die Basis und werden zum Kollektor gezogen.',
+  'bipolar.cutoff': 'Beide Übergänge gesperrt: Beide Enden des Basisprofils liegen unter p_n0, es fließt kaum Strom.',
+  'mosfet.surfaceStates': 'Mit sinkender U_GB: Akkumulation, Flachband, Verarmung, schwache Inversion, Schwelle (ψ_s = −2φ_b), starke Inversion.',
+  'mosfet.cutoff': 'Für |U_GS| < |U_th| wächst |I_D| exponentiell, etwa eine Dekade je 80 mV, weil Löcher die Barriere an der Source überwinden.',
+  'mosfet.substrate': 'Höheres N_D erhöht |U_th|, die Verarmungszone wird schmaler.',
+  'mosfet.saturation': 'Der Abschnürpunkt wandert Richtung Source (ΔL), dahinter fliegen die Löcher mit Sättigungsgeschwindigkeit; I_D hängt kaum noch von U_DS ab.',
+  'mosfet.shortChannel': 'λ ist groß, dazu kommt DIBL: |U_th| sinkt mit |U_DS|, der Leckstrom bei U_GS = 0 steigt.',
+  'mosfet.bodyEffect': 'Positives Substrat (pFET): Die RLZ reicht tiefer und |U_th| steigt wurzelförmig. Mehr als 0,5 V negativ geht nicht, sonst leitet der Übergang zur Source.',
+  'mosfet.tempCross': 'Hier hebt sich der Temperaturgang auf: Bei großem |U_GS| sinkt |I_D| mit T (μ), bei kleinem steigt |I_D| (|U_th| sinkt).',
+  'mosfet.depletionType': 'Mit Kanaldotierung leitet der eingebaute Kanal schon bei U_GS = 0; erst eine positive U_GS sperrt ihn.',
+  'mosfet.quasiFermi': 'Zum Drain hin wächst |U_CB|, die Inversion braucht dort mehr Gatespannung; deshalb schnürt der Kanal am Drain ab.',
+  'mosfet.swapped': 'Bei U_DS > 0 wandern die Löcher vom Drain zur Source, der Strom kehrt sich um; der Kanal ist an der Source am dünnsten.',
+  'mosfet.subDiode': 'Über etwa +0,6 V fließt auch bei gesperrtem Kanal Strom, weil der Übergang vom Drain zum Substrat in Durchlass liegt. Ein MOSFET sperrt nur in einer Richtung.',
+}
+
+export const effectsMirroredEn: Record<string, string> = {
+  'bipolar.shortBase': 'w_B ≪ L_p: the profile is a straight line, almost all holes get through, α_T ≈ 1, B is large.',
+  'bipolar.longBase': 'w_B ≳ L_p: the profile becomes exponential, most holes recombine on the way, B collapses: two diodes back to back.',
+  'bipolar.profileEnds': 'Both ends follow the Boltzmann factor: the left one with U_EB, the right one with U_CB. At U_CB = 0 it is exactly p_n0.',
+  'bipolar.emitterDoping': 'The emitter is not much more highly doped than the base: many electrons diffuse into the emitter, γ and B collapse.',
+  'bipolar.earlyWeak': 'With the typical profile and a lightly doped collector the depletion zone grows there: weak Early effect, high U_EC possible.',
+  'bipolar.baseLifetime': 'A short τ_p brings more recombination ③, B falls.',
+  'bipolar.temperature': 'At fixed U_EB, |I_C| rises strongly with T because U_EB at fixed current falls by about 2 mV/K.',
+  'bipolar.avalanche': 'A high U_BC triggers impact ionisation in the BC depletion zone; the collector current rises steeply.',
+  'bipolar.active': 'BE forward, BC reverse biased: holes diffuse through the base and are swept into the collector.',
+  'bipolar.cutoff': 'Both junctions reverse biased: both ends of the base profile lie below p_n0, hardly any current flows.',
+  'mosfet.surfaceStates': 'With falling U_GB: accumulation, flat band, depletion, weak inversion, threshold (ψ_s = −2φ_b), strong inversion.',
+  'mosfet.cutoff': 'For |U_GS| < |U_th|, |I_D| grows exponentially, about one decade per 80 mV, because holes overcome the barrier at the source.',
+  'mosfet.substrate': 'A higher N_D raises |U_th|, the depletion zone becomes narrower.',
+  'mosfet.saturation': 'The pinch-off point moves towards the source (ΔL), behind it the holes fly at saturation velocity; I_D hardly depends on U_DS any more.',
+  'mosfet.shortChannel': 'λ is large, and DIBL adds to it: |U_th| falls with |U_DS|, the leakage at U_GS = 0 rises.',
+  'mosfet.bodyEffect': 'A positive substrate (pFET) extends the depletion zone deeper and |U_th| rises like a square root. More than 0,5 V negative is not possible, else the junction to the source conducts.',
+  'mosfet.tempCross': 'Here the temperature dependence cancels: at large |U_GS|, |I_D| falls with T (μ), at small |U_GS| it rises (|U_th| falls).',
+  'mosfet.depletionType': 'With channel doping the built-in channel already conducts at U_GS = 0; only a positive U_GS turns it off.',
+  'mosfet.quasiFermi': 'Towards the drain |U_CB| grows, inversion needs more gate voltage there; that is why the channel pinches off at the drain.',
+  'mosfet.swapped': 'At U_DS > 0 the holes travel from drain to source, the current reverses; the channel is thinnest at the source.',
+  'mosfet.subDiode': 'Above about +0,6 V current flows even with the channel off, because the junction from drain to substrate is forward biased. A MOSFET blocks in one direction only.',
+}

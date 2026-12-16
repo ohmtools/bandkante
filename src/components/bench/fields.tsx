@@ -7,8 +7,8 @@ import { m } from '@/i18n'
 import { DEF, type Constants } from '@/lib/constants'
 import { parseRef } from '@/lib/effects'
 import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
-import { fillFormula, FORMULAS } from '@/lib/formulas'
-import { QUANTITIES, pickUnit, type QuantityKey } from '@/lib/quantities'
+import { fillFormula, shownFormula } from '@/lib/formulas'
+import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +19,8 @@ export type BenchValues = {
   constants: Constants
   material: string
   openConstant: (key: string) => void
+  /** pnp oder pFET: Formeln und Legenden mit den gespiegelten Zeichen (Löcher, n-Substrat) */
+  mirrored: boolean
 }
 
 export const BenchContext = createContext<BenchValues | null>(null)
@@ -248,10 +250,12 @@ function varInfo(key: string, ctx: BenchValues) {
       constKey: cdef.key,
     }
   }
-  const q = (QUANTITIES as Record<string, (typeof QUANTITIES)[QuantityKey]>)[key]
+  // gezeigt wird das Gegenstück (D_p statt D_n …), der Wert steht unter dem ursprünglichen Schlüssel
+  const shown = shownQuantity(key, ctx.mirrored)
+  const q = (QUANTITIES as Record<string, (typeof QUANTITIES)[QuantityKey]>)[shown]
   return {
     tex: q?.tex ?? key,
-    name: m.quantityNames[key] ?? key,
+    name: m.quantityNames[shown] ?? key,
     units: q?.units ?? [{ label: '', factor: 1 }],
     value: ctx.values[key],
     constKey: null as string | null,
@@ -277,8 +281,9 @@ export function Computed({
   className?: string
 }) {
   const ctx = useBenchValues()
-  const f = FORMULAS[formula]
-  const name = m.quantityNames[quantity] ?? quantity
+  const f = shownFormula(formula, ctx.mirrored)
+  const shownQ = shownQuantity(quantity, ctx.mirrored)
+  const name = m.quantityNames[shownQ] ?? quantity
   const text = children ?? fmtQ(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
   const sub = fillFormula(f, (k) => {
@@ -298,7 +303,7 @@ export function Computed({
         <button
           type="button"
           // mit sichtbarem Formelzeichen („w_B = 895 nm“) gehört es auch in den Namen
-          aria-label={children ? `${plainSub(QUANTITIES[quantity]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
+          aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >
           {text}

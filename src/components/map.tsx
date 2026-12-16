@@ -5,7 +5,7 @@ import { Sub } from '@/components/sub'
 import { formatRef } from '@/components/bench/fields'
 import { paramText } from '@/components/bench/controls'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
-import { m } from '@/i18n'
+import { effectText, m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { readPalette, alpha } from '@/lib/draw/common'
 import { effectOf } from '@/lib/effects'
@@ -284,7 +284,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     p = ay.set(p, ay.fromPos(Math.min(1, Math.max(0, fy)), constants, mat))
     setParams(p, { commit: true })
   }
-  const here = m.effects[`${sim}.${detected.case}`]
+  const here = effectText(sim, detected.case, sign < 0)
   const eff = effectOf(sim, detected.case)
   const axisMenu = (which: 0 | 1) => (
     <Popup

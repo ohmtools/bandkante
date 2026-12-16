@@ -1,5 +1,5 @@
 import { APP_NAME } from '@/lib/app'
-import { effectsDe, effectsEn, surfaceDe, surfaceEn, type EffectText } from '@/texts/effects'
+import { effectsDe, effectsEn, effectsMirroredDe, effectsMirroredEn, surfaceDe, surfaceEn, type EffectText } from '@/texts/effects'
 import {
   assumptionsDe,
   assumptionsEn,
@@ -351,6 +351,7 @@ export const de = {
   constantsInGuide: 'Konstanten geändert: Die Ergebnisse weichen vom Skript ab.',
 
   effects: effectsDe as Record<string, EffectText>,
+  effectsMirrored: effectsMirroredDe as Record<string, string>,
   surface: surfaceDe as Record<string, string>,
   constNames: constNamesDe,
   groupNames: groupNamesDe,
@@ -687,6 +688,7 @@ export const en: Messages = {
   constantsInGuide: 'Constants changed: results differ from the lecture notes.',
 
   effects: effectsEn as Record<string, EffectText>,
+  effectsMirrored: effectsMirroredEn as Record<string, string>,
   surface: surfaceEn as Record<string, string>,
   constNames: constNamesEn,
   groupNames: groupNamesEn,

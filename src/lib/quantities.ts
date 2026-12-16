@@ -206,6 +206,17 @@ export const QUANTITIES = {
   a: q('U_{GS}-U_{th}', 'U_GS − U_th', V),
   lambdaM: q('\\lambda', 'λ', one('1/V')),
   muCh: q('\\mu_n', 'μ_n', one('cm²/(V·s)')),
+  // Gegenstücke für pnp und pFET (Löcher statt Elektronen, n-Substrat): siehe MIRROR
+  jpE: q('j_{pE}', 'j_pE', JD),
+  jpC: q('j_{pC}', 'j_pC', JD),
+  DEn: q('D_n', 'D_n', one('cm²/s')),
+  DBp: q('D_p', 'D_p', one('cm²/s')),
+  LEn: q('L_n', 'L_n', LEN),
+  LBp: q('L_p', 'L_p', LEN),
+  tauBaseP: q('\\tau_p', 'τ_p', TIME),
+  muChHole: q('\\mu_p', 'μ_p', one('cm²/(V·s)')),
+  NSubD: q('N_D', 'N_D', DENS, 'param'),
+  aP: q('U_{th}-U_{GS}', 'U_th − U_GS', V),
   W: q('W', 'W', LEN),
   Uox: q('U_{ox}', 'U_ox', V),
   m: q('m', 'm', none),
@@ -216,6 +227,35 @@ export const QUANTITIES = {
 } as const satisfies Record<string, Quantity>
 
 export type QuantityKey = keyof typeof QUANTITIES
+
+/**
+ * Größen, deren Zeichen am Träger hängt, und ihr Gegenstück. Transistor und MOSFET rechnen wie npn
+ * und nFET; beim pnp und pFET zeigen Formeln, Legenden und Regler das Gegenstück (D_p statt D_n,
+ * j_pE statt j_nE, N_D für das n-Substrat). Die Werte bleiben unter dem ursprünglichen Schlüssel.
+ */
+const PAIRS: [QuantityKey, QuantityKey][] = [
+  ['NA', 'ND'],
+  ['mun', 'mup'],
+  ['Dn', 'Dp'],
+  ['taun', 'taup'],
+  ['Ln', 'Lp'],
+  ['jnE', 'jpE'],
+  ['jnC', 'jpC'],
+  ['DE', 'DEn'],
+  ['DB', 'DBp'],
+  ['LE', 'LEn'],
+  ['LB', 'LBp'],
+  ['tauBase', 'tauBaseP'],
+  ['muCh', 'muChHole'],
+  ['NSub', 'NSubD'],
+  ['a', 'aP'],
+]
+export const MIRROR: Partial<Record<string, QuantityKey>> = Object.fromEntries(PAIRS.flatMap(([a, b]) => [[a, b], [b, a]]))
+
+/** Die Größe, wie sie gezeigt wird: beim pnp und pFET ihr Gegenstück */
+export function shownQuantity<K extends string>(key: K, mirrored: boolean): K | QuantityKey {
+  return mirrored ? (MIRROR[key] ?? key) : key
+}
 
 /** Die passende Einheit für einen Wert: die größte, in der er mindestens 1 ist */
 export function pickUnit(units: readonly Unit[], v: number): Unit {
