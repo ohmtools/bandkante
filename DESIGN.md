@@ -166,8 +166,10 @@ stays open while sliders move and updates.
 - **Phone upright**: tabs at the bottom (short names), the time row and the
   sources above them in the bar (`ViewControls narrow`). Device 160px high,
   dimensions, lens tabs (shadow as an icon), the lens fills the rest. The
-  environment, the tiles and the head row are behind the "Setup" button
-  (a drawer). Measurement and map are pages of their own.
+  environment, the tiles and the head row are behind the setup button in the
+  time row (a drawer); the slow-motion button shows only the ratio. Sources
+  without their scale. Measurement and map are pages of their own, the guide
+  a card above the device.
 - **Phone sideways** (`short:`): device and lens side by side, both on their
   own x axis over the same device; the setup button in the time row.
 - **iPad upright** (compact): the stage over the whole width, the thermometer
