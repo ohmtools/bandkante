@@ -20,7 +20,10 @@ import { fromHash, toHash } from '@/lib/url'
 import { bipolarFrame, junctionFrame, mosfetFrame } from '@/lib/view'
 import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
-import { currentParts } from '@/sims/bipolar'
+import { bipolarUI, currentParts } from '@/sims/bipolar'
+import { crystalUI } from '@/sims/crystal'
+import { PARAMS } from '@/lib/params'
+import type { Sim } from '@/lib/sims'
 import { junctionUI } from '@/sims/junction'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
@@ -388,5 +391,13 @@ describe('Ströme-Linse in jedem Betrieb', () => {
     expect(inv.parts.two).toBeGreaterThan(inv.parts.one)
     for (const p of [{}, { UBE: 0 }, { UCE: 0.1 }, { UBE: 0, UCE: -0.65 }, { UCE: -2 }, { type: 'pnp' }])
       for (const v of Object.values(parts(p).parts)) expect(v >= 0 && v <= 1, JSON.stringify(p)).toBe(true)
+  })
+})
+
+describe('Landkarte: jeder Regler kann eine Achse sein', () => {
+  it('alle Zahlenregler stehen in der Auswahl der Achsen', () => {
+    for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as { sim: Sim; mapAxes: readonly string[] }[]) {
+      for (const sp of PARAMS[ui.sim]) if (sp.kind !== 'choice') expect(ui.mapAxes, `${ui.sim}.${sp.key}`).toContain(sp.key)
+    }
   })
 })

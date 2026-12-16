@@ -198,7 +198,7 @@ export const mosfetUI: SimUI<MosfetState> = {
     ]
   },
   chart: (key, s, p, c, opts) => mosfetChart(key, s, P(p), c, opts.log),
-  mapAxes: ['UGS', 'UDS', 'L', 'dox', 'NA', 'UBS', 'T'],
+  mapAxes: ['UGS', 'UDS', 'UBS', 'L', 'dox', 'NA', 'NK', 'T'],
   mapDefault: ['UGS', 'UDS'],
 }
 

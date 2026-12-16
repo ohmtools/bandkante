@@ -188,7 +188,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     { q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) },
   ].slice(0, s ? 4 : 0),
   chart: (key, s, p, c, opts) => bipolarChart(key, s, P(p), c, opts.log),
-  mapAxes: ['UBE', 'UBC', 'WB', 'NB', 'T'],
+  mapAxes: ['UBE', 'UBC', 'UCE', 'WB', 'NB', 'NE', 'NC', 'WE', 'WC', 'tau0', 'T'],
   mapDefault: ['UBE', 'UBC'],
 }
 

@@ -166,7 +166,8 @@ export const crystalUI: SimUI<CrystalState> = {
     return out
   },
   chart: (key, s, p, c) => crystalChart(key, s, P(p), c),
-  mapAxes: ['T', 'ND', 'NA', 'U', 'light'],
+  // jeder Regler kann eine Achse sein (vorher fehlten Länge, Lebensdauer und Photonenenergie)
+  mapAxes: ['T', 'ND', 'NA', 'U', 'light', 'hnu', 'length', 'tau0'],
   mapDefault: ['T', 'ND'],
 }
 
