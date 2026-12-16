@@ -124,7 +124,7 @@ export const junctionUI: SimUI<JunctionState> = {
       dots: d.dots,
       flashes: d.flashes,
       ions: (z, u) => (z.kind === 'p' ? 'A' : z.kind === 'n' ? 'D' : z.kind === 'rlz' ? (u < JUNCTION_AT ? 'A' : 'D') : null),
-      light: prm.light > 0 ? { u: lampU, half: Math.max(0.02, (u1 - u0) / 2), strength: s.lightOn ? prm.light : prm.light * 0.3 } : undefined,
+      light: prm.light > 0 ? { u: lampU, half: Math.max(0.02, (u1 - u0) / 2), u0: Math.min(u0, lampU - 0.01), u1: Math.max(u1, lampU + 0.01), strength: s.lightOn ? prm.light : prm.light * 0.3 } : undefined,
       glow: glowStrength > 0 ? { u: JUNCTION_AT, color: glowColor, strength: glowStrength, heat: !direct } : undefined,
       readhead: d.readhead,
       fade: d.fade,

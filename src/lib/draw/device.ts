@@ -16,7 +16,8 @@ export type DeviceScene = {
   /** Ionen je Gebiet: welche Art an welcher Stelle (u des Übergangs für die RLZ) */
   ions: (zone: DrawnZone, u: number) => 'A' | 'D' | 'N' | null
   /** Licht: Mitte und halbe Breite in u, Stärke 0…1 */
-  light?: { u: number; half: number; strength: number }
+  /** Lichtkegel: Lampe bei u, unten über [u − half, u + half] oder genau über [u0, u1] (dort entstehen die Paare) */
+  light?: { u: number; half: number; strength: number; u0?: number; u1?: number }
   /** Leuchten am Übergang: Farbe und Helligkeit; Wärme statt Licht */
   glow?: { u: number; color: string; strength: number; heat: boolean }
   readhead?: number | null
@@ -75,16 +76,18 @@ export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceS
   }
   if (sc.light && sc.light.strength > 0) {
     const cx = sc.light.u * W
-    const hw = sc.light.half * W
+    // neben der gedehnten RLZ liegt der Kegel unsymmetrisch um die Lampe
+    const a = (sc.light.u0 ?? sc.light.u - sc.light.half) * W
+    const b = (sc.light.u1 ?? sc.light.u + sc.light.half) * W
     const g = ctx.createLinearGradient(0, 0, 0, H)
     g.addColorStop(0, alpha(pal.warn, 0.08 + 0.22 * sc.light.strength))
     g.addColorStop(1, alpha(pal.warn, 0.04 + 0.1 * sc.light.strength))
     ctx.fillStyle = g
     ctx.beginPath()
-    ctx.moveTo(cx - hw * 0.6, 0)
-    ctx.lineTo(cx + hw * 0.6, 0)
-    ctx.lineTo(cx + hw, H)
-    ctx.lineTo(cx - hw, H)
+    ctx.moveTo(cx - (cx - a) * 0.6, 0)
+    ctx.lineTo(cx + (b - cx) * 0.6, 0)
+    ctx.lineTo(b, H)
+    ctx.lineTo(a, H)
     ctx.closePath()
     ctx.fill()
   }

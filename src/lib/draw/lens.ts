@@ -360,6 +360,8 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   }
   hi = Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
   lo = Math.floor(Math.max(Math.min(lo, lg(sc.ni)) - 0.5, sc.min ?? hi - 22))
+  // n_i bleibt im Bild (GaN: 10⁻¹⁰ cm⁻³ lag unter der Untergrenze), höchstens 30 Dekaden
+  if (sc.ni > 0 && lg(sc.ni) < lo + 0.5) lo = Math.max(Math.floor(lg(sc.ni) - 0.5), hi - 30)
   if (hi - lo < 4) lo = hi - 4
   const y = (v: number) => TOP + (1 - (lg(v) - lo) / (hi - lo)) * (H - TOP - BOTTOM)
   frameEdges(ctx, pal, sc)
@@ -383,11 +385,18 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   ctx.strokeStyle = pal.ring
   ctx.lineWidth = 1
   if (sc.ni > 0) {
+    // noch tiefer (AlN, SiO₂): am unteren Rand mit Pfeil nach unten
+    const below = lg(sc.ni) < lo
+    const yn = below ? H - BOTTOM : y(sc.ni)
     ctx.beginPath()
-    ctx.moveTo(0, y(sc.ni))
-    ctx.lineTo(W, y(sc.ni))
+    ctx.moveTo(0, yn)
+    ctx.lineTo(W, yn)
     ctx.stroke()
-    drawSymbol(ctx, pal.mutedFg, 'n_i', W - 40, y(sc.ni) - 5, 'right')
+    drawSymbol(ctx, pal.mutedFg, 'n_i', W - (below ? 52 : 40), yn - 5, 'right')
+    if (below) {
+      ctx.font = '12px "Geist Variable", system-ui, sans-serif'
+      ctx.fillText('↓', W - 48, yn - 5)
+    }
   }
   ctx.restore()
   // Kurven unter der Skala (Minoritäten unter Sperr bei 10⁻⁸⁰, Schatten) bleiben im Diagramm
