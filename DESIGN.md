@@ -26,7 +26,7 @@ those files.
 
 - Header 56px: logo and name, the four simulations as tabs, then the time
   controls (step back, pause, step forward, the speed button with a gauge,
-  the ratio "1 : 50 000" and a chevron; no word "slow motion"), a 1px
+  the ratio with a decimal prefix "1 : 50k" and a chevron; no word "slow motion"), a 1px
   divider, (when constants differ from the defaults) "Constants changed" or,
   with a warning triangle in `warning`, "Results unreliable"; the sidebar
   buttons (measurement, map, guide) pressed while open, the guide with its
@@ -174,7 +174,7 @@ stays open while sliders move and updates.
   (lifetime, transit time). Storage charge and light on/off are real
   time-dependent diffusion, stored so the picture is a pure function of
   simulation time: a step forward and one back give the same picture.
-- The speed button shows the stretch ("1 : 50 000"), during a process on
+- The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on
   screen, shown as real time), particles and currents (0.25× … 4×) and
@@ -213,4 +213,4 @@ stays open while sliders move and updates.
 
 Three significant digits, the decimal sign of the language, powers of ten as
 superscripts, always with a unit; ranges in mono. Integers from 1 000 on are
-grouped (1 : 50 000).
+grouped (22 500); the slow-motion ratio uses decimal prefixes (1 : 50k) to save room.

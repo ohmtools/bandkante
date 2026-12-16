@@ -103,3 +103,11 @@ export function parseNumber(input: string): number {
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN
   return Number(s)
 }
+
+/** Kurz mit Dezimalpräfix: 50 000 → „50k“, 2·10⁹ → „2G“ (Zeitlupe, wo der Platz knapp ist) */
+export function formatPrefixed(v: number, locale: string): string {
+  const prefixes = ['', 'k', 'M', 'G', 'T']
+  let i = 0
+  while (i < prefixes.length - 1 && Math.abs(v) >= 1000 ** (i + 1)) i++
+  return `${formatTrim(v / 1000 ** i, locale)}${prefixes[i]}`
+}

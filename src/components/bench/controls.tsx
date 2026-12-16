@@ -8,7 +8,7 @@ import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
 import { getLocale, m } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
-import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
+import { formatNumber, formatPrefixed, formatTrim, formatWithUnits } from '@/lib/format'
 import { spec, type ParamSpec } from '@/lib/params'
 import { QUANTITIES, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
@@ -427,7 +427,7 @@ export function TimeBar({
   realTime: number | null
   tauMain: number
 }) {
-  const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatNumber(tempo.slow, loc())}`
+  const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow, loc())}`
   // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
   // Im Header unter 1180 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover
   const stepHide = place === 'header' ? 'max-[1179px]:hidden' : undefined
@@ -519,7 +519,7 @@ function SpeedPanel({
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.slowMotion}</span>
-            <span className="font-mono text-xs">{tempo.slow === 1 ? m.realTime : `1 : ${formatNumber(tempo.slow, loc())}`}</span>
+            <span className="font-mono text-xs">{tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow, loc())}`}</span>
           </div>
           <Track
             pos={stepPos(slowSteps, tempo.slow)}
