@@ -78,6 +78,7 @@ export function SimRoot(props: Props) {
   const sim = ui.sim
   const reduce = useReducedMotion()
   const step = useStep()
+  const narrow = step === 'narrow'
   const short = useMedia(SHORT_QUERY)
 
   // Modell, Erkennung, Bild
@@ -343,8 +344,8 @@ export function SimRoot(props: Props) {
       label={s.label()}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
-      ticks={(SOURCE_TICKS[s.key] ?? (() => []))(params)}
-      className={cn(s.at === 'center' ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]')}
+      ticks={narrow ? [] : (SOURCE_TICKS[s.key] ?? (() => []))(params)}
+      className={cn(s.at === 'center' ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]', narrow && 'h-14')}
     />
   ))
 
@@ -425,31 +426,44 @@ export function SimRoot(props: Props) {
     </CanvasBox>
   )
 
-  const narrow = step === 'narrow'
-  const manyBadges = ui.badges.length > 2 || narrow
+  const manyBadges = ui.badges.length > 2
   const setupButton = (
     <Popup kind="popover" title={m.setup} align="start" side="top" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" size="icon" className="size-10 compact:size-9" aria-label={m.setup}><SlidersHorizontal /></Button>}>
       {setupContentRef.current}
     </Popup>
   )
-  const timeRow = (
+  const timeBar = (
+    <TimeBar
+      paused={clock.paused}
+      onPause={togglePause}
+      onStep={stepBy}
+      tempo={props.tempo}
+      setTempo={props.setTempo}
+      resetTempo={props.resetTempo}
+      isDefault={props.tempoDefault}
+      realTime={realTime}
+      tauMain={tauMain}
+      short={narrow}
+    />
+  )
+  const timeRow = narrow ? (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-1 [&_*]:text-[11px]">
+        {ui.badges.map((b) => {
+          const v = shownScalar(proc.current, b.scalar, clock.t)
+          return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={b.formula} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+        })}
+      </div>
+      <div className="flex items-center justify-between gap-1">
+        {setupButton}
+        {timeBar}
+      </div>
+    </div>
+  ) : (
     <div className={cn('relative', manyBadges ? 'h-[68px]' : 'h-9')}>
       {badges}
-      {narrow && <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2">{setupButton}</div>}
-      {short && !narrow && <div className={cn('absolute left-0', manyBadges ? 'top-8' : 'top-0')}>{setupButton}</div>}
-      <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>
-        <TimeBar
-          paused={clock.paused}
-          onPause={togglePause}
-          onStep={stepBy}
-          tempo={props.tempo}
-          setTempo={props.setTempo}
-          resetTempo={props.resetTempo}
-          isDefault={props.tempoDefault}
-          realTime={realTime}
-          tauMain={tauMain}
-        />
-      </div>
+      {short && <div className={cn('absolute left-0', manyBadges ? 'top-8' : 'top-0')}>{setupButton}</div>}
+      <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{timeBar}</div>
     </div>
   )
 

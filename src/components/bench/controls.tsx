@@ -384,7 +384,9 @@ export function TimeBar({
   isDefault,
   realTime,
   tauMain,
+  short = false,
 }: {
+  short?: boolean
   paused: boolean
   onPause: () => void
   onStep: (dir: 1 | -1) => void
@@ -397,7 +399,9 @@ export function TimeBar({
   tauMain: number
 }) {
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatNumber(tempo.slow, loc())}`
-  const label = `${paused ? m.paused : m.slowMotion} ${tempo.slow === 1 ? '' : ratio}${realTime !== null && realTime > 0 ? ` · ${fmtQ(realTime, 'tau')}` : ''}`
+  const label = short
+    ? `${paused ? `${m.paused} ` : ''}${ratio}`
+    : `${paused ? m.paused : m.slowMotion} ${tempo.slow === 1 ? '' : ratio}${realTime !== null && realTime > 0 ? ` · ${fmtQ(realTime, 'tau')}` : ''}`
   const hold = (dir: 1 | -1) => {
     let timer = 0
     const start = () => {

@@ -1,0 +1,184 @@
+# bandkante's look
+
+How Bandkante looks and works: the workbench, the device, the lens and the
+sidebars. These rules bind this app only. What every ohmtools project shares
+(the colour scheme, the app shell's element groups, spacing, the type sizes,
+no uppercase text, no sharp corners, the logo) is in
+[ohmtools/design](https://github.com/ohmtools/design): its `DESIGN.md` and
+`specs/app-shell.md`. "App shell", "Which group" and "Motion" below refer to
+those files.
+
+## Principle
+
+- **Only parameters on the bench.** What one could change on a real device
+  (material, doping, widths, recombination centres, voltages, temperature,
+  light) sits on the thing it changes. Background values (natural constants,
+  material values, model values, detection thresholds) live only in the
+  settings ("Constants"). Computed values never look like an input: they are
+  dotted underlined and open their formula.
+- **No modes, no scenarios.** Every effect is a region of the parameter space
+  and shows by itself. The only switches are npn/pnp and nFET/pFET.
+- **Device and lens share the x axis**, on every step, because comparing them
+  is the core of the app. Dashed lines carry the depletion edges through the
+  lens.
+
+## The workbench (wide)
+
+- Header 56px: logo and name, the four simulations as tabs, then (when
+  constants differ from the defaults) "Constants changed" or, with a warning
+  triangle in `warning`, "Results unreliable"; the sidebar buttons
+  (measurement, map, guide) pressed while open; settings last.
+- Below, with `GUTTER`: the environment column (84px: thermometer, two tiles,
+  copy link and reset at the bottom), the stage (the rest, at most 1500px
+  wide on very wide windows so charts stay readable) and the sidebar.
+- The stage from top to bottom: a head row (72px, three equal controls: the
+  dopings in the order of the regions, the lamp or the gate source in the
+  middle), the device (flex 200, at least 110px), the dimension row (36px),
+  the lens tabs (with a mono hint on the right and the shadow toggle), the
+  lens (flex 250, at least 140px), the time row (badges on the wires, step
+  back, pause, step forward, the slow-motion button) and the sources (72px).
+- Wires are 1.5px `ring` along the 16px margin of the stage; dots in
+  `foreground` run on them in conventional current direction, at a speed that
+  follows the logarithm of the current; reversed for reverse current,
+  invisible without current. Transistor and MOSFET: emitter (source) down to
+  the node between the two sources, base (substrate) out of the bottom of the
+  device and parallel down to the left source, collector (drain) to the right
+  source; the gate source sits in the head row with a short wire to the gate.
+- Controls: name on the left, symbol (KaTeX) and value field on the right,
+  the track below. The value field is 24px high in mono with a larger hit
+  area; typing accepts `4,5e14` and `4,5·10^14`, valid values apply at once,
+  Enter closes, Esc restores, the range and errors show below. The track is
+  filled from the left to the thumb, for voltages from 0 in the middle. Marks
+  (2 × 7px, `foreground`) above the track show where an effect begins;
+  tapping one names it and moves the slider there.
+- Voltage sliders are compressed so the interesting range has room (the maps
+  in `src/lib/sims/common.ts`), and the voltage axes of the characteristic and
+  the map use the same compression, labelled with real voltages.
+- Tiles 84 × 56px; the thermometer a vertical track with K and °C.
+- Handles at region edges (at least 44px tall) change the logarithmic value
+  and move the edge only by a hint; the transistor's base handle is
+  highlighted and moves the base visibly, so a long base looks long.
+
+## The device
+
+| Meaning | Colour | Form |
+| --- | --- | --- |
+| Electron, negative charge, n region | `kind-ue-border`, fill `kind-ue` | filled dot, 8px |
+| Hole, positive charge, p region | `kind-pr-border`, fill `kind-pr` | ring, 8px |
+| Acceptor ion (fixed, negative) | `kind-ue-border` | circle with minus, 18px grid |
+| Donor ion (fixed, positive) | `kind-pr-border` | circle with plus, 18px grid |
+| Neutral impurity (frozen out) | `ring` | circle with a bound carrier |
+| Fermi level, quasi-Fermi levels | `kind-s-border` | dashed |
+| Field | `kind-tu-border` | line with a light fill |
+| Band edges, characteristics | `foreground` | 2px |
+| Metal, wires, contacts, gate | `ring` | fill or line |
+| Operating point, current effect, cut, read head | `accent-red` | dot; lines with a dot at the start |
+| Light | `warning` as a light fill | cone from the lamp |
+
+- Neutral regions carry the fill of their majority and show their ions at
+  30 %; the depletion zone has no fill and shows its ions fully.
+- The depletion zone is drawn wider than to scale (its drawn width grows with
+  √(U_D − U)); "Depletion zone stretched" stands beside the lens tabs, the
+  real width in the dimension row.
+- Magnifier: the number of dots follows the logarithm of the density; minority
+  carriers always show one or two dots. The densities lens states the scale
+  per carrier ("1 dot ≙ 10¹³ electrons/cm³").
+- No particle comes out of nowhere: it enters through a contact, is created as
+  a pair (flashing, both partners at the same place) or leaves an impurity;
+  it ends at a contact, by recombination with a partner that visibly runs
+  towards it, or at an impurity. Only a new device (material, doping, widths,
+  npn/pnp, nFET/pFET) cross-fades the whole picture once.
+- The effect badge (pill with a red dot) sits where the effect arises: above
+  the depletion zone, above the base, bottom left in the MOSFET.
+- A direct semiconductor in forward bias glows at the junction in the colour
+  of W_g (dark red for GaAs, blue-violet for GaN) with the wavelength written
+  beside it; Si and Ge show heat instead.
+- The transistor's diffusion length is a quiet 1px arrow from the emitter
+  side of the neutral base, broken with two strokes when much longer than the
+  base; its value shows on hover and opens the formula.
+
+## The lens
+
+- One diagram under the device, switched by tabs: bands with quasi-Fermi
+  levels and the same particles on the band edges as in the device; field and
+  charge (ϱ as boxes, E as a filled triangle, φ as a line); densities on a log
+  scale with n_i dashed and the diffusion lengths as dimensions; the
+  transistor's currents ①–④ as a flow picture (side currents enlarged while
+  they are below 5 %); the MOSFET across the gate (gate, oxide, substrate over
+  depth, small log n and p below) and along the channel.
+- The read head (tap or drag in the device, arrow keys) is a red line with a
+  dot that runs on through the lens; a small mono badge states what holds
+  there. With a mouse, hovering shows the same values. In the MOSFET the cut
+  is the read head.
+- Shadow: freezes the curves in lens and chart as thin `ring` lines (1.5px),
+  the old operating point as a grey dot.
+
+## Sidebars
+
+- **Measurement**: the chart (its title is the menu, linear/log beside it
+  where useful; the operating point red with a dashed line to the axis), the
+  effect card (red dot, name, one or two sentences, the page in the notes, up
+  to two hints), three values that open their formula. While a process with a
+  stored solution runs (switching, light), the current over time fades in
+  above the effect.
+- **Map of effects**: two axis menus, the map (cases as light areas, labelled,
+  narrow ones vertically; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
+  with avalanche hatched, others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
+  `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
+  value as a red pill at the top, "You are here" below. The map uses the same
+  detection as the badge, computed in chunks so the bench stays responsive.
+- **Guide**: one step per effect plus the extra opening steps; back and next,
+  the text slides in from the side, the sliders glide to the new values and
+  the matching lens or chart opens. Wide: in the sidebar. Elsewhere: a compact
+  card above the device.
+- Only one sidebar is open at a time and its width is the shared panel's
+  (340px): the design's `Panel` and `AppShell` have one sidebar slot of a
+  fixed width. Widths per panel (measurement 278px, map 458px) and two open
+  sidebars from about 1600px on need that extension in ohmtools/design first.
+
+## Formula for a value
+
+A popover: name and page, the formula (KaTeX), the same with the current
+numbers, the result, and a legend (symbol, meaning, value with unit, whether
+parameter, constant or computed; a constant opens the settings there). It
+stays open while sliders move and updates.
+
+## Time
+
+- Every change glides into the new state with the simulation's main time
+  (lifetime, transit time). Storage charge and light on/off are real
+  time-dependent diffusion, stored so the picture is a pure function of
+  simulation time: a step forward and one back give the same picture.
+- The slow-motion button always shows the stretch ("Slow motion 1 : 50 000"),
+  during a process also the real time. Its popover (a drawer on phones) holds
+  slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on
+  screen, shown as real time), particles and currents (0.25× … 4×) and
+  "Adjust automatically" (keeps the main time on screen between 0.15 and 2 s,
+  never during a running process). Per simulation, stored locally, not in the
+  link.
+- Pause stops everything that moves by itself; a slider in pause starts the
+  process at 0 and stays there. Space pauses, comma and period step.
+- With `prefers-reduced-motion` nothing moves: processes jump to their end,
+  particles stand still; the step buttons still go through the last process.
+
+## Other steps
+
+- **Phone upright**: tabs at the bottom (short names), the time row and the
+  sources above them in the bar (`ViewControls narrow`). Device 160px high,
+  dimensions, lens tabs (shadow as an icon), the lens fills the rest. The
+  environment, the tiles and the head row are behind the "Setup" button
+  (a drawer). Measurement and map are pages of their own.
+- **Phone sideways** (`short:`): device and lens side by side, both on their
+  own x axis over the same device; the setup button in the time row.
+- **iPad upright** (compact): the stage over the whole width, the thermometer
+  horizontal above it with the tiles beside, the head row below; measurement
+  and map as a sheet from the right.
+- **Desktop**: device and lens grow with the window height; the stage is at
+  most 1500px wide. Hover shows values, handles have a resize cursor, every
+  control works with the arrow keys.
+
+## Numbers
+
+Three significant digits, the decimal sign of the language, powers of ten as
+superscripts, always with a unit; ranges in mono. Integers from 1 000 on are
+grouped (1 : 50 000).

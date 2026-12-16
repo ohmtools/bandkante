@@ -1,0 +1,70 @@
+# Bandkante – Hinweise für Claude Code
+
+Was die App ist, wie sie gebaut und ausgeliefert wird: `README.md`.
+
+## Design
+
+Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in dessen
+DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema (Farben nur
+über dessen Tokens, Rot `accent-red` als Markenfarbe), die geteilten Komponenten für
+alles, was sich öffnet, schließt und navigiert, das Abstandsraster, die drei Schriftgrößen,
+keine Großbuchstaben, keine scharfen Ecken und das Logo. Das eigene Aussehen dieser App (Werkbank,
+Bauelement, Linsen, Diagramme) steht in `DESIGN.md` hier und wird hier entschieden. Vor jeder
+sichtbaren Änderung beide lesen.
+
+- `src/index.css` ist die Vorlage aus `shadcn/index.css` des Design-Repos: sie importiert
+  `src/styles/ohmtools.css` und fügt nur Eigenes an (`font-math`). `components.json`,
+  `src/styles/`, `src/components/ohmtools/`, `src/lib/ohmtools/` und `src/components/ui/` (bis auf
+  `slider`, aus faltung) sind Kopien aus dem Design-Repo (`npx --yes github:ohmtools/design add
+  <name>…`, erste Zeile nennt die Quelle); nie hier bearbeiten, eine Änderung kommt zuerst ins
+  Design, dann `add --force`. Die CI prüft sie mit `ohmtools-design check`, oxlint lässt sie aus.
+- Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“): `AppShell`
+  außen (Header mit Logo und Name, rechts „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die
+  Knöpfe der Seitenleisten Messung, Landkarte, Anleitung, Einstellungen zuletzt). Die vier
+  Simulationen (`src/lib/sims.ts`) sind `Views`: ab `compact:` Tabs im Header, auf dem Telefon in der
+  Leiste unten (kurze Namen). Messung, Landkarte und Anleitung sind `Panel` (breit eine Seitenleiste,
+  höchstens eine offen); die Anleitung steht unter `wide:` als Karte über dem Bauelement, damit die
+  Werkbank bedienbar bleibt. Einstellungen sind `Area` (Allgemein, Konstanten, Über). Alles, was sich
+  an einem Ding öffnet (Material, Lebensdauer, Photonenenergie, Kanaldotierung, Formel zum Wert,
+  Geschwindigkeit, Diagramm und Achsen wählen), ist `Popup`.
+- Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie. Jeder Bereich, der scrollt, ist
+  `relative` (DESIGN.md, „App shell“). Seitenabstand `GUTTER` aus `src/lib/layout.ts`.
+
+## Aufbau
+
+- `src/lib/` enthält kein React und keine Texte. `constants.ts` ist das Register aller Konstanten
+  (Standardwert, Einheit, feste Grenzen, Vertrauensbereich, Quelle); keine physikalische Konstante
+  steht als Zahl in einer Gleichung. `physics/` sind die gemeinsamen Gleichungen und Löser,
+  `sims/` die vier Modelle (reine Funktionen: Parameter und Konstanten hinein, Zustand heraus) samt
+  Erkennung der Fälle und Hinweise. `effects.ts` nennt für jeden Effekt K1.1 bis K5.16 die Parameter,
+  die ihn auslösen: dieselben benutzen die Tests und die Anleitung.
+- `frame.ts`, `view.ts`, `process.ts`, `transient.ts`, `particles.ts`, `plans.ts` und `draw/` machen
+  das Bild: Profile über der Bildschirm-Position, ein Vorgang je Änderung (gespeicherte Lösungen der
+  zeitabhängigen Diffusion), Teilchen als reine Funktion der Uhr. Kein Teilchen kommt aus dem Nichts
+  (Test in `process.test.ts`).
+- `src/sims/` verbindet je Simulation Modell und Werkbank (Werte, Marken, Diagramme, Zeichnen);
+  `src/components/bench/` ist die Werkbank, `measurement.tsx`, `map.tsx`, `guide.tsx` und
+  `constants-settings.tsx` die Seitenleisten und der Abschnitt der Einstellungen.
+- Ein neuer Effekt: Erkennung im Modell, Eintrag in `effects.ts`, Text in `src/texts/effects.ts`
+  (de und en). Eine neue Konstante: Eintrag im Register, Name in `src/texts/names.ts`; der Test
+  „ändert mindestens ein Ergebnis“ verlangt, dass eine Rechnung sie benutzt.
+
+## Sprache
+
+Deutsch und Englisch nach dem Browser; der einzige Umschalter sind die Tabs in den Einstellungen.
+Alle Texte stehen in `src/messages.ts` (`en` hat denselben Typ wie `de`), die langen Listen in
+`src/texts/`. Ein Sprachwechsel lädt neu (`src/i18n.ts`). Formelzeichen folgen dem Skript, auch im
+Englischen: W für Energien, U für Spannungen, E für die Feldstärke. Seitenangaben „S. 115“ stehen in
+`effects.ts` und `formulas.ts`, die Oberfläche übersetzt „S.“ und „Zusatz …“.
+
+## Prüfen
+
+Nach jeder Änderung `npm run lint`, `npm test`, `npm run build`, dann im Browser bei 360 und 400 px
+Breite, quer (844 × 390), auf dem iPad hochkant (834 × 1194) und quer (1194 × 834) und bei 1440 und
+1920 px, auf Deutsch und Englisch, hell und dunkel; auch nur mit der Tastatur und mit
+`prefers-reduced-motion`.
+
+## Repository
+
+Das GitHub-Repository nutzt SHA-256 für Git-Objekte: lokal `git init --object-format=sha256`; in
+den Workflows klont `git` selbst, weil `actions/checkout` das Format nicht holen kann.
