@@ -1,0 +1,273 @@
+// Das Bauelement auf Canvas: Gebiete, Ionen, Licht, Leuchten, Teilchen, Lesekopf. Neutrale Gebiete
+// haben die Fläche ihrer Majorität (p orange, n blau) und zeigen die Ionen blass (30 %); in der RLZ
+// fehlt die Fläche, die Ionen stehen voll da.
+import { alpha, drawDots, drawFlashes, drawIon, drawReadhead, roundRect, type Palette } from '@/lib/draw/common'
+import type { DrawnZone, Frame } from '@/lib/frame'
+import type { Dot, Flash } from '@/lib/particles'
+import { SURFACE } from '@/lib/plans'
+import { WELL } from '@/lib/view'
+
+export type DeviceScene = {
+  W: number
+  H: number
+  frame: Frame
+  dots: Dot[]
+  flashes: Flash[]
+  /** Ionen je Gebiet: welche Art an welcher Stelle (u des Übergangs für die RLZ) */
+  ions: (zone: DrawnZone, u: number) => 'A' | 'D' | 'N' | null
+  /** Licht: Mitte und halbe Breite in u, Stärke 0…1 */
+  light?: { u: number; half: number; strength: number }
+  /** Leuchten am Übergang: Farbe und Helligkeit; Wärme statt Licht */
+  glow?: { u: number; color: string; strength: number; heat: boolean }
+  readhead?: number | null
+  /** Überblenden beim Wechsel des Bauelements (0…1) */
+  fade?: number
+  /** Maßpfeil L_n beim Transistor: Anfang und Länge in u, unterbrochen */
+  arrow?: { u: number; len: number; broken: boolean; label: string }
+}
+
+const PAD = 0.5
+
+function zoneFill(pal: Palette, kind: DrawnZone['kind']): string | null {
+  switch (kind) {
+    case 'p':
+      return pal.hoFill
+    case 'n':
+      return pal.elFill
+    case 'metal':
+      return alpha(pal.ring, 0.45)
+    case 'i':
+      return pal.muted
+    case 'oxide':
+      return pal.card
+    default:
+      return null
+  }
+}
+
+/** Stab (Halbleiter, pn, Transistor) */
+export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceScene) {
+  const { W, H, frame } = sc
+  ctx.clearRect(0, 0, W, H)
+  ctx.save()
+  roundRect(ctx, PAD, PAD, W - 2 * PAD, H - 2 * PAD, 10)
+  ctx.clip()
+  for (const z of frame.zones) {
+    const f = zoneFill(pal, z.kind)
+    if (!f) continue
+    ctx.fillStyle = f
+    ctx.fillRect(z.u0 * W, 0, (z.u1 - z.u0) * W + 0.5, H)
+  }
+  // Ionen auf dem Raster 18 px
+  const step = 18
+  for (const z of frame.zones) {
+    const x0 = z.u0 * W
+    const x1 = z.u1 * W
+    for (let x = Math.ceil(x0 / step) * step + step / 2 - step; x < x1; x += step) {
+      if (x < x0 + 3) continue
+      for (let y = step / 2 + 2; y < H - 6; y += step) {
+        const kind = sc.ions(z, x / W)
+        if (!kind) continue
+        const a = z.kind === 'rlz' ? 1 : 0.3
+        drawIon(ctx, pal, kind, x, y, a)
+      }
+    }
+  }
+  if (sc.light && sc.light.strength > 0) {
+    const cx = sc.light.u * W
+    const hw = sc.light.half * W
+    const g = ctx.createLinearGradient(0, 0, 0, H)
+    g.addColorStop(0, alpha(pal.warn, 0.08 + 0.22 * sc.light.strength))
+    g.addColorStop(1, alpha(pal.warn, 0.04 + 0.1 * sc.light.strength))
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.moveTo(cx - hw * 0.6, 0)
+    ctx.lineTo(cx + hw * 0.6, 0)
+    ctx.lineTo(cx + hw, H)
+    ctx.lineTo(cx - hw, H)
+    ctx.closePath()
+    ctx.fill()
+  }
+  if (sc.glow && sc.glow.strength > 0) {
+    const cx = sc.glow.u * W
+    const g = ctx.createRadialGradient(cx, H / 2, 2, cx, H / 2, H * 0.7)
+    const a = Math.min(0.7, sc.glow.strength)
+    g.addColorStop(0, alpha(sc.glow.color, a))
+    g.addColorStop(1, alpha(sc.glow.color, 0))
+    ctx.fillStyle = g
+    ctx.fillRect(cx - H, 0, 2 * H, H)
+    if (sc.glow.heat) {
+      ctx.strokeStyle = alpha(pal.warn, a)
+      ctx.lineWidth = 1.5
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath()
+        for (let y = H * 0.85; y > H * 0.15; y -= 4) {
+          const x = cx + k * 14 + Math.sin(y / 9) * 3
+          if (y === H * 0.85) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        }
+        ctx.stroke()
+      }
+    }
+  }
+  ctx.globalAlpha = sc.fade ?? 1
+  drawFlashes(ctx, pal, sc.flashes, (u, v) => [u * W, v * H])
+  drawDots(ctx, pal, sc.dots, (u, v) => [u * W, v * H])
+  ctx.globalAlpha = 1
+  if (sc.arrow) drawArrow(ctx, pal, sc.arrow, W, H)
+  ctx.restore()
+  ctx.strokeStyle = pal.ring
+  ctx.lineWidth = 1
+  roundRect(ctx, PAD, PAD, W - 2 * PAD, H - 2 * PAD, 10)
+  ctx.stroke()
+  if (sc.readhead !== null && sc.readhead !== undefined) drawReadhead(ctx, pal, sc.readhead * W, 0, H)
+}
+
+function drawArrow(ctx: CanvasRenderingContext2D, pal: Palette, a: NonNullable<DeviceScene['arrow']>, W: number, H: number) {
+  const y = H - 10
+  const x0 = a.u * W
+  const len = Math.min(a.len * W, W - x0 - 8)
+  const x1 = x0 + len
+  ctx.strokeStyle = pal.mutedFg
+  ctx.fillStyle = pal.mutedFg
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(x0, y - 4)
+  ctx.lineTo(x0, y + 4)
+  if (a.broken) {
+    const m = x0 + len * 0.6
+    ctx.moveTo(x0, y)
+    ctx.lineTo(m - 3, y)
+    ctx.moveTo(m - 5, y + 4)
+    ctx.lineTo(m - 1, y - 4)
+    ctx.moveTo(m + 1, y + 4)
+    ctx.lineTo(m + 5, y - 4)
+    ctx.moveTo(m + 3, y)
+    ctx.lineTo(x1, y)
+  } else {
+    ctx.moveTo(x0, y)
+    ctx.lineTo(x1, y)
+  }
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(x1, y)
+  ctx.lineTo(x1 - 5, y - 3)
+  ctx.lineTo(x1 - 5, y + 3)
+  ctx.closePath()
+  ctx.fill()
+}
+
+export type MosScene = {
+  W: number
+  H: number
+  dots: Dot[]
+  flashes: Flash[]
+  nfet: boolean
+  /** gezeichnete Dicke des Oxids in px */
+  oxide: number
+  /** Kanal: Dicke je Stelle u (0…1 über den Kanal) in px */
+  channel: (t: number) => number
+  /** Tiefe der Verarmung unter dem Gate an Source und Drain, Anteil der Höhe unter der Oberfläche */
+  depS: number
+  depD: number
+  /** Ort des Abschnürpunkts (0…1 über den Kanal) oder null */
+  pinch: number | null
+  cut: number
+  fade?: number
+}
+
+/** MOSFET im Querschnitt; die Oberfläche liegt bei einem Drittel der Höhe */
+export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScene) {
+  const { W, H } = sc
+  ctx.clearRect(0, 0, W, H)
+  ctx.save()
+  roundRect(ctx, PAD, PAD, W - 2 * PAD, H - 2 * PAD, 10)
+  ctx.clip()
+  const ys = SURFACE * H
+  const sub = sc.nfet ? pal.hoFill : pal.elFill
+  const well = sc.nfet ? pal.elFill : pal.hoFill
+  // Substrat
+  ctx.fillStyle = sub
+  ctx.fillRect(0, ys, W, H - ys)
+  // Verarmung: um die Wannen und unter dem Gate, am Drain tiefer
+  const gx0 = WELL * W
+  const gx1 = (1 - WELL) * W
+  const dep = H - ys
+  ctx.fillStyle = pal.bg
+  ctx.beginPath()
+  ctx.moveTo(0, ys)
+  ctx.lineTo(0, ys + dep * 0.5 + 10)
+  ctx.quadraticCurveTo(gx0 + 10, ys + dep * 0.55 + 10, gx0 + 20, ys + Math.max(6, sc.depS * dep))
+  ctx.lineTo(gx1 - 20, ys + Math.max(6, sc.depD * dep))
+  ctx.quadraticCurveTo(gx1 - 10, ys + dep * 0.62 + 14, W, ys + dep * 0.6 + 14)
+  ctx.lineTo(W, ys)
+  ctx.closePath()
+  ctx.fill()
+  // Ionen in Substrat und Verarmung
+  const step = 18
+  for (let x = step / 2; x < W; x += step) {
+    for (let y = ys + step / 2; y < H - 4; y += step) {
+      const inWell = (x < gx0 && y < ys + dep * 0.5) || (x > gx1 && y < ys + dep * 0.6)
+      const t = Math.min(1, Math.max(0, (x - gx0) / (gx1 - gx0)))
+      const depth = ys + Math.max(6, (sc.depS + (sc.depD - sc.depS) * t) * dep)
+      const depleted = inWell ? false : x > gx0 && x < gx1 ? y < depth : false
+      const kind = inWell ? (sc.nfet ? 'D' : 'A') : sc.nfet ? 'A' : 'D'
+      drawIon(ctx, pal, kind, x, y, depleted ? 1 : 0.3)
+    }
+  }
+  // Wannen
+  ctx.fillStyle = well
+  ctx.beginPath()
+  ctx.moveTo(0, ys)
+  ctx.lineTo(gx0 + 8, ys)
+  ctx.quadraticCurveTo(gx0 + 6, ys + dep * 0.48, 0, ys + dep * 0.5)
+  ctx.closePath()
+  ctx.fill()
+  ctx.beginPath()
+  ctx.moveTo(W, ys)
+  ctx.lineTo(gx1 - 8, ys)
+  ctx.quadraticCurveTo(gx1 - 6, ys + dep * 0.58, W, ys + dep * 0.6)
+  ctx.closePath()
+  ctx.fill()
+  // Kanal: blauer Keil an der Oberfläche
+  ctx.fillStyle = alpha(sc.nfet ? pal.el : pal.ho, 0.55)
+  ctx.beginPath()
+  ctx.moveTo(gx0 - 2, ys)
+  const n = 40
+  for (let i = 0; i <= n; i++) {
+    const t = i / n
+    ctx.lineTo(gx0 + (gx1 - gx0) * t, ys + sc.channel(t))
+  }
+  ctx.lineTo(gx1 + 2, ys)
+  ctx.closePath()
+  ctx.fill()
+  // Oxid und Gate, Kontakte
+  ctx.fillStyle = pal.card
+  ctx.fillRect(gx0 - 4, ys - sc.oxide, gx1 - gx0 + 8, sc.oxide)
+  ctx.strokeStyle = pal.ring
+  ctx.lineWidth = 1
+  ctx.strokeRect(gx0 - 4 + 0.5, ys - sc.oxide + 0.5, gx1 - gx0 + 7, sc.oxide - 1)
+  ctx.fillStyle = alpha(pal.ring, 0.55)
+  const gateH = Math.min(26, ys - sc.oxide - 10)
+  ctx.fillRect(gx0, ys - sc.oxide - gateH, gx1 - gx0, gateH)
+  ctx.fillRect(WELL * 0.15 * W, ys - 18, WELL * 0.6 * W, 18)
+  ctx.fillRect(W - WELL * 0.75 * W, ys - 18, WELL * 0.6 * W, 18)
+  ctx.globalAlpha = sc.fade ?? 1
+  drawFlashes(ctx, pal, sc.flashes, (u, v) => [u * W, v * H])
+  drawDots(ctx, pal, sc.dots, (u, v) => [u * W, v * H])
+  ctx.globalAlpha = 1
+  if (sc.pinch !== null) {
+    const px = gx0 + (gx1 - gx0) * sc.pinch
+    ctx.fillStyle = pal.fg
+    ctx.beginPath()
+    ctx.arc(px, ys + 2, 2.5, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+  ctx.strokeStyle = pal.ring
+  roundRect(ctx, PAD, PAD, W - 2 * PAD, H - 2 * PAD, 10)
+  ctx.stroke()
+  // Schnitt
+  const cx = gx0 + (gx1 - gx0) * sc.cut
+  drawReadhead(ctx, pal, cx, ys - sc.oxide - 30, H)
+}

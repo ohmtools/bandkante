@@ -1,0 +1,603 @@
+// Die Linse: ein Diagramm über derselben x-Achse wie das Bauelement (u · Breite). Bänder mit
+// Quasi-Fermi-Niveaus und Trägern auf den Bandkanten, Feld und Ladung, Dichten logarithmisch. Ein
+// Schatten (eingefrorenes Bild) liegt dünn und grau darunter.
+import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
+import type { Frame } from '@/lib/frame'
+import type { Dot } from '@/lib/particles'
+
+export type LensBase = {
+  W: number
+  H: number
+  frame: Frame
+  shadow: Frame | null
+  /** Ränder der RLZ in u, gestrichelt durch die Linse */
+  edges: number[]
+  readhead: number | null
+}
+
+const TOP = 16
+const BOTTOM = 12
+
+function xs(frame: Frame, W: number): Float64Array {
+  return frame.u.map((u) => u * W)
+}
+
+function range(arrs: ArrayLike<number>[], padFrac = 0.08): [number, number] {
+  let lo = Infinity
+  let hi = -Infinity
+  for (const a of arrs) for (let i = 0; i < a.length; i++) {
+    const v = a[i]
+    if (!Number.isFinite(v)) continue
+    if (v < lo) lo = v
+    if (v > hi) hi = v
+  }
+  if (!Number.isFinite(lo)) return [0, 1]
+  if (hi - lo < 1e-9) {
+    lo -= 0.5
+    hi += 0.5
+  }
+  const pad = (hi - lo) * padFrac
+  return [lo - pad, hi + pad]
+}
+
+function frameEdges(ctx: CanvasRenderingContext2D, pal: Palette, b: LensBase) {
+  for (const e of b.edges) dashedV(ctx, pal.ring, e * b.W, 0, b.H)
+  if (b.readhead !== null) {
+    ctx.strokeStyle = pal.red
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(b.readhead * b.W, 0)
+    ctx.lineTo(b.readhead * b.W, b.H)
+    ctx.stroke()
+  }
+}
+
+export type BandsScene = LensBase & {
+  dots: Dot[]
+  /** Störstellenniveaus (relativ zu W_L bzw. W_V), gepunktet */
+  levels?: { donor?: number; acceptor?: number }
+  /** Energieskala fest (sonst aus den Kurven) */
+  fixed?: [number, number]
+}
+
+/** Bänder über x */
+export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: BandsScene) {
+  const { W, H, frame } = sc
+  ctx.clearRect(0, 0, W, H)
+  const X = xs(frame, W)
+  const [lo, hi] = sc.fixed ?? range([frame.WL, frame.WV, frame.WFn, frame.WFp, ...(sc.shadow ? [sc.shadow.WL, sc.shadow.WV] : [])], 0.12)
+  const y = (W_: number) => TOP + (1 - (W_ - lo) / (hi - lo)) * (H - TOP - BOTTOM)
+  frameEdges(ctx, pal, sc)
+  if (sc.shadow) {
+    ctx.strokeStyle = pal.ring
+    ctx.lineWidth = 1.5
+    const SX = xs(sc.shadow, W)
+    for (const arr of [sc.shadow.WL, sc.shadow.WV]) {
+      polyline(ctx, SX, arr.map(y))
+      ctx.stroke()
+    }
+  }
+  // Störstellenniveaus
+  if (sc.levels) {
+    ctx.save()
+    ctx.setLineDash([2, 4])
+    ctx.lineWidth = 1
+    if (sc.levels.donor !== undefined) {
+      ctx.strokeStyle = pal.ho
+      polyline(ctx, X, frame.WL.map((v) => y(v - (sc.levels?.donor ?? 0))))
+      ctx.stroke()
+    }
+    if (sc.levels.acceptor !== undefined) {
+      ctx.strokeStyle = pal.el
+      polyline(ctx, X, frame.WV.map((v) => y(v + (sc.levels?.acceptor ?? 0))))
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+  // Quasi-Fermi-Niveaus, violett gestrichelt; fallen sie zusammen, eine Linie
+  ctx.save()
+  ctx.strokeStyle = pal.fermi
+  ctx.lineWidth = 2
+  ctx.setLineDash([6, 4])
+  const same = frame.WFn.every((v, i) => Math.abs(v - frame.WFp[i]) < 1e-3)
+  polyline(ctx, X, frame.WFn.map(y))
+  ctx.stroke()
+  if (!same) {
+    polyline(ctx, X, frame.WFp.map(y))
+    ctx.stroke()
+  }
+  ctx.restore()
+  ctx.strokeStyle = pal.fg
+  ctx.lineWidth = 2
+  polyline(ctx, X, frame.WL.map(y))
+  ctx.stroke()
+  polyline(ctx, X, frame.WV.map(y))
+  ctx.stroke()
+  // dieselben Teilchen auf den Bandkanten, an derselben Stelle x
+  const N = frame.u.length
+  for (const d of sc.dots) {
+    const i = Math.min(N - 1, Math.max(0, Math.round(d.u * (N - 1))))
+    const yy = d.kind === 'e' ? y(frame.WL[i]) - 5 - d.v * 9 : y(frame.WV[i]) + 5 + d.v * 9
+    drawDot(ctx, pal, d.kind, d.u * W, yy, 6, d.alpha)
+  }
+  drawSymbol(ctx, pal.mutedFg, 'W_L', 6, y(frame.WL[2]) - 8)
+  drawSymbol(ctx, pal.mutedFg, 'W_V', 6, y(frame.WV[2]) + 18)
+  drawSymbol(ctx, pal.fermi, same ? 'W_F' : 'W_Fn', W - 6, y(frame.WFn[N - 3]) - 6, 'right')
+  if (!same) drawSymbol(ctx, pal.fermi, 'W_Fp', W - 6, y(frame.WFp[N - 3]) + 16, 'right')
+}
+
+export type FieldScene = LensBase & { labels: { rho: string; E: string; phi: string } }
+
+/** Feld und Ladung: ϱ als Kästen, E als Dreieck mit heller Fläche, φ als Linie */
+export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: FieldScene) {
+  const { W, H, frame } = sc
+  ctx.clearRect(0, 0, W, H)
+  const X = xs(frame, W)
+  frameEdges(ctx, pal, sc)
+  const band = (H - TOP - BOTTOM) / 3
+  const rows = [TOP, TOP + band, TOP + 2 * band]
+  const draw = (arr: Float64Array, shadow: Float64Array | null, row: number, color: string, fill: string | null, sym: string) => {
+    const [lo, hi] = range([arr, ...(shadow ? [shadow] : []), [0]], 0.1)
+    const mag = Math.max(Math.abs(lo), Math.abs(hi))
+    const y0 = row + band / 2
+    const y = (v: number) => y0 - (v / mag) * (band / 2 - 4)
+    ctx.strokeStyle = pal.border
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(0, Math.round(y0) + 0.5)
+    ctx.lineTo(W, Math.round(y0) + 0.5)
+    ctx.stroke()
+    if (shadow && sc.shadow) {
+      ctx.strokeStyle = pal.ring
+      ctx.lineWidth = 1.5
+      polyline(ctx, xs(sc.shadow, W), shadow.map(y))
+      ctx.stroke()
+    }
+    if (fill) {
+      ctx.fillStyle = fill
+      ctx.beginPath()
+      ctx.moveTo(X[0], y0)
+      for (let i = 0; i < X.length; i++) ctx.lineTo(X[i], y(arr[i]))
+      ctx.lineTo(X[X.length - 1], y0)
+      ctx.closePath()
+      ctx.fill()
+    }
+    ctx.strokeStyle = color
+    ctx.lineWidth = 2
+    polyline(ctx, X, arr.map(y))
+    ctx.stroke()
+    drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
+  }
+  // ϱ: positive Ladung orange, negative blau
+  const [lo, hi] = range([frame.rho, [0]], 0.1)
+  const mag = Math.max(Math.abs(lo), Math.abs(hi))
+  const y0 = rows[0] + band / 2
+  for (let i = 0; i < X.length - 1; i++) {
+    const v = frame.rho[i]
+    if (v === 0) continue
+    const h = (v / mag) * (band / 2 - 4)
+    ctx.fillStyle = v > 0 ? pal.hoFill : pal.elFill
+    ctx.fillRect(X[i], Math.min(y0, y0 - h), X[i + 1] - X[i] + 0.5, Math.abs(h))
+  }
+  ctx.strokeStyle = pal.border
+  ctx.beginPath()
+  ctx.moveTo(0, Math.round(y0) + 0.5)
+  ctx.lineTo(W, Math.round(y0) + 0.5)
+  ctx.stroke()
+  ctx.lineWidth = 1.5
+  for (let i = 0; i < X.length - 1; i++) {
+    const v = frame.rho[i]
+    if (v === 0) continue
+    ctx.strokeStyle = v > 0 ? pal.ho : pal.el
+    const h = (v / mag) * (band / 2 - 4)
+    ctx.beginPath()
+    ctx.moveTo(X[i], y0 - h)
+    ctx.lineTo(X[i + 1], y0 - h)
+    ctx.stroke()
+  }
+  drawSymbol(ctx, pal.mutedFg, sc.labels.rho, 6, rows[0] + 14)
+  draw(frame.E, sc.shadow?.E ?? null, rows[1], pal.field, alpha(pal.field, 0.15), sc.labels.E)
+  draw(frame.phi, sc.shadow?.phi ?? null, rows[2], pal.fg, null, sc.labels.phi)
+}
+
+export type DensityScene = LensBase & {
+  ni: number
+  /** Diffusionslängen als Maße: Anfang in u, Länge in u */
+  lengths?: { u: number; len: number; label: string; dir: 1 | -1 }[]
+  /** Maßstab der Lupe je Trägerart */
+  scale?: { e: string; h: string }
+  min?: number
+}
+
+/** Dichten n und p logarithmisch, n_i gestrichelt */
+export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: DensityScene) {
+  const { W, H, frame } = sc
+  ctx.clearRect(0, 0, W, H)
+  const X = xs(frame, W)
+  const lg = (v: number) => Math.log10(Math.max(v, 1e-300))
+  let hi = -Infinity
+  let lo = Infinity
+  for (const arr of [frame.n, frame.p]) for (const v of arr) {
+    const l = lg(v)
+    if (l > hi) hi = l
+    if (l < lo) lo = l
+  }
+  hi = Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
+  lo = Math.floor(Math.max(Math.min(lo, lg(sc.ni)) - 0.5, sc.min ?? hi - 22))
+  if (hi - lo < 4) lo = hi - 4
+  const y = (v: number) => TOP + (1 - (lg(v) - lo) / (hi - lo)) * (H - TOP - BOTTOM)
+  frameEdges(ctx, pal, sc)
+  // Dekaden
+  ctx.font = MONO
+  ctx.fillStyle = pal.hour
+  ctx.textAlign = 'right'
+  const stepDec = hi - lo > 12 ? 4 : 2
+  for (let d = Math.ceil(lo / stepDec) * stepDec; d <= hi; d += stepDec) {
+    const yy = y(10 ** d)
+    ctx.strokeStyle = pal.grid
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(0, Math.round(yy) + 0.5)
+    ctx.lineTo(W, Math.round(yy) + 0.5)
+    ctx.stroke()
+    ctx.fillText(`10${sup(d)}`, W - 4, yy - 3)
+  }
+  ctx.save()
+  ctx.setLineDash([2, 4])
+  ctx.strokeStyle = pal.ring
+  ctx.lineWidth = 1
+  if (sc.ni > 0) {
+    ctx.beginPath()
+    ctx.moveTo(0, y(sc.ni))
+    ctx.lineTo(W, y(sc.ni))
+    ctx.stroke()
+    drawSymbol(ctx, pal.mutedFg, 'n_i', W - 40, y(sc.ni) - 5, 'right')
+  }
+  ctx.restore()
+  if (sc.shadow) {
+    ctx.strokeStyle = pal.ring
+    ctx.lineWidth = 1.5
+    const SX = xs(sc.shadow, W)
+    polyline(ctx, SX, sc.shadow.n.map(y))
+    ctx.stroke()
+    polyline(ctx, SX, sc.shadow.p.map(y))
+    ctx.stroke()
+  }
+  ctx.lineWidth = 2
+  ctx.strokeStyle = pal.el
+  polyline(ctx, X, frame.n.map(y))
+  ctx.stroke()
+  ctx.strokeStyle = pal.ho
+  polyline(ctx, X, frame.p.map(y))
+  ctx.stroke()
+  const N = frame.u.length
+  drawSymbol(ctx, pal.el, 'n', 6, y(frame.n[3]) - 6)
+  drawSymbol(ctx, pal.ho, 'p', 6, y(frame.p[3]) + 16)
+  void N
+  // Diffusionslängen
+  for (const l of sc.lengths ?? []) {
+    const x0 = l.u * W
+    const x1 = Math.max(4, Math.min(W - 4, x0 + l.dir * l.len * W))
+    const yy = H - BOTTOM - 4
+    ctx.strokeStyle = pal.mutedFg
+    ctx.fillStyle = pal.mutedFg
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(x0, yy - 4)
+    ctx.lineTo(x0, yy + 4)
+    ctx.moveTo(x0, yy)
+    ctx.lineTo(x1, yy)
+    ctx.moveTo(x1, yy - 4)
+    ctx.lineTo(x1, yy + 4)
+    ctx.stroke()
+    drawSymbol(ctx, pal.mutedFg, l.label, (x0 + x1) / 2 - 6, yy - 5)
+  }
+}
+
+function sup(n: number): string {
+  const m: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
+  return String(n)
+    .split('')
+    .map((c) => m[c] ?? c)
+    .join('')
+}
+
+export type CurrentsScene = LensBase & {
+  /** Anteile ①–④ relativ zum Emitterstrom (gezeichnet) und Lage der Basis */
+  parts: { one: number; two: number; three: number; four: number }
+  base: [number, number]
+  labels: [string, string, string, string]
+}
+
+/** Bipolar: Aufteilung der Ströme ①–④ als Flussbild über dem Bauelement */
+export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: CurrentsScene) {
+  const { W, H } = sc
+  ctx.clearRect(0, 0, W, H)
+  frameEdges(ctx, pal, sc)
+  const yMid = H * 0.42
+  const scale = (H * 0.5) / Math.max(1e-9, sc.parts.one + sc.parts.two + sc.parts.three)
+  const t1 = Math.max(3, sc.parts.one * scale)
+  const t2 = Math.max(3, sc.parts.two * scale)
+  const t3 = Math.max(3, sc.parts.three * scale)
+  const t4 = Math.max(3, sc.parts.four * scale)
+  const [b0, b1] = sc.base.map((u) => u * W)
+  const bm = (b0 + b1) / 2
+  // ① Elektronen vom Emitter bis zum Kollektor, hinter der Basis schmaler um ③
+  ctx.fillStyle = alpha(pal.el, 0.35)
+  ctx.beginPath()
+  ctx.moveTo(0, yMid - (t1 + t3) / 2)
+  ctx.lineTo(b0, yMid - (t1 + t3) / 2)
+  ctx.bezierCurveTo(bm, yMid - (t1 + t3) / 2, bm, yMid - t1 / 2, b1, yMid - t1 / 2)
+  ctx.lineTo(W, yMid - t1 / 2)
+  ctx.lineTo(W, yMid + t1 / 2)
+  ctx.lineTo(b1, yMid + t1 / 2)
+  ctx.lineTo(b0, yMid + t1 / 2)
+  ctx.lineTo(b0, yMid + (t1 + t3) / 2)
+  ctx.lineTo(0, yMid + (t1 + t3) / 2)
+  ctx.closePath()
+  ctx.fill()
+  // ③ rekombinieren in der Basis: nach unten zum Basiskontakt
+  ctx.fillStyle = alpha(pal.fermi, 0.4)
+  ctx.beginPath()
+  ctx.moveTo(b0, yMid + t1 / 2)
+  ctx.bezierCurveTo(bm, yMid + t1 / 2, bm - t3 / 2, H * 0.75, bm - t3 / 2, H)
+  ctx.lineTo(bm + t3 / 2, H)
+  ctx.bezierCurveTo(bm + t3 / 2, H * 0.75, bm + t3, yMid + t1 / 2 + t3, b0, yMid + (t1 + t3) / 2)
+  ctx.closePath()
+  ctx.fill()
+  // ② Löcher aus der Basis in den Emitter
+  ctx.fillStyle = alpha(pal.ho, 0.4)
+  ctx.beginPath()
+  ctx.moveTo(bm - t3 / 2 - 4 - t2, H)
+  ctx.bezierCurveTo(bm - t3 / 2 - 4 - t2, H * 0.82, b0 * 0.6, H * 0.8, 0, H * 0.8)
+  ctx.lineTo(0, H * 0.8 + t2)
+  ctx.bezierCurveTo(b0 * 0.6, H * 0.8 + t2, bm - t3 / 2 - 4, H * 0.86, bm - t3 / 2 - 4, H)
+  ctx.closePath()
+  ctx.fill()
+  // ④ Sperrstrom des BC-Übergangs
+  ctx.fillStyle = alpha(pal.field, 0.4)
+  ctx.beginPath()
+  ctx.moveTo(b1 + 6, H)
+  ctx.bezierCurveTo(b1 + 6, H * 0.85, b1 + 30, H * 0.8, W, H * 0.8)
+  ctx.lineTo(W, H * 0.8 + t4)
+  ctx.bezierCurveTo(b1 + 30, H * 0.8 + t4, b1 + 6 + t4, H * 0.86, b1 + 6 + t4, H)
+  ctx.closePath()
+  ctx.fill()
+  ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
+  ctx.fillStyle = pal.fg
+  ctx.textAlign = 'left'
+  ctx.fillText(sc.labels[0], 8, yMid - (t1 + t3) / 2 - 6)
+  ctx.fillText(sc.labels[1], 8, H * 0.8 - 6)
+  ctx.textAlign = 'center'
+  ctx.fillText(sc.labels[2], bm + t3 + 14, H * 0.7)
+  ctx.textAlign = 'right'
+  ctx.fillText(sc.labels[3], W - 8, H * 0.8 - 6)
+}
+
+export type CrossScene = {
+  W: number
+  H: number
+  /** Tiefe y in cm, Energien in eV */
+  y: Float64Array
+  WL: Float64Array
+  WV: Float64Array
+  WFn: number
+  WFgate: number
+  Uox: number
+  n: Float64Array
+  p: Float64Array
+  rho: Float64Array
+  shadow: { WL: Float64Array; WV: Float64Array } | null
+  labels: { gate: string; oxide: string; substrate: string }
+}
+
+/** MOSFET quer unter dem Gate: von links Gate, Oxid, Substrat; darunter klein log n, log p */
+export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: CrossScene) {
+  const { W, H } = sc
+  ctx.clearRect(0, 0, W, H)
+  const gateW = W * 0.1
+  const oxW = W * 0.08
+  const x0 = gateW + oxW
+  const depth = sc.y[sc.y.length - 1]
+  const X = sc.y.map((yy) => x0 + (yy / depth) * (W - x0))
+  const top = H * 0.62
+  const [lo, hi] = range([sc.WL, sc.WV, [sc.WFn, sc.WFgate, 0]], 0.12)
+  const ey = (v: number) => 12 + (1 - (v - lo) / (hi - lo)) * (top - 20)
+  // Gate (Metall), Oxid
+  ctx.fillStyle = alpha(pal.ring, 0.35)
+  ctx.fillRect(0, 0, gateW, top)
+  ctx.fillStyle = pal.card
+  ctx.fillRect(gateW, 0, oxW, top)
+  ctx.strokeStyle = pal.border
+  ctx.strokeRect(gateW + 0.5, 0.5, oxW - 1, top - 1)
+  // Fermi des Gates
+  ctx.save()
+  ctx.strokeStyle = pal.fermi
+  ctx.lineWidth = 2
+  ctx.setLineDash([6, 4])
+  ctx.beginPath()
+  ctx.moveTo(4, ey(sc.WFgate))
+  ctx.lineTo(gateW - 4, ey(sc.WFgate))
+  ctx.stroke()
+  // W_Fp im Substrat (0) und W_Fn
+  ctx.beginPath()
+  ctx.moveTo(x0, ey(0))
+  ctx.lineTo(W, ey(0))
+  ctx.stroke()
+  if (Math.abs(sc.WFn) > 1e-3) {
+    ctx.beginPath()
+    ctx.moveTo(x0, ey(sc.WFn))
+    ctx.lineTo(W, ey(sc.WFn))
+    ctx.stroke()
+  }
+  ctx.restore()
+  // Feld im Oxid: Abfall der Energie über das Oxid
+  ctx.strokeStyle = pal.fg
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(gateW, ey(sc.WL[0] + sc.Uox))
+  ctx.lineTo(x0, ey(sc.WL[0]))
+  ctx.stroke()
+  if (sc.shadow) {
+    ctx.strokeStyle = pal.ring
+    ctx.lineWidth = 1.5
+    polyline(ctx, X, sc.shadow.WL.map(ey))
+    ctx.stroke()
+    polyline(ctx, X, sc.shadow.WV.map(ey))
+    ctx.stroke()
+  }
+  ctx.strokeStyle = pal.fg
+  ctx.lineWidth = 2
+  polyline(ctx, X, sc.WL.map(ey))
+  ctx.stroke()
+  polyline(ctx, X, sc.WV.map(ey))
+  ctx.stroke()
+  drawSymbol(ctx, pal.mutedFg, 'W_L', W - 30, ey(sc.WL[sc.WL.length - 1]) - 6)
+  drawSymbol(ctx, pal.mutedFg, 'W_V', W - 30, ey(sc.WV[sc.WV.length - 1]) + 16)
+  // klein: log n, log p über der Tiefe
+  const by = top + 8
+  const bh = H - by - 6
+  ctx.strokeStyle = pal.border
+  ctx.strokeRect(x0 + 0.5, by + 0.5, W - x0 - 1, bh - 1)
+  const lg = (v: number) => Math.log10(Math.max(v, 1))
+  const [dl, dh] = range([sc.n.map(lg), sc.p.map(lg)], 0.05)
+  const dy = (v: number) => by + 3 + (1 - (lg(v) - dl) / (dh - dl)) * (bh - 6)
+  ctx.lineWidth = 1.5
+  ctx.strokeStyle = pal.el
+  polyline(ctx, X, sc.n.map(dy))
+  ctx.stroke()
+  ctx.strokeStyle = pal.ho
+  polyline(ctx, X, sc.p.map(dy))
+  ctx.stroke()
+  ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
+  ctx.fillStyle = pal.mutedFg
+  ctx.textAlign = 'center'
+  ctx.fillText(sc.labels.gate, gateW / 2, H - 8)
+  ctx.fillText(sc.labels.oxide, gateW + oxW / 2, H - 8)
+  ctx.textAlign = 'left'
+  ctx.fillText(sc.labels.substrate, x0 + 6, top - 6)
+}
+
+export type AlongScene = LensBase & {
+  /** über den Kanal (u von WELL bis 1 − WELL): U(x), Q_K(x), W_L an der Oberfläche */
+  U: Float64Array
+  Q: Float64Array
+  WLs: Float64Array
+  ch0: number
+  ch1: number
+  shadowU: Float64Array | null
+  labels: { U: string; Q: string; W: string }
+}
+
+/** MOSFET längs des Kanals: Spannung im Kanal, Kanalladung, W_L an der Oberfläche */
+export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: AlongScene) {
+  const { W, H } = sc
+  ctx.clearRect(0, 0, W, H)
+  frameEdges(ctx, pal, sc)
+  const n = sc.U.length
+  const X = Array.from({ length: n }, (_, i) => (sc.ch0 + ((sc.ch1 - sc.ch0) * i) / (n - 1)) * W)
+  const band = (H - TOP - BOTTOM) / 3
+  const row = (k: number) => TOP + k * band
+  const plot = (arr: ArrayLike<number>, k: number, color: string, sym: string, shadow: ArrayLike<number> | null, fill = false) => {
+    const [lo, hi] = range([arr, ...(shadow ? [shadow] : [])], 0.15)
+    const y = (v: number) => row(k) + 4 + (1 - (v - lo) / (hi - lo)) * (band - 8)
+    if (shadow) {
+      ctx.strokeStyle = pal.ring
+      ctx.lineWidth = 1.5
+      polyline(ctx, X, Array.from(shadow, y))
+      ctx.stroke()
+    }
+    if (fill) {
+      ctx.fillStyle = alpha(color, 0.2)
+      ctx.beginPath()
+      ctx.moveTo(X[0], y(lo))
+      for (let i = 0; i < n; i++) ctx.lineTo(X[i], y(arr[i]))
+      ctx.lineTo(X[n - 1], y(lo))
+      ctx.closePath()
+      ctx.fill()
+    }
+    ctx.strokeStyle = color
+    ctx.lineWidth = 2
+    polyline(ctx, X, Array.from(arr, y))
+    ctx.stroke()
+    drawSymbol(ctx, pal.mutedFg, sym, 6, row(k) + 14)
+  }
+  plot(sc.U, 0, pal.fg, sc.labels.U, sc.shadowU)
+  plot(sc.Q, 1, pal.el, sc.labels.Q, null, true)
+  plot(sc.WLs, 2, pal.fg, sc.labels.W, null)
+}
+
+/** Halbleiter: Besetzung f(W) mal Zustandsdichte, klein links in der Linse */
+export function drawOccupancy(
+  ctx: CanvasRenderingContext2D,
+  pal: Palette,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  p: { Wg: number; eta: number; kT: number; lnN: number; lnP: number },
+) {
+  ctx.fillStyle = alpha(pal.card, 0.92)
+  ctx.strokeStyle = pal.border
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(x0, y0, w, h, 6)
+  ctx.fill()
+  ctx.stroke()
+  const lo = -0.35 * p.Wg - 0.1
+  const hi = 1.35 * p.Wg + 0.1
+  const ey = (W_: number) => y0 + 6 + (1 - (W_ - lo) / (hi - lo)) * (h - 12)
+  const ax = x0 + 8
+  ctx.strokeStyle = pal.fg
+  ctx.lineWidth = 1.5
+  for (const lvl of [0, p.Wg]) {
+    ctx.beginPath()
+    ctx.moveTo(ax, ey(lvl))
+    ctx.lineTo(x0 + w - 6, ey(lvl))
+    ctx.stroke()
+  }
+  ctx.save()
+  ctx.strokeStyle = pal.fermi
+  ctx.setLineDash([4, 3])
+  ctx.beginPath()
+  ctx.moveTo(ax, ey(p.eta))
+  ctx.lineTo(x0 + w - 6, ey(p.eta))
+  ctx.stroke()
+  ctx.restore()
+  // f(W)
+  ctx.strokeStyle = pal.mutedFg
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  for (let i = 0; i <= 60; i++) {
+    const W_ = lo + ((hi - lo) * i) / 60
+    const f = 1 / (1 + Math.exp((W_ - p.eta) / Math.max(p.kT, 1e-4)))
+    const x = ax + f * (w - 20)
+    if (i === 0) ctx.moveTo(x, ey(W_))
+    else ctx.lineTo(x, ey(W_))
+  }
+  ctx.stroke()
+  // Träger als Flächen: D(W)·f über W_L, D(W)·(1 − f) unter W_V (normiert, Wurzel)
+  const area = (sign: 1 | -1, color: string) => {
+    ctx.fillStyle = alpha(color, 0.5)
+    ctx.beginPath()
+    const edge = sign > 0 ? p.Wg : 0
+    ctx.moveTo(ax, ey(edge))
+    let peak = 0
+    const vals: [number, number][] = []
+    for (let i = 0; i <= 40; i++) {
+      const d = (0.3 * p.Wg * i) / 40 + 1e-6
+      const W_ = edge + sign * d
+      const occ = sign > 0 ? 1 / (1 + Math.exp((W_ - p.eta) / p.kT)) : 1 / (1 + Math.exp((p.eta - W_) / p.kT))
+      const v = Math.sqrt(d) * occ
+      vals.push([W_, v])
+      peak = Math.max(peak, v)
+    }
+    for (const [W_, v] of vals) ctx.lineTo(ax + (peak > 0 ? v / peak : 0) * (w - 24) * 0.9, ey(W_))
+    ctx.lineTo(ax, ey(edge + sign * 0.3 * p.Wg))
+    ctx.closePath()
+    ctx.fill()
+  }
+  if (Number.isFinite(p.lnN)) area(1, pal.el)
+  if (Number.isFinite(p.lnP)) area(-1, pal.ho)
+  drawSymbol(ctx, pal.mutedFg, 'f', x0 + w - 16, y0 + 16)
+}

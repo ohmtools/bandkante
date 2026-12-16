@@ -222,13 +222,14 @@ function crystalProfiles(s: CrystalState): Profiles {
   const pr = emptyProfiles(npts)
   const UT = s.mat.UT
   const Wg = s.mat.Wg
-  // W_V = 0 am linken Kontakt; mit Spannung neigen sich die Bänder (nicht maßstäblich)
+  // W_V = 0 am linken Kontakt; mit Spannung neigen sich die Bänder, nicht maßstäblich: höchstens um
+  // 0,6·W_g, damit die Bandlücke sichtbar bleibt (bis zu 20 V über dem Stab wären 20 eV)
   for (let i = 0; i < npts; i++) {
     const x = (prm.length * i) / (npts - 1)
     const ex = s.excess && s.grid ? Math.max(0, interp(s.grid, s.excess, x)) : 0
     const n = s.eq.n + ex
     const p = s.eq.p + ex
-    const tilt = -prm.U * (x / prm.length)
+    const tilt = -0.6 * Wg * Math.tanh(prm.U / 5) * (x / prm.length)
     pr.x[i] = x
     pr.n[i] = n
     pr.p[i] = p
