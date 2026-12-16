@@ -154,58 +154,62 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const name = m.constNames[d.base] ?? d.base
   return (
     <div id={`const-${d.key}`} className="flex flex-col gap-1 border-t py-2">
-      <div className="flex items-center gap-2">
+      {/* Feld, Einheit und Knopf rücken rechts bündig in eine eigene Zeile, wenn dem Namen sonst weniger
+          als 10 rem blieben (auf dem Telefon liefe er sonst ins Feld) */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="w-16 shrink-0 text-sm">
           <Tex math={d.tex} />
         </span>
-        <span className="min-w-0 flex-1 text-sm">
+        <span className="min-w-40 flex-1 text-sm">
           <Sub text={name} />
           <span className="block text-xs text-muted-foreground">
             {source}
             {isChanged && <span className="ml-1 text-foreground">· {m.changedMark}</span>}
           </span>
         </span>
-        <input
-          aria-label={plainSub(name)}
-          inputMode="text"
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          value={text}
-          onFocus={() => (focused.current = true)}
-          onBlur={() => {
-            focused.current = false
-            setText(shown(d, value))
-            setError(null)
-          }}
-          onChange={(e) => {
-            setText(e.target.value)
-            // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
-            const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
-            if (!Number.isFinite(v)) return setError(m.notANumber)
-            if (!withinLimits(d.key, v)) return setError(m.limitError(shown(d, d.min), shown(d, d.max)))
-            setError(null)
-            set(d.key, v)
-          }}
-          className={cn(
-            'h-9 w-28 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:text-sm',
-            warning && 'border-warning',
-            error && 'border-destructive',
-            isChanged && !warning && 'border-foreground/40',
-          )}
-        />
-        {/* mit eingetipptem Präfix nur die Grundeinheit: „20m“ neben „eV“ statt „meV“ (gilt als 20 meV) */}
-        <span className="w-20 shrink-0 text-xs text-muted-foreground">{unitBesideInput(text, d.unit)}</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={m.resetToDefault(shown(d, d.value))}
-          className={cn(!isChanged && 'invisible')}
-          onClick={() => set(d.key, null)}
-        >
-          <RotateCcw />
-        </Button>
+        <span className="ml-auto flex items-center gap-2">
+          <input
+            aria-label={plainSub(name)}
+            inputMode="text"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={text}
+            onFocus={() => (focused.current = true)}
+            onBlur={() => {
+              focused.current = false
+              setText(shown(d, value))
+              setError(null)
+            }}
+            onChange={(e) => {
+              setText(e.target.value)
+              // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
+              const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
+              if (!Number.isFinite(v)) return setError(m.notANumber)
+              if (!withinLimits(d.key, v)) return setError(m.limitError(shown(d, d.min), shown(d, d.max)))
+              setError(null)
+              set(d.key, v)
+            }}
+            className={cn(
+              'h-9 w-28 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:text-sm',
+              warning && 'border-warning',
+              error && 'border-destructive',
+              isChanged && !warning && 'border-foreground/40',
+            )}
+          />
+          {/* mit eingetipptem Präfix nur die Grundeinheit: „20m“ neben „eV“ statt „meV“ (gilt als 20 meV) */}
+          <span className="w-20 shrink-0 text-xs text-muted-foreground">{unitBesideInput(text, d.unit)}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={m.resetToDefault(shown(d, d.value))}
+            className={cn(!isChanged && 'invisible')}
+            onClick={() => set(d.key, null)}
+          >
+            <RotateCcw />
+          </Button>
+        </span>
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
       {warning && (
