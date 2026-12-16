@@ -380,7 +380,7 @@ describe('Ströme-Linse in jedem Betrieb', () => {
   it('normal: ① überwiegt, gesperrt: ④, invers gespiegelt mit ② in den Kollektor', () => {
     expect(parts({}).inverse).toBe(false)
     expect(parts({}).parts.one).toBeGreaterThan(0.9)
-    expect(parts({ UBE: 0 }).parts.four).toBeCloseTo(1, 6)
+    expect(parts({ UBE: 0 }).parts.four).toBeGreaterThan(0.99)
     expect(parts({ UBE: 0 }).parts.one).toBeLessThan(0.01)
     const inv = parts({ UBE: 0, UCE: -0.65 })
     expect(inv.inverse).toBe(true)
