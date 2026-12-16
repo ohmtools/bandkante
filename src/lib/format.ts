@@ -131,23 +131,93 @@ export function formatDensity(v: number, locale: string, none: string): string {
   return `${formatNumber(v, locale)} cm⁻³`
 }
 
+/** Dezimalpräfixe beim Eintippen; „u“ steht für µ */
+const PREFIXES: Record<string, number> = {
+  a: 1e-18,
+  f: 1e-15,
+  p: 1e-12,
+  n: 1e-9,
+  µ: 1e-6,
+  u: 1e-6,
+  m: 1e-3,
+  c: 1e-2,
+  k: 1e3,
+  M: 1e6,
+  G: 1e9,
+  T: 1e12,
+  P: 1e15,
+}
+
+/** Einfache Einheiten, vor die ein Präfix treten kann (µm, mV, meV, ns, kK …) */
+const BASE_UNITS = new Set(['m', 's', 'V', 'eV', 'A', 'F', 'S', 'Ω', 'Hz', 'W', 'J', 'K'])
+
 /**
- * Liest eine eingetippte Zahl: Dezimalkomma oder -punkt, „4,5e14“, „4,5·10^14“, „4,5×10¹⁴“, „1E-3“.
- * Gibt NaN für Unlesbares.
+ * Gemeinsame Schreibweise für Eingabe und Einheit: ohne Leerraum, echtes µ, ASCII-Minus, „^“ vor
+ * Exponenten (cm⁻³ → cm^-3, 10¹⁴ → 10^14, 10^(−3) → 10^-3), Malzeichen als „·“.
  */
-export function parseNumber(input: string): number {
-  let s = input.trim().replace(/\s+/g, '').replace(/−/g, '-')
-  if (!s) return NaN
-  // Hochzahlen sind ein Exponent: 10¹⁴ → 10^14
+function canonical(input: string): string {
   const fromSup: Record<string, string> = Object.fromEntries(Object.entries(SUP).map(([k, v]) => [v, k]))
-  s = s.replace(/\^?([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, run: string) => `^${[...run].map((ch) => fromSup[ch]).join('')}`)
+  return input
+    .replace(/\s+/g, '')
+    .replace(/μ/g, 'µ')
+    .replace(/[−–]/g, '-')
+    .replace(/\*\*/g, '^')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^${run.replace(/./g, (ch) => fromSup[ch] ?? ch)}`)
+    .replace(/\^\^/g, '^')
+    .replace(/\^[({]([+-]?\d+)[)}]/g, '^$1')
+    .replace(/[*×⋅]/g, '·')
+}
+
+/** Präfix und Grundeinheit einer Feldeinheit: „µm“ → m mit 10⁻⁶, „V“ → V mit 1, „cm⁻³“ → keine */
+function splitUnit(unit: string): { base: string; factor: number } | null {
+  if (BASE_UNITS.has(unit)) return { base: unit, factor: 1 }
+  const p = PREFIXES[unit[0]]
+  if (p !== undefined && unit[0] !== 'u' && BASE_UNITS.has(unit.slice(1))) return { base: unit.slice(1), factor: p }
+  return null
+}
+
+/**
+ * Nur die Zahl: Dezimalkomma oder -punkt, 4.5e14, 4.5·10^14, 10^14. Vor „10^“ steht eine Mantisse nur
+ * mit Malzeichen (sonst wäre „2510^3“ 25·10³). Gerechnet über die e-Schreibweise, damit 10^−5 genau
+ * 10⁻⁵ ist (10 ** −5 ergäbe 9,999…·10⁻⁶) und ein angezeigter Wert eingetippt genau derselbe bleibt.
+ */
+function parsePlain(s: string): number {
   s = s.replace(',', '.')
-  // 4.5·10^14, 4.5*10^14, 4.5x10^14, 10^14: das Zeichen ^ (oder eine Hochzahl) muss dastehen,
-  // sonst wäre „100“ eine Zehnerpotenz
-  const pow = s.match(/^(?:([+-]?(?:\d+\.?\d*|\.\d+))[·*×x]|([+-]?)[·*×x]?)10\^([+-]?\d+)$/)
+  const pow = s.match(/^(?:([+-]?(?:\d+\.?\d*|\.\d+))[·x]|([+-]?)[·x]?)10\^([+-]?\d+)$/)
   if (pow) return Number(`${pow[1] ?? `${pow[2]}1`}e${pow[3]}`)
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN
   return Number(s)
+}
+
+/**
+ * Liest eine eingetippte Zahl: Dezimalkomma oder -punkt, „4,5e14“, „4,5·10^14“, „4,5×10¹⁴“,
+ * „10^(−3)“, „1E-3“, dazu ein Dezimalpräfix („500m“, „2,5k“, „30n“, „5u“ für 5µ). Mit `unit`, der
+ * Einheit des Felds, darf auch eine Einheit folgen: im µm-Feld wird „500 nm“ zu 0,5 und „500n“
+ * ebenso (der Präfix gilt für die Grundeinheit m), im V-Feld „300m“ zu 0,3. Gibt NaN für Unlesbares.
+ */
+export function parseNumber(input: string, unit = ''): number {
+  const s = canonical(input.trim())
+  if (!s) return NaN
+  const plain = parsePlain(s)
+  if (Number.isFinite(plain)) return plain
+  const u = canonical(unit)
+  const split = splitUnit(u)
+  const fieldFactor = split?.factor ?? 1
+  // Endungen, von der längsten Deutung her: die Einheit des Felds, die Grundeinheit, Präfix mit
+  // Grundeinheit, Präfix allein
+  const endings: [string, number][] = []
+  if (u) endings.push([u, 1])
+  if (split) {
+    endings.push([split.base, 1 / fieldFactor])
+    for (const [p, f] of Object.entries(PREFIXES)) endings.push([p + split.base, f / fieldFactor])
+  }
+  for (const [p, f] of Object.entries(PREFIXES)) if (p !== 'c') endings.push([p, f / fieldFactor])
+  for (const [end, factor] of endings) {
+    if (!s.endsWith(end) || s.length === end.length) continue
+    const v = parsePlain(s.slice(0, -end.length))
+    if (Number.isFinite(v)) return v * factor
+  }
+  return NaN
 }
 
 /** Kurz mit Dezimalpräfix: 50 000 → „50k“, 2·10⁹ → „2G“ (Zeitlupe, wo der Platz knapp ist) */

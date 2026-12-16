@@ -56,7 +56,9 @@ those files.
   the track below. In a source (and the gate) name, symbol and value are
   centred, the scale below names both ends with their unit and the 0; for a
   mirrored slider (pnp, pFET) the ends swap their signs. The value field is 24px high in mono with a larger hit
-  area; typing accepts `4,5e14` and `4,5·10^14`, valid values apply at once,
+  area; typing accepts `4,5e14`, `4,5·10^14` and decimal prefixes with or
+  without the unit (`300m` or `300 mV` in a volt field, `500n` or `500 nm` in a
+  µm field), valid values apply at once,
   Enter closes, Esc restores, the range and errors show below. The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;

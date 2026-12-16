@@ -168,7 +168,11 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
         </span>
         <input
           aria-label={plainSub(name)}
-          inputMode="decimal"
+          inputMode="text"
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           value={text}
           onFocus={() => (focused.current = true)}
           onBlur={() => {
@@ -179,7 +183,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
           onChange={(e) => {
             setText(e.target.value)
             // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
-            const v = Number((parseNumber(e.target.value) * d.scale).toPrecision(15))
+            const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
             if (!Number.isFinite(v)) return setError(m.notANumber)
             if (!withinLimits(d.key, v)) return setError(m.limitError(shown(d, d.min), shown(d, d.max)))
             setError(null)
