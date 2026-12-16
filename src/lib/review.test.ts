@@ -196,7 +196,10 @@ describe('Vorgänge in der Zeit', () => {
       const tr = junctionTransient(from, to, C)
       for (const side of ['p', 'n'] as const) {
         const floor = -to[side].minor0 * (1 + 1e-6)
-        for (const snap of tr.snaps[side]) for (const v of snap) expect(v).toBeGreaterThanOrEqual(floor)
+        // der kleinste Wert aller Profile, ein expect (eine Million einzelne waren auf der CI zu langsam)
+        let low = Infinity
+        for (const snap of tr.snaps[side]) for (const v of snap) if (v < low) low = v
+        expect(low, side).toBeGreaterThanOrEqual(floor)
       }
       expect(Number.isFinite(tr.ts)).toBe(true)
       expect(Math.abs(tr.j[tr.j.length - 1] / to.j.total - 1)).toBeLessThan(0.2)
