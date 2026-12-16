@@ -58,7 +58,9 @@ those files.
   mirrored slider (pnp, pFET) the ends swap their signs. The value field is 24px high in mono with a larger hit
   area; typing accepts `4,5e14`, `4,5·10^14` and decimal prefixes, never a
   unit (`300m` in a volt field; in a µm field `500n` is 500 nm, the typed
-  prefix replaces the field's), valid values apply at once,
+  prefix replaces the field's; in the constants, where the unit stands beside
+  the field, it then shows only the base unit: `20m` beside `eV` in a meV
+  field), valid values apply at once,
   Enter closes, Esc restores, the range and errors show below. The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
 import { DEFS, GROUPS, MATERIALS, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
-import { formatTrim, parseNumber, plainSub } from '@/lib/format'
+import { formatTrim, parseNumber, plainSub, unitBesideInput } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatRef } from '@/components/bench/fields'
 
@@ -195,7 +195,8 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             isChanged && !warning && 'border-foreground/40',
           )}
         />
-        <span className="w-20 shrink-0 text-xs text-muted-foreground">{d.unit}</span>
+        {/* mit eingetipptem Präfix nur die Grundeinheit: „20m“ neben „eV“ statt „meV“ (gilt als 20 meV) */}
+        <span className="w-20 shrink-0 text-xs text-muted-foreground">{unitBesideInput(text, d.unit)}</span>
         <Button
           variant="ghost"
           size="icon"

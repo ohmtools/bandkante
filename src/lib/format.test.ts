@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatNumber, formatPrefixed, parseNumber, splitSub } from '@/lib/format'
+import { formatNumber, formatPrefixed, parseNumber, splitSub, unitBesideInput } from '@/lib/format'
 import { SLOW_STEPS } from '@/lib/tempo'
 
 describe('Dezimalpräfixe der Zeitlupe', () => {
@@ -113,6 +113,31 @@ describe('Eingabe von Zahlen', () => {
       ['0,3 fF/µm', 'fF/µm'],
     ]
     for (const [s, unit] of cases) expect(parseNumber(s, unit), `${s} im ${unit}-Feld`).toBeNaN()
+  })
+})
+
+describe('Einheit neben der Eingabe', () => {
+  it('zeigt mit eingetipptem Präfix nur die Grundeinheit, wo der Präfix den der Feldeinheit ersetzt', () => {
+    expect(unitBesideInput('20m', 'meV')).toBe('eV')
+    expect(unitBesideInput('20 m', 'meV')).toBe('eV')
+    expect(unitBesideInput('500n', 'µm')).toBe('m')
+    expect(unitBesideInput('0,05µ', 'nm')).toBe('m')
+    expect(unitBesideInput('3u', 'µs')).toBe('s')
+    expect(unitBesideInput('1,5e2m', 'mV')).toBe('V')
+  })
+  it('lässt die Feldeinheit sonst stehen', () => {
+    for (const s of ['20', '18,7', '2·10^3', '', 'm', 'abc', '20mm', '20x']) expect(unitBesideInput(s, 'meV')).toBe('meV')
+    // ohne Präfix in der Einheit und bei zusammengesetzten Einheiten ist der Präfix ein Faktor
+    expect(unitBesideInput('300m', 'V')).toBe('V')
+    expect(unitBesideInput('2m', 'mV/K')).toBe('mV/K')
+    expect(unitBesideInput('2k', 'kΩ·µm')).toBe('kΩ·µm')
+    expect(unitBesideInput('450T', 'cm⁻³')).toBe('cm⁻³')
+  })
+  it('Eingabe und angezeigte Einheit lesen sich wörtlich als der übernommene Wert', () => {
+    // 20m neben eV ist 20 meV: im meV-Feld also 20
+    expect(parseNumber('20m', 'meV')).toBe(20)
+    expect(parseNumber('500n', 'µm')).toBe(0.5)
+    expect(parseNumber('2m', 'mV/K')).toBe(0.002)
   })
 })
 

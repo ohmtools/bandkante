@@ -205,6 +205,18 @@ export function parseNumber(input: string, unit = ''): number {
   return k < 0 ? v / Number(`1e${-k}`) : v * Number(`1e${k}`)
 }
 
+/**
+ * Einheit, die neben einer Eingabe stehen soll, damit beides zusammen wörtlich stimmt: endet die
+ * Eingabe auf einen Präfix und hat die Feldeinheit selbst einen, ersetzt der eingetippte ihn, und
+ * daneben steht nur die Grundeinheit („20m“ im meV-Feld: „eV“, gelesen 20 meV). Sonst die Feldeinheit,
+ * auch bei zusammengesetzten Einheiten, wo der Präfix ein Faktor ist („2m“ neben „mV/K“).
+ */
+export function unitBesideInput(input: string, unit: string): string {
+  const s = canonical(input.trim())
+  if (unitExponent(unit) === 0 || PREFIXES[s.slice(-1)] === undefined) return unit
+  return Number.isFinite(parsePlain(s.slice(0, -1))) ? unit.slice(1) : unit
+}
+
 /** Kurz mit Dezimalpräfix: 50 000 → „50k“, 2·10⁹ → „2G“ (Zeitlupe, wo der Platz knapp ist) */
 export function formatPrefixed(v: number): string {
   const prefixes = ['', 'k', 'M', 'G', 'T']
