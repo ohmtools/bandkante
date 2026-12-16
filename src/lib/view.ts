@@ -2,7 +2,7 @@
 // Breite wächst mit √(U_D − U), die echte steht in der Maßzeile), die Basis des Transistors mit
 // sichtbarer Weite. Daraus das Bild (`Frame`) eines Zustands.
 import { dilatedWidth, makeFrame, type DrawnZone, type Frame } from '@/lib/frame'
-import type { BipolarState } from '@/lib/sims/bipolar'
+import { bipolarEdges, type BipolarState } from '@/lib/sims/bipolar'
 import type { CrystalState } from '@/lib/sims/crystal'
 import { depletionEdges, type JunctionState } from '@/lib/sims/junction'
 import type { MosfetState } from '@/lib/sims/mosfet'
@@ -59,18 +59,15 @@ export function bipolarZones(s: BipolarState): DrawnZone[] {
     a2 = mid
   }
   a1 = Math.max(a1, 0.02)
-  const xE = prm.WE
-  const xC = prm.WE + prm.WB
   // Emitter und Kollektor behalten wie im Modell einen neutralen Rest (w_E, w_C): die RLZ reicht nie
-  // über die Kontakte hinaus
-  const eEdge = s.wE
-  const cEdge = xC + prm.WC - s.wC
+  // über die Kontakte hinaus, die Ränder bleiben aufsteigend
+  const { eEdge, bE, bC, cEdge } = bipolarEdges(s)
   return [
     { kind: outer, x0: 0, x1: eEdge, u0: 0, u1: a1 },
-    { kind: 'rlz', x0: eEdge, x1: xE + s.bBE, u0: a1, u1: b1 },
-    { kind: inner, x0: xE + s.bBE, x1: Math.max(xE + s.bBE, xC - s.bBC), u0: b1, u1: a2 },
-    { kind: 'rlz', x0: Math.max(xE + s.bBE, xC - s.bBC), x1: cEdge, u0: a2, u1: b2 },
-    { kind: outer, x0: cEdge, x1: xC + prm.WC, u0: b2, u1: 1 },
+    { kind: 'rlz', x0: eEdge, x1: bE, u0: a1, u1: b1 },
+    { kind: inner, x0: bE, x1: bC, u0: b1, u1: a2 },
+    { kind: 'rlz', x0: bC, x1: cEdge, u0: a2, u1: b2 },
+    { kind: outer, x0: cEdge, x1: prm.WE + prm.WB + prm.WC, u0: b2, u1: 1 },
   ]
 }
 

@@ -156,9 +156,23 @@ export function evaluateCrystal(
     }
     maxExcess = ex0
   } else if (lightOn) {
-    // schnell: Überschuss in der Mitte des Kegels, ohne Gitter
-    a = ambi(g0 * tau)
-    maxExcess = g0 * tau * (1 - Math.exp(-(cv(c, 'coneCrystal') * prm.length) / (2 * diffusionLength(a.Da, tau))))
+    // schnell (Landkarte): dieselbe Gleichung auf einem groben Gitter, mit den Kontakten als Senken und
+    // dem Ort der Lampe, damit die Landkarte denselben Fall zeigt wie die Werkbank
+    const half = (cv(c, 'coneCrystal') * prm.length) / 2
+    const center = prm.lamp * prm.length
+    const coarse = Float64Array.from({ length: 241 }, (_, i) => (prm.length * i) / 240)
+    const g = coarse.map((x) => (Math.abs(x - center) <= half ? g0 : 0))
+    let ex0 = g0 * tau
+    for (let it = 0; it < 4; it++) {
+      a = ambi(ex0)
+      const ex = diffusionSteady(coarse, { D: a.Da, v: a.mua * E, tau, g }, { kind: 'value', value: 0 }, { kind: 'value', value: 0 })
+      let mx = 0
+      for (const v of ex) mx = Math.max(mx, v)
+      const done = Math.abs(mx - ex0) < 0.01 * ex0
+      ex0 = mx
+      if (done) break
+    }
+    maxExcess = ex0
   }
   const L = diffusionLength(a.Da, tau)
   const meanEx = excess && grid ? mean(grid, excess) : 0

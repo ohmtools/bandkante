@@ -77,12 +77,14 @@ export const FORMULAS: Record<string, Formula> = {
   Ln: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{Dn} \\cdot {taun}}', ref: 'S. 92', vars: [c('Dn'), c('taun')] },
   Ldiff: { result: 'Ldiff', tex: 'L = \\sqrt{D\\,\\tau}', sub: 'L = \\sqrt{{Da} \\cdot {tau}}', ref: 'S. 92', vars: [c('Da'), c('tau')] },
   taup: { result: 'taup', tex: '\\tau = \\frac{\\tau_0}{1+N/N_\\tau}', sub: '\\tau = \\frac{{tau0}}{1+{Nside}/{Ntau}}', ref: 'S. 84–92', vars: [p('tau0'), c('Nside'), k('Ntau')] },
+  // Mit den Majoritäten wie gerechnet: bei Eigenleitung (Ge, heiß) ist p_p0 > N_A und U_D bleibt
+  // positiv, wo U_T·ln(N_A N_D/n_i²) negativ würde
   UD: {
     result: 'UD',
-    tex: 'U_D = U_T\\ln\\frac{N_A N_D}{n_i^2}',
-    sub: 'U_D = {UT} \\cdot \\ln\\frac{{NA} \\cdot {ND}}{({ni})^2}',
+    tex: 'U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}',
+    sub: 'U_D = {UT} \\cdot \\ln\\frac{{pp0} \\cdot {nn0}}{({ni})^2}',
     ref: 'S. 116–119',
-    vars: [c('UT'), p('NA'), p('ND'), c('ni')],
+    vars: [c('UT'), c('pp0'), c('nn0'), c('ni')],
   },
   UDs: {
     result: 'UD',
@@ -98,6 +100,14 @@ export const FORMULAS: Record<string, Formula> = {
     sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q}} \\cdot ({UD} - ({Uj})) \\cdot \\left(\\frac1{{ND}}+\\frac1{{NA}}\\right)}',
     ref: 'S. 118–122',
     vars: [k('eps0'), k('epsr'), k('q'), c('UD'), c('Uj'), p('ND'), p('NA')],
+  },
+  // Schottky-Diode: die RLZ liegt nur im n-Gebiet
+  wS: {
+    result: 'w',
+    tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}',
+    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q} \\cdot {ND}} \\cdot ({UD} - ({Uj}))}',
+    ref: 'S. 175–178',
+    vars: [k('eps0'), k('epsr'), k('q'), c('UD'), c('Uj'), p('ND')],
   },
   Emax: {
     result: 'Emax',
@@ -152,12 +162,13 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('DE'), c('wB'), p('NB'), c('DB'), c('LE'), p('NE'), c('LB')],
   },
   gamma: { result: 'gamma', tex: '\\gamma = \\frac{j_{nE}}{j_E}', sub: '\\gamma = \\frac{{jnE}}{{jE}}', ref: 'S. 190', vars: [c('jnE'), c('jE')] },
+  // Eingesetzt wird das Verhältnis der Ströme, wie gerechnet; 1/cosh gilt nur aktiv-normal
   alphaT: {
     result: 'alphaT',
-    tex: '\\alpha_T = \\frac{j_{nC}}{j_{nE}} = \\frac{1}{\\cosh(w_B/L_n)}',
-    sub: '\\alpha_T = \\frac{1}{\\cosh({wB}/{LB})}',
+    tex: '\\alpha_T = \\frac{j_{nC}}{j_{nE}} \\approx \\frac{1}{\\cosh(w_B/L_n)}',
+    sub: '\\alpha_T = \\frac{{jnC}}{{jnE}}',
     ref: 'S. 191',
-    vars: [c('wB'), c('LB')],
+    vars: [c('jnC'), c('jnE')],
   },
   gm: { result: 'gm', tex: 'g_m = \\frac{dI_C}{dU_{BE}} \\approx \\frac{I_C}{U_T}', sub: 'g_m \\approx \\frac{{jC}}{{UT}}', ref: 'S. 213–216', vars: [c('jC'), c('UT')] },
   rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{I_B}', sub: 'r_{BE} = \\frac{{UT}}{{jB}}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
@@ -191,8 +202,69 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('K'), c('a'), p('UDS'), c('lambdaM')],
   },
   K: { result: 'K', tex: "K = \\mu_n\\,C'_{ox}\\,\\frac WL", sub: "K = {muCh} \\cdot {Cox} \\cdot \\frac{{W}}{{L}}", ref: 'S. 278–280', vars: [c('muCh'), c('Cox'), c('W'), p('L')] },
-  UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = U_{GS}-U_{th}', sub: 'U_{DSsat} = {UGS} - {Uth}', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
-  gmMos: { result: 'gm', tex: 'g_m = K\\,(U_{GS}-U_{th}) = \\sqrt{2KI_D}', sub: 'g_m = \\sqrt{2 \\cdot {K} \\cdot {ID}}', ref: 'S. 278', vars: [c('K'), c('ID')] },
-  Eox: { result: 'Eox', tex: 'E_{ox} = \\frac{U_{ox}}{d_{ox}}', sub: 'E_{ox} = \\frac{{Uox}}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
+  UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: 'U_{DSsat} = \\max({UGS} - ({Uth}),\\,0)', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
+  // Steilheit je Arbeitsbereich: unter der Schwelle, im Widerstandsbereich, in der Sättigung
+  gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_D|}{m\\,U_T}', sub: 'g_m \\approx \\frac{|{ID}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('ID'), c('m'), c('UT')] },
+  gmTri: {
+    result: 'gm',
+    tex: 'g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)',
+    sub: 'g_m \\approx {K} \\cdot |{UDS}| \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
+    ref: 'S. 278',
+    vars: [c('K'), p('UDS'), c('lambdaM')],
+  },
+  gmSat: {
+    result: 'gm',
+    tex: 'g_m \\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) = \\sqrt{2K|I_D|}',
+    sub: 'g_m \\approx {K} \\cdot {a} \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
+    ref: 'S. 278',
+    vars: [c('K'), c('a'), c('lambdaM'), p('UDS')],
+  },
+  Eox: { result: 'Eox', tex: '|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}', sub: '|E_{ox}| = \\frac{|{Uox}|}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
   S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
+}
+
+// pFET: dieselben Gleichungen mit gespiegelten Spannungen (U → −U), eingesetzt werden die echten,
+// negativen Werte wie auf der Werkbank
+FORMULAS.UthP = {
+  ...FORMULAS.Uth,
+  tex: 'U_{th} = U_{t0}-\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)-\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)',
+  sub: 'U_{th} = {Ut0} - {gammaBody} \\cdot \\left(\\sqrt{2 \\cdot {phib300} + ({UBS})}-\\sqrt{2 \\cdot {phib300}}\\right) - {sigmaD} \\cdot ({UDS}) - {cT} \\cdot ({T} - 300)',
+}
+FORMULAS.UDSsatP = {
+  ...FORMULAS.UDSsat,
+  tex: 'U_{DSsat} = \\min(U_{GS}-U_{th},\\,0)',
+  sub: 'U_{DSsat} = \\min({UGS} - ({Uth}),\\,0)',
+}
+// U_DS gegen die Richtung des Kanals (nFET mit U_DS < 0, pFET mit U_DS > 0): Source und Drain tauschen
+FORMULAS.IDrev = {
+  ...FORMULAS.ID,
+  tex: 'I_D = -\\frac K2\\left[F(a)^2-F(a+U_{DS})^2\\right](1-\\lambda U_{DS})',
+  sub: 'I_D = -\\frac{{K}}{2} \\cdot \\left[F({a})^2 - F({a} + ({UDS}))^2\\right] \\cdot (1 - {lambdaM} \\cdot ({UDS}))',
+}
+// Mit vertauschten Anschlüssen gilt die gezeigte Schwelle für U_DS = 0 (ohne den Durchgriff σ·U_DS)
+for (const key of ['Uth', 'UthP']) {
+  const f = FORMULAS[key]
+  FORMULAS[`${key}0`] = { ...f, sub: f.sub.replace('({UDS})', '0').replace('{UDS}', '0'), vars: f.vars.filter((v) => v.key !== 'UDS') }
+}
+// …und mit vertauschten Anschlüssen fließt der Strom rückwärts: die Steilheit wechselt ihr Vorzeichen,
+// die Sättigung liegt bei der Übersteuerung a des getauschten Kanals
+for (const key of ['gmSub', 'gmTri', 'gmSat']) {
+  const f = FORMULAS[key]
+  FORMULAS[`${key}Rev`] = { ...f, tex: f.tex.replace('\\approx ', '\\approx -'), sub: f.sub.replace('\\approx ', '\\approx -') }
+}
+FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({a},\\,0)', vars: [c('a')] }
+FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({a},\\,0)', vars: [c('a')] }
+
+/** Formeln des MOSFET passend zu Typ, Richtung und Arbeitsbereich */
+export function mosfetFormulas(s: { params: { type: string; UDS: number }; a: number; swapped: boolean }): { Uth: string; UDSsat: string; gm: string; ID: string } {
+  const pfet = s.params.type === 'pfet'
+  const rev = s.swapped
+  const region = s.a <= 0 ? 'gmSub' : Math.abs(s.params.UDS) < s.a ? 'gmTri' : 'gmSat'
+  return {
+    Uth: `${pfet ? 'UthP' : 'Uth'}${rev ? '0' : ''}`,
+    UDSsat: rev ? (pfet ? 'UDSsatRevP' : 'UDSsatRev') : pfet ? 'UDSsatP' : 'UDSsat',
+    gm: `${region}${rev ? 'Rev' : ''}`,
+    // echte U_DS gegen die Kanalrichtung: nFET vertauscht oder pFET vorwärts
+    ID: rev !== pfet ? 'IDrev' : 'ID',
+  }
 }

@@ -297,8 +297,9 @@ function photoCurrent(env: Env, p: Side, n: Side): number {
 function seriesResistance(env: Env, inner: Inner): number {
   const { prm, q } = env
   const res = (s: Side) => {
-    // starke Injektion: die injizierten Träger erhöhen die Leitfähigkeit
-    const extra = Math.max(0, s.excess) * Math.min(1, s.L / s.wNeutral) * 0.5
+    // starke Injektion: die injizierten Träger erhöhen die Leitfähigkeit; die Schottky-Diode leitet
+    // nur mit Majoritäten, dort injiziert nichts
+    const extra = prm.metal ? 0 : Math.max(0, s.excess) * Math.min(1, s.L / s.wNeutral) * 0.5
     const sigma = q * ((s.major0 + extra) * s.muMajor + (s.minor0 + extra) * s.muMinor)
     return s.wNeutral / sigma
   }
@@ -309,7 +310,9 @@ function seriesResistance(env: Env, inner: Inner): number {
 function solveJunction(env: Env, Tm: number): { Uj: number; inner: Inner; R: number } {
   const U = env.prm.U
   const at = (Uj: number) => currentsAt(env, Uj, Tm)
-  const R = seriesResistance(env, at(Math.min(U, 0.9 * builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni))))
+  // Bezugspunkt knapp unter U_D; bei der Schottky-Diode die Diffusionsspannung am Metall (ohne N_A)
+  const UD = env.prm.metal ? at(0).UD : builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni)
+  const R = seriesResistance(env, at(Math.min(U, 0.9 * UD)))
   const span = Math.abs(U) + 1
   const f = (Uj: number) => Uj + R * at(Uj).j.total - U
   const Uj = bisect(f, -span, span, 1e-9)
@@ -443,8 +446,9 @@ export function neutralExcess(
   const lg = lightGeneration(c, prm, s.mat.Wg)
   const x = makeGrid(len, Math.min(sd.L, len))
   const edge = edgeValue ?? sd.excess
-  // lokale Koordinate: 0 am Rand der RLZ, len am Kontakt
-  const toReal = (xi: number) => (side === 'p' ? prm.Wp - s.wp - xi : prm.Wp + s.wn + xi)
+  // lokale Koordinate: 0 am Rand der RLZ, len am Kontakt; die Ränder wie in depletionEdges (auch beim
+  // Durchgriff, wo die RLZ am neutralen Rest endet)
+  const toReal = (xi: number) => (side === 'p' ? len - xi : prm.Wp + prm.Wn - len + xi)
   let ex: Float64Array
   if (lg.g0 > 0) {
     const g = x.map((xi) => lg.at(toReal(xi)))

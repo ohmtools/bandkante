@@ -5,17 +5,19 @@ import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/li
 import type { Palette } from '@/lib/draw/common'
 import { drawBands } from '@/lib/draw/lens'
 import { formatInput, formatNumber, formatTrim, parseNumber } from '@/lib/format'
-import { fillFormula, FORMULAS } from '@/lib/formulas'
+import { fillFormula, FORMULAS, mosfetFormulas } from '@/lib/formulas'
+import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
-import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
+import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
 import { crystalTransient, junctionTransient } from '@/lib/transient'
 import { fromHash, toHash } from '@/lib/url'
 import { bipolarFrame, junctionFrame, mosfetFrame } from '@/lib/view'
 import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
+import { mosfetUI } from '@/sims/mosfet'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
@@ -213,5 +215,63 @@ describe('Teilchen', () => {
     const inv = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1 }, C)
     expect(mosfetPlan(acc, mosfetFrame(acc)).pops.find((p) => p.id === 'acc')?.count).toBeGreaterThan(0)
     expect(mosfetPlan(inv, mosfetFrame(inv)).pops.find((p) => p.id === 'acc')?.count).toBe(0)
+  })
+})
+
+describe('Zweite Durchsicht: Physik', () => {
+  const span = (a: Float64Array) => [Math.min(...a), Math.max(...a)]
+  it('Transistor: die Quasi-Fermi-Niveaus bleiben bei den Bändern (vorher +13 eV am Kollektor)', () => {
+    for (const p of [{}, { type: 'pnp' as const }, { UBE: -1 }, { UCE: -2 }, { UCE: 0 }]) {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)
+      const pr = s.profiles!
+      const [lo, hi] = [span(pr.WV)[0], span(pr.WL)[1]]
+      for (const f of [pr.WFn, pr.WFp]) {
+        const [a, b] = span(f)
+        expect(a, JSON.stringify(p)).toBeGreaterThan(lo - 0.5)
+        expect(b, JSON.stringify(p)).toBeLessThan(hi + 0.5)
+      }
+      expect(Math.min(...pr.n, ...pr.p), JSON.stringify(p)).toBeGreaterThanOrEqual(0)
+    }
+  })
+  it('Transistor: Profile und Gebiete aufsteigend, wenn die BE-RLZ über die Basis reicht', () => {
+    const s = evaluateBipolar({ ...BIPOLAR_INITIAL, NB: 1e15, WB: 0.2e-4, UBE: 0, UCE: 5 }, C)
+    expect(monotonic(s.profiles!.x)).toBe(true)
+    for (const z of s.zones) expect(z.to).toBeGreaterThanOrEqual(z.from)
+    for (const z of bipolarFrame(s).zones) expect(z.x1).toBeGreaterThanOrEqual(z.x0)
+  })
+  it('MOSFET längs: W_Fn folgt U_BS wie im Querschnitt', () => {
+    const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 2, UBS: -2 }, C)
+    expect(s.profiles!.WFn[0]).toBeCloseTo(-2, 6)
+    // starke Inversion: W_Fn nahe an W_L (vorher 2 eV darüber)
+    expect(Math.abs(s.profiles!.WFn[0] - s.profiles!.WL[0])).toBeLessThan(0.3)
+  })
+  it('Schottky: der Strom hängt nicht vom (verborgenen) N_A ab', () => {
+    const at = (NA: number) => evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, NA, U: 1 }, C, { quick: true }).j.total
+    expect(at(1e19) / at(1e14)).toBeCloseTo(1, 9)
+  })
+  it('Gitter enden genau am Kontakt', () => {
+    for (const len of [27.819e-4, 3.3e-4, 0.1]) {
+      const x = makeGrid(len, len / 50)
+      expect(x[x.length - 1]).toBe(len)
+      const g = gradedGrid(len, len / 1e5)
+      expect(g[g.length - 1]).toBe(len)
+    }
+  })
+  it('Landkarte des Halbleiters: die schnelle Rechnung zeigt denselben Fall', () => {
+    const p = { ...CRYSTAL_INITIAL, ND: 1e16, length: 203e-4, tau0: 74e-6, light: 0.2, lamp: 0.92 }
+    const full = evaluateCrystal(p, C)
+    const quick = evaluateCrystal(p, C, { quick: true })
+    expect(detectCrystal(quick, C).case).toBe(detectCrystal(full, C).case)
+    expect(quick.maxExcess / full.maxExcess).toBeGreaterThan(0.5)
+    expect(quick.maxExcess / full.maxExcess).toBeLessThan(2)
+  })
+  it('pFET: eingesetzte Formeln mit denselben Vorzeichen wie die Werte', () => {
+    const s = evaluateMosfet({ ...MOSFET_INITIAL, type: 'pfet' }, C)
+    const v = mosfetUI.values(s, C)
+    const f = mosfetFormulas(s)
+    expect(f.UDSsat).toBe('UDSsatP')
+    expect(Math.min(v.UGS - v.Uth, 0)).toBeCloseTo(s.sign * s.UDSsat, 9)
+    expect(v.Uth).toBeLessThan(0)
+    expect(f.ID).toBe('IDrev')
   })
 })

@@ -416,7 +416,8 @@ function mosfetProfiles(s: MosfetState): Profiles {
     pr.x[i] = s.xs[i]
     pr.WL[i] = -s.psix[i] + s.mat.Wg - UT * Math.log(s.mat.NV / s.params.NA)
     pr.WV[i] = pr.WL[i] - s.mat.Wg
-    pr.WFn[i] = -s.Ux[i]
+    // gegenüber dem Substrat (W_F = 0) liegt der Kanal um U(x) − U_BS, wie im Querschnitt
+    pr.WFn[i] = -(s.Ux[i] - s.params.UBS)
     pr.WFp[i] = 0
     pr.phi[i] = s.Ux[i]
     pr.rho[i] = -s.Qx[i]

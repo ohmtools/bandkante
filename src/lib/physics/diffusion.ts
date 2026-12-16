@@ -29,6 +29,8 @@ export function makeGrid(length: number, shortest: number, minPoints = 1000): Fl
   const n = clamp(Math.ceil((20 * length) / shortest), minPoints, 40000)
   const x = new Float64Array(n + 1)
   for (let i = 0; i <= n; i++) x[i] = (length * i) / n
+  // (length·n)/n ist nicht immer genau length: der letzte Punkt läge sonst jenseits des Kontakts
+  x[n] = length
   return x
 }
 
@@ -61,6 +63,7 @@ export function gradedGrid(length: number, shortest: number, maxPoints = 1500): 
   }
   const scale = length / x[n]
   for (let i = 0; i <= n; i++) x[i] *= scale
+  x[n] = length
   return x
 }
 

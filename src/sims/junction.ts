@@ -76,6 +76,8 @@ export const junctionUI: SimUI<JunctionState> = {
       taun: s.p.tau,
       pn0: s.n.minor0,
       np0: s.p.minor0,
+      pp0: s.p.major0,
+      nn0: s.n.major0,
       LpEff: effectiveLength(s.n.wNeutral, s.n.L),
       LnEff: effectiveLength(s.p.wNeutral, s.p.L),
       Nside: prm.ND,

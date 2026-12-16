@@ -5,6 +5,7 @@ import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
 import { formatNumber } from '@/lib/format'
+import { mosfetFormulas } from '@/lib/formulas'
 import { frameAt } from '@/lib/frame'
 import { mosfetPlan } from '@/lib/plans'
 import { MOS_UDS, MOS_UGS } from '@/lib/sims/common'
@@ -35,15 +36,17 @@ export const mosfetUI: SimUI<MosfetState> = {
   tauMain: (s) => s.tauMain,
   values: (s, c) => {
     const prm = s.params
+    // Spannungen wie auf der Werkbank: beim pFET gespiegelt (die Formeln dazu in mosfetFormulas)
+    const sg = s.sign
     return {
       T: prm.T,
       NA: prm.NA,
       NK: prm.NK,
       dox: prm.dox,
       L: prm.L,
-      UGS: prm.UGS,
-      UDS: prm.UDS,
-      UBS: prm.UBS,
+      UGS: sg * prm.UGS,
+      UDS: sg * prm.UDS,
+      UBS: sg * prm.UBS,
       UT: s.mat.UT,
       ni: s.mat.ni,
       Cox: s.Cox,
@@ -51,8 +54,8 @@ export const mosfetUI: SimUI<MosfetState> = {
       phib: s.phib,
       phib300: s.phib300,
       gammaBody: s.gamma,
-      Ut0: s.Ut0,
-      Uth: s.Uth,
+      Ut0: sg * s.Ut0,
+      Uth: sg * s.Uth,
       a: s.a,
       m: s.m,
       S: s.S,
@@ -60,11 +63,11 @@ export const mosfetUI: SimUI<MosfetState> = {
       muCh: s.muCh,
       lambdaM: s.lambda,
       sigmaD: s.sigma,
-      UDSsat: s.UDSsat,
+      UDSsat: sg * s.UDSsat,
       ID: s.sign * s.ID,
       gm: s.gm,
       Eox: s.Eox,
-      Uox: s.Eox * prm.dox,
+      Uox: sg * s.Eox * prm.dox,
       jG: s.jG,
       W: WIDTH,
       IBD: s.IBD,
@@ -87,7 +90,7 @@ export const mosfetUI: SimUI<MosfetState> = {
     { key: 'UBS', at: 'left', label: () => m.srcBS },
     { key: 'UDS', at: 'right', label: () => m.srcDS },
   ],
-  badges: [{ scalar: 'ID', quantity: 'ID', formula: 'ID', at: 'right', prefix: 'I_D' }],
+  badges: [{ scalar: 'ID', quantity: 'ID', formula: (p) => ((p.UDS as number) < 0 !== (p.type === 'pfet') ? 'IDrev' : 'ID'), at: 'right', prefix: 'I_D' }],
   lensHint: () => m.notToScale,
   newDevice: (a, b) => ['type', 'NA', 'NK', 'dox', 'L'].some((k) => a[k] !== b[k]),
   drawDevice: (d, s) => {
@@ -163,11 +166,14 @@ export const mosfetUI: SimUI<MosfetState> = {
       })
     }
   },
-  rows: (s) => [
-    { quantity: 'Uth', formula: 'Uth', value: s.sign * s.Uth },
-    { quantity: 'UDSsat', formula: 'UDSsat', value: s.sign * s.UDSsat },
-    { quantity: 'gm', formula: 'gmMos', value: s.gm },
-  ],
+  rows: (s) => {
+    const f = mosfetFormulas(s)
+    return [
+      { quantity: 'Uth', formula: f.Uth, value: s.sign * s.Uth },
+      { quantity: 'UDSsat', formula: f.UDSsat, value: s.sign * s.UDSsat },
+      { quantity: 'gm', formula: f.gm, value: s.gm },
+    ]
+  },
   marks: (s, c, key) => {
     void c
     if (key === 'UGS') return [{ key: 'threshold', at: s.Uth, label: m.marks.threshold }]

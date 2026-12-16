@@ -32,7 +32,7 @@ import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
 import { WELL } from '@/lib/view'
 import type { Sim } from '@/lib/sims'
-import type { MarkSpec, Params, ShownShadow, SimUI } from '@/sims/types'
+import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI } from '@/sims/types'
 
 const loc = () => getLocale()
 
@@ -417,7 +417,7 @@ export function SimRoot(props: Props) {
     const v = shownScalar(proc.current, b.scalar, clock.t)
     return (
       <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
-        <Badge prefix={b.prefix} quantity={b.quantity} formula={b.formula} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+        <Badge prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
       </span>
     )
   })
@@ -544,7 +544,7 @@ export function SimRoot(props: Props) {
       <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
         {ui.badges.map((b) => {
           const v = shownScalar(proc.current, b.scalar, clock.t)
-          return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={b.formula} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+          return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
         })}
       </div>
       <div className="flex items-center justify-between gap-1">
@@ -727,7 +727,7 @@ function Dimensions({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; 
   if (ui.sim === 'junction') {
     const s = state as { w: number; params: { Wp: number; Wn: number; metal: boolean } }
     if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: <span>{len(s.params.Wp)}</span> })
-    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula="w" quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
+    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula={s.params.metal ? 'wS' : 'w'} quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
     items.push({ u0: z[2].u0, u1: z[2].u1, node: <span>{len(s.params.Wn)}</span> })
   } else if (ui.sim === 'bipolar') {
     const s = state as { wB: number; params: { WE: number; WB: number; WC: number } }

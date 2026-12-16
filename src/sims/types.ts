@@ -34,7 +34,18 @@ export type HandleItem = { key: string; edge: number; side: 'left' | 'right'; st
 export type SourceItem = { key: string; at: 'center' | 'left' | 'right'; label: () => string }
 
 /** Eine Plakette auf einem Draht */
-export type BadgeItem = { scalar: string; quantity: QuantityKey; formula: string; at: 'left' | 'right' | 'center' | 'base'; prefix: string }
+export type BadgeItem = {
+  scalar: string
+  quantity: QuantityKey
+  /** Schlüssel in FORMULAS, oder je nach Parametern (pFET, vertauschte Anschlüsse) */
+  formula: string | ((p: Params) => string)
+  at: 'left' | 'right' | 'center' | 'base'
+  prefix: string
+}
+
+export function badgeFormula(b: BadgeItem, p: Params): string {
+  return typeof b.formula === 'function' ? b.formula(p) : b.formula
+}
 
 export type ValueRow = { quantity: QuantityKey; formula: string; value: number; label?: string }
 

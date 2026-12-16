@@ -246,6 +246,8 @@ export function multiplication(c: Constants, U: number, UBR: number, cap = 1e6):
  * (x = 0), c₂ am Ende (x = w). Für w/L > 20 mit e-Funktionen, sonst liefe sinh über.
  */
 export function sinhProfile(c1: number, c2: number, w: number, L: number, x: number): number {
+  // Rundung am Rand (x knapp jenseits von w) gäbe sonst ein falsches Vorzeichen
+  x = Math.min(Math.max(x, 0), w)
   const r = w / L
   if (r > 20) return c1 * Math.exp(-x / L) + c2 * Math.exp(-(w - x) / L)
   if (r < 1e-6) return c1 + ((c2 - c1) * x) / w

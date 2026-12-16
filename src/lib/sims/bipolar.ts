@@ -74,6 +74,9 @@ export type BipolarState = {
   sign: number
   UBC: number
   UCB: number
+  /** Spannungen an den Übergängen, knapp unter U_D gehalten (der Rest fällt an den Bahngebieten ab) */
+  UjBE: number
+  UjBC: number
   UD_BE: number
   UD_BC: number
   wBE: number
@@ -230,6 +233,8 @@ function core(prm: BipolarParams, c: Constants): Core {
     sign: npn ? 1 : -1,
     UBC,
     UCB,
+    UjBE,
+    UjBC,
     UD_BE,
     UD_BC,
     wBE,
@@ -301,15 +306,13 @@ export function evaluateBipolar(
   const npn = prm.type === 'npn'
   // Näherung für kurze Basis (S. 205), mit den Weiten der neutralen Gebiete
   const Bshort = 1 / ((k.DE * k.wB * prm.NB) / (k.DB * effectiveLength(k.wE, k.LE) * prm.NE) + (k.wB * k.wB) / (2 * k.LB * k.LB))
-  // Ränder der RLZ nie über die Kontakte hinaus: Emitter und Kollektor behalten ihren neutralen Rest
-  const e0 = k.wE
-  const c0 = prm.WE + prm.WB + prm.WC - k.wC
+  const g = bipolarEdges(k)
   const zones: Zone[] = [
-    { from: 0, to: e0, kind: npn ? 'n' : 'p', share: 0 },
-    { from: e0, to: prm.WE + k.bBE, kind: 'rlz', share: 0 },
-    { from: prm.WE + k.bBE, to: prm.WE + prm.WB - k.bBC, kind: npn ? 'p' : 'n', share: 0 },
-    { from: prm.WE + prm.WB - k.bBC, to: c0, kind: 'rlz', share: 0 },
-    { from: c0, to: prm.WE + prm.WB + prm.WC, kind: npn ? 'n' : 'p', share: 0 },
+    { from: 0, to: g.eEdge, kind: npn ? 'n' : 'p', share: 0 },
+    { from: g.eEdge, to: g.bE, kind: 'rlz', share: 0 },
+    { from: g.bE, to: g.bC, kind: npn ? 'p' : 'n', share: 0 },
+    { from: g.bC, to: g.cEdge, kind: 'rlz', share: 0 },
+    { from: g.cEdge, to: prm.WE + prm.WB + prm.WC, kind: npn ? 'n' : 'p', share: 0 },
   ]
   const s: BipolarState = {
     ...k,
@@ -334,6 +337,20 @@ export function evaluateBipolar(
   return s
 }
 
+/**
+ * Ränder der Gebiete über x, immer aufsteigend: die RLZ enden an den neutralen Resten von Emitter und
+ * Kollektor (w_E, w_C); reicht die BE-RLZ über die Basis hinaus (Durchgriff), stoßen beide RLZ in
+ * einem Punkt aneinander und die Basis hat die Weite 0.
+ */
+export function bipolarEdges(s: Pick<BipolarState, 'params' | 'wE' | 'wC' | 'bBE' | 'bBC'>): { eEdge: number; bE: number; bC: number; cEdge: number } {
+  const prm = s.params
+  const eEdge = s.wE
+  const cEdge = prm.WE + prm.WB + prm.WC - s.wC
+  const bE = Math.min(prm.WE + s.bBE, cEdge)
+  const bC = Math.min(Math.max(prm.WE + prm.WB - s.bBC, bE), cEdge)
+  return { eEdge, bE, bC, cEdge }
+}
+
 /** Profile in der Konvention des npn, beim pnp gespiegelt */
 function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const prm = s.params
@@ -347,16 +364,14 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const pB0 = fullIonization(mat.ni, 0, prm.NB).p
   const nC0 = fullIonization(mat.ni, prm.NC, 0).n
   const pnE0plain = fullIonization(mat.ni, prm.NE, 0).p
-  const VBE = Math.max(s.UD_BE - prm.UBE, 1e-3)
-  const VBC = Math.max(s.UD_BC - s.UBC, 1e-3)
-  const xa = s.wE
+  // Die Spannungen an den Übergängen wie bei den Strömen (knapp unter U_D, auch bei U_CE < 0)
+  const VBE = Math.max(s.UD_BE - s.UjBE, 1e-3)
+  const VBC = Math.max(s.UD_BC - s.UjBC, 1e-3)
+  const { eEdge: xa, bE: xb, bC: xa2, cEdge: xb2 } = bipolarEdges(s)
   const xj1 = prm.WE
-  const xb = prm.WE + s.bBE
-  const xa2 = prm.WE + prm.WB - s.bBC
   const xj2 = prm.WE + prm.WB
   const xend = prm.WE + prm.WB + prm.WC
-  const xb2 = xend - s.wC
-  const punch = s.punch
+  const punch = s.punch || xa2 <= xb
   // Bandverbiegung b(x) in V (Energie der Elektronen über dem Emitter)
   const bAt = (x: number): { b: number; E: number; rho: number } => {
     if (x < xa) return { b: 0, E: 0, rho: 0 }
@@ -392,8 +407,17 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   pts.push(xend)
   const pr = emptyProfiles(pts.length)
   const WLE = UT * Math.log(NL / nE0)
-  const exEdgeE = pnE0plain * Math.expm1(Math.min(700, prm.UBE / UT))
-  const exEdgeC = s.pnC0 * Math.expm1(Math.min(700, s.UBC / UT))
+  // Minoritäten als gewichtete Summe positiver Teile, nie als p₀ + Überschuss: in Sperrrichtung ist
+  // der Überschuss fast −p₀, die Differenz würde 0 und W_Fp liefe um viele eV weg
+  const eBE = Math.exp(Math.min(700, s.UjBE / UT))
+  const eBC = Math.exp(Math.min(700, s.UjBC / UT))
+  const unit = (v: number) => Math.min(1, Math.max(0, v))
+  const exEdgeE = pnE0plain * Math.expm1(Math.min(700, s.UjBE / UT))
+  const exEdgeC = s.pnC0 * Math.expm1(Math.min(700, s.UjBC / UT))
+  // Minoritäten der Basis an ihren Rändern: n(n + N_B) = n_i²·e^(U/U_T), ohne Differenz gerechnet
+  const edgeMinor = (e: number) => (mat.ni * mat.ni * e) / (prm.NB / 2 + Math.sqrt((prm.NB * prm.NB) / 4 + mat.ni * mat.ni * e))
+  const nBedgeE = edgeMinor(eBE)
+  const nBedgeC = edgeMinor(eBC)
   const pBedge = pB0 + s.exE
   const pBedge2 = pB0 + s.exC
   pts.forEach((x, i) => {
@@ -401,23 +425,25 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
     let n: number
     let p: number
     if (x < xa) {
-      const ex = sinhProfile(exEdgeE, 0, s.wE, s.LE, xa - x)
-      n = nE0 + ex
-      p = pnE0plain + ex
+      const sv = unit(sinhProfile(1, 0, s.wE, s.LE, xa - x))
+      n = nE0 + exEdgeE * sv
+      p = pnE0plain * (1 - sv + sv * eBE)
     } else if (x < xb) {
       n = nE0 * Math.exp(-b / UT)
       p = pBedge * Math.exp(-(VBE - b) / UT)
     } else if (x < xa2 && !punch) {
-      const ex = sinhProfile(s.exE, s.exC, s.wB, s.LB, x - xb)
-      n = s.np0 + ex
-      p = pB0 + ex
+      const d = x - xb
+      const sE = unit(sinhProfile(1, 0, s.wB, s.LB, d))
+      const sC = unit(sinhProfile(0, 1, s.wB, s.LB, d))
+      n = s.np0 * Math.max(0, 1 - sE - sC) + nBedgeE * sE + nBedgeC * sC
+      p = pB0 + sinhProfile(s.exE, s.exC, s.wB, s.LB, d)
     } else if (x < xb2) {
       n = nC0 * Math.exp(-(b - (VBE - VBC)) / UT)
       p = pBedge2 * Math.exp(-(VBE - b) / UT)
     } else {
-      const ex = sinhProfile(exEdgeC, 0, s.wC, s.LC, x - xb2)
-      n = nC0 + ex
-      p = s.pnC0 + ex
+      const sv = unit(sinhProfile(1, 0, s.wC, s.LC, x - xb2))
+      n = nC0 + exEdgeC * sv
+      p = s.pnC0 * (1 - sv + sv * eBC)
     }
     const WL = WLE + b
     const WV = WL - mat.Wg
