@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatPrefixed } from '@/lib/format'
+import { formatPrefixed, parseNumber } from '@/lib/format'
 import { SLOW_STEPS } from '@/lib/tempo'
 
 describe('Dezimalpräfixe der Zeitlupe', () => {
@@ -17,5 +17,59 @@ describe('Dezimalpräfixe der Zeitlupe', () => {
     const texts = SLOW_STEPS.map((s) => formatPrefixed(s, 'de'))
     expect(new Set(texts).size).toBe(SLOW_STEPS.length)
     for (const t of texts) expect(t.length).toBeLessThanOrEqual(4)
+  })
+})
+
+describe('Eingabe von Zahlen', () => {
+  it('liest Dezimalzahlen und Zehnerpotenzen', () => {
+    expect(parseNumber('4,5')).toBe(4.5)
+    expect(parseNumber('4.5')).toBe(4.5)
+    expect(parseNumber('−0,3')).toBe(-0.3)
+    expect(parseNumber('50 000')).toBe(50_000)
+    expect(parseNumber('4,5e14')).toBe(4.5e14)
+    expect(parseNumber('1E-3')).toBe(1e-3)
+    expect(parseNumber('4,5·10^14')).toBe(4.5e14)
+    expect(parseNumber('4,5 * 10^14')).toBe(4.5e14)
+    expect(parseNumber('4,5×10¹⁴')).toBe(4.5e14)
+    expect(parseNumber('10^-3')).toBeCloseTo(1e-3, 15)
+    expect(parseNumber('10^(−3)')).toBeCloseTo(1e-3, 15)
+    expect(parseNumber('10⁻³')).toBeCloseTo(1e-3, 15)
+    expect(parseNumber('2·10**3')).toBe(2000)
+    expect(parseNumber('1014')).toBe(1014)
+  })
+  it('liest Dezimalpräfixe', () => {
+    expect(parseNumber('300m')).toBeCloseTo(0.3, 12)
+    expect(parseNumber('2,5k')).toBe(2500)
+    expect(parseNumber('5u')).toBeCloseTo(5e-6, 18)
+    expect(parseNumber('5µ')).toBeCloseTo(5e-6, 18)
+    expect(parseNumber('5 μ')).toBeCloseTo(5e-6, 18)
+    expect(parseNumber('450T')).toBeCloseTo(4.5e14, 0)
+    expect(parseNumber('1e3k')).toBe(1e6)
+    expect(parseNumber('-2M')).toBe(-2e6)
+  })
+  it('rechnet Präfix und Einheit in die Einheit des Felds um', () => {
+    expect(parseNumber('300m', 'V')).toBeCloseTo(0.3, 12)
+    expect(parseNumber('300 mV', 'V')).toBeCloseTo(0.3, 12)
+    expect(parseNumber('2 V', 'V')).toBe(2)
+    expect(parseNumber('500n', 'µm')).toBeCloseTo(0.5, 12)
+    expect(parseNumber('500 nm', 'µm')).toBeCloseTo(0.5, 12)
+    expect(parseNumber('2mm', 'µm')).toBeCloseTo(2000, 9)
+    expect(parseNumber('3 µm', 'µm')).toBe(3)
+    expect(parseNumber('3um', 'µm')).toBeCloseTo(3, 12)
+    expect(parseNumber('0,1µ', 'nm')).toBeCloseTo(100, 9)
+    expect(parseNumber('10n', 'µs')).toBeCloseTo(0.01, 12)
+    expect(parseNumber('1 ms', 'µs')).toBeCloseTo(1000, 9)
+    expect(parseNumber('500meV', 'eV')).toBeCloseTo(0.5, 12)
+    expect(parseNumber('1,1 eV', 'eV')).toBeCloseTo(1.1, 12)
+    expect(parseNumber('300K', 'K')).toBe(300)
+    expect(parseNumber('50 %', '%')).toBe(50)
+    expect(parseNumber('4,5e14 cm⁻³', 'cm⁻³')).toBe(4.5e14)
+    expect(parseNumber('4,5e14 cm^-3', 'cm⁻³')).toBe(4.5e14)
+    expect(parseNumber('450T', 'cm⁻³')).toBeCloseTo(4.5e14, 0)
+    expect(parseNumber('0,5 V', 'mV')).toBeCloseTo(500, 9)
+  })
+  it('lehnt Unlesbares ab', () => {
+    for (const s of ['', 'abc', '1,2,3', 'e14', '4,5e', '5x', 'k', '5 nm', '5c']) expect(parseNumber(s, 'V')).toBeNaN()
+    expect(parseNumber('5 V', 'µm')).toBeNaN()
   })
 })

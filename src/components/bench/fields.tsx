@@ -50,7 +50,8 @@ export function formatRef(ref: string): string {
 
 /**
  * Wert in einem kleinen Feld (24 px hoch, größere Tippfläche): Feld heißt änderbar. Tippen macht es
- * zur Eingabe, auch in der Form 4,5e14 oder 4,5·10^14; gültige Zahlen wirken sofort, Enter schließt,
+ * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix und Einheit (500n, 500 nm,
+ * 300m); gültige Zahlen wirken sofort, Enter schließt,
  * Esc stellt den alten Wert her. Darunter steht der Bereich; Unlesbares und Werte außerhalb werden
  * dort erklärt und nicht übernommen.
  */
@@ -97,7 +98,7 @@ export function ValueField({
   }
   const apply = (s: string) => {
     setText(s)
-    const shown = parseNumber(s)
+    const shown = parseNumber(s, unit)
     if (!Number.isFinite(shown)) {
       setError(m.notANumber)
       return
@@ -123,7 +124,11 @@ export function ValueField({
         <input
           ref={input}
           aria-label={label}
-          inputMode="decimal"
+          inputMode="text"
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           value={text}
           onChange={(e) => apply(e.target.value)}
           onBlur={() => setEditing(false)}
