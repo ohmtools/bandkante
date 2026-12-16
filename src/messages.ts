@@ -577,7 +577,7 @@ export const en: Messages = {
 
   range: (a: string, b: string) => `Range ${a} to ${b}`,
   rangeWithNone: (a: string, b: string) => `“none” (0) or ${a} to ${b}`,
-  notANumber: 'Not a readable number. Examples: 4.5e14, 4.5·10^14, 300m or 2.5k.',
+  notANumber: 'Not a readable number. Examples: 4,5e14, 4,5·10^14, 300m or 2,5k.',
   outOfRange: 'Out of range, not applied.',
   enterValue: (name: string, value: string) => `${name}: ${value}, enter value`,
   formulaFor: (name: string) => `Formula for ${name}`,

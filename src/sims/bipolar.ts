@@ -1,6 +1,6 @@
 // Bipolartransistor auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
@@ -15,7 +15,6 @@ import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as BipolarParams
-const loc = () => getLocale()
 
 export const bipolarUI: SimUI<BipolarState> = {
   sim: 'bipolar',
@@ -243,7 +242,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         y: { label: `${m.axis.gain} B`, min: 0 },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         point: s.j.C > 0 ? { x: s.j.C, y: s.B } : undefined,
-        description: m.chartDescription(name, `B = ${formatNumber(s.B, loc())}`),
+        description: m.chartDescription(name, `B = ${formatNumber(s.B)}`),
       }
     }
     default: {
@@ -263,7 +262,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
           { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}` },
           { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}` },
         ],
-        description: m.chartDescription(name, `β₀ = ${formatNumber(b0, loc())}, f_β = ${fmtQ(s.fbeta, 'fbeta')}, f_T = ${fmtQ(s.fT, 'fT')}`),
+        description: m.chartDescription(name, `β₀ = ${formatNumber(b0)}, f_β = ${fmtQ(s.fbeta, 'fbeta')}, f_T = ${fmtQ(s.fT, 'fT')}`),
       }
     }
   }

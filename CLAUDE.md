@@ -61,7 +61,9 @@ sichtbaren Änderung beide lesen.
 Deutsch und Englisch nach dem Browser; der einzige Umschalter sind die Tabs in den Einstellungen.
 Alle Texte stehen in `src/messages.ts` (`en` hat denselben Typ wie `de`), die langen Listen in
 `src/texts/`. Ein Sprachwechsel lädt neu (`src/i18n.ts`). Formelzeichen folgen dem Skript, auch im
-Englischen: W für Energien, U für Spannungen, E für die Feldstärke. Seitenangaben „S. 115“ stehen in
+Englischen: W für Energien, U für Spannungen, E für die Feldstärke. Zahlen und Einheiten sind in beiden
+Sprachen europäisch (Dezimalkomma, schmales Leerzeichen zwischen den Tausendern, SI): `src/lib/format.ts`
+kennt keine Sprache. Seitenangaben „S. 115“ stehen in
 `effects.ts` und `formulas.ts`, die Oberfläche übersetzt „S.“ und „Zusatz …“.
 
 ## Prüfen

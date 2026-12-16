@@ -1,6 +1,6 @@
 // Halbleiter auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
@@ -25,7 +25,6 @@ import { lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as CrystalParams
-const loc = () => getLocale()
 
 export const crystalUI: SimUI<CrystalState> = {
   sim: 'crystal',
@@ -232,7 +231,7 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: vp, color: 'ho', width: 2, label: m.holes },
         ],
         point: { x: E, y: Math.abs(driftVelocity(c, prm.material, 'n', mun, E)) },
-        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_n = ${formatNumber(s.vn, loc())} cm/s`),
+        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_n = ${formatNumber(s.vn)} cm/s`),
       }
     }
     case 'mobility': {
@@ -255,7 +254,7 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         ],
         point: { x: N, y: mobility(c, prm.material, 'n', N, prm.T) },
         note: m.atT(fmtQ(prm.T, 'T')),
-        description: m.chartDescription(name, `μ_n = ${formatNumber(s.mun, loc())}, μ_p = ${formatNumber(s.mup, loc())} cm²/(V·s)`),
+        description: m.chartDescription(name, `μ_n = ${formatNumber(s.mun)}, μ_p = ${formatNumber(s.mup)} cm²/(V·s)`),
       }
     }
     default: {
@@ -267,7 +266,7 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         series: [],
         bars,
         guides: [{ y: 4, text: m.metalLimit }],
-        description: m.chartDescription(name, bars.map((b) => `${b.label} ${formatNumber(b.v, loc())} eV`).join(', ')),
+        description: m.chartDescription(name, bars.map((b) => `${b.label} ${formatNumber(b.v)} eV`).join(', ')),
       }
     }
   }

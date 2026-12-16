@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Rea
 import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { DEF, type Constants } from '@/lib/constants'
 import { parseRef } from '@/lib/effects'
 import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
@@ -29,11 +29,10 @@ export function useBenchValues(): BenchValues {
   return v
 }
 
-const locale = () => getLocale()
 
 /** Wert mit Einheit einer Größe */
 export function fmtQ(v: number, q: QuantityKey, digits = 3): string {
-  return formatWithUnits(v, QUANTITIES[q].units, locale(), digits)
+  return formatWithUnits(v, QUANTITIES[q].units, digits)
 }
 
 /** Seitenangabe wie im Skript, auf Englisch mit „p.“ */
@@ -104,7 +103,7 @@ export function ValueField({
       button.current?.focus()
     }
   }, [editing])
-  const fmtShown = (v: number) => formatInput(fromInternal(v), locale())
+  const fmtShown = (v: number) => formatInput(fromInternal(v))
   const start = () => {
     original.current = value
     setText(fmtShown(value))
@@ -134,8 +133,8 @@ export function ValueField({
   const rangeText = () => {
     // gespiegelt (pnp, pFET) vertauschen sich die Enden: das kleinere zuerst
     const ends = [fromInternal(min), fromInternal(max)].sort((x, y) => x - y)
-    const a = formatNumber(ends[0], locale())
-    const b = formatNumber(ends[1], locale())
+    const a = formatNumber(ends[0])
+    const b = formatNumber(ends[1])
     const u = unit ? ` ${unit}` : ''
     return allowZero ? m.rangeWithNone(a + u, b + u) : m.range(a + u, b + u)
   }
@@ -206,8 +205,8 @@ export function texNumber(v: number, units?: readonly { label: string; factor: n
   if (!Number.isFinite(v)) return '\\infty'
   const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
   const x = v / u.factor
-  const loc = locale()
-  const dec = loc === 'de' ? '{,}' : '.'
+  // Dezimalkomma auch in der englischen Oberfläche ({,} ohne Abstand dahinter)
+  const dec = '{,}'
   let s: string
   const a = Math.abs(x)
   if (x === 0) s = '0'
@@ -286,8 +285,8 @@ export function Computed({
     const info = varInfo(k, ctx)
     return info.value === undefined ? null : texNumber(info.value, info.units)
   })
-  // Die Formeln stehen mit Dezimalkomma ({,}); im Englischen ein Punkt
-  const tex = locale() === 'de' ? f.tex : f.tex.replaceAll('{,}', '.')
+  // Die Formeln stehen mit Dezimalkomma ({,}), in beiden Sprachen
+  const tex = f.tex
   return (
     <Popup
       kind="popover"
@@ -326,7 +325,7 @@ export function Computed({
             {f.vars.map((v) => {
               const info = varInfo(v.key, ctx)
               const kind = v.kind === 'param' ? m.kindParam : v.kind === 'const' ? m.kindConst : m.kindComputed
-              const val = info.value === undefined ? '–' : formatWithUnits(info.value, info.units, locale())
+              const val = info.value === undefined ? '–' : formatWithUnits(info.value, info.units)
               const row = (
                 <>
                   <span className="w-16 shrink-0">

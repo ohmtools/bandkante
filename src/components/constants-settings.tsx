@@ -5,17 +5,16 @@ import { Sub } from '@/components/sub'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
 import { DEFS, GROUPS, MATERIALS, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
 import { formatTrim, parseNumber, plainSub } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatRef } from '@/components/bench/fields'
 
-const loc = () => getLocale()
 
 function shown(d: ConstDef, v: number): string {
-  return formatTrim(v / d.scale, loc(), 6)
+  return formatTrim(v / d.scale, 6)
 }
 
 /**

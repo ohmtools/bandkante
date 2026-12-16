@@ -170,7 +170,7 @@ export const effectsEn: Record<string, EffectText> = {
   'mosfet.pinch': { title: 'Pinch-off', text: 'U_DS ≈ U_GS − U_th: the channel thins out at the drain and pinches off.' },
   'mosfet.saturation': { title: 'Saturation', text: 'The pinch-off point moves towards the source (ΔL), behind it the electrons fly at saturation velocity; I_D hardly depends on U_DS any more.' },
   'mosfet.shortChannel': { title: 'Short channel', text: 'λ is large, and DIBL adds to it: U_th falls with U_DS, the leakage at U_GS = 0 rises.' },
-  'mosfet.bodyEffect': { title: 'Body effect', text: 'A negative substrate (nFET) extends the depletion zone deeper and U_th rises like a square root. More than 0.5 V positive is not possible, else the junction to the source conducts.' },
+  'mosfet.bodyEffect': { title: 'Body effect', text: 'A negative substrate (nFET) extends the depletion zone deeper and U_th rises like a square root. More than 0,5 V positive is not possible, else the junction to the source conducts.' },
   'mosfet.tempCross': { title: 'Temperature crossover', text: 'Here the temperature dependence cancels: at large U_GS, I_D falls with T (μ), at small U_GS it rises (U_th falls).' },
   'mosfet.pfet': { title: 'nFET versus pFET', text: 'Holes travel in the channel, μ_p is smaller: with the same W/L about ⅓ of the current flows. All signs change.' },
   'mosfet.depletionType': { title: 'Depletion type', text: 'With channel doping the built-in channel already conducts at U_GS = 0; only a negative U_GS turns it off.' },
@@ -179,7 +179,7 @@ export const effectsEn: Record<string, EffectText> = {
   'mosfet.interface': { title: 'The interface slows down', text: 'The mobility in the channel is lower than in the bulk because the interface scatters.' },
   'mosfet.vsBipolar': { title: 'Versus the bipolar transistor', text: 'At the same current g_m is larger for the bipolar transistor (I_C/U_T versus ~√I_D); the temperature dependence is opposite.' },
   'mosfet.swapped': { title: 'Drain and source swapped', text: 'At U_DS < 0 the electrons travel from drain to source, the current reverses; the channel is thinnest at the source.' },
-  'mosfet.subDiode': { title: 'Substrate diode conducts', text: 'Below about −0.6 V current flows even with the channel off, because the junction from substrate to drain is forward biased. A MOSFET blocks in one direction only.' },
+  'mosfet.subDiode': { title: 'Substrate diode conducts', text: 'Below about −0,6 V current flows even with the channel off, because the junction from substrate to drain is forward biased. A MOSFET blocks in one direction only.' },
 }
 
 /** Zustände unter dem Gate (K5.1) */

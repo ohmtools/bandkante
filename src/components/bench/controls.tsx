@@ -6,7 +6,7 @@ import { Track, type Mark } from '@/components/bench/track'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { formatNumber, formatPrefixed, formatTrim, formatWithUnits } from '@/lib/format'
 import { spec, type ParamSpec } from '@/lib/params'
@@ -16,15 +16,14 @@ import { nearestStep, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } fro
 import { cn } from '@/lib/utils'
 import type { MarkSpec, Params } from '@/sims/types'
 
-const loc = () => getLocale()
 
 /** Wert eines Parameters für die Anzeige, immer mit Einheit; „ohne“ bei 0 */
 export function paramText(sp: ParamSpec, v: number, sign = 1): string {
   if (sp.kind === 'logOff' && v === 0) return m.none
-  if (sp.key === 'light') return `${formatTrim(Math.round(v * 100), loc())} %`
-  if (sp.key === 'hnu') return `${formatNumber(v, loc())} eV`
-  if (sp.key === 'T') return `${formatTrim(Math.round(v), loc())} K`
-  return formatWithUnits(sign * v, QUANTITIES[sp.quantity].units, loc())
+  if (sp.key === 'light') return `${formatTrim(Math.round(v * 100))} %`
+  if (sp.key === 'hnu') return `${formatNumber(v)} eV`
+  if (sp.key === 'T') return `${formatTrim(Math.round(v))} K`
+  return formatWithUnits(sign * v, QUANTITIES[sp.quantity].units)
 }
 
 /** Anzeige-Einheit eines Parameters für das Eingabefeld */
@@ -160,7 +159,7 @@ export function Thermometer({
   const field = (
     <ValueField
       value={T}
-      display={`${formatTrim(Math.round(T), loc())} K`}
+      display={`${formatTrim(Math.round(T))} K`}
       label={m.temperature}
       min={sp.min}
       max={sp.max}
@@ -169,7 +168,7 @@ export function Thermometer({
       onChange={(x) => setParams({ T: x }, { commit: true })}
     />
   )
-  const celsius = <span className="font-mono text-xs text-muted-foreground">{formatTrim(Math.round(T - 273.15), loc())} °C</span>
+  const celsius = <span className="font-mono text-xs text-muted-foreground">{formatTrim(Math.round(T - 273.15))} °C</span>
   if (horizontal) {
     return (
       <div className="flex min-w-0 flex-1 flex-col">
@@ -202,10 +201,10 @@ export function Thermometer({
           onCommit={() => setParams({}, { commit: true })}
         />
         <span aria-hidden className="absolute top-[-4px] left-[calc(50%+16px)] font-mono text-xs text-muted-foreground">
-          {formatTrim(sp.max, loc())}
+          {formatTrim(sp.max)}
         </span>
         <span aria-hidden className="absolute bottom-[-4px] left-[calc(50%+16px)] font-mono text-xs text-muted-foreground">
-          {formatTrim(sp.min, loc())}
+          {formatTrim(sp.min)}
         </span>
       </div>
       <div aria-hidden className="mt-1 size-7 shrink-0 rounded-full bg-foreground" />
@@ -312,7 +311,7 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
         </Popup>
         <ValueField
           value={params.light as number}
-          display={`${formatTrim(Math.round((params.light as number) * 100), loc())} %`}
+          display={`${formatTrim(Math.round((params.light as number) * 100))} %`}
           label={m.light}
           min={0}
           max={1}
@@ -429,7 +428,7 @@ export function TimeBar({
   realTime: number | null
   tauMain: number
 }) {
-  const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow, loc())}`
+  const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`
   // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
   // Im Header unter 1180 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover
   const stepHide = place === 'header' ? 'max-[1179px]:hidden' : undefined
@@ -540,18 +539,18 @@ function SpeedPanel({
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.slowMotion}</span>
-            <span className="font-mono text-xs">{tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow, loc())}`}</span>
+            <span className="font-mono text-xs">{tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}</span>
           </div>
           <Track
             pos={stepPos(slowSteps, tempo.slow)}
             label={m.slowMotion}
-            valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow, loc())}`}
+            valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}
             step={1 / (slowSteps.length - 1)}
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>{m.oneSecondHere(fmtQ(realPerSecond, 'tau'))}</span>
-            <span>{m.processTakes(`${formatNumber(process, loc())} s`)}</span>
+            <span>{m.processTakes(`${formatNumber(process)} s`)}</span>
           </div>
         </div>
         <div>
@@ -574,24 +573,24 @@ function SpeedPanel({
           <Track
             pos={stepPos(STEP_SIZES, tempo.step)}
             label={m.stepSize}
-            valueText={`${formatTrim(tempo.step, loc())} s`}
+            valueText={`${formatTrim(tempo.step)} s`}
             step={1 / (STEP_SIZES.length - 1)}
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>{m.inRealTime}</span>
-            <span>{m.here(`${formatTrim(tempo.step, loc())} s`)}</span>
+            <span>{m.here(`${formatTrim(tempo.step)} s`)}</span>
           </div>
         </div>
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.particlesAndCurrents}</span>
-            <span className="font-mono text-xs">{formatTrim(tempo.particles, loc())}×</span>
+            <span className="font-mono text-xs">{formatTrim(tempo.particles)}×</span>
           </div>
           <Track
             pos={stepPos(PARTICLE_FACTORS, tempo.particles)}
             label={m.particlesAndCurrents}
-            valueText={`${formatTrim(tempo.particles, loc())}×`}
+            valueText={`${formatTrim(tempo.particles)}×`}
             step={1 / (PARTICLE_FACTORS.length - 1)}
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />

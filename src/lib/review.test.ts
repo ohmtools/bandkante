@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { drawBands } from '@/lib/draw/lens'
-import { formatInput, formatNumber, formatTrim, parseNumber } from '@/lib/format'
+import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } from '@/lib/format'
 import { fillFormula, FORMULAS, mosfetFormulas } from '@/lib/formulas'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
@@ -41,22 +41,24 @@ describe('Eingabe und Anzeige von Zahlen', () => {
     expect(parseNumber('−10³')).toBe(-1000)
     expect(parseNumber('10')).toBe(10)
   })
-  it('kürzt im Englischen keine Tausender weg', () => {
-    expect(formatTrim(1000, 'en')).toBe('1,000')
-    expect(formatTrim(1500, 'en')).toBe('1,500')
-    expect(formatTrim(1.5, 'en')).toBe('1.5')
-    expect(formatTrim(2.5, 'de')).toBe('2,5')
+  it('schreibt unabhängig von der Sprache europäisch und kürzt keine Tausender weg', () => {
+    expect(formatTrim(1000)).toBe('1\u202f000')
+    expect(formatTrim(1500)).toBe('1\u202f500')
+    expect(formatTrim(1.5)).toBe('1,5')
+    expect(formatNumber(0.5)).toBe('0,500')
+    expect(formatPrefixed(50000)).toBe('50k')
+    expect(formatPrefixed(2500)).toBe('2,5k')
   })
   it('hält bei mehr Stellen auch über 1 000 die Nachkommastellen', () => {
-    expect(formatNumber(1234.5, 'de', 6)).toBe('1 234,50')
-    expect(formatNumber(1234, 'de')).toBe('1 230')
+    expect(formatNumber(1234.5, 6)).toBe('1 234,50')
+    expect(formatNumber(1234)).toBe('1 230')
   })
   it('füllt das Eingabefeld so, dass es sich genau wieder liest', () => {
     for (const v of [1e18, 4.5e14, 1e-4, 1000, 0.03, -16, 300, 9.9996e20]) {
-      for (const loc of ['de', 'en']) expect(parseNumber(formatInput(v, loc))).toBeCloseTo(v, -Math.floor(Math.log10(Math.abs(v))) + 3)
+      expect(parseNumber(formatInput(v))).toBeCloseTo(v, -Math.floor(Math.log10(Math.abs(v))) + 3)
     }
-    expect(formatInput(1e18, 'de')).toBe('1e18')
-    expect(formatInput(4.5e14, 'de')).toBe('4,5e14')
+    expect(formatInput(1e18)).toBe('1e18')
+    expect(formatInput(4.5e14)).toBe('4,5e14')
   })
 })
 

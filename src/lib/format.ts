@@ -1,6 +1,6 @@
-// Zahlen für die Anzeige: drei geltende Stellen, Dezimalzeichen der Sprache, Zehnerpotenzen hoch
-// gestellt, echtes Minus. Gerechnet wird immer mit voller Genauigkeit. Ohne Texte; die Sprache kommt
-// als Argument.
+// Zahlen für die Anzeige: drei geltende Stellen, Zehnerpotenzen hoch gestellt, echtes Minus. Immer
+// europäisch (Dezimalkomma, schmales Leerzeichen zwischen den Tausendern), auch in der englischen
+// Oberfläche: die Sprache ändert nur die Wörter. Gerechnet wird immer mit voller Genauigkeit.
 import { pickUnit, QUANTITIES, type QuantityKey, type Unit } from '@/lib/quantities'
 
 const SUP: Record<string, string> = {
@@ -49,12 +49,12 @@ export function plainSub(text: string): string {
     .join('')
 }
 
-function decimal(locale: string): string {
-  return locale === 'de' ? ',' : '.'
-}
+/** Dezimalzeichen und Tausendertrennung, unabhängig von der Sprache */
+export const DECIMAL = ','
+const GROUP = '\u202f'
 
 /** Eine Zahl mit drei geltenden Stellen, ohne Einheit; große und kleine mit Zehnerpotenz */
-export function formatNumber(v: number, locale: string, digits = 3): string {
+export function formatNumber(v: number, digits = 3): string {
   if (!Number.isFinite(v)) return v > 0 ? '∞' : v < 0 ? '−∞' : '–'
   if (v === 0) return '0'
   const a = Math.abs(v)
@@ -64,11 +64,11 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
     // drei geltende Stellen, auch mit Nullen am Ende (0,991; 1,00); ab 1 000 gruppiert
     const str = s >= 1000 && Number.isInteger(s) ? String(s) : a.toPrecision(digits)
     const [int, frac] = (str.includes('e') ? String(s) : str).split('.')
-    const whole = Number(int) >= 1000 ? groups(Number(int), locale) : int
-    return sign + whole + (frac ? decimal(locale) + frac : '')
+    const whole = Number(int) >= 1000 ? groups(Number(int)) : int
+    return sign + whole + (frac ? DECIMAL + frac : '')
   }
   // ganze Zahlen bis 10⁷ mit Tausendertrennung (Zeitlupe 1 : 50 000)
-  if (Number.isInteger(a) && a < 1e7 && String(a).replace(/0+$/, '').length <= digits) return sign + groups(a, locale)
+  if (Number.isInteger(a) && a < 1e7 && String(a).replace(/0+$/, '').length <= digits) return sign + groups(a)
   const exp = Math.floor(Math.log10(a))
   let mant = Number((a / 10 ** exp).toPrecision(digits))
   let e = exp
@@ -76,14 +76,14 @@ export function formatNumber(v: number, locale: string, digits = 3): string {
     mant /= 10
     e += 1
   }
-  const m = String(Number(mant.toPrecision(digits))).replace('.', decimal(locale))
+  const m = String(Number(mant.toPrecision(digits))).replace('.', DECIMAL)
   return `${sign}${m === '1' ? '' : `${m}·`}10${superscript(e)}`
 }
 
 /** Wie formatNumber, aber ohne Nullen am Ende (Skalen, Achsen); die Tausender bleiben */
-export function formatTrim(v: number, locale: string, digits = 3): string {
-  const s = formatNumber(v, locale, digits)
-  const d = decimal(locale)
+export function formatTrim(v: number, digits = 3): string {
+  const s = formatNumber(v, digits)
+  const d = DECIMAL
   if (s.includes('·') || !s.includes(d)) return s
   const t = s.replace(/0+$/, '')
   return t.endsWith(d) ? t.slice(0, -1) : t
@@ -93,7 +93,7 @@ export function formatTrim(v: number, locale: string, digits = 3): string {
  * Für ein Eingabefeld: ohne Tausendertrennung und Hochzahlen, große und kleine mit e (4,5e14,
  * 1e18), damit `parseNumber` genau das wieder liest.
  */
-export function formatInput(v: number, locale: string, digits = 4): string {
+export function formatInput(v: number, digits = 4): string {
   if (!Number.isFinite(v)) return ''
   if (v === 0) return '0'
   const a = Math.abs(v)
@@ -104,31 +104,31 @@ export function formatInput(v: number, locale: string, digits = 4): string {
     const [mant, exp] = a.toExponential(digits - 1).split('e')
     s = `${Number(mant)}e${Number(exp)}`
   }
-  return sign + s.replace('.', decimal(locale))
+  return sign + s.replace('.', DECIMAL)
 }
 
-function groups(n: number, locale: string): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'de' ? '\u202f' : ',')
+function groups(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, GROUP)
 }
 
 /** Wert mit Einheit, in der passenden Einheit der Größe */
-export function formatQuantity(v: number, q: QuantityKey, locale: string, digits = 3): string {
+export function formatQuantity(v: number, q: QuantityKey, digits = 3): string {
   const quantity = QUANTITIES[q]
-  return formatWithUnits(v, quantity.units, locale, digits)
+  return formatWithUnits(v, quantity.units, digits)
 }
 
-export function formatWithUnits(v: number, units: readonly Unit[], locale: string, digits = 3): string {
-  if (!Number.isFinite(v)) return formatNumber(v, locale)
+export function formatWithUnits(v: number, units: readonly Unit[], digits = 3): string {
+  if (!Number.isFinite(v)) return formatNumber(v)
   const u = pickUnit(units, v)
   const shown = v / u.factor
   const label = u.label
-  return label ? `${formatNumber(shown, locale, digits)} ${label}` : formatNumber(shown, locale, digits)
+  return label ? `${formatNumber(shown, digits)} ${label}` : formatNumber(shown, digits)
 }
 
 /** Dichte wie „4,5·10¹⁴ cm⁻³“, 0 als „ohne“ (Text kommt von außen) */
-export function formatDensity(v: number, locale: string, none: string): string {
+export function formatDensity(v: number, none: string): string {
   if (v <= 0) return none
-  return `${formatNumber(v, locale)} cm⁻³`
+  return `${formatNumber(v)} cm⁻³`
 }
 
 /** Dezimalpräfixe beim Eintippen; „u“ steht für µ */
@@ -221,9 +221,9 @@ export function parseNumber(input: string, unit = ''): number {
 }
 
 /** Kurz mit Dezimalpräfix: 50 000 → „50k“, 2·10⁹ → „2G“ (Zeitlupe, wo der Platz knapp ist) */
-export function formatPrefixed(v: number, locale: string): string {
+export function formatPrefixed(v: number): string {
   const prefixes = ['', 'k', 'M', 'G', 'T']
   let i = 0
   while (i < prefixes.length - 1 && Math.abs(v) >= 1000 ** (i + 1)) i++
-  return `${formatTrim(v / 1000 ** i, locale)}${prefixes[i]}`
+  return `${formatTrim(v / 1000 ** i)}${prefixes[i]}`
 }

@@ -60,7 +60,5 @@ export function localized(v: Localized): string {
   return v[locale]
 }
 
-export function formatNumber(v: number): string {
-  return v.toLocaleString(locale)
-}
+
 

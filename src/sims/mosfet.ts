@@ -1,6 +1,6 @@
 // MOSFET auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
@@ -24,7 +24,6 @@ import { lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as MosfetParams
-const loc = () => getLocale()
 
 export const mosfetUI: SimUI<MosfetState> = {
   sim: 'mosfet',
@@ -270,7 +269,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.Ich) : s.Ich },
         scaleToggle: true,
         note: m.vsBipolar(fmtQ(s.gm, 'gm'), fmtQ(gmb, 'gm')),
-        description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000, loc())} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),
+        description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000)} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),
       }
     }
     case 'cv': {

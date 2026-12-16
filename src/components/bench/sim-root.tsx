@@ -16,7 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { drawThought } from '@/lib/draw/device'
 import { load, save } from '@/lib/storage'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
@@ -34,7 +34,6 @@ import { WELL } from '@/lib/view'
 import type { Sim } from '@/lib/sims'
 import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI } from '@/sims/types'
 
-const loc = () => getLocale()
 
 export type SimRuntime = {
   sim: Sim
@@ -78,7 +77,7 @@ type Props = {
 }
 
 /** Enden der Skala einer Quelle mit Einheit, die 0 in der Mitte */
-const ends = (a: number, b: number) => [`−${formatTrim(a, loc())} V`, '0', `+${formatTrim(b, loc())} V`]
+const ends = (a: number, b: number) => [`−${formatTrim(a)} V`, '0', `+${formatTrim(b)} V`]
 /** Beim gespiegelten Regler (pnp, pFET) tauschen die Enden ihr Vorzeichen */
 const flipTicks = (t: string[], sign: number) => (sign < 0 ? t.map((s) => (s[0] === '−' ? `+${s.slice(1)}` : s[0] === '+' ? `−${s.slice(1)}` : s)) : t)
 /** Die Enden einer Quelle aus ihrem Regler: beim pn-Übergang nach Material und W_g */
@@ -504,7 +503,7 @@ export function SimRoot(props: Props) {
     }
     const e = best('e')
     const h = best('h')
-    return [e && m.perDot(m.electronsPer, formatNumber(e, loc())), h && m.perDot(m.holesPer, formatNumber(h, loc()))].filter(Boolean).join(' · ')
+    return [e && m.perDot(m.electronsPer, formatNumber(e)), h && m.perDot(m.holesPer, formatNumber(h))].filter(Boolean).join(' · ')
   })()
   const lensBox = (
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="h-full rounded-lg border bg-card">
@@ -663,13 +662,13 @@ export function SimRoot(props: Props) {
 }
 
 function readValue(q: string, v: number): string {
-  if (q === 'n' || q === 'p') return `${formatNumber(v, loc())} cm⁻³`
-  if (q === 'E') return formatWithUnits(v, QUANTITIES.E.units, loc())
-  if (q === 'WL−WF') return `${formatNumber(v, loc())} eV`
-  if (q === 'ϱ') return `${formatNumber(v, loc())} A·s/cm³`
-  if (q === 'ψ_s') return `${formatNumber(v, loc())} V`
-  if (q.startsWith('j_')) return formatWithUnits(v, QUANTITIES.j.units, loc())
-  return formatNumber(v, loc())
+  if (q === 'n' || q === 'p') return `${formatNumber(v)} cm⁻³`
+  if (q === 'E') return formatWithUnits(v, QUANTITIES.E.units)
+  if (q === 'WL−WF') return `${formatNumber(v)} eV`
+  if (q === 'ϱ') return `${formatNumber(v)} A·s/cm³`
+  if (q === 'ψ_s') return `${formatNumber(v)} V`
+  if (q.startsWith('j_')) return formatWithUnits(v, QUANTITIES.j.units)
+  return formatNumber(v)
 }
 
 export function lensName(l: string): string {
@@ -735,7 +734,7 @@ function PopupItemsContact({ metal, setParams }: { metal: boolean; setParams: Se
 function Dimensions({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; frame: Frame }) {
   const z = frame.zones
   const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
-  const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units, loc())
+  const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units)
   if (ui.sim === 'junction') {
     const s = state as { w: number; params: { Wp: number; Wn: number; metal: boolean } }
     if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: <span>{len(s.params.Wp)}</span> })
@@ -1007,7 +1006,7 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
     const u = (frame.zones[1].u0 + frame.zones[1].u1) / 2
     return (
       <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${u * 100}%` }}>
-        {m.lightColour(`${formatTrim(Math.round(nm), loc())} nm`, kind)}
+        {m.lightColour(`${formatTrim(Math.round(nm))} nm`, kind)}
       </span>
     )
   }
@@ -1020,7 +1019,7 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
         {/* unsichtbar statt ausgeblendet: so erreicht die Tastatur den Wert, beim Fokus erscheint er */}
         <span className="pointer-events-none absolute bottom-5 left-0 rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
           <Computed formula="LB" quantity={s.params.type === 'pnp' ? 'Lp' : 'Ln'} value={s.LB}>
-            <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units, loc())}
+            <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units)}
           </Computed>
         </span>
       </span>

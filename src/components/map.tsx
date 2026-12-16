@@ -5,7 +5,7 @@ import { Sub } from '@/components/sub'
 import { formatRef } from '@/components/bench/fields'
 import { paramText } from '@/components/bench/controls'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { readPalette, alpha } from '@/lib/draw/common'
 import { effectOf } from '@/lib/effects'
@@ -70,7 +70,7 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
       toPos: (v) => (UBC_MAP.toS(v) + 1) / 2,
       get: (p) => (p.UBE as number) - (p.UCE as number),
       set: (p, v) => ({ ...p, UCE: (p.UBE as number) - v }),
-      text: (v) => `${formatNumber(sign * v, getLocale())} V`,
+      text: (v) => `${formatNumber(sign * v)} V`,
     }
   }
   const sp: ParamSpec = spec(sim, key)

@@ -6,7 +6,7 @@ import { Computed, formatRef } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { formatNumber, plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf } from '@/lib/effects'
@@ -146,7 +146,7 @@ export function formatShare(x: number): string {
   if (x >= 0.05) return `${Math.round(x * 100)} %`
   const denom = 10 ** Math.ceil(-Math.log10(x) + 1)
   const k = Math.round(x * denom)
-  return m.nIn(String(k), formatNumber(denom, getLocale()))
+  return m.nIn(String(k), formatNumber(denom))
 }
 
 /** Strom über der Zeit während eines Vorgangs (Speicherladung, Licht): blendet sich ein */

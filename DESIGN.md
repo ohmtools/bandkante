@@ -218,6 +218,9 @@ stays open while sliders move and updates.
 
 ## Numbers
 
-Three significant digits, the decimal sign of the language, powers of ten as
-superscripts, always with a unit; ranges in mono. Integers from 1 000 on are
-grouped (22 500); the slow-motion ratio uses decimal prefixes (1 : 50k) to save room.
+Three significant digits, powers of ten as superscripts, always with a unit (SI);
+ranges in mono. Always European, whatever the interface language: decimal comma
+(1,5 V, also in formulas and in the English texts) and integers from 1 000 on grouped
+with a narrow space (22 500). Typing follows ISO 80000: comma or point as the
+decimal sign, spaces group. The slow-motion ratio uses decimal prefixes (1 : 50k)
+to save room.

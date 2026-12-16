@@ -1,6 +1,6 @@
 // pn-Übergang auf der Werkbank: Bild, Teilchen, Linsen, Werte, Marken, Diagramme.
 import { fmtQ } from '@/components/bench/fields'
-import { getLocale, m } from '@/i18n'
+import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import { drawBar } from '@/lib/draw/device'
@@ -16,11 +16,10 @@ import { junctionFrame, JUNCTION_AT } from '@/lib/view'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
-const loc = () => getLocale()
 const P = (p: Params) => p as unknown as JunctionParams
 
 export function voltageTicks(map: { toS: (U: number) => number }, values: number[]) {
-  return values.map((v) => ({ v: map.toS(v), text: formatTrim(v, loc()) }))
+  return values.map((v) => ({ v: map.toS(v), text: formatTrim(v) }))
 }
 
 /** Spannungsachse gestaucht wie der Regler: x ist die Position s von −1 bis 1 */

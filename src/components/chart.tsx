@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { Sub } from '@/components/sub'
-import { getLocale } from '@/i18n'
 import { formatTrim as formatNumber, plainSub, splitSub } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ChartSpec, Series } from '@/sims/types'
@@ -69,7 +68,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
     setW(el.clientWidth)
     return () => ro.disconnect()
   }, [])
-  const loc = getLocale()
   const padL = 44
   const padR = 8
   // Oben steht der Titel der y-Achse, unten unter den Zahlen der der x-Achse
@@ -130,8 +128,8 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
     }
     return d
   }
-  const xTicks = spec.x.ticks ?? (xLog ? decadeTicks(X0, X1) : niceTicks(X0, X1).map((v) => ({ v, text: formatNumber(v, loc) })))
-  const yTicks = yLog ? decadeTicks(Y0, Y1) : niceTicks(Y0, Y1).map((v) => ({ v, text: formatNumber(v, loc) }))
+  const xTicks = spec.x.ticks ?? (xLog ? decadeTicks(X0, X1) : niceTicks(X0, X1).map((v) => ({ v, text: formatNumber(v) })))
+  const yTicks = yLog ? decadeTicks(Y0, Y1) : niceTicks(Y0, Y1).map((v) => ({ v, text: formatNumber(v) }))
   const zeroY = !yLog && Y0 < 0 && Y1 > 0 ? py(0) : null
   const zeroX = !xLog && X0 < 0 && X1 > 0 && !spec.bars ? px(0) : null
   return (
