@@ -9,6 +9,9 @@ import { followLocaleOfOtherTabs, getLocale, m } from '@/i18n'
 document.documentElement.lang = getLocale()
 document.title = m.appTitle
 followLocaleOfOtherTabs()
+// Ein neuer Link im selben Tab ändert nur die Adresse nach „#“ (kein Neuladen): den Zustand neu
+// lesen. Die App selbst schreibt die Adresse mit replaceState, das löst kein hashchange aus.
+window.addEventListener('hashchange', () => location.reload())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
