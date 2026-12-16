@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest'
+
+import { DEFAULTS as C, MATERIALS, withChanges } from '@/lib/constants'
+import { diffusionSteady, diffusionStep, boundaryFlux, makeGrid } from '@/lib/physics/diffusion'
+import { interp } from '@/lib/physics/numeric'
+import {
+  builtInSimple,
+  depletionWidth,
+  diffusionConstant,
+  diffusionLength,
+  fullIonization,
+  injectedExcess,
+  junctionCapacitance,
+  materialAt,
+  mobility,
+  neutrality,
+  sinhOutflowStart,
+  sinhProfile,
+  thermalVoltage,
+} from '@/lib/physics/semiconductor'
+import { expectRel } from '@/lib/test-utils'
+
+describe('Bänder und Träger', () => {
+  it('U_T bei 300 K ist 25,85 mV', () => {
+    expectRel(thermalVoltage(C, 300), 0.02585, 0.001)
+  })
+
+  it('n_i bei 300 K trifft die Werte des Skripts', () => {
+    const expected = { Si: 1.5e10, Ge: 2.5e13, GaAs: 1.8e6, GaN: 1.3e-10, AlN: 4.6e-33 }
+    for (const [mat, ni] of Object.entries(expected)) {
+      expectRel(materialAt(C, mat as 'Si', 300).ni, ni, 0.03)
+    }
+  })
+
+  it('p in n-Si, N_D = 10¹⁶ cm⁻³, 300 K (S. 53)', () => {
+    const m = materialAt(C, 'Si', 300)
+    expectRel(fullIonization(m.ni, 1e16, 0).p, 2.25e4, 0.03)
+    const eq = neutrality(C, m, 1e16, 0)
+    expectRel(eq.n, 1e16, 0.03)
+    expectRel(eq.p, 2.25e4, 0.03)
+  })
+
+  it('Ausfrieren: Si mit 10¹⁵ cm⁻³ ist bei 50 K nur noch zum Teil ionisiert', () => {
+    const eq = neutrality(C, materialAt(C, 'Si', 50), 1e15, 0)
+    expect(eq.NDp / 1e15).toBeGreaterThan(0.15)
+    expect(eq.NDp / 1e15).toBeLessThan(0.6)
+    const warm = neutrality(C, materialAt(C, 'Si', 300), 1e15, 0)
+    expect(warm.NDp / 1e15).toBeGreaterThan(0.99)
+  })
+
+  it('bleibt bei 50 K und 800 K für alle Materialien endlich', () => {
+    for (const mat of MATERIALS) {
+      for (const T of [50, 300, 800]) {
+        for (const [ND, NA] of [
+          [0, 0],
+          [1e13, 0],
+          [0, 1e19],
+          [1e16, 1e16],
+        ]) {
+          const m = materialAt(C, mat, T)
+          const eq = neutrality(C, m, ND, NA)
+          expect(Number.isFinite(eq.eta)).toBe(true)
+          expect(eq.n).toBeGreaterThanOrEqual(0)
+          expect(eq.p).toBeGreaterThanOrEqual(0)
+          expect(Number.isNaN(eq.lnN)).toBe(false)
+        }
+      }
+    }
+  })
+
+  it('n·p = n_i², auch bei 50 K in AlN (im Logarithmus)', () => {
+    const m = materialAt(C, 'AlN', 50)
+    const eq = neutrality(C, m, 1e16, 0)
+    expect(Math.abs(eq.lnN + eq.lnP - 2 * m.lnNi)).toBeLessThan(1e-6)
+  })
+})
+
+describe('Transport', () => {
+  it('D_p bei μ_p = 400 cm²/(V·s), U_T = 26 mV (S. 92)', () => {
+    expectRel(diffusionConstant(0.026, 400), 10.4, 0.03)
+  })
+
+  it('Diffusionslänge, D_p = 10,4 cm²/s, τ = 1 µs (S. 92)', () => {
+    expectRel(diffusionLength(10.4, 1e-6), 32e-4, 0.03)
+  })
+
+  it('Beweglichkeit in Si folgt der Kurve S. 65', () => {
+    expectRel(mobility(C, 'Si', 'n', 1e14, 300), 1400, 0.05)
+    expectRel(mobility(C, 'Si', 'n', 1e17, 300), 740, 0.05)
+    expect(mobility(C, 'Si', 'n', 1e19, 300)).toBeLessThan(150)
+  })
+
+  it('Beweglichkeit fällt mit T, bei hoher Dotierung und tiefer T steigt sie', () => {
+    expect(mobility(C, 'Si', 'n', 1e14, 400)).toBeLessThan(mobility(C, 'Si', 'n', 1e14, 300))
+    expect(mobility(C, 'Si', 'n', 1e19, 150)).toBeGreaterThan(mobility(C, 'Si', 'n', 1e19, 100))
+  })
+})
+
+describe('Raumladungszone', () => {
+  const m = materialAt(C, 'Si', 300)
+
+  it('U_D für N_A = 10¹⁷, N_D = 10¹⁵ cm⁻³ (S. 117)', () => {
+    expectRel(builtInSimple(m.UT, 1e17, 1e15, m.ni), 0.693, 0.03)
+  })
+
+  it('U_D für N_A = 10¹⁸, N_D = 4,5·10¹⁴ cm⁻³ (S. 163)', () => {
+    expectRel(builtInSimple(m.UT, 1e18, 4.5e14, m.ni), 0.733, 0.03)
+  })
+
+  it('RLZ-Weite bei U = 0,497 V, ε_r = 12, und C_s (S. 164)', () => {
+    const UD = builtInSimple(m.UT, 1e18, 4.5e14, m.ni)
+    const w = depletionWidth(C, 12, UD, 0.497, 1e18, 4.5e14)
+    expectRel(w, 0.83e-4, 0.03)
+    expectRel(junctionCapacitance(C, 12, w) * 1e-2, 128e-12, 0.03)
+  })
+})
+
+describe('sinh-Lösung', () => {
+  it('trifft für w ≫ L die e-Funktion und für w ≪ L die Gerade', () => {
+    const L = 1e-3
+    expectRel(sinhProfile(1, 0, 100 * L, L, 2 * L), Math.exp(-2), 1e-6)
+    expectRel(sinhProfile(1, 0, 15 * L, L, 2 * L), Math.exp(-2), 1e-6)
+    expectRel(sinhProfile(1, 0, 1e-4 * L, L, 0.25e-4 * L), 0.75, 1e-6)
+    expectRel(sinhOutflowStart(1, 0, 1e-3 * L, L), 1 / (1e-3 * L), 1e-5)
+    expectRel(sinhOutflowStart(1, 0, 100 * L, L), 1 / L, 1e-9)
+  })
+
+  it('ist beim Übergang zur e-Funktion stetig', () => {
+    const L = 1
+    const a = sinhProfile(1, 0, 20 - 1e-9, L, 3)
+    const b = sinhProfile(1, 0, 20 + 1e-9, L, 3)
+    expectRel(a, b, 1e-6)
+  })
+})
+
+describe('Diffusion auf dem Gitter', () => {
+  const D = 10
+  const tau = 1e-6
+  const L = Math.sqrt(D * tau)
+
+  it('stationär ohne Feld trifft die sinh-Lösung', () => {
+    const w = 2 * L
+    const x = makeGrid(w, L / 20)
+    const sol = diffusionSteady(x, { D, v: 0, tau, g: null }, { kind: 'value', value: 1 }, { kind: 'value', value: 0 })
+    for (const xi of [0.1 * w, 0.5 * w, 0.9 * w]) {
+      expectRel(interp(x, sol, xi), sinhProfile(1, 0, w, L, xi), 1e-3)
+    }
+    expectRel(boundaryFlux(x, { D, v: 0, tau, g: null }, sol, 'left') / D, sinhOutflowStart(1, 0, w, L), 2e-3)
+  })
+
+  it('homogen beleuchtet: p′ = g·τ, Abklingen mit τ (S. 93–94)', () => {
+    const w = 400 * L
+    const x = makeGrid(w, L / 20, 1000)
+    const g = new Float64Array(x.length).fill(1e20)
+    const t = { D, v: 0, tau, g }
+    const flux = { kind: 'flux', flux: 0 } as const
+    const sol = diffusionSteady(x, t, flux, flux)
+    expectRel(sol[x.length >> 1], 1e20 * tau, 1e-6)
+    // Licht aus: nach τ ist e⁻¹ übrig
+    let c = sol
+    const steps = 200
+    const off = { D, v: 0, tau, g: null }
+    for (let i = 0; i < steps; i++) c = diffusionStep(x, off, flux, flux, c, tau / steps)
+    expectRel(c[x.length >> 1] / sol[x.length >> 1], Math.exp(-1), 0.01)
+  })
+
+  it('mit Feld schwingt nichts und nichts wird negativ, auch im ungünstigen Fall', () => {
+    // 1000 µm, τ₀ = 10 ns, 20 V
+    const len = 0.1
+    const tau2 = 1e-8
+    const UT = 0.02585
+    const E = 20 / len
+    const v = 400 * E
+    const Lmin = 1 / (1 / Math.sqrt(D * tau2) + E / UT)
+    const g = (x: Float64Array) => x.map((xi) => (Math.abs(xi - len / 2) < len * 0.1 ? 1e20 : 0))
+    const solve = (spacing: number) => {
+      const x = makeGrid(len, spacing)
+      const sol = diffusionSteady(x, { D, v, tau: tau2, g: g(x) }, { kind: 'value', value: 0 }, { kind: 'value', value: 0 })
+      return { x, sol }
+    }
+    const a = solve(Lmin / 20)
+    for (const v2 of a.sol) expect(v2).toBeGreaterThanOrEqual(0)
+    const b = solve(Lmin / 40)
+    // Verdoppeln der Punkte ändert die Lösung um weniger als 1 %
+    for (const xi of [0.45 * len, 0.5 * len, 0.58 * len]) {
+      expectRel(interp(a.x, a.sol, xi), interp(b.x, b.sol, xi), 0.01)
+    }
+  })
+})
+
+describe('Injektion', () => {
+  it('geht bei kleiner Spannung in die ideale Formel über, bei großer in n_i·e^(U/2U_T)', () => {
+    const ni = 1.5e10
+    const N = 1e16
+    const UT = 0.02585
+    expectRel(injectedExcess(ni, N, 0.3, UT), ((ni * ni) / N) * Math.expm1(0.3 / UT), 1e-3)
+    expectRel(injectedExcess(ni, N, 1.2, UT), ni * Math.exp(1.2 / (2 * UT)), 0.01)
+    expectRel(injectedExcess(ni, N, -1, UT), -(ni * ni) / N, 1e-3)
+  })
+})
+
+describe('Konstanten', () => {
+  it('ungültige Werte fallen auf den Standard zurück', () => {
+    const c = withChanges({ Wg_Si: -1, unbekannt: 3, q: 1.7e-19 })
+    expect(c.Wg_Si).toBe(1.12)
+    expect(c.q).toBe(1.7e-19)
+    expect(c.unbekannt).toBeUndefined()
+  })
+})
