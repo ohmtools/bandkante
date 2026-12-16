@@ -310,10 +310,11 @@ describe('Zweite Durchsicht: Bild und Vorgänge', () => {
   it('kein Vorgang für die Schottky-Diode und für die Lampe ohne Licht', () => {
     const a = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: 0.3 }, C)
     const b = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: -5 }, C)
-    expect(junctionUI.transient!(a, b, C)).toBeNull()
+    expect(junctionUI.stored!.needed(a, b)).toBe(false)
     const c = evaluateJunction({ ...JUNCTION_INITIAL, U: -2, lamp: 0.2 }, C)
     const d = evaluateJunction({ ...JUNCTION_INITIAL, U: -2, lamp: 0.7 }, C)
-    expect(junctionUI.transient!(c, d, C)).toBeNull()
+    expect(junctionUI.stored!.needed(c, d)).toBe(false)
+    expect(junctionUI.stored!.needed(c, evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, C))).toBe(true)
   })
 })
 

@@ -11,80 +11,23 @@ import { readPalette, alpha } from '@/lib/draw/common'
 import { effectOf } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { spec, type ParamSpec } from '@/lib/params'
-import { voltageMap } from '@/lib/sims/common'
+import { mapClient } from '@/lib/compute'
+import { axisCore, NX, NY, type AxisCore } from '@/lib/mapgrid'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params, SimUI } from '@/sims/types'
 
-const NX = 48
-const NY = 32
-
-/** Reihenfolge der Zellen: erst jede 8., dann jede 4., 2. und zuletzt jede Zelle */
-function mapOrder(nx: number, ny: number): number[] {
-  const out: number[] = []
-  const seen = new Uint8Array(nx * ny)
-  for (const step of [8, 4, 2, 1]) {
-    for (let iy = 0; iy < ny; iy += step) {
-      for (let ix = 0; ix < nx; ix += step) {
-        const k = iy * nx + ix
-        if (!seen[k]) {
-          seen[k] = 1
-          out.push(k)
-        }
-      }
-    }
-  }
-  return out
-}
-
-/** Noch nicht gerechnete Zellen nehmen den Fall der nächsten groben Zelle links unten */
-function fillFromCoarse(cells: string[], known: Uint8Array, nx: number): string[] {
-  const out = cells.slice()
-  for (let k = 0; k < out.length; k++) {
-    if (known[k]) continue
-    const ix = k % nx
-    const iy = Math.floor(k / nx)
-    for (const step of [2, 4, 8]) {
-      const c = (iy - (iy % step)) * nx + (ix - (ix % step))
-      if (known[c]) {
-        out[k] = cells[c]
-        break
-      }
-    }
-  }
-  return out
-}
-
-/** Achse der Landkarte: Parameter oder U_BC beim Transistor (U_CE = U_BE − U_BC) */
-type AxisDef = { key: string; label: string; fromPos: (p: number, c: Constants, mat?: Material) => number; toPos: (v: number, c: Constants, mat?: Material) => number; get: (p: Params) => number; set: (p: Params, v: number) => Params; text: (v: number) => string }
-
-const UBC_MAP = voltageMap(0.9, 1, 10, 2)
+/** Achse der Landkarte: was sie setzt (lib/mapgrid) und wie sie heißt */
+type AxisDef = AxisCore & { key: string; label: string; text: (v: number) => string }
 
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
+  const core = axisCore(sim, key, other)
   if (sim === 'bipolar' && key === 'UBC') {
-    return {
-      key,
-      label: `${m.axis.voltage} U_BC`,
-      fromPos: (p) => UBC_MAP.toU(2 * p - 1),
-      toPos: (v) => (UBC_MAP.toS(v) + 1) / 2,
-      get: (p) => (p.UBE as number) - (p.UCE as number),
-      set: (p, v) => ({ ...p, UCE: (p.UBE as number) - v }),
-      text: (v) => `${formatNumber(sign * v)} V`,
-    }
+    return { ...core, key, label: `${m.axis.voltage} U_BC`, text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
-  return {
-    key,
-    label: m.quantityNames[sp.quantity] ?? key,
-    fromPos: (p, c, mat) => sp.fromPos(p, c, mat),
-    toPos: (v, c, mat) => sp.toPos(v, c, mat),
-    get: (p) => p[key] as number,
-    // U_BE neben U_BC: U_BC bleibt, U_CE folgt. Sonst ändert die Karte nur ihre zwei Parameter (U_CE
-    // gehört dann zum Schlüssel der Karte und darf sich nicht verschieben)
-    set: (p, v) => (sim === 'bipolar' && key === 'UBE' && other === 'UBC' ? { ...p, UBE: v, UCE: v - ((p.UBE as number) - (p.UCE as number)) } : { ...p, [key]: v }),
-    text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1),
-  }
+  return { ...core, key, label: m.quantityNames[sp.quantity] ?? key, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
 /** Neutrale Normalfälle (grau) und Durchbrüche (orange) */
@@ -115,40 +58,16 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
   }, [params, axes, sim])
   const [grid, setGrid] = useState<{ key: string; cells: string[] } | null>(null)
   const gridKey = `${sim}|${axes.join(',')}|${rest}|${JSON.stringify(constants)}`
+  // Gerechnet wird im Worker (grob zuerst); eine neue Karte bricht die laufende ab
   useEffect(() => {
-    let alive = true
-    const cells: string[] = new Array(NX * NY).fill('')
-    // Grob zuerst, dann feiner: jede achte Zelle, dann jede vierte … So ist die Karte schon nach
-    // kurzer Zeit überall gefüllt, auch wenn die Werkbank daneben die meiste Rechenzeit braucht.
-    const order = mapOrder(NX, NY)
-    const known = new Uint8Array(NX * NY)
-    let i = 0
-    const base = JSON.parse(rest) as Params
-    const work = () => {
-      if (!alive) return
-      const t0 = performance.now()
-      while (i < order.length && performance.now() - t0 < 12) {
-        const k = order[i]
-        const ix = k % NX
-        const iy = Math.floor(k / NX)
-        let p: Params = { ...params, ...base }
-        p = ax.set(p, ax.fromPos((ix + 0.5) / NX, constants, mat))
-        p = ay.set(p, ay.fromPos((iy + 0.5) / NY, constants, mat))
-        try {
-          cells[k] = ui.detect(ui.evaluate(p, constants, { quick: true }), constants).case
-        } catch {
-          cells[k] = ''
-        }
-        known[k] = 1
-        i++
-      }
-      setGrid({ key: gridKey, cells: fillFromCoarse(cells, known, NX) })
-      if (i < order.length) timer = window.setTimeout(work, 0)
-    }
-    let timer = window.setTimeout(work, 30)
+    const job = { sim, axes, params: { ...params, ...(JSON.parse(rest) as Params) }, constants }
+    const timer = window.setTimeout(() => {
+      stop = mapClient.start(job, (cells) => setGrid({ key: gridKey, cells }))
+    }, 30)
+    let stop = () => {}
     return () => {
-      alive = false
       window.clearTimeout(timer)
+      stop()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gridKey])

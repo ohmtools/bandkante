@@ -18,7 +18,6 @@ import {
   type CrystalParams,
   type CrystalState,
 } from '@/lib/sims/crystal'
-import { crystalTransient } from '@/lib/transient'
 import { crystalFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { lensAxes } from '@/sims/axes'
@@ -116,18 +115,18 @@ export const crystalUI: SimUI<CrystalState> = {
       drawOccupancy(l.ctx, l.pal, 8, 8, w, l.H - 16, { Wg: s.mat.Wg, eta: s.eq.eta, kT: s.mat.UT, lnN: s.eq.lnN, lnP: s.eq.lnP }, m.axis.occupancy)
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.lightOn ? [{ u: prm.lamp, len: Math.min(0.5, s.L / prm.length), label: 'L', dir: 1 }] : [] })
   },
-  transient: (from, to, c) => {
-    // ohne Licht ändert der Ort der Lampe nichts
-    const a = from.params
-    const b = to.params
-    if (from.lightOn === to.lightOn && (!to.lightOn || (a.light === b.light && a.lamp === b.lamp))) return null
-    if (to.params.material === 'SiO2') return null
-    const tr = crystalTransient(from, to, c)
-    const nType = to.eq.n >= to.eq.p
-    return {
-      transient: tr,
-      regions: [{ key: 'bar', u0: 0, u1: 1, major0: nType ? to.eq.n : to.eq.p, minor0: nType ? to.eq.p : to.eq.n, minorField: nType ? 'p' : 'n', UT: to.mat.UT }],
-    }
+  stored: {
+    needed: (from, to) => {
+      // ohne Licht ändert der Ort der Lampe nichts
+      const a = from.params
+      const b = to.params
+      if (b.material === 'SiO2') return false
+      return from.lightOn !== to.lightOn || (to.lightOn && (a.light !== b.light || a.lamp !== b.lamp))
+    },
+    regions: (to) => {
+      const nType = to.eq.n >= to.eq.p
+      return [{ key: 'bar', u0: 0, u1: 1, major0: nType ? to.eq.n : to.eq.p, minor0: nType ? to.eq.p : to.eq.n, minorField: nType ? 'p' : 'n', UT: to.mat.UT }]
+    },
   },
   rows: (s) => [
     // Majorität aus der Neutralität, Minorität aus n·p = n_i²

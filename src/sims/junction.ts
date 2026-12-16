@@ -11,7 +11,6 @@ import { junctionPlan } from '@/lib/plans'
 import { effectiveLength } from '@/lib/physics/semiconductor'
 import { junctionU } from '@/lib/sims/common'
 import { detectJunction, evaluateJunction, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
-import { junctionTransient } from '@/lib/transient'
 import { junctionFrame, JUNCTION_AT } from '@/lib/view'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
@@ -147,24 +146,25 @@ export const junctionUI: SimUI<JunctionState> = {
       drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths, min: 0 })
     }
   },
-  transient: (from, to, c) => {
-    const a = from.params
-    const b = to.params
-    // Schottky: nur Majoritäten, keine Speicherladung (der Vorgang rechnete mit dem Löcherstrom allein
-    // und zeigte eine falsche Speicherphase)
-    if (b.metal) return null
-    // ohne Licht ändert der Ort der Lampe nichts
-    const light = from.lightOn !== to.lightOn || (to.lightOn && (a.light !== b.light || a.lamp !== b.lamp))
-    if (a.U === b.U && !light) return null
-    const tr = junctionTransient(from, to, c)
-    const fz = junctionFrame(to).zones
-    // Die Gebiete folgen den Zonen des gezeigten Bildes (die RLZ gleitet in ihre neue Breite)
-    const UT = to.mat.UT
-    const regions = [
-      { key: 'n', u0: fz[2].u0, u1: 1, zone: 2, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const, UT },
-      ...(b.metal ? [] : [{ key: 'p', u0: fz[0].u1, u1: 0, zone: 0, reversed: true, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const, UT }]),
-    ]
-    return { transient: tr, regions }
+  stored: {
+    needed: (from, to) => {
+      const a = from.params
+      const b = to.params
+      // Schottky: nur Majoritäten, praktisch keine Speicherladung; ein neues Bauelement blendet über
+      if (b.metal || a.metal || ['material', 'NA', 'ND', 'Wp', 'Wn'].some((k) => a[k as keyof typeof a] !== b[k as keyof typeof b])) return false
+      // ohne Licht ändert der Ort der Lampe nichts
+      const light = from.lightOn !== to.lightOn || (to.lightOn && (a.light !== b.light || a.lamp !== b.lamp))
+      return a.U !== b.U || light
+    },
+    regions: (to) => {
+      const fz = junctionFrame(to).zones
+      // Die Gebiete folgen den Zonen des gezeigten Bildes (die RLZ gleitet in ihre neue Breite)
+      const UT = to.mat.UT
+      return [
+        { key: 'n', u0: fz[2].u0, u1: 1, zone: 2, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const, UT },
+        { key: 'p', u0: fz[0].u1, u1: 0, zone: 0, reversed: true, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const, UT },
+      ]
+    },
   },
   rows: (s) => [
     { quantity: 'UD', formula: s.params.metal ? 'UDs' : 'UD', value: s.UD },

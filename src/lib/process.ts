@@ -19,6 +19,12 @@ export type Process = {
    * `reversed` heißt: der RLZ-Rand ist das rechte Ende der Zone.
    */
   regions: Region[]
+  /**
+   * Die gespeicherte Lösung wird noch gerechnet: in diesen Gebieten bleiben die Dichten, wie sie im
+   * Bild davor waren (Bänder und Zonen gleiten weiter). Ein Überblenden über viele Dekaden wäre
+   * falsch und spränge, sobald die Lösung kommt; sie beginnt genau bei diesen Dichten.
+   */
+  hold: Region[]
   /** ein anderes Bauelement: das Bild blendet einmal über */
   crossfade: boolean
 }
@@ -43,7 +49,7 @@ const BLEND = 0.15
 export function makeProcess(from: Frame, to: Frame, tau: number, opts: Partial<Process> = {}): Process {
   const transient = opts.transient ?? null
   const duration = transient ? transient.duration : Math.max(0, 5 * tau)
-  return { from, to, tau, duration, transient, regions: opts.regions ?? [], crossfade: opts.crossfade ?? false }
+  return { from, to, tau, duration, transient, regions: opts.regions ?? [], hold: opts.hold ?? [], crossfade: opts.crossfade ?? false }
 }
 
 /** Anteil des Wegs zur Zeit t (exponentielle Annäherung mit der Hauptzeit) */
@@ -56,6 +62,7 @@ export function progress(p: Process, t: number): number {
 
 /** Das gezeigte Bild zur Zeit t */
 export function shownFrame(p: Process, t: number): Frame {
+  if (p.hold.length) return heldFrame(p, t)
   if (t >= p.duration) return p.to
   if (t <= 0 && !p.transient) return p.from
   const k = progress(p, t)
@@ -114,6 +121,45 @@ export function shownFrame(p: Process, t: number): Frame {
   const jT = currentAt(p.transient, Math.max(0, t))
   const jEnd = p.to.scalars.j
   fr.scalars.j = jEnd !== undefined && Number.isFinite(jEnd) ? (1 - w) * jT + w * jEnd : jT
+  return fr
+}
+
+/** Wo ein Gebiet im Bild liegt: Anfang (am RLZ-Rand) und Ende in u */
+function regionSpan(fr: Frame, r: Region): [number, number] {
+  const z = r.zone !== undefined ? fr.zones[r.zone] : null
+  return z ? (r.reversed ? [z.u1, z.u0] : [z.u0, z.u1]) : [r.u0, r.u1]
+}
+
+/**
+ * Bild, während die gespeicherte Lösung noch gerechnet wird: alles gleitet wie sonst, nur die Dichten
+ * der Gebiete bleiben die des Bildes davor (an derselben Stelle im Gebiet, auch wenn die RLZ wächst),
+ * auch über das Ende des Gleitens hinaus.
+ */
+function heldFrame(p: Process, t: number): Frame {
+  const base = t >= p.duration ? p.to : t <= 0 ? p.from : lerpFrame(p.from, p.to, progress(p, t))
+  const fr: Frame = { ...base, n: Float64Array.from(base.n), p: Float64Array.from(base.p), WFn: Float64Array.from(base.WFn), WFp: Float64Array.from(base.WFp) }
+  for (const r of p.hold) {
+    const [u0, u1] = regionSpan(fr, r)
+    const [f0, f1] = regionSpan(p.from, r)
+    const lo = Math.min(u0, u1)
+    const hi = Math.max(u0, u1)
+    if (hi <= lo) continue
+    for (let i = 0; i < fr.u.length; i++) {
+      const u = fr.u[i]
+      if (u < lo || u > hi) continue
+      const uf = f0 + ((u - u0) / (u1 - u0)) * (f1 - f0)
+      const n = Math.max(fieldAt(p.from, 'n', uf), 1e-300)
+      const pp = Math.max(fieldAt(p.from, 'p', uf), 1e-300)
+      const nB = Math.max(base.n[i], 1e-300)
+      const pB = Math.max(base.p[i], 1e-300)
+      fr.n[i] = n
+      fr.p[i] = pp
+      if (r.UT) {
+        fr.WFn[i] = base.WFn[i] + r.UT * Math.log(n / nB)
+        fr.WFp[i] = base.WFp[i] - r.UT * Math.log(pp / pB)
+      }
+    }
+  }
   return fr
 }
 

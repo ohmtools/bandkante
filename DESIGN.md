@@ -180,7 +180,12 @@ stays open while sliders move and updates.
 - Every change glides into the new state with the simulation's main time
   (lifetime, transit time). Storage charge and light on/off are real
   time-dependent diffusion, stored so the picture is a pure function of
-  simulation time: a step forward and one back give the same picture.
+  simulation time: a step forward and one back give the same picture. It is
+  computed in a Web Worker at once (no waiting for the gesture to rest; while
+  dragging, each new job replaces the waiting one). Until it arrives, the
+  densities of the neutral regions stay as they were while bands and zones
+  glide; the process then starts from exactly those densities. The map is
+  computed in a worker too.
 - The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on

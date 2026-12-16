@@ -2,7 +2,7 @@ import type { Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import type { Frame } from '@/lib/frame'
 import type { Dot, Flash, Plan } from '@/lib/particles'
-import type { Process } from '@/lib/process'
+import type { Region } from '@/lib/process'
 import type { QuantityKey } from '@/lib/quantities'
 import type { ShadowColor } from '@/lib/shadows'
 import type { Detected } from '@/lib/sims/common'
@@ -97,8 +97,11 @@ export type SimUI<S = unknown> = {
   lensHint: (s: S, lens: string) => string | null
   drawDevice: (d: DeviceCtx, s: S, p: Params) => void
   drawLens: (l: LensCtx, s: S) => void
-  /** Zeitabhängige Diffusion beim Wechsel, sonst null */
-  transient?: (from: S, to: S, c: Constants) => Pick<Process, 'transient' | 'regions'> | null
+  /**
+   * Vorgänge mit gespeicherter Lösung (zeitabhängige Diffusion): ob ein Wechsel einen braucht (billig,
+   * im Hauptprogramm) und wo seine Gebiete im Bild liegen. Gerechnet wird im Worker (lib/stored.ts).
+   */
+  stored?: { needed: (from: S, to: S) => boolean; regions: (to: S) => Region[] }
   /** ein anderes Bauelement (Überblenden) */
   newDevice: (a: Params, b: Params) => boolean
   /** Messwerte: drei Zeilen */

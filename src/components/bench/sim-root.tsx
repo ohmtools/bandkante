@@ -23,6 +23,7 @@ import { uToX, xToU, type Frame } from '@/lib/frame'
 import { GUTTER } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
 import { spec } from '@/lib/params'
+import { storedClient } from '@/lib/compute'
 import { Clock, makeProcess, shownFrame, shownScalar, type Process } from '@/lib/process'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
@@ -109,7 +110,9 @@ export function SimRoot(props: Props) {
   const prev = useRef<{ state: unknown; params: Params } | null>(null)
   const anchored = useRef<Anchored>(reanchor(null, plan, 0))
   const settled = useRef<{ state: unknown; params: Params }>({ state, params })
-  const transientTimer = useRef(0)
+  // Nummer der gespeicherten Lösung, auf die gewartet wird (0: keine); ältere Antworten sind veraltet
+  const pendingJob = useRef(0)
+  const alive = useRef(true)
   const [processActive, setProcessActive] = useState(false)
   const tempoRef = useRef(props.tempo)
   tempoRef.current = props.tempo
@@ -136,29 +139,42 @@ export function SimRoot(props: Props) {
         props.setTempo({ slow: next })
       }
     }
-    proc.current = crossfade ? makeProcess(shown, target, 0.4 / slow, { crossfade: true }) : makeProcess(shown, target, Math.max(tau, 1e-30))
+    // Vorgang mit gespeicherter Lösung (Speicherladung, Licht): sofort im Worker rechnen. Bis die
+    // Lösung da ist, bleiben die Dichten der Bahngebiete stehen, Bänder und Zonen gleiten; dann beginnt
+    // der Vorgang bei genau diesen Dichten (kein Sprung). Beim Ziehen ersetzt jeder neue Auftrag den
+    // wartenden, gerechnet wird von den Einstellungen vor der Geste aus.
+    const stored = crossfade ? undefined : ui.stored
+    const needs = !!stored && stored.needed(settled.current.state, state)
+    const hold = needs && stored ? stored.regions(state) : []
+    proc.current = crossfade ? makeProcess(shown, target, 0.4 / slow, { crossfade: true }) : makeProcess(shown, target, Math.max(tau, 1e-30), { hold })
     if (crossfade) proc.current.duration = 0.5 / slow
     clock.restart()
     if (reduce || slow === 1) clock.finish(proc.current.duration)
-    // zeitabhängige Diffusion erst, wenn die Geste ruht (Ziehen eines Reglers)
-    window.clearTimeout(transientTimer.current)
-    if (ui.transient && !crossfade) {
-      const from = settled.current
-      transientTimer.current = window.setTimeout(() => {
-        const tr = ui.transient?.(from.state, state, constants)
-        settled.current = { state, params }
-        if (!tr || !tr.transient) return
-        // Derselbe Vorgang, nur mit der gespeicherten Lösung: Zonen und Bänder gleiten vom selben Bild
-        // aus weiter, die Uhr läuft weiter (die Lösung beginnt mit der Änderung). Mit neu gestarteter
-        // Uhr sprangen die Dichten auf den Zustand vor der Änderung zurück
-        proc.current = makeProcess(proc.current.from, target, Math.max(tau, 1e-30), tr)
+    if (needs && stored) {
+      const to = { state, params }
+      const id = storedClient.request({ sim, from: settled.current.params, to: params, constants }, (tr) => {
+        if (!alive.current || pendingJob.current !== id) return
+        pendingJob.current = 0
+        settled.current = to
+        const now = shownFrame(proc.current, clock.t)
+        proc.current = tr ? makeProcess(now, target, Math.max(tau, 1e-30), { transient: tr, regions: stored.regions(state) }) : makeProcess(now, target, Math.max(tau, 1e-30))
+        clock.restart()
         if (reduce || tempoRef.current.slow === 1) clock.finish(proc.current.duration)
-      }, 140)
-    } else settled.current = { state, params }
+      })
+      pendingJob.current = id
+    } else {
+      pendingJob.current = 0
+      settled.current = { state, params }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
-  // Beim Wechsel der Simulation keine Rechnung mehr für die alte
-  useEffect(() => () => window.clearTimeout(transientTimer.current), [])
+  // Beim Wechsel der Simulation keine Antwort mehr für die alte
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
 
   // Schatten: aus ihren Einstellungen neu gerechnet (mit den Konstanten von damals)
   const shadows = useMemo<ShownShadow[]>(
