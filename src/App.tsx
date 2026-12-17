@@ -256,7 +256,9 @@ export default function App() {
   // und Knöpfen die Tabs nicht (Englisch, mit „Constants changed“)
   const short = useMedia(SHORT_QUERY)
   const tight = useMedia('(width < 1100px)')
-  const benchWide = step === 'wide'
+  // breit, aber niedrig (iPad mini quer unter Safaris Leisten): Seitenleisten, die Werkbank aber wie
+  // auf dem Telefon quer (Zeitsteuerung in der Werkbank)
+  const benchWide = step === 'wide' && !short
   const shortNames = step === 'narrow' || short || (benchWide && tight)
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 

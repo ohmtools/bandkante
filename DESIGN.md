@@ -245,14 +245,18 @@ stays open while sliders move and updates.
 - **Phone sideways** (`short:`): device and lens side by side, both on their
   own x axis over the same device; the lens as a menu, the shadow button
   only its icon; the setup button in the time row.
-- **Low and wide** (the wide step under 700px height: an iPad in landscape
-  in Safari with its tab and favourites bars, about 1194 × 667): the
-  workbench and sidebars of the wide step, the device and lens with lower
-  minimum heights (96px, 112px). The design's wide step starts at 600px
-  height (user decision 2026-12-17; it was 700px, and these windows had the
-  wide bench with sheets for measurement and map).
+- **Low and wide.** The design's wide step depends on the width alone
+  (user decision 2026-12-17; it needed 700px of height, then 600px):
+  sidebars from 1024px at any height. Under 700px height (an iPad in
+  landscape in Safari with its tab and favourites bars, about 1194 × 667)
+  the workbench of the wide step with lower minimum heights for device and
+  lens (96px, 112px). Under 600px (`short:`, an iPad mini there, about
+  1133 × 577, or a flat laptop window) the bench of the phone sideways
+  (device and lens side by side, the time row in the bench, the guide in
+  its sidebar) beside the sidebars; in the dimension row a narrow device
+  keeps only the base's field.
 - No step ever scrolls the page or the bench: device, lens and the guide card
-  shrink before anything overflows (checked down to 600px window height),
+  shrink before anything overflows (checked down to 500px window height),
   and the bench clips as a last resort.
 - **iPad upright** (compact): the stage over the whole width; one row on top
   with the thermometer (horizontal), the tiles, link and reset, and on the

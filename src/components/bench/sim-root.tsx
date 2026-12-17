@@ -97,7 +97,9 @@ export function SimRoot(props: Props) {
   const step = useStep()
   const narrow = step === 'narrow'
   const short = useMedia(SHORT_QUERY)
-  const wideLayout = step === 'wide'
+  // breit und nicht niedrig; unter 600 px Höhe (auch breit, mit Seitenleisten) Bauelement und Linse
+  // nebeneinander wie auf dem Telefon quer
+  const wideLayout = step === 'wide' && !short
 
   // Modell, Erkennung, Bild
   const state = useMemo(() => ui.evaluate(params, constants), [ui, params, constants])
@@ -851,7 +853,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
   const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
   const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units)
   // Weiten, die ein Griff ändert, lassen sich auch eintippen (in µm, mit Präfix: 500n)
-  const field = (k: string, tex?: string) => {
+  const field = (k: string, tex?: string, texClass?: string) => {
     const sp = spec(ui.sim, k)
     const fu = fieldUnit(sp)
     const v = params[k] as number
@@ -873,7 +875,9 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
     if (!tex) return f
     return (
       <span className="flex items-center gap-1.5">
-        <Tex math={tex} />
+        <span className={texClass}>
+          <Tex math={tex} />
+        </span>
         {f}
       </span>
     )
@@ -892,7 +896,9 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
       strong: true,
       node: (
         <span className="flex items-center gap-2">
-          {field('WB', 'W_B')}
+          {/* schmales Bauelement (breit, aber niedrig, mit Seitenleiste): nur das Feld, das Zeichen
+              stieße an die Weite des Emitters */}
+          {field('WB', 'W_B', '@max-[22rem]:hidden')}
           {/* schmal (Telefon) reicht der Platz über der Basis nur für das Feld */}
           <span className="@max-lg:hidden">
             <Computed formula="wB" quantity="wB" value={s.wB}><Tex math="w_B" /> = {len(s.wB)}</Computed>

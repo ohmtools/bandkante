@@ -35,8 +35,8 @@ sichtbaren Änderung beide lesen.
 - Ein Name steht ganz da oder gar nicht, nie „Emi…“: `Fit` (`src/components/fit.tsx`) statt
   `truncate`, im Canvas nur zeichnen, was passt.
 - Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie (auch nicht in Safari: `src/lib/no-scroll.ts`;
-  iPad quer mit Safari-Leisten ist `wide:`, die breite Stufe beginnt bei 600 px Höhe; unter 700 px
-  geringere Mindesthöhen für Bauelement und Linse). Jeder Bereich, der scrollt, ist
+  `wide:` hängt nur an der Breite: unter 700 px Höhe geringere Mindesthöhen für Bauelement und Linse,
+  unter 600 px (`short:`) die Werkbank des Telefons quer neben den Seitenleisten, siehe `DESIGN.md`). Jeder Bereich, der scrollt, ist
   `relative` (DESIGN.md, „App shell“). Seitenabstand `GUTTER` aus `src/lib/layout.ts`.
 
 ## Aufbau

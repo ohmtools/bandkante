@@ -168,10 +168,15 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         maxX = Math.max(maxX, ix)
       }
       if (n < 6) continue
-      const x = ((sx / n + 0.5) / NX) * size.W
-      const y = size.H - ((sy / n + 0.5) / NY) * size.H
       const label = m.effects[`${sim}.${k}`]?.title ?? k
-      const narrow = (maxX - minX + 1) * cw < ctx.measureText(label).width + 8
+      const tw = ctx.measureText(label).width
+      const narrow = (maxX - minX + 1) * cw < tw + 8
+      // ganz in der Karte: zum Rand hin nach innen gerückt; länger als die Karte, dann gar nicht
+      const along = narrow ? size.H : size.W
+      if (tw + 8 > along) continue
+      const clamp = (v: number, half: number, len: number) => Math.min(len - half - 4, Math.max(half + 4, v))
+      const x = clamp(((sx / n + 0.5) / NX) * size.W, narrow ? 8 : tw / 2, size.W)
+      const y = clamp(size.H - ((sy / n + 0.5) / NY) * size.H, narrow ? tw / 2 : 8, size.H)
       ctx.save()
       ctx.translate(x, y)
       if (narrow) ctx.rotate(-Math.PI / 2)
