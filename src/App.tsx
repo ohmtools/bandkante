@@ -30,7 +30,7 @@ import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
-import { LOW_WIDE_QUERY, PANEL_WIDTHS } from '@/lib/layout'
+import { PANEL_WIDTHS } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
@@ -256,9 +256,7 @@ export default function App() {
   // und Knöpfen die Tabs nicht (Englisch, mit „Constants changed“)
   const short = useMedia(SHORT_QUERY)
   const tight = useMedia('(width < 1100px)')
-  // niedrig und breit (iPad quer in Safari mit Leisten): Werkbank und Header wie breit (layout.ts)
-  const lowWide = useMedia(LOW_WIDE_QUERY) && step === 'compact'
-  const benchWide = step === 'wide' || lowWide
+  const benchWide = step === 'wide'
   const shortNames = step === 'narrow' || short || (benchWide && tight)
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 

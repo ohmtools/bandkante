@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 // the places that pick a container in script: a drawer on phones, a popup
 // from compact on, a page or a sidebar.
 export const COMPACT_QUERY = "(width >= 40rem), (height < 600px) and (orientation: landscape)";
-export const WIDE_QUERY = "(width >= 64rem) and (height >= 700px)";
+export const WIDE_QUERY = "(width >= 64rem) and (height >= 600px)";
 // A phone turned sideways (or any short landscape window).
 export const SHORT_QUERY = "(height < 600px) and (orientation: landscape)";
 // Input, not layout: a compact screen may be a phone turned sideways (touch)
@@ -15,7 +15,7 @@ export const HOVER_QUERY = "(hover: hover)";
 export const COARSE_QUERY = "(pointer: coarse)";
 // Wide and room for two panels beside the content (`usePanels()`): from
 // 100rem (1600px). No step of its own, the layout stays the wide one.
-export const TWO_PANELS_QUERY = "(width >= 100rem) and (height >= 700px)";
+export const TWO_PANELS_QUERY = "(width >= 100rem) and (height >= 600px)";
 
 // Narrow: phones upright. Compact: phones turned sideways, iPads upright,
 // small laptops. Wide: large iPads, iPads in landscape, desktops.

@@ -21,7 +21,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER, LOW_WIDE_QUERY } from '@/lib/layout'
+import { GUTTER } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
 import { fieldUnit, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -97,9 +97,7 @@ export function SimRoot(props: Props) {
   const step = useStep()
   const narrow = step === 'narrow'
   const short = useMedia(SHORT_QUERY)
-  // niedrig und breit (iPad quer in Safari mit Leisten): die Werkbank der breiten Stufe
-  const lowWide = useMedia(LOW_WIDE_QUERY) && step === 'compact'
-  const wideLayout = step === 'wide' || lowWide
+  const wideLayout = step === 'wide'
 
   // Modell, Erkennung, Bild
   const state = useMemo(() => ui.evaluate(params, constants), [ui, params, constants])
@@ -612,7 +610,7 @@ export function SimRoot(props: Props) {
   // Breit steht die Zeitsteuerung im Header (Platz dort von App), sonst über den Quellen
   const inHeader = wideLayout && !!props.timeSlot
   // iPad hochkant: oben rechts in der Zeile mit Thermometer und Kacheln
-  const onTop = step === 'compact' && !short && !lowWide
+  const onTop = step === 'compact' && !short
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -662,20 +660,14 @@ export function SimRoot(props: Props) {
           <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
             <div className={cn('grid h-[72px] shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
-            <div className={cn('relative flex-[200] px-4', lowWide ? 'min-h-24' : 'min-h-[110px]')}>{deviceBox}</div>
+            {/* unter 700 px Höhe (iPad quer mit Safaris Leisten) geringere Mindesthöhen: nichts läuft über */}
+            <div className="relative min-h-[110px] flex-[200] px-4 [@media(height<700px)]:min-h-24">{deviceBox}</div>
             <div className="h-9 shrink-0 px-4">{dims}</div>
             <div className="shrink-0 px-4">{lensTabs}</div>
-            <div className={cn('flex-[250] px-4', lowWide ? 'min-h-28' : 'min-h-[140px]')}>{lensBox}</div>
+            <div className="min-h-[140px] flex-[250] px-4 [@media(height<700px)]:min-h-28">{lensBox}</div>
             <div className="shrink-0 px-4">{timeRow}</div>
             <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
           </section>
-          {/* niedrig und breit: die Anleitung als Spalte rechts, wie die Seitenleiste der breiten Stufe
-              (als Karte über dem Bauelement bliebe für Bauelement und Linse zu wenig Höhe) */}
-          {props.guide && (
-            <aside aria-label={m.guide} className="relative flex max-h-full w-[300px] shrink-0 flex-col self-start overflow-hidden rounded-lg border bg-card p-3">
-              {props.guide}
-            </aside>
-          )}
         </div>
       ) : (
         <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER)}>

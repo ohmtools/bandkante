@@ -245,13 +245,12 @@ stays open while sliders move and updates.
 - **Phone sideways** (`short:`): device and lens side by side, both on their
   own x axis over the same device; the lens as a menu, the shadow button
   only its icon; the setup button in the time row.
-- **Low and wide** (compact, from 1024px wide but under 700px high: an iPad
-  in landscape in Safari with its tab and favourites bars, about 1194 × 660):
-  the workbench of the wide step (environment column, time controls in the
-  header, the guide as a 300px column on the right) with lower minimum
-  heights (device 96px, lens 112px); measurement and map stay sheets
-  (`LOW_WIDE_QUERY` in `src/lib/layout.ts`). The upright bench would be
-  taller than the window.
+- **Low and wide** (the wide step under 700px height: an iPad in landscape
+  in Safari with its tab and favourites bars, about 1194 × 667): the
+  workbench and sidebars of the wide step, the device and lens with lower
+  minimum heights (96px, 112px). The design's wide step starts at 600px
+  height (user decision 2026-12-17; it was 700px, and these windows had the
+  wide bench with sheets for measurement and map).
 - No step ever scrolls the page or the bench: device, lens and the guide card
   shrink before anything overflows (checked down to 600px window height),
   and the bench clips as a last resort.
