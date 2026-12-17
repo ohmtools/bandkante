@@ -50,7 +50,6 @@ export const de = {
   installDescription: 'Dann startet sie wie eine App und läuft ohne Internet.',
   iosStep1: 'In Safari auf „Teilen“ tippen.',
   iosStep2: '„Zum Home-Bildschirm“ wählen.',
-  offlineReady: 'Bereit für die Nutzung ohne Internet',
   updateReady: 'Eine neue Version ist da.',
   reload: 'Neu laden',
   aboutText:
@@ -396,7 +395,6 @@ export const en: Messages = {
   installDescription: 'It then starts like an app and runs without internet.',
   iosStep1: 'In Safari, tap “Share”.',
   iosStep2: 'Choose “Add to Home Screen”.',
-  offlineReady: 'Ready to use offline',
   updateReady: 'A new version is available.',
   reload: 'Reload',
   aboutText:
