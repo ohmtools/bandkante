@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { followLocaleOfOtherTabs, getLocale, m } from '@/i18n'
+import { guardEdgeSwipes } from '@/lib/edge-swipe'
 import { keepPageInPlace } from '@/lib/no-scroll'
 import { keepFieldsAboveKeyboard } from '@/lib/ohmtools/keyboard'
 
@@ -19,6 +20,8 @@ keepPageInPlace()
 // Das Feld, in das getippt wird, bleibt über der Bildschirmtastatur (auf dem iPad schiebt Safari
 // es nicht zuverlässig darüber)
 keepFieldsAboveKeyboard()
+// Ziehen am Bildschirmrand blättert nicht im Verlauf (Griffe der äußeren Gebiete, Regler am Anschlag)
+guardEdgeSwipes()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

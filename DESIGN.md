@@ -98,7 +98,14 @@ those files.
   `keepFieldsAboveKeyboard`).
 - Handles at region edges (at least 44px tall) change the logarithmic value
   and move the edge only by a hint; the transistor's base handle is
-  highlighted and moves the base visibly, so a long base looks long.
+  highlighted and moves the base visibly, so a long base looks long. With a
+  finger (`pointer-coarse:`) a handle is 44px wide; one at the outer end of
+  the device lies wholly inside it, its line on the outer side.
+- **No swipe from the screen edge.** Safari and Chrome on phones and tablets
+  go back or forward in the history on a swipe from the left or right edge.
+  A drag that starts within 28px of an edge on a surface to drag
+  (`touch-action: none`: handles, tracks, the device, the map) keeps the
+  gesture (`src/lib/edge-swipe.ts`); everywhere else the edge swipe stays.
 - **A name is whole or not there.** Where a control's name does not fit
   beside its symbol and field (a narrow column, an open sidebar), it goes
   (`Fit` in `src/components/fit.tsx`), never "Emi…": the swatch and the
