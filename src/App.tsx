@@ -29,7 +29,8 @@ import { isRecord, load, save } from '@/lib/storage'
 import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
-import { LOW_WIDE_QUERY } from '@/lib/layout'
+import { APP_SLUG } from '@/lib/app'
+import { LOW_WIDE_QUERY, PANEL_WIDTHS } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
@@ -372,7 +373,7 @@ export default function App() {
           }
           panels={(runtime: SimRuntime) => (
             <>
-              <Panel open={isOpen('measure')} onClose={() => panels.hide('measure')} title={m.measurement} width={278} closeLabel={m.close} backLabel={m.back}>
+              <Panel open={isOpen('measure')} onClose={() => panels.hide('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MeasurementPanel
                   ui={ui}
                   state={runtime.state}
@@ -386,12 +387,12 @@ export default function App() {
                   transient={runtime.transient}
                 />
               </Panel>
-              <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={458} closeLabel={m.close} backLabel={m.back}>
+              <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MapPanel ui={ui} params={params} setParams={setParams} constants={constants} detected={runtime.detected} />
               </Panel>
               {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit
                   die Werkbank sichtbar und bedienbar bleibt */}
-              <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} closeLabel={m.close} backLabel={m.back}>
+              <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} />
               </Panel>
             </>

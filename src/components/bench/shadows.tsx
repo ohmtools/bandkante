@@ -109,7 +109,8 @@ export function ShadowControl({
         onClick={add}
       >
         <Ghost data-icon="inline-start" />
-        <span className="hidden compact:inline">{m.shadow}</span>
+        {/* Telefon (auch quer, wo die Linse eine halbe Breite hat): nur das Zeichen */}
+        <span className="hidden compact:inline short:hidden">{m.shadow}</span>
       </Button>
       <Popup
         kind="popover"

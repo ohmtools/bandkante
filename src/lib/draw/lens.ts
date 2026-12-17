@@ -39,16 +39,16 @@ const AXIS_FONT = '11px "Geist Variable", system-ui, sans-serif'
 const AXIS_SUB = '9px "Geist Variable", system-ui, sans-serif'
 
 /** Achsentitel mit Indizes („Q_K“ → Q mit tiefgestelltem K), auf hellem Grund lesbar */
-export function axisText(ctx: CanvasRenderingContext2D, pal: Palette, text: string, x: number, y: number, align: 'left' | 'right' = 'left') {
-  const parts: { t: string; sub: boolean }[] = []
-  const re = /_([A-Za-z0-9]+)/g
-  let last = 0
-  for (let mt = re.exec(text); mt; mt = re.exec(text)) {
-    if (mt.index > last) parts.push({ t: text.slice(last, mt.index), sub: false })
-    parts.push({ t: mt[1], sub: true })
-    last = mt.index + mt[0].length
-  }
-  if (last < text.length) parts.push({ t: text.slice(last), sub: false })
+export function axisText(ctx: CanvasRenderingContext2D, pal: Palette, full: string, x: number, y: number, align: 'left' | 'right' = 'left', end?: number) {
+  // Passt der Titel nicht bis zum Rand des Bilds (oder bis `end`), nur der Teil vor dem Komma
+  // („Energie W in eV“): nie ein Titel, den der Rand abschneidet
+  // die Breite des Bilds in CSS-Pixeln (ohne Canvas, etwa in Tests: keine Grenze)
+  const scale = ctx.getTransform?.()?.a || 1
+  const cssW = ctx.canvas?.width ? ctx.canvas.width / scale : Infinity
+  const room = align === 'right' ? x - 4 : (end ?? cssW) - x - 4
+  const short = full.split(',')[0]
+  const text = short !== full && textWidth(ctx, full) > room ? short : full
+  const parts = axisParts(text)
   const width = parts.reduce((a, q) => {
     ctx.font = q.sub ? AXIS_SUB : AXIS_FONT
     return a + ctx.measureText(q.t).width
@@ -66,6 +66,27 @@ export function axisText(ctx: CanvasRenderingContext2D, pal: Palette, text: stri
     cx += ctx.measureText(q.t).width
   }
   ctx.restore()
+}
+
+function textWidth(ctx: CanvasRenderingContext2D, text: string): number {
+  return axisParts(text).reduce((a, q) => {
+    ctx.font = q.sub ? AXIS_SUB : AXIS_FONT
+    return a + ctx.measureText(q.t).width
+  }, 0)
+}
+
+/** Titel in Stücke: `_X` tiefgestellt */
+function axisParts(text: string): { t: string; sub: boolean }[] {
+  const parts: { t: string; sub: boolean }[] = []
+  const re = /_([A-Za-z0-9]+)/g
+  let last = 0
+  for (let mt = re.exec(text); mt; mt = re.exec(text)) {
+    if (mt.index > last) parts.push({ t: text.slice(last, mt.index), sub: false })
+    parts.push({ t: mt[1], sub: true })
+    last = mt.index + mt[0].length
+  }
+  if (last < text.length) parts.push({ t: text.slice(last), sub: false })
+  return parts
 }
 
 /** Zahlen an einer Achse rechts innen, dünne Gitterlinien */
@@ -641,7 +662,8 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
     ctx.clip()
     rightTicks(ctx, pal, W, lo, hi, ey, sc.axes.fmt, 0)
     ctx.restore()
-    if (sc.axes.y) axisText(ctx, pal, sc.axes.y, x0 + 6, 14)
+    // bis vor W_L rechts
+    if (sc.axes.y) axisText(ctx, pal, sc.axes.y, x0 + 6, 14, 'left', W - 64)
   }
   // klein: log n, log p über der Tiefe
   const by = top + 8
@@ -666,7 +688,8 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
     const stepDec = dh - dl > 12 ? 6 : dh - dl > 6 ? 3 : 1
     for (let d = Math.ceil(dl / stepDec) * stepDec; d <= dh; d += stepDec) {
       const yy = by + 3 + (1 - (d - dl) / (dh - dl)) * (bh - 6)
-      if (yy < by + 24 || yy > by + bh - 4) continue
+      // nicht unter dem Titel oben und nicht neben „Tiefe y →“ unten
+      if (yy < by + 24 || yy > by + bh - 18) continue
       ctx.fillText(`10${sup(d)}`, W - 4, yy + 4)
     }
     if (sc.axes.y2) axisText(ctx, pal, sc.axes.y2, x0 + 6, by + 14)
@@ -675,8 +698,9 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
   ctx.fillStyle = pal.mutedFg
   ctx.textAlign = 'center'
-  ctx.fillText(sc.labels.gate, gateW / 2, H - 8)
-  ctx.fillText(sc.labels.oxide, gateW + oxW / 2, H - 8)
+  // Gate und Oxid nur, wenn ihr Name in ihren Streifen passt (schmal lagen sie als „GateOxid“ ineinander)
+  if (ctx.measureText(sc.labels.gate).width <= gateW - 4) ctx.fillText(sc.labels.gate, gateW / 2, H - 8)
+  if (ctx.measureText(sc.labels.oxide).width <= oxW - 4) ctx.fillText(sc.labels.oxide, gateW + oxW / 2, H - 8)
   ctx.textAlign = 'left'
   ctx.fillText(sc.labels.substrate, x0 + 6, top - 6)
 }

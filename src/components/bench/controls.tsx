@@ -2,6 +2,7 @@ import { ChevronDown, Gauge, Lamp, Pause, Play, RotateCcw, StepBack, StepForward
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { Computed, fmtQ, ValueField } from '@/components/bench/fields'
+import { Fit } from '@/components/fit'
 import { Track, type Mark } from '@/components/bench/track'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
@@ -87,14 +88,15 @@ export function ParamSlider({
   // n-Substrat des pFET heißt N_D (Gegenstück der Größe)
   const q = QUANTITIES[shownQuantity(sp.quantity, params.type === 'pnp' || params.type === 'pfet')]
   return (
-    // Ist die Spalte zu schmal für Name, Zeichen und Feld (1024 px mit offener Landkarte), weicht der
-    // Name; mit Farbfeld (das das Gebiet nennt) auch das Zeichen. Ein Menü im Namen bleibt als Pfeil.
+    // Der Name steht ganz da oder gar nicht (Fit); das Wertfeld trägt ihn für Screenreader. Ist die
+    // Spalte sehr schmal, weicht mit Farbfeld (das das Gebiet nennt) auch das Zeichen. Ein Menü im
+    // Namen bleibt als Pfeil.
     <div className={cn('@container flex min-w-0 flex-col', className)}>
       <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>
         {!compact && (
           <span className={cn('flex min-w-0 items-center gap-2', !title && !swatch && '@max-[9.5rem]:hidden')}>
             {swatch && <Swatch kind={swatch} />}
-            {title ?? <span className={cn('truncate font-medium', swatch && '@max-[9.5rem]:sr-only')}>{label}</span>}
+            {title ?? <Fit texts={[label]} className="font-medium" />}
           </span>
         )}
         <span className="flex shrink-0 items-center gap-1.5">

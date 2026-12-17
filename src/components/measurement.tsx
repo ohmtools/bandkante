@@ -14,6 +14,7 @@ import { shownRecombination } from '@/lib/plans'
 import type { BipolarState } from '@/lib/sims/bipolar'
 import { SHADOW_VAR } from '@/lib/shadows'
 import type { Detected } from '@/lib/sims/common'
+import { cn } from '@/lib/utils'
 import type { Params, ShownShadow, SimUI } from '@/sims/types'
 
 /**
@@ -93,8 +94,9 @@ export function MeasurementPanel({
       <EffectCard ui={ui} state={state} detected={detected} storage={storage} />
       <div className="flex flex-col">
         {ui.rows(state).map((r, i) => (
-          <div key={r.quantity} className={i ? 'flex h-10 items-center justify-between gap-2 border-t' : 'flex h-10 items-center justify-between gap-2'}>
-            <span className="truncate"><Sub text={r.label ?? m.quantityNames[r.quantity]} /></span>
+          // ein langer Name bricht um, statt abgeschnitten zu werden
+          <div key={r.quantity} className={cn('flex min-h-10 items-center justify-between gap-2 py-1.5', i && 'border-t')}>
+            <span className="min-w-0"><Sub text={r.label ?? m.quantityNames[r.quantity]} /></span>
             <Computed formula={r.formula} quantity={r.quantity} value={r.value} />
           </div>
         ))}

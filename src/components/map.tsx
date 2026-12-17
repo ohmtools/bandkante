@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
+import { Fit } from '@/components/fit'
 import { Sub } from '@/components/sub'
 import { formatRef } from '@/components/bench/fields'
 import { paramText } from '@/components/bench/controls'
@@ -20,18 +21,19 @@ import { cn } from '@/lib/utils'
 import type { Params, SimUI } from '@/sims/types'
 
 /** Achse der Landkarte: was sie setzt (lib/mapgrid) und wie sie heißt */
-type AxisDef = AxisCore & { key: string; label: string; text: (v: number) => string }
+type AxisDef = AxisCore & { key: string; label: string; short: string; text: (v: number) => string }
 
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const core = axisCore(sim, key, other)
   if (sim === 'bipolar' && key === 'UBC') {
-    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, text: (v) => `${formatNumber(sign * v)} V` }
+    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
   // Größe, Formelzeichen und Einheit wie an jeder Achse (beim pnp und pFET die gespiegelten Zeichen)
   const q = shownQuantity(sp.quantity, sign < 0)
-  const label = `${m.quantityNames[q] ?? key} ${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
-  return { ...core, key, label, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
+  const short = `${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
+  const label = `${m.quantityNames[q] ?? key} ${short}`
+  return { ...core, key, label, short, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
 /** U_BC setzt U_CE = U_BE − U_BC: neben U_CE als zweiter Achse überschrieben sich beide */
@@ -233,7 +235,8 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
   )
   return (
     <div className="flex flex-col gap-3 pb-4">
-      <div className="grid grid-cols-2 gap-2">
+      {/* untereinander: jede Achse ganz lesbar, auch in der schmalen Seitenleiste */}
+      <div className="flex flex-col gap-2">
         <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
           {m.axisX}
           {axisMenu(0)}
@@ -250,9 +253,10 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           className="absolute top-0 left-0 flex origin-top-left items-center justify-between gap-2 font-mono text-[11px] leading-4 text-muted-foreground"
           style={{ width: size.H, transform: `translateY(${size.H}px) rotate(-90deg)` }}
         >
-          <span>{ay.text(ay.fromPos(0, constants, mat))}</span>
-          <span className="truncate font-sans"><Sub text={ay.label} /> →</span>
-          <span>{ay.text(ay.fromPos(1, constants, mat))}</span>
+          <span className="shrink-0 whitespace-nowrap">{ay.text(ay.fromPos(0, constants, mat))}</span>
+          {/* ganz, sonst nur Zeichen und Einheit */}
+          <Fit texts={[<><Sub text={ay.label} /> →</>, <><Sub text={ay.short} /> →</>]} className="font-sans" />
+          <span className="shrink-0 whitespace-nowrap">{ay.text(ay.fromPos(1, constants, mat))}</span>
         </div>
       </div>
       <div ref={box} className="relative w-full rounded-lg border bg-card" style={{ height: size.H }}>
@@ -299,9 +303,9 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
       {/* x-Achse: links der kleinste, rechts der größte Wert, dazwischen der Titel */}
       <span aria-hidden />
       <div aria-hidden className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-        <span>{ax.text(ax.fromPos(0, constants, mat))}</span>
-        <span className="truncate font-sans"><Sub text={ax.label} /> →</span>
-        <span>{ax.text(ax.fromPos(1, constants, mat))}</span>
+        <span className="shrink-0 whitespace-nowrap">{ax.text(ax.fromPos(0, constants, mat))}</span>
+        <Fit texts={[<><Sub text={ax.label} /> →</>, <><Sub text={ax.short} /> →</>]} className="font-sans" />
+        <span className="shrink-0 whitespace-nowrap">{ax.text(ax.fromPos(1, constants, mat))}</span>
       </div>
       </div>
       <div className="flex flex-col gap-1 rounded-lg border bg-card p-3" aria-live="polite">

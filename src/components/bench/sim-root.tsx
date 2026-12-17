@@ -7,6 +7,7 @@ import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/co
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
+import { Fit } from '@/components/fit'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { ViewControls } from '@/components/ohmtools/views'
 import { Tex } from '@/components/tex'
@@ -565,12 +566,17 @@ export function SimRoot(props: Props) {
     const h = best('h')
     return [e && m.perDot(m.electronsPer, formatNumber(e)), h && m.perDot(m.holesPer, formatNumber(h))].filter(Boolean).join(' · ')
   })()
+  // MOSFET quer: der Schnitt ist der Lesekopf, sein Wert steht immer da. In einer schmalen Linse
+  // (Telefon, iPad mit offener Seitenleiste) läge der Kasten über den Bändern: dort steht er darunter.
+  const crossReadout = sim === 'mosfet' && lens === 'cross' && showU !== null && readout.length > 0
+  const readoutText = <Sub text={readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')} />
   const lensBox = (
-    <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="h-full rounded-lg border bg-card">
+    <div className="@container flex h-full min-h-0 flex-col gap-1">
+    <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="flex-1 rounded-lg border bg-card">
       {scaleText && <span className="pointer-events-none absolute bottom-1 left-2 max-w-[calc(100%-7rem)] truncate rounded-sm bg-card/80 px-1 font-mono text-[11px] text-muted-foreground">{scaleText}</span>}
       {showU !== null && readout.length > 0 && (
         <div
-          className="pointer-events-none absolute top-7 w-max rounded-sm border bg-background px-2 py-0.5 font-mono text-xs"
+          className={cn('pointer-events-none absolute top-7 w-max rounded-sm border bg-background px-2 py-0.5 font-mono text-xs', crossReadout && '@max-[35rem]:hidden')}
           // unter den Achsentiteln, auf der Seite des Lesekopfs mit mehr Platz; bricht um statt hinauszuragen
           style={
             sim === 'mosfet' && lens === 'cross'
@@ -580,10 +586,12 @@ export function SimRoot(props: Props) {
                 : { left: `calc(${showU * 100}% + 8px)`, maxWidth: `calc(${(1 - showU) * 100}% - 16px)` }
           }
         >
-          <Sub text={readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')} />
+          {readoutText}
         </div>
       )}
     </CanvasBox>
+    {crossReadout && <p className="hidden shrink-0 font-mono text-xs leading-4 text-muted-foreground @max-[35rem]:block">{readoutText}</p>}
+    </div>
   )
 
   const manyBadges = ui.badges.length > 2
@@ -777,8 +785,8 @@ function ContactChoice({ params, setParams }: { params: Params; setParams: SetPa
       trigger={
         // einzeilig: bei 1024 px mit offener Messung brach „p-Gebiet“ um und lag über der Bahn
         <button type="button" className="-mx-1 flex h-6 min-w-0 items-center gap-1 rounded-md px-1 text-left font-medium whitespace-nowrap hover:bg-accent">
-          {/* in einer schmalen Spalte nur der Pfeil (ParamSlider) */}
-          <span className="truncate @max-[9.5rem]:sr-only">{metal ? m.metal : m.pRegion}</span>
+          {/* ganz oder nur der Pfeil (der Knopf nennt die Wahl für Screenreader) */}
+          <Fit texts={[metal ? m.metal : m.pRegion]} label={metal ? m.metal : m.pRegion} />
           <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
       }
@@ -837,7 +845,7 @@ function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null
         </div>
       )}
       {showTabs ? tabs : menu}
-      <span className="hidden min-w-0 flex-1 truncate text-right font-mono text-xs text-muted-foreground compact:inline">{hint}</span>
+      <Fit texts={[hint]} className="hidden flex-1 justify-items-end font-mono text-xs text-muted-foreground compact:grid" />
       <div ref={side} className="ml-auto flex shrink-0 compact:ml-0">
         {shadow}
       </div>

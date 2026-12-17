@@ -26,11 +26,14 @@ sichtbaren Änderung beide lesen.
   `DESIGN.md`). Die vier
   Simulationen (`src/lib/sims.ts`) sind `Views`: ab `compact:` Tabs im Header, auf dem Telefon in der
   Leiste unten (kurze Namen). Messung, Landkarte und Anleitung sind `Panel` mit `usePanels()`
-  (breit Seitenleisten, Messung 278 px, Landkarte 458 px, ab 1600 px zwei nebeneinander, sonst eine;
+  (breit Seitenleisten, deren Breite man zieht: `PANEL_WIDTHS` in `src/lib/layout.ts` gibt nur Anfang,
+  Minimum und Maximum, die gezogene Breite bleibt auf dem Gerät; ab 1600 px zwei nebeneinander, sonst eine;
   „Konstanten geändert“ öffnet die Einstellungen mit `showSection('constants')`); die Anleitung steht unter `wide:` als Karte über dem Bauelement, damit die
   Werkbank bedienbar bleibt. Einstellungen sind `Area` (Allgemein, Konstanten, Über). Alles, was sich
   an einem Ding öffnet (Material, Lebensdauer, Photonenenergie, Kanaldotierung, Formel zum Wert,
   Geschwindigkeit, Diagramm und Achsen wählen), ist `Popup`.
+- Ein Name steht ganz da oder gar nicht, nie „Emi…“: `Fit` (`src/components/fit.tsx`) statt
+  `truncate`, im Canvas nur zeichnen, was passt.
 - Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie (auch nicht in Safari: `src/lib/no-scroll.ts`;
   iPad quer mit Safari-Leisten, unter 700 px hoch: Werkbank wie breit, `LOW_WIDE_QUERY` in `src/lib/layout.ts`). Jeder Bereich, der scrollt, ist
   `relative` (DESIGN.md, „App shell“). Seitenabstand `GUTTER` aus `src/lib/layout.ts`.

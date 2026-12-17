@@ -267,7 +267,10 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
     const sw = WELL * 0.6 * W
     if (fits(lb.source, sw)) ctx.fillText(lb.source, WELL * 0.45 * W, ys - 9)
     if (fits(lb.drain, sw)) ctx.fillText(lb.drain, W - WELL * 0.45 * W, ys - 9)
-    if (gateH >= 14) ctx.fillText(lb.gate, (gx0 + gx1) / 2, ys - sc.oxide - gateH / 2)
+    // „Gate“ links im Gate: die Mitte trägt die Plakette E_ox (etwa 130 px breit, oben mittig)
+    ctx.textAlign = 'left'
+    if (gateH >= 14 && gx0 + 8 + ctx.measureText(lb.gate).width + 8 <= W / 2 - 66) ctx.fillText(lb.gate, gx0 + 8, ys - sc.oxide - gateH / 2)
+    ctx.textAlign = 'center'
     // Wannen n⁺ (p⁺ beim pFET) und das Substrat unten rechts
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'left'

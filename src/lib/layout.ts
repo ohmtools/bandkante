@@ -20,3 +20,14 @@ export const GUTTER =
  * nebeneinander).
  */
 export const LOW_WIDE_QUERY = '(width >= 64rem) and (height >= 600px) and (height < 700px)'
+
+/**
+ * Seitenleisten (breit): wo sie anfangen und wie weit man sie ziehen kann (`Panel width`); die
+ * gezogene Breite bleibt auf dem Gerät (`Panel storageKey`). Die Messung braucht Platz für ihr
+ * Diagramm, die Landkarte mit den Achsenmenüs untereinander weniger.
+ */
+export const PANEL_WIDTHS = {
+  measure: { min: 280, max: 560, initial: 330 },
+  map: { min: 300, max: 560, initial: 360 },
+  guide: { min: 280, max: 480, initial: 340 },
+} as const

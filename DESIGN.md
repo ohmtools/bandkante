@@ -86,6 +86,14 @@ those files.
 - Handles at region edges (at least 44px tall) change the logarithmic value
   and move the edge only by a hint; the transistor's base handle is
   highlighted and moves the base visibly, so a long base looks long.
+- **A name is whole or not there.** Where a control's name does not fit
+  beside its symbol and field (a narrow column, an open sidebar), it goes
+  (`Fit` in `src/components/fit.tsx`), never "Emi…": the swatch and the
+  symbol still say what it is, the field names it for screen readers. The
+  same for the hint beside the lens tabs; the map's axis titles fall back to
+  symbol and unit, a lens's axis title to the part before the comma, and
+  names drawn in the device or lens show only where they fit. Values in the
+  measurement wrap instead.
 - Every slider has a value field, also where there is no room for a name:
   the widths a handle changes are fields in the dimension row (the base as
   "W_B [field] w_B = …", on narrow rows only the field), the speed popover
@@ -105,7 +113,7 @@ those files.
 | Field | `kind-tu-border` | line with a light fill |
 | Band edges, characteristics | `foreground` | 2px |
 | Metal, wires, contacts, gate | `ring` | fill or line |
-| Names in the device (Source, Gate, Drain, n⁺, p substrate) | `foreground` | 12px medium, inside the contacts and regions |
+| Names in the device (Source, Gate, Drain, n⁺, p substrate) | `foreground` | 12px medium, inside the contacts and regions; "Gate" on the left of the gate, beside the E_ox badge |
 | Operating point, current effect, cut, read head | `accent-red` | dot; lines with a dot at the start |
 | Light | `warning` as a light fill | cone from the lamp |
 
@@ -142,7 +150,9 @@ those files.
   depth, small log n and p below) and along the channel.
 - The read head (tap or drag in the device, arrow keys) is a red line with a
   dot that runs on through the lens; a small mono badge states what holds
-  there. With a mouse, hovering shows the same values. In the MOSFET the cut
+  there. In the MOSFET across the gate, where the cut is always on, the badge
+  stands under the lens when the lens is narrower than 35rem (phones, an iPad
+  with a sidebar open), so it never covers the bands. With a mouse, hovering shows the same values. In the MOSFET the cut
   is the read head.
 - Shadows: "Shadow" freezes the current settings (parameters and changed
   constants) as a new shadow; its curves lie under lens and chart as thin
@@ -163,10 +173,13 @@ those files.
 
 ## Sidebars
 
-Measurement 278px, map 458px, guide 340px wide (`Panel width`). From 1600px
-two stand side by side (`usePanels()`), the newer on the right; below one,
-opening another replaces it. On iPads upright a sheet from the right (at
-least 380px), on phones a page.
+Each sidebar starts at its own width and the person drags it wider or
+narrower; the width stays on the device (`Panel width` and `storageKey`,
+`PANEL_WIDTHS` in `src/lib/layout.ts`): measurement 330px (280–560), map
+360px (300–560), guide 340px (280–480). From 1600px two stand side by side
+(`usePanels()`), the newer on the right; below one, opening another replaces
+it. On iPads upright a sheet from the right (at least 380px), on phones a
+page.
 
 - **Measurement**: the chart (its title is the menu, linear/log beside it
   where useful, below on the right when both do not fit; the sidebar never
@@ -175,7 +188,8 @@ least 380px), on phones a page.
   to two hints), three values that open their formula. While a process with a
   stored solution runs (switching, light), the current over time fades in
   above the effect.
-- **Map of effects**: two axis menus, the map (cases as light areas, labelled,
+- **Map of effects**: the two axis menus one under the other (each name
+  whole), the map (cases as light areas, labelled,
   narrow ones vertically; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
   with avalanche hatched, others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
   `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
@@ -185,10 +199,6 @@ least 380px), on phones a page.
   the text slides in from the side, the sliders glide to the new values and
   the matching lens or chart opens. Wide: in the sidebar. Elsewhere: a compact
   card above the device.
-- Only one sidebar is open at a time and its width is the shared panel's
-  (340px): the design's `Panel` and `AppShell` have one sidebar slot of a
-  fixed width. Widths per panel (measurement 278px, map 458px) and two open
-  sidebars from about 1600px on need that extension in ohmtools/design first.
 
 ## Formula for a value
 
@@ -233,8 +243,8 @@ stays open while sliders move and updates.
   without their scale. Measurement and map are pages of their own, the guide
   a card above the device.
 - **Phone sideways** (`short:`): device and lens side by side, both on their
-  own x axis over the same device; the lens as a menu; the setup button in
-  the time row.
+  own x axis over the same device; the lens as a menu, the shadow button
+  only its icon; the setup button in the time row.
 - **Low and wide** (compact, from 1024px wide but under 700px high: an iPad
   in landscape in Safari with its tab and favourites bars, about 1194 × 660):
   the workbench of the wide step (environment column, time controls in the
