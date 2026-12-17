@@ -1,6 +1,6 @@
 // Die App-Symbole, gerendert aus `public/logo.svg` (das Zeichen ohne Hintergrund) und
 // `public/favicon.svg` mit sharp. Von Hand nach einer Änderung am Logo ausführen und die PNGs
-// committen: `npm run icons`. Hintergründe und Größen nach dem ohmtools-Design
+// committen: `npm run icons`. Hintergründe und Größen nach dem OhmTools-Design
 // (specs/icons.md): ein Zeichen, auf jeder Plattform deren eigener Grund.
 //
 // - `apple-touch-icon.png` (180): iOS nimmt das Symbol für den Home-Bildschirm nur von diesem

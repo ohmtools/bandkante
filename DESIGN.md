@@ -1,7 +1,7 @@
 # bandkante's look
 
 How Bandkante looks and works: the workbench, the device, the lens and the
-sidebars. These rules bind this app only. What every ohmtools project shares
+sidebars. These rules bind this app only. What every OhmTools project shares
 (the colour scheme, the app shell's element groups, spacing, the type sizes,
 no uppercase text, no sharp corners, the logo) is in
 [ohmtools/design](https://github.com/ohmtools/design): its `DESIGN.md` and

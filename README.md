@@ -29,7 +29,7 @@ Modellwerte, Schwellen der Effekt-Erkennung) lässt sich in den Einstellungen ä
 steht im Link.
 
 Vite + React 19 + TypeScript, shadcn/ui (`base-vega`, Base UI), Tailwind v4, KaTeX. Das
-Erscheinungsbild folgt dem [ohmtools-Design](https://github.com/ohmtools/design)
+Erscheinungsbild folgt dem [OhmTools-Design](https://github.com/ohmtools/design)
 (`components.json`, das Stylesheet `src/styles/ohmtools.css` und die Komponenten in
 `src/components/ohmtools/`, `src/components/ui/` (bis auf `slider`) und `src/lib/ohmtools/`
 kommen von dort, geholt mit `npx --yes github:ohmtools/design add …`; die CI prüft, dass sie
@@ -55,7 +55,7 @@ npm run release   # aktuelle Version taggen und den Tag pushen
 (`scripts/bump-version.mjs`); sie steht in den Einstellungen unter „Über“. Überspringen: `SKIP_VERSION_BUMP=1` oder
 `--no-verify`. Eine von Hand geänderte Version bleibt.
 
-`node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem ohmtools-Design: das Banner
+`node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem OhmTools-Design: das Banner
 oben in dieser Datei (`scripts/og/banner-dark.png` und `banner-light.png`, je Farbschema eins) und
 das Vorschaubild `scripts/og/social-preview.png` (1280×640, Logo, Name und das Bänderdiagramm eines pn-Übergangs); das
 Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social preview“ hochgeladen.

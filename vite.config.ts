@@ -45,7 +45,7 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'any',
-        // Startbildschirm: der dunkle Grund des ohmtools-Designs
+        // Startbildschirm: der dunkle Grund des OhmTools-Designs
         background_color: '#000000',
         theme_color: '#000000',
         categories: ['education', 'science'],

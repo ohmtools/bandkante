@@ -1,4 +1,4 @@
-// Vorschaubild und Banner für GitHub nach dem ohmtools-Design (specs/icons.md, „Link preview“
+// Vorschaubild und Banner für GitHub nach dem OhmTools-Design (specs/icons.md, „Link preview“
 // und „Banner“): der Grund, ein 8 px hoher roter Streifen oben, das Logo (`public/logo.svg`), der
 // Name in Geist halbfett, der Untertitel und das Bänderdiagramm eines pn-Übergangs in den Farben
 // der Werkbank (DESIGN.md, „The device“: Bandkanten in der Textfarbe, das Fermi-Niveau violett

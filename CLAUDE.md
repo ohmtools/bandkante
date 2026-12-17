@@ -4,7 +4,7 @@ Was die App ist, wie sie gebaut und ausgeliefert wird: `README.md`.
 
 ## Design
 
-Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in dessen
+Gehört zur OhmTools-Familie: https://github.com/ohmtools/design, Regeln in dessen
 DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema (Farben nur
 über dessen Tokens, Rot `accent-red` als Markenfarbe), die geteilten Komponenten für
 alles, was sich öffnet, schließt und navigiert, das Abstandsraster, die drei Schriftgrößen,
