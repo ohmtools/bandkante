@@ -150,7 +150,8 @@ opening another replaces it. On iPads upright a sheet from the right (at
 least 380px), on phones a page.
 
 - **Measurement**: the chart (its title is the menu, linear/log beside it
-  where useful; the operating point red with a dashed line to the axis), the
+  where useful, below on the right when both do not fit; the sidebar never
+  scrolls sideways; the operating point red with a dashed line to the axis), the
   effect card (red dot, name, one or two sentences, the page in the notes, up
   to two hints), three values that open their formula. While a process with a
   stored solution runs (switching, light), the current over time fades in

@@ -56,7 +56,9 @@ export function MeasurementPanel({
   return (
     <div className="flex flex-col gap-2 pb-4">
       <div className="flex flex-col gap-2 rounded-lg border bg-card px-3 pt-1 pb-3">
-        <div className="flex h-11 items-center justify-between gap-2">
+        {/* Passen Titel und linear/log nicht nebeneinander (278 px), rückt der Umschalter rechts darunter,
+            statt die Seitenleiste waagrecht scrollen zu lassen */}
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <Popup
             kind="menu"
             title={m.chartChoose}
@@ -75,7 +77,7 @@ export function MeasurementPanel({
             ))}
           </Popup>
           {spec.scaleToggle && (
-            <Tabs value={log ? 'log' : 'lin'} onValueChange={(v) => setLog(v === 'log')}>
+            <Tabs className="ml-auto" value={log ? 'log' : 'lin'} onValueChange={(v) => setLog(v === 'log')}>
               <TabsList aria-label={m.scale}>
                 <TabsTrigger value="lin">{m.linear}</TabsTrigger>
                 <TabsTrigger value="log">{m.log}</TabsTrigger>
