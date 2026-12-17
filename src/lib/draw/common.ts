@@ -190,24 +190,58 @@ export function dashedV(ctx: CanvasRenderingContext2D, color: string, x: number,
   ctx.restore()
 }
 
-/** Ein Formelzeichen mit Index (W_L) auf Canvas */
-export function drawSymbol(ctx: CanvasRenderingContext2D, color: string, text: string, x: number, y: number, align: 'left' | 'right' = 'left') {
+/**
+ * Ein Formelzeichen mit Index (W_L) auf Canvas; `size` ist die Größe des Zeichens in px, `halo` ein
+ * Rand in der Farbe des Grunds (über Teilchen und Ionen lesbar)
+ */
+export function drawSymbol(
+  ctx: CanvasRenderingContext2D,
+  color: string,
+  text: string,
+  x: number,
+  y: number,
+  align: 'left' | 'right' = 'left',
+  opts: { size?: number; halo?: string } = {},
+) {
   const [base, sub] = text.split('_')
-  ctx.fillStyle = color
-  ctx.font = 'italic 13px KaTeX_Math, "Times New Roman", serif'
+  const size = opts.size ?? 13
+  const fBase = `italic ${size}px KaTeX_Math, "Times New Roman", serif`
+  const fSub = `${Math.round(size * 0.77)}px "Geist Variable", system-ui, sans-serif`
+  ctx.font = fBase
   const wb = ctx.measureText(base).width
-  ctx.font = '10px "Geist Variable", system-ui, sans-serif'
+  ctx.font = fSub
   const ws = sub ? ctx.measureText(sub).width : 0
   let x0 = align === 'right' ? x - wb - ws - (sub ? 1 : 0) : x
-  ctx.font = 'italic 13px KaTeX_Math, "Times New Roman", serif'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText(base, x0, y)
+  ctx.fillStyle = color
+  const put = (t: string, font: string, tx: number, ty: number) => {
+    ctx.font = font
+    if (opts.halo) {
+      ctx.save()
+      ctx.lineWidth = 3
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = opts.halo
+      ctx.strokeText(t, tx, ty)
+      ctx.restore()
+    }
+    ctx.fillText(t, tx, ty)
+  }
+  put(base, fBase, x0, y)
   if (sub) {
     x0 += wb + 1
-    ctx.font = '10px "Geist Variable", system-ui, sans-serif'
-    ctx.fillText(sub, x0, y + 4)
+    put(sub, fSub, x0, y + Math.round(size * 0.3))
   }
+}
+
+/** Breite eines Formelzeichens mit Index, wie drawSymbol es zeichnet */
+export function symbolWidth(ctx: CanvasRenderingContext2D, text: string, size = 13): number {
+  const [base, sub] = text.split('_')
+  ctx.font = `italic ${size}px KaTeX_Math, "Times New Roman", serif`
+  const wb = ctx.measureText(base).width
+  if (!sub) return wb
+  ctx.font = `${Math.round(size * 0.77)}px "Geist Variable", system-ui, sans-serif`
+  return wb + 1 + ctx.measureText(sub).width
 }
 
 export function polyline(ctx: CanvasRenderingContext2D, xs: ArrayLike<number>, ys: ArrayLike<number>, x0 = 0, x1 = xs.length) {

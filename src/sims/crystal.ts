@@ -167,7 +167,20 @@ export const crystalUI: SimUI<CrystalState> = {
   },
   chart: (key, s, p, c) => crystalChart(key, s, P(p), c),
   // jeder Regler kann eine Achse sein (vorher fehlten Länge, Lebensdauer und Photonenenergie)
-  mapAxes: ['T', 'ND', 'NA', 'U', 'light', 'hnu', 'length', 'tau0'],
+  mapAxes: ['T', 'ND', 'NA', 'U', 'length', 'light', 'hnu', 'tau0'],
+  mapPairs: [
+    // Ausfrieren, Erschöpfung, Eigenleitung über der Temperatur (S. 49–50); Kompensation
+    ['T', 'ND'],
+    ['T', 'NA'],
+    ['ND', 'NA'],
+    // Feld = U/l: Ohm oder Sättigung der Driftgeschwindigkeit (S. 60, 72)
+    ['U', 'length'],
+    // Photonenenergie gegen W_g, Injektion gegen Dotierung und Lebensdauer (S. 83–89)
+    ['light', 'hnu'],
+    ['light', 'ND'],
+    ['light', 'NA'],
+    ['light', 'tau0'],
+  ],
   mapDefault: ['T', 'ND'],
 }
 

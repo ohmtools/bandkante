@@ -121,8 +121,14 @@ export type SimUI<S = unknown> = {
   scale?: (s: S, f: Frame, dots: Dot[]) => { e: number; h: number } | null
   /** Ein Diagramm der Messung */
   chart: (key: string, s: S, p: Params, c: Constants, opts: { log: boolean }) => ChartSpec
-  /** Achsen der Landkarte: wählbare Parameter, der Standard zuerst */
+  /** Achsen der Landkarte in der Reihenfolge der Auswahl; jede gehört zu einem Paar */
   mapAxes: readonly string[]
+  /**
+   * Die Paare, die sich lohnen: die Grenzen der Fälle hängen von beiden ab und das Skript bespricht
+   * diesen Zusammenhang. Andere Paare zeigten meist nur einen Fall.
+   */
+  mapPairs: readonly (readonly [string, string])[]
+  /** eins der Paare */
   mapDefault: [string, string]
 }
 

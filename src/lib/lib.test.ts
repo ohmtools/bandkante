@@ -139,9 +139,9 @@ describe('Konstanten', () => {
       }
     }
     const base = probes.map(({ sim, p }) => signature(sim, p, C))
-    // Schwellen der Erkennung ändern Fälle, keine Ergebnisse; R_V wirkt nur beim Umschalten
-    // (src/lib/transient.test.ts)
-    for (const d of DEFS.filter((d) => d.group !== 'detection' && d.key !== 'RV')) {
+    // Schwellen der Erkennung ändern Fälle, keine Ergebnisse, die Grenzen der Regler nur, wohin man
+    // kommt (src/lib/limits.test.ts); R_V wirkt nur beim Umschalten (src/lib/transient.test.ts)
+    for (const d of DEFS.filter((d) => d.group !== 'detection' && d.group !== 'limits' && d.key !== 'RV')) {
       const v = d.value === 0 ? 0.1 : d.value * (d.value > 0 ? 1.3 : 0.7)
       const v2 = Math.min(d.max, Math.max(d.min, v))
       const c = withChanges({ [d.key]: v2 })

@@ -45,8 +45,12 @@ sichtbaren Änderung beide lesen.
   (Standardwert, Einheit, feste Grenzen, Vertrauensbereich, Quelle); keine physikalische Konstante
   steht als Zahl in einer Gleichung. `physics/` sind die gemeinsamen Gleichungen und Löser,
   `sims/` die vier Modelle (reine Funktionen: Parameter und Konstanten hinein, Zustand heraus) samt
-  Erkennung der Fälle und Hinweise. `effects.ts` nennt für jeden Effekt K1.1 bis K5.16 die Parameter,
+  Erkennung der Fälle und Hinweise. `effects.ts` nennt für jeden Effekt K1.1 bis K5.15 die Parameter,
   die ihn auslösen: dieselben benutzen die Tests und die Anleitung.
+- `limits.ts`: Grenzen der Regler. Verboten ist, was das Bauelement zerstörte (Stromdichte, Feld im
+  Oxid) oder was das Skript nicht bespricht (Durchgriff, Zener-Durchbruch am Kollektor, Substratdiode
+  in Durchlass …); `restrict` hält einen Regler davor an, die Landkarte schraffiert solche Zellen,
+  Kennlinien enden dort. Ausgangszustände, Voreinstellungen und jeder Effekt liegen innerhalb (Tests).
 - `shadows.ts`: Schatten sind gemerkte Einstellungen (Parameter und geänderte Konstanten) mit Farbe;
   nie zwei mit denselben Einstellungen (Test in `shadows.test.ts`). Das Bild rechnet die Werkbank neu.
 - Jede Achse jedes Diagramms trägt Größe, Formelzeichen und Einheit (`m.axis`, Linsen über

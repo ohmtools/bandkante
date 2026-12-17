@@ -1,5 +1,6 @@
 // MOSFET auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
+import { within } from '@/lib/limits'
 import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
@@ -199,7 +200,19 @@ export const mosfetUI: SimUI<MosfetState> = {
     ]
   },
   chart: (key, s, p, c, opts) => mosfetChart(key, s, P(p), c, opts.log),
-  mapAxes: ['UGS', 'UDS', 'UBS', 'L', 'dox', 'NA', 'NK', 'T'],
+  mapAxes: ['UGS', 'UDS', 'UBS', 'dox', 'NA', 'NK', 'T'],
+  mapPairs: [
+    // Sperrbereich, Triode, Abschnürung, Sättigung (S. 266–269, 299–300)
+    ['UGS', 'UDS'],
+    // die Schwellspannung über Substratsteuerung, Dotierung, Oxid, Kanaldotierung und Temperatur
+    // (S. 260, 280–283, 301–303, 321)
+    ['UGS', 'UBS'],
+    ['UGS', 'NA'],
+    ['UGS', 'dox'],
+    ['UGS', 'NK'],
+    ['UGS', 'T'],
+    ['NA', 'NK'],
+  ],
   mapDefault: ['UGS', 'UDS'],
 }
 
@@ -230,6 +243,11 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           const UDS = -1 + (6 * i) / 60
           const st = evaluateMosfet({ ...prm, UGS, UDS }, c, { quick: true })
           xs.push(UDS)
+          // jenseits der Grenzen der Regler (Substratdiode, Oxid, Strom) endet die Kennlinie
+          if (!within('mosfet', { ...prm, UGS, UDS }, st, c)) {
+            ys.push(NaN)
+            continue
+          }
           ys.push(show(st.ID))
           lo = Math.min(lo, st.ID)
           hi = Math.max(hi, st.ID)
@@ -260,9 +278,10 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         const UGS = -3 + (6 * i) / 90
         const st = evaluateMosfet({ ...prm, UGS }, c, { quick: true })
         const st2 = evaluateMosfet({ ...prm, UGS: UGS + 1e-3 }, c, { quick: true })
+        const ok = within('mosfet', { ...prm, UGS }, st, c)
         xs.push(MOS_UGS.toS(UGS))
-        ys.push(log ? Math.max(Math.abs(st.Ich), 1e-18) : st.Ich)
-        gm.push(Math.max((st2.Ich - st.Ich) / 1e-3, 1e-18))
+        ys.push(!ok ? NaN : log ? Math.max(Math.abs(st.Ich), 1e-18) : st.Ich)
+        gm.push(!ok ? NaN : Math.max((st2.Ich - st.Ich) / 1e-3, 1e-18))
       }
       const gmb = Math.abs(s.ID) / s.mat.UT
       return {

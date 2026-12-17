@@ -23,7 +23,8 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import type { Sim } from '@/lib/sims'
+import { partners } from '@/lib/mapgrid'
+import type { SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
 import { makeProcess, zoneProgress } from '@/lib/process'
@@ -400,10 +401,23 @@ describe('Ströme-Linse in jedem Betrieb', () => {
   })
 })
 
-describe('Landkarte: jeder Regler kann eine Achse sein', () => {
-  it('alle Zahlenregler stehen in der Auswahl der Achsen', () => {
-    for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as { sim: Sim; mapAxes: readonly string[] }[]) {
-      for (const sp of PARAMS[ui.sim]) if (sp.kind !== 'choice') expect(ui.mapAxes, `${ui.sim}.${sp.key}`).toContain(sp.key)
+describe('Landkarte: nur Paare, die sich lohnen', () => {
+  it('jede Achse gehört zu einem Paar, jedes Paar nennt zwei Achsen, der Standard ist eins', () => {
+    for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]) {
+      const keys = new Set(PARAMS[ui.sim].map((sp) => sp.key).concat(ui.sim === 'bipolar' ? ['UBC'] : []))
+      for (const a of ui.mapAxes) expect(partners(ui, a).length, `${ui.sim}.${a}`).toBeGreaterThan(0)
+      for (const [x, y] of ui.mapPairs) {
+        expect(x).not.toBe(y)
+        for (const k of [x, y]) {
+          expect(keys.has(k), `${ui.sim}.${k}`).toBe(true)
+          expect(ui.mapAxes).toContain(k)
+        }
+      }
+      const [x, y] = ui.mapDefault
+      expect(partners(ui, x)).toContain(y)
+      // ein Paar nur einmal, in einer Richtung
+      const seen = new Set(ui.mapPairs.map(([a, b]) => [a, b].sort().join('|')))
+      expect(seen.size).toBe(ui.mapPairs.length)
     }
   })
 })

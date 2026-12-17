@@ -13,7 +13,7 @@ import { effectOf } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, NX, NY, type AxisCore } from '@/lib/mapgrid'
+import { axisCore, FORBIDDEN, NX, NY, partners, type AxisCore } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -36,8 +36,6 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   return { ...core, key, label, short, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
-/** U_BC setzt U_CE = U_BE − U_BC: neben U_CE als zweiter Achse überschrieben sich beide */
-const clash = (sim: Sim, a: string, b: string) => sim === 'bipolar' && ((a === 'UBC' && b === 'UCE') || (a === 'UCE' && b === 'UBC'))
 
 /** Neutrale Normalfälle (grau) und Durchbrüche (orange) */
 const NEUTRAL = new Set(['exhaustion', 'equilibrium', 'ideal', 'active', 'saturation', 'ohm'])
@@ -113,12 +111,33 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     const cw = size.W / NX
     const ch = size.H / NY
     const others = [alpha(pal.lime, 0.24), alpha(pal.field, 0.26), alpha(pal.fermi, 0.28)]
-    const color = (k: string) => (NEUTRAL.has(k) ? alpha(pal.ring, 0.22) : BREAKDOWN.has(k) ? alpha(pal.ho, 0.3) : others[keys.filter((x) => !NEUTRAL.has(x) && !BREAKDOWN.has(x)).indexOf(k) % 3])
+    const plain = keys.filter((x) => !NEUTRAL.has(x) && !BREAKDOWN.has(x) && x !== FORBIDDEN)
+    const color = (k: string) => (NEUTRAL.has(k) ? alpha(pal.ring, 0.22) : BREAKDOWN.has(k) ? alpha(pal.ho, 0.3) : others[plain.indexOf(k) % 3])
     for (let i = 0; i < cells.length; i++) {
       const k = cells[i]
       if (!k) continue
       const ix = i % NX
       const iy = Math.floor(i / NX)
+      // Jenseits der Grenzen: leer, nur schraffiert (über die Zellen hinweg durchgehende Linien)
+      if (k === FORBIDDEN) {
+        const x0 = ix * cw
+        const y0 = size.H - (iy + 1) * ch
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(x0, y0, cw + 0.5, ch + 0.5)
+        ctx.clip()
+        ctx.strokeStyle = alpha(pal.mutedFg, 0.3)
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        for (let d = -size.H; d < size.W; d += 7) {
+          if (d + size.H < x0 - 1 || d > x0 + cw + 1 + size.H) continue
+          ctx.moveTo(d, size.H)
+          ctx.lineTo(d + size.H, 0)
+        }
+        ctx.stroke()
+        ctx.restore()
+        continue
+      }
       ctx.fillStyle = color(k)
       ctx.fillRect(ix * cw, size.H - (iy + 1) * ch, cw + 0.5, ch + 0.5)
       if (k === 'avalanche') {
@@ -168,7 +187,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         maxX = Math.max(maxX, ix)
       }
       if (n < 6) continue
-      const label = m.effects[`${sim}.${k}`]?.title ?? k
+      const label = k === FORBIDDEN ? m.mapForbidden : (m.effects[`${sim}.${k}`]?.title ?? k)
       const tw = ctx.measureText(label).width
       const narrow = (maxX - minX + 1) * cw < tw + 8
       // ganz in der Karte: zum Rand hin nach innen gerückt; länger als die Karte, dann gar nicht
@@ -231,8 +250,14 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         </button>
       }
     >
-      {ui.mapAxes.filter((a) => a !== axes[1 - which] && !clash(sim, a, axes[1 - which])).map((a) => (
-        <PopupItem key={a} checked={axes[which] === a} onSelect={() => setAxes(which === 0 ? [a, axes[1]] : [axes[0], a])}>
+      {/* x: jede Achse (ohne die der y-Achse); passt die y-Achse nicht dazu, wird sie der erste Partner.
+          y: nur die Partner der x-Achse */}
+      {(which === 0 ? ui.mapAxes.filter((a) => a !== axes[1]) : partners(ui, axes[0])).map((a) => (
+        <PopupItem
+          key={a}
+          checked={axes[which] === a}
+          onSelect={() => setAxes(which === 0 ? [a, partners(ui, a).includes(axes[1]) ? axes[1] : partners(ui, a)[0]] : [axes[0], a])}
+        >
           <Sub text={axisDef(sim, a, sign).label} />
         </PopupItem>
       ))}

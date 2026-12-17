@@ -8,6 +8,8 @@ import {
   MOSFET_EFFECTS,
   type Effect,
 } from '@/lib/effects'
+import { violatedLimits } from '@/lib/limits'
+import type { Params } from '@/lib/models'
 import { allFinite } from '@/lib/physics/numeric'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
@@ -85,7 +87,7 @@ const runners = {
 /** Parameter für die weiteren Schlüssel eines Effekts (Zener statt Lawine …) */
 const variants: Record<string, object> = {
   ntc: { ...CRYSTAL_INITIAL, material: 'Ge', ND: 1e13, T: 450 },
-  saturation_crystal: { ...CRYSTAL_INITIAL, U: 20, length: 1e-4 },
+  saturation_crystal: { ...CRYSTAL_INITIAL, ND: 1e15, U: 20, length: 1e-4 },
   shortSample: { ...CRYSTAL_INITIAL, light: 0.3, tau0: 10e-6, length: 10e-4 },
   longRegion: { ...JUNCTION_INITIAL, U: 0.3, tau0: 10e-9 },
   recombination: { ...JUNCTION_INITIAL, U: 0.15 },
@@ -98,7 +100,7 @@ const variants: Record<string, object> = {
   heat: { ...JUNCTION_INITIAL, U: 0.6 },
   longBase: { ...BIPOLAR_INITIAL, WB: 20e-4, tau0: 10e-9 },
   earlyStrong: { ...BIPOLAR_INITIAL, NB: 1e15, NC: 1e17, WB: 5e-4 },
-  highCurrent: { ...BIPOLAR_INITIAL, UBE: 0.85 },
+  highCurrent: { ...BIPOLAR_INITIAL, UBE: 0.8 },
   triode: { ...MOSFET_INITIAL, UDS: 0.2 },
   pinch: { ...MOSFET_INITIAL, UDS: 0.65 },
 }
@@ -109,6 +111,8 @@ function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: strin
     for (const e of effects) {
       if (e.kind === 'process' || e.kind === 'chart') continue
       it(`${e.id} ${e.key}`, () => {
+        // innerhalb der Grenzen der Regler, sonst käme man nicht hin
+        expect(violatedLimits(name, { ...r.initial, ...e.patch } as Params, C)).toEqual([])
         const d = r.detect({ ...r.initial, ...e.patch })
         const got = e.kind === 'case' ? [d.case] : d.hints
         expect(got, JSON.stringify(d)).toContain(e.key)
@@ -117,6 +121,7 @@ function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: strin
         it(`${e.id} ${k}`, () => {
           const p = (variants[`${k}_${name}`] ?? variants[k]) as P | undefined
           expect(p, `Parameter für ${k}`).toBeDefined()
+          expect(violatedLimits(name, p as Params, C)).toEqual([])
           const d = r.detect(p as P)
           expect([d.case, ...d.hints], JSON.stringify(d)).toContain(k)
         })
@@ -124,6 +129,7 @@ function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: strin
     }
     for (const [k, p] of extra.map((k) => [k, variants[k]] as const)) {
       it(`außerdem ${k}`, () => {
+        expect(violatedLimits(name, p as Params, C)).toEqual([])
         const d = r.detect(p as P)
         expect([d.case, ...d.hints]).toContain(k.replace(/_.*/, ''))
       })

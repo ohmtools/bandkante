@@ -1,5 +1,6 @@
 // pn-Übergang auf der Werkbank: Bild, Teilchen, Linsen, Werte, Marken, Diagramme.
 import { fmtQ } from '@/components/bench/fields'
+import { within } from '@/lib/limits'
 import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
@@ -204,7 +205,22 @@ export const junctionUI: SimUI<JunctionState> = {
     return out
   },
   chart: (key, s, p, c, opts) => junctionChart(key, s, P(p), c, opts.log),
-  mapAxes: ['U', 'ND', 'NA', 'T', 'light', 'hnu', 'tau0', 'Wp', 'Wn'],
+  mapAxes: ['U', 'ND', 'NA', 'T', 'light', 'hnu', 'tau0'],
+  mapPairs: [
+    // Durchbruch und Tunnel über der Dotierung (S. 143–149, 174)
+    ['U', 'ND'],
+    ['U', 'NA'],
+    // Sperrstrom, thermischer Durchbruch (S. 133–135, 142)
+    ['U', 'T'],
+    // Fotodiode und Solarzelle (S. 140, 179)
+    ['U', 'light'],
+    // Rekombination in der RLZ gegen Diffusion (S. 138–139)
+    ['U', 'tau0'],
+    ['ND', 'NA'],
+    // der Übergang verschwindet, wenn n_i die schwächere Dotierung erreicht
+    ['T', 'ND'],
+    ['light', 'hnu'],
+  ],
   mapDefault: ['U', 'ND'],
 }
 
@@ -220,7 +236,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         const U = map.toU(sPos)
         const st = jAt(prm, c, U)
         xs.push(sPos)
-        ys.push(log ? Math.abs(st.j.total) : st.j.total)
+        // jenseits der Grenzen der Regler endet die Kennlinie
+        ys.push(!within('junction', { ...prm, U }, st, c) ? NaN : log ? Math.abs(st.j.total) : st.j.total)
       }
       const here = { x: map.toS(prm.U), y: log ? Math.abs(s.j.total) : s.j.total }
       return {

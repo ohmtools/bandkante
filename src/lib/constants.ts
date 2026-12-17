@@ -21,6 +21,7 @@ export const GROUPS = [
   'junction',
   'bipolar',
   'mosfet',
+  'limits',
   'detection',
 ] as const
 export type Group = (typeof GROUPS)[number]
@@ -326,6 +327,14 @@ one({ base: 'tauB', group: 'mosfet', kind: 'model', tex: '\\tau_B', unit: 'µs',
 one({ base: 'RB', group: 'mosfet', kind: 'model', tex: 'R_B', unit: 'kΩ·µm', scale: 1e3, source: 'model' }, 1e3)
 one({ base: 'Nwell', group: 'mosfet', kind: 'model', tex: 'N_{D,W}', unit: 'cm⁻³', source: 'model' }, 1e20)
 one({ base: 'Umin', group: 'mosfet', kind: 'model', tex: 'U_{min}', unit: 'V', source: 'model' }, 0.1)
+
+// --- Grenzen der Regler (src/lib/limits.ts) -----------------------------------------------------
+// Dauerhaft verträgt kein Bauelement mehr Strom; das Feld, bei dem SiO₂ durchbricht
+one({ base: 'jMax', group: 'limits', kind: 'model', tex: 'j_{max}', unit: 'A/cm²', source: 'model' }, 1e4)
+one({ base: 'EoxBD', group: 'limits', kind: 'model', tex: 'E_{ox,BD}', unit: 'MV/cm', scale: 1e6, source: 'lit' }, 10e6)
+// Drainstrom je µm Weite: darüber rechnete Level 1 ohne Geschwindigkeitssättigung bei kurzem Kanal
+// mit zig mA/µm
+one({ base: 'IDmax', group: 'limits', kind: 'model', tex: "I'_{D,max}", unit: 'mA/µm', scale: 1e-3, source: 'model' }, 2e-3)
 
 // --- Effekt-Erkennung -------------------------------------------------------------------------
 const th = (base: string, tex: string, value: number, unit = '', scale = 1) =>

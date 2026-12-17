@@ -106,7 +106,10 @@ export const constNamesDe: Record<string, string> = {
   thSubDiode: 'Substratdiode: Spannung',
   thPinchLo: 'Abschnürung: untere Grenze',
   thPinchHi: 'Abschnürung: obere Grenze',
-  thEox: 'Feld im Oxid: Grenze',
+  thEox: 'Feld im Oxid: hoch ab',
+  jMax: 'Größte Stromdichte',
+  EoxBD: 'Durchbruchfeldstärke des Oxids',
+  IDmax: 'Größter Drainstrom je µm Weite',
   thDibl: 'Kurzer Kanal: σ·U_DS',
   thTempCross: 'Kreuzungspunkt: relative Änderung je K',
 }
@@ -216,7 +219,10 @@ export const constNamesEn: Record<string, string> = {
   thSubDiode: 'Substrate diode: voltage',
   thPinchLo: 'Pinch-off: lower limit',
   thPinchHi: 'Pinch-off: upper limit',
-  thEox: 'Oxide field: limit',
+  thEox: 'Oxide field: high from',
+  jMax: 'Largest current density',
+  EoxBD: 'Breakdown field of the oxide',
+  IDmax: 'Largest drain current per µm width',
   thDibl: 'Short channel: σ·U_DS',
   thTempCross: 'Crossover: relative change per K',
 }
@@ -230,6 +236,7 @@ export const groupNamesDe: Record<string, string> = {
   junction: 'pn-Übergang',
   bipolar: 'Bipolartransistor',
   mosfet: 'MOSFET',
+  limits: 'Grenzen der Regler',
   detection: 'Effekt-Erkennung',
 }
 export const groupNamesEn: Record<string, string> = {
@@ -241,6 +248,7 @@ export const groupNamesEn: Record<string, string> = {
   junction: 'pn junction',
   bipolar: 'Bipolar transistor',
   mosfet: 'MOSFET',
+  limits: 'Limits of the controls',
   detection: 'Effect detection',
 }
 

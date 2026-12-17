@@ -199,6 +199,15 @@ page.
   `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
   value as a red pill at the top, "You are here" below. The map uses the same
   detection as the badge, computed in chunks so the bench stays responsive.
+  Only the axis pairs of `mapPairs` (the x menu lists every axis, the y menu
+  only the partners of x; a new x keeps y if it is a partner, else takes the
+  first). Cells beyond the limits of the controls stay empty, hatched in
+  `muted-foreground` 30 % and labelled "Beyond the limits"; the point stops at
+  their edge.
+- **Limits of the controls**: a slider, a field or the map point stops just
+  before a setting the model forbids (`src/lib/limits.ts`), with a toast that
+  says why (one at a time); curves of the measurement end there, marks beyond
+  it are left out.
 - **Guide**: one step per effect plus the extra opening steps; back and next,
   the text slides in from the side, the sliders glide to the new values and
   the matching lens or chart opens. Wide: in the sidebar. Elsewhere: a compact

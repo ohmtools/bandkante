@@ -1,5 +1,6 @@
 // Bipolartransistor auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
+import { within } from '@/lib/limits'
 import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
@@ -168,18 +169,20 @@ export const bipolarUI: SimUI<BipolarState> = {
       })
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
   },
-  rows: (s) => [
-    { quantity: 'B', formula: 'B', value: s.B },
-    { quantity: 'gamma', formula: 'gamma', value: s.gamma },
-    { quantity: 'alphaT', formula: 'alphaT', value: s.alphaT },
-  ],
+  // B, γ und α_T gibt es nur, solange der Emitter injiziert (S. 190, 205); gesperrt oder invers
+  // wären es Verhältnisse winziger Ströme ohne Bedeutung (B = −3·10⁵): dann „–“
+  rows: (s) => {
+    const fwd = s.params.UBE > 0 && s.j.nE > 0
+    return [
+      { quantity: 'B', formula: 'B', value: fwd ? s.B : NaN },
+      { quantity: 'gamma', formula: 'gamma', value: fwd ? s.gamma : NaN },
+      { quantity: 'alphaT', formula: 'alphaT', value: fwd ? s.alphaT : NaN },
+    ]
+  },
   marks: (s, c, key) => {
     if (key !== 'UCE') return []
-    const out: { key: string; at: number; label: string }[] = [{ key: 'satBorder', at: s.params.UBE, label: m.marks.satBorder }]
-    const pt = s.params.UBE + s.Upt
-    if (pt > -2 && pt < 10) out.push({ key: 'punch', at: pt, label: m.marks.punch })
     void c
-    return out
+    return [{ key: 'satBorder', at: s.params.UBE, label: m.marks.satBorder }]
   },
   badgeAt: (f) => ({ u: (f.zones[2].u0 + f.zones[2].u1) / 2, bottom: false }),
   readout: (s, f, u) => [
@@ -189,7 +192,16 @@ export const bipolarUI: SimUI<BipolarState> = {
     { q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) },
   ].slice(0, s ? 4 : 0),
   chart: (key, s, p, c, opts) => bipolarChart(key, s, P(p), c, opts.log),
-  mapAxes: ['UBE', 'UBC', 'UCE', 'WB', 'NB', 'NE', 'NC', 'WE', 'WC', 'tau0', 'T'],
+  mapAxes: ['UBE', 'UBC', 'UCE', 'NB', 'NC'],
+  mapPairs: [
+    // die vier Betriebsbereiche (S. 206–211)
+    ['UBE', 'UBC'],
+    ['UBE', 'UCE'],
+    // Lawine am Kollektor über den Dotierungen von Basis und Kollektor (S. 146, 236)
+    ['UCE', 'NC'],
+    ['UCE', 'NB'],
+    ['NB', 'NC'],
+  ],
   mapDefault: ['UBE', 'UBC'],
 }
 
@@ -209,8 +221,14 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         const ys: number[] = []
         for (let i = 0; i <= 72; i++) {
           const UCE = BIPOLAR_UCE.min + ((BIPOLAR_UCE.max - BIPOLAR_UCE.min) * i) / 72
-          const st = evaluateBipolar({ ...prm, UBE, UCE }, c, { quick: true })
+          const q = { ...prm, UBE, UCE }
+          const st = evaluateBipolar(q, c, { quick: true })
           xs.push(UCE)
+          // jenseits der Grenzen der Regler endet die Kennlinie
+          if (!within('bipolar', q, st, c)) {
+            ys.push(NaN)
+            continue
+          }
           ys.push(show(st.j.C))
           top = Math.max(top, st.j.C)
           low = Math.min(low, st.j.C)
@@ -241,9 +259,10 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         const sPos = -1 + (2 * i) / 100
         const UBE = BIPOLAR_UBE.toU(sPos)
         const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
+        const ok = within('bipolar', { ...prm, UBE }, st, c)
         xs.push(sPos)
-        jc.push(log ? Math.max(Math.abs(st.j.C), 1e-20) : st.j.C)
-        jb.push(log ? Math.max(Math.abs(st.j.B), 1e-20) : st.j.B)
+        jc.push(!ok ? NaN : log ? Math.max(Math.abs(st.j.C), 1e-20) : st.j.C)
+        jb.push(!ok ? NaN : log ? Math.max(Math.abs(st.j.B), 1e-20) : st.j.B)
       }
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_BE' : '−U_BE'} in V`, ticks: voltageTicks(BIPOLAR_UBE, [-5, -1, 0, 0.3, 0.6, 0.9]), min: -1, max: 1 },
@@ -263,7 +282,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       for (let i = 0; i <= 80; i++) {
         const UBE = 0.2 + (0.75 * i) / 80
         const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
-        if (st.j.C > 0 && st.B > 0) {
+        if (st.j.C > 0 && st.B > 0 && within('bipolar', { ...prm, UBE }, st, c)) {
           xs.push(st.j.C)
           ys.push(st.B)
         }

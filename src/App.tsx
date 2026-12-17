@@ -28,6 +28,7 @@ import { SIMS, type Sim } from '@/lib/sims'
 import { isRecord, load, save } from '@/lib/storage'
 import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
+import { restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
 import { PANEL_WIDTHS } from '@/lib/layout'
@@ -104,10 +105,13 @@ export default function App() {
     return { link, stored, foreign }
   })
   const [sim, setSim] = useState<Sim>(boot.link?.sim ?? load('sim', 'junction', (v): v is Sim => SIMS.includes(v as Sim)))
-  const [paramsBy, setParamsBy] = useState<Record<Sim, Params>>(() => ({
-    ...INITIALS,
-    ...(boot.link ? { [boot.link.sim]: boot.link.params } : {}),
-  }))
+  // Ein Link jenseits der Grenzen der Regler (ältere Fassung): Spannungen zur Mitte, sonst der Ausgangszustand
+  const [paramsBy, setParamsBy] = useState<Record<Sim, Params>>(() => {
+    const link = boot.link
+    if (!link) return INITIALS
+    const c = withChanges(boot.foreign ? link.constants : boot.stored)
+    return { ...INITIALS, [link.sim]: sanitize(link.sim, link.params, c, INITIALS[link.sim]) }
+  })
   // Hat ein Link Parameter, gelten genau seine Konstanten; die lokal gemerkten bleiben unberührt
   const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.foreign && boot.link ? boot.link.constants : null)
   const [storedConstants, setStoredConstants] = useState<Record<string, number>>(boot.stored)
@@ -167,12 +171,22 @@ export default function App() {
 
   const params = paramsBy[sim]
   const ui = UIS[sim]
+  // Jede Änderung höchstens bis an die Grenzen der Regler (src/lib/limits.ts); dort ein Hinweis, warum
   const setParams = useCallback(
     (patch: Params) => {
       if (Object.keys(patch).length === 0) return
-      setParamsBy((all) => ({ ...all, [sim]: { ...all[sim], ...patch } }))
+      setParamsBy((all) => {
+        const prev = all[sim]
+        const next = restrict(sim, prev, patch, constants)
+        const wanted = { ...prev, ...patch }
+        if (Object.keys(patch).some((k) => next[k] !== wanted[k])) {
+          const why = violatedLimits(sim, wanted, constants)[0]
+          if (why) queueMicrotask(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
+        }
+        return { ...all, [sim]: next }
+      })
     },
-    [sim],
+    [sim, constants],
   )
 
   // Zustand in der Adresse, ohne neuen Eintrag im Verlauf. Gedrosselt: beim Ziehen änderte sie sich

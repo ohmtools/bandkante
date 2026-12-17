@@ -163,7 +163,8 @@ export const PARAMS: { [K in Sim]: readonly ParamSpec[] } = {
     choice('type', 'NB', 'tile', ['npn', 'pnp']),
     log('NE', 'NE', 'head', 1e17, 1e20),
     log('WE', 'WE', 'handle', 0.1e-4, 300e-4),
-    log('NB', 'NB', 'head', 1e15, 1e19),
+    // eine Basis über 10¹⁸ cm⁻³ wäre entartet (N_V ≈ 10¹⁹ cm⁻³, S. 38), kein Transistor des Skripts
+    log('NB', 'NB', 'head', 1e15, 1e18),
     log('WB', 'WB', 'handle', 0.05e-4, 20e-4),
     log('NC', 'NC', 'head', 1e14, 1e18),
     log('WC', 'WC', 'handle', 0.1e-4, 300e-4),

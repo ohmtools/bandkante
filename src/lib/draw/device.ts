@@ -1,7 +1,7 @@
 // Das Bauelement auf Canvas: Gebiete, Ionen, Licht, Leuchten, Teilchen, Lesekopf. Neutrale Gebiete
 // haben die Fläche ihrer Majorität (p orange, n blau) und zeigen die Ionen blass (30 %); in der RLZ
 // fehlt die Fläche, die Ionen stehen voll da.
-import { alpha, drawDot, drawDots, drawFlashes, drawIon, drawReadhead, roundRect, type Palette } from '@/lib/draw/common'
+import { alpha, drawDot, drawDots, drawFlashes, drawIon, drawReadhead, drawSymbol, roundRect, symbolWidth, type Palette } from '@/lib/draw/common'
 import type { DrawnZone, Frame } from '@/lib/frame'
 import type { Dot, Flash } from '@/lib/particles'
 import { SURFACE } from '@/lib/plans'
@@ -23,7 +23,7 @@ export type DeviceScene = {
   readhead?: number | null
   /** Überblenden beim Wechsel des Bauelements (0…1) */
   fade?: number
-  /** Maßpfeil L_n beim Transistor: Anfang und Länge in u, unterbrochen */
+  /** Maßpfeil L_n beim Transistor: Anfang und Länge in u, unterbrochen, mit Formelzeichen */
   arrow?: { u: number; len: number; broken: boolean; label: string }
 }
 
@@ -158,6 +158,12 @@ function drawArrow(ctx: CanvasRenderingContext2D, pal: Palette, a: NonNullable<D
   ctx.lineTo(x1 - 5, y + 3)
   ctx.closePath()
   ctx.fill()
+  // Beschriftung klein und blass: hinter der Spitze, sonst über dem Anfang des Pfeils
+  const size = 11
+  const w = symbolWidth(ctx, a.label, size)
+  const halo = alpha(pal.bg, 0.85)
+  if (x1 + 4 + w <= W - 8) drawSymbol(ctx, pal.mutedFg, a.label, x1 + 4, y + 3, 'left', { size, halo })
+  else drawSymbol(ctx, pal.mutedFg, a.label, x0 + 4, y - 5, 'left', { size, halo })
 }
 
 export type MosScene = {

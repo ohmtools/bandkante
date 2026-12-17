@@ -34,6 +34,7 @@ import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
 import { WELL } from '@/lib/view'
+import { allowed } from '@/lib/limits'
 import type { Sim } from '@/lib/sims'
 import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI } from '@/sims/types'
 
@@ -388,6 +389,9 @@ export function SimRoot(props: Props) {
     for (const s of ui.sources) out[s.key] = ui.marks(state, constants, s.key)
     out.T = ui.marks(state, constants, 'T')
     out.UGS = ui.marks(state, constants, 'UGS')
+    // keine Marke jenseits der Grenzen der Regler: dorthin käme man nicht
+    const now = (state as { params: Params }).params
+    for (const k of Object.keys(out)) out[k] = out[k].filter((mk) => allowed(sim, { ...now, [k]: mk.at }, constants))
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, constants])

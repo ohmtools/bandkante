@@ -2,12 +2,16 @@
 // grob zuerst, Rechnen der Fälle. Läuft im Web Worker (oder ersatzweise im Hauptprogramm).
 import type { Constants, Material } from '@/lib/constants'
 import { MODELS, type Params } from '@/lib/models'
+import { limitsOfState } from '@/lib/limits'
 import { spec } from '@/lib/params'
 import { voltageMap } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
 export const NX = 48
 export const NY = 32
+
+/** Zelle jenseits der Grenzen der Regler (src/lib/limits.ts): dorthin kommt der Punkt nicht */
+export const FORBIDDEN = '-'
 
 /** U_BC als Achse des Transistors: U_CE = U_BE − U_BC */
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
@@ -39,6 +43,12 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
     get: (p) => p[key] as number,
     set: (p, v) => (sim === 'bipolar' && key === 'UBE' && other === 'UBC' ? { ...p, UBE: v, UCE: v - ((p.UBE as number) - (p.UCE as number)) } : { ...p, [key]: v }),
   }
+}
+
+/** Die Partner einer Achse unter den Paaren der Simulation, in der Reihenfolge der Auswahl */
+export function partners(ui: { mapAxes: readonly string[]; mapPairs: readonly (readonly [string, string])[] }, a: string): string[] {
+  const set = new Set(ui.mapPairs.flatMap(([x, y]) => (x === a ? [y] : y === a ? [x] : [])))
+  return ui.mapAxes.filter((k) => set.has(k))
 }
 
 /** Reihenfolge der Zellen: erst jede 8., dann jede 4., 2. und zuletzt jede Zelle */
@@ -98,7 +108,8 @@ export async function computeMap(job: MapJob, report: (cells: string[], done: bo
       p = ax.set(p, ax.fromPos(((k % NX) + 0.5) / NX, constants, mat))
       p = ay.set(p, ay.fromPos((Math.floor(k / NX) + 0.5) / NY, constants, mat))
       try {
-        cells[k] = model.detect(model.evaluate(p, constants, { quick: true }), constants).case
+        const st = model.evaluate(p, constants, { quick: true })
+        cells[k] = limitsOfState(sim, p, st, constants).length ? FORBIDDEN : model.detect(st, constants).case
       } catch {
         cells[k] = ''
       }

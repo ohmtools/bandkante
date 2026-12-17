@@ -1,4 +1,4 @@
-// Die Effekte K1.1 bis K5.16 (Abschnitt 9 bis 12): wo sie im Parameterraum liegen, woran die
+// Die Effekte K1.1 bis K5.15 (Abschnitt 9 bis 12): wo sie im Parameterraum liegen, woran die
 // Erkennung sie erkennt und wohin man schauen soll. Dieselben Parameter benutzen die Tests (jeder
 // Effekt ist allein über die Regler erreichbar) und die Anleitung. Texte stehen in
 // `src/messages.ts` unter dem Schlüssel des Effekts.
@@ -74,22 +74,21 @@ export const BIPOLAR_EFFECTS: Effect<BipolarParams>[] = [
   { id: 'K4.3', key: 'emitterDoping', kind: 'hint', patch: { NE: 1e17, NB: 1e17, UBE: 0.65, UCE: 5 }, lens: 'currents', ref: 'S. 190, 205' },
   { id: 'K4.4', key: 'inverse', kind: 'case', patch: { UBE: 0, UCE: -0.65 }, lens: 'densities', ref: 'S. 210' },
   { id: 'K4.5', key: 'earlyWeak', kind: 'hint', also: ['earlyStrong'], patch: { NB: 1e17, NC: 3e15, UBE: 0.65, UCE: 5 }, chart: 'output', ref: 'S. 201–202, 232' },
-  { id: 'K4.6', key: 'punch', kind: 'case', patch: { NB: 1e15, WB: 1e-4, NC: 3e15, UBE: 0.6, UCE: 10 }, lens: 'field', ref: 'beyond' },
-  { id: 'K4.7', key: 'lowCurrent', kind: 'hint', also: ['highCurrent'], patch: { UBE: 0.4, UCE: 5 }, chart: 'betaIc', ref: 'S. 218' },
-  { id: 'K4.8', key: 'baseLifetime', kind: 'hint', patch: { WB: 20e-4, tau0: 10e-9, UBE: 0.7, UCE: 5 }, lens: 'currents', ref: 'S. 204–205' },
-  { id: 'K4.9', key: 'temperature', kind: 'hint', patch: { T: 400, UBE: 0.65, UCE: 5 }, chart: 'transfer', ref: 'S. 216, 318' },
-  { id: 'K4.10', key: 'fastSlow', kind: 'chart', patch: { WB: 0.2e-4, UBE: 0.65, UCE: 5 }, chart: 'betaF', ref: 'derived: S. 231, 63' },
-  { id: 'K4.11', key: 'pnp', kind: 'hint', patch: { type: 'pnp', UBE: 0.65, UCE: 5 }, lens: 'currents', ref: 'S. 183' },
-  { id: 'K4.12', key: 'avalanche', kind: 'case', patch: { NB: 5e17, NC: 5e17, WB: 1e-4, UBE: 0.65, UCE: 10 }, chart: 'output', ref: 'S. 146, 236' },
+  { id: 'K4.6', key: 'lowCurrent', kind: 'hint', also: ['highCurrent'], patch: { UBE: 0.4, UCE: 5 }, chart: 'betaIc', ref: 'S. 218' },
+  { id: 'K4.7', key: 'baseLifetime', kind: 'hint', patch: { WB: 20e-4, tau0: 10e-9, UBE: 0.7, UCE: 5 }, lens: 'currents', ref: 'S. 204–205' },
+  { id: 'K4.8', key: 'temperature', kind: 'hint', patch: { T: 400, UBE: 0.65, UCE: 5 }, chart: 'transfer', ref: 'S. 216, 318' },
+  { id: 'K4.9', key: 'fastSlow', kind: 'chart', patch: { WB: 0.2e-4, UBE: 0.65, UCE: 5 }, chart: 'betaF', ref: 'derived: S. 231, 63' },
+  { id: 'K4.10', key: 'pnp', kind: 'hint', patch: { type: 'pnp', UBE: 0.65, UCE: 5 }, lens: 'currents', ref: 'S. 183' },
+  { id: 'K4.11', key: 'avalanche', kind: 'case', patch: { NB: 5e17, NC: 5e17, WB: 1e-4, UBE: 0.65, UCE: 6.3 }, chart: 'output', ref: 'S. 146, 236' },
 ]
 
 export const MOSFET_EFFECTS: Effect<MosfetParams>[] = [
   { id: 'K5.1', key: 'surfaceStates', kind: 'chart', patch: { UGS: 0.2, UDS: 0, UBS: 0 }, lens: 'cross', ref: 'S. 287–289, Zusatz MOS S. 73–74' },
   { id: 'K5.2', key: 'cutoff', kind: 'case', patch: { UGS: 0.2, UDS: 1, UBS: 0 }, chart: 'transfer', ref: 'S. 299–300, Zusatz MOS S. 72–73' },
   { id: 'K5.3', key: 'substrate', kind: 'hint', patch: { NA: 1e18, UGS: 2, UDS: 1 }, lens: 'cross', ref: 'S. 321' },
-  { id: 'K5.4', key: 'oxide', kind: 'hint', patch: { dox: 2e-7, UGS: 3, UDS: 1 }, ref: 'S. 280–282' },
+  { id: 'K5.4', key: 'oxide', kind: 'hint', patch: { dox: 2e-7, UGS: 2, UDS: 1 }, ref: 'S. 280–282' },
   { id: 'K5.5', key: 'saturation', kind: 'case', also: ['triode', 'pinch'], patch: { UGS: 1, UDS: 1, UBS: 0 }, lens: 'along', ref: 'S. 266–269' },
-  { id: 'K5.6', key: 'shortChannel', kind: 'hint', patch: { L: 0.05e-4, UGS: 1, UDS: 1 }, chart: 'output', ref: 'S. 279, 304' },
+  { id: 'K5.6', key: 'shortChannel', kind: 'hint', patch: { L: 0.05e-4, UGS: 0.8, UDS: 1 }, chart: 'output', ref: 'S. 279, 304' },
   { id: 'K5.7', key: 'bodyEffect', kind: 'hint', patch: { UBS: -2, UGS: 1, UDS: 1 }, lens: 'cross', ref: 'S. 301–303' },
   { id: 'K5.8', key: 'tempCross', kind: 'hint', patch: { UGS: 1.15, UDS: 1, T: 300 }, chart: 'transfer', ref: 'S. 283, 300' },
   { id: 'K5.9', key: 'pfet', kind: 'hint', patch: { type: 'pfet', UGS: 1, UDS: 1 }, ref: 'S. 260, 63' },
@@ -99,7 +98,6 @@ export const MOSFET_EFFECTS: Effect<MosfetParams>[] = [
   { id: 'K5.13', key: 'interface', kind: 'hint', patch: { UGS: 1, UDS: 0.3 }, ref: 'S. 64' },
   { id: 'K5.14', key: 'vsBipolar', kind: 'chart', patch: { UGS: 1, UDS: 1 }, chart: 'transfer', ref: 'S. 318' },
   { id: 'K5.15', key: 'swapped', kind: 'case', patch: { UGS: 1, UDS: -0.4, UBS: 0 }, chart: 'output', ref: 'beyond' },
-  { id: 'K5.16', key: 'subDiode', kind: 'case', patch: { UGS: 0, UDS: -1, UBS: 0 }, chart: 'output', ref: 'beyond' },
 ]
 
 export const EFFECTS: { [K in Sim]: Effect<never>[] } = {
