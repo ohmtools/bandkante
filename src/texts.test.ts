@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFS } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
 import { FORMULAS } from '@/lib/formulas'
+import { PRESETS } from '@/lib/presets'
 import { QUANTITIES } from '@/lib/quantities'
 import { SIMS } from '@/lib/sims'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar } from '@/lib/sims/bipolar'
@@ -20,6 +21,16 @@ function keysDeep(o: unknown, prefix = ''): string[] {
 describe('Texte', () => {
   it('en und de haben dieselben Schlüssel', () => {
     expect(keysDeep(en).sort()).toEqual(keysDeep(de).sort())
+  })
+
+  it('jede Voreinstellung hat Namen und Beschreibung, und keine mehr', () => {
+    for (const sim of SIMS) {
+      const ids = PRESETS[sim].map((p) => p.id).sort()
+      for (const t of [de, en]) {
+        expect(Object.keys(t.presetList[sim]).sort()).toEqual(ids)
+        for (const id of ids) for (const s of t.presetList[sim][id]) expect(s.length, `${sim}.${id}`).toBeGreaterThan(1)
+      }
+    }
   })
 
   it('jeder Effekt, Fall und Hinweis hat einen Text', () => {

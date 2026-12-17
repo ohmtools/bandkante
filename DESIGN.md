@@ -28,12 +28,20 @@ those files.
   controls (step back, pause, step forward, the speed button with a gauge,
   the ratio with a decimal prefix "1 : 50k" and a chevron; no word "slow motion"), a 1px
   divider, (when constants differ from the defaults) "Constants changed" or,
-  with a warning triangle in `warning`, "Results unreliable"; the sidebar
+  with a warning triangle in `warning`, "Results unreliable"; the presets
+  (icon only, a flask); the sidebar
   buttons (measurement, map, guide) pressed while open, the guide with its
   name; settings last. The header must stay one row: below 1440px the status
   and the guide show only their icon (name in the tooltip) and the speed
-  button leaves out the real time of a process; below 1180px the step buttons
-  move into the speed popover (beside the step size).
+  button leaves out the real time of a process; below 1200px the step buttons
+  move into the speed popover (beside the step size); below 1100px the tabs
+  take the short names of the phone (as on phones sideways).
+- Presets: a menu of a few classic devices and operating points per
+  simulation (`src/lib/presets.ts`), each with its name and one muted line;
+  the first is the initial state, the one set now is ticked. A preset sets
+  all parameters of the simulation (constants, lens and chart stay).
+- On phones the name beside the logo gives way to the buttons: when it does
+  not fit whole, only the logo stays (never "Bandk…").
 - Below, with `GUTTER`: the environment column (84px: thermometer, two tiles,
   link and reset at the bottom), the stage (the rest, at most 1500px
   wide on very wide windows so charts stay readable) and the sidebar.
@@ -42,7 +50,9 @@ those files.
   swatch (n blue, p orange, flipping with npn/pnp and nFET/pFET; the pn
   junction's "p region" is the menu for metal), the lamp (narrower) or the
   gate source in the middle), the device (flex 200, at least 110px), the dimension row (36px),
-  the lens tabs (with a mono hint on the right and the shadow toggle), the
+  the lens tabs (with a mono hint on the right and the shadow toggle; when
+  the tabs do not fit whole, the lens menu of the phone instead, never a tab
+  row that scrolls), the
   lens (flex 250, at least 140px), the badges on the wires and the sources
   (72px).
 - Wires are 1.5px `ring` along the 16px margin of the stage; dots in
@@ -69,6 +79,10 @@ those files.
   in `src/lib/sims/common.ts`), and the voltage axes of the characteristic and
   the map use the same compression, labelled with real voltages.
 - Tiles 84 × 56px; the thermometer a vertical track with K and °C.
+- Nothing but a sidebar, a list or a long text scrolls, and nothing scrolls
+  by accident: no element has a scrollbar it does not need, and the page
+  itself never moves (`src/lib/no-scroll.ts` puts back what the browser
+  shifted to show a focused field, as Safari does above the keyboard).
 - Handles at region edges (at least 44px tall) change the logarithmic value
   and move the edge only by a hint; the transistor's base handle is
   highlighted and moves the base visibly, so a long base looks long.

@@ -87,16 +87,18 @@ export function ParamSlider({
   // n-Substrat des pFET heißt N_D (Gegenstück der Größe)
   const q = QUANTITIES[shownQuantity(sp.quantity, params.type === 'pnp' || params.type === 'pfet')]
   return (
-    <div className={cn('flex min-w-0 flex-col', className)}>
+    // Ist die Spalte zu schmal für Name, Zeichen und Feld (1024 px mit offener Landkarte), weicht der
+    // Name; mit Farbfeld (das das Gebiet nennt) auch das Zeichen. Ein Menü im Namen bleibt als Pfeil.
+    <div className={cn('@container flex min-w-0 flex-col', className)}>
       <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>
         {!compact && (
-          <span className="flex min-w-0 items-center gap-2">
+          <span className={cn('flex min-w-0 items-center gap-2', !title && !swatch && '@max-[9.5rem]:hidden')}>
             {swatch && <Swatch kind={swatch} />}
-            {title ?? <span className="truncate font-medium">{label}</span>}
+            {title ?? <span className={cn('truncate font-medium', swatch && '@max-[9.5rem]:sr-only')}>{label}</span>}
           </span>
         )}
         <span className="flex shrink-0 items-center gap-1.5">
-          <span className="font-math text-sm">
+          <span className={cn('font-math text-sm', swatch && '@max-[9.5rem]:hidden')}>
             <Tex math={q.tex} />
           </span>
           <ValueField
@@ -277,7 +279,9 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
   const Wg = cv(constants, 'Wg', mat)
   const direct = mat === 'GaAs' || mat === 'GaN' || mat === 'AlN'
   return (
-    <div className="flex min-w-0 flex-col">
+    // schmal (1024 px mit offener Landkarte) bleibt vom Namen nur die Lampe, sonst stieße das Feld an
+    // den Regler rechts daneben
+    <div className="@container flex min-w-0 flex-col">
       <div className="flex h-6 items-center justify-between gap-2">
         <Popup
           kind="popover"
@@ -287,8 +291,8 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
           trigger={
             <button type="button" className="-ml-1 flex items-center gap-1 rounded-md px-1 font-medium hover:bg-accent" aria-label={`${m.light}, ${m.photonEnergy}`}>
               <Lamp className="size-4" />
-              {m.light}
-              <ChevronDown className="size-3 text-muted-foreground" />
+              <span className="@max-[8.5rem]:sr-only">{m.light}</span>
+              <ChevronDown className="size-3 text-muted-foreground @max-[8.5rem]:hidden" />
             </button>
           }
         >
@@ -420,8 +424,9 @@ export function TimeBar({
 }) {
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`
   // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
-  // Im Header unter 1180 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover
-  const stepHide = place === 'header' ? 'max-[1179px]:hidden' : undefined
+  // Im Header unter 1200 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover (sonst
+  // reicht auf dem iPad quer, 1194 px, mit „Constants changed“ eine Zeile nicht)
+  const stepHide = place === 'header' ? 'max-[1199px]:hidden' : undefined
   const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
   // Halten wiederholt den Schritt. Der Zeitgeber steht in einem Ref: jeder Schritt rendert neu, ein
   // Zeitgeber im Closure ließe sich danach nicht mehr anhalten.

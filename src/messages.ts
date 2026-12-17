@@ -1,4 +1,5 @@
 import { APP_NAME } from '@/lib/app'
+import type { Sim } from '@/lib/sims'
 import { effectsDe, effectsEn, effectsMirroredDe, effectsMirroredEn, surfaceDe, surfaceEn, type EffectText } from '@/texts/effects'
 import {
   assumptionsDe,
@@ -64,6 +65,41 @@ export const de = {
   linkPrompt: 'Link zum Kopieren:',
   reset: 'Zurücksetzen',
   resetTip: 'Auf den Ausgangszustand zurücksetzen',
+  presets: 'Voreinstellungen',
+  presetList: {
+    crystal: {
+      initial: ['Ausgangszustand', 'n-Si, N_D = 10¹⁶ cm⁻³, 300 K'],
+      intrinsic: ['Eigenleitendes Silizium', 'Si ohne Dotierung'],
+      pSi: ['p-Silizium', 'N_A = 10¹⁶ cm⁻³'],
+      freezeout: ['Störstellenreserve', 'n-Si bei 50 K'],
+      photo: ['Fotoleiter', 'n-Si mit Licht und 2 V'],
+      insulator: ['Isolator', 'SiO₂'],
+    },
+    junction: {
+      initial: ['Ausgangszustand', 'Si-Diode p⁺n, ohne Spannung'],
+      forward: ['Diode in Durchlass', 'U = 0,45 V'],
+      zener: ['Z-Diode', 'hoch dotiert, im Durchbruch bei −5 V'],
+      tunnel: ['Tunneldiode', 'beide Seiten entartet, U = 0,1 V'],
+      schottky: ['Schottky-Diode', 'Metall auf n-Si, U = 0,25 V'],
+      solar: ['Solarzelle', 'mit Licht, U = 0,4 V'],
+      led: ['Leuchtdiode', 'GaAs, U = 1,3 V'],
+    },
+    bipolar: {
+      initial: ['Ausgangszustand', 'npn, aktiv-normal'],
+      pnp: ['pnp-Transistor', 'aktiv-normal'],
+      saturation: ['Sättigung', 'Schalter ein, U_CE = 0,1 V'],
+      cutoff: ['Gesperrt', 'Schalter aus, U_BE = 0'],
+      inverse: ['Inversbetrieb', 'Emitter und Kollektor vertauscht'],
+    },
+    mosfet: {
+      initial: ['Ausgangszustand', 'nFET, Anreicherung, Sättigung'],
+      triode: ['Linearbereich', 'Schalter ein, U_DS = 0,2 V'],
+      cutoff: ['Gesperrt', 'U_GS unter der Schwelle'],
+      pfet: ['pFET', 'Anreicherung, Sättigung'],
+      depletion: ['Verarmungstyp', 'dotierter Kanal, U_GS = 0'],
+      short: ['Kurzkanal', 'L = 0,1 µm'],
+    },
+  } as Record<Sim, Record<string, readonly [string, string]>>,
 
   // Werkbank
   temperature: 'Temperatur',
@@ -408,6 +444,41 @@ export const en: Messages = {
   linkPrompt: 'Link to copy:',
   reset: 'Reset',
   resetTip: 'Reset to the initial state',
+  presets: 'Presets',
+  presetList: {
+    crystal: {
+      initial: ['Initial state', 'n-Si, N_D = 10¹⁶ cm⁻³, 300 K'],
+      intrinsic: ['Intrinsic silicon', 'Si without doping'],
+      pSi: ['p-type silicon', 'N_A = 10¹⁶ cm⁻³'],
+      freezeout: ['Freeze-out', 'n-Si at 50 K'],
+      photo: ['Photoconductor', 'n-Si with light and 2 V'],
+      insulator: ['Insulator', 'SiO₂'],
+    },
+    junction: {
+      initial: ['Initial state', 'Si diode p⁺n, no voltage'],
+      forward: ['Forward-biased diode', 'U = 0,45 V'],
+      zener: ['Zener diode', 'heavily doped, in breakdown at −5 V'],
+      tunnel: ['Tunnel diode', 'both sides degenerate, U = 0,1 V'],
+      schottky: ['Schottky diode', 'metal on n-Si, U = 0,25 V'],
+      solar: ['Solar cell', 'with light, U = 0,4 V'],
+      led: ['Light-emitting diode', 'GaAs, U = 1,3 V'],
+    },
+    bipolar: {
+      initial: ['Initial state', 'npn, forward active'],
+      pnp: ['pnp transistor', 'forward active'],
+      saturation: ['Saturation', 'switch on, U_CE = 0,1 V'],
+      cutoff: ['Cut-off', 'switch off, U_BE = 0'],
+      inverse: ['Reverse active', 'emitter and collector swapped'],
+    },
+    mosfet: {
+      initial: ['Initial state', 'nFET, enhancement, saturation'],
+      triode: ['Linear region', 'switch on, U_DS = 0,2 V'],
+      cutoff: ['Cut-off', 'U_GS below the threshold'],
+      pfet: ['pFET', 'enhancement, saturation'],
+      depletion: ['Depletion mode', 'doped channel, U_GS = 0'],
+      short: ['Short channel', 'L = 0,1 µm'],
+    },
+  },
 
   temperature: 'Temperature',
   material: 'Material',

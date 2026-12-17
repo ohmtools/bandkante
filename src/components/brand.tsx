@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -61,6 +61,49 @@ export function Brand({ name, className }: { name: string; className?: string })
       <Logo className="size-6" />
       {name}
       <span className="font-mono text-xs font-normal text-muted-foreground">v{__APP_VERSION__}</span>
+    </span>
+  )
+}
+
+/**
+ * Der Name neben dem Logo. Auf dem Telefon weicht der linke Teil des Headers den Knöpfen
+ * (ohmtools/design, „App shell“): reicht der Platz nicht für den ganzen Namen, steht nur das Logo da
+ * statt eines abgeschnittenen „Bandk…“, das sich mit dem ersten Knopf berührt. Der Name bleibt für
+ * Bildschirmleser im `<h1>` der Shell.
+ */
+export function BrandName({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [fits, setFits] = useState(true)
+  useLayoutEffect(() => {
+    const name = ref.current
+    const brand = name?.parentElement
+    const row = brand?.parentElement
+    const actions = row?.lastElementChild
+    if (!name || !brand || !row || !actions || actions === brand) return
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(brand).columnGap) || 0
+      const rowGap = parseFloat(getComputedStyle(row).columnGap) || 0
+      // alles im linken Teil außer dem Namen (das Logo)
+      const before = Array.from(brand.children)
+        .filter((c) => c !== name)
+        .reduce((w, c) => w + c.getBoundingClientRect().width + gap, 0)
+      const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - before
+      setFits(name.scrollWidth <= room + 0.5)
+    }
+    const ro = new ResizeObserver(measure)
+    ro.observe(row)
+    ro.observe(actions)
+    measure()
+    void document.fonts?.ready.then(measure)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <span
+      ref={ref}
+      aria-hidden={!fits || undefined}
+      className={cn('font-heading text-base font-semibold whitespace-nowrap', !fits && 'pointer-events-none invisible absolute top-0 left-0')}
+    >
+      {text}
     </span>
   )
 }

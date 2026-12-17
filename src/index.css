@@ -10,3 +10,15 @@
   font-family: KaTeX_Math, "Times New Roman", serif;
   font-style: italic;
 }
+
+/* Bandkante: jede Stufe ist eine Ansicht hoch, die Seite selbst scrollt nie, auch nicht in Safari
+   (dort sonst mit dem Finger oder dem Trackpad, sobald etwas auch nur ein Pixel übersteht). Was
+   der Browser für einen Fokus trotzdem verschiebt, stellt `src/lib/no-scroll.ts` zurück. */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+}

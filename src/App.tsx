@@ -2,7 +2,7 @@ import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, Sl
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
-import { Logo } from '@/components/brand'
+import { BrandName, Logo } from '@/components/brand'
 import { ConstantsSettings } from '@/components/constants-settings'
 import { GuidePanel } from '@/components/guide'
 import { MapPanel } from '@/components/map'
@@ -13,6 +13,7 @@ import { Panel } from '@/components/ohmtools/panel'
 import { useArea, usePanels } from '@/lib/ohmtools/open-state'
 import { languageName } from '@/components/ohmtools/settings'
 import { Views } from '@/components/ohmtools/views'
+import { PresetMenu } from '@/components/presets'
 import { PwaPrompt } from '@/components/pwa-prompt'
 import { AboutSettings, GeneralSettings } from '@/components/settings'
 import { Button } from '@/components/ui/button'
@@ -21,7 +22,7 @@ import { useInstallPrompt } from '@/hooks/use-install-prompt'
 import { getLocale, m } from '@/i18n'
 import { modelWarnings } from '@/lib/checks'
 import { DEFAULTS, changed, sameChanges, validChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
-import { useStep } from '@/lib/ohmtools/steps'
+import { SHORT_QUERY, useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { SIMS, type Sim } from '@/lib/sims'
 import { isRecord, load, save } from '@/lib/storage'
@@ -197,6 +198,8 @@ export default function App() {
   }, [sim, params, lensBy, constantChanges])
 
   const reset = useCallback(() => setParamsBy((all) => ({ ...all, [sim]: INITIALS[sim] })), [sim])
+  // Eine Voreinstellung ersetzt alle Parameter der Simulation
+  const applyPreset = useCallback((p: Params) => setParamsBy((all) => ({ ...all, [sim]: p })), [sim])
 
   // Warnungen der Konstanten
   const changedKeys = changed(constants)
@@ -246,8 +249,13 @@ export default function App() {
     ],
     [installPrompt, constants, constantChanges, setConstantChanges, warnModel, focusConstant, changedKeys.length, unreliable],
   )
-  // Auf dem Telefon stehen die Tabs in der Leiste unten: kurze Namen
-  const views = useMemo(() => SIMS.map((value) => ({ value, label: step === 'narrow' ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [step])
+  // Kurze Namen auf dem Telefon (Tabs in der Leiste unten), quer (der Header legt dort weniger in jeden
+  // Teil) und breit unter 1100 px: sonst hielte die eine Zeile des Headers neben Zeitsteuerung, Status
+  // und Knöpfen die Tabs nicht (Englisch, mit „Constants changed“)
+  const short = useMedia(SHORT_QUERY)
+  const tight = useMedia('(width < 1100px)')
+  const shortNames = step === 'narrow' || short || (step === 'wide' && tight)
+  const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 
   // Breit unter 1440 px und auf dem Telefon nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
   const statusText = unreliable ? m.unreliable : m.constantsChanged
@@ -283,7 +291,7 @@ export default function App() {
         brand={
           <>
             <Logo />
-            <span className="font-heading text-base font-semibold">{m.appTitle}</span>
+            <BrandName text={m.appTitle} />
           </>
         }
         actions={
@@ -295,6 +303,7 @@ export default function App() {
               </>
             )}
             {statusChip}
+            <PresetMenu sim={sim} params={params} apply={applyPreset} />
             <HeaderButton label={m.measurement} pressed={isOpen('measure')} onClick={() => togglePanel('measure')}>
               <ChartLine />
             </HeaderButton>

@@ -20,8 +20,9 @@ sichtbaren Änderung beide lesen.
   Design, dann `add --force`. Die CI prüft sie mit `ohmtools-design check`, oxlint lässt sie aus.
 - Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“): `AppShell`
   außen (Header mit Logo und Name, rechts breit zuerst die Zeitsteuerung, die `SimRoot` per Portal in
-  den Platz aus `App` setzt, dann „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die Knöpfe der
-  Seitenleisten Messung, Landkarte, Anleitung, Einstellungen zuletzt; der Header bleibt einzeilig, siehe
+  den Platz aus `App` setzt, dann „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die
+  Voreinstellungen (`src/lib/presets.ts`, Menü), die Knöpfe der Seitenleisten Messung, Landkarte, Anleitung,
+  Einstellungen zuletzt; der Header bleibt einzeilig, siehe
   `DESIGN.md`). Die vier
   Simulationen (`src/lib/sims.ts`) sind `Views`: ab `compact:` Tabs im Header, auf dem Telefon in der
   Leiste unten (kurze Namen). Messung, Landkarte und Anleitung sind `Panel` mit `usePanels()`

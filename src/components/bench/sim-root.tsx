@@ -1,5 +1,5 @@
 import { ChevronDown, Link2, RotateCcw, SlidersHorizontal } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
@@ -473,50 +473,58 @@ export function SimRoot(props: Props) {
     />
   ))
 
+  // Telefon quer mit höchstens zwei Plaketten: der Aufbau-Knopf steht links in derselben Zeile, die
+  // linke Plakette rückt neben ihn (sonst lag er über σ)
+  const beside = short && ui.badges.length <= 2
   const badges = ui.badges.map((b) => {
     const v = shownScalar(proc.current, b.scalar, clock.t)
     return (
-      <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
+      <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && (beside ? 'left-12' : 'left-0'), b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
         <Badge prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
       </span>
     )
   })
 
+  const lensMenu = (
+    <Popup
+      kind="menu"
+      title={m.lens}
+      checks
+      trigger={
+        <Button variant="outline" size="sm" className="min-w-0 gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
+          <span className="truncate">{lensName(lens)}</span>
+          <ChevronDown className="text-muted-foreground" />
+        </Button>
+      }
+    >
+      {ui.lenses.map((l) => (
+        <PopupItem key={l} checked={l === lens} onSelect={() => props.setLens(l)}>
+          {lensName(l)}
+        </PopupItem>
+      ))}
+    </Popup>
+  )
+  const lensTabList = (
+    <Tabs value={lens} onValueChange={(v) => props.setLens(v as string)} className="min-w-0">
+      <TabsList aria-label={m.lens}>
+        {ui.lenses.map((l) => (
+          <TabsTrigger key={l} value={l}>
+            {lensName(l)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  )
   const lensTabs = (
-    <div className="flex min-w-0 items-center gap-3">
-      {narrow || short ? (
-        // Telefon (hochkant und quer): die Linsen als Menü, damit kein Tab aus dem Bild läuft
-        <Popup
-          kind="menu"
-          title={m.lens}
-          checks
-          trigger={
-            <Button variant="outline" size="sm" className="min-w-0 gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
-              <span className="truncate">{lensName(lens)}</span>
-              <ChevronDown className="text-muted-foreground" />
-            </Button>
-          }
-        >
-          {ui.lenses.map((l) => (
-            <PopupItem key={l} checked={l === lens} onSelect={() => props.setLens(l)}>
-              {lensName(l)}
-            </PopupItem>
-          ))}
-        </Popup>
-      ) : (
-        <Tabs value={lens} onValueChange={(v) => props.setLens(v as string)} className="min-w-0">
-          <TabsList aria-label={m.lens} className="max-w-full overflow-x-auto">
-            {ui.lenses.map((l) => (
-              <TabsTrigger key={l} value={l}>
-                {lensName(l)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      )}
-      <span className="hidden min-w-0 flex-1 truncate text-right font-mono text-xs text-muted-foreground compact:inline">{ui.lensHint(state, lens) ?? ''}</span>
-      <ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} params={params} setParams={(p) => setParams(p, { commit: true })} constants={constants} setConstantChanges={props.setConstantChanges} />
-    </div>
+    <LensRow
+      // Telefon (hochkant und quer) immer das Menü; sonst die Tabs, solange sie ganz in die Zeile passen.
+      // Nie eine Leiste, die scrollt: passt sie nicht (iPad quer mit offener Landkarte), das Menü.
+      tabs={narrow || short ? null : lensTabList}
+      measure={lensTabList}
+      menu={lensMenu}
+      hint={ui.lensHint(state, lens) ?? ''}
+      shadow={<ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} params={params} setParams={(p) => setParams(p, { commit: true })} constants={constants} setConstantChanges={props.setConstantChanges} />}
+    />
   )
 
   const dims = <Dimensions ui={ui} state={state} frame={frameNow} params={params} setParams={setParams} />
@@ -756,7 +764,8 @@ function ContactChoice({ params, setParams }: { params: Params; setParams: SetPa
       trigger={
         // einzeilig: bei 1024 px mit offener Messung brach „p-Gebiet“ um und lag über der Bahn
         <button type="button" className="-mx-1 flex h-6 min-w-0 items-center gap-1 rounded-md px-1 text-left font-medium whitespace-nowrap hover:bg-accent">
-          <span className="truncate">{metal ? m.metal : m.pRegion}</span>
+          {/* in einer schmalen Spalte nur der Pfeil (ParamSlider) */}
+          <span className="truncate @max-[9.5rem]:sr-only">{metal ? m.metal : m.pRegion}</span>
           <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
       }
@@ -776,6 +785,50 @@ function PopupItemsContact({ metal, setParams }: { metal: boolean; setParams: Se
         {m.metal}
       </PopupItem>
     </>
+  )
+}
+
+/**
+ * Zeile über der Linse: die Linsen als Tabs, wenn sie ganz hineinpassen, sonst als Menü; dazu der
+ * Hinweis und der Schatten. Gemessen wird eine unsichtbare Kopie der Tabs in einem Kasten ohne Größe:
+ * so scrollt nichts und nichts ragt hinaus.
+ */
+function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null; measure: ReactNode; menu: ReactNode; hint: string; shadow: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null)
+  const probe = useRef<HTMLDivElement>(null)
+  const side = useRef<HTMLDivElement>(null)
+  const [fits, setFits] = useState(true)
+  const wantTabs = tabs !== null
+  useLayoutEffect(() => {
+    const r = row.current
+    const p = probe.current
+    const sd = side.current
+    if (!r || !p || !sd) return
+    const check = () => {
+      const gap = parseFloat(getComputedStyle(r).columnGap) || 0
+      setFits(p.offsetWidth + gap + sd.offsetWidth <= r.clientWidth)
+    }
+    const ro = new ResizeObserver(check)
+    for (const el of [r, p, sd]) ro.observe(el)
+    check()
+    return () => ro.disconnect()
+  }, [wantTabs])
+  const showTabs = wantTabs && fits
+  return (
+    <div ref={row} className="relative flex min-w-0 items-center gap-3">
+      {tabs !== null && (
+        <div aria-hidden inert className="pointer-events-none invisible absolute top-0 left-0 size-0 overflow-hidden">
+          <div ref={probe} className="w-max">
+            {measure}
+          </div>
+        </div>
+      )}
+      {showTabs ? tabs : menu}
+      <span className="hidden min-w-0 flex-1 truncate text-right font-mono text-xs text-muted-foreground compact:inline">{hint}</span>
+      <div ref={side} className="ml-auto flex shrink-0 compact:ml-0">
+        {shadow}
+      </div>
+    </div>
   )
 }
 
@@ -800,6 +853,8 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
         toInternal={(x) => x * fu.factor}
         fromInternal={(x) => x / fu.factor}
         onChange={(x) => setParams({ [k]: x }, { commit: true })}
+        // ein Eingabefeld, kein abgeleiteter Wert: in der Textfarbe, nicht grau wie die Maßzeile
+        className="text-foreground"
       />
     )
     if (!tex) return f
