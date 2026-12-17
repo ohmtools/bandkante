@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 
+import { SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 
 /**
@@ -87,12 +88,19 @@ export function BrandName({ text }: { text: string }) {
       const before = Array.from(brand.children)
         .filter((c) => c !== name)
         .reduce((w, c) => w + c.getBoundingClientRect().width + gap, 0)
-      const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - before
+      // quer (niedrig) auch, was zwischen ihm und den Knöpfen steht (die Tabs der Simulationen mit dem
+      // Strich davor), mit der Breite seines Inhalts: zu eng geworden, schrumpfte es und läge unter den
+      // Knöpfen. Hochkant rücken die Tabs stattdessen in eine zweite Zeile (AppShell).
+      const between = !matchMedia(SHORT_QUERY).matches ? 0 : Array.from(row.children)
+        .filter((c) => c !== brand && c !== actions && c.getClientRects().length > 0)
+        .reduce((w, c) => w + Math.max(c.getBoundingClientRect().width, c.scrollWidth) + rowGap, 0)
+      const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - before - between
       setFits(name.scrollWidth <= room + 0.5)
     }
     const ro = new ResizeObserver(measure)
     ro.observe(row)
     ro.observe(actions)
+    for (const c of Array.from(row.children)) if (c !== brand && c !== actions) ro.observe(c)
     measure()
     void document.fonts?.ready.then(measure)
     return () => ro.disconnect()

@@ -408,9 +408,9 @@ export function TimeBar({
   place = 'bench',
 }: {
   /**
-   * header: im Header (breit); top: oben in der Werkbank (iPad hochkant), beide mit dem Popover nach
-   * unten; bench: über den Quellen; phone: in der Leiste unten, die Schritte mittig und die
-   * Geschwindigkeit rechts (die Gruppe fügt sich in die Zeile ein)
+   * header: im Header (breit, quer); top: oben in der Werkbank (iPad hochkant); phone: in der ersten
+   * Zeile der Werkbank neben dem Aufbau, die Schritte mittig und die Geschwindigkeit rechts (die Gruppe
+   * fügt sich in die Zeile ein); alle mit dem Popover nach unten. bench: über den Quellen
    */
   place?: 'header' | 'top' | 'bench' | 'phone'
   paused: boolean
@@ -427,8 +427,10 @@ export function TimeBar({
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`
   // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
   // Im Header unter 1200 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover (sonst
-  // reicht auf dem iPad quer, 1194 px, mit „Constants changed“ eine Zeile nicht)
-  const stepHide = place === 'header' ? 'max-[1199px]:hidden' : undefined
+  // reicht auf dem iPad quer, 1194 px, mit „Constants changed“ eine Zeile nicht). Ebenso auf einem
+  // schmalen Telefon neben dem Aufbau-Knopf.
+  const stepHide = place === 'header' ? 'max-[1199px]:hidden' : place === 'phone' ? 'max-[379px]:hidden' : undefined
+  const down = place !== 'bench'
   const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
   // Halten wiederholt den Schritt. Der Zeitgeber steht in einem Ref: jeder Schritt rendert neu, ein
   // Zeitgeber im Closure ließe sich danach nicht mehr anhalten.
@@ -477,19 +479,20 @@ export function TimeBar({
       <Popup
         kind="popover"
         title={m.speed}
-        side={place === 'header' || place === 'top' ? 'bottom' : 'top'}
-        align={place === 'header' || place === 'top' ? 'end' : 'center'}
+        side={down ? 'bottom' : 'top'}
+        align={down ? 'end' : 'center'}
         className="w-[min(36rem,calc(100vw-2rem))]"
         trigger={
           <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs tabular-nums" aria-label={`${m.speed}: ${ratio}${time ? `, ${time}` : ''}${paused ? `, ${m.paused}` : ''}`}>
-            <Gauge aria-hidden />
+            {/* quer im Header ohne: die eine Zeile hält sonst Tabs, Zeit und Knöpfe nicht */}
+            <Gauge aria-hidden className={cn(place === 'header' && 'short:hidden')} />
             {ratio}
             {time && <span className={cn('text-muted-foreground', place === 'header' && 'hidden min-[1440px]:inline')}>· {time}</span>}
             <ChevronDown aria-hidden className="text-muted-foreground" />
           </Button>
         }
       >
-        <SpeedPanel tempo={tempo} setTempo={setTempo} reset={resetTempo} isDefault={isDefault} tauMain={tauMain} onStep={place === 'header' ? onStep : undefined} />
+        <SpeedPanel tempo={tempo} setTempo={setTempo} reset={resetTempo} isDefault={isDefault} tauMain={tauMain} onStep={place === 'header' || place === 'phone' ? onStep : undefined} />
       </Popup>
     </div>
   )

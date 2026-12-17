@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
 import { BrandName, Logo } from '@/components/brand'
@@ -90,6 +90,47 @@ const SIM_SHORT: Record<Sim, () => string> = {
 const inRange = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi
 const isTempo = (v: unknown): v is Tempo =>
   isRecord(v) && inRange(v.slow, 1, 1e13) && inRange(v.step, 0.01, 1) && inRange(v.particles, 0.25, 4) && typeof v.auto === 'boolean'
+
+/**
+ * Quer (niedrig) steht die Zeitsteuerung im Header, solange die eine Zeile (die Shell bricht dort nicht
+ * um) Logo, Tabs, Zeitsteuerung und Knöpfe hält; der Name neben dem Logo weicht zuerst (BrandName).
+ * Auf einem sehr schmalen Telefon quer (iPhone SE, 667 px) bleibt sie in der Werkbank.
+ */
+function useTimeFits(slot: HTMLElement | null, active: boolean): boolean {
+  const [fits, setFits] = useState(true)
+  // Breite der Zeitsteuerung, zuletzt gemessen, solange sie dort stand
+  const width = useRef(160)
+  useLayoutEffect(() => {
+    const actions = slot?.parentElement
+    const row = actions?.parentElement
+    const brand = row?.firstElementChild
+    if (!active || !slot || !actions || !row || !brand) return
+    const measure = () => {
+      const st = getComputedStyle(row)
+      const gap = parseFloat(st.columnGap) || 0
+      const inner = parseFloat(getComputedStyle(actions).columnGap) || 0
+      const room = row.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)
+      const shown = slot.childElementCount > 0
+      if (shown) width.current = slot.offsetWidth
+      const visible = Array.from(row.children).filter((c) => c.getClientRects().length > 0)
+      const middle = visible.filter((c) => c !== brand && c !== actions)
+      const need =
+        (brand.firstElementChild?.getBoundingClientRect().width ?? 0) +
+        middle.reduce((w, c) => w + Math.max(c.getBoundingClientRect().width, c.scrollWidth), 0) +
+        actions.scrollWidth +
+        parseFloat(getComputedStyle(actions).marginRight) +
+        gap * (visible.length - 1) +
+        // die Zeitsteuerung und der Strich danach (1 px, mx-1), je mit dem Abstand der Knöpfe
+        (shown ? 0 : width.current + 9 + 2 * inner)
+      setFits(need <= room + 0.5)
+    }
+    const ro = new ResizeObserver(measure)
+    for (const el of [row, actions, slot, ...Array.from(row.children)]) ro.observe(el)
+    measure()
+    return () => ro.disconnect()
+  }, [slot, active])
+  return !active || fits
+}
 
 export default function App() {
   const installPrompt = useInstallPrompt()
@@ -271,12 +312,16 @@ export default function App() {
   const short = useMedia(SHORT_QUERY)
   const tight = useMedia('(width < 1100px)')
   // breit, aber niedrig (iPad mini quer unter Safaris Leisten): Seitenleisten, die Werkbank aber wie
-  // auf dem Telefon quer (Zeitsteuerung in der Werkbank)
+  // auf dem Telefon quer. Die Zeitsteuerung steht breit und quer im Header (auf dem Telefon quer wie
+  // auf dem Desktop), hochkant oben rechts in der Werkbank.
   const benchWide = step === 'wide' && !short
+  const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
+  const timeFits = useTimeFits(timeSlot, short)
+  const timeInHeader = step === 'wide' || short
   const shortNames = step === 'narrow' || short || (benchWide && tight)
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 
-  // Breit unter 1440 px und auf dem Telefon nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
+  // Breit und quer unter 1440 px und auf dem Telefon nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
   const statusText = unreliable ? m.unreliable : m.constantsChanged
   const statusChip = changedKeys.length > 0 && (
     <Tooltip>
@@ -286,14 +331,13 @@ export default function App() {
         }
       >
         {unreliable ? <AlertTriangle data-icon="inline-start" /> : <Sigma data-icon="inline-start" />}
-        <span className={cn(step === 'narrow' ? 'sr-only' : benchWide ? 'hidden min-[1440px]:inline' : '')}>{statusText}</span>
+        <span className={cn(step === 'narrow' ? 'sr-only' : timeInHeader ? 'hidden min-[1440px]:inline' : '')}>{statusText}</span>
       </TooltipTrigger>
       <TooltipContent>{statusText}</TooltipContent>
     </Tooltip>
   )
 
   const tempo = tempoBy[sim]
-  const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
   const applyGuide = useCallback(
     (patch: Params, lens?: string, chart?: string) => {
       setParams(patch)
@@ -315,10 +359,10 @@ export default function App() {
         }
         actions={
           <>
-            {benchWide && (
+            {timeInHeader && (
               <>
-                <div ref={setTimeSlot} className="flex items-center" />
-                <div aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+                <div ref={setTimeSlot} className="peer flex items-center empty:hidden" />
+                <div aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border peer-empty:hidden" />
               </>
             )}
             {statusChip}
@@ -377,7 +421,7 @@ export default function App() {
           onCopyLink={copyLink}
           onReset={reset}
           openConstant={(k) => openConstants(k)}
-          timeSlot={benchWide ? timeSlot : null}
+          timeSlot={timeInHeader && timeFits ? timeSlot : null}
           shadows={shadowsBy[sim]}
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={

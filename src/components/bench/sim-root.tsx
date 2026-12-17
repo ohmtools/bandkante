@@ -1,4 +1,4 @@
-import { ChevronDown, Link2, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, Link2, RotateCcw, Wrench } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 
 import { Sub } from '@/components/sub'
@@ -432,7 +432,12 @@ export function SimRoot(props: Props) {
     </div>
   )
 
+  // Auf dem Telefon steht das Gate bei den Quellen (unten), nicht im Aufbau: es ist die Spannung,
+  // die man am MOSFET am häufigsten stellt
+  const phone = narrow || short
+  const gateSource = phone && ui.head.some((h) => h.kind === 'gate')
   const head = ui.head.map((h, i) => {
+    if (h.kind === 'gate' && gateSource) return null
     if (h.kind === 'lamp') return <LampControl key={i} sim={sim} params={params} setParams={setParams} constants={constants} />
     if (h.kind === 'gate')
       return (
@@ -465,7 +470,16 @@ export function SimRoot(props: Props) {
   // Die Lampe braucht weniger Platz als die Regler der Gebiete links und rechts
   const headCols = ui.head[1]?.kind === 'lamp' ? 'grid-cols-[1fr_0.7fr_1fr]' : 'grid-cols-3'
 
-  const sources = ui.sources.map((s) => (
+  // Hochkant steht das Gate zuerst über die ganze Breite, darunter die beiden anderen nebeneinander;
+  // quer in der Mitte zwischen ihnen, wie am Bauelement
+  const gateItem = { key: 'UGS', label: () => m.gateVoltage }
+  const sourceList: readonly { key: string; label: () => string }[] = !gateSource
+    ? ui.sources
+    : narrow
+      ? [gateItem, ...ui.sources]
+      : [ui.sources[0], gateItem, ...ui.sources.slice(1)]
+  const gateAt = sourceList.indexOf(gateItem)
+  const sources = sourceList.map((s, i) => (
     <Source
       key={s.key}
       sim={sim}
@@ -476,18 +490,23 @@ export function SimRoot(props: Props) {
       label={s.label()}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
-      ticks={narrow ? [] : flipTicks(sourceTicks(sim, s.key, params, constants), sign)}
-      className={cn(s.at === 'center' ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]', narrow && 'h-14')}
+      // auf dem Telefon (hochkant und quer) ohne Skala: Bauelement und Linse brauchen die Höhe
+      ticks={phone ? [] : flipTicks(sourceTicks(sim, s.key, params, constants), sign)}
+      className={cn(
+        sourceList.length === 1 ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]',
+        i === gateAt && 'mx-auto',
+        phone && 'h-14',
+        // hochkant zu zweit nebeneinander, ein Gate über beiden; der Name weicht, wo er nicht passt
+        narrow && 'max-w-none gap-x-1 px-2',
+        narrow && i === gateAt && 'col-span-2',
+      )}
     />
   ))
 
-  // Telefon quer mit höchstens zwei Plaketten: der Aufbau-Knopf steht links in derselben Zeile, die
-  // linke Plakette rückt neben ihn (sonst lag er über σ)
-  const beside = short && ui.badges.length <= 2
   const badges = ui.badges.map((b) => {
     const v = shownScalar(proc.current, b.scalar, clock.t)
     return (
-      <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && (beside ? 'left-12' : 'left-0'), b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
+      <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
         <Badge prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
       </span>
     )
@@ -599,8 +618,18 @@ export function SimRoot(props: Props) {
   )
 
   const manyBadges = ui.badges.length > 2
-  // Inhalt des Aufbaus aus diesem Rendern (über eine Ref lag er ein Rendern zurück)
-  const setupContent = (
+  // Inhalt des Aufbaus aus diesem Rendern (über eine Ref lag er ein Rendern zurück). Quer (niedrig) in
+  // zwei Spalten, damit er unter den Knopf passt: links Umgebung, rechts die Regler der Gebiete
+  const setupContent = short ? (
+    <div className="grid grid-cols-2 gap-4">
+      <div className="flex flex-col gap-4">
+        <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
+        <div className="grid grid-cols-2 gap-2">{tiles}</div>
+        {linkButtons}
+      </div>
+      <div className="flex flex-col gap-4">{head}</div>
+    </div>
+  ) : (
     <div className="flex flex-col gap-4">
       <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
       <div className="grid grid-cols-2 gap-2">{tiles}</div>
@@ -608,13 +637,29 @@ export function SimRoot(props: Props) {
       {linkButtons}
     </div>
   )
+  // Auf dem Telefon oben links über dem Bauelement, mit Namen: das Symbol der Einstellungen (Header)
+  // ist ein anderes, sonst hielt man beide für dasselbe
   const setupButton = (
-    <Popup kind="popover" title={m.setup} align="start" side="top" className="w-[min(26rem,calc(100vw-2rem))]" trigger={<Button variant="outline" size="icon" className="size-10 compact:size-9" aria-label={m.setup}><SlidersHorizontal /></Button>}>
+    <Popup
+      kind="popover"
+      title={m.setup}
+      align="start"
+      side="bottom"
+      className={short ? 'w-[min(44rem,calc(100vw-2rem))]' : 'w-[min(26rem,calc(100vw-2rem))]'}
+      trigger={
+        <Button variant="outline" size="sm" className="shrink-0 gap-1.5 font-medium">
+          <Wrench aria-hidden />
+          {m.setup}
+          <ChevronDown aria-hidden className="text-muted-foreground" />
+        </Button>
+      }
+    >
       {setupContent}
     </Popup>
   )
-  // Breit steht die Zeitsteuerung im Header (Platz dort von App), sonst über den Quellen
-  const inHeader = wideLayout && !!props.timeSlot
+  // Breit und quer (niedrig) steht die Zeitsteuerung im Header (Platz dort von App), sonst oben rechts
+  // in der Werkbank, gleich unter dem Header
+  const inHeader = (wideLayout || short) && !!props.timeSlot
   // iPad hochkant: oben rechts in der Zeile mit Thermometer und Kacheln
   const onTop = step === 'compact' && !short
   const timeBar = (
@@ -631,24 +676,28 @@ export function SimRoot(props: Props) {
       place={inHeader ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
     />
   )
+  // Telefon hochkant: die erste Zeile der Werkbank, wie die obere Zeile auf dem iPad hochkant
+  // (Aufbau links, Zeit rechts)
+  const topRow = narrow && (
+    <div className="flex shrink-0 items-center justify-between gap-1">
+      {setupButton}
+      {timeBar}
+    </div>
+  )
+  // Plaketten auf den Drähten; die Zeitsteuerung nur hier, wenn sie weder im Header noch oben steht
+  // (ein breites Fenster, bevor App den Platz im Header gesetzt hat)
+  const inBench = !inHeader && !onTop && !narrow
   const timeRow = narrow ? (
-    <div className="flex flex-col gap-2">
-      <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
-        {ui.badges.map((b) => {
-          const v = shownScalar(proc.current, b.scalar, clock.t)
-          return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
-        })}
-      </div>
-      <div className="flex items-center justify-between gap-1">
-        {setupButton}
-        {timeBar}
-      </div>
+    <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
+      {ui.badges.map((b) => {
+        const v = shownScalar(proc.current, b.scalar, clock.t)
+        return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+      })}
     </div>
   ) : (
-    <div className={cn('relative', inHeader || onTop ? 'h-6' : manyBadges ? 'h-[68px]' : 'h-9')}>
+    <div className={cn('relative', !inBench ? 'h-6' : manyBadges ? 'h-[68px]' : 'h-9')}>
       {badges}
-      {short && <div className={cn('absolute left-0', manyBadges ? 'top-8' : 'top-0')}>{setupButton}</div>}
-      {!inHeader && !onTop && <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{timeBar}</div>}
+      {inBench && <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{timeBar}</div>}
     </div>
   )
 
@@ -677,6 +726,7 @@ export function SimRoot(props: Props) {
         </div>
       ) : (
         <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER)}>
+          {topRow}
           {!narrow && !short && (
             <div className="flex shrink-0 items-center gap-4">
               <div className="w-52 shrink-0">
@@ -697,7 +747,9 @@ export function SimRoot(props: Props) {
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="min-h-0 flex-1">{deviceBox}</div>
+                {/* oben links wie auf dem Telefon hochkant, in einer Zeile mit dem Menü der Linse */}
+                <div className="flex shrink-0">{setupButton}</div>
+                <div className="relative min-h-0 flex-1">{deviceBox}</div>
                 <div className="h-8 shrink-0">{dims}</div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -708,7 +760,7 @@ export function SimRoot(props: Props) {
           ) : (
             <>
               {/* die Mindesthöhen gering: ein niedriges Fenster (unter 700 px) passt so ohne Scrollen */}
-              <div className={cn('relative', narrow ? 'min-h-20 shrink grow-0 basis-40' : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
+              <div className={cn('relative', narrow ? 'min-h-20 shrink grow-0 basis-40 [@media(height<700px)]:basis-32' : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
               <div className="h-8 shrink-0">{dims}</div>
               <div className="shrink-0">{lensTabs}</div>
               <div className="min-h-20 flex-[250] compact:min-h-24 compact:[@media(height<800px)]:min-h-18">{lensBox}</div>
@@ -719,14 +771,14 @@ export function SimRoot(props: Props) {
               narrow={
                 <div className="-order-1 flex flex-col gap-2">
                   {timeRow}
-                  <div className="flex flex-col gap-2">{sources}</div>
+                  <div className={cn('grid gap-2', sourceList.length > 1 && 'grid-cols-2')}>{sources}</div>
                 </div>
               }
             />
           ) : (
             <>
               <div className="shrink-0">{timeRow}</div>
-              <div className={cn('flex shrink-0 gap-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
+              <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
             </>
           )}
         </div>

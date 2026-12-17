@@ -10,6 +10,15 @@ those files.
 
 ## Principle
 
+- **The same places on every step.** Time controls at the top right: in the
+  header where its one row holds them (wide, and phones sideways), else in
+  the first row of the bench right under it (iPad and phone upright). The
+  setup of the device (environment, tiles, dopings) at the top left, above
+  the device: shown on the wide and the iPad step, behind the named "Setup"
+  button on phones. The voltages (sources) at the bottom. Settings (the
+  header's sliders icon) and setup (a wrench with its name) never share an
+  icon.
+
 - **Only parameters on the bench.** What one could change on a real device
   (material, doping, widths, recombination centres, voltages, temperature,
   light) sits on the thing it changes. Background values (natural constants,
@@ -245,18 +254,28 @@ stays open while sliders move and updates.
 
 ## Other steps
 
-- **Phone upright**: tabs at the bottom (short names), the badges, the time
-  row and the sources above them in the bar (`ViewControls narrow`). The time
-  row: setup button left, the three step buttons in the middle, the speed
-  button (only the ratio) right. Device 160px high, dimensions, the lens as a
-  menu (no tab may run out of the picture) with the shadow icon on the right,
-  the lens fills the rest. The environment, the tiles and the head row are
-  behind the setup button (a drawer). Sources
+- **Phone upright**: the first row of the bench is the time row, as on the
+  iPad upright: the setup button left ("Setup" with a wrench and a chevron,
+  a drawer), the three step buttons in the middle (below 380px only pause,
+  the steps then in the speed drawer), the speed button (only the ratio)
+  right. Device 160px high (128px under 700px height), dimensions, the lens
+  as a menu (no tab may run out of the picture) with the shadow icon on the
+  right, the lens fills the rest. Tabs at the bottom (short names), the
+  badges and the sources above them in the bar (`ViewControls narrow`). The
+  environment, the tiles and the head row are behind the setup button, but
+  the MOSFET's gate is a source in the bar (the voltage one sets most):
+  first over the whole width, the other two side by side below it; two
+  sources always stand side by side, their names giving way (`Fit`). Sources
   without their scale. Measurement and map are pages of their own, the guide
-  a card above the device.
-- **Phone sideways** (`short:`): device and lens side by side, both on their
-  own x axis over the same device; the lens as a menu, the shadow button
-  only its icon; the setup button in the time row.
+  a card under the time row.
+- **Phone sideways** (`short:`): the time controls in the header as on the
+  desktop (pause and the ratio, without the gauge; the steps in the speed
+  popover); the name beside the logo gives way first, and only where the row
+  still does not hold them (an iPhone SE, 667px) they stay above the
+  sources. Device and lens side by side, both on their own x axis over the
+  same device; above the device the setup button (a popover in two columns),
+  in line with the lens menu; the shadow button only its icon. The sources
+  in one row without their scale, the gate between the other two.
 - **Low and wide.** The design's wide step depends on the width alone
   (user decision 2026-12-17; it needed 700px of height, then 600px):
   sidebars from 1024px at any height. Under 700px height (an iPad in
@@ -264,8 +283,8 @@ stays open while sliders move and updates.
   the workbench of the wide step with lower minimum heights for device and
   lens (96px, 112px). Under 600px (`short:`, an iPad mini there, about
   1133 × 577, or a flat laptop window) the bench of the phone sideways
-  (device and lens side by side, the time row in the bench, the guide in
-  its sidebar) beside the sidebars; in the dimension row a narrow device
+  (device and lens side by side, the time controls in the header, the setup
+  button above the device, the guide in its sidebar) beside the sidebars; in the dimension row a narrow device
   keeps only the base's field.
 - No step ever scrolls the page or the bench: device, lens and the guide card
   shrink before anything overflows (checked down to 500px window height),

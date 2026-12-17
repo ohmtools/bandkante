@@ -19,8 +19,9 @@ sichtbaren Änderung beide lesen.
   <name>…`, erste Zeile nennt die Quelle); nie hier bearbeiten, eine Änderung kommt zuerst ins
   Design, dann `add --force`. Die CI prüft sie mit `ohmtools-design check`, oxlint lässt sie aus.
 - Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“): `AppShell`
-  außen (Header mit Logo und Name, rechts breit zuerst die Zeitsteuerung, die `SimRoot` per Portal in
-  den Platz aus `App` setzt, dann „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die
+  außen (Header mit Logo und Name, rechts breit und quer zuerst die Zeitsteuerung, die `SimRoot` per
+  Portal in den Platz aus `App` setzt (quer nur, solange die Zeile sie hält: `useTimeFits`; hochkant
+  steht sie oben rechts in der Werkbank, auf dem Telefon neben dem Knopf „Aufbau“), dann „Konstanten geändert“ bzw. „Ergebnisse unzuverlässig“, die
   Voreinstellungen (`src/lib/presets.ts`, Menü), die Knöpfe der Seitenleisten Messung, Landkarte, Anleitung,
   Einstellungen zuletzt; der Header bleibt einzeilig, siehe
   `DESIGN.md`). Die vier
