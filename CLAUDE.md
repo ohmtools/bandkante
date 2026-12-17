@@ -31,7 +31,8 @@ sichtbaren Änderung beide lesen.
   Werkbank bedienbar bleibt. Einstellungen sind `Area` (Allgemein, Konstanten, Über). Alles, was sich
   an einem Ding öffnet (Material, Lebensdauer, Photonenenergie, Kanaldotierung, Formel zum Wert,
   Geschwindigkeit, Diagramm und Achsen wählen), ist `Popup`.
-- Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie. Jeder Bereich, der scrollt, ist
+- Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie (auch nicht in Safari: `src/lib/no-scroll.ts`;
+  iPad quer mit Safari-Leisten, unter 700 px hoch: Werkbank wie breit, `LOW_WIDE_QUERY` in `src/lib/layout.ts`). Jeder Bereich, der scrollt, ist
   `relative` (DESIGN.md, „App shell“). Seitenabstand `GUTTER` aus `src/lib/layout.ts`.
 
 ## Aufbau

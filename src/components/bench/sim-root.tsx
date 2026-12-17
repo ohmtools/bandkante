@@ -20,7 +20,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER } from '@/lib/layout'
+import { GUTTER, LOW_WIDE_QUERY } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
 import { fieldUnit, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -96,6 +96,9 @@ export function SimRoot(props: Props) {
   const step = useStep()
   const narrow = step === 'narrow'
   const short = useMedia(SHORT_QUERY)
+  // niedrig und breit (iPad quer in Safari mit Leisten): die Werkbank der breiten Stufe
+  const lowWide = useMedia(LOW_WIDE_QUERY) && step === 'compact'
+  const wideLayout = step === 'wide' || lowWide
 
   // Modell, Erkennung, Bild
   const state = useMemo(() => ui.evaluate(params, constants), [ui, params, constants])
@@ -599,9 +602,9 @@ export function SimRoot(props: Props) {
     </Popup>
   )
   // Breit steht die Zeitsteuerung im Header (Platz dort von App), sonst über den Quellen
-  const inHeader = step === 'wide' && !!props.timeSlot
+  const inHeader = wideLayout && !!props.timeSlot
   // iPad hochkant: oben rechts in der Zeile mit Thermometer und Kacheln
-  const onTop = step === 'compact' && !short
+  const onTop = step === 'compact' && !short && !lowWide
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -637,11 +640,12 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  const wideLayout = step === 'wide'
   return (
     <BenchContext value={bench}>
       {wideLayout ? (
-        <div className={cn('flex min-h-0 flex-1 gap-2 pt-4 pb-3', GUTTER)}>
+        // overflow-hidden: die letzte Sicherung, dass nie die Seite scrollt; die Höhen sind so gewählt,
+        // dass nichts abgeschnitten wird (geprüft bis 600 px Fensterhöhe)
+        <div className={cn('flex min-h-0 flex-1 gap-2 overflow-hidden pt-4 pb-3', GUTTER)}>
           <aside aria-label={m.environment} className="flex w-[84px] shrink-0 flex-col items-center gap-2">
             <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} />
             <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
@@ -650,16 +654,23 @@ export function SimRoot(props: Props) {
           <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
             <div className={cn('grid h-[72px] shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
-            <div className="relative min-h-[110px] flex-[200] px-4">{deviceBox}</div>
+            <div className={cn('relative flex-[200] px-4', lowWide ? 'min-h-24' : 'min-h-[110px]')}>{deviceBox}</div>
             <div className="h-9 shrink-0 px-4">{dims}</div>
             <div className="shrink-0 px-4">{lensTabs}</div>
-            <div className="min-h-[140px] flex-[250] px-4">{lensBox}</div>
+            <div className={cn('flex-[250] px-4', lowWide ? 'min-h-28' : 'min-h-[140px]')}>{lensBox}</div>
             <div className="shrink-0 px-4">{timeRow}</div>
             <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
           </section>
+          {/* niedrig und breit: die Anleitung als Spalte rechts, wie die Seitenleiste der breiten Stufe
+              (als Karte über dem Bauelement bliebe für Bauelement und Linse zu wenig Höhe) */}
+          {props.guide && (
+            <aside aria-label={m.guide} className="relative flex max-h-full w-[300px] shrink-0 flex-col self-start overflow-hidden rounded-lg border bg-card p-3">
+              {props.guide}
+            </aside>
+          )}
         </div>
       ) : (
-        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 pt-3 pb-2', GUTTER)}>
+        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER)}>
           {!narrow && !short && (
             <div className="flex shrink-0 items-center gap-4">
               <div className="w-52 shrink-0">
@@ -674,7 +685,8 @@ export function SimRoot(props: Props) {
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
           {/* Telefon quer: knapp, damit Bauelement und Linse bleiben */}
-          {props.guide && <div className="shrink-0 rounded-lg border bg-card p-3 short:px-3 short:py-1.5">{props.guide}</div>}
+          {/* darf schrumpfen (ihr Text scrollt dann in ihr), damit die Werkbank nie überläuft */}
+          {props.guide && <div className="flex min-h-18 shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5">{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
@@ -689,10 +701,11 @@ export function SimRoot(props: Props) {
             </div>
           ) : (
             <>
-              <div className={cn('relative shrink-0', narrow ? 'h-40' : 'min-h-[160px] flex-[200]')}>{deviceBox}</div>
+              {/* die Mindesthöhen gering: ein niedriges Fenster (unter 700 px) passt so ohne Scrollen */}
+              <div className={cn('relative', narrow ? 'min-h-20 shrink grow-0 basis-40' : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
               <div className="h-8 shrink-0">{dims}</div>
               <div className="shrink-0">{lensTabs}</div>
-              <div className="min-h-[120px] flex-[250]">{lensBox}</div>
+              <div className="min-h-20 flex-[250] compact:min-h-24 compact:[@media(height<800px)]:min-h-18">{lensBox}</div>
             </>
           )}
           {narrow ? (

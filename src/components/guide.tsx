@@ -182,9 +182,9 @@ export function GuidePanel({
   })
 
   return (
-    <div className={compact ? 'flex flex-col gap-2' : 'flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden pb-4'}>
+    <div className={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden pb-4'}>
       {constantsChanged && <p className="text-xs text-warning">{m.constantsInGuide}</p>}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex shrink-0 items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted-foreground">{m.guideStep(index + 1, steps.length)}</span>
         <div className="flex gap-1">
           {/* Einstellen auch auf Telefon und Tablet: sonst gab es Schritt 1 nur über Weiter und Zurück */}
@@ -206,7 +206,7 @@ export function GuidePanel({
           </Button>
         </div>
       </div>
-      <div ref={textRef} className={compact ? 'relative flex max-h-28 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10' : 'flex flex-col gap-2'} aria-live="polite">
+      <div ref={textRef} className={compact ? 'relative flex max-h-28 min-h-0 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10' : 'flex flex-col gap-2'} aria-live="polite">
         <h3 className={compact ? 'flex items-baseline gap-2 font-semibold' : 'flex items-baseline gap-2 text-base font-semibold'}>
           <Sub text={step.title} />
           {step.id && <span className="font-mono text-xs font-normal text-muted-foreground">{step.id}</span>}

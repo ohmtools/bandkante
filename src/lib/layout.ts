@@ -10,3 +10,13 @@ export const LG_QUERY = '(width >= 64rem)'
  */
 export const GUTTER =
   'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]'
+
+/**
+ * Quer, breit, aber unter 700 px hoch: das iPad quer in Safari mit Tab- und Favoritenleiste (etwa
+ * 1194 × 660). Die Stufe ist dort `compact` (`wide` verlangt 700 px Höhe), die Werkbank hochkant
+ * (Zeile mit Thermometer oben) wäre aber höher als das Fenster. Solche Fenster bekommen die Werkbank
+ * der breiten Stufe (Umgebung als Spalte links, Zeitsteuerung im Header, Anleitung als Spalte rechts);
+ * Messung und Landkarte bleiben Blätter von rechts. Unter 600 px gilt `short:` (Bauelement und Linse
+ * nebeneinander).
+ */
+export const LOW_WIDE_QUERY = '(width >= 64rem) and (height >= 600px) and (height < 700px)'

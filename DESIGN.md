@@ -235,6 +235,16 @@ stays open while sliders move and updates.
 - **Phone sideways** (`short:`): device and lens side by side, both on their
   own x axis over the same device; the lens as a menu; the setup button in
   the time row.
+- **Low and wide** (compact, from 1024px wide but under 700px high: an iPad
+  in landscape in Safari with its tab and favourites bars, about 1194 × 660):
+  the workbench of the wide step (environment column, time controls in the
+  header, the guide as a 300px column on the right) with lower minimum
+  heights (device 96px, lens 112px); measurement and map stay sheets
+  (`LOW_WIDE_QUERY` in `src/lib/layout.ts`). The upright bench would be
+  taller than the window.
+- No step ever scrolls the page or the bench: device, lens and the guide card
+  shrink before anything overflows (checked down to 600px window height),
+  and the bench clips as a last resort.
 - **iPad upright** (compact): the stage over the whole width; one row on top
   with the thermometer (horizontal), the tiles, link and reset, and on the
   right the time controls (as in the header on desktop); the head row below;

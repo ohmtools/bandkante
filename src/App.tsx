@@ -29,6 +29,7 @@ import { isRecord, load, save } from '@/lib/storage'
 import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
+import { LOW_WIDE_QUERY } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
@@ -254,7 +255,10 @@ export default function App() {
   // und Knöpfen die Tabs nicht (Englisch, mit „Constants changed“)
   const short = useMedia(SHORT_QUERY)
   const tight = useMedia('(width < 1100px)')
-  const shortNames = step === 'narrow' || short || (step === 'wide' && tight)
+  // niedrig und breit (iPad quer in Safari mit Leisten): Werkbank und Header wie breit (layout.ts)
+  const lowWide = useMedia(LOW_WIDE_QUERY) && step === 'compact'
+  const benchWide = step === 'wide' || lowWide
+  const shortNames = step === 'narrow' || short || (benchWide && tight)
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 
   // Breit unter 1440 px und auf dem Telefon nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
@@ -267,7 +271,7 @@ export default function App() {
         }
       >
         {unreliable ? <AlertTriangle data-icon="inline-start" /> : <Sigma data-icon="inline-start" />}
-        <span className={cn(step === 'narrow' ? 'sr-only' : step === 'wide' ? 'hidden min-[1440px]:inline' : '')}>{statusText}</span>
+        <span className={cn(step === 'narrow' ? 'sr-only' : benchWide ? 'hidden min-[1440px]:inline' : '')}>{statusText}</span>
       </TooltipTrigger>
       <TooltipContent>{statusText}</TooltipContent>
     </Tooltip>
@@ -296,7 +300,7 @@ export default function App() {
         }
         actions={
           <>
-            {step === 'wide' && (
+            {benchWide && (
               <>
                 <div ref={setTimeSlot} className="flex items-center" />
                 <div aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
@@ -358,7 +362,7 @@ export default function App() {
           onCopyLink={copyLink}
           onReset={reset}
           openConstant={(k) => openConstants(k)}
-          timeSlot={step === 'wide' ? timeSlot : null}
+          timeSlot={benchWide ? timeSlot : null}
           shadows={shadowsBy[sim]}
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={
