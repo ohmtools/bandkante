@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="scripts/og/banner-dark.png">
+  <img src="scripts/og/banner-light.png" alt="Bandkante: Halbleiter interaktiv simuliert, vom Kristall bis zum MOSFET">
+</picture>
+
 # Bandkante
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und
@@ -49,6 +54,11 @@ npm run release   # aktuelle Version taggen und den Tag pushen
 `npm install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
 (`scripts/bump-version.mjs`); sie steht in den Einstellungen unter „Über“. Überspringen: `SKIP_VERSION_BUMP=1` oder
 `--no-verify`. Eine von Hand geänderte Version bleibt.
+
+`node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem ohmtools-Design: das Banner
+oben in dieser Datei (`scripts/og/banner-dark.png` und `banner-light.png`, je Farbschema eins) und
+das Vorschaubild `scripts/og/social-preview.png` (1280×640, Logo, Name und das Bänderdiagramm eines pn-Übergangs); das
+Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social preview“ hochgeladen.
 
 ## Deployment
 
