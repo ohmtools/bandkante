@@ -5,6 +5,7 @@ import App from './App.tsx'
 import './index.css'
 import { followLocaleOfOtherTabs, getLocale, m } from '@/i18n'
 import { keepPageInPlace } from '@/lib/no-scroll'
+import { keepFieldsAboveKeyboard } from '@/lib/ohmtools/keyboard'
 
 // Screenreader und Übersetzungsangebote lesen die Sprache der Seite hier ab.
 document.documentElement.lang = getLocale()
@@ -15,6 +16,9 @@ followLocaleOfOtherTabs()
 window.addEventListener('hashchange', () => location.reload())
 // Die Seite scrollt nie, auch nicht, wenn Safari sie für ein Eingabefeld verschiebt
 keepPageInPlace()
+// Das Feld, in das getippt wird, bleibt über der Bildschirmtastatur (auf dem iPad schiebt Safari
+// es nicht zuverlässig darüber)
+keepFieldsAboveKeyboard()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

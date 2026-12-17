@@ -4,7 +4,8 @@
 // beim Eintippen über der Bildschirmtastatur die ganze Seite hoch und lässt sie danach dort stehen,
 // ein Fokus am Rand verschiebt einen abgeschnittenen Kasten. Das hier stellt solche Verschiebungen
 // zurück, sobald nichts mehr eingetippt wird (während des Tippens muss das Feld über der Tastatur
-// bleiben). Bereiche, die scrollen dürfen (`overflow: auto`), bleiben unberührt.
+// bleiben, darum hebt `keepFieldsAboveKeyboard` aus `@/lib/ohmtools/keyboard` die Seite dann an,
+// wo Safari es nicht tut). Bereiche, die scrollen dürfen (`overflow: auto`), bleiben unberührt.
 
 const editing = () => {
   const a = document.activeElement
