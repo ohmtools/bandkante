@@ -23,7 +23,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { partners } from '@/lib/mapgrid'
+import { labelSpots } from '@/lib/mapgrid'
 import type { SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -402,23 +402,38 @@ describe('Ströme-Linse in jedem Betrieb', () => {
 })
 
 describe('Landkarte: nur Paare, die sich lohnen', () => {
-  it('jede Achse gehört zu einem Paar, jedes Paar nennt zwei Achsen, der Standard ist eins', () => {
+  it('jedes Paar nennt zwei Achsen, der Standard ist eins (in derselben Richtung)', () => {
     for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]) {
       const keys = new Set(PARAMS[ui.sim].map((sp) => sp.key).concat(ui.sim === 'bipolar' ? ['UBC'] : []))
-      for (const a of ui.mapAxes) expect(partners(ui, a).length, `${ui.sim}.${a}`).toBeGreaterThan(0)
       for (const [x, y] of ui.mapPairs) {
         expect(x).not.toBe(y)
-        for (const k of [x, y]) {
-          expect(keys.has(k), `${ui.sim}.${k}`).toBe(true)
-          expect(ui.mapAxes).toContain(k)
-        }
+        for (const k of [x, y]) expect(keys.has(k), `${ui.sim}.${k}`).toBe(true)
       }
-      const [x, y] = ui.mapDefault
-      expect(partners(ui, x)).toContain(y)
+      expect(ui.mapPairs.some(([x, y]) => x === ui.mapDefault[0] && y === ui.mapDefault[1])).toBe(true)
       // ein Paar nur einmal, in einer Richtung
       const seen = new Set(ui.mapPairs.map(([a, b]) => [a, b].sort().join('|')))
       expect(seen.size).toBe(ui.mapPairs.length)
     }
+  })
+})
+
+describe('Landkarte: Namen der Gebiete', () => {
+  const nx = 20
+  const ny = 10
+  const grid = (f: (ix: number, iy: number) => string) => Array.from({ length: nx * ny }, (_, k) => f(k % nx, Math.floor(k / nx)))
+  it('zwei getrennte Ecken desselben Falls: je ein Name, jeder in seiner Ecke', () => {
+    // links unten und rechts oben „-“, dazwischen „a“ (der Schwerpunkt aller „-“ läge in „a“)
+    const cells = grid((ix, iy) => (ix + iy < 9 || nx - 1 - ix + (ny - 1 - iy) < 9 ? '-' : 'a'))
+    const spots = labelSpots(cells, nx, ny, 10, 10, () => 30, 7)
+    for (const s of spots) expect(cells[Math.floor(s.y / 10) * nx + Math.floor(s.x / 10)]).toBe(s.key)
+    expect(spots.filter((s) => s.key === '-').length).toBe(2)
+  })
+  it('ein schmales Band: senkrecht; zu klein: kein Name', () => {
+    const cells = grid((ix) => (ix >= 9 && ix <= 11 ? 'b' : 'a'))
+    const spots = labelSpots(cells, nx, ny, 10, 10, (k) => (k === 'b' ? 60 : 40), 7)
+    const b = spots.find((s) => s.key === 'b')
+    expect(b?.vertical).toBe(true)
+    expect(labelSpots(cells, nx, ny, 10, 10, () => 500, 7)).toEqual([])
   })
 })
 

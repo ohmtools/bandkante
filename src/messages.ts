@@ -63,7 +63,7 @@ export const de = {
   copyLink: 'Link kopieren',
   linkCopied: 'Link kopiert',
   limitReached: 'Grenze erreicht',
-  mapForbidden: 'Jenseits der Grenzen',
+  mapForbidden: 'Hier nicht simulierbar',
   limitReasons: {
     current: 'Mehr Strom verträgt das Bauelement nicht (Grenzen der Regler in den Einstellungen).',
     breakdown: 'Dahinter bräche der Basis-Emitter-Übergang in Sperrrichtung durch.',
@@ -343,8 +343,8 @@ export const de = {
   comparedTo: (a: string, b: string) => `${a} im Vergleich zu U/I = ${b}`,
 
   // Landkarte
-  axisX: 'Achse waagrecht',
-  axisY: 'Achse senkrecht',
+  mapAxesTitle: 'Achsen',
+  mapPair: (y: string, x: string) => `${y} über ${x}`,
   youAreHere: 'Du bist hier',
   mapPoint: 'Zustand auf der Landkarte',
   mapDescription: (x: string, y: string, here: string) => `Landkarte über ${x} und ${y}. Aktueller Zustand: ${here}.`,
@@ -454,7 +454,7 @@ export const en: Messages = {
   copyLink: 'Copy link',
   linkCopied: 'Link copied',
   limitReached: 'Limit reached',
-  mapForbidden: 'Beyond the limits',
+  mapForbidden: 'Not simulated here',
   limitReasons: {
     current: 'The device would not take more current (limits of the controls in the settings).',
     breakdown: 'Beyond this the base-emitter junction would break down in reverse.',
@@ -729,8 +729,8 @@ export const en: Messages = {
   vsBipolar: (gm: string, gmb: string) => `MOSFET ${gm}, bipolar transistor at the same current ${gmb} (I_C/U_T).`,
   comparedTo: (a: string, b: string) => `${a} compared with U/I = ${b}`,
 
-  axisX: 'Horizontal axis',
-  axisY: 'Vertical axis',
+  mapAxesTitle: 'Axes',
+  mapPair: (y: string, x: string) => `${y} over ${x}`,
   youAreHere: 'You are here',
   mapPoint: 'State on the map',
   mapDescription: (x: string, y: string, here: string) => `Map over ${x} and ${y}. Current state: ${here}.`,

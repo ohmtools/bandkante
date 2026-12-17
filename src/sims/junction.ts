@@ -205,7 +205,6 @@ export const junctionUI: SimUI<JunctionState> = {
     return out
   },
   chart: (key, s, p, c, opts) => junctionChart(key, s, P(p), c, opts.log),
-  mapAxes: ['U', 'ND', 'NA', 'T', 'light', 'hnu', 'tau0'],
   mapPairs: [
     // Durchbruch und Tunnel über der Dotierung (S. 143–149, 174)
     ['U', 'ND'],

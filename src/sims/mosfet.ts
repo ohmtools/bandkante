@@ -200,7 +200,6 @@ export const mosfetUI: SimUI<MosfetState> = {
     ]
   },
   chart: (key, s, p, c, opts) => mosfetChart(key, s, P(p), c, opts.log),
-  mapAxes: ['UGS', 'UDS', 'UBS', 'dox', 'NA', 'NK', 'T'],
   mapPairs: [
     // Sperrbereich, Triode, Abschnürung, Sättigung (S. 266–269, 299–300)
     ['UGS', 'UDS'],

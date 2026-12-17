@@ -192,17 +192,16 @@ page.
   to two hints), three values that open their formula. While a process with a
   stored solution runs (switching, light), the current over time fades in
   above the effect.
-- **Map of effects**: the two axis menus one under the other (each name
-  whole), the map (cases as light areas, labelled,
-  narrow ones vertically; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
+- **Map of effects**: one menu "Axes" with the pairs of `mapPairs` ("N_B over
+  U_CE", symbols only), the map (cases as light areas, each connected area
+  labelled where it has most room around the name, horizontally if it fits,
+  else vertically, else not at all; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
   with avalanche hatched, others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
   `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
   value as a red pill at the top, "You are here" below. The map uses the same
   detection as the badge, computed in chunks so the bench stays responsive.
-  Only the axis pairs of `mapPairs` (the x menu lists every axis, the y menu
-  only the partners of x; a new x keeps y if it is a partner, else takes the
-  first). Cells beyond the limits of the controls stay empty, hatched in
-  `muted-foreground` 30 % and labelled "Beyond the limits"; the point stops at
+  Cells beyond the limits of the controls stay empty, hatched in
+  `muted-foreground` 30 % and labelled "Not simulated here"; the point stops at
   their edge.
 - **Limits of the controls**: a slider, a field or the map point stops just
   before a setting the model forbids (`src/lib/limits.ts`), with a toast that

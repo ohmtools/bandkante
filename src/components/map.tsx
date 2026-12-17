@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { Fit } from '@/components/fit'
 import { Sub } from '@/components/sub'
@@ -13,7 +13,7 @@ import { effectOf } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, FORBIDDEN, NX, NY, partners, type AxisCore } from '@/lib/mapgrid'
+import { axisCore, FORBIDDEN, labelSpots, NX, NY, type AxisCore } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -21,19 +21,19 @@ import { cn } from '@/lib/utils'
 import type { Params, SimUI } from '@/sims/types'
 
 /** Achse der Landkarte: was sie setzt (lib/mapgrid) und wie sie heißt */
-type AxisDef = AxisCore & { key: string; label: string; short: string; text: (v: number) => string }
+type AxisDef = AxisCore & { key: string; label: string; short: string; sym: string; text: (v: number) => string }
 
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const core = axisCore(sim, key, other)
   if (sim === 'bipolar' && key === 'UBC') {
-    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', text: (v) => `${formatNumber(sign * v)} V` }
+    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', sym: 'U_BC', text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
   // Größe, Formelzeichen und Einheit wie an jeder Achse (beim pnp und pFET die gespiegelten Zeichen)
   const q = shownQuantity(sp.quantity, sign < 0)
   const short = `${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
   const label = `${m.quantityNames[q] ?? key} ${short}`
-  return { ...core, key, label, short, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
+  return { ...core, key, label, short, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
 
@@ -97,6 +97,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     return () => mo.disconnect()
   }, [])
   const cells = useMemo(() => grid?.cells ?? [], [grid])
+  const labelOf = useCallback((k: string) => (k === FORBIDDEN ? m.mapForbidden : (m.effects[`${sim}.${k}`]?.title ?? k)), [sim])
   const keys = useMemo(() => Array.from(new Set(cells.filter(Boolean))), [cells])
   useEffect(() => {
     const cv = canvas.current
@@ -118,7 +119,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
       if (!k) continue
       const ix = i % NX
       const iy = Math.floor(i / NX)
-      // Jenseits der Grenzen: leer, nur schraffiert (über die Zellen hinweg durchgehende Linien)
+      // Hier nicht simulierbar (Grenzen der Regler): leer, nur schraffiert (über die Zellen hinweg durchgehende Linien)
       if (k === FORBIDDEN) {
         const x0 = ix * cw
         const y0 = size.H - (iy + 1) * ch
@@ -167,46 +168,28 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
         ctx.stroke()
       }
     }
-    // Beschriftung im Schwerpunkt jedes Gebiets; schmale senkrecht
+    // Beschriftung je zusammenhängendem Gebiet (ein Fall kann mehrere haben), dort, wo am meisten
+    // Platz um den Text ist: waagrecht, wenn er hineinpasst, sonst senkrecht, sonst keine
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    for (const k of keys) {
-      let sx = 0
-      let sy = 0
-      let n = 0
-      let minX = NX
-      let maxX = 0
-      for (let i = 0; i < cells.length; i++) {
-        if (cells[i] !== k) continue
-        const ix = i % NX
-        sx += ix
-        sy += Math.floor(i / NX)
-        n++
-        minX = Math.min(minX, ix)
-        maxX = Math.max(maxX, ix)
-      }
-      if (n < 6) continue
-      const label = k === FORBIDDEN ? m.mapForbidden : (m.effects[`${sim}.${k}`]?.title ?? k)
-      const tw = ctx.measureText(label).width
-      const narrow = (maxX - minX + 1) * cw < tw + 8
-      // ganz in der Karte: zum Rand hin nach innen gerückt; länger als die Karte, dann gar nicht
-      const along = narrow ? size.H : size.W
-      if (tw + 8 > along) continue
-      const clamp = (v: number, half: number, len: number) => Math.min(len - half - 4, Math.max(half + 4, v))
-      const x = clamp(((sx / n + 0.5) / NX) * size.W, narrow ? 8 : tw / 2, size.W)
-      const y = clamp(size.H - ((sy / n + 0.5) / NY) * size.H, narrow ? tw / 2 : 8, size.H)
+    const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
+    for (const spot of labelSpots(cells, NX, NY, cw, ch, (k) => ctx.measureText(labelOf(k)).width, 7)) {
+      const half = spot.vertical ? { w: 7, h: spot.tw / 2 } : { w: spot.tw / 2, h: 7 }
+      const r = { x0: spot.x - half.w, y0: size.H - spot.y - half.h, x1: spot.x + half.w, y1: size.H - spot.y + half.h }
+      if (placed.some((q) => r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1)) continue
+      placed.push(r)
       ctx.save()
-      ctx.translate(x, y)
-      if (narrow) ctx.rotate(-Math.PI / 2)
+      ctx.translate(spot.x, size.H - spot.y)
+      if (spot.vertical) ctx.rotate(-Math.PI / 2)
       ctx.lineWidth = 3
       ctx.strokeStyle = pal.bg
-      ctx.strokeText(label, 0, 0)
+      ctx.strokeText(labelOf(spot.key), 0, 0)
       ctx.fillStyle = pal.fg
-      ctx.fillText(label, 0, 0)
+      ctx.fillText(labelOf(spot.key), 0, 0)
       ctx.restore()
     }
-  }, [cells, keys, size, sim, theme])
+  }, [cells, keys, size, sim, theme, labelOf])
 
   const px = ax.toPos(ax.get(params), constants, mat)
   const py = ay.toPos(ay.get(params), constants, mat)
@@ -238,44 +221,32 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
   }
   const here = effectText(sim, detected.case, sign < 0)
   const eff = effectOf(sim, detected.case)
-  const axisMenu = (which: 0 | 1) => (
-    <Popup
-      kind="menu"
-      title={which === 0 ? m.axisX : m.axisY}
-      checks
-      trigger={
-        <button type="button" className="flex h-9 min-w-0 items-center gap-1 rounded-md border px-2 text-left text-sm hover:bg-accent">
-          <span className="truncate"><Sub text={(which === 0 ? ax : ay).label} /></span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-        </button>
-      }
-    >
-      {/* x: jede Achse (ohne die der y-Achse); passt die y-Achse nicht dazu, wird sie der erste Partner.
-          y: nur die Partner der x-Achse */}
-      {(which === 0 ? ui.mapAxes.filter((a) => a !== axes[1]) : partners(ui, axes[0])).map((a) => (
-        <PopupItem
-          key={a}
-          checked={axes[which] === a}
-          onSelect={() => setAxes(which === 0 ? [a, partners(ui, a).includes(axes[1]) ? axes[1] : partners(ui, a)[0]] : [axes[0], a])}
-        >
-          <Sub text={axisDef(sim, a, sign).label} />
-        </PopupItem>
-      ))}
-    </Popup>
-  )
+  // y über x, wie „I_C über U_CE“ im Skript
+  const pairText = (x: string, y: string) => m.mapPair(axisDef(sim, y, sign).sym, axisDef(sim, x, sign).sym)
   return (
     <div className="flex flex-col gap-3 pb-4">
-      {/* untereinander: jede Achse ganz lesbar, auch in der schmalen Seitenleiste */}
-      <div className="flex flex-col gap-2">
-        <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
-          {m.axisX}
-          {axisMenu(0)}
-        </label>
-        <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
-          {m.axisY}
-          {axisMenu(1)}
-        </label>
-      </div>
+      {/* ein Menü: jedes Paar, das sich lohnt (src/sims/*.ts, mapPairs) */}
+      <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
+        {m.mapAxesTitle}
+        <Popup
+          kind="menu"
+          title={m.mapAxesTitle}
+          checks
+          trigger={
+            <button type="button" className="flex h-9 min-w-0 items-center gap-1 rounded-md border px-2 text-left text-sm text-foreground hover:bg-accent">
+              <span className="whitespace-nowrap"><Sub text={pairText(axes[0], axes[1])} /></span>
+              <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
+            </button>
+          }
+        >
+          {ui.mapPairs.map(([x, y]) => (
+            <PopupItem key={`${x}|${y}`} checked={axes[0] === x && axes[1] === y} onSelect={() => setAxes([x, y])}>
+              {/* eine Zeile: der Knopf des Telefons legte die Teile sonst mit Abstand nebeneinander */}
+              <span className="whitespace-nowrap"><Sub text={pairText(x, y)} /></span>
+            </PopupItem>
+          ))}
+        </Popup>
+      </label>
       <div className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-1 gap-y-1">
       {/* y-Achse: Titel senkrecht, unten der kleinste, oben der größte Wert */}
       <div className="relative" aria-hidden>

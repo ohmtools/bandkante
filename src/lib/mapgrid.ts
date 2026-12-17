@@ -45,10 +45,82 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
   }
 }
 
-/** Die Partner einer Achse unter den Paaren der Simulation, in der Reihenfolge der Auswahl */
-export function partners(ui: { mapAxes: readonly string[]; mapPairs: readonly (readonly [string, string])[] }, a: string): string[] {
-  const set = new Set(ui.mapPairs.flatMap(([x, y]) => (x === a ? [y] : y === a ? [x] : [])))
-  return ui.mapAxes.filter((k) => set.has(k))
+export type LabelSpot = { key: string; x: number; y: number; vertical: boolean; tw: number }
+
+/**
+ * Wo die Namen der Gebiete stehen: je zusammenhängendem Gebiet (ein Fall kann mehrere haben) an der
+ * Zelle mit dem meisten Platz um den Text, waagrecht, wenn er hineinpasst, sonst senkrecht, sonst
+ * gar nicht. Der Schwerpunkt taugt nicht: bei einem Band oder zwei Ecken läge er außerhalb.
+ * Zellen von unten gezählt, `x`/`y` in Pixeln von links unten; die größten Gebiete zuerst.
+ */
+export function labelSpots(cells: string[], nx: number, ny: number, cw: number, ch: number, width: (key: string) => number, halfH: number): LabelSpot[] {
+  const comp = new Int32Array(nx * ny).fill(-1)
+  const groups: number[][] = []
+  for (let s = 0; s < cells.length; s++) {
+    if (!cells[s] || comp[s] >= 0) continue
+    const g = [s]
+    comp[s] = groups.length
+    for (let j = 0; j < g.length; j++) {
+      const k = g[j]
+      const ix = k % nx
+      for (const n of [ix > 0 ? k - 1 : -1, ix < nx - 1 ? k + 1 : -1, k - nx, k + nx]) {
+        if (n >= 0 && n < cells.length && comp[n] < 0 && cells[n] === cells[s]) {
+          comp[n] = groups.length
+          g.push(n)
+        }
+      }
+    }
+    groups.push(g)
+  }
+  // Läufe im eigenen Gebiet (die Zelle mitgezählt): links, rechts, unten, oben
+  const run = (k: number, dx: number, dy: number) => {
+    let ix = k % nx
+    let iy = Math.floor(k / nx)
+    let n = 0
+    while (ix >= 0 && ix < nx && iy >= 0 && iy < ny && comp[iy * nx + ix] === comp[k]) {
+      n++
+      ix += dx
+      iy += dy
+    }
+    return n
+  }
+  const half = (k: number, horizontal: boolean) => (horizontal ? Math.min(run(k, -1, 0), run(k, 1, 0)) : Math.min(run(k, 0, -1), run(k, 0, 1)))
+  const out: LabelSpot[] = []
+  for (const g of groups.sort((a, b) => b.length - a.length)) {
+    if (g.length < 6) continue
+    const key = cells[g[0]]
+    const tw = width(key)
+    const cx = g.reduce((a, k) => a + (k % nx), 0) / g.length
+    const cy = g.reduce((a, k) => a + Math.floor(k / nx), 0) / g.length
+    let best: { k: number; vertical: boolean; score: number; d: number } | null = null
+    for (const vertical of [false, true]) {
+      // quer zum Text: so viele Nachbarreihen, wie der Text hoch ist
+      const across = Math.ceil(halfH / (vertical ? cw : ch) - 0.5)
+      for (const k of g) {
+        const ix = k % nx
+        const iy = Math.floor(k / nx)
+        let along = Infinity
+        for (let o = -across; o <= across; o++) {
+          const r = vertical ? iy * nx + ix + o : (iy + o) * nx + ix
+          const inside = vertical ? ix + o >= 0 && ix + o < nx : iy + o >= 0 && iy + o < ny
+          if (!inside || comp[r] !== comp[k]) {
+            along = -Infinity
+            break
+          }
+          along = Math.min(along, half(r, !vertical))
+        }
+        const room = (along - 0.5) * (vertical ? ch : cw) - tw / 2 - 4
+        const side = (half(k, vertical) - 0.5) * (vertical ? cw : ch) - halfH
+        if (room < 0 || side < 0) continue
+        const score = Math.min(room, side)
+        const d = (ix - cx) ** 2 + (iy - cy) ** 2
+        if (!best || score > best.score + 1e-9 || (Math.abs(score - best.score) <= 1e-9 && d < best.d)) best = { k, vertical, score, d }
+      }
+      if (best) break
+    }
+    if (best) out.push({ key, x: ((best.k % nx) + 0.5) * cw, y: (Math.floor(best.k / nx) + 0.5) * ch, vertical: best.vertical, tw })
+  }
+  return out
 }
 
 /** Reihenfolge der Zellen: erst jede 8., dann jede 4., 2. und zuletzt jede Zelle */
