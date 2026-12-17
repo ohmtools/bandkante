@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
 import { BrandName, Logo } from '@/components/brand'
@@ -31,7 +31,7 @@ import { fromHash, toHash } from '@/lib/url'
 import { restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
-import { PANEL_WIDTHS } from '@/lib/layout'
+import { PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
@@ -92,44 +92,46 @@ const isTempo = (v: unknown): v is Tempo =>
   isRecord(v) && inRange(v.slow, 1, 1e13) && inRange(v.step, 0.01, 1) && inRange(v.particles, 0.25, 4) && typeof v.auto === 'boolean'
 
 /**
- * Quer (niedrig) steht die Zeitsteuerung im Header, solange die eine Zeile (die Shell bricht dort nicht
- * um) Logo, Tabs, Zeitsteuerung und Knöpfe hält; der Name neben dem Logo weicht zuerst (BrandName).
- * Auf einem sehr schmalen Telefon quer (iPhone SE, 667 px) steht sie oben in der Werkbank neben dem Aufbau.
+ * Wie knapp die Zeitsteuerung im Header steht (`TimeLevel`): alles, die Geschwindigkeit nur mit dem
+ * Verhältnis, ohne Schritte (dann im Popover), gemessen an dem, was die eine Zeile neben Logo, Tabs und
+ * Knöpfen übrig lässt. Quer (niedrig) weicht zuerst der Name neben dem Logo (BrandName); hält die Zeile
+ * sie dann nicht samt ihren Schritten (ein iPhone Pro quer), steht sie oben in der Werkbank neben dem
+ * Aufbau (3), wo sie mehr Platz hat.
  */
-function useTimeFits(slot: HTMLElement | null, active: boolean): boolean {
-  const [fits, setFits] = useState(true)
-  // Breite der Zeitsteuerung, zuletzt gemessen, solange sie dort stand
-  const width = useRef(160)
+function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: boolean): TimeLevel {
+  const [level, setLevel] = useState<TimeLevel>(0)
   useLayoutEffect(() => {
     const actions = slot?.parentElement
     const row = actions?.parentElement
     const brand = row?.firstElementChild
     if (!active || !slot || !actions || !row || !brand) return
     const measure = () => {
+      const widths = timeWidths()
+      if (!widths) return
       const st = getComputedStyle(row)
       const gap = parseFloat(st.columnGap) || 0
       const inner = parseFloat(getComputedStyle(actions).columnGap) || 0
-      const room = row.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)
+      const content = row.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)
+      // Quer gibt der Name nach, sonst behält die Marke ihre Breite (die Shell bricht dort die Tabs um)
+      const brandWidth = short ? (brand.firstElementChild?.getBoundingClientRect().width ?? 0) : brand.getBoundingClientRect().width
+      // die Tabs mit dem Strich davor, auch wenn die Shell sie gerade in eine zweite Zeile gesetzt hat
+      const tabs = row.parentElement?.querySelector('[role=tablist]')
+      const views = tabs ? tabs.scrollWidth + 1 + 2 * gap : 0
+      // die Zeitsteuerung und der Strich danach (1 px, mx-1), je mit dem Abstand der Knöpfe
+      const own = 9 + 2 * inner
       const shown = slot.childElementCount > 0
-      if (shown) width.current = slot.offsetWidth
-      const visible = Array.from(row.children).filter((c) => c.getClientRects().length > 0)
-      const middle = visible.filter((c) => c !== brand && c !== actions)
-      const need =
-        (brand.firstElementChild?.getBoundingClientRect().width ?? 0) +
-        middle.reduce((w, c) => w + Math.max(c.getBoundingClientRect().width, c.scrollWidth), 0) +
-        actions.scrollWidth +
-        parseFloat(getComputedStyle(actions).marginRight) +
-        gap * (visible.length - 1) +
-        // die Zeitsteuerung und der Strich danach (1 px, mx-1), je mit dem Abstand der Knöpfe
-        (shown ? 0 : width.current + 9 + 2 * inner)
-      setFits(need <= room + 0.5)
+      const others = actions.scrollWidth - (shown ? slot.offsetWidth + own : 0) + parseFloat(getComputedStyle(actions).marginRight)
+      const room = content - brandWidth - views - gap - others - own
+      setLevel(pickTimeLevel(widths, room, short))
     }
     const ro = new ResizeObserver(measure)
     for (const el of [row, actions, slot, ...Array.from(row.children)]) ro.observe(el)
+    const speed = document.querySelector('[data-time-speed]')
+    if (speed) ro.observe(speed)
     measure()
     return () => ro.disconnect()
-  }, [slot, active])
-  return !active || fits
+  }, [slot, active, short])
+  return active ? level : 0
 }
 
 export default function App() {
@@ -316,8 +318,8 @@ export default function App() {
   // auf dem Desktop), hochkant oben rechts in der Werkbank.
   const benchWide = step === 'wide' && !short
   const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
-  const timeFits = useTimeFits(timeSlot, short)
   const timeInHeader = step === 'wide' || short
+  const timeLevel = useHeaderTimeLevel(timeSlot, timeInHeader, short)
   const shortNames = step === 'narrow' || short || (benchWide && tight)
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 
@@ -421,7 +423,8 @@ export default function App() {
           onCopyLink={copyLink}
           onReset={reset}
           openConstant={(k) => openConstants(k)}
-          timeSlot={timeInHeader && timeFits ? timeSlot : null}
+          timeSlot={timeInHeader && timeLevel < 3 ? timeSlot : null}
+          timeLevel={timeLevel < 3 ? (timeLevel as 0 | 1 | 2) : 0}
           shadows={shadowsBy[sim]}
           setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
           guide={

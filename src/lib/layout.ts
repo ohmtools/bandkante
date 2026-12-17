@@ -21,3 +21,42 @@ export const PANEL_WIDTHS = {
   map: { min: 300, max: 560, initial: 360 },
   guide: { min: 280, max: 480, initial: 340 },
 } as const
+
+/**
+ * Stufen der Zeitsteuerung, je knapper der Platz: 0 alles (Schritte, Pause, Geschwindigkeit mit Tacho
+ * und Pfeil), 1 der Knopf der Geschwindigkeit nur mit dem Verhältnis, 2 auch ohne die Schritte (dann im
+ * Popover der Geschwindigkeit), 3 nicht an diesem Ort. Die Schritte weichen zuletzt: man braucht sie.
+ */
+export type TimeLevel = 0 | 1 | 2 | 3
+
+/** Breite von Tacho und Pfeil samt Abständen im Knopf der Geschwindigkeit, zuletzt gemessen */
+let trimWidth = 42
+
+/**
+ * Breiten der Zeitsteuerung auf den Stufen 0, 1 und 2, aus dem, was gerade steht (die Knöpfe sind
+ * gleich groß, nur der Text des Verhältnisses ändert sich); `null`, solange sie nirgends steht.
+ */
+export function timeWidths(): [number, number, number] | null {
+  const pause = document.querySelector('[data-time-pause]')
+  const speed = document.querySelector('[data-time-speed]')
+  if (!pause || !speed) return null
+  const p = pause.getBoundingClientRect().width
+  const trim = speed.querySelectorAll('[data-time-trim]')
+  if (trim.length) {
+    const gap = parseFloat(getComputedStyle(speed).columnGap || '0')
+    trimWidth = Array.from(trim).reduce((w, e) => w + e.getBoundingClientRect().width + gap, 0)
+  }
+  const s = speed.getBoundingClientRect().width + (trim.length ? 0 : trimWidth)
+  // drei Knöpfe mit 4 px Abstand, 4 px bis zur Geschwindigkeit
+  const full = 3 * p + 2 * 4 + 4 + s
+  return [full, full - trimWidth, full - trimWidth - 2 * (p + 4)]
+}
+
+/**
+ * Die erste Stufe, die in `room` passt. Darf die Zeitsteuerung woandershin (`canLeave`), steht sie
+ * hier nur mit ihren Schritten (Stufe 0 oder 1), sonst 3; sonst zur Not ohne sie (2).
+ */
+export function pickTimeLevel(widths: readonly number[], room: number, canLeave: boolean): TimeLevel {
+  for (let i = 0; i < (canLeave ? 2 : 3); i++) if (widths[i] <= room + 0.5) return i as TimeLevel
+  return canLeave ? 3 : 2
+}

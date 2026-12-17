@@ -21,7 +21,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER } from '@/lib/layout'
+import { GUTTER, pickTimeLevel, timeWidths } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
 import { fieldUnit, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -69,6 +69,8 @@ type Props = {
   openConstant: (key: string) => void
   /** Platz im Header für die Zeitsteuerung (breit) */
   timeSlot?: HTMLElement | null
+  /** wie knapp sie dort steht (App misst den Header) */
+  timeLevel?: 0 | 1 | 2
   shadows: readonly Shadow[]
   setShadows: (list: Shadow[]) => void
   /** Anleitung als Karte über dem Bauelement (wo sie keine Seitenleiste ist) */
@@ -665,6 +667,9 @@ export function SimRoot(props: Props) {
   // Quer auf einem sehr schmalen Telefon (iPhone SE), wo der Header sie nicht hält: ganz oben in der
   // Werkbank, rechts neben dem Aufbau (wie hochkant), nie zwischen Linse und Quellen
   const besideSetup = short && !inHeader
+  // Neben dem Aufbau (Telefon hochkant, quer ohne Platz im Header): so knapp wie nötig, gemessen
+  const [timeRowEl, setTimeRowEl] = useState<HTMLDivElement | null>(null)
+  const rowLevel = useRowTimeLevel(timeRowEl)
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -678,12 +683,13 @@ export function SimRoot(props: Props) {
       tauMain={tauMain}
       // quer, wenn der Header sie nicht hält: knapp wie dort (nur Pause und Verhältnis), oben neben dem Aufbau
       place={inHeader || besideSetup ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
+      level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup ? rowLevel : 0}
     />
   )
   // Telefon hochkant: die erste Zeile der Werkbank, wie die obere Zeile auf dem iPad hochkant
   // (Aufbau links, Zeit rechts)
   const topRow = narrow && (
-    <div className="flex shrink-0 items-center justify-between gap-1">
+    <div ref={setTimeRowEl} className="flex shrink-0 items-center justify-between gap-1">
       {setupButton}
       {timeBar}
     </div>
@@ -753,7 +759,7 @@ export function SimRoot(props: Props) {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {/* oben links wie auf dem Telefon hochkant, in einer Zeile mit dem Menü der Linse; die
                     Zeitsteuerung rechts daneben, wenn sie nicht in den Header passt */}
-                <div className="flex shrink-0 items-center justify-between gap-1">
+                <div ref={besideSetup ? setTimeRowEl : undefined} className="flex shrink-0 items-center justify-between gap-1">
                   {setupButton}
                   {besideSetup && timeBar}
                 </div>
@@ -795,6 +801,31 @@ export function SimRoot(props: Props) {
       {props.panels(runtime)}
     </BenchContext>
   )
+}
+
+/**
+ * Stufe der Zeitsteuerung in einer Zeile mit dem Aufbau-Knopf vorn (`TimeLevel`, ohne 3): was nach dem
+ * Knopf und 4 px Abstand bleibt
+ */
+function useRowTimeLevel(row: HTMLElement | null): 0 | 1 | 2 {
+  const [level, setLevel] = useState<0 | 1 | 2>(0)
+  useLayoutEffect(() => {
+    if (!row) return
+    const measure = () => {
+      const widths = timeWidths()
+      const setup = row.querySelector(':scope > button')
+      if (!widths || !setup) return
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+      setLevel(pickTimeLevel(widths, row.clientWidth - setup.getBoundingClientRect().width - gap, false) as 0 | 1 | 2)
+    }
+    const ro = new ResizeObserver(measure)
+    ro.observe(row)
+    const speed = row.querySelector('[data-time-speed]')
+    if (speed) ro.observe(speed)
+    measure()
+    return () => ro.disconnect()
+  }, [row])
+  return level
 }
 
 function readValue(q: string, v: number): string {

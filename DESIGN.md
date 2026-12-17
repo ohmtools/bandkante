@@ -42,9 +42,15 @@ those files.
   buttons (measurement, map, guide) pressed while open, the guide with its
   name; settings last. The header must stay one row: below 1440px the status
   and the guide show only their icon (name in the tooltip) and the speed
-  button leaves out the real time of a process; below 1200px the step buttons
-  move into the speed popover (beside the step size); below 1100px the tabs
+  button leaves out the real time of a process; below 1100px the tabs
   take the short names of the phone (as on phones sideways).
+- **The step buttons stay.** Where the time controls stand (header or bench)
+  they give way by measurement, not at fixed widths (`timeWidths`,
+  `pickTimeLevel` in `src/lib/layout.ts`): first the gauge and the chevron
+  of the speed button (only the ratio), only then the step buttons, which
+  then sit in the speed popover beside the step size. On phones sideways
+  the time controls leave the header for the top of the bench rather than
+  lose their steps there.
 - Presets: a menu of a few classic devices and operating points per
   simulation (`src/lib/presets.ts`), each with its name and one muted line;
   the first is the initial state, the one set now is ticked. A preset sets
@@ -263,9 +269,8 @@ stays open while sliders move and updates.
 
 - **Phone upright**: the first row of the bench is the time row, as on the
   iPad upright: the setup button left ("Setup" with a wrench and a chevron,
-  a drawer), the three step buttons in the middle (below 380px only pause,
-  the steps then in the speed drawer), the speed button (only the ratio)
-  right. Device 160px high (128px under 700px height), dimensions, the lens
+  a drawer), the three step buttons in the middle, the speed button right
+  (on narrow phones only the ratio). Device 160px high (128px under 700px height), dimensions, the lens
   as a menu (no tab may run out of the picture) with the shadow icon on the
   right, the lens fills the rest. Tabs at the bottom (short names), the
   badges and the sources above them in the bar (`ViewControls narrow`). The
@@ -276,10 +281,11 @@ stays open while sliders move and updates.
   without their scale. Measurement and map are pages of their own, the guide
   a card under the time row.
 - **Phone sideways** (`short:`): the time controls in the header as on the
-  desktop (pause and the ratio, without the gauge; the steps in the speed
-  popover); the name beside the logo gives way first, and only where the row
-  still does not hold them (an iPhone SE, 667px) they stand at the top of the
-  bench, right of the setup button, as on the phone upright. Never between
+  desktop, with their step buttons; the name beside the logo gives way first,
+  and where the row still does not hold them (an iPhone Pro, an iPhone SE)
+  they stand at the top of the bench, right of the setup button, as on the
+  phone upright (on an iPhone SE without the steps, which then sit in the
+  speed popover). Never between
   the lens and the sources: time belongs to the top of the screen. Device and lens side by side, both on their own x axis over the
   same device; above the device the setup button (a popover in two columns),
   in line with the lens menu; the shadow button only its icon. The sources

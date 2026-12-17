@@ -406,6 +406,7 @@ export function TimeBar({
   realTime,
   tauMain,
   place = 'bench',
+  level = 0,
 }: {
   /**
    * header: im Header (breit, quer); top: oben in der Werkbank (iPad hochkant); phone: in der ersten
@@ -413,6 +414,8 @@ export function TimeBar({
    * fügt sich in die Zeile ein); alle mit dem Popover nach unten. bench: über den Quellen
    */
   place?: 'header' | 'top' | 'bench' | 'phone'
+  /** wie knapp (`TimeLevel`): 1 Geschwindigkeit nur mit dem Verhältnis, 2 auch ohne Schritte (im Popover) */
+  level?: 0 | 1 | 2
   paused: boolean
   onPause: () => void
   onStep: (dir: 1 | -1) => void
@@ -426,10 +429,9 @@ export function TimeBar({
 }) {
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`
   // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
-  // Im Header unter 1200 px nur Pause und Geschwindigkeit; die Schritte stehen dann im Popover (sonst
-  // reicht auf dem iPad quer, 1194 px, mit „Constants changed“ eine Zeile nicht). Ebenso auf einem
-  // schmalen Telefon neben dem Aufbau-Knopf.
-  const stepHide = place === 'header' ? 'max-[1199px]:hidden' : place === 'phone' ? 'max-[379px]:hidden' : undefined
+  // Wo der Platz knapp ist, weichen zuerst Tacho und Pfeil, dann die Schritte (ins Popover); gemessen von
+  // dem, der sie setzt (`timeWidths`, `pickTimeLevel`), nicht an festen Breiten
+  const steps = level < 2
   const down = place !== 'bench'
   const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
   // Halten wiederholt den Schritt. Der Zeitgeber steht in einem Ref: jeder Schritt rendert neu, ein
@@ -466,15 +468,19 @@ export function TimeBar({
   return (
     <div className={cn('flex items-center gap-1', place === 'phone' && 'contents')} role="group" aria-label={m.speed}>
       <div className="flex items-center gap-1">
-      <Button variant="ghost" size="icon" aria-label={m.stepBack} className={stepHide} {...hold(-1)}>
-        <StepBack />
-      </Button>
-      <Button variant="ghost" size="icon" aria-label={paused ? m.play : m.pause} onClick={onPause}>
+      {steps && (
+        <Button variant="ghost" size="icon" aria-label={m.stepBack} {...hold(-1)}>
+          <StepBack />
+        </Button>
+      )}
+      <Button variant="ghost" size="icon" aria-label={paused ? m.play : m.pause} onClick={onPause} data-time-pause>
         {paused ? <Play /> : <Pause />}
       </Button>
-      <Button variant="ghost" size="icon" aria-label={m.stepForward} className={stepHide} {...hold(1)}>
-        <StepForward />
-      </Button>
+      {steps && (
+        <Button variant="ghost" size="icon" aria-label={m.stepForward} {...hold(1)}>
+          <StepForward />
+        </Button>
+      )}
       </div>
       <Popup
         kind="popover"
@@ -483,16 +489,15 @@ export function TimeBar({
         align={down ? 'end' : 'center'}
         className="w-[min(36rem,calc(100vw-2rem))]"
         trigger={
-          <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs tabular-nums" aria-label={`${m.speed}: ${ratio}${time ? `, ${time}` : ''}${paused ? `, ${m.paused}` : ''}`}>
-            {/* quer im Header ohne: die eine Zeile hält sonst Tabs, Zeit und Knöpfe nicht */}
-            <Gauge aria-hidden className={cn(place === 'header' && 'short:hidden')} />
+          <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs tabular-nums" data-time-speed aria-label={`${m.speed}: ${ratio}${time ? `, ${time}` : ''}${paused ? `, ${m.paused}` : ''}`}>
+            {level === 0 && <Gauge aria-hidden data-time-trim />}
             {ratio}
             {time && <span className={cn('text-muted-foreground', place === 'header' && 'hidden min-[1440px]:inline')}>· {time}</span>}
-            <ChevronDown aria-hidden className="text-muted-foreground" />
+            {level === 0 && <ChevronDown aria-hidden data-time-trim className="text-muted-foreground" />}
           </Button>
         }
       >
-        <SpeedPanel tempo={tempo} setTempo={setTempo} reset={resetTempo} isDefault={isDefault} tauMain={tauMain} onStep={place === 'header' || place === 'phone' ? onStep : undefined} />
+        <SpeedPanel tempo={tempo} setTempo={setTempo} reset={resetTempo} isDefault={isDefault} tauMain={tauMain} onStep={steps ? undefined : onStep} />
       </Popup>
     </div>
   )
