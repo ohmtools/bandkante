@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { Sub } from '@/components/sub'
-import { formatRef } from '@/components/bench/fields'
+import { formatRef, ValueField } from '@/components/bench/fields'
 import { lensName } from '@/components/bench/sim-root'
 import { Track } from '@/components/bench/track'
 import { Button } from '@/components/ui/button'
@@ -252,7 +252,20 @@ function AtomBands({ small = false }: { small?: boolean }) {
         <text x={60} y={14} className="fill-[var(--muted-foreground)] text-[11px]">{m.guideEnergy}</text>
         <text x={W - 10} y={H - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">{m.guideStates}</text>
       </svg>
-      <span className="text-xs text-muted-foreground">{m.guideAtomDistance}</span>
+      <div className="flex h-6 items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">{m.guideAtomDistance}</span>
+        <ValueField
+          value={d}
+          display={`${Math.round(d * 100)} %`}
+          label={m.guideAtomDistance}
+          min={0}
+          max={1}
+          unit="%"
+          toInternal={(x) => x / 100}
+          fromInternal={(x) => x * 100}
+          onChange={setD}
+        />
+      </div>
       <Track pos={d} onChange={setD} label={m.guideAtomDistance} valueText={`${Math.round(d * 100)} %`} />
     </div>
   )

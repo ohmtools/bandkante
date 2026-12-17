@@ -72,6 +72,11 @@ those files.
 - Handles at region edges (at least 44px tall) change the logarithmic value
   and move the edge only by a hint; the transistor's base handle is
   highlighted and moves the base visibly, so a long base looks long.
+- Every slider has a value field, also where there is no room for a name:
+  the widths a handle changes are fields in the dimension row (the base as
+  "W_B [field] w_B = …", on narrow rows only the field), the speed popover
+  types the ratio, the real time of a step and the factor, any value in the
+  range, the track then stands between its steps.
 
 ## The device
 

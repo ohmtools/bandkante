@@ -488,9 +488,18 @@ export function TimeBar({
   )
 }
 
+/**
+ * Stelle eines Werts auf einer Bahn mit Stufen: auf einer Stufe genau dort, dazwischen (ein
+ * eingetippter Wert) logarithmisch zwischen den beiden Nachbarn
+ */
 function stepPos(steps: readonly number[], v: number) {
-  const i = steps.indexOf(nearestStep(steps, v))
-  return i / (steps.length - 1)
+  const n = steps.length - 1
+  for (let i = 0; i < n; i++) {
+    const a = steps[i]
+    const b = steps[i + 1]
+    if ((v - a) * (v - b) <= 0) return (i + Math.log(v / a) / Math.log(b / a)) / n
+  }
+  return steps.indexOf(nearestStep(steps, v)) / n
 }
 
 function SpeedPanel({
@@ -529,7 +538,17 @@ function SpeedPanel({
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.slowMotion}</span>
-            <span className="font-mono text-xs">{tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}</span>
+            <span className="flex items-center gap-1.5 font-mono text-xs">
+              1 :
+              <ValueField
+                value={tempo.slow}
+                display={formatPrefixed(tempo.slow)}
+                label={m.slowMotion}
+                min={SLOW_STEPS[0]}
+                max={SLOW_STEPS[SLOW_STEPS.length - 1]}
+                onChange={(x) => setTempo({ slow: x, auto: false })}
+              />
+            </span>
           </div>
           <Track
             pos={stepPos(slowSteps, tempo.slow)}
@@ -547,7 +566,18 @@ function SpeedPanel({
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.stepSize}</span>
             <span className="flex items-center gap-1">
-              <span className="font-mono text-xs">{fmtQ(stepReal, 'tau')}</span>
+              {/* eingetippt wird die echte Zeit eines Schritts, wie sie dasteht (25p, 3e-11) */}
+              <ValueField
+                value={tempo.step}
+                display={fmtQ(stepReal, 'tau')}
+                label={m.stepSize}
+                min={STEP_SIZES[0]}
+                max={STEP_SIZES[STEP_SIZES.length - 1]}
+                unit="s"
+                toInternal={(x) => x * tempo.slow}
+                fromInternal={(x) => x / tempo.slow}
+                onChange={(x) => setTempo({ step: x })}
+              />
               {onStep && (
                 <>
                   <Button variant="ghost" size="icon-sm" aria-label={m.stepBack} onClick={() => onStep(-1)}>
@@ -575,7 +605,14 @@ function SpeedPanel({
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.particlesAndCurrents}</span>
-            <span className="font-mono text-xs">{formatTrim(tempo.particles)}×</span>
+            <ValueField
+              value={tempo.particles}
+              display={`${formatTrim(tempo.particles)}×`}
+              label={m.particlesAndCurrents}
+              min={PARTICLE_FACTORS[0]}
+              max={PARTICLE_FACTORS[PARTICLE_FACTORS.length - 1]}
+              onChange={(x) => setTempo({ particles: x })}
+            />
           </div>
           <Track
             pos={stepPos(PARTICLE_FACTORS, tempo.particles)}

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 
 import { Sub } from '@/components/sub'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
-import { BenchContext, Computed, fmtQ, type BenchValues } from '@/components/bench/fields'
+import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
@@ -22,7 +22,7 @@ import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
 import { GUTTER } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
-import { spec } from '@/lib/params'
+import { fieldUnit, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
 import { Clock, makeProcess, shownFrame, shownScalar, transientStart, type Process } from '@/lib/process'
 import type { TransientStart } from '@/lib/transient'
@@ -519,7 +519,7 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  const dims = <Dimensions ui={ui} state={state} frame={frameNow} />
+  const dims = <Dimensions ui={ui} state={state} frame={frameNow} params={params} setParams={setParams} />
 
   const deviceBox = (
     <CanvasBox c={device} label={`${m.effect}: ${caseTitle}`} className="h-full">
@@ -780,33 +780,70 @@ function PopupItemsContact({ metal, setParams }: { metal: boolean; setParams: Se
 }
 
 /** Maßzeile: echte Weiten unter den Gebieten */
-function Dimensions({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; frame: Frame }) {
+function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown>; state: unknown; frame: Frame; params: Params; setParams: SetParam }) {
   const z = frame.zones
   const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
   const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units)
+  // Weiten, die ein Griff ändert, lassen sich auch eintippen (in µm, mit Präfix: 500n)
+  const field = (k: string, tex?: string) => {
+    const sp = spec(ui.sim, k)
+    const fu = fieldUnit(sp)
+    const v = params[k] as number
+    const f = (
+      <ValueField
+        value={v}
+        display={len(v)}
+        label={m.quantityNames[k] ?? k}
+        min={sp.min}
+        max={sp.max}
+        unit={fu.unit}
+        toInternal={(x) => x * fu.factor}
+        fromInternal={(x) => x / fu.factor}
+        onChange={(x) => setParams({ [k]: x }, { commit: true })}
+      />
+    )
+    if (!tex) return f
+    return (
+      <span className="flex items-center gap-1.5">
+        <Tex math={tex} />
+        {f}
+      </span>
+    )
+  }
   if (ui.sim === 'junction') {
-    const s = state as { w: number; reach: boolean; params: { Wp: number; Wn: number; metal: boolean } }
-    if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: <span>{len(s.params.Wp)}</span> })
+    const s = state as { w: number; reach: boolean; params: { metal: boolean } }
+    if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: field('Wp') })
     items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula={s.reach ? 'wReach' : s.params.metal ? 'wS' : 'w'} quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
-    items.push({ u0: z[2].u0, u1: z[2].u1, node: <span>{len(s.params.Wn)}</span> })
+    items.push({ u0: z[2].u0, u1: z[2].u1, node: field('Wn') })
   } else if (ui.sim === 'bipolar') {
-    const s = state as { wB: number; params: { WE: number; WB: number; WC: number } }
-    items.push({ u0: z[0].u0, u1: z[1].u1, node: <span>{len(s.params.WE)}</span> })
-    items.push({ u0: z[2].u0, u1: Math.max(z[2].u1, z[2].u0 + 0.06), strong: true, node: <Computed formula="wB" quantity="wB" value={s.wB}><Tex math="w_B" /> = {len(s.wB)}</Computed> })
-    items.push({ u0: z[3].u1, u1: z[4].u1, node: <span>{len(s.params.WC)}</span> })
+    const s = state as { wB: number }
+    items.push({ u0: z[0].u0, u1: z[1].u1, node: field('WE') })
+    items.push({
+      u0: z[2].u0,
+      u1: Math.max(z[2].u1, z[2].u0 + 0.06),
+      strong: true,
+      node: (
+        <span className="flex items-center gap-2">
+          {field('WB', 'W_B')}
+          {/* schmal (Telefon) reicht der Platz über der Basis nur für das Feld */}
+          <span className="@max-lg:hidden">
+            <Computed formula="wB" quantity="wB" value={s.wB}><Tex math="w_B" /> = {len(s.wB)}</Computed>
+          </span>
+        </span>
+      ),
+    })
+    items.push({ u0: z[3].u1, u1: z[4].u1, node: field('WC') })
   } else if (ui.sim === 'crystal') {
-    const s = state as { params: { length: number } }
-    items.push({ u0: 0, u1: 1, node: <span><Tex math="l" /> = {len(s.params.length)}</span> })
+    items.push({ u0: 0, u1: 1, node: field('length', 'l') })
   } else {
-    const s = state as { params: { L: number; dox: number } }
-    items.push({ u0: WELL, u1: 1 - WELL, node: <span><Tex math="L" /> = {len(s.params.L)}</span> })
+    items.push({ u0: WELL, u1: 1 - WELL, node: field('L', 'L') })
   }
   return (
-    <div className="relative h-full font-mono text-xs text-muted-foreground">
+    <div className="@container relative h-full font-mono text-xs text-muted-foreground">
       {items.map((it, i) => (
         <span
           key={i}
-          className={cn('absolute top-3 flex justify-center border-t pt-0.5 whitespace-nowrap', it.strong ? 'border-foreground text-foreground' : 'border-ring')}
+          className={cn('absolute top-1.5 flex justify-center border-t pt-1 whitespace-nowrap', it.strong ? 'border-foreground text-foreground' : 'border-ring')}
           style={{ left: `${it.u0 * 100}%`, width: `${(it.u1 - it.u0) * 100}%` }}
         >
           {it.node}
@@ -1030,7 +1067,9 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0">
       {geo && (
-        <svg ref={svgRef} width={geo.W} height={geo.H} className="absolute inset-0">
+        // Der Draht der Source (des Emitters) läuft unter den Quellen zum Knoten, also unterhalb der
+        // Fläche, im Abstand zum Rand der Werkbank: nicht abschneiden
+        <svg ref={svgRef} width={geo.W} height={geo.H} className="absolute inset-0 overflow-visible">
           {paths.map((p, i) => (
             <g key={i}>
               <path d={p.d} fill="none" stroke="var(--ring)" strokeWidth="1.5" />
