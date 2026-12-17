@@ -278,8 +278,9 @@ stays open while sliders move and updates.
 - **Phone sideways** (`short:`): the time controls in the header as on the
   desktop (pause and the ratio, without the gauge; the steps in the speed
   popover); the name beside the logo gives way first, and only where the row
-  still does not hold them (an iPhone SE, 667px) they stay above the
-  sources. Device and lens side by side, both on their own x axis over the
+  still does not hold them (an iPhone SE, 667px) they stand at the top of the
+  bench, right of the setup button, as on the phone upright. Never between
+  the lens and the sources: time belongs to the top of the screen. Device and lens side by side, both on their own x axis over the
   same device; above the device the setup button (a popover in two columns),
   in line with the lens menu; the shadow button only its icon. The sources
   in one row without their scale, the gate between the other two.

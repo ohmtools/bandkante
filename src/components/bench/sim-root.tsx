@@ -662,6 +662,9 @@ export function SimRoot(props: Props) {
   const inHeader = (wideLayout || short) && !!props.timeSlot
   // iPad hochkant: oben rechts in der Zeile mit Thermometer und Kacheln
   const onTop = step === 'compact' && !short
+  // Quer auf einem sehr schmalen Telefon (iPhone SE), wo der Header sie nicht hält: ganz oben in der
+  // Werkbank, rechts neben dem Aufbau (wie hochkant), nie zwischen Linse und Quellen
+  const besideSetup = short && !inHeader
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -673,7 +676,8 @@ export function SimRoot(props: Props) {
       isDefault={props.tempoDefault}
       realTime={realTime}
       tauMain={tauMain}
-      place={inHeader ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
+      // quer, wenn der Header sie nicht hält: knapp wie dort (nur Pause und Verhältnis), oben neben dem Aufbau
+      place={inHeader || besideSetup ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
     />
   )
   // Telefon hochkant: die erste Zeile der Werkbank, wie die obere Zeile auf dem iPad hochkant
@@ -686,7 +690,7 @@ export function SimRoot(props: Props) {
   )
   // Plaketten auf den Drähten; die Zeitsteuerung nur hier, wenn sie weder im Header noch oben steht
   // (ein breites Fenster, bevor App den Platz im Header gesetzt hat)
-  const inBench = !inHeader && !onTop && !narrow
+  const inBench = !inHeader && !onTop && !narrow && !short
   const timeRow = narrow ? (
     <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
       {ui.badges.map((b) => {
@@ -747,8 +751,12 @@ export function SimRoot(props: Props) {
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                {/* oben links wie auf dem Telefon hochkant, in einer Zeile mit dem Menü der Linse */}
-                <div className="flex shrink-0">{setupButton}</div>
+                {/* oben links wie auf dem Telefon hochkant, in einer Zeile mit dem Menü der Linse; die
+                    Zeitsteuerung rechts daneben, wenn sie nicht in den Header passt */}
+                <div className="flex shrink-0 items-center justify-between gap-1">
+                  {setupButton}
+                  {besideSetup && timeBar}
+                </div>
                 <div className="relative min-h-0 flex-1">{deviceBox}</div>
                 <div className="h-8 shrink-0">{dims}</div>
               </div>

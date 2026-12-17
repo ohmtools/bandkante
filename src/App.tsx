@@ -94,7 +94,7 @@ const isTempo = (v: unknown): v is Tempo =>
 /**
  * Quer (niedrig) steht die Zeitsteuerung im Header, solange die eine Zeile (die Shell bricht dort nicht
  * um) Logo, Tabs, Zeitsteuerung und Knöpfe hält; der Name neben dem Logo weicht zuerst (BrandName).
- * Auf einem sehr schmalen Telefon quer (iPhone SE, 667 px) bleibt sie in der Werkbank.
+ * Auf einem sehr schmalen Telefon quer (iPhone SE, 667 px) steht sie oben in der Werkbank neben dem Aufbau.
  */
 function useTimeFits(slot: HTMLElement | null, active: boolean): boolean {
   const [fits, setFits] = useState(true)
