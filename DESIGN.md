@@ -85,7 +85,8 @@ those files.
   shifted to show a focused field, as Safari does above the keyboard). While
   typing, a field the on-screen keyboard would cover lifts the whole page just
   enough to show it with its range below, and the page drops back after;
-  Safari alone does not do this reliably on the iPad.
+  Safari alone does not do this reliably on the iPad (the design's
+  `keepFieldsAboveKeyboard`).
 - Handles at region edges (at least 44px tall) change the logarithmic value
   and move the edge only by a hint; the transistor's base handle is
   highlighted and moves the base visibly, so a long base looks long.
