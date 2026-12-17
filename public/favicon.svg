@@ -1,15 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="76 66 360 360" width="512" height="512">
-  <!-- `logo.svg` ohne Hintergrund. Ein schwarzer Saum hinter den weißen Bandkanten hält sie auf
-       hellen Tab-Leisten sichtbar. -->
-  <g fill="none" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 52 380 380" width="512" height="512">
+  <!-- `logo.svg`, auf das Zeichen beschnitten und ohne Schatten. Ein schwarzer Saum hinter
+       der Tinte hält sie auf hellen Tab-Leisten und Taskleisten sichtbar; daraus entstehen auch
+       die `any`-Symbole des Manifests. -->
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
+    <linearGradient id="dim" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#B4B4B4"/><stop offset="1" stop-color="#8F8F8F"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DF6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+  </defs>
+  <g transform="translate(0 -12)" fill="none" stroke-linecap="round">
     <!-- Saum -->
-    <path d="M96 150H190C246 150 266 220 322 220H416M96 240H190C246 240 266 310 322 310H416" stroke="#000000" stroke-width="36"/>
-    <path d="M96 230H416" stroke="#7C3AED" stroke-width="8" stroke-dasharray="20 16"/>
-    <path d="M96 150H190C246 150 266 220 322 220H416" stroke="#FAFAFA" stroke-width="16"/>
-    <path d="M96 240H190C246 240 266 310 322 310H416" stroke="#FAFAFA" stroke-width="16"/>
-    <circle cx="140" cy="272" r="15" stroke="#F97316" stroke-width="9"/>
-    <circle cx="372" cy="190" r="19" fill="#2563EB"/>
-    <path d="M256 368V132" stroke="#DC2626" stroke-width="10"/>
-    <circle cx="256" cy="122" r="22" fill="#DC2626"/>
+    <path d="M112 296H190C246 296 266 376 322 376H400" stroke="#000000" stroke-width="44"/>
+    <path d="M112 176H190C246 176 266 256 322 256H400" stroke="#000000" stroke-width="64"/>
+    <circle cx="112" cy="176" r="44" fill="#000000"/>
+    <path d="M112 296H190C246 296 266 376 322 376H400" stroke="url(#dim)" stroke-width="20"/>
+    <path d="M112 176H190C246 176 266 256 322 256H400" stroke="url(#ink)" stroke-width="36"/>
+    <circle cx="112" cy="176" r="30" fill="url(#ink)"/>
+    <circle cx="400" cy="256" r="30" fill="url(#red)"/>
+    <circle cx="340" cy="202" r="22" fill="url(#blue)"/>
+    <circle cx="172" cy="342" r="16" stroke="url(#orange)" stroke-width="11"/>
   </g>
 </svg>

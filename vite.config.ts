@@ -49,14 +49,17 @@ export default defineConfig({
         background_color: '#000000',
         theme_color: '#000000',
         categories: ['education', 'science'],
-        // Das SVG für Browser, die eines nehmen; PNGs für Android-Browser ohne SVG; ein randloses
-        // maskable, sonst setzt Android das Symbol auf eine weiße Platte. iOS liest nichts davon
-        // (`apple-touch-icon` in index.html). Alle aus `npm run icons`.
+        // `any` (Windows, Desktop-Browser): das Zeichen ohne Hintergrund mit schwarzem Saum, als
+        // SVG und als PNG für Browser ohne SVG-Symbole; ein randloses maskable auf der dunklen
+        // Material-Fläche, sonst setzt Android das Symbol auf eine weiße Platte; monochrome für
+        // Androids eingefärbte Symbole. iOS liest nichts davon (`apple-touch-icon` in index.html).
+        // Die PNGs aus `npm run icons`.
         icons: [
-          { src: 'logo.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
         ],
       },
       workbox: {
@@ -72,6 +75,8 @@ export default defineConfig({
           '**/geist-mono-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           'apple-touch-icon.png',
           'icon-*.png',
+          // Die Quelle der Symbole; die App zeichnet ihre eigene Kopie (`Logo`).
+          'logo.svg',
         ],
         runtimeCaching: [
           {

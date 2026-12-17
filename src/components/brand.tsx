@@ -1,8 +1,54 @@
+import { useId } from 'react'
+
 import { cn } from '@/lib/utils'
 
-/** Das Logo der App (dasselbe wie das App-Symbol). */
+/**
+ * Das Logo der App (`public/logo.svg`, hier gezeichnet, damit es ohne Abruf da ist): das Zeichen
+ * ohne Hintergrund, auf es beschnitten. Die Tinte ist die Textfarbe mit Licht von oben auf beiden
+ * Gründen (das hellere Ende ist oben), der Schatten ist auf dem hellen schwächer.
+ */
 export function Logo({ className }: { className?: string }) {
-  return <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className={cn('size-7 shrink-0', className)} />
+  const id = useId()
+  return (
+    <svg aria-hidden viewBox='78 76 356 356' className={cn('size-7 shrink-0', className)}>
+      <defs>
+        <linearGradient id={`${id}ink`} gradientUnits='userSpaceOnUse' x1='0' y1='96' x2='0' y2='416'>
+          <stop offset='0' stopColor='currentColor' className='[stop-opacity:0.8] dark:[stop-opacity:1]' />
+          <stop offset='1' stopColor='currentColor' className='dark:[stop-opacity:0.86]' />
+        </linearGradient>
+        <linearGradient id={`${id}dim`} gradientUnits='userSpaceOnUse' x1='0' y1='96' x2='0' y2='416'>
+          <stop offset='0' stopColor='currentColor' className='[stop-opacity:0.5] dark:[stop-opacity:0.7]' />
+          <stop offset='1' stopColor='currentColor' className='[stop-opacity:0.6] dark:[stop-opacity:0.56]' />
+        </linearGradient>
+        <linearGradient id={`${id}red`} x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stopColor='#F04444' />
+          <stop offset='1' stopColor='#C81E1E' />
+        </linearGradient>
+        <linearGradient id={`${id}orange`} x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stopColor='#FB923C' />
+          <stop offset='1' stopColor='#EA580C' />
+        </linearGradient>
+        <linearGradient id={`${id}blue`} x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stopColor='#4C8DF6' />
+          <stop offset='1' stopColor='#1D4ED8' />
+        </linearGradient>
+      </defs>
+      <g transform='translate(0 -12)' fill='none' strokeLinecap='round'>
+        <g className='opacity-[0.14] dark:opacity-[0.32]' transform='translate(0 8)'>
+          <path d='M112 176H190C246 176 266 256 322 256H400' stroke='#000000' strokeWidth='36' />
+          <circle cx='112' cy='176' r='30' fill='#000000' />
+          <circle cx='400' cy='256' r='30' fill='#000000' />
+          <circle cx='340' cy='202' r='22' fill='#000000' />
+        </g>
+        <path d='M112 296H190C246 296 266 376 322 376H400' stroke={`url(#${id}dim)`} strokeWidth='20' />
+        <path d='M112 176H190C246 176 266 256 322 256H400' stroke={`url(#${id}ink)`} strokeWidth='36' />
+        <circle cx='112' cy='176' r='30' fill={`url(#${id}ink)`} />
+        <circle cx='400' cy='256' r='30' fill={`url(#${id}red)`} />
+        <circle cx='340' cy='202' r='22' fill={`url(#${id}blue)`} />
+        <circle cx='172' cy='342' r='16' stroke={`url(#${id}orange)`} strokeWidth='11' />
+      </g>
+    </svg>
+  )
 }
 
 /**
