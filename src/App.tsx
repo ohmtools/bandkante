@@ -265,12 +265,17 @@ export default function App() {
 
   // Zustand in der Adresse, ohne neuen Eintrag im Verlauf. Gedrosselt: beim Ziehen änderte sie sich
   // 60-mal je Sekunde, Safari wirft nach 100 Aufrufen in kurzer Zeit einen Fehler. Daneben für diesen
-  // Tab alle vier Simulationen.
+  // Tab alle vier Simulationen. Steht dort schon ein anderer Link (eingefügt, Zurück), lädt die Seite
+  // gerade neu (main.tsx): ihn nicht mit dem alten Zustand überschreiben.
+  const ownHash = useRef(window.location.hash)
   useEffect(() => {
     const hash = toHash(sim, params, lensBy[sim], constantChanges)
     const id = window.setTimeout(() => {
       try {
-        if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
+        if (window.location.hash === ownHash.current && hash !== ownHash.current) {
+          window.history.replaceState(null, '', hash)
+          ownHash.current = window.location.hash
+        }
       } catch {
         /* zu viele Aufrufe: der nächste Stand schreibt sie */
       }
