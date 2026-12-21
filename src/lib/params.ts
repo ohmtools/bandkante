@@ -134,8 +134,18 @@ function choice(key: string, quantity: QuantityKey, place: Place, choices: reado
   }
 }
 
+/** Auch der Anfang rastet ein: zehn Pfeilschritte ab 10 % Licht endeten sonst bei 10⁻¹⁷, die Lampe bliebe an */
 function clamp01(p: number): number {
-  return p < 0 ? 0 : p > 1 ? 1 : p
+  return p < 1e-9 ? 0 : p > 1 ? 1 : p
+}
+
+/**
+ * Derselbe Wert einer Einstellung? Zahlen bis auf den Rundungsrest der Regler: ein Pfeilschritt hin und
+ * zurück macht aus 0,65 V 0,6500000000000001 V. Der feste Anteil gilt um 0 V.
+ */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (typeof a !== 'number' || typeof b !== 'number') return a === b
+  return Math.abs(a - b) <= Math.max(1e-9 * Math.max(Math.abs(a), Math.abs(b)), 1e-14)
 }
 
 const T = lin('T', 'T', 'thermo', 250, 450, 0.005)

@@ -24,6 +24,16 @@ describe('Schatten', () => {
     expect(findShadow(b.list, P, DEFAULTS)?.id).toBe('a')
   })
 
+  it('ein Rundungsrest ist kein Unterschied, eine sichtbare Änderung schon', () => {
+    const p = { NA: 4.5e14, dox: 2.6e-7, tau0: 1e-8, U: 0.65, UBS: 0 }
+    const a = addShadow([], p, DEFAULTS, 'a')
+    const dust = { NA: 450000000000000.25, dox: 2.6000000000000005e-7, tau0: 1.0000000000000002e-8, U: 0.6500000000000001, UBS: 1.1e-16 }
+    expect(addShadow(a.list, dust, DEFAULTS, 'b').reason).toBe('duplicate')
+    expect(differingParams(a.added as Shadow, dust)).toEqual([])
+    const near = { NA: 4.50001e14, dox: 2.60001e-7, tau0: 1.00001e-8, U: 0.65001, UBS: 1e-9 }
+    expect(differingParams(a.added as Shadow, near)).toEqual(Object.keys(p))
+  })
+
   it('höchstens MAX_SHADOWS, jede Farbe zuerst einmal', () => {
     let list: Shadow[] = []
     for (let i = 0; i < MAX_SHADOWS + 2; i++) list = addShadow(list, { ...P, U: i / 10 }, DEFAULTS, `s${i}`).list

@@ -6,11 +6,11 @@ import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
 import { m } from '@/i18n'
-import type { Constants } from '@/lib/constants'
+import { sameChanges, type Constants } from '@/lib/constants'
 import { toast } from '@/lib/ohmtools/toast'
 import { PARAMS } from '@/lib/params'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
-import { addShadow, constantChanges, differingParams, findShadow, MAX_SHADOWS, SHADOW_COLORS, SHADOW_VAR, settingsKey, type Shadow, type ShadowColor } from '@/lib/shadows'
+import { addShadow, differingParams, findShadow, MAX_SHADOWS, SHADOW_COLORS, SHADOW_VAR, type Shadow, type ShadowColor } from '@/lib/shadows'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params } from '@/sims/types'
@@ -23,7 +23,7 @@ function Dot({ color, className }: { color: ShadowColor; className?: string }) {
 /** Was ein Schatten anders hat als die aktuellen Einstellungen: Formelzeichen und Wert */
 function Differences({ sim, shadow, params, constants }: { sim: Sim; shadow: Shadow; params: Params; constants: Constants }) {
   const keys = differingParams(shadow, params)
-  const otherConstants = settingsKey({}, shadow.constants) !== settingsKey({}, constantChanges(constants))
+  const otherConstants = !sameChanges(shadow.constants, constants)
   const parts: ReactNode[] = []
   for (const k of keys) {
     const v = shadow.params[k]

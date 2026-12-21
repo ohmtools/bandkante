@@ -1,9 +1,10 @@
 // Schatten: eingefrorene Einstellungen einer Simulation, dünn unter Linse und Messung gezeichnet.
 // Ein Schatten ist durch seine Parameter und die geänderten Konstanten bestimmt; zwei mit denselben
 // Einstellungen gibt es nicht. Gemerkt wird nur das, das Bild rechnet die Simulation neu.
-import { changed, validChanges, withChanges, type Constants } from '@/lib/constants'
+import { changed, sameChanges, validChanges, withChanges, type Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { sanitize } from '@/lib/limits'
+import { sameValue } from '@/lib/params'
 import type { Sim } from '@/lib/sims'
 import { validParams } from '@/lib/url'
 
@@ -47,18 +48,9 @@ export function shadowConstants(s: Shadow): Constants {
   return withChanges(s.constants)
 }
 
-function stable(v: Record<string, unknown>): string {
-  return JSON.stringify(Object.keys(v).sort().map((k) => [k, v[k]]))
-}
-
-/** Schlüssel der Einstellungen: gleiche Parameter und gleiche Konstanten heißt gleicher Schatten */
-export function settingsKey(params: Params, constants: Record<string, number>): string {
-  return `${stable(params)}|${stable(constants)}`
-}
-
+/** Der Schatten mit denselben Einstellungen: gleiche Parameter (`sameValue`) und gleiche Konstanten */
 export function findShadow(list: readonly Shadow[], params: Params, constants: Constants): Shadow | undefined {
-  const key = settingsKey(params, constantChanges(constants))
-  return list.find((s) => settingsKey(s.params, s.constants) === key)
+  return list.find((s) => differingParams(s, params).length === 0 && sameChanges(s.constants, constants))
 }
 
 /** Die erste Farbe, die noch kein Schatten hat (sonst die des ältesten) */
@@ -79,7 +71,7 @@ export function addShadow(list: readonly Shadow[], params: Params, constants: Co
 /** Parameter, in denen sich ein Schatten von den aktuellen Einstellungen unterscheidet */
 export function differingParams(s: Shadow, params: Params): string[] {
   const keys = new Set([...Object.keys(s.params), ...Object.keys(params)])
-  return [...keys].filter((k) => JSON.stringify(s.params[k]) !== JSON.stringify(params[k]))
+  return [...keys].filter((k) => !sameValue(s.params[k], params[k]))
 }
 
 export function isShadow(v: unknown): v is Shadow {

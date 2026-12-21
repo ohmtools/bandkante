@@ -55,7 +55,8 @@ sichtbaren Änderung beide lesen.
   `App` merkt sich den Wunsch (`paramsBy`) und zeigt, was davon gilt (`params`, abgeleitet mit `sanitize`):
   so gelten geänderte Konstanten, Links, Voreinstellungen und Schatten ohne eigene Prüfung.
 - `shadows.ts`: Schatten sind gemerkte Einstellungen (Parameter und geänderte Konstanten) mit Farbe;
-  nie zwei mit denselben Einstellungen (Test in `shadows.test.ts`). Das Bild rechnet die Werkbank neu.
+  nie zwei mit denselben Einstellungen (Test in `shadows.test.ts`). Einstellungen vergleicht
+  `sameValue` (`params.ts`), nie `===`: Pfeilschritte lassen einen Rundungsrest. Das Bild rechnet die Werkbank neu.
 - Aus Link und Speicher kommt nur Geprüftes in den Zustand (`validParams`, `validChanges`, `readShadows`).
   Schatten und Konstanten folgen den anderen Tabs (`onOtherTab`): beim Ändern speichern, nie im Effekt.
 - Jede Achse jedes Diagramms trägt Größe, Formelzeichen und Einheit (`m.axis`, Linsen über
