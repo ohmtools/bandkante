@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { modelWarnings, violated } from '@/lib/checks'
 import { DEFAULTS as C, DEFS, ORDERED, changed, trusted, valueWarnings, withChanges, withinLimits } from '@/lib/constants'
+import { formatTrim, parseNumber } from '@/lib/format'
 import { allFinite } from '@/lib/physics/numeric'
 import { headerRoom, pickTimeLevel, spread } from '@/lib/layout'
 import { sanitize, violatedLimits } from '@/lib/limits'
@@ -150,6 +151,14 @@ describe('Konstanten', () => {
       expect(trusted(d.key, v), d.key).toBe(false)
       expect(valueWarnings(withChanges({ [d.key]: v })), d.key).toContain(d.key)
     }
+  })
+
+  it('eine Grenze des Vertrauensbereichs gehört dazu, so abgetippt, wie die Warnung sie nennt', () => {
+    for (const d of DEFS)
+      for (const limit of d.trust) {
+        const typed = Number((parseNumber(formatTrim(limit / d.scale, 6), d.unit) * d.scale).toPrecision(15))
+        expect(trusted(d.key, typed), `${d.key} ${limit}`).toBe(true)
+      }
   })
 
   it('verletzte Reihenfolge der Schwellen warnt', () => {

@@ -399,12 +399,15 @@ export function withinLimits(key: string, v: number): boolean {
   return d !== undefined && Number.isFinite(v) && v >= d.min && v <= d.max
 }
 
-/** Ob ein Wert im Vertrauensbereich liegt */
+/**
+ * Ob ein Wert im Vertrauensbereich liegt. Die Warnung nennt ihn mit sechs Stellen: eine so abgetippte
+ * Grenze gehört noch dazu (h ab 3,312585·10⁻³⁴, gezeigt als 3,31258·10⁻³⁴).
+ */
 export function trusted(key: string, v: number): boolean {
   const d = DEF[key]
   if (!d) return false
-  const eps = 1e-12 * Math.max(Math.abs(d.trust[0]), Math.abs(d.trust[1]))
-  return v >= d.trust[0] - eps && v <= d.trust[1] + eps
+  const [lo, hi] = d.trust
+  return v >= lo - 1e-5 * Math.abs(lo) && v <= hi + 1e-5 * Math.abs(hi)
 }
 
 /** Paare von Schwellen, deren Reihenfolge die Fälle erreichbar hält (kleiner, größer) */
