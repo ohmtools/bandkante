@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { fmtQ } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
 import { guideSteps } from '@/components/guide'
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
@@ -32,7 +33,7 @@ import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
 import { axisCore, labelSpots, stepAxis } from '@/lib/mapgrid'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
 import { makeProcess, zoneProgress } from '@/lib/process'
@@ -123,6 +124,30 @@ describe('Formel zum Wert', () => {
     }
   })
 })
+  it('negative Zahlen stehen nach einem Rechenzeichen in Klammern („j_B + (−139)“)', () => {
+    const states: [SimUI<never>, Params[]][] = [
+      [crystalUI, [{}, { ND: 0, NA: 1e16, U: -1 }, { U: -1, light: 0.5 }]],
+      [junctionUI, [{ U: -5 }, { U: 0.6 }, { U: -2, light: 0.6 }, { U: -4, metal: true, light: 0.5 }, { U: 0.3, metal: true }]],
+      [bipolarUI, [{}, { UBE: -1 }, { type: 'pnp' }, { type: 'pnp', UBE: -1 }, { UBE: 0.65, UCE: -1 }]],
+      [mosfetUI, (['nfet', 'pfet'] as const).flatMap((type) => [{ type }, { type, UGS: -1 }, { type, UDS: -0.4 }, { type, UDS: -0.4, UGS: -1 }, { type, UBS: -1, NK: 1e18 }])],
+    ] as never
+    let negative = 0
+    for (const [ui, list] of states)
+      for (const p of list) {
+        const params = { ...ui.initial, ...p }
+        const s = ui.evaluate(params, C)
+        const v = ui.values(s, C)
+        const mirrored = params.type === 'pnp' || params.type === 'pfet'
+        for (const key of [...ui.rows(s).map((r) => r.formula), ...ui.badges.map((b) => badgeFormula(b, params))]) {
+          const sub = fillFormula(shownFormula(key, mirrored)!, (k) => {
+            if (v[k] < 0) negative++
+            return v[k] < 0 ? '-1' : '1'
+          })
+          expect(sub, `${key} ${JSON.stringify(p)}`).not.toMatch(/([+-]|\\cdot)\s*-/)
+        }
+      }
+    expect(negative).toBeGreaterThan(20)
+  })
 
 describe('Modelle an den Rändern des Bereichs', () => {
   it('Schottky: endliche Quasi-Fermi-Niveaus, im Metall dessen Fermi-Niveau', () => {
@@ -901,14 +926,27 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
     return Math.abs(yc - y) / Math.abs(y)
   }
 
-  it('Formel zu j: die eingesetzten Diffusionsströme sind die gerechneten, bei jeder Injektion', () => {
-    for (const p of [{ U: 0.3 }, { U: 0.6 }, { U: 1 }, { U: -2 }, { U: 0.6, ND: 1e14, Wn: 1e-4 }]) {
-      const s = J(p)
-      const v = junctionUI.values(s, C)
-      for (const k of FORMULAS.j.vars) expect(Number.isFinite(v[k.key]), k.key).toBe(true)
-      const inserted = (v.q * v.Dp * v.pEdge) / v.LpEff + (v.q * v.Dn * v.nEdge) / v.LnEff
-      expect(inserted / (s.j.diffN + s.j.diffP)).toBeCloseTo(1, 9)
-    }
+  it('Formel zu j: die eingesetzten Zahlen geben den gezeigten Strom, bei jedem Anteil', () => {
+    const cases = [{ U: 0.3 }, { U: 0.6 }, { U: 1 }, { U: -2 }, { U: 0.6, ND: 1e14, Wn: 1e-4 }, { U: -2, light: 0.6 }, { ND: 1e17, U: -13.5 }, { NA: 1e19, ND: 1e19, U: 0.1 }, { U: 0 }]
+    const carried = new Set<string>()
+    for (const metal of [false, true])
+      for (const p of cases) {
+        const s = J({ ...p, metal })
+        const v: Record<string, number> = { ...junctionUI.values(s, C), Astar: C.Astar_Si, PhiB: C.PhiB_Si }
+        const f = FORMULAS[metal ? 'jS' : 'j']
+        expect(f.sub).not.toContain('ldots')
+        const js = fillFormula(f, (k) => `(${v[k]})`)
+          .replaceAll(/\\begin\{aligned\} j|\\end\{aligned\}|&|\\quad|\\left|\\right|\\\\/g, '')
+          .replaceAll(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
+          .replaceAll(/e\^\{([^{}]*)\}/g, 'Math.exp($1)')
+          .replaceAll('\\cdot', '*')
+          .replaceAll('^2', '**2')
+          .replace('=', 'return ')
+        const sum = Function(js)() as number
+        expect(Math.abs(sum - s.j.total), JSON.stringify([metal, p])).toBeLessThan(1e-9 * Math.abs(s.j.total) + 1e-20)
+        for (const k of ['jRLZ', 'jBR', 'jT', 'jph']) if (v[k] / s.j.total > 0.5) carried.add(k)
+      }
+    expect([...carried].sort()).toEqual(['jBR', 'jRLZ', 'jT', 'jph'])
   })
   it('Formel zu U_D der Schottky-Diode: mit n_n0, auch bei Eigenleitung', () => {
     for (const T of [300, 350, 450]) {
@@ -1091,7 +1129,7 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
     const js = fillFormula(shownFormula(key, s.sign < 0)!, (k) => `(${v[k]})`)
       .replaceAll(/\\begin\{aligned\}|\\end\{aligned\}|\{\}|&/g, '')
       .replaceAll('{-}', '-')
-      .replaceAll(/\\frac\{(.*?)\}\{2\}/g, '($1/2)')
+      .replaceAll(/\\frac\{(.*?)\}\{([^{}]*)\}/g, '(($1)/($2))')
       .replaceAll('\\bigl[', '(')
       .replaceAll('\\bigr]', ')')
       .replaceAll(/\|(.*?)\|/g, 'Math.abs($1)')
@@ -1155,6 +1193,18 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
     const gm = chart('transfer', { UDS: -0.4 }).series[1].y
     expectRel(gm[60] / 0.5, s.gm, 0.01)
     expect(s.gm).toBeLessThan(0)
+  })
+  it('g_m im Sperrbereich aus dem Kanalstrom, auch wo die Substratdiode den Drainstrom trägt', () => {
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const p of [{ UGS: -0.6 }, { UGS: -1 }, { UGS: -0.8, T: 400 }, { UGS: -0.8, UDS: -0.5 }]) {
+        const s = at({ ...p, type })
+        const name = JSON.stringify([type, p])
+        expectRel(compute(mosfetFormulas(s).gm, s), s.gm, 0.01)
+        const v = mosfetUI.values(s, C)
+        expect(Math.abs(v.ID + v.IBD - v.Ich), name).toBeLessThanOrEqual(1e-12 * Math.abs(v.IBD))
+        // der Vergleich mit dem Bipolartransistor nimmt denselben Strom, sonst zeigte er nicht den Faktor m
+        expect(chart('transfer', { ...p, type }).note, name).toContain(fmtQ(Math.abs(s.Ich) / s.mat.UT, 'gm'))
+      }
   })
 
   it('C(V): der Arbeitspunkt liegt genau und auf der Kurve', () => {

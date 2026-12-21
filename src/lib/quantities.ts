@@ -185,6 +185,12 @@ export const QUANTITIES = {
   Nside: q('N', 'N', DENS),
   pn0: q('p_{n0}', 'p_n0', DENS),
   np0: q('n_{p0}', 'n_p0', DENS),
+  // Anteile von j neben der Diffusion (Schottky: neben der thermischen Emission, dort auch j_p)
+  jRLZ: q('j_{RLZ}', 'j_RLZ', JD),
+  jBR: q('j_{BR}', 'j_BR', JD),
+  jT: q('j_T', 'j_T', JD),
+  jph: q('j_{ph}', 'j_ph', JD),
+  jpS: q('j_p', 'j_p', JD),
   pEdge: q("p'_n", 'p′_n', DENS),
   nEdge: q("n'_p", 'n′_p', DENS),
   pp0: q('p_{p0}', 'p_p0', DENS),
@@ -227,6 +233,7 @@ export const QUANTITIES = {
   Da: q('D', 'D', one('cm²/s')),
   tauMain: q('\\tau', 'τ', TIME),
   jG: q('j_G', 'j_G', JD),
+  Ich: q('I_K', 'I_K', CUR),
   IBD: q('I_{BD}', 'I_BD', CUR),
 } as const satisfies Record<string, Quantity>
 

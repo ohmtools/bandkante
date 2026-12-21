@@ -74,6 +74,7 @@ export const mosfetUI: SimUI<MosfetState> = {
       Uox: sg * s.Eox * prm.dox,
       jG: s.jG,
       W: WIDTH,
+      Ich: sg * s.Ich,
       IBD: sg * s.IBD,
       q: cv(c, 'q'),
     }
@@ -311,7 +312,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         // aus dem Kanalstrom: der Strom der Substratdiode hängt nicht von U_GS ab
         gm.push(ok ? (st2.Ich - st.Ich) / 1e-3 : NaN)
       }
-      const gmb = Math.abs(s.ID) / s.mat.UT
+      // beide am Kanalstrom, sonst verglichen sich im Sperrbereich g_m und der Strom der Substratdiode
+      const gmb = Math.abs(s.Ich) / s.mat.UT
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_GS' : '−U_GS'} in V`, ticks: voltageTicks(MOS_UGS, [-3, -1, 0, 1, 3]), min: -1, max: 1 },
         y: { label: `${m.axis.drainCurrent} ${log ? '|I_D|' : sg > 0 ? 'I_D' : '−I_D'} in A/µm`, log },

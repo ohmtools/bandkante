@@ -352,6 +352,11 @@ export const quantityNamesDe: Record<string, string> = {
   Nside: 'Dotierung des Gebiets',
   pn0: 'Löcher im n-Gebiet im Gleichgewicht',
   np0: 'Elektronen im p-Gebiet im Gleichgewicht',
+  jRLZ: 'Strom der RLZ (Generation, Rekombination)',
+  jBR: 'Durchbruchstrom',
+  jT: 'Tunnelstrom',
+  jph: 'Photostrom',
+  jpS: 'Löcherstrom ins n-Gebiet',
   pEdge: 'Überschuss der Löcher am Rand des n-Gebiets',
   nEdge: 'Überschuss der Elektronen am Rand des p-Gebiets',
   pp0: 'Löcher im p-Gebiet im Gleichgewicht',
@@ -392,6 +397,7 @@ export const quantityNamesDe: Record<string, string> = {
   Da: 'Diffusionskonstante (ambipolar)',
   tauMain: 'Hauptzeit',
   jG: 'Gatestromdichte',
+  Ich: 'Kanalstrom (ohne Substratdiode)',
   IBD: 'Strom der Substratdiode',
 }
 
@@ -493,6 +499,11 @@ export const quantityNamesEn: Record<string, string> = {
   Nside: 'Doping of the region',
   pn0: 'Holes in the n region in equilibrium',
   np0: 'Electrons in the p region in equilibrium',
+  jRLZ: 'Current of the depletion zone (generation, recombination)',
+  jBR: 'Breakdown current',
+  jT: 'Tunnel current',
+  jph: 'Photocurrent',
+  jpS: 'Hole current into the n region',
   pEdge: 'Excess holes at the edge of the n region',
   nEdge: 'Excess electrons at the edge of the p region',
   pp0: 'Holes in the p region in equilibrium',
@@ -533,6 +544,7 @@ export const quantityNamesEn: Record<string, string> = {
   Da: 'Diffusion constant (ambipolar)',
   tauMain: 'Main time',
   jG: 'Gate current density',
+  Ich: 'Channel current (without substrate diode)',
   IBD: 'Current of the substrate diode',
 }
 

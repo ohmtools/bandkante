@@ -432,7 +432,7 @@ export function Computed({
                         setOpen(false)
                         ctx.openConstant(info.constKey as string)
                       }}
-                      className="flex w-full items-center gap-2 py-1.5 hover:bg-accent"
+                      className="flex w-full items-center gap-2 py-1.5 text-left hover:bg-accent"
                     >
                       {row}
                     </button>

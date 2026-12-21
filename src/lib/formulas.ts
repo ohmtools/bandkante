@@ -89,7 +89,7 @@ export const FORMULAS: Record<string, Formula> = {
   jCrystal: {
     result: 'j',
     tex: 'j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)',
-    sub: 'j = {q} \\cdot \\big(({n} + {dnMean}) \\cdot {vn} + ({p} + {dnMean}) \\cdot {vp}\\big)',
+    sub: 'j = {q} \\cdot \\big(({n} + {dnMean}) \\cdot ({vn}) + ({p} + {dnMean}) \\cdot ({vp})\\big)',
     ref: 'S. 73, 84',
     vars: [k('q'), c('n'), c('dnMean'), c('vn'), c('p'), c('vp')],
   },
@@ -176,22 +176,23 @@ export const FORMULAS: Record<string, Formula> = {
   },
   Cs: { result: 'Cs', tex: "C'_s = \\frac{\\varepsilon_0\\varepsilon_r}{w}", sub: "C'_s = \\frac{{eps0} \\cdot {epsr}}{{w}}", ref: 'S. 154–161', vars: [k('eps0'), k('epsr'), c('w')] },
   // Eingesetzt werden die Überschüsse am Rand der RLZ, wie gerechnet; j_s·(e^(U/U_T) − 1) gilt nur bei
-  // schwacher Injektion
+  // schwacher Injektion. Die übrigen Anteile stehen mit ihren Werten da, auch mit 0: in Sperr, mit Licht
+  // und im Durchbruch trägt einer von ihnen den Strom. Je Zeile einer, damit sie aufs Telefon passen
   j: {
     result: 'j',
     tex: "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
-    sub: '\\begin{aligned} j &= \\frac{{q} \\cdot {Dp} \\cdot ({pEdge})}{{LpEff}} \\\\ &\\quad + \\frac{{q} \\cdot {Dn} \\cdot ({nEdge})}{{LnEff}} + \\ldots \\end{aligned}',
+    sub: '\\begin{aligned} j &= \\frac{{q} \\cdot {Dp} \\cdot ({pEdge})}{{LpEff}} \\\\ &\\quad + \\frac{{q} \\cdot {Dn} \\cdot ({nEdge})}{{LnEff}} \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jT}) \\\\ &\\quad + ({jph}) \\end{aligned}',
     ref: 'S. 120–140, 189',
-    vars: [k('q'), c('Dp'), c('pEdge'), c('LpEff'), c('Dn'), c('nEdge'), c('LnEff')],
+    vars: [k('q'), c('Dp'), c('pEdge'), c('LpEff'), c('Dn'), c('nEdge'), c('LnEff'), c('jRLZ'), c('jBR'), c('jT'), c('jph')],
   },
   // Schottky: thermische Emission (Richardson), dazu die kleinen Anteile der Löcher und der RLZ
   jS: {
     result: 'j',
-    tex: 'j = A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) + j_p + j_{RLZ} + j_{BR} + j_{ph}',
+    tex: '\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}',
     // mit der Temperatur des Übergangs, wie gerechnet (Eigenerwärmung)
-    sub: 'j = {Astar} \\cdot ({Tj})^2 \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) + \\ldots',
+    sub: '\\begin{aligned} j &= {Astar} \\cdot ({Tj})^2 \\\\ &\\quad \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) \\\\ &\\quad + ({jpS}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jph}) \\end{aligned}',
     ref: 'S. 175–178',
-    vars: [k('Astar'), c('Tj'), k('PhiB'), c('UT'), c('Uj')],
+    vars: [k('Astar'), c('Tj'), k('PhiB'), c('UT'), c('Uj'), c('jpS'), c('jRLZ'), c('jBR'), c('jph')],
   },
   js: {
     result: 'js',
@@ -218,9 +219,9 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
   // Die Ströme an den Klemmen: Knotenregel und Stromverstärkung
-  jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: 'j_E = {jC} + {jB}', ref: 'S. 190', vars: [c('jC'), c('jB')] },
+  jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: 'j_E = {jC} + ({jB})', ref: 'S. 190', vars: [c('jC'), c('jB')] },
   jBdiff: { result: 'jB', tex: 'j_B = j_E - j_C', sub: 'j_B = {jE} - ({jC})', ref: 'S. 190', vars: [c('jE'), c('jC')] },
-  jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot {jB}', ref: 'S. 198', vars: [c('B'), c('jB')] },
+  jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot ({jB})', ref: 'S. 198', vars: [c('B'), c('jB')] },
   B: { result: 'B', tex: 'B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}', sub: 'B = \\frac{{jC}}{{jB}}', ref: 'S. 198, 205', vars: [c('jC'), c('jB')] },
   Bshort: {
     result: 'B',
@@ -293,8 +294,9 @@ export const FORMULAS: Record<string, Formula> = {
     mirror: { tex: "K = \\mu_p\\,C'_{ox}\\,\\frac WL" },
   },
   UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: 'U_{DSsat} = \\max({UGS} - ({Uth}),\\,0)', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
-  // Steilheit je Arbeitsbereich: unter der Schwelle, im Widerstandsbereich, in der Sättigung
-  gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_D|}{m\\,U_T}', sub: 'g_m \\approx \\frac{|{ID}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('ID'), c('m'), c('UT')] },
+  // Steilheit je Arbeitsbereich: unter der Schwelle, im Widerstandsbereich, in der Sättigung. Unter der
+  // Schwelle kann die Substratdiode den größten Teil von I_D tragen, das Gate steuert nur den Kanalstrom
+  gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}', sub: 'g_m \\approx \\frac{|{Ich}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('Ich'), c('m'), c('UT')] },
   gmTri: {
     result: 'gm',
     tex: 'g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)',
