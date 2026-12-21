@@ -163,6 +163,8 @@ export const mosfetUI: SimUI<MosfetState> = {
         readhead: WELL + (1 - 2 * WELL) * prm.cut,
         U: sample('phi', sg),
         Q: sample('rho', -1),
+        carrier: sg > 0 ? 'e' : 'h',
+        Qmin: s.Cox * s.mat.UT,
         WLs: s.profiles ? sample('WL', sg) : flip(s.Ux, sg),
         ch0: WELL,
         ch1: 1 - WELL,

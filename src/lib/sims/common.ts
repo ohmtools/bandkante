@@ -15,7 +15,15 @@ export type Profiles = {
   E: Float64Array
   phi: Float64Array
   rho: Float64Array
+  /**
+   * Raumladung der Übergänge, je Abschnitt der RLZ einer: ϱ gleichförmig, E gerade von E0 nach E1.
+   * Die Seite mit der höheren Dotierung ist oft tausendmal schmaler als die andere und fiele auf
+   * dem Raster des Bilds zwischen zwei Punkte.
+   */
+  blocks?: ChargeBlock[]
 }
+
+export type ChargeBlock = { x0: number; x1: number; rho: number; E0: number; E1: number }
 
 /** Ein Gebiet über x; `kind` sagt, wie es gezeichnet wird */
 export type Zone = {

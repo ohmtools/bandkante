@@ -481,6 +481,15 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
     pr.phi[i] = -b
     pr.rho[i] = rho
   })
+  // dieselbe Raumladung als Kästen: jeder Abschnitt beginnt mit dem Wert von `bAt`, das Feld läuft
+  // darin gerade. Beim Durchgriff kann die BE-RLZ über den BC-Übergang hinausreichen: dann aufsteigend
+  const bounds = [xa, xj1, xb, xa2, xj2, xb2]
+  pr.blocks = bounds.slice(1).flatMap((x1, i) => {
+    const x0 = Math.max(...bounds.slice(0, i + 1))
+    if (!(x1 > x0)) return []
+    const { E, rho } = bAt(x0)
+    return rho === 0 ? [] : [{ x0, x1, rho, E0: E, E1: E + (rho / eps) * (x1 - x0) }]
+  })
   if (prm.type === 'pnp') {
     for (let i = 0; i < pts.length; i++) {
       const [n, p] = [pr.p[i], pr.n[i]]
@@ -495,6 +504,7 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
       pr.phi[i] = -pr.phi[i]
       pr.rho[i] = -pr.rho[i]
     }
+    pr.blocks = pr.blocks.map((b) => ({ ...b, rho: -b.rho, E0: -b.E0, E1: -b.E1 }))
   }
   return pr
 }

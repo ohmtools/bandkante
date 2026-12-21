@@ -612,6 +612,11 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
     const ex = interpLocal(exN.x, exN.ex, x - edgeN)
     sampleLn(per + nR + i, x, Math.log(s.n.major0 + ex), lnMinor(s.n.minor0, ex), barrier, 0, 0)
   }
+  // dieselbe Raumladung als Kästen: am Übergang trifft das Feld beider Seiten auf |E|max
+  pr.blocks = [
+    ...(prm.metal ? [] : [{ x0: edgeP, x1: prm.Wp, rho: -q * prm.NA, E0: -s.Ep0, E1: -s.Emax }]),
+    { x0: prm.Wp, x1: edgeN, rho: q * prm.ND, E0: -s.Emax, E1: -s.En0 },
+  ]
   return pr
 }
 

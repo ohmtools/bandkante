@@ -169,7 +169,9 @@ those files.
 
 - One diagram under the device, switched by tabs: bands with quasi-Fermi
   levels and the same particles on the band edges as in the device; field and
-  charge (ϱ as boxes, E as a filled triangle, φ as a line); densities on a log
+  charge (ϱ as boxes with the true ratio of both sides, the thin side of a
+  strongly doped region at least 1.5px wide; E as a filled triangle up to its
+  exact peak, φ as a line); densities on a log
   scale with n_i dashed and the diffusion lengths as dimensions; the
   transistor's currents ①–④ as a flow picture (side currents enlarged while
   they are below 5 %); the MOSFET across the gate (gate, oxide, substrate over
@@ -189,13 +191,18 @@ those files.
   the data tokens), what differs from now ("U = 0.60 V", "as now"), apply its
   settings, delete; "Delete all". New shadows take the first free colour.
   Stored per simulation, not in the link; the picture is computed again from
-  the settings (the steady state, not a moment of a process).
+  the settings (the steady state, not a moment of a process). Across the gate
+  the state and all shadows share one depth, the deepest of them.
 - Axes: every chart names both axes with quantity, symbol and unit
   ("Current density j_C in A/cm²", indices set low). The lens: the energy
   "Energy W in eV, 0 at W_F on the left" with numbers on the right, densities
   with their decades, field and charge and the MOSFET along the channel one
-  title per row with the largest values of that row, "Position x →" at the
-  bottom; the map both axis titles with their first and last value.
+  title per row with the largest values of that row (the values themselves,
+  not the end of a padded scale), "Position x →" at the bottom. Numbers keep
+  14px of height each: in a low lens the steps grow, "0" and the smallest value
+  go first. Symbols in the lens (W_F, n, p) are text colours, only their lines
+  carry the data colour; the channel charge Q_K has the colour of its carriers.
+  The map names both axis titles with their first and last value.
 
 ## Sidebars
 

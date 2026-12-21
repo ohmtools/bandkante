@@ -7,6 +7,7 @@ import { Chart } from '@/components/chart'
 import { guideSteps } from '@/components/guide'
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
+import { lerpFrame, type Frame } from '@/lib/frame'
 import { drawBands } from '@/lib/draw/lens'
 import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } from '@/lib/format'
 import { fillFormula, FORMULAS, mosfetFormulas, shownFormula } from '@/lib/formulas'
@@ -453,6 +454,163 @@ describe('Ströme-Linse in jedem Betrieb', () => {
     expect(inv.parts.two).toBeGreaterThan(inv.parts.one)
     for (const p of [{}, { UBE: 0 }, { UCE: 0.1 }, { UBE: 0, UCE: -0.65 }, { UCE: -2 }, { type: 'pnp' }])
       for (const v of Object.values(parts(p).parts)) expect(v >= 0 && v <= 1, JSON.stringify(p)).toBe(true)
+  })
+})
+
+/** Zeichenfläche, die mitschreibt: Texte und Linienzüge mit ihrer Farbe (px in der Linse) */
+function recorder() {
+  const texts: { t: string; x: number; y: number; color: string }[] = []
+  const lines: { color: string; pts: [number, number][] }[] = []
+  const props: Record<string, unknown> = {}
+  let pts: [number, number][] = []
+  const calls: Record<string, unknown> = {
+    measureText: (t: string) => ({ width: 7 * t.length }),
+    beginPath: () => (pts = []),
+    moveTo: (x: number, y: number) => pts.push([x, y]),
+    lineTo: (x: number, y: number) => pts.push([x, y]),
+    stroke: () => lines.push({ color: String(props.strokeStyle), pts }),
+    fillText: (t: string, x: number, y: number) => texts.push({ t, x, y, color: String(props.fillStyle) }),
+  }
+  const ctx = new Proxy(props, {
+    get: (o, k: string) => calls[k] ?? o[k] ?? (() => undefined),
+    set: (o, k: string, v) => {
+      o[k] = v
+      return true
+    },
+  }) as unknown as CanvasRenderingContext2D
+  return { ctx, texts, lines }
+}
+
+describe('Linse: Skalen, Größtwerte und Schatten', () => {
+  const names = new Proxy({} as Palette, { get: (_t, key) => (key === 'card' ? '#ffffff' : String(key)) })
+  const lens = (ui: unknown, state: unknown, name: string, opts: { W?: number; H?: number; shadows?: { state: unknown; color: string }[] } = {}) => {
+    const u = ui as { frame: (s: unknown) => Frame; drawLens: (l: unknown, s: unknown) => void }
+    const r = recorder()
+    const shadows = (opts.shadows ?? []).map((sh) => ({ ...sh, frame: u.frame(sh.state) }))
+    u.drawLens({ ctx: r.ctx, pal: names, W: opts.W ?? 900, H: opts.H ?? 290, frame: u.frame(state), dots: [], shadows, lens: name, readhead: null }, state)
+    return r
+  }
+  const peak = (a: ArrayLike<number>) => Math.max(...Array.from(a, Math.abs))
+  const heights = (pts: [number, number][]) => pts.map((p) => p[1])
+
+  it('ϱ und E gehen genau ins Bild, auch wo die hoch dotierte Seite zwischen zwei Punkte fällt', () => {
+    const q = 1.602e-19
+    for (const p of [{}, { U: 0.6 }, { U: -16 }, { NA: 1e19, ND: 1e16 }, { NA: 1e17, ND: 1e17 }, { ND: 1e14, Wn: 1e-4 }, { metal: true }]) {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C)
+      const bs = junctionFrame(s).blocks!
+      expect(bs.length, JSON.stringify(p)).toBe('metal' in p ? 1 : 2)
+      expectRel(peak(bs.map((b) => b.rho)), q * ('metal' in p ? s.params.ND : Math.max(s.params.NA, s.params.ND)), 1e-3)
+      expectRel(peak(bs.map((b) => b.E0)), s.Emax, 1e-9)
+      // neutral: gleich viel Ladung auf beiden Seiten (nicht beim Durchgriff bis an den Kontakt)
+      if (!('metal' in p) && !s.reach) expectRel(-bs[0].rho * (bs[0].u1 - bs[0].u0), bs[1].rho * (bs[1].u1 - bs[1].u0), 1e-6)
+    }
+    for (const type of ['npn', 'pnp'] as const) {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, type }, C)
+      const bs = bipolarFrame(s).blocks!
+      const sg = type === 'npn' ? 1 : -1
+      expect(bs.map((b) => Math.sign(b.rho) * sg)).toEqual([1, -1, -1, 1])
+      expectRel(peak(bs.map((b) => b.rho)), q * 1e19, 1e-3)
+      // das Feld kommt von beiden Seiten gleich am Übergang an, größer als auf dem Raster
+      for (const i of [0, 2]) expectRel(bs[i].E1, bs[i + 1].E0, 1e-6)
+      expect(Math.sign(bs[0].E1)).toBe(sg)
+      expect(peak(bs.map((b) => b.E1))).toBeGreaterThan(peak(bipolarFrame(s).E))
+    }
+  })
+  it('die Kästen bleiben aufsteigend, auch beim Durchgriff durch die Basis', () => {
+    for (const p of [{ WB: 0.05e-4, NB: 1e15, UCE: 40 }, { WB: 0.05e-4, NB: 1e15, UBE: -2, UCE: 5 }, { WB: 0.3e-4, NB: 1e16, UCE: 40 }]) {
+      const bs = bipolarFrame(evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)).blocks!
+      expect(monotonic(bs.flatMap((b) => [b.u0, b.u1])), JSON.stringify(p)).toBe(true)
+    }
+  })
+  it('im Vorgang gleitet jeder Kasten; ändert sich ihre Zahl (Metall), gelten die neuen', () => {
+    const f = (p: object) => junctionFrame(evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C))
+    const [a, b] = [f({}), f({ U: -5 })]
+    const mid = lerpFrame(a, b, 0.25).blocks!
+    mid.forEach((z, i) => {
+      for (const k of ['u0', 'u1', 'rho', 'E0', 'E1'] as const) expect(z[k]).toBeCloseTo(0.75 * a.blocks![i][k] + 0.25 * b.blocks![i][k], 6)
+    })
+    const metal = f({ metal: true })
+    expect(lerpFrame(a, metal, 0.5).blocks).toBe(metal.blocks)
+  })
+  it('Feld und Ladung: daneben steht der Größtwert, Schatten auch bei ϱ, die schmale Seite sichtbar', () => {
+    const s = evaluateJunction(JUNCTION_INITIAL, C)
+    const other = evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e19, U: -2 }, C)
+    const r = lens(junctionUI, s, 'field')
+    const ts = r.texts.map((x) => x.t)
+    for (const t of ['+0,16', '−0,16', '+10', '−10', '+0,73']) expect(ts, t).toContain(t)
+    // die p-Seite als Kasten von 1,5 px, links am Übergang
+    const box = r.lines.find((l) => l.color === 'el')!.pts.map((p) => p[0])
+    expect(Math.max(...box) - Math.min(...box)).toBeCloseTo(1.5, 6)
+    expect(Math.max(...box)).toBeCloseTo(0.42 * 900, 3)
+    const sh = lens(junctionUI, s, 'field', { shadows: [{ state: other, color: 'teal' }] })
+    // je ein Umriss für beide Seiten, dazu E und φ; die Skala nimmt ihn mit
+    expect(sh.lines.filter((l) => l.color === 'teal').length).toBe(4)
+    expect(sh.texts.map((x) => x.t)).toContain('+1,6')
+  })
+  it('niedrige Linse: keine zwei Zahlen übereinander', () => {
+    const cases = [
+      [junctionUI, evaluateJunction(JUNCTION_INITIAL, C), 'field'],
+      [junctionUI, evaluateJunction(JUNCTION_INITIAL, C), 'bands'],
+      [mosfetUI, evaluateMosfet(MOSFET_INITIAL, C), 'cross'],
+      [mosfetUI, evaluateMosfet(MOSFET_INITIAL, C), 'along'],
+    ] as const
+    for (const [ui, s, name] of cases)
+      for (const H of [100, 136, 172, 200, 290]) {
+        const ys = lens(ui, s, name, { W: 326, H })
+          .texts.filter((x) => x.x === 322 && /^[+−]?[\d,]/.test(x.t))
+          .map((x) => x.y)
+          .sort((p, q) => p - q)
+        for (let i = 1; i < ys.length; i++) expect(ys[i] - ys[i - 1], `${name} ${H}`).toBeGreaterThan(12)
+      }
+  })
+  it('längs des Kanals: ohne Kanal liegt Q_K auf 0 und W_L ist gerade, bei U_DS = 0 der wahre Wert', () => {
+    const off = lens(mosfetUI, evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0 }, C), 'along')
+    const y = heights(off.lines.find((l) => l.color === 'el')!.pts)
+    // Zeile 82,7 px hoch: die Linie steht im untersten Zehntel
+    expect(Math.min(...y)).toBeGreaterThan(24 + 2 * 82.6 - 12)
+    const WL = heights(off.lines.filter((l) => l.color === 'fg').at(-1)!.pts)
+    expect(Math.max(...WL) - Math.min(...WL)).toBeLessThan(0.1)
+    const flat = lens(mosfetUI, evaluateMosfet({ ...MOSFET_INITIAL, UDS: 0 }, C), 'along').texts.map((x) => x.t)
+    expect(flat).toContain('8,6·10⁻⁷')
+    expect(flat.some((t) => /0,65/.test(t))).toBe(false)
+    const on = lens(mosfetUI, evaluateMosfet(MOSFET_INITIAL, C), 'along').texts.map((x) => x.t)
+    for (const t of ['1', '0', '8,6·10⁻⁷']) expect(on, t).toContain(t)
+    // vertauschte Source: U beginnt bei 0, nicht bei einem Rundungsrest
+    expect(lens(mosfetUI, evaluateMosfet({ ...MOSFET_INITIAL, UDS: -0.5 }, C), 'along').texts.some((x) => /⁻¹⁶/.test(x.t))).toBe(false)
+  })
+  it('längs des Kanals: beim pFET hat Q_K die Farbe der Löcher', () => {
+    const colors = (type: 'nfet' | 'pfet') => lens(mosfetUI, evaluateMosfet({ ...MOSFET_INITIAL, type }, C), 'along').lines.map((l) => l.color)
+    expect(colors('nfet')).toContain('el')
+    expect(colors('pfet')).toContain('ho')
+    expect(colors('pfet')).not.toContain('el')
+  })
+  it('quer: Schatten über derselben Tiefe, die RLZ eines höher dotierten Substrats ist schmaler', () => {
+    const [state, sh] = [1e16, 1e17].map((NA) => evaluateMosfet({ ...MOSFET_INITIAL, NA }, C))
+    const r = lens(mosfetUI, state, 'cross', { shadows: [{ state: sh, color: 'teal' }] })
+    // Ende der RLZ: ab hier liegt W_L auf seinem letzten Wert
+    const flatFrom = (pts: [number, number][]) => pts.find((p) => Math.abs(p[1] - pts[pts.length - 1][1]) < 0.1)![0] - 0.18 * 900
+    const now = flatFrom(r.lines.filter((l) => l.color === 'fg' && l.pts.length > 5)[0].pts)
+    const then = r.lines.filter((l) => l.color === 'teal')[0].pts
+    expect(flatFrom(then) / now).toBeCloseTo(sh.cross!.wd / state.cross!.wd, 1)
+    // und reicht bis an den rechten Rand
+    expect(then[then.length - 1][0]).toBe(900)
+  })
+  it('Formelzeichen in Textfarben, die Farbe trägt die Linie', () => {
+    // n und p am linken Rand (das n von n_i steht rechts)
+    const color = (r: ReturnType<typeof lens>, t: string, x?: number) => r.texts.find((q) => q.t === t && (x === undefined || q.x === x))?.color
+    const s = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.5 }, C)
+    const dens = lens(junctionUI, s, 'densities')
+    expect([color(dens, 'n', 6), color(dens, 'p', 6)]).toEqual(['fg', 'fg'])
+    const bands = lens(junctionUI, s, 'bands')
+    expect([color(bands, 'Fn'), color(bands, 'Fp')]).toEqual(['mutedFg', 'mutedFg'])
+    expect(bands.texts.some((x) => x.color === 'fermi')).toBe(false)
+  })
+  it('Halbleiter: passt „Besetzung f“ nicht in den Einschub, steht dort nur f', () => {
+    const s = evaluateCrystal(CRYSTAL_INITIAL, C)
+    const titles = (W: number) => lens(crystalUI, s, 'bands', { W }).texts.map((x) => x.t)
+    expect(titles(900).some((t) => / f$/.test(t))).toBe(true)
+    expect(titles(302).some((t) => / f$/.test(t))).toBe(false)
+    for (const t of ['f', '0', '1']) expect(titles(302), t).toContain(t)
   })
 })
 

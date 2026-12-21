@@ -14,6 +14,8 @@ export type DrawnZone = {
   u1: number
 }
 
+export type FrameBlock = { u0: number; u1: number; rho: number; E0: number; E1: number }
+
 export const FRAME_POINTS = 241
 
 export type Frame = {
@@ -28,6 +30,11 @@ export type Frame = {
   E: Float64Array
   phi: Float64Array
   rho: Float64Array
+  /**
+   * Raumladung der Übergänge als Kästen mit geradem Feld (`Profiles.blocks`), über u: das Raster
+   * trifft die schmale Seite der RLZ nicht und schneidet die Spitze von E ab
+   */
+  blocks?: FrameBlock[]
   /** Werte, die mit der Zeit gleiten: Ströme, Grenzen … */
   scalars: Record<string, number>
 }
@@ -92,7 +99,8 @@ export function makeFrame(zones: DrawnZone[], pr: Profiles | null, scalars: Reco
       else f[k][i] = sampleAt(pr.x, pr[k], x)
     }
   }
-  return { zones, u, ...f, scalars }
+  const blocks = pr?.blocks?.map((b) => ({ u0: xToU(zones, b.x0), u1: xToU(zones, b.x1), rho: b.rho, E0: b.E0, E1: b.E1 }))
+  return { zones, u, ...f, blocks, scalars }
 }
 
 const logCache = new WeakMap<Float64Array, Float64Array>()
@@ -121,6 +129,7 @@ export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
     } else for (let i = 0; i < N; i++) arr[i] = A[i] + (B[i] - A[i]) * k
     out[f] = arr
   }
+  out.blocks = lerpBlocks(a.blocks, b.blocks, k)
   for (const key of Object.keys(b.scalars)) {
     const va = a.scalars[key]
     const vb = b.scalars[key]
@@ -137,6 +146,19 @@ function lerpZones(a: DrawnZone[], b: DrawnZone[], k: number): DrawnZone[] {
     u1: a[i].u1 + (z.u1 - a[i].u1) * k,
     x0: a[i].x0 + (z.x0 - a[i].x0) * k,
     x1: a[i].x1 + (z.x1 - a[i].x1) * k,
+  }))
+}
+
+/** Kästen gleiten einzeln; sind es verschieden viele (Metall, Durchgriff), gelten die neuen */
+function lerpBlocks(a: FrameBlock[] | undefined, b: FrameBlock[] | undefined, k: number): FrameBlock[] | undefined {
+  if (!a || !b || a.length !== b.length) return b
+  const mix = (p: number, q: number) => p + (q - p) * k
+  return b.map((z, i) => ({
+    u0: mix(a[i].u0, z.u0),
+    u1: mix(a[i].u1, z.u1),
+    rho: mix(a[i].rho, z.rho),
+    E0: mix(a[i].E0, z.E0),
+    E1: mix(a[i].E1, z.E1),
   }))
 }
 

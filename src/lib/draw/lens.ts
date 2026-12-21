@@ -2,7 +2,7 @@
 // Quasi-Fermi-Niveaus und Trägern auf den Bandkanten, Feld und Ladung, Dichten logarithmisch. Ein
 // Schatten (eingefrorene Einstellungen) liegt dünn in seiner Farbe darunter, mehrere übereinander.
 import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
-import type { Frame } from '@/lib/frame'
+import type { Frame, FrameBlock } from '@/lib/frame'
 import type { Dot } from '@/lib/particles'
 
 /** Ein Schatten in der Linse: sein Bild und seine Farbe (Canvas-Farbe) */
@@ -36,6 +36,8 @@ export type LensBase = {
 const TOP = 24
 const BOTTOM = 18
 const AXIS_FONT = '11px "Geist Variable", system-ui, sans-serif'
+/** Abstand zweier Zahlen untereinander, bei 12 px Schrift */
+const TICK_GAP = 14
 const AXIS_SUB = '9px "Geist Variable", system-ui, sans-serif'
 
 /** Achsentitel mit Indizes („Q_K“ → Q mit tiefgestelltem K), auf hellem Grund lesbar */
@@ -89,10 +91,13 @@ function axisParts(text: string): { t: string; sub: boolean }[] {
   return parts
 }
 
-/** Zahlen an einer Achse rechts innen, dünne Gitterlinien */
+/**
+ * Zahlen an einer Achse rechts innen, dünne Gitterlinien; der Schritt lässt den Zahlen ihre Höhe
+ * (in einer niedrigen Linse steht dann nur noch die 0)
+ */
 function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0) {
   const span = hi - lo
-  const raw = span / 4
+  const raw = Math.max(span / 4, (TICK_GAP * span) / Math.abs(y(lo) - y(hi)))
   const mag = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw) ?? raw
   // Ein unendlicher Bezug oder Schritt liefe ohne Ende
@@ -139,7 +144,8 @@ function xs(frame: Frame, W: number): Float64Array {
   return frame.u.map((u) => u * W)
 }
 
-function range(arrs: ArrayLike<number>[], padFrac = 0.08): [number, number] {
+/** Kleinster und größter endlicher Wert (∞ und −∞, wenn es keinen gibt) */
+function extent(arrs: ArrayLike<number>[]): [number, number] {
   let lo = Infinity
   let hi = -Infinity
   for (const a of arrs) for (let i = 0; i < a.length; i++) {
@@ -148,6 +154,11 @@ function range(arrs: ArrayLike<number>[], padFrac = 0.08): [number, number] {
     if (v < lo) lo = v
     if (v > hi) hi = v
   }
+  return [lo, hi]
+}
+
+function range(arrs: ArrayLike<number>[], padFrac = 0.08): [number, number] {
+  let [lo, hi] = extent(arrs)
   if (!Number.isFinite(lo)) return [0, 1]
   if (hi - lo < 1e-9) {
     lo -= 0.5
@@ -260,8 +271,9 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   // rechts stehen die Zahlen der Energie: W_F davor
   const fx = sc.axes ? W - 40 : W - 6
   const fi = Math.round(((fx - 10) / W) * (N - 1))
-  drawSymbol(ctx, pal.fermi, same ? 'W_F' : 'W_Fn', fx, y(frame.WFn[fi]) - 6, 'right')
-  if (!same) drawSymbol(ctx, pal.fermi, 'W_Fp', fx, y(frame.WFp[fi]) + 16, 'right')
+  // Text in der Textfarbe (4,5 : 1): das Violett der Linie ist als Schrift zu schwach
+  drawSymbol(ctx, pal.mutedFg, same ? 'W_F' : 'W_Fn', fx, y(frame.WFn[fi]) - 6, 'right')
+  if (!same) drawSymbol(ctx, pal.mutedFg, 'W_Fp', fx, y(frame.WFp[fi]) + 16, 'right')
   // neben einem Einschub links (Halbleiter: Besetzung) beginnt der Titel rechts davon
   if (sc.axes?.y) axisText(ctx, pal, sc.axes.y, sc.labelX ?? 6, 14)
   if (sc.axes) axisText(ctx, pal, sc.axes.x, W - 6, H - 5, 'right')
@@ -273,16 +285,57 @@ export type FieldScene = LensBase & {
   rowScale?: [number, number, number]
 }
 
+type Curve = { u: Float64Array; v: Float64Array }
+
+/** E als Streckenzug über die Kästen der Raumladung: die Spitze am Übergang ist genau |E|max */
+function fieldCurve(f: Frame): Curve {
+  if (!f.blocks) return { u: f.u, v: f.E }
+  const u = [0]
+  const v = [0]
+  const put = (uu: number, vv: number) => {
+    u.push(uu)
+    v.push(vv)
+  }
+  for (const b of f.blocks) {
+    // zwischen zwei Kästen (neutrales Gebiet) ist kein Feld
+    if (b.u0 > u[u.length - 1] + 1e-9) {
+      put(u[u.length - 1], 0)
+      put(b.u0, 0)
+    }
+    put(b.u0, b.E0)
+    put(b.u1, b.E1)
+  }
+  put(u[u.length - 1], 0)
+  put(1, 0)
+  return { u: Float64Array.from(u), v: Float64Array.from(v) }
+}
+
+/**
+ * Kasten in px: mindestens 1,5 breit. Die hoch dotierte Seite ist oft tausendmal schmaler als die
+ * andere; sie bleibt am Übergang stehen und wächst nach außen.
+ */
+function boxX(blocks: readonly FrameBlock[], i: number, W: number): [number, number] {
+  const b = blocks[i]
+  const x0 = b.u0 * W
+  const x1 = b.u1 * W
+  if (x1 - x0 >= 1.5) return [x0, x1]
+  const next = blocks[i + 1]
+  const junctionRight = !!next && next.rho * b.rho < 0 && next.u0 - b.u1 < 1e-9
+  return junctionRight ? [x1 - 1.5, x1] : [x0, x0 + 1.5]
+}
+
 /** Feld und Ladung: ϱ als Kästen, E als Dreieck mit heller Fläche, φ als Linie */
 export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: FieldScene) {
   const { W, H, frame } = sc
   ctx.clearRect(0, 0, W, H)
-  const X = xs(frame, W)
   frameEdges(ctx, pal, sc)
   const band = (H - TOP - BOTTOM) / 3
   const rows = [TOP, TOP + band, TOP + 2 * band]
-  const draw = (arr: Float64Array, pick: (f: Frame) => Float64Array, row: number, color: string, fill: string | null, sym: string) => {
-    const [lo, hi] = range([arr, ...sc.shadows.map((sh) => pick(sh.frame)), [0]], 0.1)
+  const draw = (pick: (f: Frame) => Curve, row: number, color: string, fill: string | null, sym: string) => {
+    const cur = pick(frame)
+    const X = cur.u.map((u) => u * W)
+    // ohne Rand: das Ende der Skala steht als Größtwert daneben
+    const [lo, hi] = range([cur.v, ...sc.shadows.map((sh) => pick(sh.frame).v), [0]], 0)
     const mag = Math.max(Math.abs(lo), Math.abs(hi))
     const y0 = row + band / 2
     const y = (v: number) => y0 - (v / mag) * (band / 2 - 4)
@@ -295,65 +348,77 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     for (const sh of sc.shadows) {
       ctx.strokeStyle = sh.color
       ctx.lineWidth = 1.5
-      polyline(ctx, xs(sh.frame, W), pick(sh.frame).map(y))
+      const s = pick(sh.frame)
+      polyline(ctx, s.u.map((u) => u * W), s.v.map(y))
       ctx.stroke()
     }
     if (fill) {
       ctx.fillStyle = fill
       ctx.beginPath()
       ctx.moveTo(X[0], y0)
-      for (let i = 0; i < X.length; i++) ctx.lineTo(X[i], y(arr[i]))
+      for (let i = 0; i < X.length; i++) ctx.lineTo(X[i], y(cur.v[i]))
       ctx.lineTo(X[X.length - 1], y0)
       ctx.closePath()
       ctx.fill()
     }
     ctx.strokeStyle = color
     ctx.lineWidth = 2
-    polyline(ctx, X, arr.map(y))
+    polyline(ctx, X, cur.v.map(y))
     ctx.stroke()
     rowLabel(row, row === rows[1] ? 1 : 2, mag, sym)
   }
-  // Titel der Zeile oben links, Größtwert oben und unten rechts
+  // Titel der Zeile oben links, Größtwert oben und unten rechts; in einer niedrigen Zeile nur, was
+  // nicht in der Zahl darüber steht (die Nulllinie bleibt)
   const rowLabel = (row: number, k: number, mag: number, sym: string) => {
     const y0 = row + band / 2
     const f = sc.rowScale?.[k] ?? 1
     if (sc.axes?.rows?.[k]) {
       axisText(ctx, pal, sc.axes.rows[k], 6, row + 12)
       tickText(ctx, pal, `+${sc.axes.fmt(mag * f)}`, W - 4, y0 - (band / 2 - 4) + 10)
-      tickText(ctx, pal, `−${sc.axes.fmt(mag * f)}`, W - 4, y0 + (band / 2 - 4) - 2)
-      tickText(ctx, pal, '0', W - 4, y0 - 3)
+      if (band - 20 >= 12) tickText(ctx, pal, `−${sc.axes.fmt(mag * f)}`, W - 4, y0 + (band / 2 - 4) - 2)
+      if (band / 2 - 17 >= 12) tickText(ctx, pal, '0', W - 4, y0 - 3)
     } else drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
   }
-  // ϱ: positive Ladung orange, negative blau
-  const [lo, hi] = range([frame.rho, [0]], 0.1)
+  // ϱ: positive Ladung orange, negative blau; die Schatten als Umriss über den deckenden Flächen,
+  // sonst verschwände ein schmalerer oder niedrigerer Kasten
+  const blocks = frame.blocks ?? []
+  const [lo, hi] = range([[0], ...[frame, ...sc.shadows.map((sh) => sh.frame)].map((f) => (f.blocks ?? []).map((b) => b.rho))], 0)
   const mag = Math.max(Math.abs(lo), Math.abs(hi))
   const y0 = rows[0] + band / 2
-  for (let i = 0; i < X.length - 1; i++) {
-    const v = frame.rho[i]
-    if (v === 0) continue
-    const h = (v / mag) * (band / 2 - 4)
-    ctx.fillStyle = v > 0 ? pal.hoFill : pal.elFill
-    ctx.fillRect(X[i], Math.min(y0, y0 - h), X[i + 1] - X[i] + 0.5, Math.abs(h))
+  const boxH = (rho: number) => (rho / mag) * (band / 2 - 4)
+  const outline = (bs: readonly FrameBlock[], color: (rho: number) => string) => {
+    ctx.lineWidth = 1.5
+    bs.forEach((b, i) => {
+      const [x0, x1] = boxX(bs, i, W)
+      const yt = y0 - boxH(b.rho)
+      ctx.strokeStyle = color(b.rho)
+      ctx.beginPath()
+      ctx.moveTo(x0, y0)
+      ctx.lineTo(x0, yt)
+      ctx.lineTo(x1, yt)
+      ctx.lineTo(x1, y0)
+      ctx.stroke()
+    })
   }
+  blocks.forEach((b, i) => {
+    const [x0, x1] = boxX(blocks, i, W)
+    const h = boxH(b.rho)
+    ctx.fillStyle = b.rho > 0 ? pal.hoFill : pal.elFill
+    ctx.fillRect(x0, Math.min(y0, y0 - h), x1 - x0, Math.abs(h))
+  })
   ctx.strokeStyle = pal.border
+  ctx.lineWidth = 1
   ctx.beginPath()
   ctx.moveTo(0, Math.round(y0) + 0.5)
   ctx.lineTo(W, Math.round(y0) + 0.5)
   ctx.stroke()
-  ctx.lineWidth = 1.5
-  for (let i = 0; i < X.length - 1; i++) {
-    const v = frame.rho[i]
-    if (v === 0) continue
-    ctx.strokeStyle = v > 0 ? pal.ho : pal.el
-    const h = (v / mag) * (band / 2 - 4)
-    ctx.beginPath()
-    ctx.moveTo(X[i], y0 - h)
-    ctx.lineTo(X[i + 1], y0 - h)
-    ctx.stroke()
-  }
+  // die Umrisse über dem Titel: beim Transistor steht die schmale Säule des Emitters auf dem Telefon
+  // sonst unter ihm
   rowLabel(rows[0], 0, mag, sc.labels.rho)
-  draw(frame.E, (f) => f.E, rows[1], pal.field, alpha(pal.field, 0.15), sc.labels.E)
-  draw(frame.phi, (f) => f.phi, rows[2], pal.fg, null, sc.labels.phi)
+  for (const sh of sc.shadows) outline(sh.frame.blocks ?? [], () => sh.color)
+  outline(blocks, (rho) => (rho > 0 ? pal.ho : pal.el))
+  draw(fieldCurve, rows[1], pal.field, alpha(pal.field, 0.15), sc.labels.E)
+  draw((f) => ({ u: f.u, v: f.phi }), rows[2], pal.fg, null, sc.labels.phi)
   axisTitles(ctx, pal, { ...sc, axes: sc.axes ? { ...sc.axes, y: undefined } : undefined })
 }
 
@@ -444,8 +509,9 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   ctx.restore()
   const N = frame.u.length
   const inside = (yy: number) => Math.min(H - BOTTOM, Math.max(TOP + 12, yy))
-  drawSymbol(ctx, pal.el, 'n', 6, inside(y(frame.n[3]) - 6))
-  drawSymbol(ctx, pal.ho, 'p', 6, inside(y(frame.p[3]) + 16))
+  // Zeichen in der Textfarbe (4,5 : 1), sie stehen direkt an ihrer farbigen Kurve
+  drawSymbol(ctx, pal.fg, 'n', 6, inside(y(frame.n[3]) - 6))
+  drawSymbol(ctx, pal.fg, 'p', 6, inside(y(frame.p[3]) + 16))
   void N
   // Diffusionslängen
   for (const l of sc.lengths ?? []) {
@@ -580,7 +646,7 @@ export type CrossScene = {
   n: Float64Array
   p: Float64Array
   rho: Float64Array
-  /** Schatten: ihre Bänder über derselben Tiefe */
+  /** Schatten: ihre Bänder, jeder über seiner Tiefe (gezeichnet über einer gemeinsamen) */
   shadows: readonly { y: Float64Array; WL: Float64Array; WV: Float64Array; color: string }[]
   labels: { gate: string; oxide: string; substrate: string }
   axes?: LensAxes
@@ -593,8 +659,14 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   const gateW = W * 0.1
   const oxW = W * 0.08
   const x0 = gateW + oxW
-  const depth = sc.y[sc.y.length - 1]
-  const X = sc.y.map((yy) => x0 + (yy / depth) * (W - x0))
+  // Eine Tiefe für alle: jeder Querschnitt reicht 3·w_d weit, über der eigenen Tiefe sähe jede RLZ
+  // gleich breit aus. Ein flacherer läuft mit seinem letzten Wert (neutrales Gebiet) bis zum Rand.
+  const depth = Math.max(sc.y[sc.y.length - 1], ...sc.shadows.map((sh) => sh.y[sh.y.length - 1]))
+  const across = (ys: Float64Array, arr: Float64Array, map: (v: number) => number) => {
+    const last = map(arr[arr.length - 1])
+    polyline(ctx, [...ys.map((yy) => x0 + (yy / depth) * (W - x0)), W], [...arr.map(map), last])
+    ctx.stroke()
+  }
   const top = H * 0.62
   // Energie im Oxid an der Grenze zum Gate: um U_ox unter W_L an der Oberfläche (ein positives Gate
   // zieht die Elektronen an, die Energie fällt zum Gate hin)
@@ -637,21 +709,15 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.lineTo(x0, ey(sc.WL[0]))
   ctx.stroke()
   for (const sh of sc.shadows) {
-    const SD = sh.y[sh.y.length - 1]
-    const SX = sh.y.map((yy) => x0 + (yy / SD) * (W - x0))
     ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
-    polyline(ctx, SX, sh.WL.map(ey))
-    ctx.stroke()
-    polyline(ctx, SX, sh.WV.map(ey))
-    ctx.stroke()
+    across(sh.y, sh.WL, ey)
+    across(sh.y, sh.WV, ey)
   }
   ctx.strokeStyle = pal.fg
   ctx.lineWidth = 2
-  polyline(ctx, X, sc.WL.map(ey))
-  ctx.stroke()
-  polyline(ctx, X, sc.WV.map(ey))
-  ctx.stroke()
+  across(sc.y, sc.WL, ey)
+  across(sc.y, sc.WV, ey)
   drawSymbol(ctx, pal.mutedFg, 'W_L', W - (sc.axes ? 60 : 30), ey(sc.WL[sc.WL.length - 1]) - 6)
   drawSymbol(ctx, pal.mutedFg, 'W_V', W - (sc.axes ? 60 : 30), ey(sc.WV[sc.WV.length - 1]) + 16)
   if (sc.axes) {
@@ -675,11 +741,9 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   const dy = (v: number) => by + 3 + (1 - (lg(v) - dl) / (dh - dl)) * (bh - 6)
   ctx.lineWidth = 1.5
   ctx.strokeStyle = pal.el
-  polyline(ctx, X, sc.n.map(dy))
-  ctx.stroke()
+  across(sc.y, sc.n, dy)
   ctx.strokeStyle = pal.ho
-  polyline(ctx, X, sc.p.map(dy))
-  ctx.stroke()
+  across(sc.y, sc.p, dy)
   if (sc.axes) {
     // Dekaden der Dichten rechts, Titel oben links, Tiefe unten rechts
     ctx.font = MONO
@@ -702,7 +766,8 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   if (ctx.measureText(sc.labels.gate).width <= gateW - 4) ctx.fillText(sc.labels.gate, gateW / 2, H - 8)
   if (ctx.measureText(sc.labels.oxide).width <= oxW - 4) ctx.fillText(sc.labels.oxide, gateW + oxW / 2, H - 8)
   ctx.textAlign = 'left'
-  ctx.fillText(sc.labels.substrate, x0 + 6, top - 6)
+  // in einer niedrigen Linse läge der Name auf den Bändern
+  if (top - 8 - TOP >= 60) ctx.fillText(sc.labels.substrate, x0 + 6, top - 6)
 }
 
 export type AlongScene = LensBase & {
@@ -710,6 +775,10 @@ export type AlongScene = LensBase & {
   U: Float64Array
   Q: Float64Array
   WLs: Float64Array
+  /** Träger des Kanals: Farbe von Q_K */
+  carrier: 'e' | 'h'
+  /** kleinste Skala von Q_K in A·s/cm²: ohne Kanal liegt die Ladung auf der Nulllinie */
+  Qmin: number
   ch0: number
   ch1: number
   /** Schatten: Spannung, Ladung und W_L im Kanal */
@@ -728,8 +797,14 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
   const X = Array.from({ length: n }, (_, i) => (sc.ch0 + ((sc.ch1 - sc.ch0) * i) / (n - 1)) * W)
   const band = (H - TOP - BOTTOM) / 3
   const row = (k: number) => TOP + k * band
-  const plot = (arr: ArrayLike<number>, k: number, color: string, sym: string, pick: (l: AlongScene['shadowLines'][number]) => ArrayLike<number>, fill = false) => {
-    const [lo, hi] = range([arr, ...sc.shadowLines.map(pick)], 0.15)
+  // Skala je Zeile: die Ladung von 0 an, Spannung und Energie um ihre Mitte, mindestens 50 mV (in V
+  // und eV), sonst füllte bei flachem Kanal der Rechenfehler des Oberflächenpotentials die Zeile
+  const plot = (arr: ArrayLike<number>, k: number, color: string, sym: string, pick: (l: AlongScene['shadowLines'][number]) => ArrayLike<number>, charge = false) => {
+    const [min, max] = extent([arr, ...sc.shadowLines.map(pick)])
+    if (!Number.isFinite(min)) return
+    const mid = (min + max) / 2
+    const half = 0.65 * Math.max(max - min, 0.05)
+    const [lo, hi] = charge ? [0, 1.15 * Math.max(max, sc.Qmin)] : [mid - half, mid + half]
     const y = (v: number) => row(k) + 4 + (1 - (v - lo) / (hi - lo)) * (band - 8)
     for (const sh of sc.shadowLines) {
       const a = pick(sh)
@@ -739,7 +814,7 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
       polyline(ctx, SX, Array.from(a, y))
       ctx.stroke()
     }
-    if (fill) {
+    if (charge) {
       ctx.fillStyle = alpha(color, 0.2)
       ctx.beginPath()
       ctx.moveTo(X[0], y(lo))
@@ -753,15 +828,19 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
     polyline(ctx, X, Array.from(arr, y))
     ctx.stroke()
     if (sc.axes?.rows?.[k]) {
-      // Titel der Zeile, kleinster und größter Wert rechts
+      // Titel der Zeile, kleinster und größter Wert rechts auf ihrer Höhe; der kleinste nur, wo er
+      // nicht im größten steht und anders lautet
       const f = sc.rowScale?.[k] ?? 1
       axisText(ctx, pal, sc.axes.rows[k], 6, row(k) + 12)
-      tickText(ctx, pal, sc.axes.fmt(hi * f), W - 4, y(hi) + 10)
-      tickText(ctx, pal, sc.axes.fmt(lo * f), W - 4, y(lo) - 2)
+      const at = (v: number) => Math.min(row(k + 1) - 6, Math.max(row(k) + 13, y(v) + 4))
+      // Rundungsrest (U = 0 am vertauschten Source: 10⁻¹⁶ V) ist 0
+      const text = (v: number) => sc.axes!.fmt(Math.abs(v) < 1e-9 * (hi - lo) ? 0 : v * f)
+      tickText(ctx, pal, text(max), W - 4, at(max))
+      if (at(min) - at(max) >= 12 && text(min) !== text(max)) tickText(ctx, pal, text(min), W - 4, at(min))
     } else drawSymbol(ctx, pal.mutedFg, sym, 6, row(k) + 14)
   }
   plot(sc.U, 0, pal.fg, sc.labels.U, (l) => l.U)
-  plot(sc.Q, 1, pal.el, sc.labels.Q, (l) => l.Q, true)
+  plot(sc.Q, 1, sc.carrier === 'e' ? pal.el : pal.ho, sc.labels.Q, (l) => l.Q, true)
   plot(sc.WLs, 2, pal.fg, sc.labels.W, (l) => l.WLs)
   axisTitles(ctx, pal, { ...sc, axes: sc.axes ? { ...sc.axes, y: undefined } : undefined })
 }
@@ -841,7 +920,9 @@ export function drawOccupancy(
   if (Number.isFinite(p.lnN)) area(1, pal.el)
   if (Number.isFinite(p.lnP)) area(-1, pal.ho)
   if (title) {
-    axisText(ctx, pal, title, x0 + 4, y0 + 12)
+    // passt der Titel nicht in den Einschub, nur das Formelzeichen
+    if (textWidth(ctx, title) <= w - 8) axisText(ctx, pal, title, x0 + 4, y0 + 12)
+    else drawSymbol(ctx, pal.mutedFg, 'f', x0 + w - 16, y0 + 16)
     ctx.font = MONO
     ctx.fillStyle = pal.hour
     ctx.textAlign = 'left'
