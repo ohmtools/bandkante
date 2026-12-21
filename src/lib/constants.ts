@@ -349,6 +349,7 @@ th('thInjection', 'k_{inj}', 0.1)
 th('thShort', 'k_{kurz}', 0.3)
 th('thLong', 'k_{lang}', 3)
 th('thFermiEdge', 'T_F', 120, 'K')
+th('thMinor', 'k_{min}', 0.1)
 // pn-Übergang
 th('thVanish', 'k_{0}', 0.5)
 th('thEq', 'U_{GG}', 0.08, 'V')
@@ -414,6 +415,12 @@ export const ORDERED: readonly [string, string][] = [
   ['thSubLo', 'thSubHi'],
 ]
 
+/** Kleinste und größte Beweglichkeit je Material: vertauscht streuten die Störstellen gar nicht mehr */
+export const MOBILITY_ORDER: readonly [string, string][] = MATERIALS.filter((mat) => DEF[`muMinN_${mat}`]).flatMap((mat): [string, string][] => [
+  [`muMinN_${mat}`, `muMaxN_${mat}`],
+  [`muMinP_${mat}`, `muMaxP_${mat}`],
+])
+
 /** Die Abweichungen vom Standard */
 export function changed(c: Constants): string[] {
   return defs.filter((d) => c[d.key] !== d.value).map((d) => d.key)
@@ -450,7 +457,7 @@ export function valueWarnings(c: Constants): string[] {
     const v = c[d.key]
     if (v !== d.value && !trusted(d.key, v)) out.push(d.key)
   }
-  for (const [a, b] of ORDERED) {
+  for (const [a, b] of [...ORDERED, ...MOBILITY_ORDER]) {
     if (c[a] >= c[b]) {
       if (c[a] !== DEFAULTS[a] && !out.includes(a)) out.push(a)
       if (c[b] !== DEFAULTS[b] && !out.includes(b)) out.push(b)

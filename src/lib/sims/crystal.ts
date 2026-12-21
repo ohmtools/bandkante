@@ -2,7 +2,7 @@
 // Kristall im Gleichgewicht, mit Spannung oder Licht der Transport. W_F aus der Neutralität, Strom mit
 // Sättigung der Driftgeschwindigkeit, der Überschuss unter Licht ambipolar auf dem Gitter.
 import { cv, type Constants, type Material } from '@/lib/constants'
-import { boundaryFlux, diffusionSteady, makeGrid } from '@/lib/physics/diffusion'
+import { diffusionSteady, makeGrid } from '@/lib/physics/diffusion'
 import { interp } from '@/lib/physics/numeric'
 import {
   diffusionConstant,
@@ -79,11 +79,11 @@ export type CrystalState = {
   maxExcess: number
   /** mittlerer Überschuss über den Stab (Licht) */
   meanExcess: number
-  /** ambipolare Beweglichkeit beim Überschuss mit Licht (für den Vorgang) */
+  /** ambipolare Beweglichkeit beim Überschuss mit Licht und beim Feld E (für den Vorgang) */
   muAmbi: number
   /** Elementarladung aus den Konstanten (für Ströme aus dem Profil) */
   q: number
-  /** Diffusionsstrom je Trägerart am Lesekopf wird in der Oberfläche aus dem Profil berechnet */
+  /** Dichten der Majoritäten und Minoritäten im Gleichgewicht */
   majority0: number
   minority0: number
   /** Hauptzeit τ */
@@ -118,64 +118,56 @@ export function evaluateCrystal(
   const jDriftP = q * p0 * vp
   const lightOn = !insulator && prm.light > 0 && prm.hnu >= mat.Wg
   const g0 = lightOn ? cv(c, 'gmaxCrystal') * prm.light : 0
+  // Drift mit Sättigung auch für den Überschuss: μ = v/E beim herrschenden Feld, sonst liefe er
+  // schneller weg, als v_n und v_p daneben zeigen
+  const mnE = E !== 0 ? Math.abs(vn / E) : mun
+  const mpE = E !== 0 ? Math.abs(vp / E) : mup
   // ambipolar (n′ = p′); bei schwacher Injektion die Werte der Minoritäten
   const ambi = (ex: number) => {
     const n = n0 + ex
     const p = p0 + ex
     const Da = n + p > 0 ? (n + p) / (n / Dp + p / Dn) : Dp
-    const mua = n + p > 0 ? (n - p) / (n / mup + p / mun) : 0
+    const mua = n + p > 0 ? (n - p) / (n / mpE + p / mnE) : 0
     return { Da, mua }
   }
   let grid: Float64Array | null = null
   let excess: Float64Array | null = null
   let maxExcess = 0
+  let meanEx = 0
   let a = ambi(0)
-  if (lightOn && !opts.quick) {
+  if (lightOn) {
     const half = (cv(c, 'coneCrystal') * prm.length) / 2
     const center = prm.lamp * prm.length
-    let ex0 = g0 * tau
-    for (let it = 0; it < 4; it++) {
-      a = ambi(ex0)
-      const L = diffusionLength(a.Da, tau)
-      const shortest = 1 / (1 / L + Math.abs(E) / mat.UT)
-      grid = makeGrid(prm.length, Math.min(shortest, half / 5))
-      const g = grid.map((x) => (Math.abs(x - center) <= half ? g0 : 0))
-      excess = diffusionSteady(
-        grid,
-        { D: a.Da, v: a.mua * E, tau, g },
-        { kind: 'value', value: 0 },
-        { kind: 'value', value: 0 },
-      )
-      let mx = 0
-      for (const v of excess) mx = Math.max(mx, v)
-      if (Math.abs(mx - ex0) < 0.01 * ex0) {
+    // D und μ hängen vom größten Überschuss ab: wiederholen, bis er sich um weniger als 1 % ändert.
+    // Mit Drift in schwach dotiertem Material nähert er sich langsam (meist 2 bis 4, selten 100 Mal)
+    const settle = (ex0: number, gridFor: () => Float64Array) => {
+      let x: Float64Array
+      let ex: Float64Array
+      for (let it = 0; ; it++) {
+        a = ambi(ex0)
+        x = gridFor()
+        const g = x.map((xi) => (Math.abs(xi - center) <= half ? g0 : 0))
+        ex = diffusionSteady(x, { D: a.Da, v: a.mua * E, tau, g }, { kind: 'value', value: 0 }, { kind: 'value', value: 0 })
+        let mx = 0
+        for (const v of ex) mx = Math.max(mx, v)
+        const done = Math.abs(mx - ex0) < 0.01 * ex0
         ex0 = mx
-        break
+        if (done || it >= 100) return { x, ex, max: ex0 }
       }
-      ex0 = mx
     }
-    maxExcess = ex0
-  } else if (lightOn) {
-    // schnell (Landkarte): dieselbe Gleichung auf einem groben Gitter, mit den Kontakten als Senken und
-    // dem Ort der Lampe, damit die Landkarte denselben Fall zeigt wie die Werkbank
-    const half = (cv(c, 'coneCrystal') * prm.length) / 2
-    const center = prm.lamp * prm.length
+    // Erst auf einem groben Gitter: das genügt der Landkarte und den Grenzen der Regler (`quick`), und
+    // die Werkbank braucht auf dem feinen danach nur noch ein, zwei Schritte
     const coarse = Float64Array.from({ length: 241 }, (_, i) => (prm.length * i) / 240)
-    const g = coarse.map((x) => (Math.abs(x - center) <= half ? g0 : 0))
-    let ex0 = g0 * tau
-    for (let it = 0; it < 4; it++) {
-      a = ambi(ex0)
-      const ex = diffusionSteady(coarse, { D: a.Da, v: a.mua * E, tau, g }, { kind: 'value', value: 0 }, { kind: 'value', value: 0 })
-      let mx = 0
-      for (const v of ex) mx = Math.max(mx, v)
-      const done = Math.abs(mx - ex0) < 0.01 * ex0
-      ex0 = mx
-      if (done) break
+    let sol = settle(g0 * tau, () => coarse)
+    if (!opts.quick) {
+      sol = settle(sol.max, () => makeGrid(prm.length, Math.min(1 / (1 / diffusionLength(a.Da, tau) + Math.abs(E) / mat.UT), half / 5)))
+      grid = sol.x
+      excess = sol.ex
     }
-    maxExcess = ex0
+    maxExcess = sol.max
+    meanEx = mean(sol.x, sol.ex)
   }
   const L = diffusionLength(a.Da, tau)
-  const meanEx = excess && grid ? mean(grid, excess) : 0
   const sigma0 = q * (n0 * mun + p0 * mup)
   const sigma = q * ((n0 + meanEx) * mun + (p0 + meanEx) * mup)
   const j = jDriftN + jDriftP + q * meanEx * (vn + vp)
@@ -230,16 +222,12 @@ export function crystalDiffusion(s: CrystalState, x: number): { jn: number; jp: 
   if (!s.grid || !s.excess) return { jn: 0, jp: 0 }
   const q = s.q
   const h = s.params.length / 400
-  const d = (interp(s.grid, s.excess, x + h) - interp(s.grid, s.excess, x - h)) / (2 * h)
+  // am Kontakt nur nach innen: jenseits davon gibt es kein Profil
+  const a = Math.max(0, x - h)
+  const b = Math.min(s.params.length, x + h)
+  const d = (interp(s.grid, s.excess, b) - interp(s.grid, s.excess, a)) / (b - a)
   // j_n = q·D_n·dn/dx, j_p = −q·D_p·dp/dx
   return { jn: q * s.Dn * d, jp: -q * s.Dp * d }
-}
-
-/** Fluss des Überschusses in die beiden Kontakte (für die Teilchen) */
-export function crystalContactFlux(s: CrystalState): { left: number; right: number } {
-  if (!s.grid || !s.excess) return { left: 0, right: 0 }
-  const t = { D: (s.L * s.L) / s.tau, v: 0, tau: s.tau, g: null }
-  return { left: -boundaryFlux(s.grid, t, s.excess, 'left'), right: boundaryFlux(s.grid, t, s.excess, 'right') }
 }
 
 function crystalProfiles(s: CrystalState): Profiles {
@@ -327,7 +315,7 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     else if (w > cv(c, 'thLong') * s.L) hints.push('longSample')
     hints.push('lifetime')
   }
-  if (prm.material !== 'SiO2' && eqCase !== 'intrinsic' && s.minority0 < ni) hints.push('minorities')
+  if (prm.material !== 'SiO2' && eqCase !== 'intrinsic' && s.minority0 < cv(c, 'thMinor') * ni) hints.push('minorities')
   // Vorzeichen von dσ/dT und dμ/dT
   if (prm.material !== 'SiO2') {
     const dT = 5

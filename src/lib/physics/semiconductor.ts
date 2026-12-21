@@ -89,22 +89,35 @@ export function neutrality(c: Constants, m: MaterialState, ND: number, NA: numbe
     return { eta: m.Wg / 2, n: 0, p: 0, lnN: -Infinity, lnP: -Infinity, NDp: 0, NAm: 0, dWD: 0, dWA: 0 }
   }
   const kT = m.UT
-  const gD = cv(c, 'gD')
-  const gA = cv(c, 'gA')
   const dWD = levelDepth(c, 'dWD', m.material, ND)
   const dWA = levelDepth(c, 'dWA', m.material, NA)
+  // Der gebundene Zustand verschwindet mit seinem Abstand: g schrumpft im selben Maß bis 0 bei N_ion.
+  // Sonst bliebe knapp darunter die Besetzung g·n/N_L, und n spränge dort (GaAs auf das Fünffache)
+  const gD = (cv(c, 'gD') * dWD) / cv(c, 'dWD', m.material)
+  const gA = (cv(c, 'gA') * dWA) / cv(c, 'dWA', m.material)
   const lnNL = Math.log(m.NL)
   const lnNV = Math.log(m.NV)
   const lnND = ND > 0 ? Math.log(ND) : -Infinity
   const lnNA = NA > 0 ? Math.log(NA) : -Infinity
   // ln N_D⁺ = ln N_D − ln(1 + g·e^((W_F − W_D)/kT)), W_D − W_V = W_g − ΔW_D
-  const lnNDp = (eta: number) =>
-    dWD === 0 ? lnND : lnND - logAdd(0, Math.log(gD) + (eta - (m.Wg - dWD)) / kT)
-  const lnNAm = (eta: number) => (dWA === 0 ? lnNA : lnNA - logAdd(0, Math.log(gA) + (dWA - eta) / kT))
+  const yD = (eta: number) => Math.log(gD) + (eta - (m.Wg - dWD)) / kT
+  const yA = (eta: number) => Math.log(gA) + (dWA - eta) / kT
+  const lnNDp = (eta: number) => (dWD === 0 ? lnND : lnND - logAdd(0, yD(eta)))
+  const lnNAm = (eta: number) => (dWA === 0 ? lnNA : lnNA - logAdd(0, yA(eta)))
   const lnn = (eta: number) => lnNL - (m.Wg - eta) / kT
   const lnp = (eta: number) => lnNV - eta / kT
   // positive Seite minus negative Seite, im Logarithmus; fällt mit η
-  const g = (eta: number) => logAdd(lnp(eta), lnNDp(eta)) - logAdd(lnn(eta), lnNAm(eta))
+  let g = (eta: number) => logAdd(lnp(eta), lnNDp(eta)) - logAdd(lnn(eta), lnNAm(eta))
+  if (ND > 0 && Math.abs(ND - NA) <= 1e-6 * (ND + NA)) {
+    // N_D ≈ N_A: n und p verschwinden neben den fast gleichen Ionen, g wäre über einen weiten Bereich
+    // genau 0. Dieselbe Neutralität ohne die Ionen, mit den neutralen Störstellen N⁰ = N − N^±:
+    // p + N_A⁰ + (N_D − N_A) = n + N_D⁰. Nur hier: beim Ausfrieren höbe sich dafür N⁰ gegen N auf
+    const lnND0 = (eta: number) => (dWD === 0 ? -Infinity : lnND + yD(eta) - logAdd(0, yD(eta)))
+    const lnNA0 = (eta: number) => (dWA === 0 ? -Infinity : lnNA + yA(eta) - logAdd(0, yA(eta)))
+    const dD = Math.log(Math.max(ND - NA, 0))
+    const dA = Math.log(Math.max(NA - ND, 0))
+    g = (eta) => logAdd(logAdd(lnp(eta), lnNA0(eta)), dD) - logAdd(logAdd(lnn(eta), lnND0(eta)), dA)
+  }
   const span = 40 * kT
   const eta = bisect(g, -span, m.Wg + span, 1e-12)
   const ln = lnn(eta)
@@ -135,7 +148,10 @@ export function mobility(c: Constants, material: Material, carrier: Carrier, N: 
   const a = cv(c, `a${s}`, material)
   const mu300 = min + (max - min) / (1 + (N / ref) ** a)
   const t = T / 300
-  const inv = (1 / max) * t ** cv(c, 'expLattice') + (1 / mu300 - 1 / max) * t ** -cv(c, 'expImpurity')
+  // μ_min über μ_max (geänderte Konstanten): die Störstellen streuen dann gar nicht, statt μ negativ zu
+  // machen
+  const impurity = Math.max(0, 1 / mu300 - 1 / max)
+  const inv = (1 / max) * t ** cv(c, 'expLattice') + impurity * t ** -cv(c, 'expImpurity')
   return 1 / inv
 }
 

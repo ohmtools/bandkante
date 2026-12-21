@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS as C, MATERIALS, withChanges } from '@/lib/constants'
 import { diffusionSteady, diffusionStep, boundaryFlux, makeGrid } from '@/lib/physics/diffusion'
-import { interp } from '@/lib/physics/numeric'
+import { interp, logAdd } from '@/lib/physics/numeric'
 import {
   builtInSimple,
   depletionWidth,
@@ -11,6 +11,7 @@ import {
   fullIonization,
   injectedExcess,
   junctionCapacitance,
+  levelDepth,
   materialAt,
   mobility,
   neutrality,
@@ -73,6 +74,40 @@ describe('Bänder und Träger', () => {
     const eq = neutrality(C, m, 1e16, 0)
     expect(Math.abs(eq.lnN + eq.lnP - 2 * m.lnNi)).toBeLessThan(1e-6)
   })
+
+  it('n und p springen nicht, wo die Störstellen vollständig ionisieren (N_ion)', () => {
+    const N = C.Nion
+    for (const mat of MATERIALS.filter((x) => x !== 'SiO2')) {
+      for (const T of [50, 300]) {
+        const m = materialAt(C, mat, T)
+        expectRel(neutrality(C, m, N * (1 - 1e-5), 0).n, neutrality(C, m, N, 0).n, 0.01)
+        expectRel(neutrality(C, m, 0, N * (1 - 1e-5)).p, neutrality(C, m, 0, N).p, 0.01)
+        // und wachsen mit der Dotierung
+        for (let lg = 17; lg < 18.9; lg += 0.02) {
+          expect(neutrality(C, m, 10 ** (lg + 0.02), 0).n, `${mat} ${T} K`).toBeGreaterThan(neutrality(C, m, 10 ** lg, 0).n)
+          expect(neutrality(C, m, 0, 10 ** (lg + 0.02)).p, `${mat} ${T} K`).toBeGreaterThan(neutrality(C, m, 0, 10 ** lg).p)
+        }
+      }
+    }
+  })
+
+  it('N_D = N_A: W_F erfüllt die Bilanz mit den neutralen Störstellen, auch bei großer Bandlücke', () => {
+    const N = 1e16
+    for (const [mat, T] of [['GaN', 300], ['AlN', 300], ['GaAs', 200], ['Si', 100], ['Si', 300]] as const) {
+      const m = materialAt(C, mat, T)
+      const eq = neutrality(C, m, N, N)
+      // p + N_A⁰ = n + N_D⁰, N⁰ aus der Boltzmann-Näherung (fast alle sind ionisiert), g geschrumpft
+      const dD = levelDepth(C, 'dWD', mat, N)
+      const dA = levelDepth(C, 'dWA', mat, N)
+      const lnND0 = Math.log((N * C.gD * dD) / C[`dWD_${mat}`]) + (eq.eta - (m.Wg - dD)) / m.UT
+      const lnNA0 = Math.log((N * C.gA * dA) / C[`dWA_${mat}`]) + (dA - eq.eta) / m.UT
+      expect(Math.abs(logAdd(eq.lnP, lnNA0) - logAdd(eq.lnN, lnND0)), `${mat} ${T} K`).toBeLessThan(1e-3)
+      expect(Math.abs(eq.lnN + eq.lnP - 2 * m.lnNi)).toBeLessThan(1e-6)
+      // stetig beim Wechsel der Rechnung
+      const at = (d: number) => neutrality(C, m, N * (1 + d), N).lnN
+      expect(Math.abs(at(2.001e-6) - at(1.999e-6)), `${mat} ${T} K`).toBeLessThan(2e-3)
+    }
+  })
 })
 
 describe('Transport', () => {
@@ -93,6 +128,14 @@ describe('Transport', () => {
   it('Beweglichkeit fällt mit T, bei hoher Dotierung und tiefer T steigt sie', () => {
     expect(mobility(C, 'Si', 'n', 1e14, 400)).toBeLessThan(mobility(C, 'Si', 'n', 1e14, 300))
     expect(mobility(C, 'Si', 'n', 1e19, 150)).toBeGreaterThan(mobility(C, 'Si', 'n', 1e19, 100))
+  })
+})
+
+describe('Beweglichkeit mit geänderten Konstanten', () => {
+  it('bleibt positiv, wenn μ_min über μ_max liegt', () => {
+    expect(mobility(withChanges({ muMinP_Si: 550 }), 'Si', 'p', 1e16, 50)).toBeGreaterThan(0)
+    expect(mobility(withChanges({ muMaxP_Si: 48 }), 'Si', 'p', 1e16, 50)).toBeGreaterThan(0)
+    expect(mobility(withChanges({ muMinP_AlN: 20 }), 'AlN', 'p', 1e16, 150)).toBeGreaterThan(0)
   })
 })
 

@@ -87,6 +87,11 @@ describe('Konstanten', () => {
     expect(valueWarnings(withChanges({ thShort: 4 }))).toContain('thShort')
   })
 
+  it('μ_min über μ_max warnt, auch wenn jeder Wert für sich im Vertrauensbereich liegt', () => {
+    expect(valueWarnings(withChanges({ muMinP_Si: 550 }))).toEqual(['muMinP_Si'])
+    expect(valueWarnings(withChanges({ muMaxN_GaN: 100, muMinN_GaN: 150 }))).toEqual(['muMinN_GaN', 'muMaxN_GaN'])
+  })
+
   it('innerhalb seiner Grenzen geändert ändert jede Konstante mindestens ein Ergebnis, ohne NaN', () => {
     // Zustände, in denen jede Konstante wirkt
     const probes: { sim: Sim; p: Record<string, unknown> }[] = [

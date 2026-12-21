@@ -6,13 +6,15 @@ import {
   CRYSTAL_EFFECTS,
   JUNCTION_EFFECTS,
   MOSFET_EFFECTS,
+  shownHints,
   type Effect,
 } from '@/lib/effects'
 import { violatedLimits } from '@/lib/limits'
 import type { Params } from '@/lib/models'
+import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
-import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
+import { CRYSTAL_INITIAL, crystalDiffusion, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, detectJunction, evaluateJunction, type JunctionParams } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, detectMosfet, evaluateMosfet, type MosfetParams } from '@/lib/sims/mosfet'
 import { PARAMS, type ParamSpec } from '@/lib/params'
@@ -116,6 +118,8 @@ function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: strin
         const d = r.detect({ ...r.initial, ...e.patch })
         const got = e.kind === 'case' ? [d.case] : d.hints
         expect(got, JSON.stringify(d)).toContain(e.key)
+        // die Karte zeigt nur zwei Hinweise: der des Schritts muss dabei sein
+        if (e.kind === 'hint') expect(shownHints(d), JSON.stringify(d)).toContain(e.key)
       })
       for (const k of e.also ?? []) {
         it(`${e.id} ${k}`, () => {
@@ -141,6 +145,60 @@ reach('crystal', CRYSTAL_EFFECTS, [])
 reach('junction', JUNCTION_EFFECTS, [])
 reach('bipolar', BIPOLAR_EFFECTS, [])
 reach('mosfet', MOSFET_EFFECTS, [])
+
+describe('Halbleiter mit Licht und Spannung', () => {
+  const at = (p: Partial<CrystalParams>, quick = false) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...p }, C, { quick })
+  const gaas: Partial<CrystalParams> = { material: 'GaAs', ND: 0, NA: 3e13, length: 50e-4, tau0: 1e-6, U: 5, light: 0.4, hnu: 2 }
+  const weakSi: Partial<CrystalParams> = { ND: 1e14, U: 5, light: 0.05 }
+
+  it('der Überschuss ist zu Ende gerechnet: noch ein Schritt ändert ihn kaum', () => {
+    for (const p of [gaas, weakSi]) {
+      const s = at(p)
+      const n = s.eq.n + s.maxExcess
+      const h = s.eq.p + s.maxExcess
+      const D = (n + h) / (n / s.Dp + h / s.Dn)
+      const mu = (n - h) / ((n * s.E) / s.vp + (h * s.E) / s.vn)
+      const x = s.grid!
+      const g = x.map((xi) => (Math.abs(xi / s.params.length - s.params.lamp) <= s.coneHalf ? s.g0 : 0))
+      const next = diffusionSteady(x, { D, v: mu * s.E, tau: s.tau, g }, { kind: 'value', value: 0 }, { kind: 'value', value: 0 })
+      expectRel(Math.max(...next), s.maxExcess, 0.02)
+    }
+  })
+  it('die schnelle Rechnung (Landkarte, Grenzen) hat denselben Überschuss und Strom', () => {
+    for (const p of [gaas, weakSi, { U: 5, light: 0.5 }]) {
+      const s = at(p)
+      const k = at(p, true)
+      expectRel(k.maxExcess, s.maxExcess, 0.05)
+      expectRel(k.meanExcess, s.meanExcess, 0.05)
+      expectRel(k.j, s.j, 0.05)
+      expectRel(k.sigma, s.sigma, 0.05)
+    }
+  })
+  it('der Überschuss driftet in n-Silizium so schnell wie die Löcher, auch in Sättigung', () => {
+    for (const length of [1e-4, 10e-4, 30e-4]) {
+      const s = at({ length, U: 20, light: 0.5 })
+      expectRel(s.muAmbi * s.E, s.vp, 0.01)
+    }
+  })
+  it('der Diffusionsstrom ist im kurzen Stab bis an den Kontakt gleich', () => {
+    const length = 30e-4
+    const s = at({ length, tau0: 100e-6, light: 0.5 })
+    const jn = (u: number) => crystalDiffusion(s, u * length).jn
+    for (const u of [0, 0.001]) {
+      expectRel(jn(u), jn(0.01), 0.01)
+      expectRel(jn(1 - u), jn(0.99), 0.01)
+    }
+  })
+})
+
+describe('Halbleiter: Hinweis zu den Minoritäten', () => {
+  const hints = (p: Partial<CrystalParams>) => runners.crystal.detect({ ...CRYSTAL_INITIAL, ...p }).hints
+  it('nur, wenn sie wirklich weit unter n_i liegen', () => {
+    expect(hints({ ND: 1e16, NA: 1e16 })).not.toContain('minorities')
+    expect(hints({ material: 'Ge', ND: 1e18, NA: 1e18 })).not.toContain('minorities')
+    expect(hints({ ND: 1e16, NA: 0.95e16 })).toContain('minorities')
+  })
+})
 
 describe('weitere Fälle ohne eigene K-Nummer', () => {
   it('pn: Gleichgewicht, Sperrbetrieb mit Diffusionsstrom bei Ge', () => {

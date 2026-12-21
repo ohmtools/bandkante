@@ -22,8 +22,9 @@ export type Transport = {
 }
 
 /**
- * Gitter über [0, length] mit mindestens 1000 Punkten und höchstens `spacing` Abstand; `spacing`
- * ist 1/20 der kürzesten Länge (ohne Feld L, mit Feld 1/(1/L + E/U_T)). Höchstens 40 000 Punkte.
+ * Gitter über [0, length] mit mindestens 1000 Punkten und höchstens 1/20 von `shortest`
+ * Abstand; `shortest` ist die kürzeste Länge (ohne Feld L, mit Feld 1/(1/L + E/U_T)). Höchstens
+ * 40 000 Punkte.
  */
 export function makeGrid(length: number, shortest: number, minPoints = 1000): Float64Array {
   const n = clamp(Math.ceil((20 * length) / shortest), minPoints, 40000)

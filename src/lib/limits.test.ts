@@ -36,6 +36,11 @@ describe('Grenzen der Regler', () => {
     // zu viel Strom: Diode in Durchlass mit dünnen Gebieten, Transistor bei U_BE = 0,9 V
     expect(violatedLimits('junction', { ...JUNCTION_INITIAL, NA: 1e19, ND: 1e19, Wp: 0.1e-4, Wn: 0.1e-4, U: 1 }, C)).toContain('current')
     expect(violatedLimits('bipolar', { ...BIPOLAR_INITIAL, UBE: 0.9 }, C)).toContain('current')
+    // auch der Strom des Überschusses unter Licht zählt (im Dunkeln leiten diese Stäbe kaum)
+    const lit = { ...CRYSTAL_INITIAL, ND: 0, length: 0.1, tau0: 1e-4, U: 20, light: 1 }
+    expect(violatedLimits('crystal', { ...lit, material: 'GaN', T: 50, hnu: 3.5 }, C)).toEqual(['current'])
+    expect(violatedLimits('crystal', { ...lit, material: 'GaAs', hnu: 1.6 }, C)).toEqual(['current'])
+    expect(violatedLimits('crystal', { ...lit, material: 'GaAs', hnu: 1.6, light: 0 }, C)).toEqual([])
     // Oxid jenseits der Durchbruchfeldstärke, Substratdiode in Durchlass
     expect(violatedLimits('mosfet', { ...MOSFET_INITIAL, dox: 2e-7, UGS: 3 }, C)).toContain('oxide')
     expect(violatedLimits('mosfet', { ...MOSFET_INITIAL, UGS: 0, UDS: -1, UBS: 0 }, C)).toContain('substrate')
