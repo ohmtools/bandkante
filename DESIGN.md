@@ -282,7 +282,9 @@ page.
 A popover: name and page, the formula (KaTeX), the same with the current
 numbers, the result, and a legend (symbol, meaning, value with unit, whether
 parameter, constant or computed; a constant closes it and opens the settings
-there). It stays open while sliders move and updates.
+there, with the focus on its row). Where the settings are a page (phone, iPad
+upright), the measurement it came from steps back and returns when they close.
+It stays open while sliders move and updates.
 
 ## Time
 

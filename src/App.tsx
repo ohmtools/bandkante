@@ -229,6 +229,10 @@ export default function App() {
   const isOpen = panels.isOpen
   const togglePanel = panels.toggle
   const settingsArea = useArea()
+  // Schmal und hochkant sind die Einstellungen eine Seite: eine Seitenleiste darunter (aus deren Formel
+  // man eine Konstante angetippt hat) stünde als Blatt davor oder teilte sich den Bildschirm mit ihr. Sie
+  // tritt zurück, bis die Einstellungen zu sind.
+  const covered = settingsArea.open && step !== 'wide'
 
   // Was gilt: die gewünschte Einstellung innerhalb der Grenzen, die mit den Konstanten wandern. Gemerkt
   // bleibt der Wunsch: beim Tippen einer Konstante (5000 über 5 und 50) kommt er mit ihr zurück.
@@ -493,7 +497,7 @@ export default function App() {
           }
           panels={(runtime: SimRuntime) => (
             <>
-              <Panel open={isOpen('measure')} onClose={() => panels.hide('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('measure') && !covered} onClose={() => panels.hide('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MeasurementPanel
                   ui={ui}
                   state={runtime.state}
@@ -509,7 +513,7 @@ export default function App() {
                   transient={runtime.transient}
                 />
               </Panel>
-              <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('map') && !covered} onClose={() => panels.hide('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
               </Panel>
               {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit
