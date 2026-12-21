@@ -82,6 +82,7 @@ export function ParamSlider({
   const vmax = sp.fromPos(1, constants, mat)
   const trackMarks: Mark[] = marks.map((mk) => ({
     pos: sp.toPos(mk.at, constants, mat),
+    name: mk.label,
     label: m.markGoTo(mk.label),
     onSelect: () => setParams({ [k]: mk.at }, { commit: true }),
   }))
@@ -149,7 +150,7 @@ export function Thermometer({
   const sp = spec(sim, 'T')
   const T = params.T as number
   const pos = sp.toPos(T)
-  const trackMarks: Mark[] = marks.map((mk) => ({ pos: sp.toPos(mk.at), label: m.markGoTo(mk.label), onSelect: () => setParams({ T: mk.at }, { commit: true }) }))
+  const trackMarks: Mark[] = marks.map((mk) => ({ pos: sp.toPos(mk.at), name: mk.label, label: m.markGoTo(mk.label), onSelect: () => setParams({ T: mk.at }, { commit: true }) }))
   const field = (
     <ValueField
       value={T}
@@ -201,7 +202,7 @@ export function Thermometer({
           {formatTrim(sp.min)}
         </span>
       </div>
-      <div aria-hidden className="mt-1 size-7 shrink-0 rounded-full bg-foreground" />
+      <div aria-hidden className="mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText]" />
     </div>
   )
 }
@@ -580,6 +581,7 @@ function SpeedPanel({
             label={m.slowMotion}
             valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}
             step={1 / (slowSteps.length - 1)}
+            stepped
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
@@ -620,6 +622,7 @@ function SpeedPanel({
             label={m.stepSize}
             valueText={`${formatTrim(tempo.step)} s`}
             step={1 / (STEP_SIZES.length - 1)}
+            stepped
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
@@ -644,6 +647,7 @@ function SpeedPanel({
             label={m.particlesAndCurrents}
             valueText={`${formatTrim(tempo.particles)}×`}
             step={1 / (PARTICLE_FACTORS.length - 1)}
+            stepped
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">

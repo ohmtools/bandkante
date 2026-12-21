@@ -94,7 +94,13 @@ those files.
   or above the field where something would cut them off). The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;
-  tapping one names it and moves the slider there.
+  tapping one names it (the tooltip with a mouse, a toast with a finger) and
+  moves the slider there. An arrow key goes to the next step, also from a
+  typed value between two steps; with Alt, Ctrl or ⌘ it is not the slider's.
+  A second finger on a track is ignored while the first drags.
+- In forced colours (Windows high contrast) the browser drops backgrounds:
+  tracks get a border, and what is only a fill (filled part, the line of a
+  handle, mark, thermometer bulb) takes `CanvasText`.
 - Voltage sliders are compressed so the interesting range has room (the maps
   in `src/lib/sims/common.ts`), and the voltage axes of the characteristic and
   the map use the same compression, labelled with real voltages.

@@ -171,7 +171,8 @@ export function GuidePanel({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (t?.closest('input, textarea, [role="slider"]')) return
+      // Regler und Griffe lassen Alt+Pfeil liegen, dort gilt der Schritt auch
+      if (t?.closest('input, textarea')) return
       if (!e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
       // Alt+← wäre sonst „Zurück“ im Browser
       e.preventDefault()

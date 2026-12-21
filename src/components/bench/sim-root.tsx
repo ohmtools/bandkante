@@ -1256,6 +1256,8 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       className={cn(
         'absolute top-1/2 h-11 w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
         h.strong ? 'after:bg-foreground' : 'after:bg-ring',
+        // Kontrastmodus: der Browser nimmt den Hintergrund weg, der Strich ist nur Hintergrund
+        'forced-colors:after:bg-[CanvasText]',
         'pointer-coarse:w-11',
         outer === 'left' && 'pointer-coarse:translate-x-1 pointer-coarse:after:left-1.5',
         outer === 'right' && 'pointer-coarse:-translate-x-12 pointer-coarse:after:left-[calc(100%-0.375rem)]',

@@ -11,7 +11,7 @@ import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
 import { SIMS, type Sim } from '@/lib/sims'
-import { autoSlow, DEFAULT_TEMPO, processScreenTime, SCREEN_MAX, SCREEN_MIN } from '@/lib/tempo'
+import { autoSlow, DEFAULT_TEMPO, PARTICLE_FACTORS, processScreenTime, SCREEN_MAX, SCREEN_MIN, SLOW_STEPS, stepFrom } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 
 const INITIALS = {
@@ -251,6 +251,22 @@ describe('Spannungsregler', () => {
 })
 
 describe('Geschwindigkeit', () => {
+  it('eine Pfeiltaste führt von einem Wert zwischen zwei Stufen zur Nachbarstufe', () => {
+    for (const steps of [SLOW_STEPS, PARTICLE_FACTORS]) {
+      const n = steps.length - 1
+      const to = (pos: number, by: number) => Math.round(Math.min(1, Math.max(0, stepFrom(pos, 1 / n, by))) * n)
+      for (let i = 0; i <= n; i++) {
+        // von einer Stufe genau eine weiter, an den Enden keine
+        expect(to(i / n, 1)).toBe(Math.min(n, i + 1))
+        expect(to(i / n, -1)).toBe(Math.max(0, i - 1))
+        if (i === n) continue
+        for (const between of [0.05, 0.4, 0.5, 0.6, 0.95]) {
+          expect(to((i + between) / n, 1)).toBe(i + 1)
+          expect(to((i + between) / n, -1)).toBe(i)
+        }
+      }
+    }
+  })
   it('„Automatisch anpassen“ hält die Hauptzeit für jede Lebensdauer und Basisweite zwischen 0,15 und 2 s', () => {
     for (let i = 0; i <= 40; i++) {
       const tau0 = 10 ** (-8 + (4 * i) / 40)

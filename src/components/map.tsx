@@ -193,7 +193,8 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
 
   const px = ax.toPos(ax.get(params), constants, mat)
   const py = ay.toPos(ay.get(params), constants, mat)
-  const dragging = useRef(false)
+  // der Zeiger, der zieht (ein zweiter Finger nicht)
+  const dragging = useRef<number | null>(null)
   const setFrom = (e: PointerEvent) => {
     const r = canvas.current?.getBoundingClientRect()
     if (!r) return
@@ -204,7 +205,12 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     p = ay.set(p, ay.fromPos(fy, constants, mat))
     setParams(p)
   }
+  const drop = (e: PointerEvent) => {
+    if (dragging.current === e.pointerId) dragging.current = null
+  }
   const key = (e: KeyboardEvent) => {
+    // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Tasten dem Browser
+    if (e.altKey || e.ctrlKey || e.metaKey) return
     const d = 1 / 50
     let fx = px
     let fy = py
@@ -269,20 +275,21 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
           onPointerDown={(e) => {
             // nur die Hauptmaustaste (ein Rechtsklick zog sonst den Punkt)
             if (e.pointerType === 'mouse' && e.button !== 0) return
-            dragging.current = true
+            if (dragging.current !== null) return
+            dragging.current = e.pointerId
             e.currentTarget.setPointerCapture(e.pointerId)
             setFrom(e)
           }}
-          onPointerMove={(e) => dragging.current && setFrom(e)}
-          onPointerUp={() => {
-            if (!dragging.current) return
-            dragging.current = false
+          onPointerMove={(e) => dragging.current === e.pointerId && setFrom(e)}
+          onPointerUp={(e) => {
+            if (dragging.current !== e.pointerId) return
+            dragging.current = null
             setParams({}, { commit: true })
           }}
           // abgebrochen (System-Geste, verlorene Erfassung): nicht weiter ziehen, sonst zog später
           // schon das Überfahren mit der Maus den Punkt
-          onPointerCancel={() => (dragging.current = false)}
-          onLostPointerCapture={() => (dragging.current = false)}
+          onPointerCancel={drop}
+          onLostPointerCapture={drop}
         />
         <div
           role="slider"

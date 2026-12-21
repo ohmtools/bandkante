@@ -68,3 +68,13 @@ export function isDefaultTempo(sim: Sim, t: Tempo): boolean {
   const d = DEFAULT_TEMPO[sim]
   return t.slow === d.slow && t.step === d.step && t.particles === d.particles && t.auto === d.auto
 }
+
+/**
+ * Von `pos` um n Stufen weiter auf einer Bahn, deren Stufen `step` auseinander liegen: von einem Wert
+ * dazwischen (eingetippt) zählt die erste Stufe schon als Schritt, sonst spränge die Taste über sie.
+ * Der kleine Spielraum fängt die Rundung von i/n ab.
+ */
+export function stepFrom(pos: number, step: number, n: number): number {
+  const i = pos / step
+  return ((n > 0 ? Math.floor(i + 1e-6) : Math.ceil(i - 1e-6)) + n) * step
+}

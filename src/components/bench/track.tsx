@@ -1,9 +1,14 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 
+import { Sub } from '@/components/sub'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { plainSub } from '@/lib/format'
+import { toast } from '@/lib/ohmtools/toast'
+import { stepFrom } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
 
-export type Mark = { pos: number; label: string; onSelect: () => void }
+/** `label` sagt, was der Knopf tut („…: Regler dorthin setzen“), `name` nur, was dort beginnt */
+export type Mark = { pos: number; name: string; label: string; onSelect: () => void }
 
 /**
  * Bahn eines Reglers (Abschnitt 5): von links bis zum Daumen gefüllt, bei Spannungen von der 0 in der
@@ -19,6 +24,7 @@ export function Track({
   label,
   valueText,
   step = 0.01,
+  stepped = false,
   disabled = false,
   className,
   onCommit,
@@ -32,6 +38,8 @@ export function Track({
   label: string
   valueText: string
   step?: number
+  /** Bahn mit Stufen: von einem Wert dazwischen führt eine Taste zur Nachbarstufe */
+  stepped?: boolean
   disabled?: boolean
   className?: string
   /** Ende einer Geste (Loslassen, Taste) */
@@ -40,7 +48,11 @@ export function Track({
   offEnd?: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
+  // Der Zeiger, der zieht: ein zweiter Finger oder der Handballen auf der Bahn redet nicht mit
+  const dragging = useRef<number | null>(null)
+  // Ein Finger öffnet keinen Tooltip: der Name einer Marke kommt dann als Meldung. Gemerkt beim
+  // Aufsetzen, weil ältere Safaris den Zeiger beim Klick nicht nennen
+  const touched = useRef(false)
   const fromEvent = (e: PointerEvent) => {
     const el = ref.current
     if (!el) return pos
@@ -51,35 +63,38 @@ export function Track({
   }
   const down = (e: PointerEvent) => {
     if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
-    dragging.current = true
+    if (dragging.current !== null) return
+    dragging.current = e.pointerId
     e.currentTarget.setPointerCapture(e.pointerId)
     onChange(fromEvent(e))
   }
   const move = (e: PointerEvent) => {
-    if (dragging.current) onChange(fromEvent(e))
+    if (dragging.current === e.pointerId) onChange(fromEvent(e))
   }
-  const up = () => {
-    if (!dragging.current) return
-    dragging.current = false
+  const up = (e: PointerEvent) => {
+    if (dragging.current !== e.pointerId) return
+    dragging.current = null
     onCommit?.()
   }
   const key = (e: KeyboardEvent) => {
-    const big = step * 10
+    // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Tasten dem Browser
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const by = (n: number) => (stepped ? stepFrom(pos, step, n) : pos + n * step)
     let next: number | null = null
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowUp':
-        next = pos + step
+        next = by(1)
         break
       case 'ArrowLeft':
       case 'ArrowDown':
-        next = pos - step
+        next = by(-1)
         break
       case 'PageUp':
-        next = pos + big
+        next = by(10)
         break
       case 'PageDown':
-        next = pos - big
+        next = by(-10)
         break
       case 'Home':
         next = 0
@@ -101,7 +116,8 @@ export function Track({
   const b = Math.max(zero, pos)
   const pct = (p: number) => `calc(8px + (100% - 16px) * ${p})`
   // Die Marken liegen neben dem Regler, nicht darin: Knöpfe in einem role="slider" sind verschachtelt
-  // bedienbar, und die Pfeiltasten auf einer Marke bewegten den Regler
+  // bedienbar, und die Pfeiltasten auf einer Marke bewegten den Regler. Waagrecht liegen sie zwischen
+  // Wertfeld und Daumen, ohne einem die Fläche zu nehmen; mit dem Finger reichen sie nur weiter zur Seite
   return (
     <div className={cn('relative', vertical ? 'h-full w-7' : 'h-7 w-full', disabled && 'pointer-events-none opacity-50', className)}>
       <div
@@ -124,10 +140,10 @@ export function Track({
         className={cn('group/track absolute inset-0 touch-none select-none outline-none', vertical ? 'cursor-ns-resize' : 'cursor-ew-resize')}
       >
         <div
-          className={cn('absolute rounded-full bg-muted ring-1 ring-border/70', vertical ? 'inset-y-2 left-1/2 w-1.5 -translate-x-1/2' : 'inset-x-2 top-1/2 h-1.5 -translate-y-1/2')}
+          className={cn('absolute rounded-full bg-muted ring-1 ring-border/70 forced-colors:border', vertical ? 'inset-y-2 left-1/2 w-1.5 -translate-x-1/2' : 'inset-x-2 top-1/2 h-1.5 -translate-y-1/2')}
         />
         <div
-          className={cn('absolute rounded-full bg-foreground', vertical ? 'left-1/2 w-1.5 -translate-x-1/2' : 'top-1/2 h-1.5 -translate-y-1/2')}
+          className={cn('absolute rounded-full bg-foreground forced-colors:bg-[CanvasText]', vertical ? 'left-1/2 w-1.5 -translate-x-1/2' : 'top-1/2 h-1.5 -translate-y-1/2')}
           style={vertical ? { bottom: pct(a), top: `calc(100% - ${pct(b)})` } : { left: pct(a), right: `calc(100% - ${pct(b)})` }}
         />
         <div
@@ -145,20 +161,28 @@ export function Track({
             render={
               <button
                 type="button"
-                aria-label={m.label}
-                onPointerDown={(e) => e.stopPropagation()}
+                aria-label={plainSub(m.label)}
+                onPointerDown={(e) => {
+                  e.stopPropagation()
+                  touched.current = e.pointerType === 'touch'
+                }}
                 onClick={(e) => {
                   e.stopPropagation()
                   m.onSelect()
+                  if (touched.current) toast(<Sub text={m.name} />, { id: 'mark' })
+                  touched.current = false
                 }}
-                className={cn('absolute z-10 flex items-center justify-center', vertical ? 'left-0 h-3 w-3 -translate-y-1/2' : 'top-[-6px] h-4 w-3 -translate-x-1/2')}
+                className={cn(
+                  'absolute z-10 flex items-center justify-center pointer-coarse:after:absolute',
+                  vertical ? 'left-0 h-3 w-3 translate-y-1/2 pointer-coarse:after:-inset-y-2 pointer-coarse:after:right-0 pointer-coarse:after:-left-2' : 'top-0 h-[7px] w-3 -translate-x-1/2 pointer-coarse:after:-inset-x-2 pointer-coarse:after:inset-y-0',
+                )}
                 style={vertical ? { bottom: pct(m.pos) } : { left: pct(m.pos) }}
               />
             }
           >
-            <span aria-hidden className={cn('block rounded-[1px] bg-foreground', vertical ? 'h-0.5 w-[7px]' : 'h-[7px] w-0.5')} />
+            <span aria-hidden className={cn('block rounded-[1px] bg-foreground forced-colors:bg-[CanvasText]', vertical ? 'h-0.5 w-[7px]' : 'h-[7px] w-0.5')} />
           </TooltipTrigger>
-          <TooltipContent>{m.label}</TooltipContent>
+          <TooltipContent><Sub text={m.label} /></TooltipContent>
         </Tooltip>
       ))}
     </div>
