@@ -920,7 +920,7 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
     }
   })
   it('jede Marke steht, wo ihr Fall beginnt', () => {
-    const sets = [{}, { material: 'Ge' }, { T: 450 }, { Wn: 0.1e-4 }, { NA: 1e19, ND: 1e19 }, { ND: 1e17 }, { material: 'GaAs', ND: 5e17 }, { light: 0.6 }, { metal: true, ND: 1e17 }]
+    const sets = [{}, { material: 'Ge' }, { T: 450 }, { Wn: 0.1e-4 }, { NA: 1e19, ND: 1e19 }, { ND: 1e17 }, { material: 'GaAs', ND: 5e17 }, { light: 0.6 }, { metal: true, ND: 1e17 }, { material: 'Ge', metal: true, ND: 5e16 }, { material: 'Ge', metal: true, ND: 1e17, U: -9 }, { material: 'Ge', metal: true, ND: 1e17, U: -9, T: 310 }]
     let seen = 0
     for (const p of sets) {
       for (const mark of junctionUI.marks(J(p), C, 'U')) {
@@ -932,6 +932,10 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
     expect(seen).toBeGreaterThan(8)
     expect(junctionUI.marks(J({}), C, 'U').map((k) => k.key)).toEqual(['ideal', 'strong'])
     expect(junctionUI.marks(J({ T: 450 }), C, 'U').map((k) => k.key)).not.toContain('ideal')
+  })
+  it('die Marke des Durchbruchs hängt nicht an U, auch wenn sich der Übergang erwärmt', () => {
+    const mark = (U: number) => junctionUI.marks(J({ material: 'Ge', metal: true, ND: 5e16, U }), C, 'U').find((k) => k.key === 'breakdown')!.at
+    for (const U of [-9, -4, 0.2]) expect(mark(U) / mark(0)).toBeCloseTo(1, 5)
   })
   it('die Grenze zur Sättigung gibt es nur mit U_BE > 0', () => {
     expect(bipolarUI.marks(B({ UBE: -1 }), C, 'UCE')).toEqual([])
@@ -945,6 +949,16 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
       for (const UCE of [0.1, 0.05, -0.05, 5]) {
         const spec = bChart('output', { UCE }, log)
         expect(off(spec, spec.series[2]), `${UCE} ${log}`).toBeLessThan(0.02)
+      }
+    for (const type of ['npn', 'pnp'])
+      for (const p of [{ UBE: 0.15 }, { UBE: 0.1, NB: 2e16, T: 256 }, { UBE: 0.655 }, { UBE: 0.655, UCE: 0.1 }, { NE: 1e18, NB: 3e15, NC: 1e17, T: 400, UBE: 0.9, UCE: 1 }]) {
+        const name = JSON.stringify([type, p])
+        expect(off(bChart('betaIc', { ...p, type })), name).toBeLessThan(0.02)
+        for (const log of [false, true]) {
+          const spec = bChart('transfer', { ...p, type }, log)
+          expect(off(spec), name).toBeLessThan(0.02)
+          expect(off({ ...spec, point: { x: spec.point!.x, y: Math.abs(B({ ...p, type }).j.B) * (!log && B({ ...p, type }).j.B < 0 ? -1 : 1) } }, spec.series[1]), name).toBeLessThan(0.02)
+        }
       }
   })
   it('die Verlängerung in 1/C_s² beginnt auch bei U > U_D an der Geraden', () => {
@@ -973,6 +987,21 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
     }
     expect(bChart('betaF', {}).guides).toHaveLength(2)
     expect(bChart('betaIc', {}).note).toBeUndefined()
+  })
+  it('in tiefer Sättigung (j_C < 0) gibt es kein B, in Zeile und Diagramm', () => {
+    for (const type of ['npn', 'pnp'])
+      for (const UCE of [0.02, 0]) {
+        const s = B({ UCE, type })
+        expect(s.j.C).toBeLessThan(0)
+        expect(s.j.B).toBeGreaterThan(0)
+        expect(bipolarUI.rows(s).find((r) => r.quantity === 'B')!.value).toBeNaN()
+        const spec = bChart('betaIc', { UCE, type })
+        expect(spec.point).toBeUndefined()
+        expect(spec.note).toBe(m.noGain)
+      }
+    // ein negativer Anteil, der am Kollektor ankommt, ist keiner
+    expect(bipolarUI.rows(B({ UCE: 0 })).map((r) => r.value)).toEqual([NaN, NaN, NaN])
+    expect(bipolarUI.rows(B({ UCE: 0.1 }))[0].value).toBeGreaterThan(0)
   })
   it('U_ea steht nur dabei, wo es sie gibt', () => {
     const sat = bChart('output', { UCE: 0.1 }, false)

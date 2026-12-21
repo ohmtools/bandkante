@@ -34,6 +34,23 @@ function jAt(prm: JunctionParams, c: Constants, U: number) {
   return evaluateJunction({ ...prm, U }, c, { quick: true })
 }
 
+/**
+ * Die Spannung, bei der der Übergang bricht (Betrag). U_BR hängt an der Temperatur des Übergangs, und die
+ * steigt mit dem Sperrstrom: es zählt die Erwärmung bei U_BR selbst, nicht die beim jetzigen U. Fast
+ * immer steht das nach einem Schritt fest. Pendelt es, geht der Übergang vorher thermisch durch: dann die
+ * größere Spannung, dort ist er es schon.
+ */
+function breakdownVoltage(s: JunctionState, prm: JunctionParams, c: Constants): number {
+  let U = s.br.U
+  let last = U
+  for (let i = 0; i < 12; i++) {
+    last = U
+    U = jAt(prm, c, -last).br.U
+    if (Math.abs(U - last) < 1e-6 * last) return U
+  }
+  return Math.max(U, last)
+}
+
 export const junctionUI: SimUI<JunctionState> = {
   sim: 'junction',
   initial: JUNCTION_INITIAL as unknown as Params,
@@ -178,7 +195,8 @@ export const junctionUI: SimUI<JunctionState> = {
     if (key !== 'U') return []
     const prm = s.params
     const out: { key: string; at: number; label: string }[] = []
-    if (s.br.U <= 16) out.push({ key: 'breakdown', at: -s.br.U, label: m.marks.breakdown })
+    const UBR = breakdownVoltage(s, prm, c)
+    if (UBR <= 16) out.push({ key: 'breakdown', at: -UBR, label: m.marks.breakdown })
     if (prm.metal) return out
     const top = junctionU(s.mat.Wg).max
     let idealAt = NaN
@@ -236,8 +254,9 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       const xs: number[] = []
       const ys: number[] = []
       // dazu der Arbeitspunkt und der Knick bei U_BR, sonst läge der Punkt neben der Kurve
+      const UBR = breakdownVoltage(s, prm, c)
       const at = Array.from({ length: 121 }, (_, i) => -1 + (2 * i) / 120)
-      at.push(map.toS(prm.U), ...[0.999, 1, 1.001, 1.01].map((k) => map.toS(-s.br.U * k)))
+      at.push(map.toS(prm.U), ...[0.999, 1, 1.001, 1.01].map((k) => map.toS(-UBR * k)))
       at.sort((a, b) => a - b)
       for (const sPos of at) {
         const U = map.toU(sPos)
@@ -317,7 +336,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       const xs: number[] = []
       const g: number[] = []
       const cd: number[] = []
-      // die Lebensdauer der Seite, die den Strom trägt (bei N_A ≪ N_D die Elektronen im p-Gebiet)
+      // die Speicherzeit: bei langen Gebieten die Lebensdauer der Seite, die den Strom trägt, bei kurzen
+      // die Laufzeit bis zum Kontakt
       const tau = s.tauD
       for (let i = 0; i <= 80; i++) {
         const f = 10 ** (1 + (9 * i) / 80)

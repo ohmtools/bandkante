@@ -172,13 +172,12 @@ export const bipolarUI: SimUI<BipolarState> = {
       })
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
   },
-  // B, γ und α_T gibt es nur, solange der Emitter injiziert (S. 190, 205); gesperrt oder invers
-  // wären es Verhältnisse winziger Ströme ohne Bedeutung (B = −3·10⁵): dann „–“. Ebenso B, wenn Lawine
-  // oder Sperrstrom des Kollektors I_B umkehren
+  // γ und α_T gibt es wie B (currentGain) nur, solange der Emitter injiziert (S. 190, 205); gesperrt oder
+  // invers wären es Verhältnisse winziger Ströme ohne Bedeutung: dann „–“
   rows: (s) => {
-    const fwd = s.params.UBE > 0 && s.j.nE > 0
+    const fwd = injects(s)
     return [
-      { quantity: 'B', formula: 'B', value: fwd && s.j.B > 0 ? s.B : NaN },
+      { quantity: 'B', formula: 'B', value: currentGain(s) },
       { quantity: 'gamma', formula: 'gamma', value: fwd ? s.gamma : NaN },
       { quantity: 'alphaT', formula: 'alphaT', value: fwd ? s.alphaT : NaN },
     ]
@@ -209,6 +208,19 @@ export const bipolarUI: SimUI<BipolarState> = {
   ],
   mapDefault: ['UBE', 'UBC'],
 }
+
+/**
+ * Der Emitter injiziert, und am Kollektor kommt etwas an (bei U_CE ≈ 0 injiziert der Kollektor ebenso
+ * viel zurück): nur dann beschreiben B, γ und α_T den Transistor
+ */
+const injects = (s: BipolarState) => s.params.UBE > 0 && s.j.nE > 0 && s.j.nC > 0
+
+/**
+ * Stromverstärkung B, für Zeile und Diagramm dieselbe: nur wenn I_C und I_B beide in Durchlassrichtung
+ * des Transistors fließen. In tiefer Sättigung kehrt I_C um, durch Lawine oder Sperrstrom des Kollektors
+ * I_B; dann gibt es keine (NaN).
+ */
+const currentGain = (s: BipolarState) => (injects(s) && s.j.C > 0 && s.j.B > 0 ? s.B : NaN)
 
 /** Warum es hier kein B und kein β gibt: die Lawine kehrt I_B um, sonst ein Sperrstrom */
 function noGain(s: BipolarState): string {
@@ -269,9 +281,12 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       const xs: number[] = []
       const jc: number[] = []
       const jb: number[] = []
-      // über den ganzen Regler (auch U_BE < 0), auf seiner gestauchten Achse
-      for (let i = 0; i <= 100; i++) {
-        const sPos = -1 + (2 * i) / 100
+      // über den ganzen Regler (auch U_BE < 0), auf seiner gestauchten Achse; dazu der Arbeitspunkt: er
+      // liegt auf der Kurve
+      const at = Array.from({ length: 101 }, (_, i) => -1 + (2 * i) / 100)
+      at.push(BIPOLAR_UBE.toS(prm.UBE))
+      at.sort((a, b) => a - b)
+      for (const sPos of at) {
         const UBE = BIPOLAR_UBE.toU(sPos)
         const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
         const ok = within('bipolar', { ...prm, UBE }, st, c)
@@ -294,12 +309,18 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
     case 'betaIc': {
       const xs: number[] = []
       const ys: number[] = []
-      for (let i = 0; i <= 80; i++) {
-        const UBE = 0.2 + (0.75 * i) / 80
+      // ab 0,2 V oder dem kleineren U_BE des Arbeitspunkts; der liegt auf der Kurve
+      const here = currentGain(s)
+      const from = here > 0 ? Math.min(0.2, prm.UBE) : 0.2
+      const ubes = Array.from({ length: 81 }, (_, i) => from + ((0.95 - from) * i) / 80)
+      ubes.push(prm.UBE)
+      ubes.sort((a, b) => a - b)
+      for (const UBE of ubes) {
         const st = evaluateBipolar({ ...prm, UBE }, c, { quick: true })
-        if (st.j.C > 0 && st.B > 0 && within('bipolar', { ...prm, UBE }, st, c)) {
+        const B = currentGain(st)
+        if (B > 0 && within('bipolar', { ...prm, UBE }, st, c)) {
           xs.push(st.j.C)
-          ys.push(st.B)
+          ys.push(B)
         }
       }
       const some = xs.length > 0
@@ -308,9 +329,9 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         x: { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, log: true, min: some ? undefined : 1e-6, max: some ? undefined : 1e4 },
         y: { label: `${m.axis.gain} B`, min: 0 },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
-        point: s.j.C > 0 && s.B > 0 ? { x: s.j.C, y: s.B } : undefined,
-        note: s.B > 0 ? undefined : noGain(s),
-        description: m.chartDescription(name, s.B > 0 ? `B = ${formatNumber(s.B)}` : noGain(s)),
+        point: here > 0 ? { x: s.j.C, y: here } : undefined,
+        note: here > 0 ? undefined : noGain(s),
+        description: m.chartDescription(name, here > 0 ? `B = ${formatNumber(here)}` : noGain(s)),
       }
     }
     default: {
