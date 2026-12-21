@@ -4,6 +4,7 @@ import { modelWarnings, violated } from '@/lib/checks'
 import { DEFAULTS as C, DEFS, ORDERED, changed, trusted, valueWarnings, withChanges, withinLimits } from '@/lib/constants'
 import { allFinite } from '@/lib/physics/numeric'
 import { spread } from '@/lib/layout'
+import { sanitize, violatedLimits } from '@/lib/limits'
 import { onTrack, PARAMS, spec } from '@/lib/params'
 import { axisCore } from '@/lib/mapgrid'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
@@ -228,6 +229,23 @@ describe('Konstanten', () => {
     // und die betroffenen Konstanten werden genannt
     const mw = modelWarnings('crystal', { ...CRYSTAL_INITIAL } as Record<string, unknown>, withChanges({ NL_Si: 1e15, q: 1.7e-19 }))
     expect(mw.find((x) => x.assumption === 'boltzmann')?.constants).toEqual(['NL_Si'])
+  })
+
+  it('verbieten Konstanten im Vertrauensbereich selbst den Ausgangszustand, warnt die App', () => {
+    // W_g,0 = 11 eV: der Kollektor bricht schon bei 2 V durch, jede Einstellung ist verboten
+    const c = withChanges({ WgBR: 11, q: 1.7e-19 })
+    const p = sanitize('bipolar', INITIALS.bipolar, c, INITIALS.bipolar)
+    expect(violatedLimits('bipolar', p, c)).toEqual(['zener'])
+    expect(modelWarnings('bipolar', p, c)).toEqual([{ assumption: 'limits', constants: ['WgBR'] }])
+    for (const sim of SIMS) {
+      for (const d of DEFS) {
+        for (const v of d.trust) {
+          const c = withChanges({ [d.key]: v })
+          const p = sanitize(sim, INITIALS[sim], c, INITIALS[sim])
+          if (violatedLimits(sim, p, c).length > 0) expect(modelWarnings(sim, p, c), `${sim} ${d.key} = ${v}`).not.toEqual([])
+        }
+      }
+    }
   })
 
   it('Boltzmann beim pnp und pFET mit den gespiegelten Bändern (p-Emitter gegen N_V, n-Substrat gegen N_L)', () => {

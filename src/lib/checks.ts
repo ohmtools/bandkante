@@ -3,6 +3,7 @@
 // der Gleichungen und warnt nur, wenn eine mit den geänderten Konstanten verletzt ist, mit den
 // Standardwerten bei denselben Parametern aber nicht. Die Grenzen hier sind selbst keine Einstellung.
 import { DEFAULTS, changed, type Constants } from '@/lib/constants'
+import { violatedLimits } from '@/lib/limits'
 import { allFinite } from '@/lib/physics/numeric'
 import { evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
@@ -10,7 +11,7 @@ import { evaluateJunction, type JunctionParams } from '@/lib/sims/junction'
 import { evaluateMosfet, type MosfetParams } from '@/lib/sims/mosfet'
 import type { Sim } from '@/lib/sims'
 
-export const ASSUMPTIONS = ['doping', 'boltzmann', 'barrier', 'collisions', 'solver'] as const
+export const ASSUMPTIONS = ['doping', 'boltzmann', 'barrier', 'collisions', 'solver', 'limits'] as const
 export type Assumption = (typeof ASSUMPTIONS)[number]
 
 /** Thermische Geschwindigkeit für die freie Weglänge 3·D/v_th, fest */
@@ -75,6 +76,9 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
   } catch {
     out.add('solver')
   }
+  // Die App zeigt nur Erlaubtes (`sanitize`): Verbotenes also nur, wenn die Konstanten auch den
+  // Ausgangszustand verbieten. Dann hält keine Grenze einen Regler an, und die Kennlinien sind leer.
+  if (!out.has('solver') && violatedLimits(sim, params, c).length > 0) out.add('limits')
   return [...out]
 }
 

@@ -554,6 +554,7 @@ export const assumptionsDe: Record<string, string> = {
   barrier: 'Es gibt kaum noch eine Barriere: U_D oder 2φ_b ist kleiner als 4·U_T.',
   collisions: 'Die Träger stoßen zu selten: Die freie Weglänge ist größer als ein Fünftel der kürzesten neutralen Weite.',
   solver: 'Die Rechnung geht nicht auf: Ein Löser findet keine Lösung oder ein Ergebnis ist nicht endlich.',
+  limits: 'Schon der Ausgangszustand liegt jenseits der Grenzen, an denen die Regler sonst stehen bleiben (Strom, Durchbruch, Durchgriff): Sie halten nichts mehr an, Kennlinien können fehlen.',
 }
 export const assumptionsEn: Record<string, string> = {
   doping: 'Doping no longer dominates: n_i exceeds a tenth of the doping of a region.',
@@ -561,4 +562,5 @@ export const assumptionsEn: Record<string, string> = {
   barrier: 'There is hardly a barrier left: U_D or 2φ_b is smaller than 4·U_T.',
   collisions: 'Carriers collide too rarely: the mean free path exceeds a fifth of the shortest neutral width.',
   solver: 'The calculation fails: a solver finds no solution or a result is not finite.',
+  limits: 'Even the initial state lies beyond the limits at which the sliders otherwise stop (current, breakdown, punch-through): they no longer stop anything, and curves may be missing.',
 }
