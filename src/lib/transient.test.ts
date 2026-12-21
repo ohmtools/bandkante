@@ -43,6 +43,16 @@ describe('Umschalten der Diode (S. 165–166)', () => {
   })
 })
 
+describe('dünnes Gebiet, das die RLZ fast füllt', () => {
+  it('der Vorgang endet beim stationären Strom', () => {
+    const p = { ...JUNCTION_INITIAL, ND: 1e14, Wn: 1e-4 }
+    const to = evaluateJunction({ ...p, U: 0.6 }, C)
+    expect(to.n.wDiff).toBeGreaterThan(2 * to.n.wNeutral)
+    const tr = junctionTransient(evaluateJunction({ ...p, U: 0.55 }, C), to, C)
+    expectRel(tr.j[tr.j.length - 1], to.j.total, 0.01)
+  })
+})
+
 describe('Licht aus und an (S. 93–94)', () => {
   it('die Dichte klingt mit τ ab', () => {
     const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.01, length: 1000e-4, tau0: 10e-9 }, C)

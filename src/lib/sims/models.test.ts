@@ -15,7 +15,7 @@ import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, crystalDiffusion, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
-import { JUNCTION_INITIAL, detectJunction, evaluateJunction, type JunctionParams } from '@/lib/sims/junction'
+import { JUNCTION_INITIAL, detectJunction, evaluateJunction, neutralExcess, type JunctionParams } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, detectMosfet, evaluateMosfet, type MosfetParams } from '@/lib/sims/mosfet'
 import { PARAMS, type ParamSpec } from '@/lib/params'
 import { expectRel } from '@/lib/test-utils'
@@ -72,6 +72,133 @@ describe('Bipolartransistor: Elektronen durch eine 20-µm-Basis', () => {
   it('α_T = 0,89 bei τ₀ = 1 µs und 0,014 bei τ₀ = 10 ns', () => {
     expectRel(evaluateBipolar({ ...BIPOLAR_INITIAL, WB: 20e-4, tau0: 1e-6 }, C).alphaT, 0.89, 0.03)
     expectRel(evaluateBipolar({ ...BIPOLAR_INITIAL, WB: 20e-4, tau0: 10e-9 }, C).alphaT, 0.014, 0.05)
+  })
+})
+
+describe('pn-Übergang: Kennlinie', () => {
+  const at = (p: Partial<JunctionParams>) => evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C, { quick: true })
+  /** U = U_j + j·R und |j| steigt mit |U| (eine Meldung je Bauelement) */
+  const checkReverse = (p: Partial<JunctionParams>) => {
+    const name = JSON.stringify(p)
+    const UBR = at({ ...p, U: -0.1 }).br.U
+    expect(UBR, name).toBeLessThan(15)
+    let last = 0
+    let wrong = ''
+    for (let i = 0; i <= 60; i++) {
+      const U = -UBR - ((16 - UBR) * i) / 60
+      const s = at({ ...p, U })
+      if (Math.abs(s.Uj + s.R * s.j.total - U) > 1e-3) wrong ||= `Spannung bei ${U}`
+      if (Math.abs(s.j.total) <= last && i > 1) wrong ||= `Strom bei ${U}`
+      last = Math.abs(s.j.total)
+      const j = s.j
+      const parts = j.diffP + j.diffN + j.therm + j.rlz + j.breakdown + j.tunnel + j.photo
+      if (Math.abs(parts - j.total) > 1e-9 * Math.abs(j.total)) wrong ||= `Summe bei ${U}`
+    }
+    expect(wrong, name).toBe('')
+  }
+  it('im Durchbruch begrenzt der Bahnwiderstand den Strom, glatt und in jedem Material', () => {
+    checkReverse({ ND: 1e17 })
+    checkReverse({ material: 'Ge', ND: 1e17 })
+    checkReverse({ material: 'GaAs', ND: 5e17 })
+    checkReverse({ material: 'GaAs', ND: 5e17, light: 0.6 })
+    checkReverse({ material: 'GaN', NA: 1e19, ND: 2e18 })
+    checkReverse({ metal: true, ND: 1e17 })
+    const s = evaluateJunction({ ...JUNCTION_INITIAL, ND: 1e17, U: -16 }, C)
+    expectRel(s.j.total, -(16 - s.br.U) / s.R, 0.01)
+    expectRel(s.gd, 1 / s.R, 0.01)
+    // GaAs und GaN: der Übergang hält nicht mehr als U_BR
+    const a = at({ material: 'GaAs', ND: 5e17, U: -16 })
+    expectRel(a.Uj, -a.br.U, 0.001)
+    expect(Math.abs(a.j.total)).toBeGreaterThan(1000)
+  }, 20000)
+  it('der Zener-Strom geht bei U = 0 stetig durch null', () => {
+    for (const material of ['Si', 'Ge'] as const) {
+      const p = { material, NA: 1e19, ND: 1e19 }
+      expectRel(at({ ...p, U: -2e-6 }).j.breakdown, 2 * at({ ...p, U: -1e-6 }).j.breakdown, 0.01)
+    }
+  })
+  it('in Durchlass steigt der Strom immer, auch wenn die RLZ ein dünnes Gebiet fast füllt', () => {
+    for (const material of ['Si', 'GaAs'] as const)
+      for (const metal of [false, true])
+        for (const ND of [1e14, 4.5e14])
+          for (const Wn of [0.8e-4, 1.2e-4]) {
+            const p = { material, metal, ND, Wn, T: metal ? 400 : 300 }
+            const top = material === 'GaAs' ? 1.4 : 1
+            let last = 0
+            let wrong = ''
+            for (let i = 20; i <= 150; i++) {
+              const U = (top * i) / 150
+              const j = at({ ...p, U }).j.total
+              if (!(j > last)) wrong ||= `${U}: ${j} nach ${last}`
+              last = j
+            }
+            expect(wrong, JSON.stringify(p)).toBe('')
+          }
+  }, 20000)
+  it('C_D ist die Änderung der gespeicherten Ladung, auch in einem kurzen Bahngebiet', () => {
+    for (const p of [{}, { Wn: 50e-4 }, { Wn: 5e-4 }, { Wp: 0.1e-4, Wn: 0.1e-4, NA: 1e17, ND: 1e17 }]) {
+      const charge = (s: ReturnType<typeof at>) =>
+        (['p', 'n'] as const).reduce((acc, side) => {
+          const { x, ex } = neutralExcess(C, s, side)
+          let sum = 0
+          for (let i = 1; i < x.length; i++) sum += 0.5 * (ex[i] + ex[i - 1]) * (x[i] - x[i - 1])
+          return acc + C.q * sum
+        }, 0)
+      const a = at({ ...p, U: 0.4 })
+      // eine kleine Störung des Randwerts, damit die Weite der RLZ gleich bleibt
+      const d = 1e-4
+      const grow = (sd: typeof a.n) => ({ ...sd, excess: sd.excess + ((sd.excess + sd.minor0) * d) / a.mat.UT })
+      const b = { ...a, p: grow(a.p), n: grow(a.n) }
+      expectRel(a.CD, (charge(b) - charge(a)) / d, 0.05)
+    }
+  })
+  it('„C_D überwiegt“ nur, wo es stimmt', () => {
+    const hints = (p: Partial<JunctionParams>) => detectJunction(at(p), C).hints
+    expect(hints({ NA: 1e17, ND: 1e17, U: 0.2 })).not.toContain('capForward')
+    expect(hints({ NA: 1e19, ND: 1e19, U: 0.1 })).not.toContain('capForward')
+    expect(hints({ material: 'GaN', NA: 1e17, ND: 1e17, U: 2 })).not.toContain('capForward')
+    expect(hints({ U: 0.4 })).toContain('capForward')
+    expect(hints({ U: -2 })).toContain('capReverse')
+  })
+})
+
+describe('Bipolartransistor: Hinweise und Kennlinien', () => {
+  const at = (p: Partial<BipolarParams>) => evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)
+  const hints = (p: Partial<BipolarParams>) => detectBipolar(at(p), C).hints
+  it('j_C und j_E steigen mit U_BE, auch kurz vor dem Durchgriff der Basis', () => {
+    for (const p of [
+      { NE: 1e18, NB: 1e15, NC: 1e14, WB: 1e-4, UCE: 1 },
+      { NE: 1e17, NB: 1e16, NC: 1e14, WB: 0.3e-4, UCE: 10 },
+    ]) {
+      let last = 0
+      let wrong = ''
+      for (let UBE = 0.4; UBE <= 0.6; UBE += 0.005) {
+        const s = at({ ...p, UBE })
+        if (s.punch) continue
+        if (!(s.j.C > last)) wrong ||= `${UBE}: ${s.j.C} nach ${last}`
+        last = s.j.C
+      }
+      expect(last).toBeGreaterThan(0)
+      expect(wrong, JSON.stringify(p)).toBe('')
+    }
+  })
+  it('„Emitterdotierung“ nur, wenn sie schuld ist; der kleine Strom steht zuerst', () => {
+    for (const p of [{ UBE: 0.3 }, { UBE: 0.3, NE: 1e20 }, { UBE: 0.3, type: 'pnp' as const }, { UCE: 0 }]) expect(hints(p), JSON.stringify(p)).not.toContain('emitterDoping')
+    expect(hints({ NE: 1e17, NB: 1e17 })).toContain('emitterDoping')
+    expect(hints({ UBE: 0.3 })[0]).toBe('lowCurrent')
+    expect(hints({ UBE: 0.1 })[0]).toBe('lowCurrent')
+    expect(hints({ NB: 1e15, NC: 1e17, WB: 5e-4 }).slice(0, 2)).toContain('earlyStrong')
+    // die Lawine kehrt j_B um, die Rekombination bleibt trotzdem klein
+    const aval = { NB: 5e17, NC: 5e17, UCE: 5 }
+    expect(at(aval).j.B).toBeLessThan(0)
+    expect(hints(aval)).not.toContain('lowCurrent')
+  })
+  it('U_ea nur aktiv-normal, aus der schmaler werdenden Basis', () => {
+    const normal = at({}).Uea
+    for (const UBE of [0.05, 0.2, 0.4]) expectRel(at({ UBE }).Uea, normal, 0.05)
+    // Einsatz der Lawine: die Steigung von j_C ist dort nicht die der Basis
+    expect(at({ NB: 5e17, NC: 5e17, UCE: 4 }).Uea).toBeGreaterThan(50)
+    for (const p of [{ UCE: 0.1 }, { UCE: 0.2 }, { UBE: 0 }, { UBE: 0, UCE: -0.65 }]) expect(at(p).Uea, JSON.stringify(p)).toBeNaN()
   })
 })
 

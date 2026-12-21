@@ -6,6 +6,7 @@
 import { cv, type Constants } from '@/lib/constants'
 import { boundaryFlux, diffusionStep, gradedGrid, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
 import { interp } from '@/lib/physics/numeric'
+import { effectiveLength } from '@/lib/physics/semiconductor'
 import { depletionEdges, lightGeneration, neutralExcess, type JunctionState } from '@/lib/sims/junction'
 import type { CrystalState } from '@/lib/sims/crystal'
 
@@ -84,7 +85,10 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const toReal = (xi: number) => (side === 'p' ? edgeP - xi : edgeN + xi)
     const g = lg.g0 > 0 ? x.map((xi) => lg.at(toReal(xi))) : null
     const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g }
-    return { side, sd, x, c: c0 as Float64Array, t }
+    // Füllt die RLZ das Gebiet fast aus, rechnet der stationäre Strom mit mindestens zwei Debye-Längen
+    // (wDiff, siehe sideAt): der Fluss am Rand ebenso, sonst endete der Vorgang bei einem anderen Strom
+    const qF = (q * effectiveLength(len, sd.L)) / effectiveLength(sd.wDiff, sd.L)
+    return { side, sd, x, c: c0 as Float64Array, t, qF }
   })
   // Die Speicherzeit (t_s ≈ τ·ln(1 + j_F/j_R), S. 133) kommt zur Dauer hinzu. Beginnt der Vorgang
   // mitten in einem anderen, zählt die gespeicherte Ladung: j_F = Q/τ
@@ -121,8 +125,8 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
       const lin = setup.map((s) => {
         const a = diffusionStep(s.x, s.t, { kind: 'value', value: 0 }, right, s.c, dtUse)
         const b = diffusionStep(s.x, s.t, { kind: 'value', value: s.sd.minor0 }, right, s.c, dtUse)
-        const Fa = q * boundaryFlux(s.x, s.t, a, 'left', s.c, dtUse)
-        const Fb = q * boundaryFlux(s.x, s.t, b, 'left', s.c, dtUse)
+        const Fa = s.qF * boundaryFlux(s.x, s.t, a, 'left', s.c, dtUse)
+        const Fb = s.qF * boundaryFlux(s.x, s.t, b, 'left', s.c, dtUse)
         return { a, b, Fa, Fb }
       })
       const A = lin.reduce((acc, l) => acc + l.Fa, 0)
@@ -146,7 +150,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
       for (const s of setup) {
         const prev = s.c
         s.c = diffusionStep(s.x, s.t, { kind: 'value', value: s.sd.excess }, right, prev, dtUse)
-        j += q * boundaryFlux(s.x, s.t, s.c, 'left', prev, dtUse)
+        j += s.qF * boundaryFlux(s.x, s.t, s.c, 'left', prev, dtUse)
         snaps[s.side].push(resample(s.x, s.c))
       }
       uj[k] = to.Uj

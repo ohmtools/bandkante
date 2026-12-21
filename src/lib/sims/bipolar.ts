@@ -93,6 +93,8 @@ export type BipolarState = {
   EcE: number
   EcC: number
   wB: number
+  /** Weite, über die die Minoritäten durch die Basis diffundieren: w_B, aber nie unter zwei Debye-Längen */
+  wDiff: number
   wE: number
   wC: number
   punch: boolean
@@ -186,7 +188,12 @@ function core(prm: BipolarParams, c: Constants): Core {
   const UjBC = softBelow(UBC, UD_BC, UT)
   const exE = injectedExcess(mat.ni, prm.NB, UjBE, UT)
   const exC = injectedExcess(mat.ni, prm.NB, UjBC, UT)
-  const r = wB / LB
+  // Kurz vor dem Durchgriff wüchse der Strom mit 1/w_B in das Hundertfache und fiele mit steigendem
+  // U_BE wieder. Wie beim pn-Übergang (sideAt): nie unter zwei Debye-Längen, und die BE-RLZ behält
+  // mindestens eine; so scharf ist ihr Rand nicht
+  const LD = Math.sqrt((eps * UT) / (q * prm.NB))
+  const wDiff = Math.max(Math.min(wB, prm.WB - LD - bBC), Math.min(prm.WB, 2 * LD))
+  const r = wDiff / LB
   const coth = r > 20 ? 1 : 1 / Math.tanh(r)
   const csch = r > 20 ? 0 : 1 / Math.sinh(r)
   const nE = ((q * DB) / LB) * (exE * coth - exC * csch)
@@ -254,6 +261,7 @@ function core(prm: BipolarParams, c: Constants): Core {
     EcE: dBE.Ea0,
     EcC: dBC.Eb0,
     wB: punch ? 0 : wB,
+    wDiff,
     wE,
     wC,
     punch,
@@ -300,17 +308,19 @@ export function evaluateBipolar(
     beta = (up.j.C - k.j.C) / (up.j.B - k.j.B)
     const dv = 0.01
     const c2 = core({ ...prm, UCE: prm.UCE + dv }, c)
-    const slope = (c2.j.C - k.j.C) / dv
-    Uea = slope > 0 ? k.j.C / slope - prm.UCE : Infinity
+    // U_ea beschreibt nur die schmaler werdende Basis (S. 201–202): also nur aktiv-normal und aus dem
+    // Strom durch die Basis, ohne Lawine und Sperrstrom des Kollektors
+    const slope = (c2.j.nC - k.j.nC) / dv
+    if (prm.UBE > 0 && k.UBC < 0 && !k.punch && !c2.punch && slope > 0) Uea = k.j.nC / slope - prm.UCE
   }
   const CSBE = eps / k.wBE
   const CSBC = eps / k.wBC
-  const CD = Number.isFinite(gm) ? (gm * k.wB * k.wB) / (2 * k.DB) : NaN
+  const CD = Number.isFinite(gm) ? (gm * k.wDiff * k.wDiff) / (2 * k.DB) : NaN
   const Ctot = CD + CSBE + CSBC
   const fbeta = 1 / (2 * Math.PI * rBE * Ctot)
   const fT = beta * fbeta
   // Laufzeit durch die Basis und die halbe BC-RLZ (dort mit Sättigungsgeschwindigkeit)
-  const transit = k.wB ** 2 / (2 * k.DB) + k.wBC / (2 * cv(c, 'vsat', 'Si'))
+  const transit = k.wDiff ** 2 / (2 * k.DB) + k.wBC / (2 * cv(c, 'vsat', 'Si'))
   const saturated = prm.UBE > 0 && k.UBC >= 0
   const tauMain = saturated ? k.tauB : transit
   const npn = prm.type === 'npn'
@@ -502,16 +512,25 @@ export function detectBipolar(s: BipolarState, c: Constants): { case: string; hi
   else if (prm.UBE <= 0 && s.UBC > 0) key = 'inverse'
   else key = 'cutoff'
   const hints: string[] = []
+  if (key === 'active') {
+    // B über I_C an beiden Enden: Rekombination in der BE-RLZ oder starke Injektion. Zuerst, weil es am
+    // Arbeitspunkt liegt. Verglichen mit dem Basisstrom des Emitters: j_B selbst wird in der Lawine und
+    // durch den Sperrstrom des Kollektors negativ
+    if (s.j.rek > cv(c, 'thBLow') * (s.j.pE + s.j.rek + s.j.nE - s.j.nC)) hints.push('lowCurrent')
+    else if (s.exE > cv(c, 'thStrong') * prm.NB) hints.push('highCurrent')
+    // ebenso die Ausnahme vor der Regel: die Karte zeigt nur die ersten zwei
+    if (prm.NB <= prm.NC) hints.push('earlyStrong')
+  }
   if (key === 'active' || key === 'saturation') {
     if (s.wB < cv(c, 'thShortBase') * s.LB) hints.push('shortBase')
     else if (s.wB > cv(c, 'thLongBase') * s.LB) hints.push('longBase')
   }
-  if (s.gamma < cv(c, 'thGamma') && (key === 'active' || key === 'saturation')) hints.push('emitterDoping')
+  // Nur was der Emitter selbst injiziert: γ sinkt auch durch die Rekombination in der BE-RLZ (kleines
+  // U_BE) und in der Sättigung, daran ist die Dotierung nicht schuld
+  const inj = (cv(c, 'q') * s.DB * s.exE) / effectiveLength(s.wDiff, s.LB)
+  if (inj < cv(c, 'thGamma') * (inj + s.j.pE) && (key === 'active' || key === 'saturation')) hints.push('emitterDoping')
   if (key === 'active') {
-    hints.push(prm.NB <= prm.NC ? 'earlyStrong' : 'earlyWeak')
-    // B über I_C an beiden Enden: Rekombination in der BE-RLZ oder starke Injektion
-    if (s.j.rek > cv(c, 'thBLow') * s.j.B) hints.push('lowCurrent')
-    else if (s.exE > cv(c, 'thStrong') * prm.NB) hints.push('highCurrent')
+    if (prm.NB > prm.NC) hints.push('earlyWeak')
     if (1 - s.alphaT > cv(c, 'thBaseLoss')) hints.push('baseLifetime')
   }
   if (Math.abs(prm.T - 300) > cv(c, 'thTempDev')) hints.push('temperature')

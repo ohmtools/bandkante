@@ -78,6 +78,8 @@ export type Side = {
   L: number
   /** neutrale Weite */
   wNeutral: number
+  /** Weite, über die die Minoritäten diffundieren: wNeutral, aber nie unter zwei Debye-Längen (sideAt) */
+  wDiff: number
   /** Überschuss der Minoritäten am Rand der RLZ */
   excess: number
   /** Diffusionsstrom der Minoritäten dieser Seite (positiv in Durchlass) */
@@ -136,8 +138,9 @@ export type JunctionState = {
   rd: number
   CD: number
   /**
-   * Lebensdauer, mit der g′_d und C′_D über der Frequenz abfallen: Mittel der Seiten, gewichtet mit
-   * ihrem Anteil am Diffusionsleitwert (die Seite, die den Strom trägt, bestimmt es)
+   * Speicherzeit C′_D/g′_d, mit der beide über der Frequenz abfallen (lange Gebiete: die Lebensdauer):
+   * Mittel der Seiten, gewichtet mit ihrem Anteil am Diffusionsleitwert (die Seite, die den Strom
+   * trägt, bestimmt es)
    */
   tauD: number
   /** Licht wirkt (Stärke > 0 und hν ≥ W_g) */
@@ -184,9 +187,16 @@ function sideAt(env: Env, kind: 'p' | 'n', Tm: number, w: number, Uj: number): S
   const tau = lifetime(c, prm.tau0, N)
   const L = diffusionLength(D, tau)
   const wNeutral = Math.max(width - w, MIN_NEUTRAL * width)
+  // Füllt die RLZ ein dünnes Gebiet fast aus, wüchse der Diffusionsstrom mit 1/wNeutral ins Hundertfache
+  // und fiele mit steigender Spannung wieder, weil sich das Gebiet schneller öffnet, als e^(U/U_T)
+  // steigt. Der Rand der RLZ ist aber nicht schärfer als die Debye-Länge: für die Diffusion bleiben
+  // mindestens zwei davon, und die RLZ behält mindestens eine. Damit wächst der Strom auch bei starker
+  // Injektion (e^(U/2U_T)) immer mit der Spannung.
+  const LD = Math.sqrt((cv(c, 'eps0') * mat.epsr * mat.UT) / (env.q * major0))
+  const wDiff = Math.max(Math.min(wNeutral, width - LD), Math.min(width, 2 * LD))
   const excess = injectedExcess(mat.ni, N, Uj, mat.UT)
-  const jDiff = (env.q * D * excess) / effectiveLength(wNeutral, L)
-  return { N, major0, minor0, muMinor, muMajor, D, tau, L, wNeutral, excess, jDiff }
+  const jDiff = (env.q * D * excess) / effectiveLength(wDiff, L)
+  return { N, major0, minor0, muMinor, muMajor, D, tau, L, wNeutral, wDiff, excess, jDiff }
 }
 
 type Inner = {
@@ -225,7 +235,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   // Löcher ins n-Gebiet: beim pn-Übergang wie bei der Schottky-Diode (dort klein gegen die thermische
   // Emission, aber da: am Rand stehen die Löcher im Gleichgewicht mit dem Metall)
   const diffN = n.jDiff
-  let js = (q * n.D * n.minor0) / effectiveLength(n.wNeutral, n.L)
+  let js = (q * n.D * n.minor0) / effectiveLength(n.wDiff, n.L)
   let therm = 0
   if (prm.metal) {
     // Majoritäten: Elektronen über die Barriere ins Metall (Richardson), der Hauptstrom
@@ -234,7 +244,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     js += jsS
   } else {
     diffP = p.jDiff
-    js += (q * p.D * p.minor0) / effectiveLength(p.wNeutral, p.L)
+    js += (q * p.D * p.minor0) / effectiveLength(p.wDiff, p.L)
   }
   // Rekombination und Generation in der RLZ, auch unter dem Metall (die Löcher kommen von dort)
   const tauR = lifetime(c, prm.tau0, prm.metal ? prm.ND : Math.min(prm.NA, prm.ND))
@@ -247,10 +257,14 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     const base = Math.abs(diffP + diffN + rlz + therm)
     const x = Math.abs(Uj) / br.U
     const d = 1 - x ** cv(c, 'expAval')
-    // Lawine: M − 1; an U_BR unbegrenzt, das begrenzt der Bahnwiderstand
-    const M1 = d > 1e-12 ? 1 / d - 1 : 1e12
+    // Lawine: M − 1; an U_BR unbegrenzt, das begrenzt der Bahnwiderstand (solveJunction). Jenseits von
+    // U_BR zählt für die Bisektion nur das Vorzeichen; eine kleinere Schranke begrenzte bei GaAs und GaN
+    // (winziges n_i) selbst den Strom
+    const M1 = d > 0 ? 1 / d - 1 : 1e200
     const aval = M1 * Math.max(base, 1e-30)
-    const zener = cv(c, 'jZener') * expClamp((Math.abs(Uj) - br.U) / cv(c, 'UsZener'))
+    // Zener: ohne den Wert bei U = 0, sonst spränge der Strom dort
+    const Us = cv(c, 'UsZener')
+    const zener = cv(c, 'jZener') * (expClamp((Math.abs(Uj) - br.U) / Us) - Math.exp(-br.U / Us))
     jbr = -(br.avalanche * aval + (1 - br.avalanche) * zener)
   }
   const tun = prm.metal ? { jT: 0, jP: 0 } : tunnelCurrent(c, Neff, Uj)
@@ -328,13 +342,30 @@ function seriesResistance(env: Env, inner: Inner): number {
 function solveJunction(env: Env, Tm: number): { Uj: number; inner: Inner; R: number } {
   const U = env.prm.U
   const at = (Uj: number) => currentsAt(env, Uj, Tm)
-  // Bezugspunkt knapp unter U_D; bei der Schottky-Diode die Diffusionsspannung am Metall (ohne N_A)
-  const UD = env.prm.metal ? at(0).UD : builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni)
-  const R = seriesResistance(env, at(Math.min(U, 0.9 * UD)))
+  // Beim pn-Übergang der Bahnwiderstand an einem Bezugspunkt knapp unter U_D. Bei der Schottky-Diode
+  // injiziert nichts, er hängt nur an der neutralen Weite und gilt bei U_j: öffnet sich ein dünnes
+  // Gebiet, wüchse er sonst mit U schneller als der Strom, und die Kennlinie fiele
+  const Rref = env.prm.metal ? NaN : seriesResistance(env, at(Math.min(U, 0.9 * builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni))))
+  const Rat = (i: Inner) => (env.prm.metal ? seriesResistance(env, i) : Rref)
   const span = Math.abs(U) + 1
-  const f = (Uj: number) => Uj + R * at(Uj).j.total - U
-  const Uj = bisect(f, -span, span, 1e-9)
-  return { Uj, inner: at(Uj), R }
+  const f = (Uj: number) => {
+    const i = at(Uj)
+    return Uj + Rat(i) * i.j.total - U
+  }
+  let Uj = bisect(f, -span, span, 1e-9)
+  let inner = at(Uj)
+  let R = Rat(inner)
+  // In der Lawine hängt der Strom so steil an U_j, dass er mit 1 nV Genauigkeit noch beliebig ist: dann
+  // U_j genauer, und der Strom folgt aus dem Spannungsabfall am Bahnwiderstand
+  if (Uj < 0 && inner.br.avalanche > 0 && Math.abs(Uj + R * inner.j.total - U) > 1e-8) {
+    Uj = bisect(f, Uj - 2e-9, Uj + 2e-9, 1e-12)
+    inner = at(Uj)
+    R = Rat(inner)
+    const total = (U - Uj) / R
+    const j = inner.j
+    inner.j = { ...j, breakdown: total - (j.diffP + j.diffN + j.therm + j.rlz + j.tunnel + j.photo), total }
+  }
+  return { Uj, inner, R }
 }
 
 /** `quick`: nur Ströme und Fall (für die Landkarte), ohne Kleinsignal, Leerlaufspannung und Profile */
@@ -395,13 +426,15 @@ export function evaluateJunction(
   const j0 = inner.j.total
   // mit Vorzeichen: im fallenden Ast der Tunneldiode ist der differentielle Widerstand negativ
   const gd = opts.quick ? NaN : (jAt(prm.U + dU) - j0) / dU
-  // Diffusionskapazität: τ·g_d je Seite (S. 154–157), ohne Speicherladung beim Schottky
+  // Diffusionskapazität: τ·g_d je Seite (S. 154–157); ein kurzes Bahngebiet speichert nur das Dreieck
+  // bis zum Kontakt, statt τ gilt dann W′²/(2D) wie bei der Basis des Transistors
   const UT = m2.UT
-  const gDiff = (s: Side) => Math.max(0, (s.jDiff + q * s.D * s.minor0 / effectiveLength(s.wNeutral, s.L)) / UT)
+  const gDiff = (s: Side) => Math.max(0, (s.jDiff + q * s.D * s.minor0 / effectiveLength(s.wDiff, s.L)) / UT)
+  const tauQ = (s: Side) => s.tau * Math.tanh(s.wDiff / s.L) * Math.tanh(s.wDiff / (2 * s.L))
   // Schottky: nur die kleine Speicherladung der injizierten Löcher (die Elektronen speichern nichts)
-  const CD = prm.metal ? inner.n.tau * gDiff(inner.n) : inner.p.tau * gDiff(inner.p) + inner.n.tau * gDiff(inner.n)
+  const CD = prm.metal ? tauQ(inner.n) * gDiff(inner.n) : tauQ(inner.p) * gDiff(inner.p) + tauQ(inner.n) * gDiff(inner.n)
   const gDiffSum = prm.metal ? gDiff(inner.n) : gDiff(inner.p) + gDiff(inner.n)
-  const tauD = gDiffSum > 0 ? CD / gDiffSum : inner.n.tau
+  const tauD = gDiffSum > 0 ? CD / gDiffSum : tauQ(inner.n)
   const lightOn = lightGeneration(c, prm, m2.Wg).g0 > 0
   let Uoc = NaN
   if (lightOn && inner.j.photo < 0 && !opts.quick) {
@@ -605,7 +638,8 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
   const forwardOther = s.j.diffP + s.j.diffN + s.j.rlz
   if (s.niAmbient > cv(c, 'thVanish') * minN) key = 'vanish'
   else if (s.runaway) key = 'thermal'
-  else if (U < -s.br.U) key = s.br.avalanche === 0 ? 'zener' : s.br.avalanche === 1 ? 'avalanche' : 'zenerAvalanche'
+  // etwas vor U_BR, damit die Marke am Regler (genau U_BR) schon im Durchbruch steht
+  else if (U < -s.br.U * (1 - 1e-4)) key = s.br.avalanche === 0 ? 'zener' : s.br.avalanche === 1 ? 'avalanche' : 'zenerAvalanche'
   else if (s.lightOn && U <= 0) key = 'photodiode'
   else if (s.lightOn && U > 0 && s.j.total < 0) key = 'solar'
   else if (Math.abs(U) <= thEq) key = 'equilibrium'
@@ -627,7 +661,8 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
     const ratio = prm.NA / prm.ND
     if (ratio >= cv(c, 'thAsym') || 1 / ratio >= cv(c, 'thAsym')) hints.push('asymmetric')
   }
-  if (Math.abs(U) > thEq && !prm.metal) hints.push(U > 0 ? 'capForward' : 'capReverse')
+  // in Durchlass überwiegt C_D erst, wenn der Strom groß genug ist
+  if (Math.abs(U) > thEq && !prm.metal && (U < 0 || s.CD > s.Cs)) hints.push(U > 0 ? 'capForward' : 'capReverse')
   // Bahngebiet kurz oder lang gegen L (die schwächer dotierte Seite trägt den Strom)
   const side = prm.metal || prm.ND <= prm.NA ? s.n : s.p
   if (side.wNeutral < cv(c, 'thShort') * side.L) hints.push('shortRegion')

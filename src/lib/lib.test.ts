@@ -111,6 +111,8 @@ describe('Konstanten', () => {
       { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 1e19, ND: 1e19, U: -1 } },
       { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 1e18, ND: 1e17, U: -16 } },
       { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 5e17, ND: 5e17, U: -8 } },
+      // unter U_BR: jenseits davon setzt der Bahnwiderstand den Strom, nicht der Anteil der Lawine (UAval)
+      { sim: 'junction', p: { ...JUNCTION_INITIAL, NA: 5e17, ND: 5e17, U: -5.4 } },
       { sim: 'junction', p: { ...JUNCTION_INITIAL, ND: 1e15, tau0: 10e-9, T: 450, U: -16 } },
       ...(['Si', 'Ge', 'GaAs', 'GaN'] as const).map((material) => ({
         sim: 'junction' as Sim,
