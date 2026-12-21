@@ -9,7 +9,7 @@ import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { effectText, m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { readPalette, alpha } from '@/lib/draw/common'
-import { effectOf } from '@/lib/effects'
+import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
@@ -219,7 +219,7 @@ export function MapPanel({ ui, params, setParams, constants, detected }: { ui: S
     p = ay.set(p, ay.fromPos(Math.min(1, Math.max(0, fy)), constants, mat))
     setParams(p, { commit: true })
   }
-  const here = effectText(sim, detected.case, sign < 0)
+  const here = effectText(sim, detected.case, mirroredTexts(sim, params))
   const eff = effectOf(sim, detected.case)
   // y über x, wie „I_C über U_CE“ im Skript
   const pairText = (x: string, y: string) => m.mapPair(axisDef(sim, y, sign).sym, axisDef(sim, x, sign).sym)

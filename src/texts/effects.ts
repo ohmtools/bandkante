@@ -4,18 +4,18 @@ export type EffectText = { title: string; text: string }
 
 export const effectsDe: Record<string, EffectText> = {
   // Halbleiter
-  'crystal.freezeout': { title: 'Ausfrieren', text: 'k·T reicht nicht mehr für den Abstand zum Donatorniveau: Die Elektronen sitzen wieder an ihren Phosphoratomen, n < N_D, W_F liegt zwischen Donatorniveau und W_L.' },
-  'crystal.exhaustion': { title: 'Störstellenerschöpfung', text: 'Alle Störstellen sind ionisiert, n ≈ N_D. Die Kurve n(T) bildet ein Plateau.' },
+  'crystal.freezeout': { title: 'Ausfrieren', text: 'k·T reicht nicht mehr für den Abstand zum Donatorniveau: Die Elektronen sitzen wieder an ihren Donatoren, n < N_D, W_F liegt zwischen Donatorniveau und W_L.' },
+  'crystal.exhaustion': { title: 'Störstellenerschöpfung', text: 'Alle Störstellen sind ionisiert, n ≈ N_D (mit Akzeptoren N_D − N_A). Die Kurve n(T) bildet ein Plateau.' },
   'crystal.intrinsic': { title: 'Eigenleitung', text: 'n_i erreicht die Dotierung: n ≈ p, die Dotierung spielt keine Rolle mehr, W_F rückt in die Mitte. Kleine Bandlücke oder schwache Dotierung bringen das früher.' },
   'crystal.minorities': { title: 'Minoritäten im Keller', text: 'Je höher die Dotierung, desto weniger Minoritäten: Sie liegen weit unter n_i, und n·p bleibt n_i².' },
   'crystal.ptc': { title: 'Kaltleiter', text: 'Im Plateau bleibt n konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.' },
-  'crystal.ntc': { title: 'Heißleiter', text: 'In der Eigenleitung wächst n exponentiell mit T: σ steigt steil an.' },
+  'crystal.ntc': { title: 'Heißleiter', text: 'σ wächst mit T: in der Eigenleitung exponentiell mit den Trägern, beim Ausfrieren, weil mehr Störstellen ionisieren, bei starker Dotierung, weil μ steigt.' },
   'crystal.insulator': { title: 'Isolator', text: 'Die Bandlücke von SiO₂ ist so groß, dass n bei jeder Temperatur praktisch null bleibt. AlN ist der Sonderfall: große Lücke, aber dotierbar.' },
   'crystal.fermiEdge': { title: 'Fermi-Kante', text: 'Bei tiefer Temperatur wird f(W) zur Stufe; höhere T weicht sie auf, Ausläufer reichen ins Leitungsband.' },
   'crystal.compensation': { title: 'Kompensation', text: 'N_A ≈ N_D: fast so wenige freie Träger wie im undotierten Kristall, aber eine schlechtere Beweglichkeit, weil doppelt so viele Ionen streuen.' },
   'crystal.ohm': { title: 'Ohmsches Verhalten', text: 'Bei kleinem Feld ist v_D ≪ v_th, die Zickzack-Bewegung dominiert, der Strom wächst linear mit der Spannung.' },
   'crystal.saturation': { title: 'Sättigung der Driftgeschwindigkeit', text: 'Bei großem Feld erreicht v_D die Sättigungsgeschwindigkeit, der Strom bleibt hinter dem ohmschen Verlauf zurück.' },
-  'crystal.electronHole': { title: 'Elektron gegen Loch', text: 'Bei gleichem Feld sind die Löcher nur etwa ⅓ so schnell wie die Elektronen.' },
+  'crystal.electronHole': { title: 'Elektron gegen Loch', text: 'Bei gleichem, kleinem Feld sind die Löcher meist langsamer als die Elektronen: in schwach dotiertem Silizium bei 300 K nur etwa ⅓ so schnell, in GaAs noch viel langsamer.' },
   'crystal.scattering': { title: 'Wer streut', text: 'Bei hoher Dotierung und tiefer Temperatur steigt μ mit T, weil schnelle Träger weniger an den Ionen hängen bleiben.' },
   'crystal.weakInjection': { title: 'Schwache Injektion', text: 'Wenig Licht: Die Majoritäten ändern sich kaum, die Minoritäten um viele Größenordnungen. Die Minoritäten bestimmen das Verhalten.' },
   'crystal.strongInjection': { title: 'Starke Injektion', text: 'Viel Licht: Der Überschuss erreicht die Dotierung, beide Dichten steigen gleich (n′ ≈ p′).' },
@@ -95,18 +95,18 @@ export const effectsDe: Record<string, EffectText> = {
 }
 
 export const effectsEn: Record<string, EffectText> = {
-  'crystal.freezeout': { title: 'Freeze-out', text: 'k·T no longer covers the distance to the donor level: the electrons sit on their phosphorus atoms again, n < N_D, W_F lies between the donor level and W_L.' },
-  'crystal.exhaustion': { title: 'Extrinsic (saturation) range', text: 'All impurities are ionised, n ≈ N_D. The curve n(T) forms a plateau.' },
+  'crystal.freezeout': { title: 'Freeze-out', text: 'k·T no longer covers the distance to the donor level: the electrons sit on their donors again, n < N_D, W_F lies between the donor level and W_L.' },
+  'crystal.exhaustion': { title: 'Extrinsic (saturation) range', text: 'All impurities are ionised, n ≈ N_D (with acceptors N_D − N_A). The curve n(T) forms a plateau.' },
   'crystal.intrinsic': { title: 'Intrinsic conduction', text: 'n_i reaches the doping: n ≈ p, the doping no longer matters, W_F moves to mid-gap. A small band gap or weak doping makes it happen earlier.' },
   'crystal.minorities': { title: 'Minorities in the basement', text: 'The higher the doping, the fewer minority carriers: they lie far below n_i, and n·p stays n_i².' },
   'crystal.ptc': { title: 'PTC behaviour', text: 'In the plateau n stays constant but μ falls with T: σ decreases as the temperature rises.' },
-  'crystal.ntc': { title: 'NTC behaviour', text: 'In intrinsic conduction n grows exponentially with T: σ rises steeply.' },
+  'crystal.ntc': { title: 'NTC behaviour', text: 'σ rises with T: exponentially with the carriers in intrinsic conduction, in freeze-out because more impurities ionise, at high doping because μ rises.' },
   'crystal.insulator': { title: 'Insulator', text: 'The band gap of SiO₂ is so large that n stays practically zero at any temperature. AlN is the special case: a large gap, yet dopable.' },
   'crystal.fermiEdge': { title: 'Fermi edge', text: 'At low temperature f(W) becomes a step; higher T softens it, tails reach into the conduction band.' },
   'crystal.compensation': { title: 'Compensation', text: 'N_A ≈ N_D: almost as few free carriers as in the undoped crystal, but a lower mobility because twice as many ions scatter.' },
   'crystal.ohm': { title: 'Ohmic behaviour', text: 'At low field v_D ≪ v_th, the zigzag motion dominates and the current grows linearly with the voltage.' },
   'crystal.saturation': { title: 'Drift velocity saturation', text: 'At high field v_D reaches the saturation velocity; the current falls behind the ohmic line.' },
-  'crystal.electronHole': { title: 'Electron versus hole', text: 'At the same field holes are only about ⅓ as fast as electrons.' },
+  'crystal.electronHole': { title: 'Electron versus hole', text: 'At the same low field holes are mostly slower than electrons: in lightly doped silicon at 300 K only about ⅓ as fast, in GaAs much slower still.' },
   'crystal.scattering': { title: 'Who scatters', text: 'At high doping and low temperature μ rises with T, because fast carriers get caught less by the ions.' },
   'crystal.weakInjection': { title: 'Low-level injection', text: 'Little light: the majority density barely changes, the minority density by orders of magnitude. The minorities govern the behaviour.' },
   'crystal.strongInjection': { title: 'High-level injection', text: 'Much light: the excess reaches the doping, both densities rise alike (n′ ≈ p′).' },
@@ -201,8 +201,12 @@ export const surfaceEn: Record<string, string> = {
 }
 
 // pnp und pFET: dieselben Effekte mit Löchern statt Elektronen (und umgekehrt), gespiegelten Spannungen
-// und n-Substrat. Nur die Texte, die vom Träger oder vom Vorzeichen abhängen; die übrigen gelten so.
+// und n-Substrat; ebenso der Halbleiter mit überwiegenden Akzeptoren. Nur die Texte, die vom Träger oder
+// vom Vorzeichen abhängen; die übrigen gelten so.
 export const effectsMirroredDe: Record<string, string> = {
+  'crystal.freezeout': 'k·T reicht nicht mehr für den Abstand zum Akzeptorniveau: Die Löcher sitzen wieder an ihren Akzeptoren, p < N_A, W_F liegt zwischen W_V und Akzeptorniveau.',
+  'crystal.exhaustion': 'Alle Störstellen sind ionisiert, p ≈ N_A (mit Donatoren N_A − N_D). Die Kurve p(T) bildet ein Plateau.',
+  'crystal.ptc': 'Im Plateau bleibt p konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.',
   'bipolar.shortBase': 'w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1, B ist groß.',
   'bipolar.longBase': 'w_B ≳ L_p: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.',
   'bipolar.profileEnds': 'Beide Enden folgen dem Boltzmann-Faktor: links mit U_EB, rechts mit U_CB. Bei U_CB = 0 steht dort genau p_n0.',
@@ -227,6 +231,9 @@ export const effectsMirroredDe: Record<string, string> = {
 }
 
 export const effectsMirroredEn: Record<string, string> = {
+  'crystal.freezeout': 'k·T no longer covers the distance to the acceptor level: the holes sit on their acceptors again, p < N_A, W_F lies between W_V and the acceptor level.',
+  'crystal.exhaustion': 'All impurities are ionised, p ≈ N_A (with donors N_A − N_D). The curve p(T) forms a plateau.',
+  'crystal.ptc': 'In the plateau p stays constant but μ falls with T: σ decreases as the temperature rises.',
   'bipolar.shortBase': 'w_B ≪ L_p: the profile is a straight line, almost all holes get through, α_T ≈ 1, B is large.',
   'bipolar.longBase': 'w_B ≳ L_p: the profile becomes exponential, most holes recombine on the way, B collapses: two diodes back to back.',
   'bipolar.profileEnds': 'Both ends follow the Boltzmann factor: the left one with U_EB, the right one with U_CB. At U_CB = 0 it is exactly p_n0.',

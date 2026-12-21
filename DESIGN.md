@@ -211,7 +211,8 @@ page.
   where useful, below on the right when both do not fit; the sidebar never
   scrolls sideways; the operating point red with a dashed line to the axis), the
   effect card (red dot, name, one or two sentences, the page in the notes, up
-  to two hints), three values that open their formula. While a process with a
+  to two hints, the specific ones before those that hold almost everywhere,
+  `shownHints`), three values that open their formula. While a process with a
   stored solution runs (switching, light), the current over time fades in
   above the effect.
 - **Map of effects**: one menu "Axes" with the pairs of `mapPairs` ("N_B over

@@ -7,6 +7,7 @@ import type { CrystalParams } from '@/lib/sims/crystal'
 import type { JunctionParams } from '@/lib/sims/junction'
 import type { MosfetParams } from '@/lib/sims/mosfet'
 import type { Sim } from '@/lib/sims'
+import type { Detected } from '@/lib/sims/common'
 
 /**
  * Wie der Effekt erkannt wird: als Fall, als Hinweis, als Vorgang in Zeitlupe (die Anleitung stellt
@@ -110,6 +111,24 @@ export const EFFECTS: { [K in Sim]: Effect<never>[] } = {
 /** Der Effekt (K-Nummer) zu einem Fall oder Hinweis einer Simulation */
 export function effectOf(sim: Sim, key: string): Effect<never> | undefined {
   return EFFECTS[sim].find((e) => e.key === key || e.also?.includes(key))
+}
+
+/**
+ * Hinweise, die fast überall gelten, wo ihre Simulation etwas zeigt. In der Karte stehen sie hinter den
+ * übrigen, sonst käme ein Hinweis wie „Wer streut“ (immer neben Kalt- oder Heißleiter) nie an die Reihe.
+ */
+const GENERIC = new Set(['minorities', 'ptc', 'ntc', 'shortBase', 'longBase', 'earlyWeak', 'profileEnds', 'heat', 'asymmetric', 'pfet', 'interface'])
+
+/** Die bis zu zwei Hinweise der Karte „Effekt“ neben dem Fall `key`, die besonderen zuerst */
+export function shownHints(detected: Detected, key = detected.case): string[] {
+  const hints = detected.hints.filter((h) => h !== key)
+  return [...hints.filter((h) => !GENERIC.has(h)), ...hints.filter((h) => GENERIC.has(h))].slice(0, 2)
+}
+
+/** Ob die gespiegelten Texte gelten: pnp, pFET und ein Halbleiter mit überwiegenden Akzeptoren */
+export function mirroredTexts(sim: Sim, params: Readonly<Record<string, unknown>>): boolean {
+  if (sim === 'crystal') return Number(params.NA) > Number(params.ND)
+  return params.type === 'pnp' || params.type === 'pfet'
 }
 
 /** Seitenangaben, wie im Skript; die Oberfläche übersetzt „S.“ und die beiden Sonderfälle */

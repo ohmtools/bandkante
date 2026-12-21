@@ -7,7 +7,9 @@ import { drawBands } from '@/lib/draw/lens'
 import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } from '@/lib/format'
 import { fillFormula, FORMULAS, mosfetFormulas, shownFormula } from '@/lib/formulas'
 import { MIRROR, shownQuantity } from '@/lib/quantities'
-import { effectText } from '@/i18n'
+import { effectText, m } from '@/i18n'
+import { mirroredTexts } from '@/lib/effects'
+import { de, en } from '@/messages'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
@@ -358,6 +360,53 @@ describe('pnp und pFET: gespiegelte Zeichen', () => {
     expect(effectText('bipolar', 'active', true)!.text).toMatch(/Löcher|holes/)
     expect(effectText('bipolar', 'active', false)!.text).toMatch(/Elektronen|electrons/)
     expect(effectText('mosfet', 'substrate', true)!.text).toContain('N_D')
+  })
+  it('Halbleiter mit überwiegenden Akzeptoren: Löcher, Akzeptoren und p statt n', () => {
+    expect(mirroredTexts('crystal', { ...CRYSTAL_INITIAL, ND: 0, NA: 1e16 })).toBe(true)
+    expect(mirroredTexts('crystal', { ...CRYSTAL_INITIAL })).toBe(false)
+    expect(mirroredTexts('bipolar', { ...BIPOLAR_INITIAL, type: 'pnp' })).toBe(true)
+    expect(mirroredTexts('mosfet', { ...MOSFET_INITIAL })).toBe(false)
+    // im Übergang überwiegen die Akzeptoren immer auf einer Seite: nichts zu spiegeln
+    expect(mirroredTexts('junction', { ...JUNCTION_INITIAL })).toBe(false)
+    for (const t of [de, en]) {
+      expect(t.effectsMirrored['crystal.freezeout']).toMatch(/Akzeptorniveau|acceptor level/)
+      expect(t.effectsMirrored['crystal.exhaustion']).toContain('p ≈ N_A')
+      expect(t.effectsMirrored['crystal.ptc']).toMatch(/bleibt p|p stays/)
+    }
+  })
+})
+
+describe('Halbleiter: Diagramme und Messwerte', () => {
+  const at = (p: object) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...p }, C)
+  const chart = (key: string, p: object) => {
+    const s = at(p)
+    return crystalUI.chart(key, s, s.params as never, C, { log: true })
+  }
+  it('Dichte über T zeigt die Majoritäten: beim p-Halbleiter p mit seinem Plateau', () => {
+    const p = chart('densityT', { ND: 0, NA: 1e16 })
+    expect(p.series[0].label).toBe('p')
+    expect(p.y.label).toContain(m.axis.holeDensity)
+    expect(p.point!.y / 1e16).toBeCloseTo(1, 1)
+    expect(p.description).toContain('p = ')
+    expect(chart('densityT', {}).series[0].label).toBe('n')
+  })
+  it('mit Licht heißen Dichten und Kurven, was sie sind: Gleichgewicht, ohne Licht', () => {
+    expect(crystalUI.rows(at({ light: 0.5 })).map((r) => r.quantity)).toEqual(['n0', 'p0', 'ni'])
+    expect(crystalUI.rows(at({})).map((r) => r.quantity)).toEqual(['n', 'p', 'ni'])
+    for (const key of ['densityT', 'sigmaT']) {
+      expect(chart(key, { light: 0.5 }).note).toBe(m.withoutLight)
+      expect(chart(key, { light: 0.5 }).description).toContain(m.withoutLight)
+      expect(chart(key, {}).note).toBeUndefined()
+    }
+  })
+  it('SiO₂: feste Achsen und keine erfundenen Werte, keine Formel mit 0²/0', () => {
+    for (const key of ['densityT', 'sigmaT', 'drift', 'mobility']) {
+      const spec = chart(key, { material: 'SiO2', U: 5 })
+      expect(spec.y.min, key).toBeGreaterThan(0)
+      expect(spec.y.max, key).toBeGreaterThan(spec.y.min!)
+      expect(Math.max(...spec.series.flatMap((s) => s.y)), key).toBe(0)
+    }
+    expect(crystalUI.rows(at({ material: 'SiO2' })).map((r) => r.formula)).toEqual(['nMaj', 'pMaj', 'ni'])
   })
 })
 

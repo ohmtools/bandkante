@@ -68,7 +68,8 @@ sichtbaren Änderung beide lesen.
   `src/components/bench/` ist die Werkbank, `measurement.tsx`, `map.tsx`, `guide.tsx` und
   `constants-settings.tsx` die Seitenleisten und der Abschnitt der Einstellungen.
 - Ein neuer Effekt: Erkennung im Modell, Eintrag in `effects.ts`, Text in `src/texts/effects.ts`
-  (de und en). Eine neue Konstante: Eintrag im Register, Name in `src/texts/names.ts`; der Test
+  (de und en); ein Hinweis, der fast überall gilt, kommt in `effects.ts` nach `GENERIC` (die Karte zeigt
+  zwei, die besonderen zuerst: `shownHints`). Eine neue Konstante: Eintrag im Register, Name in `src/texts/names.ts`; der Test
   „ändert mindestens ein Ergebnis“ verlangt, dass eine Rechnung sie benutzt.
 
 ## Sprache

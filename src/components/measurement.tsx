@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { effectText, m } from '@/i18n'
 import { formatNumber, plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
-import { effectOf } from '@/lib/effects'
+import { effectOf, mirroredTexts, shownHints } from '@/lib/effects'
 import { shownRecombination } from '@/lib/plans'
 import type { BipolarState } from '@/lib/sims/bipolar'
 import { SHADOW_VAR } from '@/lib/shadows'
@@ -108,12 +108,11 @@ export function MeasurementPanel({
 /** Karte „Effekt“: roter Punkt, Name des Falls, Erklärung, Seite; darunter bis zu zwei Hinweise */
 export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown>; state: unknown; detected: Detected; storage: boolean }) {
   const key = storage ? 'storage' : detected.case
-  // pnp und pFET: Texte mit Löchern statt Elektronen und gespiegelten Spannungen
-  const prmType = (state as { params?: { type?: string } }).params?.type
-  const mirrored = prmType === 'pnp' || prmType === 'pfet'
+  // pnp, pFET und p-Halbleiter: Texte mit Löchern statt Elektronen und gespiegelten Spannungen
+  const mirrored = mirroredTexts(ui.sim, (state as { params: Params }).params)
   const t = effectText(ui.sim, key, mirrored)
   const eff = effectOf(ui.sim, key)
-  const hints = detected.hints.filter((h) => h !== key && m.effects[`${ui.sim}.${h}`]).slice(0, 2)
+  const hints = shownHints(detected, key)
   let extra: string | null = null
   if (ui.sim === 'bipolar') {
     const s = state as BipolarState

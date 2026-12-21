@@ -129,9 +129,10 @@ export const crystalUI: SimUI<CrystalState> = {
     },
   },
   rows: (s) => [
-    // Majorität aus der Neutralität, Minorität aus n·p = n_i²
-    { quantity: 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
-    { quantity: 'p', formula: s.eq.n >= s.eq.p ? 'pMin' : 'pMaj', value: s.eq.p },
+    // Majorität aus der Neutralität, Minorität aus n·p = n_i² (im Isolator wäre das 0²/0: beide aus der
+    // Neutralität). Mit Licht heißen sie „im Gleichgewicht“: die Linse zeigt dann mehr
+    { quantity: s.lightOn ? 'n0' : 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
+    { quantity: s.lightOn ? 'p0' : 'p', formula: s.eq.n >= s.eq.p && s.eq.n > 0 ? 'pMin' : 'pMaj', value: s.eq.p },
     { quantity: 'ni', formula: 'ni', value: s.mat.ni },
   ],
   marks: (s, c, key) => {
@@ -184,40 +185,49 @@ export const crystalUI: SimUI<CrystalState> = {
 
 function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Constants): ChartSpec {
   const name = m.charts[key]
+  // Im Isolator ist jede Kurve 0: feste Achsen statt erfundener Zehnerpotenzen, der Punkt am unteren Rand
+  const insulator = prm.material === 'SiO2'
   switch (key) {
     case 'densityT':
     case 'sigmaT': {
       const xs: number[] = []
-      const n: number[] = []
+      // die Majoritäten: nur sie zeigen Ausfrieren, Plateau und Eigenleitung
+      const major = prm.NA > prm.ND ? 'p' : 'n'
+      const ys: number[] = []
       const ni: number[] = []
       const sg: number[] = []
       for (let T = 50; T <= 800; T += 10) {
         const r = crystalAtT(prm, c, T)
         xs.push(1000 / T)
-        n.push(Math.max(r.n, 1e-30))
-        ni.push(Math.max(r.ni, 1e-30))
-        sg.push(Math.max(r.sigma, 1e-40))
+        ys.push(r[major])
+        ni.push(r.ni)
+        sg.push(r.sigma)
       }
       const here = crystalAtT(prm, c, prm.T)
       const ticks = [300, 100, 50].map((T) => ({ v: 1000 / T, text: `${T} K` }))
+      // Kurven und Punkt gelten im Gleichgewicht, der Überschuss durch das Licht kommt nicht dazu
+      const note = s.lightOn ? m.withoutLight : undefined
+      const dark = note ? ` (${note})` : ''
       if (key === 'densityT') {
         return {
           x: { label: m.axis.temperatureInv, ticks },
-          y: { label: `${m.axis.electronDensity} n in cm⁻³`, log: true, min: 1e6 },
+          y: { label: `${major === 'n' ? m.axis.electronDensity : m.axis.holeDensity} ${major} in cm⁻³`, log: true, min: 1e6, max: insulator ? 1e20 : undefined },
           series: [
-            { x: xs, y: n, color: 'el', width: 2, label: 'n' },
+            { x: xs, y: ys, color: major === 'n' ? 'el' : 'ho', width: 2, label: major },
             { x: xs, y: ni, color: 'ring', dashed: true, label: 'n_i' },
           ],
-          point: { x: 1000 / prm.T, y: Math.max(here.n, 1e-30) },
-          description: m.chartDescription(name, `T = ${fmtQ(prm.T, 'T')}, n = ${fmtQ(here.n, 'n')}, n_i = ${fmtQ(here.ni, 'ni')}`),
+          point: { x: 1000 / prm.T, y: here[major] },
+          note,
+          description: m.chartDescription(name, `T = ${fmtQ(prm.T, 'T')}, ${major} = ${fmtQ(here[major], major)}, n_i = ${fmtQ(here.ni, 'ni')}${dark}`),
         }
       }
       return {
         x: { label: m.axis.temperatureInv, ticks },
-        y: { label: `${m.axis.conductivity} σ in S/cm`, log: true, min: 1e-12 },
+        y: { label: `${m.axis.conductivity} σ in S/cm`, log: true, min: 1e-12, max: insulator ? 1e4 : undefined },
         series: [{ x: xs, y: sg, color: 'fg', width: 2 }],
-        point: { x: 1000 / prm.T, y: Math.max(here.sigma, 1e-40) },
-        description: m.chartDescription(name, `σ = ${fmtQ(here.sigma, 'sigma')}`),
+        point: { x: 1000 / prm.T, y: here.sigma },
+        note,
+        description: m.chartDescription(name, `σ = ${fmtQ(here.sigma, 'sigma')}${dark}`),
       }
     }
     case 'drift': {
@@ -236,12 +246,12 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       const E = Math.max(Math.abs(s.E), 10)
       return {
         x: { label: `${m.axis.field} E in V/cm`, log: true },
-        y: { label: `${m.axis.driftVelocity} v_D in cm/s`, log: true },
+        y: { label: `${m.axis.driftVelocity} v_D in cm/s`, log: true, ...(insulator && { min: 1e3, max: 1e8 }) },
         series: [
           { x: xs, y: vn, color: 'el', width: 2, label: m.electrons },
           { x: xs, y: vp, color: 'ho', width: 2, label: m.holes },
         ],
-        point: { x: E, y: Math.abs(driftVelocity(c, prm.material, 'n', mun, E)) },
+        point: { x: E, y: insulator ? 1e3 : Math.abs(driftVelocity(c, prm.material, 'n', mun, E)) },
         description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_n = ${formatNumber(s.vn)} cm/s`),
       }
     }
@@ -258,12 +268,12 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       const N = Math.max(prm.ND + prm.NA, 1e13)
       return {
         x: { label: `${m.axis.doping} N in cm⁻³`, log: true },
-        y: { label: `${m.axis.mobility} μ in cm²/(V·s)`, log: true },
+        y: { label: `${m.axis.mobility} μ in cm²/(V·s)`, log: true, ...(insulator && { min: 1, max: 1e4 }) },
         series: [
           { x: xs, y: un, color: 'el', width: 2, label: 'μ_n' },
           { x: xs, y: up, color: 'ho', width: 2, label: 'μ_p' },
         ],
-        point: { x: N, y: mobility(c, prm.material, 'n', N, prm.T) },
+        point: { x: N, y: insulator ? 1 : mobility(c, prm.material, 'n', N, prm.T) },
         note: m.atT(fmtQ(prm.T, 'T')),
         description: m.chartDescription(name, `μ_n = ${formatNumber(s.mun)}, μ_p = ${formatNumber(s.mup)} cm²/(V·s)`),
       }
