@@ -98,12 +98,13 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 116–119',
     vars: [c('UT'), c('pp0'), c('nn0'), c('ni')],
   },
+  // Schottky: ebenso mit n_n0 statt N_D
   UDs: {
     result: 'UD',
     tex: 'U_D = \\Phi_B-\\frac{W_L-W_F}{q}',
-    sub: 'U_D = {PhiB} - {UT} \\cdot \\ln\\frac{{NLT}}{{ND}}',
+    sub: 'U_D = {PhiB} - {UT} \\cdot \\ln\\frac{{NLT}}{{nn0}}',
     ref: 'S. 175–178',
-    vars: [k('PhiB'), c('UT'), c('NLT'), p('ND')],
+    vars: [k('PhiB'), c('UT'), c('NLT'), c('nn0')],
   },
   // Weiter als bis U_j = U_D trägt die Formel nicht (starke Injektion): nach unten auf 1 mV begrenzt,
   // wie gerechnet
@@ -147,12 +148,14 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('barrier'), c('w'), k('q'), p('NA'), c('wp'), p('ND'), c('wn'), k('eps0'), k('epsr')],
   },
   Cs: { result: 'Cs', tex: "C'_s = \\frac{\\varepsilon_0\\varepsilon_r}{w}", sub: "C'_s = \\frac{{eps0} \\cdot {epsr}}{{w}}", ref: 'S. 154–161', vars: [k('eps0'), k('epsr'), c('w')] },
+  // Eingesetzt werden die Überschüsse am Rand der RLZ, wie gerechnet; j_s·(e^(U/U_T) − 1) gilt nur bei
+  // schwacher Injektion
   j: {
     result: 'j',
-    tex: 'j = j_s\\left(e^{U/U_T}-1\\right) + j_{RLZ} + j_{BR} + j_T + j_{ph}',
-    sub: 'j = {js} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) + \\ldots',
-    ref: 'S. 120–140',
-    vars: [c('js'), c('Uj'), c('UT')],
+    tex: "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
+    sub: '\\begin{aligned} j &= \\frac{{q} \\cdot {Dp} \\cdot ({pEdge})}{{LpEff}} \\\\ &\\quad + \\frac{{q} \\cdot {Dn} \\cdot ({nEdge})}{{LnEff}} + \\ldots \\end{aligned}',
+    ref: 'S. 120–140, 189',
+    vars: [k('q'), c('Dp'), c('pEdge'), c('LpEff'), c('Dn'), c('nEdge'), c('LnEff')],
   },
   // Schottky: thermische Emission (Richardson), dazu die kleinen Anteile der Löcher und der RLZ
   jS: {
@@ -165,7 +168,7 @@ export const FORMULAS: Record<string, Formula> = {
   },
   js: {
     result: 'js',
-    tex: 'j_s = \\frac{qD_pp_{n0}}{L_p\\tanh(W_n\'/L_p)}+\\frac{qD_nn_{p0}}{L_n\\tanh(W_p\'/L_n)}',
+    tex: 'j_s = \\frac{qD_pp_{n0}}{L\'_p}+\\frac{qD_nn_{p0}}{L\'_n}',
     sub: 'j_s = \\frac{{q} \\cdot {Dp} \\cdot {pn0}}{{LpEff}}+\\frac{{q} \\cdot {Dn} \\cdot {np0}}{{LnEff}}',
     ref: 'S. 120–128, 189',
     vars: [k('q'), c('Dp'), c('pn0'), c('LpEff'), c('Dn'), c('np0'), c('LnEff')],

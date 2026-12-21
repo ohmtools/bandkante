@@ -343,6 +343,8 @@ export const de = {
   regions: { freeze: 'Ausfrieren', exhaustion: 'Erschöpfung', intrinsic: 'Eigenleitung' } as Record<string, string>,
   vsBipolar: (gm: string, gmb: string) => `MOSFET ${gm}, Bipolartransistor bei gleichem Strom ${gmb} (I_C/U_T).`,
   comparedTo: (a: string, b: string) => `${a} im Vergleich zu U/I = ${b}`,
+  noGainAvalanche: 'Keine Stromverstärkung: Die Lawine kehrt I_B um.',
+  noGain: 'Hier gibt es keine Stromverstärkung.',
 
   // Landkarte
   mapAxesTitle: 'Achsen',
@@ -733,6 +735,8 @@ export const en: Messages = {
   regions: { freeze: 'Freeze-out', exhaustion: 'Extrinsic', intrinsic: 'Intrinsic' } as Record<string, string>,
   vsBipolar: (gm: string, gmb: string) => `MOSFET ${gm}, bipolar transistor at the same current ${gmb} (I_C/U_T).`,
   comparedTo: (a: string, b: string) => `${a} compared with U/I = ${b}`,
+  noGainAvalanche: 'No current gain: the avalanche reverses I_B.',
+  noGain: 'There is no current gain here.',
 
   mapAxesTitle: 'Axes',
   mapPair: (y: string, x: string) => `${y} over ${x}`,

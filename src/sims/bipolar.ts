@@ -170,11 +170,12 @@ export const bipolarUI: SimUI<BipolarState> = {
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
   },
   // B, γ und α_T gibt es nur, solange der Emitter injiziert (S. 190, 205); gesperrt oder invers
-  // wären es Verhältnisse winziger Ströme ohne Bedeutung (B = −3·10⁵): dann „–“
+  // wären es Verhältnisse winziger Ströme ohne Bedeutung (B = −3·10⁵): dann „–“. Ebenso B, wenn Lawine
+  // oder Sperrstrom des Kollektors I_B umkehren
   rows: (s) => {
     const fwd = s.params.UBE > 0 && s.j.nE > 0
     return [
-      { quantity: 'B', formula: 'B', value: fwd ? s.B : NaN },
+      { quantity: 'B', formula: 'B', value: fwd && s.j.B > 0 ? s.B : NaN },
       { quantity: 'gamma', formula: 'gamma', value: fwd ? s.gamma : NaN },
       { quantity: 'alphaT', formula: 'alphaT', value: fwd ? s.alphaT : NaN },
     ]
@@ -182,6 +183,8 @@ export const bipolarUI: SimUI<BipolarState> = {
   marks: (s, c, key) => {
     if (key !== 'UCE') return []
     void c
+    // ohne Durchlass an BE trennt U_CE = U_BE nicht die Sättigung ab, sondern den inversen Betrieb
+    if (s.params.UBE <= 0) return []
     return [{ key: 'satBorder', at: s.params.UBE, label: m.marks.satBorder }]
   },
   badgeAt: (f) => ({ u: (f.zones[2].u0 + f.zones[2].u1) / 2, bottom: false }),
@@ -204,6 +207,11 @@ export const bipolarUI: SimUI<BipolarState> = {
   mapDefault: ['UBE', 'UBC'],
 }
 
+/** Warum es hier kein B und kein β gibt: die Lawine kehrt I_B um, sonst ein Sperrstrom */
+function noGain(s: BipolarState): string {
+  return s.j.B < 0 && s.j.aval > -s.j.B ? m.noGainAvalanche : m.noGain
+}
+
 function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Constants, log: boolean): ChartSpec {
   const name = m.charts[key]
   const sg = s.sign
@@ -213,13 +221,17 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       const series: ChartSpec['series'] = []
       const ubes = [-0.06, -0.03, 0, 0.03, 0.06].map((d) => prm.UBE + d)
       const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
+      // gleiche Schritte, feiner im Übergang zur Sättigung, dazu der Arbeitspunkt: er liegt auf der Kurve
+      const uces = Array.from({ length: 73 }, (_, i) => BIPOLAR_UCE.min + ((BIPOLAR_UCE.max - BIPOLAR_UCE.min) * i) / 72)
+      for (let i = -17; i <= 17; i++) uces.push(i * 0.02)
+      uces.push(prm.UCE)
+      uces.sort((a, b) => a - b)
       let top = 0
       let low = 0
       for (const UBE of ubes) {
         const xs: number[] = []
         const ys: number[] = []
-        for (let i = 0; i <= 72; i++) {
-          const UCE = BIPOLAR_UCE.min + ((BIPOLAR_UCE.max - BIPOLAR_UCE.min) * i) / 72
+        for (const UCE of uces) {
           const q = { ...prm, UBE, UCE }
           const st = evaluateBipolar(q, c, { quick: true })
           xs.push(UCE)
@@ -234,9 +246,10 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         }
         series.push({ x: xs, y: ys, color: UBE === prm.UBE ? 'fg' : 'ring', width: UBE === prm.UBE ? 2 : 1 })
       }
-      // Verlängerung bis U_ea (nur linear: dort ist sie eine Gerade)
+      // Verlängerung bis U_ea (nur linear: dort ist sie eine Gerade), zum Strom durch die Basis, aus dem
+      // U_ea kommt
       const early = !log && Number.isFinite(s.Uea) && s.Uea > 0 && s.Uea < 60
-      if (early) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.C], color: 'ring', dashed: true })
+      if (early) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.nC], color: 'ring', dashed: true })
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_CE' : '−U_CE'} in V`, min: early ? Math.min(-s.Uea, BIPOLAR_UCE.min) : BIPOLAR_UCE.min, max: BIPOLAR_UCE.max },
         y: log
@@ -246,7 +259,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         point: { x: prm.UCE, y: show(s.j.C) },
         scaleToggle: true,
         guides: early ? [{ x: -s.Uea, text: `U_ea = ${fmtQ(s.Uea, 'Uea')}` }] : [],
-        description: m.chartDescription(name, `U_CE = ${fmtQ(sg * prm.UCE, 'UCE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}, U_ea = ${fmtQ(s.Uea, 'Uea')}`),
+        description: m.chartDescription(name, `U_CE = ${fmtQ(sg * prm.UCE, 'UCE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}${Number.isFinite(s.Uea) ? `, U_ea = ${fmtQ(s.Uea, 'Uea')}` : ''}`),
       }
     }
     case 'transfer': {
@@ -286,32 +299,39 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
           ys.push(st.B)
         }
       }
+      const some = xs.length > 0
       return {
-        x: { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, log: true },
+        // ohne Kurve eine feste Achse
+        x: { label: `${m.axis.collectorCurrent} ${sg > 0 ? 'j_C' : '−j_C'} in A/cm²`, log: true, min: some ? undefined : 1e-6, max: some ? undefined : 1e4 },
         y: { label: `${m.axis.gain} B`, min: 0 },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
-        point: s.j.C > 0 ? { x: s.j.C, y: s.B } : undefined,
-        description: m.chartDescription(name, `B = ${formatNumber(s.B)}`),
+        point: s.j.C > 0 && s.B > 0 ? { x: s.j.C, y: s.B } : undefined,
+        note: s.B > 0 ? undefined : noGain(s),
+        description: m.chartDescription(name, s.B > 0 ? `B = ${formatNumber(s.B)}` : noGain(s)),
       }
     }
     default: {
       const xs: number[] = []
       const ys: number[] = []
       const b0 = s.beta
+      const gain = b0 > 0 && s.fbeta > 0
       for (let i = 0; i <= 80; i++) {
         const f = 10 ** (3 + (9 * i) / 80)
         xs.push(f)
-        ys.push(b0 / Math.sqrt(1 + (f / s.fbeta) ** 2))
+        ys.push(gain ? b0 / Math.sqrt(1 + (f / s.fbeta) ** 2) : NaN)
       }
       return {
         x: { label: `${m.axis.frequency} f in Hz`, log: true },
-        y: { label: `${m.axis.smallSignalGain} |β|`, log: true },
+        y: { label: `${m.axis.smallSignalGain} |β|`, log: true, min: gain ? undefined : 1, max: gain ? undefined : 1e3 },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
-        guides: [
-          { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}` },
-          { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}` },
-        ],
-        description: m.chartDescription(name, `β₀ = ${formatNumber(b0)}, f_β = ${fmtQ(s.fbeta, 'fbeta')}, f_T = ${fmtQ(s.fT, 'fT')}`),
+        guides: gain
+          ? [
+              { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}` },
+              { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}` },
+            ]
+          : [],
+        note: gain ? undefined : noGain(s),
+        description: m.chartDescription(name, gain ? `β₀ = ${formatNumber(b0)}, f_β = ${fmtQ(s.fbeta, 'fbeta')}, f_T = ${fmtQ(s.fT, 'fT')}` : noGain(s)),
       }
     }
   }

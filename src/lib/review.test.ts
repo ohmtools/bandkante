@@ -15,7 +15,7 @@ import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal } from '@/lib/sims/crystal'
-import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
+import { JUNCTION_INITIAL, detectJunction, evaluateJunction } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
 import { crystalTransient, junctionTransient } from '@/lib/transient'
 import { fromHash, toHash } from '@/lib/url'
@@ -24,6 +24,7 @@ import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
+import { within } from '@/lib/limits'
 import { PARAMS } from '@/lib/params'
 import { labelSpots } from '@/lib/mapgrid'
 import type { SimUI } from '@/sims/types'
@@ -337,7 +338,7 @@ describe('pnp und pFET: gespiegelte Zeichen', () => {
     for (const [key, f] of Object.entries(FORMULAS)) {
       if (!carrier.test(f.tex)) continue
       // die Diode und der Halbleiter werden nie gespiegelt; U_DSsat hat für den pFET eine eigene Formel
-      if (['UD', 'w', 'wS', 'EmaxReach', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
+      if (['UD', 'w', 'wS', 'EmaxReach', 'j', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
       expect(f.mirror, key).toBeDefined()
       // 1/B nennt beim pnp zu Recht D_n und N_A (die Elektronen im p-Emitter)
       if (key !== 'Bshort') expect(carrier.test(f.mirror!.tex), key).toBe(false)
@@ -586,4 +587,107 @@ describe('Durchgriff durch Emitter und Kollektor', () => {
       expect(s.EcE + s.EcC).toBeGreaterThan(0)
     })
   }
+})
+
+describe('Diagramme und Marken an Übergang und Transistor', () => {
+  const J = (p: Record<string, unknown>) => evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C)
+  const B = (p: Record<string, unknown>) => evaluateBipolar({ ...BIPOLAR_INITIAL, ...p } as never, C)
+  const jChart = (key: string, p: Record<string, unknown>, log = true) => {
+    const s = J(p)
+    return junctionUI.chart(key, s, s.params as never, C, { log })
+  }
+  const bChart = (key: string, p: Record<string, unknown>, log = true) => {
+    const s = B(p)
+    return bipolarUI.chart(key, s, s.params as never, C, { log })
+  }
+  /** Abstand des Arbeitspunkts von der gezeichneten Kurve, relativ */
+  const off = (spec: ReturnType<typeof jChart>, series = spec.series[0]) => {
+    const { x, y } = spec.point!
+    const k = series.x.findIndex((v, i) => i > 0 && series.x[i - 1] <= x && x <= v)
+    if (k < 0) return Infinity
+    const [x0, x1] = [series.x[k - 1], series.x[k]]
+    const yc = x1 === x0 ? series.y[k] : series.y[k - 1] + ((series.y[k] - series.y[k - 1]) * (x - x0)) / (x1 - x0)
+    return Math.abs(yc - y) / Math.abs(y)
+  }
+
+  it('Formel zu j: die eingesetzten Diffusionsströme sind die gerechneten, bei jeder Injektion', () => {
+    for (const p of [{ U: 0.3 }, { U: 0.6 }, { U: 1 }, { U: -2 }, { U: 0.6, ND: 1e14, Wn: 1e-4 }]) {
+      const s = J(p)
+      const v = junctionUI.values(s, C)
+      for (const k of FORMULAS.j.vars) expect(Number.isFinite(v[k.key]), k.key).toBe(true)
+      const inserted = (v.q * v.Dp * v.pEdge) / v.LpEff + (v.q * v.Dn * v.nEdge) / v.LnEff
+      expect(inserted / (s.j.diffN + s.j.diffP)).toBeCloseTo(1, 9)
+    }
+  })
+  it('Formel zu U_D der Schottky-Diode: mit n_n0, auch bei Eigenleitung', () => {
+    for (const T of [300, 350, 450]) {
+      const s = J({ material: 'Ge', metal: true, ND: 1e14, T })
+      const v: Record<string, number> = { ...junctionUI.values(s, C), PhiB: C.PhiB_Ge }
+      for (const k of FORMULAS.UDs.vars) expect(v[k.key], k.key).toBeDefined()
+      expect(FORMULAS.UDs.sub).toContain('{nn0}')
+      expect(v.PhiB - v.UT * Math.log(v.NLT / v.nn0)).toBeCloseTo(s.UD, 6)
+    }
+  })
+  it('jede Marke steht, wo ihr Fall beginnt', () => {
+    const sets = [{}, { material: 'Ge' }, { T: 450 }, { Wn: 0.1e-4 }, { NA: 1e19, ND: 1e19 }, { ND: 1e17 }, { material: 'GaAs', ND: 5e17 }, { light: 0.6 }, { metal: true, ND: 1e17 }]
+    let seen = 0
+    for (const p of sets) {
+      for (const mark of junctionUI.marks(J(p), C, 'U')) {
+        seen++
+        const got = detectJunction(J({ ...p, U: mark.at }), C).case
+        expect(mark.key === 'breakdown' ? ['zener', 'avalanche', 'zenerAvalanche'] : [mark.key], JSON.stringify([p, mark])).toContain(got)
+      }
+    }
+    expect(seen).toBeGreaterThan(8)
+    expect(junctionUI.marks(J({}), C, 'U').map((k) => k.key)).toEqual(['ideal', 'strong'])
+    expect(junctionUI.marks(J({ T: 450 }), C, 'U').map((k) => k.key)).not.toContain('ideal')
+  })
+  it('die Grenze zur Sättigung gibt es nur mit U_BE > 0', () => {
+    expect(bipolarUI.marks(B({ UBE: -1 }), C, 'UCE')).toEqual([])
+    expect(bipolarUI.marks(B({ UBE: 0 }), C, 'UCE')).toEqual([])
+    expect(bipolarUI.marks(B({}), C, 'UCE').map((k) => k.at)).toEqual([0.65])
+  })
+  it('der Arbeitspunkt liegt auf der Kurve', () => {
+    for (const U of [-3, 0.72, 0.8, 1]) for (const key of ['iv', 'caps', 'invC2']) expect(off(jChart(key, { U })), `${key} ${U}`).toBeLessThan(0.02)
+    expect(off(jChart('iv', { ND: 1e17, U: -11.85 }))).toBeLessThan(0.02)
+    for (const log of [false, true])
+      for (const UCE of [0.1, 0.05, -0.05, 5]) {
+        const spec = bChart('output', { UCE }, log)
+        expect(off(spec, spec.series[2]), `${UCE} ${log}`).toBeLessThan(0.02)
+      }
+  })
+  it('die Verlängerung in 1/C_s² beginnt auch bei U > U_D an der Geraden', () => {
+    const spec = jChart('invC2', { U: 1 })
+    expect(spec.series[1].x[0]).toBeLessThan(spec.series[1].x[1])
+    expect(spec.series[1].y[0]).toBeGreaterThan(0)
+  })
+  it('Kapazitäten enden an den Grenzen der Regler', () => {
+    const spec = jChart('caps', { material: 'Ge', ND: 1e18, Wn: 1e-4, Wp: 1e-4 })
+    const st = J({ material: 'Ge', ND: 1e18, Wn: 1e-4, Wp: 1e-4, U: 1 })
+    expect(within('junction', st.params, st, C)).toBe(false)
+    expect(spec.series[0].y.at(-1)).toBeNaN()
+  })
+  it('kehrt die Lawine I_B um, gibt es kein B, kein β und keine Grenzfrequenz', () => {
+    const p = { NB: 5e17, NC: 5e17, UCE: 6.3 }
+    for (const type of ['npn', 'pnp']) {
+      expect(bipolarUI.rows(B({ ...p, type })).find((r) => r.quantity === 'B')!.value).toBeNaN()
+      const ic = bChart('betaIc', { ...p, type })
+      expect(ic.point).toBeUndefined()
+      if (ic.series[0].x.length === 0) expect(ic.x.min! < ic.x.max!).toBe(true)
+      expect(ic.note).toBeTruthy()
+      const f = bChart('betaF', { ...p, type })
+      expect(f.guides).toEqual([])
+      expect(f.note).toBeTruthy()
+      expect(f.description).not.toMatch(/f_β/)
+    }
+    expect(bChart('betaF', {}).guides).toHaveLength(2)
+    expect(bChart('betaIc', {}).note).toBeUndefined()
+  })
+  it('U_ea steht nur dabei, wo es sie gibt', () => {
+    const sat = bChart('output', { UCE: 0.1 }, false)
+    expect(sat.guides).toEqual([])
+    expect(sat.description).not.toContain('U_ea')
+    expect(bChart('output', {}, false).description).toContain('U_ea')
+    expect(bChart('output', { NB: 1e15, NC: 1e17, WB: 5e-4 }, false).guides).toHaveLength(1)
+  })
 })

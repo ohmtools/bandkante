@@ -77,8 +77,10 @@ export const junctionUI: SimUI<JunctionState> = {
       np0: s.p.minor0,
       pp0: s.p.major0,
       nn0: s.n.major0,
-      LpEff: effectiveLength(s.n.wNeutral, s.n.L),
-      LnEff: effectiveLength(s.p.wNeutral, s.p.L),
+      pEdge: s.n.excess,
+      nEdge: s.p.excess,
+      LpEff: effectiveLength(s.n.wDiff, s.n.L),
+      LnEff: effectiveLength(s.p.wDiff, s.p.L),
       Nside: prm.ND,
       Neff: s.Neff,
       UBR: s.br.U,
@@ -181,11 +183,14 @@ export const junctionUI: SimUI<JunctionState> = {
     const top = junctionU(s.mat.Wg).max
     let idealAt = NaN
     let strongAt = NaN
+    let before = 'equilibrium'
     for (let i = 1; i <= 60; i++) {
       const U = (top * i) / 60
-      const st = jAt(prm, c, U)
-      if (Number.isNaN(idealAt) && st.j.diffP + st.j.diffN > st.j.rlz) idealAt = U
-      if (Number.isNaN(strongAt) && (st.n.excess > cv(c, 'thStrong') * prm.ND || st.p.excess > cv(c, 'thStrong') * prm.NA)) strongAt = U
+      // wo der Fall wirklich wechselt; folgt der ideale gleich auf das Gleichgewicht, beginnt nichts
+      const now = detectJunction(jAt(prm, c, U), c).case
+      if (Number.isNaN(idealAt) && now === 'ideal' && before !== 'equilibrium' && before !== 'ideal') idealAt = U
+      if (Number.isNaN(strongAt) && now === 'strong') strongAt = U
+      before = now
     }
     if (Number.isFinite(idealAt)) out.push({ key: 'ideal', at: idealAt, label: m.marks.ideal })
     if (Number.isFinite(strongAt)) out.push({ key: 'strong', at: strongAt, label: m.marks.strong })
@@ -230,8 +235,11 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
     case 'iv': {
       const xs: number[] = []
       const ys: number[] = []
-      for (let i = 0; i <= 120; i++) {
-        const sPos = -1 + (2 * i) / 120
+      // dazu der Arbeitspunkt und der Knick bei U_BR, sonst läge der Punkt neben der Kurve
+      const at = Array.from({ length: 121 }, (_, i) => -1 + (2 * i) / 120)
+      at.push(map.toS(prm.U), ...[0.999, 1, 1.001, 1.01].map((k) => map.toS(-s.br.U * k)))
+      at.sort((a, b) => a - b)
+      for (const sPos of at) {
         const U = map.toU(sPos)
         const st = jAt(prm, c, U)
         xs.push(sPos)
@@ -261,11 +269,11 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       for (let i = 0; i <= 80; i++) {
         const sPos = -1 + (2 * i) / 80
         const U = map.toU(sPos)
-        if (U > s.UD * 0.98) continue
-        const st = evaluateJunction({ ...prm, U }, c, { profiles: false })
+        const st = evaluateJunction({ ...prm, U }, c, { quick: true })
+        const ok = within('junction', { ...prm, U }, st, c)
         xs.push(sPos)
-        cs.push(st.Cs)
-        cd.push(Math.max(st.CD, 1e-15))
+        cs.push(ok ? st.Cs : NaN)
+        cd.push(ok ? Math.max(st.CD, 1e-15) : NaN)
       }
       return {
         x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
@@ -281,14 +289,17 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
     case 'invC2': {
       const xs: number[] = []
       const ys: number[] = []
-      for (let i = 0; i <= 60; i++) {
-        const U = -16 + ((s.UD * 0.95 + 16) * i) / 60
+      const add = (U: number) => {
         const st = evaluateJunction({ ...prm, U }, c, { quick: true })
         xs.push(U)
-        ys.push(1 / (st.Cs * st.Cs))
+        ys.push(within('junction', { ...prm, U }, st, c) ? 1 / (st.Cs * st.Cs) : NaN)
       }
+      const end = s.UD * 0.95
+      for (let i = 0; i <= 60; i++) add(-16 + ((end + 16) * i) / 60)
       // Verlängerung bis zur U-Achse
-      const ext = { x: [xs[xs.length - 1], s.UD], y: [ys[ys.length - 1], 0] }
+      const ext = { x: [end, s.UD], y: [ys[60], 0] }
+      // Mit dem Spannungsabfall am Bahnwiderstand kann U über U_D liegen: die Kurve reicht bis zum Punkt
+      if (prm.U > end) for (let i = 1; i <= 12; i++) add(end + ((prm.U - end) * i) / 12)
       return {
         x: { label: `${m.axis.voltage} U in V` },
         y: { label: `${m.axis.inverseCapacitance} 1/C′_s² in cm⁴/F²` },
