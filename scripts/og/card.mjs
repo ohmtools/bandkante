@@ -93,7 +93,7 @@ function bands(t, box) {
   // Beschriftung: die Bandkanten rechts, das Fermi-Niveau links, die Gebiete unten
   const label = (y, sub) =>
     `<text x="${right + 12}" y="${y + 8}" font-size="24" font-style="italic" font-weight="500" fill="${t.muted}">W<tspan font-size="16" dy="5" font-style="normal">${sub}</tspan></text>`
-  out.push(label(wc[1], 'C'))
+  out.push(label(wc[1], 'L'))
   out.push(
     `<text x="${box.x + 14}" y="${fermi - 12}" font-size="24" font-style="italic" font-weight="500" fill="${t.muted}">W<tspan font-size="16" dy="5" font-style="normal">F</tspan></text>`,
   )
