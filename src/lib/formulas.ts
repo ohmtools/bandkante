@@ -201,7 +201,6 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [k('q'), c('Dp'), c('pn0'), c('LpEff'), c('Dn'), c('np0'), c('LnEff')],
   },
   gd: { result: 'gd', tex: "g'_d = \\frac{dj}{dU} \\approx \\frac{j}{U_T}", sub: "g'_d \\approx \\frac{{j}}{{UT}}", ref: 'S. 150–153', vars: [c('j'), c('UT')] },
-  CD: { result: 'CD', tex: "C'_D = \\tau\\,g'_d", sub: "C'_D = {taup} \\cdot {gd}", ref: 'S. 154–157', vars: [c('taup'), c('gd')] },
   UBR: {
     result: 'UBR',
     tex: 'U_{BR} = 60\\,\\mathrm V\\left(\\frac{W_g}{1{,}1\\,\\mathrm{eV}}\\right)^{3/2}\\left(\\frac{N_{eff}}{10^{16}\\,\\mathrm{cm^{-3}}}\\right)^{-3/4}',

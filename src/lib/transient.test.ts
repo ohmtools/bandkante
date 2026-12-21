@@ -53,6 +53,18 @@ describe('dünnes Gebiet, das die RLZ fast füllt', () => {
   })
 })
 
+describe('Schottky-Diode', () => {
+  // die App zeigt diesen Vorgang nicht (keine Speicherladung, `stored.needed`); der Strom soll trotzdem stimmen
+  it('der Vorgang endet beim stationären Strom, samt thermischer Emission', () => {
+    const p = { ...JUNCTION_INITIAL, material: 'Ge' as const, metal: true, ND: 1e17 }
+    for (const [U0, U1] of [[0, 0.3], [0.3, 0.1], [0.3, -2]]) {
+      const to = evaluateJunction({ ...p, U: U1 }, C)
+      const tr = junctionTransient(evaluateJunction({ ...p, U: U0 }, C), to, C)
+      expectRel(tr.j[tr.j.length - 1], to.j.total, 0.01)
+    }
+  })
+})
+
 describe('Licht aus und an (S. 93–94)', () => {
   it('die Dichte klingt mit τ ab', () => {
     const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.01, length: 1000e-4, tau0: 10e-9 }, C)

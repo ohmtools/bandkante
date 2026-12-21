@@ -89,7 +89,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const g = lg.g0 > 0 ? x.map((xi) => lg.at(toReal(xi))) : null
     const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g }
     // Füllt die RLZ das Gebiet fast aus, rechnet der stationäre Strom mit mindestens zwei Debye-Längen
-    // (wDiff, siehe sideAt): der Fluss am Rand ebenso, sonst endete der Vorgang bei einem anderen Strom
+    // (wDiff, siehe diffusionWidth): der Fluss am Rand ebenso, sonst endete der Vorgang bei einem anderen Strom
     const qF = (q * effectiveLength(len, sd.L)) / effectiveLength(sd.wDiff, sd.L)
     return { side, sd, x, c: c0 as Float64Array, t, qF }
   })
@@ -105,10 +105,11 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   // Nur aus dem Durchlass heraus: Minoritäten von einer höheren Temperatur sind keine Speicherladung
   const uj0 = start?.uj ?? from.Uj
   let limited = jR > 0 && uj0 > 0 && setup.some((s) => s.c[0] > 0)
-  // Was nicht aus den Bahngebieten kommt: RLZ, Durchbruch, Tunnel und vom Licht nur der Teil in der
-  // RLZ (den Rest liefert der Fluss am Rand, die Erzeugung steckt im Transport)
+  // Was nicht aus den Bahngebieten kommt: RLZ, Durchbruch, Tunnel, unter dem Metall die thermische Emission
+  // und vom Licht nur der Teil in der RLZ (den Rest liefert der Fluss am Rand, die Erzeugung steckt im
+  // Transport)
   const photoRlz = -q * lg.g0 * Math.max(0, Math.min(edgeN, lg.to) - Math.max(edgeP, lg.from))
-  const extra = to.j.rlz + (lg.g0 > 0 ? photoRlz : 0) + to.j.breakdown + to.j.tunnel
+  const extra = to.j.rlz + to.j.therm + (lg.g0 > 0 ? photoRlz : 0) + to.j.breakdown + to.j.tunnel
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
   const uj = new Float64Array(steps + 1)
