@@ -1,8 +1,8 @@
 name: Release
 
 # Von Hand gestartet: Actions → Release → „Run workflow“ auf main. Veröffentlichte
-# Releases sind unveränderlich, deshalb legt dieser Workflow das Release selbst an
-# und veröffentlicht es zuletzt:
+# Releases sind unveränderlich, deshalb bereitet dieser Workflow das Release als
+# Entwurf vor, veröffentlicht wird es von Hand:
 # 1. setzt die Version: „current“ nimmt die aus package.json (der Pre-Commit-Hook
 #    erhöht sie bei jedem Commit) oder, wenn es sie schon als Release gibt, die
 #    nächste Patch-Version; „patch“, „minor“ und „major“ erhöhen sie
@@ -10,7 +10,8 @@ name: Release
 #    der Tag gepusht, und der Build kommt als ZIP an einen Release-Entwurf
 # 3. das Container-Image (Build + static-web-server) in der GitHub Container
 #    Registry als ghcr.io/<owner>/<repo>
-# 4. veröffentlicht das Release
+# 4. verlinkt den fertigen Entwurf in der Zusammenfassung des Laufs: dort die
+#    Beschreibung schreiben und „Publish release“ drücken
 # Eine Version mit Bindestrich (1.3.0-rc.1, in package.json gesetzt) ist ein
 # Pre-release: kein „latest“-Image.
 on:
@@ -66,7 +67,7 @@ jobs:
           if [ "$BUMP" = current ] && [ "$at" = "$(git rev-parse HEAD)" ]; then
             # Getaggt, aber vor dem Release abgebrochen: damit weitermachen
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-              echo "::error::$tag ist schon veröffentlicht und main hat nichts Neues"
+              echo "::error::$tag hat schon ein Release oder einen Entwurf und main hat nichts Neues"
               exit 1
             fi
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
@@ -169,14 +170,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  publish:
-    # Zuletzt: das Release erscheint erst, wenn ZIP und Image beide da sind
+  draft:
+    # Zuletzt: der Link erscheint erst, wenn ZIP und Image beide da sind
     needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:
+      # Entwürfe sieht nur, wer schreiben darf
       contents: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.assets.outputs.tag }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+        run: |
+          url="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
+          echo "### [Beschreibung von $TAG schreiben und veröffentlichen](${url/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
