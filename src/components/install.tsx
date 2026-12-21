@@ -2,7 +2,6 @@ import { Share, SquarePlus } from 'lucide-react'
 
 import { m } from '@/i18n'
 
-/** iPhone und iPad kennen keinen Installationsdialog: die zwei Schritte in Safari. */
 export function IosSteps() {
   return (
     <ol className="flex list-decimal flex-col gap-2 pl-5 text-muted-foreground">

@@ -1,41 +1,22 @@
-// Layout der App, das die Elementgruppen des Designs nicht mitbringen. Die Stufen stehen in
-// `@/lib/ohmtools/steps` (`useStep()`).
-
-/** Breit genug für die Formelzeile über dem Plot (Tailwinds `lg:`, hängt nur an der Breite) */
 export const LG_QUERY = '(width >= 64rem)'
 
-/**
- * Seitenabstand des Inhalts: 16 px auf dem Telefon, 24 px ab `compact:`, mindestens die Safe Area
- * (die Kamera eines Telefons quer), wie im Header von `AppShell`.
- */
+/** The same side padding as the header of `AppShell` */
 export const GUTTER =
   'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]'
 
-/**
- * Seitenleisten (breit): wo sie anfangen und wie weit man sie ziehen kann (`Panel width`); die
- * gezogene Breite bleibt auf dem Gerät (`Panel storageKey`). Die Messung braucht Platz für ihr
- * Diagramm, die Landkarte mit den Achsenmenüs untereinander weniger.
- */
+/** px */
 export const PANEL_WIDTHS = {
   measure: { min: 280, max: 560, initial: 330 },
   map: { min: 300, max: 560, initial: 360 },
   guide: { min: 280, max: 480, initial: 340 },
 } as const
 
-/**
- * Stufen der Zeitsteuerung, je knapper der Platz: 0 alles (Schritte, Pause, Geschwindigkeit mit Tacho
- * und Pfeil), 1 der Knopf der Geschwindigkeit nur mit dem Verhältnis, 2 auch ohne die Schritte (dann im
- * Popover der Geschwindigkeit), 3 nicht an diesem Ort. Die Schritte weichen zuletzt: man braucht sie.
- */
+/** 0: everything; 1: the speed button shows only the ratio; 2: no step buttons either; 3: not at this place */
 export type TimeLevel = 0 | 1 | 2 | 3
 
-/** Breite von Tacho und Pfeil samt Abständen im Knopf der Geschwindigkeit, zuletzt gemessen */
 let trimWidth = 42
 
-/**
- * Breiten der Zeitsteuerung auf den Stufen 0, 1 und 2, aus dem, was gerade steht (die Knöpfe sind
- * gleich groß, nur der Text des Verhältnisses ändert sich); `null`, solange sie nirgends steht.
- */
+/** Measured from the buttons on screen, in px, for levels 0, 1 and 2; `null` while they are nowhere */
 export function timeWidths(): [number, number, number] | null {
   const pause = document.querySelector('[data-time-pause]')
   const speed = document.querySelector('[data-time-speed]')
@@ -47,15 +28,12 @@ export function timeWidths(): [number, number, number] | null {
     trimWidth = Array.from(trim).reduce((w, e) => w + e.getBoundingClientRect().width + gap, 0)
   }
   const s = speed.getBoundingClientRect().width + (trim.length ? 0 : trimWidth)
-  // drei Knöpfe mit 4 px Abstand, 4 px bis zur Geschwindigkeit
-  const full = 3 * p + 2 * 4 + 4 + s
-  return [full, full - trimWidth, full - trimWidth - 2 * (p + 4)]
+  const buttonGap = 4
+  const full = 3 * (p + buttonGap) + s
+  return [full, full - trimWidth, full - trimWidth - 2 * (p + buttonGap)]
 }
 
-/**
- * Die erste Stufe, die in `room` passt. Darf die Zeitsteuerung woandershin (`canLeave`), steht sie
- * hier nur mit ihren Schritten (Stufe 0 oder 1), sonst 3; sonst zur Not ohne sie (2).
- */
+/** `canLeave`: the time controls have another place to go to */
 export function pickTimeLevel(widths: readonly number[], room: number, canLeave: boolean): TimeLevel {
   for (let i = 0; i < (canLeave ? 2 : 3); i++) if (widths[i] <= room + 0.5) return i as TimeLevel
   return canLeave ? 3 : 2

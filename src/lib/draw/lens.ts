@@ -1,22 +1,14 @@
-// Die Linse: ein Diagramm über derselben x-Achse wie das Bauelement (u · Breite). Bänder mit
-// Quasi-Fermi-Niveaus und Trägern auf den Bandkanten, Feld und Ladung, Dichten logarithmisch. Ein
-// Schatten (eingefrorene Einstellungen) liegt dünn in seiner Farbe darunter, mehrere übereinander.
 import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
 import type { Frame } from '@/lib/frame'
 import type { Dot } from '@/lib/particles'
 
-/** Ein Schatten in der Linse: sein Bild und seine Farbe (Canvas-Farbe) */
 export type ShadowLine = { frame: Frame; color: string }
 
-/**
- * Beschriftung der Achsen (Texte kommen aus der Oberfläche): x unten rechts, y oben links, bei
- * Linsen mit Zeilen je Zeile ein Titel; Zahlen mit dem Dezimalzeichen der Sprache.
- */
 export type LensAxes = {
   x: string
   y?: string
   rows?: readonly string[]
-  /** zweiter Titel (MOSFET quer: die Dichten unten) */
+  /** second title (MOSFET across: the densities below) */
   y2?: string
   fmt: (v: number) => string
 }
@@ -27,22 +19,18 @@ export type LensBase = {
   frame: Frame
   axes?: LensAxes
   shadows: readonly ShadowLine[]
-  /** Ränder der RLZ in u, gestrichelt durch die Linse */
+  /** edges of the depletion zone in u */
   edges: number[]
   readhead: number | null
 }
 
-// Oben Platz für den Titel der y-Achse, unten für den der x-Achse
 const TOP = 24
 const BOTTOM = 18
 const AXIS_FONT = '11px "Geist Variable", system-ui, sans-serif'
 const AXIS_SUB = '9px "Geist Variable", system-ui, sans-serif'
 
-/** Achsentitel mit Indizes („Q_K“ → Q mit tiefgestelltem K), auf hellem Grund lesbar */
+/** Too long for the room, only the part before the comma is drawn, never a cut title */
 export function axisText(ctx: CanvasRenderingContext2D, pal: Palette, full: string, x: number, y: number, align: 'left' | 'right' = 'left', end?: number) {
-  // Passt der Titel nicht bis zum Rand des Bilds (oder bis `end`), nur der Teil vor dem Komma
-  // („Energie W in eV“): nie ein Titel, den der Rand abschneidet
-  // die Breite des Bilds in CSS-Pixeln (ohne Canvas, etwa in Tests: keine Grenze)
   const scale = ctx.getTransform?.()?.a || 1
   const cssW = ctx.canvas?.width ? ctx.canvas.width / scale : Infinity
   const room = align === 'right' ? x - 4 : (end ?? cssW) - x - 4
@@ -75,7 +63,6 @@ function textWidth(ctx: CanvasRenderingContext2D, text: string): number {
   }, 0)
 }
 
-/** Titel in Stücke: `_X` tiefgestellt */
 function axisParts(text: string): { t: string; sub: boolean }[] {
   const parts: { t: string; sub: boolean }[] = []
   const re = /_([A-Za-z0-9]+)/g
@@ -89,13 +76,11 @@ function axisParts(text: string): { t: string; sub: boolean }[] {
   return parts
 }
 
-/** Zahlen an einer Achse rechts innen, dünne Gitterlinien */
 function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0) {
   const span = hi - lo
   const raw = span / 4
   const mag = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw) ?? raw
-  // Ein unendlicher Bezug oder Schritt liefe ohne Ende
   if (!Number.isFinite(ref)) ref = 0
   if (!(step > 0) || !Number.isFinite(step) || !Number.isFinite(lo) || !Number.isFinite(hi)) return
   ctx.save()
@@ -116,7 +101,6 @@ function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: 
   ctx.restore()
 }
 
-/** Zahl rechts an einer Achse, auf hellem Grund lesbar */
 function tickText(ctx: CanvasRenderingContext2D, pal: Palette, text: string, x: number, y: number) {
   ctx.save()
   ctx.font = MONO
@@ -171,25 +155,20 @@ function frameEdges(ctx: CanvasRenderingContext2D, pal: Palette, b: LensBase) {
 
 export type BandsScene = LensBase & {
   dots: Dot[]
-  /** Störstellenniveaus (relativ zu W_L bzw. W_V), gepunktet */
   levels?: { donor?: number; acceptor?: number }
-  /** Energieskala fest (sonst aus den Kurven) */
+  /** energy scale in eV, else from the curves */
   fixed?: [number, number]
-  /** Ort der Beschriftung W_L, W_V */
   labelX?: number
 }
 
-/** Bänder über x */
 export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: BandsScene) {
   const { W, H, frame } = sc
   ctx.clearRect(0, 0, W, H)
   const X = xs(frame, W)
   const [lo, hi] = sc.fixed ?? range([frame.WL, frame.WV, frame.WFn, frame.WFp, ...sc.shadows.flatMap((sh) => [sh.frame.WL, sh.frame.WV])], 0.12)
   const y = (W_: number) => TOP + (1 - (W_ - lo) / (hi - lo)) * (H - TOP - BOTTOM)
-  // Zahlen der Energie, 0 beim Fermi-Niveau links
   if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0])
   frameEdges(ctx, pal, sc)
-  // Ein Metall hat keine Bandlücke: dort keine Bandkanten, sondern die bis W_F gefüllten Zustände
   const metalEnd = (f: Frame) => f.zones.reduce((e, z) => (z.kind === 'metal' ? Math.max(e, z.u1) : e), 0)
   const firstOutside = (f: Frame) => {
     const e = metalEnd(f)
@@ -212,7 +191,6 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
     const SX = xs(sh.frame, W)
     for (const arr of [sh.frame.WL, sh.frame.WV]) bandLine(sh.frame, SX, arr)
   }
-  // Störstellenniveaus
   if (sc.levels) {
     ctx.save()
     ctx.setLineDash([2, 4])
@@ -229,7 +207,6 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
     }
     ctx.restore()
   }
-  // Quasi-Fermi-Niveaus, violett gestrichelt; fallen sie zusammen, eine Linie
   ctx.save()
   ctx.strokeStyle = pal.fermi
   ctx.lineWidth = 2
@@ -246,7 +223,6 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   ctx.lineWidth = 2
   bandLine(frame, X, frame.WL)
   bandLine(frame, X, frame.WV)
-  // dieselben Teilchen auf den Bandkanten, an derselben Stelle x
   const N = frame.u.length
   for (const d of sc.dots) {
     const i = Math.min(N - 1, Math.max(0, Math.round(d.u * (N - 1))))
@@ -257,23 +233,20 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   const li = Math.min(N - 1, Math.round((lx / W) * (N - 1)) + 2)
   drawSymbol(ctx, pal.mutedFg, 'W_L', lx, y(frame.WL[li]) - 8)
   drawSymbol(ctx, pal.mutedFg, 'W_V', lx, y(frame.WV[li]) + 18)
-  // rechts stehen die Zahlen der Energie: W_F davor
   const fx = sc.axes ? W - 40 : W - 6
   const fi = Math.round(((fx - 10) / W) * (N - 1))
   drawSymbol(ctx, pal.fermi, same ? 'W_F' : 'W_Fn', fx, y(frame.WFn[fi]) - 6, 'right')
   if (!same) drawSymbol(ctx, pal.fermi, 'W_Fp', fx, y(frame.WFp[fi]) + 16, 'right')
-  // neben einem Einschub links (Halbleiter: Besetzung) beginnt der Titel rechts davon
   if (sc.axes?.y) axisText(ctx, pal, sc.axes.y, sc.labelX ?? 6, 14)
   if (sc.axes) axisText(ctx, pal, sc.axes.x, W - 6, H - 5, 'right')
 }
 
 export type FieldScene = LensBase & {
   labels: { rho: string; E: string; phi: string }
-  /** Faktor je Zeile von der Einheit im Bild zur Einheit im Titel (E: V/cm → kV/cm) */
+  /** per row: from the unit of the frame to the unit of the title (V/cm → kV/cm) */
   rowScale?: [number, number, number]
 }
 
-/** Feld und Ladung: ϱ als Kästen, E als Dreieck mit heller Fläche, φ als Linie */
 export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: FieldScene) {
   const { W, H, frame } = sc
   ctx.clearRect(0, 0, W, H)
@@ -313,7 +286,6 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     ctx.stroke()
     rowLabel(row, row === rows[1] ? 1 : 2, mag, sym)
   }
-  // Titel der Zeile oben links, Größtwert oben und unten rechts
   const rowLabel = (row: number, k: number, mag: number, sym: string) => {
     const y0 = row + band / 2
     const f = sc.rowScale?.[k] ?? 1
@@ -324,7 +296,6 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
       tickText(ctx, pal, '0', W - 4, y0 - 3)
     } else drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
   }
-  // ϱ: positive Ladung orange, negative blau
   const [lo, hi] = range([frame.rho, [0]], 0.1)
   const mag = Math.max(Math.abs(lo), Math.abs(hi))
   const y0 = rows[0] + band / 2
@@ -359,14 +330,13 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
 
 export type DensityScene = LensBase & {
   ni: number
-  /** Diffusionslängen als Maße: Anfang in u, Länge in u */
+  /** diffusion lengths as dimensions, in u */
   lengths?: { u: number; len: number; label: string; dir: 1 | -1 }[]
-  /** Maßstab der Lupe je Trägerart */
+  /** carriers per dot */
   scale?: { e: string; h: string }
   min?: number
 }
 
-/** Dichten n und p logarithmisch, n_i gestrichelt */
 export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: DensityScene) {
   const { W, H, frame } = sc
   ctx.clearRect(0, 0, W, H)
@@ -381,12 +351,11 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   }
   hi = Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
   lo = Math.floor(Math.max(Math.min(lo, lg(sc.ni)) - 0.5, sc.min ?? hi - 22))
-  // n_i bleibt im Bild (GaN: 10⁻¹⁰ cm⁻³ lag unter der Untergrenze), höchstens 30 Dekaden
+  // keeps n_i in view (GaN: 10⁻¹⁰ cm⁻³), over at most 30 decades
   if (sc.ni > 0 && lg(sc.ni) < lo + 0.5) lo = Math.max(Math.floor(lg(sc.ni) - 0.5), hi - 30)
   if (hi - lo < 4) lo = hi - 4
   const y = (v: number) => TOP + (1 - (lg(v) - lo) / (hi - lo)) * (H - TOP - BOTTOM)
   frameEdges(ctx, pal, sc)
-  // Dekaden
   ctx.font = MONO
   ctx.fillStyle = pal.hour
   ctx.textAlign = 'right'
@@ -406,7 +375,6 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   ctx.strokeStyle = pal.ring
   ctx.lineWidth = 1
   if (sc.ni > 0) {
-    // noch tiefer (AlN, SiO₂): am unteren Rand mit Pfeil nach unten
     const below = lg(sc.ni) < lo
     const yn = below ? H - BOTTOM : y(sc.ni)
     ctx.beginPath()
@@ -420,7 +388,6 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     }
   }
   ctx.restore()
-  // Kurven unter der Skala (Minoritäten unter Sperr bei 10⁻⁸⁰, Schatten) bleiben im Diagramm
   ctx.save()
   ctx.beginPath()
   ctx.rect(0, TOP, W, H - TOP - BOTTOM)
@@ -447,7 +414,6 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   drawSymbol(ctx, pal.el, 'n', 6, inside(y(frame.n[3]) - 6))
   drawSymbol(ctx, pal.ho, 'p', 6, inside(y(frame.p[3]) + 16))
   void N
-  // Diffusionslängen
   for (const l of sc.lengths ?? []) {
     const x0 = l.u * W
     const x1 = Math.max(4, Math.min(W - 4, x0 + l.dir * l.len * W))
@@ -477,29 +443,26 @@ function sup(n: number): string {
 }
 
 export type CurrentsScene = LensBase & {
-  /** Anteile ①–④ relativ zum Emitterstrom (gezeichnet) und Lage der Basis */
+  /** ① to ④ relative to the emitter current; base in u */
   parts: { one: number; two: number; three: number; four: number }
   base: [number, number]
   labels: [string, string, string, string]
-  /** pnp: ① sind Löcher, ② Elektronen */
   pnp?: boolean
-  /** Invers: der Kollektor injiziert, das Bild läuft von rechts nach links (gespiegelt) */
+  /** inverse operation: the collector injects, the picture is mirrored */
   reversed?: boolean
 }
 
-/** Bipolar: Aufteilung der Ströme ①–④ als Flussbild über dem Bauelement */
 export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: CurrentsScene) {
   const { W, H } = sc
   ctx.clearRect(0, 0, W, H)
   frameEdges(ctx, pal, sc)
   const yMid = H * 0.42
   const scale = (H * 0.5) / Math.max(1e-9, sc.parts.one + sc.parts.two + sc.parts.three, sc.parts.four)
-  // ② und ④ laufen unten (ab 0,8·H) aus dem Bild: nie breiter als der Platz dort
+  const roomBelow = H * 0.18
   const t1 = Math.max(3, sc.parts.one * scale)
-  const t2 = Math.min(H * 0.18, Math.max(3, sc.parts.two * scale))
+  const t2 = Math.min(roomBelow, Math.max(3, sc.parts.two * scale))
   const t3 = Math.max(3, sc.parts.three * scale)
-  const t4 = Math.min(H * 0.18, Math.max(3, sc.parts.four * scale))
-  // invers gespiegelt: die Basis liegt dann an der gespiegelten Stelle, die Bänder laufen nach links
+  const t4 = Math.min(roomBelow, Math.max(3, sc.parts.four * scale))
   const rev = !!sc.reversed
   const [b0, b1] = (rev ? [1 - sc.base[1], 1 - sc.base[0]] : sc.base).map((u) => u * W)
   const bm = (b0 + b1) / 2
@@ -508,8 +471,6 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
     ctx.translate(W, 0)
     ctx.scale(-1, 1)
   }
-  // ① Minoritäten der Basis vom Emitter bis zum Kollektor (npn Elektronen, pnp Löcher), hinter der
-  // Basis schmaler um ③
   const [major, minor] = sc.pnp ? [pal.ho, pal.el] : [pal.el, pal.ho]
   ctx.fillStyle = alpha(major, 0.35)
   ctx.beginPath()
@@ -524,7 +485,6 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.lineTo(0, yMid + (t1 + t3) / 2)
   ctx.closePath()
   ctx.fill()
-  // ③ rekombinieren in der Basis: nach unten zum Basiskontakt
   ctx.fillStyle = alpha(pal.fermi, 0.4)
   ctx.beginPath()
   ctx.moveTo(b0, yMid + t1 / 2)
@@ -533,7 +493,6 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.bezierCurveTo(bm + t3 / 2, H * 0.75, bm + t3, yMid + t1 / 2 + t3, b0, yMid + (t1 + t3) / 2)
   ctx.closePath()
   ctx.fill()
-  // ② Majoritäten der Basis in den Emitter (npn Löcher, pnp Elektronen)
   ctx.fillStyle = alpha(minor, 0.4)
   ctx.beginPath()
   ctx.moveTo(bm - t3 / 2 - 4 - t2, H)
@@ -542,7 +501,6 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.bezierCurveTo(b0 * 0.6, H * 0.8 + t2, bm - t3 / 2 - 4, H * 0.86, bm - t3 / 2 - 4, H)
   ctx.closePath()
   ctx.fill()
-  // ④ Sperrstrom des BC-Übergangs
   ctx.fillStyle = alpha(pal.field, 0.4)
   ctx.beginPath()
   ctx.moveTo(b1 + 6, H)
@@ -552,7 +510,6 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.closePath()
   ctx.fill()
   ctx.restore()
-  // Beschriftung nicht gespiegelt, aber an der gespiegelten Stelle
   const mx = (x: number) => (rev ? W - x : x)
   const side = (a: CanvasTextAlign): CanvasTextAlign => (!rev ? a : a === 'left' ? 'right' : a === 'right' ? 'left' : a)
   ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
@@ -570,7 +527,7 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
 export type CrossScene = {
   W: number
   H: number
-  /** Tiefe y in cm, Energien in eV */
+  /** depth in cm, energies in eV */
   y: Float64Array
   WL: Float64Array
   WV: Float64Array
@@ -580,13 +537,11 @@ export type CrossScene = {
   n: Float64Array
   p: Float64Array
   rho: Float64Array
-  /** Schatten: ihre Bänder über derselben Tiefe */
   shadows: readonly { y: Float64Array; WL: Float64Array; WV: Float64Array; color: string }[]
   labels: { gate: string; oxide: string; substrate: string }
   axes?: LensAxes
 }
 
-/** MOSFET quer unter dem Gate: von links Gate, Oxid, Substrat; darunter klein log n, log p */
 export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: CrossScene) {
   const { W, H } = sc
   ctx.clearRect(0, 0, W, H)
@@ -596,19 +551,16 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   const depth = sc.y[sc.y.length - 1]
   const X = sc.y.map((yy) => x0 + (yy / depth) * (W - x0))
   const top = H * 0.62
-  // Energie im Oxid an der Grenze zum Gate: um U_ox unter W_L an der Oberfläche (ein positives Gate
-  // zieht die Elektronen an, die Energie fällt zum Gate hin)
+  // a positive gate attracts the electrons, so the energy in the oxide falls towards it
   const WLgate = sc.WL[0] - sc.Uox
   const [lo, hi] = range([sc.WL, sc.WV, [sc.WFn, sc.WFgate, 0, WLgate], ...sc.shadows.flatMap((sh) => [sh.WL, sh.WV])], 0.12)
   const ey = (v: number) => TOP + (1 - (v - lo) / (hi - lo)) * (top - TOP - 8)
-  // Gate (Metall), Oxid
   ctx.fillStyle = alpha(pal.ring, 0.35)
   ctx.fillRect(0, 0, gateW, top)
   ctx.fillStyle = pal.card
   ctx.fillRect(gateW, 0, oxW, top)
   ctx.strokeStyle = pal.border
   ctx.strokeRect(gateW + 0.5, 0.5, oxW - 1, top - 1)
-  // Fermi des Gates
   ctx.save()
   ctx.strokeStyle = pal.fermi
   ctx.lineWidth = 2
@@ -617,7 +569,6 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.moveTo(4, ey(sc.WFgate))
   ctx.lineTo(gateW - 4, ey(sc.WFgate))
   ctx.stroke()
-  // W_Fp im Substrat (0) und W_Fn
   ctx.beginPath()
   ctx.moveTo(x0, ey(0))
   ctx.lineTo(W, ey(0))
@@ -629,7 +580,6 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
     ctx.stroke()
   }
   ctx.restore()
-  // Feld im Oxid: Abfall der Energie über das Oxid
   ctx.strokeStyle = pal.fg
   ctx.lineWidth = 1
   ctx.beginPath()
@@ -655,17 +605,14 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   drawSymbol(ctx, pal.mutedFg, 'W_L', W - (sc.axes ? 60 : 30), ey(sc.WL[sc.WL.length - 1]) - 6)
   drawSymbol(ctx, pal.mutedFg, 'W_V', W - (sc.axes ? 60 : 30), ey(sc.WV[sc.WV.length - 1]) + 16)
   if (sc.axes) {
-    // Zahlen der Energie rechts im Substrat, 0 bei W_F im Substrat; Titel über dem Substrat
     ctx.save()
     ctx.beginPath()
     ctx.rect(x0, 0, W - x0, top)
     ctx.clip()
     rightTicks(ctx, pal, W, lo, hi, ey, sc.axes.fmt, 0)
     ctx.restore()
-    // bis vor W_L rechts
     if (sc.axes.y) axisText(ctx, pal, sc.axes.y, x0 + 6, 14, 'left', W - 64)
   }
-  // klein: log n, log p über der Tiefe
   const by = top + 8
   const bh = H - by - 6
   ctx.strokeStyle = pal.border
@@ -681,15 +628,15 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   polyline(ctx, X, sc.p.map(dy))
   ctx.stroke()
   if (sc.axes) {
-    // Dekaden der Dichten rechts, Titel oben links, Tiefe unten rechts
     ctx.font = MONO
     ctx.textAlign = 'right'
     ctx.fillStyle = pal.hour
     const stepDec = dh - dl > 12 ? 6 : dh - dl > 6 ? 3 : 1
     for (let d = Math.ceil(dl / stepDec) * stepDec; d <= dh; d += stepDec) {
       const yy = by + 3 + (1 - (d - dl) / (dh - dl)) * (bh - 6)
-      // nicht unter dem Titel oben und nicht neben „Tiefe y →“ unten
-      if (yy < by + 24 || yy > by + bh - 18) continue
+      const underTitle = yy < by + 24
+      const besideDepthTitle = yy > by + bh - 18
+      if (underTitle || besideDepthTitle) continue
       ctx.fillText(`10${sup(d)}`, W - 4, yy + 4)
     }
     if (sc.axes.y2) axisText(ctx, pal, sc.axes.y2, x0 + 6, by + 14)
@@ -698,7 +645,6 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
   ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
   ctx.fillStyle = pal.mutedFg
   ctx.textAlign = 'center'
-  // Gate und Oxid nur, wenn ihr Name in ihren Streifen passt (schmal lagen sie als „GateOxid“ ineinander)
   if (ctx.measureText(sc.labels.gate).width <= gateW - 4) ctx.fillText(sc.labels.gate, gateW / 2, H - 8)
   if (ctx.measureText(sc.labels.oxide).width <= oxW - 4) ctx.fillText(sc.labels.oxide, gateW + oxW / 2, H - 8)
   ctx.textAlign = 'left'
@@ -706,20 +652,18 @@ export function drawCross(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cross
 }
 
 export type AlongScene = LensBase & {
-  /** über den Kanal (u von WELL bis 1 − WELL): U(x), Q_K(x), W_L an der Oberfläche */
+  /** all over the channel: voltage U(x), charge Q_K(x), W_L at the surface */
   U: Float64Array
   Q: Float64Array
   WLs: Float64Array
   ch0: number
   ch1: number
-  /** Schatten: Spannung, Ladung und W_L im Kanal */
   shadowLines: readonly { U: ArrayLike<number>; Q: ArrayLike<number>; WLs: ArrayLike<number>; color: string }[]
-  /** Faktor je Zeile zur Einheit im Titel */
+  /** per row: to the unit of the title */
   rowScale?: [number, number, number]
   labels: { U: string; Q: string; W: string }
 }
 
-/** MOSFET längs des Kanals: Spannung im Kanal, Kanalladung, W_L an der Oberfläche */
 export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: AlongScene) {
   const { W, H } = sc
   ctx.clearRect(0, 0, W, H)
@@ -753,7 +697,6 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
     polyline(ctx, X, Array.from(arr, y))
     ctx.stroke()
     if (sc.axes?.rows?.[k]) {
-      // Titel der Zeile, kleinster und größter Wert rechts
       const f = sc.rowScale?.[k] ?? 1
       axisText(ctx, pal, sc.axes.rows[k], 6, row(k) + 12)
       tickText(ctx, pal, sc.axes.fmt(hi * f), W - 4, y(hi) + 10)
@@ -766,7 +709,7 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
   axisTitles(ctx, pal, { ...sc, axes: sc.axes ? { ...sc.axes, y: undefined } : undefined })
 }
 
-/** Halbleiter: Besetzung f(W) mal Zustandsdichte, klein links in der Linse */
+/** Occupancy f(W) times density of states, small on the left of the lens */
 export function drawOccupancy(
   ctx: CanvasRenderingContext2D,
   pal: Palette,
@@ -775,7 +718,6 @@ export function drawOccupancy(
   w: number,
   h: number,
   p: { Wg: number; eta: number; kT: number; lnN: number; lnP: number },
-  /** Titel der waagrechten Achse (Besetzung f, von 0 bis 1) */
   title?: string,
 ) {
   ctx.fillStyle = alpha(pal.card, 0.92)
@@ -805,7 +747,6 @@ export function drawOccupancy(
   ctx.lineTo(x0 + w - 6, ey(p.eta))
   ctx.stroke()
   ctx.restore()
-  // f(W)
   ctx.strokeStyle = pal.mutedFg
   ctx.lineWidth = 1
   ctx.beginPath()
@@ -817,7 +758,7 @@ export function drawOccupancy(
     else ctx.lineTo(x, ey(W_))
   }
   ctx.stroke()
-  // Träger als Flächen: D(W)·f über W_L, D(W)·(1 − f) unter W_V (normiert, Wurzel)
+  // D(W)·f above W_L, D(W)·(1 − f) below W_V, normalised, as square root
   const area = (sign: 1 | -1, color: string) => {
     ctx.fillStyle = alpha(color, 0.5)
     ctx.beginPath()

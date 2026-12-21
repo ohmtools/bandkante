@@ -1,45 +1,32 @@
-// Zeitabhängige Diffusion nach einer Änderung (Abschnitt 8 und 10, „Umschalten“): Speicherladung
-// abbauen, Abklingen nach Licht aus, Einschwingen nach Licht an. Gelöst auf dem Gitter mit
-// implizitem Euler; die Lösungen bleiben gespeichert, damit das Bild eine reine Funktion der
-// Simulationszeit ist (Schritt vor und zurück ergeben dasselbe Bild). Der Zeitschritt hängt nicht
-// an der Zeitlupe.
 import { cv, type Constants } from '@/lib/constants'
 import { boundaryFlux, diffusionStep, gradedGrid, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
 import { interp } from '@/lib/physics/numeric'
 import { depletionEdges, lightGeneration, neutralExcess, type JunctionState } from '@/lib/sims/junction'
 import type { CrystalState } from '@/lib/sims/crystal'
 
-/** Punkte, mit denen jedes gespeicherte Profil abgelegt wird (gleichmäßig über das Gebiet) */
+/** points of each stored profile, evenly over its region */
 export const SNAP_POINTS = 160
 
 export type Transient = {
-  /** echte Zeit in s */
+  /** s of real time */
   times: Float64Array
-  /** Strom über der Zeit (A/cm²) */
+  /** A/cm² */
   j: Float64Array
-  /** gespeicherte Profile des Überschusses je Gebiet, gleichmäßig über die neutrale Weite */
+  /** excess per region, evenly over the neutral width */
   snaps: Record<string, Float32Array[]>
   duration: number
-  /** Speicherzeit und Sperrverzögerung (Umschalten), sonst NaN */
+  /** storage time and reverse recovery time, else NaN */
   ts: number
   trr: number
-  /** Sperrstrom während der Speicherzeit */
   jR: number
-  /**
-   * pn-Übergang: Spannung am Übergang über der Zeit. In der Speicherphase bleibt sie in Durchlass,
-   * bis die Ladung am Rand der RLZ abgebaut ist; Bänder und RLZ folgen ihr.
-   */
+  /** pn junction: voltage at the junction */
   uj?: Float64Array
 }
 
-/**
- * Löst ein Vorgang einen noch laufenden ab, beginnt er bei dessen gezeigtem Stand: dem Überschuss je
- * Gebiet (wie die gespeicherten Profile gleichmäßig über die relative Lage abgelegt), dem Strom und
- * beim pn-Übergang der Spannung am Übergang. Ohne ihn beginnt er im stationären Zustand von `from`.
- */
+/** Shown state of the process this one replaces; without it the start is the steady state of `from` */
 export type TransientStart = { snaps: Record<string, Float32Array>; j: number; uj?: number }
 
-/** Wert eines gleichmäßig abgelegten Profils an der relativen Lage s (0 bis 1) */
+/** Value of an evenly stored profile at the relative position s (0 to 1) */
 function sampleRel(a: ArrayLike<number>, s: number): number {
   if (a.length < 2) return a[0] ?? 0
   const pos = Math.min(a.length - 1, Math.max(0, s * (a.length - 1)))
@@ -54,28 +41,19 @@ function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float
   return out
 }
 
-/**
- * pn-Übergang: von `from` nach `to`. Gelöst wird in beiden Bahngebieten mit den Größen von `to`, in
- * örtlichen Koordinaten (0 am Rand der RLZ, die neutrale Weite am Kontakt). Springt U auf Sperr,
- * solange noch Ladung gespeichert ist, fließt der Sperrstrom konstant weiter: j_R = |U|/R_V. Die
- * Spannung U_j am Übergang ist dabei für beide Seiten dieselbe: an den Rändern steht
- * n′ = n_p0·(e^(U_j/U_T) − 1) und p′ = p_n0·(e^(U_j/U_T) − 1), nie unter −n_p0 und −p_n0.
- */
+/** While charge is stored the reverse current stays at j_R = |U|/R_V (p. 165) and both edges follow the same U_j:
+ * n′ = n_p0·(e^(U_j/U_T) − 1), p′ = p_n0·(e^(U_j/U_T) − 1). x is 0 at the depletion edge. */
 export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants, start?: TransientStart): Transient {
   const q = cv(c, 'q')
   const sides = (to.params.metal ? ['n'] : ['p', 'n']) as ('p' | 'n')[]
   const tauMin = Math.min(...sides.map((s) => to[s].tau))
-  // Sperrstrom über den Vorwiderstand, solange Ladung gespeichert ist
   const jR = to.params.U < 0 ? Math.abs(to.params.U) / cv(c, 'RV') : 0
   const lg = lightGeneration(c, to.params, to.mat.Wg)
   const [edgeP, edgeN] = depletionEdges(to.params, to.p, to.n)
   const setup = sides.map((side) => {
     const sd = to[side]
     const len = sd.wNeutral
-    // fein am Rand der RLZ, nach außen gröber: höchstens 1500 Abstände je Seite
     const x = gradedGrid(len, Math.min(sd.L, len))
-    // Anfangsprofil: das gezeigte eines abgelösten Vorgangs oder das stationäre von `from`, über die
-    // relative Lage auf das neue Gitter gelegt
     const shown = start?.snaps[side]
     const steady = shown ? null : neutralExcess(c, from, side)
     const c0 = shown
@@ -86,8 +64,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g }
     return { side, sd, x, c: c0 as Float64Array, t }
   })
-  // Die Speicherzeit (t_s ≈ τ·ln(1 + j_F/j_R), S. 133) kommt zur Dauer hinzu. Beginnt der Vorgang
-  // mitten in einem anderen, zählt die gespeicherte Ladung: j_F = Q/τ
+  // t_s ≈ τ·ln(1 + j_F/j_R) (p. 133), with j_F = Q/τ when another process is replaced
   const charge = start ? setup.reduce((acc, s) => acc + (q * trapezoid(s.x, s.c)) / s.sd.tau, 0) : 0
   const jF = Math.max(0, start ? Math.max(start.j, charge) : from.j.total)
   const tsEstimate = jR > 0 ? to.tauMain * Math.log1p(jF / jR) : 0
@@ -96,8 +73,6 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const steps = Math.min(1500, Math.ceil(duration / dt))
   const dtUse = duration / steps
   let limited = jR > 0 && setup.some((s) => s.c[0] > 0)
-  // Was nicht aus den Bahngebieten kommt: RLZ, Durchbruch, Tunnel und vom Licht nur der Teil in der
-  // RLZ (den Rest liefert der Fluss am Rand, die Erzeugung steckt im Transport)
   const photoRlz = -q * lg.g0 * Math.max(0, Math.min(edgeN, lg.to) - Math.max(edgeP, lg.from))
   const extra = to.j.rlz + (lg.g0 > 0 ? photoRlz : 0) + to.j.breakdown + to.j.tunnel
   const times = new Float64Array(steps + 1)
@@ -105,19 +80,18 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const uj = new Float64Array(steps + 1)
   const snaps: Record<string, Float32Array[]> = {}
   for (const s of setup) snaps[s.side] = [resample(s.x, s.c)]
-  // Strom und Spannung zur Zeit 0: noch die alten (die gezeigten eines abgelösten Vorgangs)
   jArr[0] = start ? start.j : from.j.total
   uj[0] = start?.uj ?? from.Uj
   const UT = to.mat.UT
   let ts = NaN
   let trr = NaN
   const right: Boundary = { kind: 'value', value: 0 }
-  // Randwert relativ zur Minorität im Gleichgewicht, e^(U_j/U_T) − 1, am Ende des Vorgangs
+  // here and below x is the edge value relative to the equilibrium minority, e^(U_j/U_T) − 1
   const xEnd = Math.max(...setup.map((s) => s.sd.excess / s.sd.minor0))
   for (let k = 1; k <= steps; k++) {
     let j = 0
     if (limited) {
-      // Die Lösung hängt linear vom Randwert ab: zwei Schritte je Seite, dann U_j aus j = −j_R
+      // the solution is linear in the edge value: two steps per side give the U_j with j = −j_R
       const lin = setup.map((s) => {
         const a = diffusionStep(s.x, s.t, { kind: 'value', value: 0 }, right, s.c, dtUse)
         const b = diffusionStep(s.x, s.t, { kind: 'value', value: s.sd.minor0 }, right, s.c, dtUse)
@@ -129,7 +103,6 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
       const B = lin.reduce((acc, l) => acc + (l.Fb - l.Fa), 0)
       let x = B > 0 ? (-jR - A) / B : xEnd
       if (x <= xEnd) {
-        // die Ladung ist abgebaut: ab hier die Spannung von `to` am Übergang
         x = xEnd
         limited = false
         ts = k * dtUse
@@ -140,7 +113,6 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
         j += l.Fa + x * (l.Fb - l.Fa)
         snaps[s.side].push(resample(s.x, s.c))
       })
-      // Randwert n′ = n_p0·(e^(U_j/U_T) − 1): x = e^(U_j/U_T) − 1
       uj[k] = limited ? UT * Math.log1p(Math.max(x, -1 + 1e-300)) : to.Uj
     } else {
       for (const s of setup) {
@@ -158,17 +130,12 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   return { times, j: jArr, snaps, duration, ts, trr, jR, uj }
 }
 
-/**
- * Halbleiter: Licht an oder aus. Ambipolar mit den Größen von `to` über den ganzen Stab, c = 0 an
- * beiden Kontakten.
- */
+/** Light on or off: ambipolar over the whole bar, c = 0 at both contacts */
 export function crystalTransient(from: CrystalState, to: CrystalState, c: Constants, start?: TransientStart): Transient {
   const q = cv(c, 'q')
   const prm = to.params
   const len = prm.length
   const D = (to.L * to.L) / to.tau
-  // Das Gitter wie die stationäre Lösung (mit Drift die kürzere Länge, der Lichtkegel), aber mit
-  // höchstens 4000 Abständen: 600 Zeitschritte auf 40 000 Punkten dauerten Sekunden
   const lit = to.g0 > 0 ? to : from
   const half = (cv(c, 'coneCrystal') * len) / 2
   const shortest = Math.min(1 / (1 / to.L + Math.abs(to.E) / to.mat.UT), half / 5)
@@ -183,7 +150,6 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
       : new Float64Array(x.length)
   const center = prm.lamp * len
   const g = to.g0 > 0 ? x.map((xi) => (Math.abs(xi - center) <= half ? to.g0 : 0)) : null
-  // ambipolare Beweglichkeit beim Überschuss mit Licht, wie in der stationären Lösung
   const t: Transport = { D, v: lit.muAmbi * to.E, tau: to.tau, g }
   const duration = 6 * to.tau
   const steps = 600
@@ -202,7 +168,6 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   return { times, j: jArr, snaps, duration, ts: NaN, trr: NaN, jR: 0 }
 }
 
-/** Profil zu einer Zeit, linear zwischen den gespeicherten Schritten */
 export function snapAt(tr: Transient, key: string, t: number): Float32Array | null {
   const list = tr.snaps[key]
   if (!list || list.length === 0) return null

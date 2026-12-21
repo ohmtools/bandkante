@@ -1,5 +1,3 @@
-// Zeichnen auf Canvas: Farben aus den CSS-Variablen des Designs (DESIGN.md hier, „Das Bauelement“),
-// Teilchen, Blitze, Lesekopf. Ohne React und ohne Texte; Formelzeichen kommen als Argument.
 import type { Dot, Flash } from '@/lib/particles'
 
 export type Palette = {
@@ -27,7 +25,6 @@ export type Palette = {
   dark: boolean
 }
 
-/** Liest die Farben aus den CSS-Variablen (shadcn speichert sie als Farbwerte) */
 export function readPalette(): Palette {
   const cs = getComputedStyle(document.documentElement)
   const v = (name: string) => toCanvasColor(cs.getPropertyValue(`--${name}`).trim())
@@ -57,7 +54,7 @@ export function readPalette(): Palette {
   }
 }
 
-/** Canvas kennt nicht jedes CSS-Farbformat (oklch in älteren Browsern): über ein 1×1-Canvas */
+/** Older browsers do not know every CSS colour (oklch) on canvas: read it back from a 1×1 canvas */
 export function toCanvasColor(css: string): string {
   if (!css) return '#888'
   if (/^#|^rgb/.test(css)) return css
@@ -92,9 +89,7 @@ export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w
 export const MONO = '12px "Geist Mono Variable", ui-monospace, monospace'
 export const SANS = '500 12px "Geist Variable", system-ui, sans-serif'
 
-/** Elektron: gefüllter Punkt; Loch: Ring (beide 8 px) */
 export function drawDot(ctx: CanvasRenderingContext2D, pal: Palette, kind: 'e' | 'h', x: number, y: number, size = 8, a = 1) {
-  // mit der Deckkraft davor multipliziert: das Überblenden eines neuen Bauelements gilt auch hier
   const base = ctx.globalAlpha
   ctx.globalAlpha = base * a
   ctx.beginPath()
@@ -118,7 +113,6 @@ export function drawDots(ctx: CanvasRenderingContext2D, pal: Palette, dots: Dot[
   }
 }
 
-/** Paarerzeugung und Rekombination blitzen auf, beide Partner am selben Ort */
 export function drawFlashes(ctx: CanvasRenderingContext2D, pal: Palette, flashes: Flash[], map: (u: number, v: number) => [number, number], color?: string) {
   for (const f of flashes) {
     const [x, y] = map(f.u, f.v)
@@ -136,7 +130,6 @@ export function drawFlashes(ctx: CanvasRenderingContext2D, pal: Palette, flashes
   }
 }
 
-/** Ionen: Kreis mit Vorzeichen; Akzeptor blau mit Minus, Donator orange mit Plus; neutral grau */
 export function drawIon(ctx: CanvasRenderingContext2D, pal: Palette, kind: 'A' | 'D' | 'N', x: number, y: number, a: number) {
   const color = kind === 'A' ? pal.el : kind === 'D' ? pal.ho : pal.ring
   ctx.globalAlpha = a
@@ -162,7 +155,6 @@ export function drawIon(ctx: CanvasRenderingContext2D, pal: Palette, kind: 'A' |
   ctx.globalAlpha = 1
 }
 
-/** Senkrechte rote Linie mit Punkt am oberen Ende */
 export function drawReadhead(ctx: CanvasRenderingContext2D, pal: Palette, x: number, y0: number, y1: number, dot = true) {
   ctx.strokeStyle = pal.red
   ctx.lineWidth = 2
@@ -190,10 +182,7 @@ export function dashedV(ctx: CanvasRenderingContext2D, color: string, x: number,
   ctx.restore()
 }
 
-/**
- * Ein Formelzeichen mit Index (W_L) auf Canvas; `size` ist die Größe des Zeichens in px, `halo` ein
- * Rand in der Farbe des Grunds (über Teilchen und Ionen lesbar)
- */
+/** `text` like "W_L", `size` in px, `halo`: colour of an edge that keeps it readable over particles */
 export function drawSymbol(
   ctx: CanvasRenderingContext2D,
   color: string,
@@ -234,7 +223,6 @@ export function drawSymbol(
   }
 }
 
-/** Breite eines Formelzeichens mit Index, wie drawSymbol es zeichnet */
 export function symbolWidth(ctx: CanvasRenderingContext2D, text: string, size = 13): number {
   const [base, sub] = text.split('_')
   ctx.font = `italic ${size}px KaTeX_Math, "Times New Roman", serif`

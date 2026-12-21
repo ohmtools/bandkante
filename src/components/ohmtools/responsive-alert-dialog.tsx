@@ -13,10 +13,6 @@ import { Button } from "@/components/ui/button";
 import { PhoneDrawer, dismissible } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// A question before something that cannot be undone (DESIGN.md, "Which
-// popup"): a drawer from the bottom on phones, centred from compact on. It
-// always has Cancel, so a swipe down, a press outside and Esc cancel. The
-// action is red when it destroys something and stands next to Cancel.
 export function ResponsiveAlertDialog({
   open,
   onOpenChange,
@@ -33,15 +29,11 @@ export function ResponsiveAlertDialog({
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   description?: ReactNode;
-  // The action's label ("Delete").
   action: ReactNode;
   onAction: () => void;
   destructive?: boolean;
-  // Cancel's label, in the app's language.
   cancel: ReactNode;
-  // Runs before the question closes without the action.
   onCancel?: () => void;
-  // Optional content between the text and the buttons (a checkbox, a list).
   children?: ReactNode;
 }) {
   const narrow = useStep() === "narrow";

@@ -1,7 +1,3 @@
-// Warnung bei unzuverlässigen Ergebnissen, zweite Prüfung (Abschnitt 7): Mehrere kleine Änderungen
-// der Konstanten können zusammen zu viel sein. Nach jeder Änderung prüft die App die Voraussetzungen
-// der Gleichungen und warnt nur, wenn eine mit den geänderten Konstanten verletzt ist, mit den
-// Standardwerten bei denselben Parametern aber nicht. Die Grenzen hier sind selbst keine Einstellung.
 import { DEFAULTS, changed, type Constants } from '@/lib/constants'
 import { allFinite } from '@/lib/physics/numeric'
 import { evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
@@ -13,10 +9,9 @@ import type { Sim } from '@/lib/sims'
 export const ASSUMPTIONS = ['doping', 'boltzmann', 'barrier', 'collisions', 'solver'] as const
 export type Assumption = (typeof ASSUMPTIONS)[number]
 
-/** Thermische Geschwindigkeit für die freie Weglänge 3·D/v_th, fest */
+/** cm/s, for the mean free path 3·D/v_th */
 const VTH = 1e7
 
-/** Welche Voraussetzungen im Zustand verletzt sind */
 export function violated(sim: Sim, params: Record<string, unknown>, c: Constants): Assumption[] {
   const out = new Set<Assumption>()
   try {
@@ -53,7 +48,6 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
         if (!allFinite([s.j.C, s.j.B, s.j.E, s.wB])) out.add('solver')
         if (s.mat.ni > 0.1 * Math.min(p.NE, p.NB, p.NC)) out.add('doping')
         const e3 = Math.exp(-3)
-        // npn: Emitter und Kollektor n (gegen N_L), Basis p (gegen N_V); beim pnp umgekehrt
         const [Nn, Np] = p.type === 'pnp' ? [s.mat.NV, s.mat.NL] : [s.mat.NL, s.mat.NV]
         if (Math.max(p.NE, p.NC) > e3 * Nn || p.NB > e3 * Np) out.add('boltzmann')
         if (Math.min(s.UD_BE, s.UD_BC) < 4 * s.mat.UT) out.add('barrier')
@@ -66,7 +60,6 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
         const s = evaluateMosfet(p, c, { quick: true })
         if (!allFinite([s.ID, s.Uth, s.gm])) out.add('solver')
         if (s.mat.ni > 0.1 * p.NA) out.add('doping')
-        // nFET: p-Substrat (gegen N_V), pFET: n-Substrat (gegen N_L)
         if (p.NA > Math.exp(-3) * (p.type === 'pfet' ? s.mat.NL : s.mat.NV)) out.add('boltzmann')
         if (2 * s.phib < 4 * s.mat.UT) out.add('barrier')
         break
@@ -80,10 +73,7 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
 
 export type ModelWarning = { assumption: Assumption; constants: string[] }
 
-/**
- * Die Warnungen der zweiten Prüfung: verletzt mit den geänderten Konstanten, nicht aber mit den
- * Standardwerten. Dazu die geänderten Konstanten, ohne die die Voraussetzung wieder gilt.
- */
+/** Assumptions violated with the changed constants but not with the defaults */
 export function modelWarnings(sim: Sim, params: Record<string, unknown>, c: Constants): ModelWarning[] {
   const keys = changed(c)
   if (keys.length === 0) return []

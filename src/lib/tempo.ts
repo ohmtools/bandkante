@@ -1,25 +1,20 @@
-// Geschwindigkeit (Abschnitt 7): Zeitlupe als Verhältnis zur Echtzeit, Schrittweite als Zeit auf dem
-// Bildschirm, ein Faktor für Teilchen und Ströme, automatische Anpassung. Gilt je Simulation, wird
-// lokal gemerkt, steht nicht im Link und nicht in den Einstellungen.
 import type { Sim } from '@/lib/sims'
 
-/** Stufen 1, 2, 5 von 1 bis 10¹³ */
 export const SLOW_STEPS: readonly number[] = (() => {
   const out: number[] = []
   for (let k = 0; k <= 13; k++) for (const m of [1, 2, 5]) if (m * 10 ** k <= 1e13) out.push(m * 10 ** k)
   return out
 })()
 
-/** Schrittweiten auf dem Bildschirm in s: 0,01 bis 1 in den Stufen 1, 2, 5 */
+/** s on screen */
 export const STEP_SIZES: readonly number[] = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1]
 
-/** Faktoren für Teilchen und Ströme */
 export const PARTICLE_FACTORS: readonly number[] = [0.25, 0.5, 1, 2, 4]
 
 export type Tempo = {
-  /** Zeitlupe: Bildschirmzeit je echter Zeit (50 000 heißt 1 : 50 000) */
+  /** screen time per real time: 50 000 means 1 : 50 000 */
   slow: number
-  /** Schrittweite als Zeit auf dem Bildschirm, s */
+  /** s on screen */
   step: number
   particles: number
   auto: boolean
@@ -35,16 +30,11 @@ export const DEFAULT_TEMPO: Record<Sim, Tempo> = {
 export const SCREEN_MIN = 0.15
 export const SCREEN_MAX = 2
 
-/** Bildschirmzeit, bis ein Vorgang auf 5 % am Ziel ist: 3 × Hauptzeit × Faktor (er endet nach 5 ×) */
+/** Until a process is within 5 % of its end: three times the main time */
 export function processScreenTime(tauMain: number, slow: number): number {
   return 3 * tauMain * slow
 }
 
-/**
- * Automatisch anpassen: die Zeitlupe bleibt, solange die Hauptzeit auf dem Bildschirm zwischen
- * 0,15 und 2 s liegt; sonst springt sie in Zehnerschritten, bis sie wieder passt. Echtzeit (1) ist
- * die Grenze nach unten, 10¹³ nach oben.
- */
 export function autoSlow(slow: number, tauMain: number): number {
   if (!(tauMain > 0) || !Number.isFinite(tauMain)) return slow
   let s = slow
@@ -57,7 +47,6 @@ export function autoSlow(slow: number, tauMain: number): number {
   return s
 }
 
-/** Nächste Stufe zu einem Wert */
 export function nearestStep(steps: readonly number[], v: number): number {
   let best = steps[0]
   for (const s of steps) if (Math.abs(Math.log(s / v)) < Math.abs(Math.log(best / v))) best = s

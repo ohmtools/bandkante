@@ -4,7 +4,6 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 import { m } from '@/i18n'
 import { toast } from '@/lib/ohmtools/toast'
 
-/** Meldet eine neue Version (Service Worker) als Toast. */
 export function PwaPrompt() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],

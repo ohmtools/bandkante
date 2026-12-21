@@ -3,6 +3,8 @@
   <img src="scripts/og/banner-light.png" alt="Bandkante: Halbleiter interaktiv simuliert, vom Kristall bis zum MOSFET">
 </picture>
 
+English version: [README.en.md](README.en.md)
+
 # Bandkante
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und

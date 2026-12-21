@@ -5,12 +5,6 @@ import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PhoneDrawer } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// Editing that is the point of the view and takes effect at once (faltung's
-// formulas) stands in the page where it fits (DESIGN.md, "Which group").
-// Where it does not, this is its container: a drawer from the bottom on
-// phones, a sheet from the right on compact screens, so the result stays in
-// sight. Changes apply at once, so a swipe down, a press outside and Esc
-// close it. On wide screens the editor belongs in the page.
 export function EditorSheet({
   open,
   onOpenChange,

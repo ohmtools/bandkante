@@ -1,7 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="66 52 380 380" width="512" height="512">
-  <!-- `logo.svg`, auf das Zeichen beschnitten und ohne Schatten. Ein schwarzer Saum hinter
-       der Tinte hält sie auf hellen Tab-Leisten und Taskleisten sichtbar; daraus entstehen auch
-       die `any`-Symbole des Manifests. -->
   <defs>
     <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
     <linearGradient id="dim" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#B4B4B4"/><stop offset="1" stop-color="#8F8F8F"/></linearGradient>
@@ -10,7 +7,7 @@
     <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DF6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
   </defs>
   <g transform="translate(0 -12)" fill="none" stroke-linecap="round">
-    <!-- Saum -->
+    <!-- The black halo keeps the white ink visible on light tab bars. -->
     <path d="M112 296H190C246 296 266 376 322 376H400" stroke="#000000" stroke-width="44"/>
     <path d="M112 176H190C246 176 266 256 322 256H400" stroke="#000000" stroke-width="64"/>
     <circle cx="112" cy="176" r="44" fill="#000000"/>

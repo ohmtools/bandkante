@@ -1,4 +1,3 @@
-// Bipolartransistor auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
@@ -17,13 +16,8 @@ import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as BipolarParams
 
-/**
- * Anteile ①–④ der Linse „Ströme“ in jedem Betrieb. Es injiziert der Übergang mit der größeren
- * Spannung (normal BE, invers BC, das Bild läuft dann gespiegelt): ① Minoritäten durch die Basis bis
- * zum anderen Übergang, ② Majoritäten der Basis in das injizierende Gebiet, ③ Rekombination in der
- * Basis, ④ der eigene Strom des anderen Übergangs (gesperrt sein Sperrstrom, in Sättigung sein
- * Durchlassstrom). Alle im selben Maß: dem größten Klemmenstrom.
- */
+// ① minorities crossing the base, ② base majorities into the injecting region, ③ recombination in the
+// base, ④ the other junction's own current, all relative to the largest terminal current.
 export function currentParts(s: BipolarState): { parts: { one: number; two: number; three: number; four: number }; inverse: boolean } {
   const j = s.j
   const inverse = s.UjBC > s.UjBE
@@ -100,9 +94,9 @@ export const bipolarUI: SimUI<BipolarState> = {
     { kind: 'lifetime' },
   ],
   handles: [
-    { key: 'WE', edge: 0, side: 'left', label: () => m.quantityNames.WE },
-    { key: 'WB', edge: 3, side: 'left', strong: true, label: () => m.quantityNames.WB },
-    { key: 'WC', edge: 4, side: 'right', label: () => m.quantityNames.WC },
+    { key: 'WE', zone: 0, side: 'left', label: () => m.quantityNames.WE },
+    { key: 'WB', zone: 3, side: 'left', strong: true, label: () => m.quantityNames.WB },
+    { key: 'WC', zone: 4, side: 'right', label: () => m.quantityNames.WC },
   ],
   sources: [
     { key: 'UBE', at: 'left', label: () => m.srcBE },
@@ -138,8 +132,6 @@ export const bipolarUI: SimUI<BipolarState> = {
         const outer: 'A' | 'D' = npn ? 'D' : 'A'
         const inner: 'A' | 'D' = npn ? 'A' : 'D'
         if (zone.kind === 'rlz') {
-          // Die Übergänge liegen fest im Bild (bipolarZones): die RLZ teilt sich dort nach den
-          // Dotierungen, wie die Raumladung in der Linse
           const inBaseSide = zone === z[1] ? u > EMITTER_END : u < EMITTER_END + baseDrawnWidth(s.params.WB)
           return inBaseSide ? inner : outer
         }
@@ -169,8 +161,6 @@ export const bipolarUI: SimUI<BipolarState> = {
       })
     } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
   },
-  // B, γ und α_T gibt es nur, solange der Emitter injiziert (S. 190, 205); gesperrt oder invers
-  // wären es Verhältnisse winziger Ströme ohne Bedeutung (B = −3·10⁵): dann „–“
   rows: (s) => {
     const fwd = s.params.UBE > 0 && s.j.nE > 0
     return [
@@ -193,10 +183,10 @@ export const bipolarUI: SimUI<BipolarState> = {
   ].slice(0, s ? 4 : 0),
   chart: (key, s, p, c, opts) => bipolarChart(key, s, P(p), c, opts.log),
   mapPairs: [
-    // die vier Betriebsbereiche (S. 206–211)
+    // p. 206–211
     ['UBE', 'UBC'],
     ['UBE', 'UCE'],
-    // Lawine am Kollektor über den Dotierungen von Basis und Kollektor (S. 146, 236)
+    // p. 146, 236
     ['UCE', 'NC'],
     ['UCE', 'NB'],
     ['NB', 'NC'],
@@ -209,7 +199,6 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
   const sg = s.sign
   switch (key) {
     case 'output': {
-      // über den ganzen Bereich des Reglers (auch U_CE < 0, invers), linear oder logarithmisch
       const series: ChartSpec['series'] = []
       const ubes = [-0.06, -0.03, 0, 0.03, 0.06].map((d) => prm.UBE + d)
       const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
@@ -223,7 +212,6 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
           const q = { ...prm, UBE, UCE }
           const st = evaluateBipolar(q, c, { quick: true })
           xs.push(UCE)
-          // jenseits der Grenzen der Regler endet die Kennlinie
           if (!within('bipolar', q, st, c)) {
             ys.push(NaN)
             continue
@@ -234,7 +222,6 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         }
         series.push({ x: xs, y: ys, color: UBE === prm.UBE ? 'fg' : 'ring', width: UBE === prm.UBE ? 2 : 1 })
       }
-      // Verlängerung bis U_ea (nur linear: dort ist sie eine Gerade)
       const early = !log && Number.isFinite(s.Uea) && s.Uea > 0 && s.Uea < 60
       if (early) series.push({ x: [-s.Uea, prm.UCE], y: [0, s.j.C], color: 'ring', dashed: true })
       return {
@@ -253,7 +240,6 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
       const xs: number[] = []
       const jc: number[] = []
       const jb: number[] = []
-      // über den ganzen Regler (auch U_BE < 0), auf seiner gestauchten Achse
       for (let i = 0; i <= 100; i++) {
         const sPos = -1 + (2 * i) / 100
         const UBE = BIPOLAR_UBE.toU(sPos)

@@ -1,4 +1,3 @@
-// Halbleiter auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
 import { m } from '@/i18n'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
@@ -73,7 +72,7 @@ export const crystalUI: SimUI<CrystalState> = {
     { kind: 'slider', key: 'NA', label: () => m.acceptors, swatch: () => 'p' },
   ],
   tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
-  handles: [{ key: 'length', edge: 0, side: 'right', label: () => m.quantityNames.length }],
+  handles: [{ key: 'length', zone: 0, side: 'right', label: () => m.quantityNames.length }],
   sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
   badges: [
     { scalar: 'sigma', quantity: 'sigma', formula: 'sigma', at: 'left', prefix: 'σ' },
@@ -96,7 +95,6 @@ export const crystalUI: SimUI<CrystalState> = {
         if (prm.material === 'SiO2' || (prm.ND === 0 && prm.NA === 0)) return null
         k++
         const kind: 'A' | 'D' = mixed ? (k % 2 ? 'D' : 'A') : prm.ND > 0 ? 'D' : 'A'
-        // ausgefroren: neutrale Störstellen mit gebundenem Träger
         if (frozen > 0.02 && ((k * 0.618) % 1) < frozen) return 'N'
         return kind
       },
@@ -117,7 +115,6 @@ export const crystalUI: SimUI<CrystalState> = {
   },
   stored: {
     needed: (from, to) => {
-      // ohne Licht ändert der Ort der Lampe nichts
       const a = from.params
       const b = to.params
       if (b.material === 'SiO2') return false
@@ -129,7 +126,6 @@ export const crystalUI: SimUI<CrystalState> = {
     },
   },
   rows: (s) => [
-    // Majorität aus der Neutralität, Minorität aus n·p = n_i²
     { quantity: 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
     { quantity: 'p', formula: s.eq.n >= s.eq.p ? 'pMin' : 'pMaj', value: s.eq.p },
     { quantity: 'ni', formula: 'ni', value: s.mat.ni },
@@ -167,13 +163,13 @@ export const crystalUI: SimUI<CrystalState> = {
   },
   chart: (key, s, p, c) => crystalChart(key, s, P(p), c),
   mapPairs: [
-    // Ausfrieren, Erschöpfung, Eigenleitung über der Temperatur (S. 49–50); Kompensation
+    // p. 49–50
     ['T', 'ND'],
     ['T', 'NA'],
     ['ND', 'NA'],
-    // Feld = U/l: Ohm oder Sättigung der Driftgeschwindigkeit (S. 60, 72)
+    // p. 60, 72
     ['U', 'length'],
-    // Photonenenergie gegen W_g, Injektion gegen Dotierung und Lebensdauer (S. 83–89)
+    // p. 83–89
     ['light', 'hnu'],
     ['light', 'ND'],
     ['light', 'NA'],

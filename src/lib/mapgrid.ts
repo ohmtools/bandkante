@@ -1,5 +1,3 @@
-// Landkarte der Effekte ohne Oberfläche: Achsen (welche Parameter sie setzen), Reihenfolge der Zellen
-// grob zuerst, Rechnen der Fälle. Läuft im Web Worker (oder ersatzweise im Hauptprogramm).
 import type { Constants, Material } from '@/lib/constants'
 import { MODELS, type Params } from '@/lib/models'
 import { limitsOfState } from '@/lib/limits'
@@ -10,10 +8,8 @@ import type { Sim } from '@/lib/sims'
 export const NX = 48
 export const NY = 32
 
-/** Zelle jenseits der Grenzen der Regler (src/lib/limits.ts): dorthin kommt der Punkt nicht */
 export const FORBIDDEN = '-'
 
-/** U_BC als Achse des Transistors: U_CE = U_BE − U_BC */
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
 
 export type AxisCore = {
@@ -23,10 +19,6 @@ export type AxisCore = {
   set: (p: Params, v: number) => Params
 }
 
-/**
- * Was eine Achse setzt. U_BE neben U_BC hält U_BC fest (U_CE folgt); sonst ändert die Karte nur ihre
- * zwei Parameter, U_CE gehört dann zum Schlüssel der Karte.
- */
 export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
   if (sim === 'bipolar' && key === 'UBC') {
     return {
@@ -47,12 +39,7 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
 
 export type LabelSpot = { key: string; x: number; y: number; vertical: boolean; tw: number }
 
-/**
- * Wo die Namen der Gebiete stehen: je zusammenhängendem Gebiet (ein Fall kann mehrere haben) an der
- * Zelle mit dem meisten Platz um den Text, waagrecht, wenn er hineinpasst, sonst senkrecht, sonst
- * gar nicht. Der Schwerpunkt taugt nicht: bei einem Band oder zwei Ecken läge er außerhalb.
- * Zellen von unten gezählt, `x`/`y` in Pixeln von links unten; die größten Gebiete zuerst.
- */
+/** Cells count from the bottom left, `x` and `y` are px from there; the largest areas come first */
 export function labelSpots(cells: string[], nx: number, ny: number, cw: number, ch: number, width: (key: string) => number, halfH: number): LabelSpot[] {
   const comp = new Int32Array(nx * ny).fill(-1)
   const groups: number[][] = []
@@ -72,7 +59,6 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
     }
     groups.push(g)
   }
-  // Läufe im eigenen Gebiet (die Zelle mitgezählt): links, rechts, unten, oben
   const run = (k: number, dx: number, dy: number) => {
     let ix = k % nx
     let iy = Math.floor(k / nx)
@@ -94,7 +80,6 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
     const cy = g.reduce((a, k) => a + Math.floor(k / nx), 0) / g.length
     let best: { k: number; vertical: boolean; score: number; d: number } | null = null
     for (const vertical of [false, true]) {
-      // quer zum Text: so viele Nachbarreihen, wie der Text hoch ist
       const across = Math.ceil(halfH / (vertical ? cw : ch) - 0.5)
       for (const k of g) {
         const ix = k % nx
@@ -123,7 +108,6 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
   return out
 }
 
-/** Reihenfolge der Zellen: erst jede 8., dann jede 4., 2. und zuletzt jede Zelle */
 export function mapOrder(nx: number, ny: number): number[] {
   const out: number[] = []
   const seen = new Uint8Array(nx * ny)
@@ -141,7 +125,6 @@ export function mapOrder(nx: number, ny: number): number[] {
   return out
 }
 
-/** Noch nicht gerechnete Zellen nehmen den Fall der nächsten groben Zelle links unten */
 export function fillFromCoarse(cells: string[], known: Uint8Array, nx: number): string[] {
   const out = cells.slice()
   for (let k = 0; k < out.length; k++) {
@@ -161,7 +144,7 @@ export function fillFromCoarse(cells: string[], known: Uint8Array, nx: number): 
 
 export type MapJob = { sim: Sim; axes: [string, string]; params: Params; constants: Constants }
 
-/** Rechnet die Karte, grob zuerst; `report` bekommt Zwischenstände, `stop` bricht ab */
+/** Reports intermediate states, coarse cells first */
 export async function computeMap(job: MapJob, report: (cells: string[], done: boolean) => void, stop: () => boolean, slice = 12): Promise<void> {
   const { sim, axes, params, constants } = job
   const ax = axisCore(sim, axes[0], axes[1])
@@ -189,7 +172,7 @@ export async function computeMap(job: MapJob, report: (cells: string[], done: bo
       i++
     }
     report(fillFromCoarse(cells, known, NX), i >= order.length)
-    // Nachrichten durchlassen (ein neuer Auftrag bricht diesen ab)
+    // lets messages in: a new job stops this one
     await new Promise((r) => setTimeout(r, 0))
     if (stop()) return
   }

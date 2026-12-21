@@ -2,14 +2,12 @@
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
-// The GitHub mark as a link to the source, under "About" in the settings.
 export function GitHubLink({
   href,
   label,
   className,
 }: {
   href: string;
-  // The accessible name, in the app's language ("Source code").
   label: string;
   className?: string;
 }) {

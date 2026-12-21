@@ -1,4 +1,3 @@
-// Fehler aus dem Code-Review: jeder Test hält fest, was vorher schiefging.
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
@@ -23,7 +22,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { labelSpots } from '@/lib/mapgrid'
+import { axisCore, fillFromCoarse, labelSpots, mapOrder } from '@/lib/mapgrid'
 import type { SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -33,8 +32,8 @@ import { expectRel } from '@/lib/test-utils'
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
 
-describe('Eingabe und Anzeige von Zahlen', () => {
-  it('liest „100“ als hundert, nicht als 10⁰', () => {
+describe('reading and showing numbers', () => {
+  it('reads "100" as a hundred, not as 10⁰', () => {
     expect(parseNumber('100')).toBe(100)
     expect(parseNumber('1000')).toBe(1000)
     expect(parseNumber('105')).toBe(105)
@@ -42,7 +41,7 @@ describe('Eingabe und Anzeige von Zahlen', () => {
     expect(parseNumber('1 000')).toBe(1000)
     expect(parseNumber('0,00105')).toBe(0.00105)
   })
-  it('liest Zehnerpotenzen nur mit ^, Malzeichen oder Hochzahl, und genau', () => {
+  it('reads powers of ten only with ^, a times sign or superscripts, and exactly', () => {
     expect(parseNumber('4,5e14')).toBe(4.5e14)
     expect(parseNumber('4,5·10^14')).toBe(4.5e14)
     expect(parseNumber('4,5×10¹⁴')).toBe(4.5e14)
@@ -51,7 +50,7 @@ describe('Eingabe und Anzeige von Zahlen', () => {
     expect(parseNumber('−10³')).toBe(-1000)
     expect(parseNumber('10')).toBe(10)
   })
-  it('schreibt unabhängig von der Sprache europäisch und kürzt keine Tausender weg', () => {
+  it('writes European numbers whatever the language and never cuts zeros off thousands', () => {
     expect(formatTrim(1000)).toBe('1\u202f000')
     expect(formatTrim(1500)).toBe('1\u202f500')
     expect(formatTrim(1.5)).toBe('1,5')
@@ -59,11 +58,11 @@ describe('Eingabe und Anzeige von Zahlen', () => {
     expect(formatPrefixed(50000)).toBe('50k')
     expect(formatPrefixed(2500)).toBe('2,5k')
   })
-  it('hält bei mehr Stellen auch über 1 000 die Nachkommastellen', () => {
+  it('keeps the decimals above 1 000 when more digits are asked for', () => {
     expect(formatNumber(1234.5, 6)).toBe('1 234,50')
     expect(formatNumber(1234)).toBe('1 230')
   })
-  it('füllt das Eingabefeld so, dass es sich genau wieder liest', () => {
+  it('fills the input field so that it reads back as the same number', () => {
     for (const v of [1e18, 4.5e14, 1e-4, 1000, 0.03, -16, 300, 9.9996e20]) {
       expect(parseNumber(formatInput(v))).toBeCloseTo(v, -Math.floor(Math.log10(Math.abs(v))) + 3)
     }
@@ -72,40 +71,38 @@ describe('Eingabe und Anzeige von Zahlen', () => {
   })
 })
 
-describe('Link und gemerkte Konstanten', () => {
+describe('link and stored constants', () => {
   const initials = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL } as Record<string, Record<string, unknown>>
-  it('gibt Parameter und Konstanten genau zurück, auch mit einer 0 am Ende des Exponenten', () => {
+  it('returns parameters and constants exactly, even when the exponent ends in 0', () => {
     const params = { ...JUNCTION_INITIAL, NA: 1.23456789e18, U: -6.60691e-10, Wp: 0.0123456789 }
     const constants = { c: 2.99792458e10, NTunnel: 1.23456e20 }
     const back = fromHash(toHash('junction', params, 'bands', constants), initials as never)
     expect(back?.params).toEqual(params)
     expect(back?.constants).toEqual(constants)
   })
-  it('prüft Spannungen gegen den Regler des Materials und der Konstanten im Link', () => {
+  it('checks voltages against the slider of the material and constants in the link, dopings against "none" or the range', () => {
     expect(fromHash('#sim=junction&material=Si&U=3.5', initials as never)?.params.U).toBe(J0.U)
     expect(fromHash('#sim=junction&material=GaN&U=3.5', initials as never)?.params.U).toBe(3.5)
     expect(fromHash('#sim=junction&material=GaN&U=5.25&c.Wg_GaN=5', initials as never)?.params.U).toBe(5.25)
     expect(fromHash('#sim=junction&U=-16', initials as never)?.params.U).toBe(-16)
-    // „ohne“ oder im Bereich, nichts dazwischen
     expect(fromHash('#sim=crystal&ND=1', initials as never)?.params.ND).toBe(CRYSTAL_INITIAL.ND)
     expect(fromHash('#sim=crystal&ND=0', initials as never)?.params.ND).toBe(0)
   })
-  it('erkennt den eigenen Link nach dem Neuladen an denselben Konstanten', () => {
+  it('recognises its own link after a reload by the same constants, ignoring invalid and default entries', () => {
     expect(sameChanges({ c: 3e10 }, { c: 3e10 })).toBe(true)
     expect(sameChanges({ c: 3e10 }, {})).toBe(false)
-    // ungültige oder dem Standard gleiche Einträge zählen nicht
     expect(sameChanges({ c: DEF.c.value, foo: 1 }, {})).toBe(true)
     expect(validChanges({ c: null, q: 'x', NTunnel: 1e19 } as never)).toEqual({ NTunnel: 1e19 })
   })
 })
 
-describe('Formel zum Wert', () => {
-  it('setzt nur die Größen der Legende ein, U_{th} bleibt tiefgestellt', () => {
+describe('formula behind a value', () => {
+  it('fills in only the quantities of the legend, U_{th} keeps its subscript', () => {
     const sub = fillFormula(FORMULAS.Uth, (k) => (k === 'Ut0' ? '0{,}5' : '1'))
     expect(sub).toContain('U_{th}')
     expect(sub).toContain('0{,}5')
   })
-  it('jede Vorlage nennt genau die Größen ihrer Legende', () => {
+  it('every template names exactly the quantities of its legend', () => {
     for (const [name, f] of Object.entries(FORMULAS)) {
       const vars = f.vars.map((v) => v.key)
       const used = [...f.sub.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map((x) => x[1]).filter((k) => vars.includes(k))
@@ -114,8 +111,8 @@ describe('Formel zum Wert', () => {
   })
 })
 
-describe('Modelle an den Rändern des Bereichs', () => {
-  it('Schottky: endliche Quasi-Fermi-Niveaus, im Metall dessen Fermi-Niveau', () => {
+describe('models at the edges of their range', () => {
+  it('Schottky: finite quasi-Fermi levels, in the metal both are its Fermi level', () => {
     for (const U of [0.2, 0, -16]) {
       const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U }, C)
       const pr = s.profiles!
@@ -123,14 +120,14 @@ describe('Modelle an den Rändern des Bereichs', () => {
       expect(pr.WFn[0]).toBe(pr.WFp[0])
     }
   })
-  it('Schottky: zum Metall hin weniger Elektronen und mehr Löcher (n·p bleibt)', () => {
+  it('Schottky: fewer electrons and more holes towards the metal (n·p stays)', () => {
     const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, U: 0.25 }, C)
     const pr = s.profiles!
     const i0 = pr.x.findIndex((x) => x >= s.params.Wp)
     expect(pr.p[i0]).toBeGreaterThan(pr.p[i0 + 100])
     expect(pr.n[i0]).toBeLessThan(pr.n[i0 + 100])
   })
-  it('die Bänder-Linse zeichnet auch für die Schottky-Diode in endlich vielen Schritten', () => {
+  it('the band lens draws a Schottky diode in finitely many steps', () => {
     let calls = 0
     const ctx = new Proxy({} as CanvasRenderingContext2D, {
       get: (_t, key) => (key === 'measureText' ? () => ({ width: 10 }) : () => void calls++),
@@ -141,7 +138,7 @@ describe('Modelle an den Rändern des Bereichs', () => {
     drawBands(ctx, pal, { W: 600, H: 300, frame: junctionFrame(s), shadows: [], edges: [], readhead: null, dots: [], axes: { x: 'x', y: 'W', fmt: String } } as never)
     expect(calls).toBeLessThan(1e5)
   })
-  it('Durchgriff: die RLZ endet an den Kontakten, das Bild bleibt geordnet', () => {
+  it('punch-through: the depletion zone ends at the contacts and the picture stays ordered', () => {
     for (const p of [{ NA: 1e14, ND: 1e19, Wp: 0.1e-4, U: -16 }, { NA: 1e19, ND: 1e14, Wn: 0.1e-4, U: -16 }, { ND: 1e14, Wn: 1e-4, U: 0 }]) {
       const s = evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C)
       const fr = junctionFrame(s)
@@ -153,52 +150,70 @@ describe('Modelle an den Rändern des Bereichs', () => {
     expect(monotonic(b.profiles!.x)).toBe(true)
     for (const z of bipolarFrame(b).zones) expect(z.x1 >= z.x0).toBe(true)
   })
-  it('Transistor rückwärts weit in Durchlass (U_CE = −2 V): endliche Ströme und Kleinsignalwerte', () => {
+  it('transistor in reverse far into forward bias (U_CE = −2 V): finite currents and small-signal values', () => {
     for (const UBE of [0.65, 0.9]) {
       const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE, UCE: -2 }, C)
       expect(Math.abs(s.j.C)).toBeLessThan(1e6)
       expect(Number.isFinite(s.beta) && Number.isFinite(s.rBE)).toBe(true)
     }
   })
-  it('MOSFET: Querschnitt ohne NaN, auch wenn der Drain in Durchlass liegt', () => {
+  it('MOSFET: a cross-section without NaN even when the drain is forward biased', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UDS: -1, UBS: 0, cut: 1 }, C)
     expect(finite(s.cross!.y) && finite(s.cross!.WL)).toBe(true)
   })
-  it('MOSFET: die Substratdiode folgt der Diodengleichung auch bei kleiner Spannung', () => {
+  it('MOSFET: the substrate diode follows the diode equation at small voltages too, without a drop over its resistance', () => {
     const small = evaluateMosfet({ ...MOSFET_INITIAL, UBS: 0.05 }, C).IBS
     const larger = evaluateMosfet({ ...MOSFET_INITIAL, UBS: 0.1 }, C).IBS
     const UT = evaluateMosfet(MOSFET_INITIAL, C).mat.UT
-    // ohne Spannungsabfall am Bahnwiderstand: Verhältnis (e^(0,1/U_T) − 1)/(e^(0,05/U_T) − 1)
     expect(larger / small).toBeCloseTo(Math.expm1(0.1 / UT) / Math.expm1(0.05 / UT), 2)
   })
-  it('Halbleiter: mit U > 0 steigen die Bänder nach rechts (E = U/l zeigt nach rechts)', () => {
+  it('semiconductor: with U > 0 the bands rise to the right (E = U/l points to the right)', () => {
     const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U: 5 }, C)
     const pr = s.profiles!
     expect(pr.WL[pr.WL.length - 1]).toBeGreaterThan(pr.WL[0])
     expect(s.E).toBeGreaterThan(0)
   })
-  it('U_P und c_T behalten ihr Vorzeichen', () => {
+  it('semiconductor: the bands tilt by less than W_g, or the band gap would be lost at 20 V', () => {
+    for (const U of [-20, 20]) {
+      const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U }, C)
+      const { WL } = s.profiles!
+      expect(Math.abs(WL[WL.length - 1] - WL[0])).toBeLessThan(s.mat.Wg)
+    }
+  })
+  it('Schottky in reverse: W_Fn and W_Fp lie U_j apart in the depletion zone, though p_n0 + p′ cancels to 0', () => {
+    const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: -5 }, C)
+    const pr = s.profiles!
+    const inside = Array.from(pr.x.keys()).filter((i) => pr.x[i] > s.params.Wp && pr.x[i] < s.params.Wp + s.wn)
+    expect(inside.length).toBeGreaterThan(10)
+    for (const i of inside) expect(pr.WFn[i] - pr.WFp[i]).toBeCloseTo(s.Uj, 2)
+  })
+  it('tunnel diode: the differential conductance is negative on its falling branch', () => {
+    const at = (U: number) => evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e19, ND: 1e19, U }, C).gd
+    expect(at(0.05)).toBeGreaterThan(0)
+    expect(at(0.2)).toBeLessThan(0)
+  })
+  it('U_P and c_T keep their sign, and the exponents b and x_M stay above 0', () => {
     expect(DEF.UP.min).toBeGreaterThan(0)
     expect(DEF.cT.max).toBeLessThan(0)
+    for (const key of ['bN', 'bP', 'expAval']) expect(DEF[key].min, key).toBeGreaterThan(0)
     expect(withChanges({ UP: 0 }).UP).toBe(DEF.UP.value)
   })
 })
 
-describe('Vorgänge in der Zeit', () => {
+describe('processes in time', () => {
   const J = (p: Record<string, unknown>) => evaluateJunction({ ...JUNCTION_INITIAL, ...p }, C)
-  it('Licht an: der Strom endet beim stationären Wert (Photostrom nicht doppelt)', () => {
+  it('light on: the current ends at the steady state (photocurrent not counted twice)', () => {
     const to = J({ light: 1 })
     const tr = junctionTransient(J({}), to, C)
     expect(tr.j[tr.j.length - 1] / to.j.total).toBeCloseTo(1, 1)
   })
-  it('Umschalten auf Sperr: keine Dichte unter 0, der Strom endet nahe am stationären Wert', () => {
+  it('switching to reverse: no density below 0, the current ends near the steady state', () => {
     for (const [a, b] of [[0.75, -1], [0.8, -0.1]]) {
       const from = J({ U: a })
       const to = J({ U: b })
       const tr = junctionTransient(from, to, C)
       for (const side of ['p', 'n'] as const) {
         const floor = -to[side].minor0 * (1 + 1e-6)
-        // der kleinste Wert aller Profile, ein expect (eine Million einzelne waren auf der CI zu langsam)
         let low = Infinity
         for (const snap of tr.snaps[side]) for (const v of snap) if (v < low) low = v
         expect(low, side).toBeGreaterThanOrEqual(floor)
@@ -207,7 +222,7 @@ describe('Vorgänge in der Zeit', () => {
       expect(Math.abs(tr.j[tr.j.length - 1] / to.j.total - 1)).toBeLessThan(0.2)
     }
   })
-  it('Halbleiter: auch ein langer, stark dotierter Stab rechnet den Vorgang schnell', () => {
+  it('semiconductor: even a long, highly doped bar computes its process quickly', () => {
     const p = { ...CRYSTAL_INITIAL, length: 0.1, ND: 1e19, tau0: 10e-9 }
     const t0 = performance.now()
     crystalTransient(evaluateCrystal(p, C), evaluateCrystal({ ...p, light: 1 }, C), C)
@@ -215,8 +230,8 @@ describe('Vorgänge in der Zeit', () => {
   })
 })
 
-describe('Teilchen', () => {
-  it('bei stehender Teilchenzeit wachsen die Abschnitte nicht mit jedem Wechsel', () => {
+describe('particles', () => {
+  it('while particle time stands still, epochs do not pile up with every change', () => {
     const s1 = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1 }, C)
     const s2 = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1.5 }, C)
     let an = reanchor(null, mosfetPlan(s1, mosfetFrame(s1)), 3)
@@ -226,7 +241,7 @@ describe('Teilchen', () => {
     }
     for (const a of Object.values(an.anchors)) expect(a.epochs.length).toBeLessThan(5)
   })
-  it('die Löcher der Akkumulation stehen immer im Plan (sonst kämen sie aus dem Nichts)', () => {
+  it('the accumulation holes are always in the plan, or they would come out of nowhere', () => {
     const acc = evaluateMosfet({ ...MOSFET_INITIAL, UGS: -2 }, C)
     const inv = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 1 }, C)
     expect(mosfetPlan(acc, mosfetFrame(acc)).pops.find((p) => p.id === 'acc')?.count).toBeGreaterThan(0)
@@ -234,9 +249,9 @@ describe('Teilchen', () => {
   })
 })
 
-describe('Zweite Durchsicht: Physik', () => {
+describe('profiles, zones and grids', () => {
   const span = (a: Float64Array) => [Math.min(...a), Math.max(...a)]
-  it('Transistor: die Quasi-Fermi-Niveaus bleiben bei den Bändern (vorher +13 eV am Kollektor)', () => {
+  it('transistor: the quasi-Fermi levels stay near the bands in every operation', () => {
     for (const p of [{}, { type: 'pnp' as const }, { UBE: -1 }, { UCE: -2 }, { UCE: 0 }]) {
       const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)
       const pr = s.profiles!
@@ -249,23 +264,22 @@ describe('Zweite Durchsicht: Physik', () => {
       expect(Math.min(...pr.n, ...pr.p), JSON.stringify(p)).toBeGreaterThanOrEqual(0)
     }
   })
-  it('Transistor: Profile und Gebiete aufsteigend, wenn die BE-RLZ über die Basis reicht', () => {
+  it('transistor: profiles and zones ascend when the base-emitter zone reaches across the base', () => {
     const s = evaluateBipolar({ ...BIPOLAR_INITIAL, NB: 1e15, WB: 0.2e-4, UBE: 0, UCE: 5 }, C)
     expect(monotonic(s.profiles!.x)).toBe(true)
     for (const z of s.zones) expect(z.to).toBeGreaterThanOrEqual(z.from)
     for (const z of bipolarFrame(s).zones) expect(z.x1).toBeGreaterThanOrEqual(z.x0)
   })
-  it('MOSFET längs: W_Fn folgt U_BS wie im Querschnitt', () => {
+  it('MOSFET along the channel: W_Fn follows U_BS as in the cross-section and stays near W_L in strong inversion', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 2, UBS: -2 }, C)
     expect(s.profiles!.WFn[0]).toBeCloseTo(-2, 6)
-    // starke Inversion: W_Fn nahe an W_L (vorher 2 eV darüber)
     expect(Math.abs(s.profiles!.WFn[0] - s.profiles!.WL[0])).toBeLessThan(0.3)
   })
-  it('Schottky: der Strom hängt nicht vom (verborgenen) N_A ab', () => {
+  it('Schottky: the current does not depend on the hidden N_A', () => {
     const at = (NA: number) => evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, NA, U: 1 }, C, { quick: true }).j.total
     expect(at(1e19) / at(1e14)).toBeCloseTo(1, 9)
   })
-  it('Gitter enden genau am Kontakt', () => {
+  it('grids end exactly at the contact', () => {
     for (const len of [27.819e-4, 3.3e-4, 0.1]) {
       const x = makeGrid(len, len / 50)
       expect(x[x.length - 1]).toBe(len)
@@ -273,7 +287,7 @@ describe('Zweite Durchsicht: Physik', () => {
       expect(g[g.length - 1]).toBe(len)
     }
   })
-  it('Landkarte des Halbleiters: die schnelle Rechnung zeigt denselben Fall', () => {
+  it('map of the semiconductor: the quick computation finds the same case', () => {
     const p = { ...CRYSTAL_INITIAL, ND: 1e16, length: 203e-4, tau0: 74e-6, light: 0.2, lamp: 0.92 }
     const full = evaluateCrystal(p, C)
     const quick = evaluateCrystal(p, C, { quick: true })
@@ -281,7 +295,7 @@ describe('Zweite Durchsicht: Physik', () => {
     expect(quick.maxExcess / full.maxExcess).toBeGreaterThan(0.5)
     expect(quick.maxExcess / full.maxExcess).toBeLessThan(2)
   })
-  it('pFET: eingesetzte Formeln mit denselben Vorzeichen wie die Werte', () => {
+  it('pFET: the numbers filled into the formulas carry the same signs as the values', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, type: 'pfet' }, C)
     const v = mosfetUI.values(s, C)
     const f = mosfetFormulas(s)
@@ -292,25 +306,25 @@ describe('Zweite Durchsicht: Physik', () => {
   })
 })
 
-describe('Zweite Durchsicht: Bild und Vorgänge', () => {
-  it('pFET: Lesekopf mit Löchern an der Oberfläche und negativem ψ_s', () => {
+describe('picture and processes', () => {
+  it('pFET: the read head shows holes at the surface and a negative ψ_s', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, type: 'pfet', UGS: 2 }, C)
     const r = Object.fromEntries(mosfetUI.readout(s, mosfetFrame(s), 0.5, 'cross').map((x) => [x.q, x.v]))
     expect(r['ψ_s']).toBeLessThan(0)
     expect(r.p).toBeGreaterThan(r.n)
   })
-  it('MOSFET: auch unter der Schwelle eine Hauptzeit (sonst springt das Abschalten)', () => {
+  it('MOSFET: a finite main time below the threshold too, or switching off would jump', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0 }, C)
     expect(s.tauMain).toBeGreaterThan(0)
     expect(Number.isFinite(s.tauMain)).toBe(true)
   })
-  it('Transistor: eine neutrale Basis bleibt im Bild sichtbar', () => {
+  it('transistor: a neutral base stays visible', () => {
     const s = evaluateBipolar({ ...BIPOLAR_INITIAL, NC: 1e18, UCE: 10 }, C)
     expect(s.punch).toBe(false)
     const z = bipolarFrame(s).zones
     expect(z[2].u1 - z[2].u0).toBeGreaterThan(0.02)
   })
-  it('Transistor beim Durchgriff: die Grenze im Bild teilt die RLZ wie die echte', () => {
+  it('punched-through transistor: the edge on screen splits the depletion zone like the real one', () => {
     const s = evaluateBipolar({ ...BIPOLAR_INITIAL, NE: 1.2e18, WE: 2.1e-4, NB: 1e15, WB: 0.088e-4, NC: 5.7e16, WC: 300e-4, UBE: 0.62, UCE: 10 }, C)
     expect(s.punch).toBe(true)
     const z = bipolarFrame(s).zones
@@ -318,7 +332,7 @@ describe('Zweite Durchsicht: Bild und Vorgänge', () => {
     const shareU = (z[1].u1 - z[1].u0) / (z[3].u1 - z[1].u0)
     expect(Math.abs(shareX - shareU)).toBeLessThan(0.05)
   })
-  it('kein Vorgang für die Schottky-Diode und für die Lampe ohne Licht', () => {
+  it('no stored process for the Schottky diode or for a lamp without light', () => {
     const a = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: 0.3 }, C)
     const b = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, U: -5 }, C)
     expect(junctionUI.stored!.needed(a, b)).toBe(false)
@@ -329,47 +343,45 @@ describe('Zweite Durchsicht: Bild und Vorgänge', () => {
   })
 })
 
-describe('pnp und pFET: gespiegelte Zeichen', () => {
+describe('pnp and pFET: mirrored symbols', () => {
   const carrier = /j_\{n|L_n|D_n|\\mu_n|\\tau_n|N_A|U_\{GS\}-U_\{th\}/
-  it('jede Formel mit Zeichen der Elektronen hat eine gespiegelte Fassung ohne sie', () => {
+  it('every formula with electron symbols has a mirrored version without them', () => {
     for (const [key, f] of Object.entries(FORMULAS)) {
       if (!carrier.test(f.tex)) continue
-      // die Diode und der Halbleiter werden nie gespiegelt; U_DSsat hat für den pFET eine eigene Formel
       if (['UD', 'w', 'wS', 'EmaxReach', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
       expect(f.mirror, key).toBeDefined()
-      // 1/B nennt beim pnp zu Recht D_n und N_A (die Elektronen im p-Emitter)
       if (key !== 'Bshort') expect(carrier.test(f.mirror!.tex), key).toBe(false)
       else expect(f.mirror!.tex).not.toBe(f.tex)
     }
   })
-  it('jede Größe hat ihr Gegenstück und zurück', () => {
+  it('every quantity has a counterpart and back', () => {
     for (const [a, b] of Object.entries(MIRROR)) expect(MIRROR[b!], a).toBe(a)
     expect(shownQuantity('jnE', true)).toBe('jpE')
     expect(shownQuantity('NSub', true)).toBe('NSubD')
     expect(shownQuantity('jnE', false)).toBe('jnE')
   })
-  it('die Formel zum Wert zeigt beim pnp L_p und j_pE', () => {
+  it('the formula behind a value shows L_p and j_pE for the pnp', () => {
     expect(shownFormula('LB', true)!.tex).toContain('L_p')
     expect(shownFormula('gamma', true)!.tex).toContain('j_{pE}')
     expect(shownFormula('gamma', false)!.tex).toContain('j_{nE}')
     expect(shownFormula('gmSatRev', true)!.tex).toContain('-K')
   })
-  it('Effekt-Texte: beim pnp Löcher, beim pFET N_D', () => {
+  it('effect texts: holes for the pnp, N_D for the pFET', () => {
     expect(effectText('bipolar', 'active', true)!.text).toMatch(/Löcher|holes/)
     expect(effectText('bipolar', 'active', false)!.text).toMatch(/Elektronen|electrons/)
     expect(effectText('mosfet', 'substrate', true)!.text).toContain('N_D')
   })
 })
 
-describe('Schottky-Diode', () => {
+describe('Schottky diode', () => {
   const at = (U: number) => evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, U }, C)
-  it('den Strom tragen die Elektronen über die Barriere, die Löcher nur einen winzigen Teil', () => {
+  it('the electrons over the barrier carry the current, the holes only a tiny part', () => {
     const s = at(0.4)
     expect(s.j.therm / s.j.total).toBeGreaterThan(0.99)
     expect(s.j.diffN).toBeGreaterThan(0)
     expect(s.j.diffN / s.j.therm).toBeLessThan(1e-3)
   })
-  it('im Teilchenbild laufen Elektronen ins Metall (rückwärts heraus), keine sichtbare Rekombination', () => {
+  it('the particles show electrons running into the metal (in reverse out of it) and no visible recombination', () => {
     for (const U of [0.4, -5]) {
       const s = at(U)
       const plan = junctionPlan(s, junctionFrame(s))
@@ -377,7 +389,6 @@ describe('Schottky-Diode', () => {
       expect(therm.count, String(U)).toBeGreaterThan(5)
       const legs = therm.legs(0)
       expect(legs.map((l) => l.kind)).toEqual(['e'])
-      // vorwärts zum Metall (links), rückwärts zum n-Kontakt (rechts)
       const end = legs[0].path[legs[0].path.length - 1].u
       expect(U > 0 ? end < 0.5 : end > 0.9).toBe(true)
       for (const id of ['injN', 'rlz', 'gen']) expect(plan.streams.find((x) => x.id === id)?.count ?? 0, `${U} ${id}`).toBeLessThan(0.5)
@@ -385,24 +396,23 @@ describe('Schottky-Diode', () => {
   })
 })
 
-describe('Ströme-Linse in jedem Betrieb', () => {
+describe('current lens in every operation', () => {
   const parts = (p: object) => currentParts(evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C))
-  it('normal: ① überwiegt, gesperrt: ④, invers gespiegelt mit ② in den Kollektor', () => {
+  it('active: ① prevails, cut off: ④, inverse: mirrored with ② into the lightly doped collector', () => {
     expect(parts({}).inverse).toBe(false)
     expect(parts({}).parts.one).toBeGreaterThan(0.9)
     expect(parts({ UBE: 0 }).parts.four).toBeGreaterThan(0.99)
     expect(parts({ UBE: 0 }).parts.one).toBeLessThan(0.01)
     const inv = parts({ UBE: 0, UCE: -0.65 })
     expect(inv.inverse).toBe(true)
-    // der schwach dotierte Kollektor ist ein schlechter Emitter: viel ②
     expect(inv.parts.two).toBeGreaterThan(inv.parts.one)
     for (const p of [{}, { UBE: 0 }, { UCE: 0.1 }, { UBE: 0, UCE: -0.65 }, { UCE: -2 }, { type: 'pnp' }])
       for (const v of Object.values(parts(p).parts)) expect(v >= 0 && v <= 1, JSON.stringify(p)).toBe(true)
   })
 })
 
-describe('Landkarte: nur Paare, die sich lohnen', () => {
-  it('jedes Paar nennt zwei Achsen, der Standard ist eins (in derselben Richtung)', () => {
+describe('map: only pairs worth showing', () => {
+  it('every pair names two axes once, in one direction, and the default is one of them', () => {
     for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]) {
       const keys = new Set(PARAMS[ui.sim].map((sp) => sp.key).concat(ui.sim === 'bipolar' ? ['UBC'] : []))
       for (const [x, y] of ui.mapPairs) {
@@ -410,25 +420,42 @@ describe('Landkarte: nur Paare, die sich lohnen', () => {
         for (const k of [x, y]) expect(keys.has(k), `${ui.sim}.${k}`).toBe(true)
       }
       expect(ui.mapPairs.some(([x, y]) => x === ui.mapDefault[0] && y === ui.mapDefault[1])).toBe(true)
-      // ein Paar nur einmal, in einer Richtung
       const seen = new Set(ui.mapPairs.map(([a, b]) => [a, b].sort().join('|')))
       expect(seen.size).toBe(ui.mapPairs.length)
     }
   })
 })
 
-describe('Landkarte: Namen der Gebiete', () => {
+describe('map: axes and order of the cells', () => {
+  it('U_BE next to U_BC keeps U_BC (U_CE follows), next to any other axis it keeps U_CE', () => {
+    const p = { ...BIPOLAR_INITIAL, UBE: 0.6, UCE: 2 }
+    const withUBC = axisCore('bipolar', 'UBE', 'UBC').set(p, 0.7)
+    expect((withUBC.UBE as number) - (withUBC.UCE as number)).toBeCloseTo(0.6 - 2, 12)
+    expect(axisCore('bipolar', 'UBE', 'NB').set(p, 0.7).UCE).toBe(2)
+  })
+  it('coarse cells come first and fill the gaps, so the whole map shows early', () => {
+    const [nx, ny] = [16, 8]
+    const known = new Uint8Array(nx * ny)
+    const cells = new Array<string>(nx * ny).fill('')
+    for (const k of mapOrder(nx, ny).slice(0, 2)) {
+      known[k] = 1
+      cells[k] = `case ${k}`
+    }
+    expect(new Set(fillFromCoarse(cells, known, nx))).toEqual(new Set(['case 0', 'case 8']))
+  })
+})
+
+describe('map: names of the areas', () => {
   const nx = 20
   const ny = 10
   const grid = (f: (ix: number, iy: number) => string) => Array.from({ length: nx * ny }, (_, k) => f(k % nx, Math.floor(k / nx)))
-  it('zwei getrennte Ecken desselben Falls: je ein Name, jeder in seiner Ecke', () => {
-    // links unten und rechts oben „-“, dazwischen „a“ (der Schwerpunkt aller „-“ läge in „a“)
+  it('two separate corners of the same case get a name each, inside their corner', () => {
     const cells = grid((ix, iy) => (ix + iy < 9 || nx - 1 - ix + (ny - 1 - iy) < 9 ? '-' : 'a'))
     const spots = labelSpots(cells, nx, ny, 10, 10, () => 30, 7)
     for (const s of spots) expect(cells[Math.floor(s.y / 10) * nx + Math.floor(s.x / 10)]).toBe(s.key)
     expect(spots.filter((s) => s.key === '-').length).toBe(2)
   })
-  it('ein schmales Band: senkrecht; zu klein: kein Name', () => {
+  it('a narrow band gets a vertical name, a band too small for it none', () => {
     const cells = grid((ix) => (ix >= 9 && ix <= 11 ? 'b' : 'a'))
     const spots = labelSpots(cells, nx, ny, 10, 10, (k) => (k === 'b' ? 60 : 40), 7)
     const b = spots.find((s) => s.key === 'b')
@@ -437,8 +464,8 @@ describe('Landkarte: Namen der Gebiete', () => {
   })
 })
 
-describe('Speicherphase', () => {
-  it('der Übergang bleibt in Durchlass, bis die Ladung abgeflossen ist; Bänder folgen U_j', () => {
+describe('storage phase', () => {
+  it('the junction stays forward biased until the charge has drained; the bands follow U_j', () => {
     const tr = computeStored({ sim: 'junction', from: { ...JUNCTION_INITIAL, U: 0.6 }, to: { ...JUNCTION_INITIAL, U: -5 }, constants: C })!
     expect(Number.isFinite(tr.ts)).toBe(true)
     const mid = tr.uj![tr.times.findIndex((t) => t >= tr.ts / 2)]
@@ -450,7 +477,7 @@ describe('Speicherphase', () => {
     expect(zoneProgress(p, tr.ts / 2)).toBeLessThan(0.05)
     expect(zoneProgress(p, tr.ts * 1.5)).toBeGreaterThan(0.95)
   })
-  it('ohne Speicherphase gleiten Bänder und Zonen mit der Hauptzeit (kein Sprung im ersten Schritt)', () => {
+  it('without a storage phase bands and zones glide with the main time (no jump in the first step)', () => {
     for (const [u0, u1] of [
       [0.3, 0.6],
       [-5, 0.6],
@@ -465,7 +492,7 @@ describe('Speicherphase', () => {
   })
 })
 
-describe('Durchgriff: die RLZ reicht bis an den Kontakt', () => {
+describe('punch-through: the depletion zone reaches the contact', () => {
   const steps = (phi: Float64Array, barrier: number) => {
     let worst = 0
     for (let i = 1; i < phi.length; i++) worst = Math.max(worst, Math.abs(phi[i] - phi[i - 1]))
@@ -473,19 +500,17 @@ describe('Durchgriff: die RLZ reicht bis an den Kontakt', () => {
   }
   const q = C.q
   for (const [name, prm] of [
-    ['dünnes n-Gebiet, Sperr', { NA: 1e18, ND: 1e14, Wn: 1e-4, U: -5 }],
-    ['dünnes n-Gebiet, Gleichgewicht', { NA: 1e18, ND: 1e14, Wn: 1e-4, U: 0 }],
-    ['sehr dünn, −16 V', { NA: 1e18, ND: 1e14, Wn: 0.1e-4, U: -16 }],
-    ['dünnes p-Gebiet', { NA: 1e14, ND: 1e18, Wp: 1e-4, U: -5 }],
-    ['beide Seiten', { NA: 1e14, ND: 1e14, Wp: 0.5e-4, Wn: 0.5e-4, U: -10 }],
+    ['thin n region, reverse', { NA: 1e18, ND: 1e14, Wn: 1e-4, U: -5 }],
+    ['thin n region, equilibrium', { NA: 1e18, ND: 1e14, Wn: 1e-4, U: 0 }],
+    ['very thin, −16 V', { NA: 1e18, ND: 1e14, Wn: 0.1e-4, U: -16 }],
+    ['thin p region', { NA: 1e14, ND: 1e18, Wp: 1e-4, U: -5 }],
+    ['both sides', { NA: 1e14, ND: 1e14, Wp: 0.5e-4, Wn: 0.5e-4, U: -10 }],
     ['Schottky', { metal: true, ND: 1e14, Wn: 1e-4, U: -5 }],
   ] as const) {
-    it(`Bänder ohne Sprung, |E|max und w passen zur Spannung (${name})`, () => {
+    it(`bands without a jump, |E|max and w match the voltage (${name})`, () => {
       const s = evaluateJunction({ ...JUNCTION_INITIAL, ...prm }, C)
       expect(s.reach).toBe(true)
       expect(steps(s.profiles!.phi, s.barrier)).toBeLessThan(0.05)
-      // U_D − U = ∫|E| dx über die RLZ (Trapez über die Profile; nicht über die Sprünge des Felds an
-      // ihren Rändern, wo die Flächenladung am Kontakt sitzt)
       const pr = s.profiles!
       let integral = 0
       for (let i = 1; i < pr.x.length; i++) if (pr.E[i] !== 0 && pr.E[i - 1] !== 0) integral += 0.5 * (Math.abs(pr.E[i]) + Math.abs(pr.E[i - 1])) * (pr.x[i] - pr.x[i - 1])
@@ -495,7 +520,7 @@ describe('Durchgriff: die RLZ reicht bis an den Kontakt', () => {
       expectRel(s.Cs, (C.eps0 * s.mat.epsr) / s.w, 1e-9)
     })
   }
-  it('stetig an der Schwelle: w und |E|max ändern sich ohne Sprung, wenn die Weite unter w_n fällt', () => {
+  it('w and |E|max change without a jump when the width falls below w_n, beyond it they follow the script', () => {
     const at = (Wn: number) => evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e18, ND: 1e14, U: -5, Wn }, C)
     let prev = at(30e-4)
     expect(prev.reach).toBe(false)
@@ -508,11 +533,10 @@ describe('Durchgriff: die RLZ reicht bis an den Kontakt', () => {
       prev = s
     }
     expect(crossed).toBe(true)
-    // ganz ohne Durchgriff wie im Skript: |E|max = q·N_D·w_n/ε
     const s = at(300e-4)
     expectRel(s.Emax, (q * 1e14 * s.wn) / (C.eps0 * s.mat.epsr), 1e-9)
   })
-  it('die Barriere wird nie negativ (U_j > U_D bei dünnen, schwach dotierten Gebieten)', () => {
+  it('the barrier never becomes negative (U_j > U_D in thin, lightly doped regions)', () => {
     const s = evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e14, ND: 1e14, U: 1 }, C)
     expect(s.Uj).toBeGreaterThan(s.UD)
     expect(s.barrier).toBeGreaterThan(0)
@@ -520,18 +544,17 @@ describe('Durchgriff: die RLZ reicht bis an den Kontakt', () => {
   })
 })
 
-describe('Durchgriff durch Emitter und Kollektor', () => {
+describe('punch-through of emitter and collector', () => {
   for (const [name, prm] of [
-    ['Kollektor', { NC: 1e14, WC: 0.1e-4, UCE: 10 }],
-    ['Emitter', { NB: 1e19, NE: 1e17, WE: 0.1e-4, UBE: -5 }],
-    ['pnp, Kollektor', { type: 'pnp', NC: 1e14, WC: 0.1e-4, UCE: 10 }],
+    ['collector', { NC: 1e14, WC: 0.1e-4, UCE: 10 }],
+    ['emitter', { NB: 1e19, NE: 1e17, WE: 0.1e-4, UBE: -5 }],
+    ['pnp, collector', { type: 'pnp', NC: 1e14, WC: 0.1e-4, UCE: 10 }],
   ] as const) {
-    it(`Bänder ohne Sprung am Kontakt (${name})`, () => {
+    it(`no jump of the bands at the contact (${name})`, () => {
       const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...prm }, C)
       const pr = s.profiles!
       let worst = 0
       for (let i = 1; i < pr.WL.length; i++) worst = Math.max(worst, Math.abs(pr.WL[i] - pr.WL[i - 1]))
-      // die größte Stufe zwischen zwei Punkten: höchstens ein Zehntel der ganzen Bandverbiegung
       const span = Math.max(...pr.WL) - Math.min(...pr.WL)
       expect(worst / span).toBeLessThan(0.1)
       expect(s.EcE + s.EcC).toBeGreaterThan(0)

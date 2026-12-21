@@ -18,28 +18,28 @@ import { MOSFET_INITIAL, detectMosfet, evaluateMosfet, type MosfetParams } from 
 import { PARAMS, type ParamSpec } from '@/lib/params'
 import { expectRel } from '@/lib/test-utils'
 
-describe('Ausgangszustände (Toleranz 5 %)', () => {
-  it('Halbleiter: n = 10¹⁶, p = 2,25·10⁴ cm⁻³, Störstellenerschöpfung', () => {
+describe('initial states (within 5 %)', () => {
+  it('semiconductor: n = 10¹⁶, p = 2.25·10⁴ cm⁻³, exhaustion', () => {
     const s = evaluateCrystal(CRYSTAL_INITIAL, C)
     expectRel(s.eq.n, 1e16, 0.05)
     expectRel(s.eq.p, 2.25e4, 0.05)
     expect(detectCrystal(s, C).case).toBe('exhaustion')
   })
-  it('pn-Übergang: U_D = 0,73 V, w = 1,46 µm, j = 0, Gleichgewicht', () => {
+  it('pn junction: U_D = 0.73 V, w = 1.46 µm, j = 0, equilibrium', () => {
     const s = evaluateJunction(JUNCTION_INITIAL, C)
     expectRel(s.UD, 0.73, 0.05)
     expectRel(s.w, 1.46e-4, 0.05)
     expect(Math.abs(s.j.total)).toBeLessThan(1e-12)
     expect(detectJunction(s, C).case).toBe('equilibrium')
   })
-  it('Bipolartransistor: w_B = 0,90 µm, B zwischen 100 und 120, aktiv-normal', () => {
+  it('bipolar transistor: w_B = 0.90 µm, B between 100 and 120, forward active', () => {
     const s = evaluateBipolar(BIPOLAR_INITIAL, C)
     expectRel(s.wB, 0.9e-4, 0.05)
     expect(s.B).toBeGreaterThan(100)
     expect(s.B).toBeLessThan(120)
     expect(detectBipolar(s, C).case).toBe('active')
   })
-  it('MOSFET: U_th = 351 mV, 80 mV je Dekade, Sättigung', () => {
+  it('MOSFET: U_th = 351 mV, 80 mV per decade, saturation', () => {
     const s = evaluateMosfet(MOSFET_INITIAL, C)
     expectRel(s.Uth, 0.351, 0.05)
     expectRel(s.S, 0.08, 0.05)
@@ -47,33 +47,31 @@ describe('Ausgangszustände (Toleranz 5 %)', () => {
   })
 })
 
-describe('Prüfwerte am ganzen MOSFET', () => {
-  it('I_D im Ausgangszustand, aber U_DS = −0,4 V', () => {
+describe('check values of the whole MOSFET', () => {
+  it('I_D in the initial state but with U_DS = −0.4 V', () => {
     expectRel(evaluateMosfet({ ...MOSFET_INITIAL, UDS: -0.4 }, C).ID, -9.4e-6)
   })
-  it('U_th im Ausgangszustand, aber U_BS = +0,5 V', () => {
+  it('U_th in the initial state but with U_BS = +0.5 V', () => {
     expectRel(evaluateMosfet({ ...MOSFET_INITIAL, UBS: 0.5 }, C).Uth, 0.303)
   })
-  it('der Drainstrom hat bei U_DS = 0 auf beiden Seiten dieselbe Steigung', () => {
+  it('the drain current has the same slope on both sides of U_DS = 0', () => {
     const d = 1e-3
     const at = (UDS: number) => evaluateMosfet({ ...MOSFET_INITIAL, UDS }, C, { quick: true }).Ich
     expectRel((at(d) - at(0)) / d, (at(0) - at(-d)) / d, 0.01)
   })
-  it('trifft in starker Inversion Level 1', () => {
+  it('matches level 1 in strong inversion', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 2, UDS: 3 }, C)
     const a = 2 - s.Uth
     expectRel(s.Ich, (s.K / 2) * a * a * (1 + s.lambda * 3), 0.01)
   })
 })
 
-describe('Bipolartransistor: Elektronen durch eine 20-µm-Basis', () => {
-  it('α_T = 0,89 bei τ₀ = 1 µs und 0,014 bei τ₀ = 10 ns', () => {
+describe('bipolar transistor: electrons through a 20 µm base', () => {
+  it('α_T = 0.89 at τ₀ = 1 µs and 0.014 at τ₀ = 10 ns', () => {
     expectRel(evaluateBipolar({ ...BIPOLAR_INITIAL, WB: 20e-4, tau0: 1e-6 }, C).alphaT, 0.89, 0.03)
     expectRel(evaluateBipolar({ ...BIPOLAR_INITIAL, WB: 20e-4, tau0: 10e-9 }, C).alphaT, 0.014, 0.05)
   })
 })
-
-// --- Jeder Effekt ist erreichbar ------------------------------------------------------------
 
 type Runner<P> = { initial: P; detect: (p: P) => { case: string; hints: string[] } }
 
@@ -84,7 +82,7 @@ const runners = {
   mosfet: { initial: MOSFET_INITIAL, detect: (p: MosfetParams) => detectMosfet(evaluateMosfet(p, C), C) },
 }
 
-/** Parameter für die weiteren Schlüssel eines Effekts (Zener statt Lawine …) */
+/** Parameters for the other keys of an effect */
 const variants: Record<string, object> = {
   ntc: { ...CRYSTAL_INITIAL, material: 'Ge', ND: 1e13, T: 450 },
   saturation_crystal: { ...CRYSTAL_INITIAL, ND: 1e15, U: 20, length: 1e-4 },
@@ -107,11 +105,10 @@ const variants: Record<string, object> = {
 
 function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: string[]) {
   const r = runners[name] as unknown as Runner<P>
-  describe(`${name}: jeder Fall und Hinweis ist erreichbar`, () => {
+  describe(`${name}: every case and hint can be reached within the limits of the controls`, () => {
     for (const e of effects) {
       if (e.kind === 'process' || e.kind === 'chart') continue
       it(`${e.id} ${e.key}`, () => {
-        // innerhalb der Grenzen der Regler, sonst käme man nicht hin
         expect(violatedLimits(name, { ...r.initial, ...e.patch } as Params, C)).toEqual([])
         const d = r.detect({ ...r.initial, ...e.patch })
         const got = e.kind === 'case' ? [d.case] : d.hints
@@ -120,7 +117,7 @@ function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: strin
       for (const k of e.also ?? []) {
         it(`${e.id} ${k}`, () => {
           const p = (variants[`${k}_${name}`] ?? variants[k]) as P | undefined
-          expect(p, `Parameter für ${k}`).toBeDefined()
+          expect(p, `parameters for ${k}`).toBeDefined()
           expect(violatedLimits(name, p as Params, C)).toEqual([])
           const d = r.detect(p as P)
           expect([d.case, ...d.hints], JSON.stringify(d)).toContain(k)
@@ -128,7 +125,7 @@ function reach<P>(name: keyof typeof runners, effects: Effect<P>[], extra: strin
       }
     }
     for (const [k, p] of extra.map((k) => [k, variants[k]] as const)) {
-      it(`außerdem ${k}`, () => {
+      it(`also ${k}`, () => {
         expect(violatedLimits(name, p as Params, C)).toEqual([])
         const d = r.detect(p as P)
         expect([d.case, ...d.hints]).toContain(k.replace(/_.*/, ''))
@@ -142,18 +139,18 @@ reach('junction', JUNCTION_EFFECTS, [])
 reach('bipolar', BIPOLAR_EFFECTS, [])
 reach('mosfet', MOSFET_EFFECTS, [])
 
-describe('weitere Fälle ohne eigene K-Nummer', () => {
-  it('pn: Gleichgewicht, Sperrbetrieb mit Diffusionsstrom bei Ge', () => {
+describe('further cases without a K number', () => {
+  it('pn: equilibrium, reverse with diffusion current for Ge', () => {
     expect(runners.junction.detect(JUNCTION_INITIAL).case).toBe('equilibrium')
     expect(runners.junction.detect({ ...JUNCTION_INITIAL, material: 'Ge', U: -5 }).hints).toContain('reverseDiff')
     expect(runners.junction.detect({ ...JUNCTION_INITIAL, U: -5 }).hints).toContain('reverseGen')
   })
-  it('Bipolar: Gleichgewicht, Sättigung, gesperrt', () => {
+  it('bipolar: equilibrium, saturation, cutoff', () => {
     expect(runners.bipolar.detect({ ...BIPOLAR_INITIAL, UBE: 0, UCE: 0 }).case).toBe('equilibrium')
     expect(runners.bipolar.detect({ ...BIPOLAR_INITIAL, UCE: 0.1 }).case).toBe('saturation')
     expect(runners.bipolar.detect({ ...BIPOLAR_INITIAL, UBE: -1 }).case).toBe('cutoff')
   })
-  it('MOSFET: alle sechs Zustände unter dem Gate über U_GS', () => {
+  it('MOSFET: all six states under the gate over U_GS', () => {
     const seen = new Set<string>()
     for (let U = -3; U <= 3; U += 0.02) {
       seen.add(evaluateMosfet({ ...MOSFET_INITIAL, UGS: U, UDS: 0 }, C).cross!.state)
@@ -161,8 +158,6 @@ describe('weitere Fälle ohne eigene K-Nummer', () => {
     expect([...seen].sort()).toEqual(['accumulation', 'depletion', 'flatband', 'strong', 'threshold', 'weak'])
   })
 })
-
-// --- Stetigkeit: kein NaN, kein Unendlich, auch an allen Anschlägen zugleich -----------------
 
 type Sweep<P> = { initial: P; specs: readonly ParamSpec[]; values: (p: P) => number[] }
 
@@ -207,7 +202,7 @@ function numeric(spec: ParamSpec): boolean {
 
 function sweep<P>(name: keyof typeof sweeps) {
   const sw = sweeps[name] as unknown as Sweep<P>
-  describe(`${name}: stetig über jeden Regler`, () => {
+  describe(`${name}: finite over every slider`, () => {
     for (const spec of sw.specs.filter(numeric)) {
       it(spec.key, () => {
         for (let i = 0; i <= 60; i++) {
@@ -216,9 +211,8 @@ function sweep<P>(name: keyof typeof sweeps) {
         }
       })
     }
-    it('an allen Anschlägen zugleich', () => {
+    it('at any combination of the end stops of the first nine sliders', () => {
       const specs = sw.specs.filter(numeric)
-      // jede Kombination aus Minimum und Maximum, für höchstens 9 Regler
       const used = specs.slice(0, 9)
       for (let mask = 0; mask < 1 << used.length; mask++) {
         const p = { ...sw.initial } as Record<string, unknown>
@@ -234,7 +228,7 @@ sweep('junction')
 sweep('bipolar')
 sweep('mosfet')
 
-describe('Symmetrie', () => {
+describe('symmetry', () => {
   const swapped: Constants = withChanges(
     Object.fromEntries(
       ['muMax', 'muMin', 'Nref', 'a'].flatMap((b) => [
@@ -243,14 +237,14 @@ describe('Symmetrie', () => {
       ]),
     ),
   )
-  it('pnp und npn liefern bei vertauschten Beweglichkeiten gespiegelte Ergebnisse', () => {
+  it('pnp and npn give mirrored results with swapped mobilities', () => {
     const npn = evaluateBipolar(BIPOLAR_INITIAL, swapped)
     const pnp = evaluateBipolar({ ...BIPOLAR_INITIAL, type: 'pnp' }, C)
     expectRel(pnp.j.C, npn.j.C, 1e-9)
     expectRel(pnp.B, npn.B, 1e-9)
     expect(pnp.sign).toBe(-1)
   })
-  it('pFET und nFET ebenso (mit vertauschten Kanalbeweglichkeiten)', () => {
+  it('so do pFET and nFET (with swapped channel mobilities)', () => {
     const c2 = withChanges({
       ...Object.fromEntries(Object.entries(swapped).filter(([k, v]) => v !== C[k])),
       muChN: C.muChP,

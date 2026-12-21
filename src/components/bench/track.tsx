@@ -5,11 +5,8 @@ import { cn } from '@/lib/utils'
 
 export type Mark = { pos: number; label: string; onSelect: () => void }
 
-/**
- * Bahn eines Reglers (Abschnitt 5): von links bis zum Daumen gefüllt, bei Spannungen von der 0 in der
- * Mitte bis zum Daumen. Marken über der Bahn zeigen, wo ein Effekt beginnt. Pfeiltasten, Bild auf/ab,
- * Pos1 und Ende; Ziehen mit Maus, Stift und Finger.
- */
+const HALF_THUMB = 8
+
 export function Track({
   pos,
   onChange,
@@ -22,7 +19,7 @@ export function Track({
   disabled = false,
   className,
   onCommit,
-  offEnd,
+  noneBelow,
 }: {
   pos: number
   onChange: (pos: number) => void
@@ -34,10 +31,8 @@ export function Track({
   step?: number
   disabled?: boolean
   className?: string
-  /** Ende einer Geste (Loslassen, Taste) */
   onCommit?: () => void
-  /** Regler mit „ohne“ am Anfang: darunter heißt es „ohne“; ein Pfeilschritt springt darüber */
-  offEnd?: number
+  noneBelow?: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -45,8 +40,7 @@ export function Track({
     const el = ref.current
     if (!el) return pos
     const r = el.getBoundingClientRect()
-    // 8 px Rand für den halben Daumen
-    const p = vertical ? 1 - (e.clientY - r.top - 8) / (r.height - 16) : (e.clientX - r.left - 8) / (r.width - 16)
+    const p = vertical ? 1 - (e.clientY - r.top - HALF_THUMB) / (r.height - 2 * HALF_THUMB) : (e.clientX - r.left - HALF_THUMB) / (r.width - 2 * HALF_THUMB)
     return Math.min(1, Math.max(0, p))
   }
   const down = (e: PointerEvent) => {
@@ -90,18 +84,17 @@ export function Track({
     }
     if (next === null) return
     e.preventDefault()
-    if (offEnd !== undefined && e.key !== 'Home' && e.key !== 'End') {
-      if (next > pos && pos < offEnd) next = Math.max(next, offEnd)
-      else if (next < pos && next < offEnd) next = 0
+    if (noneBelow !== undefined && e.key !== 'Home' && e.key !== 'End') {
+      if (next > pos && pos < noneBelow) next = Math.max(next, noneBelow)
+      else if (next < pos && next < noneBelow) next = 0
     }
     onChange(Math.min(1, Math.max(0, next)))
     onCommit?.()
   }
   const a = Math.min(zero, pos)
   const b = Math.max(zero, pos)
-  const pct = (p: number) => `calc(8px + (100% - 16px) * ${p})`
-  // Die Marken liegen neben dem Regler, nicht darin: Knöpfe in einem role="slider" sind verschachtelt
-  // bedienbar, und die Pfeiltasten auf einer Marke bewegten den Regler
+  const pct = (p: number) => `calc(${HALF_THUMB}px + (100% - ${2 * HALF_THUMB}px) * ${p})`
+  // Marks beside the slider, not in it: a button nested in role="slider" would also move it by arrow key.
   return (
     <div className={cn('relative', vertical ? 'h-full w-7' : 'h-7 w-full', disabled && 'pointer-events-none opacity-50', className)}>
       <div

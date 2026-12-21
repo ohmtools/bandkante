@@ -1,4 +1,3 @@
-// pn-Übergang auf der Werkbank: Bild, Teilchen, Linsen, Werte, Marken, Diagramme.
 import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
@@ -22,7 +21,6 @@ export function voltageTicks(map: { toS: (U: number) => number }, values: number
   return values.map((v) => ({ v: map.toS(v), text: formatTrim(v) }))
 }
 
-/** Spannungsachse gestaucht wie der Regler: x ist die Position s von −1 bis 1 */
 function axisU(c: Constants, material: string) {
   const map = junctionU(cv(c, 'Wg', material as 'Si'))
   const top = map.max
@@ -97,8 +95,8 @@ export const junctionUI: SimUI<JunctionState> = {
   ],
   tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
   handles: [
-    { key: 'Wp', edge: 0, side: 'left', label: () => m.quantityNames.Wp, hidden: (p) => !!p.metal },
-    { key: 'Wn', edge: 2, side: 'right', label: () => m.quantityNames.Wn },
+    { key: 'Wp', zone: 0, side: 'left', label: () => m.quantityNames.Wp, hidden: (p) => !!p.metal },
+    { key: 'Wn', zone: 2, side: 'right', label: () => m.quantityNames.Wn },
   ],
   sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
   badges: [{ scalar: 'j', quantity: 'j', formula: (p) => (p.metal ? 'jS' : 'j'), at: 'right', prefix: 'j' }],
@@ -115,8 +113,6 @@ export const junctionUI: SimUI<JunctionState> = {
     const direct = prm.material === 'GaAs' || prm.material === 'GaN'
     const rec = Math.max(0, s.j.diffP + s.j.diffN + s.j.rlz)
     const glowStrength = prm.U > 0.08 && rec > 1e-6 ? Math.min(1, Math.log10(rec / 1e-6) / 6) : 0
-    // Farbe von W_g aus den Tokens (blauviolett für GaN, rot für GaAs): feste Farben verschwanden im
-    // Dunkelmodus
     const glowColor = prm.material === 'GaN' ? d.pal.fermi : prm.material === 'GaAs' ? d.pal.red : d.pal.warn
     drawBar(d.ctx, d.pal, {
       W: d.W,
@@ -151,15 +147,12 @@ export const junctionUI: SimUI<JunctionState> = {
     needed: (from, to) => {
       const a = from.params
       const b = to.params
-      // Schottky: nur Majoritäten, praktisch keine Speicherladung; ein neues Bauelement blendet über
       if (b.metal || a.metal || ['material', 'NA', 'ND', 'Wp', 'Wn'].some((k) => a[k as keyof typeof a] !== b[k as keyof typeof b])) return false
-      // ohne Licht ändert der Ort der Lampe nichts
       const light = from.lightOn !== to.lightOn || (to.lightOn && (a.light !== b.light || a.lamp !== b.lamp))
       return a.U !== b.U || light
     },
     regions: (to) => {
       const fz = junctionFrame(to).zones
-      // Die Gebiete folgen den Zonen des gezeigten Bildes (die RLZ gleitet in ihre neue Breite)
       const UT = to.mat.UT
       return [
         { key: 'n', u0: fz[2].u0, u1: 1, zone: 2, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const, UT },
@@ -206,17 +199,17 @@ export const junctionUI: SimUI<JunctionState> = {
   },
   chart: (key, s, p, c, opts) => junctionChart(key, s, P(p), c, opts.log),
   mapPairs: [
-    // Durchbruch und Tunnel über der Dotierung (S. 143–149, 174)
+    // p. 143–149, 174
     ['U', 'ND'],
     ['U', 'NA'],
-    // Sperrstrom, thermischer Durchbruch (S. 133–135, 142)
+    // p. 133–135, 142
     ['U', 'T'],
-    // Fotodiode und Solarzelle (S. 140, 179)
+    // p. 140, 179
     ['U', 'light'],
-    // Rekombination in der RLZ gegen Diffusion (S. 138–139)
+    // p. 138–139
     ['U', 'tau0'],
     ['ND', 'NA'],
-    // der Übergang verschwindet, wenn n_i die schwächere Dotierung erreicht
+    // The junction vanishes once n_i reaches the weaker doping.
     ['T', 'ND'],
     ['light', 'hnu'],
   ],
@@ -235,7 +228,6 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         const U = map.toU(sPos)
         const st = jAt(prm, c, U)
         xs.push(sPos)
-        // jenseits der Grenzen der Regler endet die Kennlinie
         ys.push(!within('junction', { ...prm, U }, st, c) ? NaN : log ? Math.abs(st.j.total) : st.j.total)
       }
       const here = { x: map.toS(prm.U), y: log ? Math.abs(s.j.total) : s.j.total }
@@ -287,7 +279,6 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         xs.push(U)
         ys.push(1 / (st.Cs * st.Cs))
       }
-      // Verlängerung bis zur U-Achse
       const ext = { x: [xs[xs.length - 1], s.UD], y: [ys[ys.length - 1], 0] }
       return {
         x: { label: `${m.axis.voltage} U in V` },
@@ -302,11 +293,9 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       }
     }
     default: {
-      // C_D und g_d über f
       const xs: number[] = []
       const g: number[] = []
       const cd: number[] = []
-      // die Lebensdauer der Seite, die den Strom trägt (bei N_A ≪ N_D die Elektronen im p-Gebiet)
       const tau = s.tauD
       for (let i = 0; i <= 80; i++) {
         const f = 10 ** (1 + (9 * i) / 80)
@@ -330,7 +319,6 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
   }
 }
 
-/** Lage der Lampe im Bild (für das Ziehen) */
 export function lampU(f: Frame, prm: JunctionParams): number {
   return xToU(f.zones, prm.lamp * (prm.Wp + prm.Wn))
 }

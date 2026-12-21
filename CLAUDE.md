@@ -69,9 +69,23 @@ sichtbaren Änderung beide lesen.
   `constants-settings.tsx` die Seitenleisten und der Abschnitt der Einstellungen.
 - Ein neuer Effekt: Erkennung im Modell, Eintrag in `effects.ts`, Text in `src/texts/effects.ts`
   (de und en). Eine neue Konstante: Eintrag im Register, Name in `src/texts/names.ts`; der Test
-  „ändert mindestens ein Ergebnis“ verlangt, dass eine Rechnung sie benutzt.
+  „every constant changes at least one result“ verlangt, dass eine Rechnung sie benutzt.
 
-## Sprache
+## Sprache und Kommentare
+
+Regeln für alle OhmTools-Repos: https://github.com/ohmtools/design, `CONVENTIONS.md`. Kurz:
+
+- Dokumente für Nutzer (README und Ähnliches) zuerst auf Deutsch, dazu eine englische Zweitversion:
+  `README.md` und `README.en.md`, gleicher Inhalt, immer im selben Commit geändert.
+- Code komplett auf Englisch: Bezeichner, Kommentare, Testnamen, Skriptausgaben, Konfiguration,
+  Workflows. Ausgenommen sind Texte der Oberfläche und Namen, die außerhalb des Repos schon benutzt
+  werden (Speicherschlüssel, Parameter im Link).
+- Kommentare minimal: Der Code erklärt sich selbst (Namen, Typen, kleine Funktionen). Dass etwas auf
+  eine bestimmte Weise gebaut ist, hält ein Test fest, dessen Name den Grund nennt. Ein Kommentar
+  bleibt nur, wo beides nicht geht (Umweg um einen Browserfehler, Quelle einer Formel, Direktive),
+  in ein bis zwei Zeilen.
+
+## Sprachen der Oberfläche
 
 Deutsch und Englisch nach dem Browser; der einzige Umschalter sind die Tabs in den Einstellungen.
 Alle Texte stehen in `src/messages.ts` (`en` hat denselben Typ wie `de`), die langen Listen in
@@ -92,3 +106,5 @@ Breite, quer (844 × 390), auf dem iPad hochkant (834 × 1194) und quer (1194 ×
 
 Das GitHub-Repository nutzt SHA-256 für Git-Objekte: lokal `git init --object-format=sha256`; in
 den Workflows klont `git` selbst, weil `actions/checkout` das Format nicht holen kann.
+Eine Version mit Bindestrich (`1.3.0-rc.1`, in `package.json` gesetzt) wird ein Pre-release ohne
+`latest`-Image.

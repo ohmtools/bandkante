@@ -1,7 +1,5 @@
-// Simulation 3: Bipolartransistor (Abschnitt 11), npn oder pnp in Silizium. Gerechnet wird immer
-// in der Konvention des npn; beim pnp sind Elektronen und Löcher (samt μ, D, L) getauscht und alle
-// Spannungen, Ströme und Energien gespiegelt. Die Parameter U_BE und U_CE stehen deshalb so, wie
-// sie beim npn wären; die Oberfläche zeigt beim pnp die gespiegelten Werte.
+// Computed as an npn; for the pnp the carriers swap and `sign` mirrors voltages, currents and energies.
+// U_BE and U_CE are those of the npn.
 import { cv, type Constants } from '@/lib/constants'
 import { rlzCurrent } from '@/lib/physics/devices'
 import {
@@ -33,7 +31,6 @@ export type BipolarParams = {
   WC: number
   tau0: number
   T: number
-  /** in der Konvention des npn */
   UBE: number
   UCE: number
 }
@@ -59,7 +56,7 @@ export type BipolarCurrents = {
   pC: number
   rek: number
   genBC: number
-  /** Anteil der Lawine (M − 1)·j_nC und Strom über die Bahnwiderstände (Lawine, Durchgriff) */
+  /** avalanche (M − 1)·j_nC; `extra`: through the series resistance (avalanche, punch-through) */
   aval: number
   extra: number
   E: number
@@ -70,33 +67,30 @@ export type BipolarCurrents = {
 export type BipolarState = {
   params: BipolarParams
   mat: MaterialState
-  /** +1 für npn, −1 für pnp: Vorzeichen der Spannungen und Ströme an den Klemmen */
+  /** +1 npn, −1 pnp */
   sign: number
   UBC: number
   UCB: number
-  /** Spannungen an den Übergängen, knapp unter U_D gehalten (der Rest fällt an den Bahngebieten ab) */
+  /** at the junctions, held just below U_D */
   UjBE: number
   UjBC: number
   UD_BE: number
   UD_BC: number
   wBE: number
   wBC: number
-  /** Anteile der RLZ in Emitter, Basis, Kollektor */
+  /** depletion zones: share in emitter, base, collector */
   eBE: number
   bBE: number
   bBC: number
   cBC: number
-  /**
-   * Durchgriff durch Emitter oder Kollektor bis an den Kontakt: Betrag des gleichförmigen Felds dort
-   * (sonst 0), es hält den Rest der Spannung
-   */
+  /** V/cm, uniform field at the contact when emitter or collector are punched through, else 0 */
   EcE: number
   EcC: number
   wB: number
   wE: number
   wC: number
   punch: boolean
-  /** Basis: Minoritäten (Elektronen beim npn) */
+  /** minorities of the base */
   DB: number
   tauB: number
   LB: number
@@ -117,7 +111,6 @@ export type BipolarState = {
   alphaT: number
   AV: number
   B: number
-  /** Näherung für kurze Basis */
   Bshort: number
   gm: number
   rBE: number
@@ -140,7 +133,7 @@ type Core = Omit<
   'gm' | 'rBE' | 'beta' | 'Uea' | 'rCE' | 'CD' | 'CSBE' | 'CSBC' | 'fbeta' | 'fT' | 'profiles' | 'zones' | 'tauMain' | 'Bshort' | 'transit'
 >
 
-/** Glattes Minimum von U und U_D (Knie über U_T/4): unterhalb gleich U, darüber knapp unter U_D */
+/** Smooth minimum of U and U_D */
 function softBelow(U: number, UD: number, UT: number): number {
   const k = UT / 4
   const d = (UD - U) / k
@@ -159,9 +152,6 @@ function core(prm: BipolarParams, c: Constants): Core {
   const UBC = UBE - UCE
   const UD_BE = builtIn(UT, prm.NE, prm.NB, mat.ni)
   const UD_BC = builtIn(UT, prm.NB, prm.NC, mat.ni)
-  // Emitter und Kollektor behalten 1 % neutralen Rest: reicht die RLZ dorthin (dünn und schwach
-  // dotiert, hohe Sperrspannung), endet sie am Kontakt (Durchgriff); die Basis begrenzt unten der
-  // Durchgriff der beiden RLZ aufeinander
   const room = 0.99
   const dBE = depletion(c, mat.epsr, UD_BE, UBE, prm.NE, prm.NB, room * prm.WE, Infinity)
   const dBC = depletion(c, mat.epsr, UD_BC, UBC, prm.NB, prm.NC, Infinity, room * prm.WC)
@@ -169,19 +159,14 @@ function core(prm: BipolarParams, c: Constants): Core {
   const { w: wBC, wa: bBC, wb: cBC } = dBC
   const wBraw = prm.WB - bBE - bBC
   const punch = wBraw <= 0
-  // ohne Basis rechnet die sinh-Lösung mit einem Rest, der Strom kommt dann aus dem Durchgriff
   const wB = Math.max(wBraw, 1e-4 * prm.WB)
   const wE = Math.max(prm.WE - eBE, 0.01 * prm.WE)
   const wC = Math.max(prm.WC - cBC, 0.01 * prm.WC)
-  // Basis
   const muB = mobility(c, 'Si', bCar, prm.NB, prm.T)
   const DB = diffusionConstant(UT, muB)
   const tauB = lifetime(c, prm.tau0, prm.NB)
   const LB = diffusionLength(DB, tauB)
   const np0 = fullIonization(mat.ni, 0, prm.NB).n
-  // Durchlass über die Diffusionsspannung hinaus (U_CE = −2 V gibt U_BC ≈ 2,7 V): die Übergänge
-  // bleiben knapp unter U_D, der Rest fällt an den Bahngebieten ab (unten). Ohne das wüchsen die
-  // Ströme mit e^(U/U_T) auf 10³⁴ A/cm².
   const UjBE = softBelow(UBE, UD_BE, UT)
   const UjBC = softBelow(UBC, UD_BC, UT)
   const exE = injectedExcess(mat.ni, prm.NB, UjBE, UT)
@@ -191,9 +176,8 @@ function core(prm: BipolarParams, c: Constants): Core {
   const csch = r > 20 ? 0 : 1 / Math.sinh(r)
   const nE = ((q * DB) / LB) * (exE * coth - exC * csch)
   const nC = ((q * DB) / LB) * (exE * csch - exC * coth)
-  // j_nE − j_nC ohne Differenz fast gleicher Zahlen
+  // nE − nC, in a form where nearly equal numbers do not cancel
   const recombBase = ((q * DB) / LB) * (exE + exC) * Math.tanh(Math.min(r / 2, 350))
-  // Emitter mit Verengung der Bandlücke
   const muE = mobility(c, 'Si', eCar, prm.NE, prm.T)
   const DE = diffusionConstant(UT, muE)
   const LE = diffusionLength(DE, lifetime(c, prm.tau0, prm.NE))
@@ -201,7 +185,6 @@ function core(prm: BipolarParams, c: Constants): Core {
   const dWg = prm.NE > NBGN ? cv(c, 'dWgBGN') * Math.log(prm.NE / NBGN) : 0
   const pnE0 = fullIonization(mat.ni, prm.NE, 0).p * Math.exp(dWg / UT)
   const pE = ((q * DE * pnE0) / effectiveLength(wE, LE)) * Math.expm1(Math.min(700, UjBE / UT))
-  // Kollektor
   const muC = mobility(c, 'Si', eCar, prm.NC, prm.T)
   const DC = diffusionConstant(UT, muC)
   const LC = diffusionLength(DC, lifetime(c, prm.tau0, prm.NC))
@@ -209,14 +192,12 @@ function core(prm: BipolarParams, c: Constants): Core {
   const pC = ((q * DC * pnC0) / effectiveLength(wC, LC)) * Math.expm1(Math.min(700, UjBC / UT))
   const rek = rlzCurrent(q, mat.ni, wBE, lifetime(c, prm.tau0, Math.min(prm.NE, prm.NB)), UjBE, UT)
   const genBC = rlzCurrent(q, mat.ni, wBC, lifetime(c, prm.tau0, Math.min(prm.NB, prm.NC)), UjBC, UT)
-  // Lawine in der BC-RLZ
   const UCB = -UBC
   const brk = breakdown(c, mat.Wg, prm.NB, prm.NC, prm.T)
   const M = UCB > 0 ? multiplication(c, UCB, brk.U, 1e3) : 1
-  // Durchgriff: die Spannung, bei der w_B = 0 wird
+  // punch-through: the voltage where w_B becomes 0
   const wBCpt = Math.max(prm.WB - bBE, 0) * ((prm.NB + prm.NC) / prm.NC)
   const Upt = (wBCpt * wBCpt) / (((2 * eps) / q) * (1 / prm.NB + 1 / prm.NC)) - UD_BC
-  // Bahnwiderstände begrenzen den Strom jenseits von Lawine und Durchgriff
   const rho = (N: number, mu: number) => 1 / (q * N * mu)
   const Rbulk =
     rho(prm.NE, mobility(c, 'Si', bCar, prm.NE, prm.T)) * wE +
@@ -226,7 +207,6 @@ function core(prm: BipolarParams, c: Constants): Core {
   const av = Math.max(0, UCB - brk.U * 0.999)
   const extraPt = pt / Rbulk
   const extraAv = av / Rbulk
-  // Durchlass jenseits von U_D über die Bahnwiderstände
   const fwdBE = (UBE - UjBE) / Rbulk
   const fwdBC = (UBC - UjBC) / Rbulk
   const aval = (M - 1) * nC + extraAv
@@ -309,12 +289,12 @@ export function evaluateBipolar(
   const Ctot = CD + CSBE + CSBC
   const fbeta = 1 / (2 * Math.PI * rBE * Ctot)
   const fT = beta * fbeta
-  // Laufzeit durch die Basis und die halbe BC-RLZ (dort mit Sättigungsgeschwindigkeit)
+  // half of the base-collector zone counts, crossed at saturation velocity
   const transit = k.wB ** 2 / (2 * k.DB) + k.wBC / (2 * cv(c, 'vsat', 'Si'))
   const saturated = prm.UBE > 0 && k.UBC >= 0
   const tauMain = saturated ? k.tauB : transit
   const npn = prm.type === 'npn'
-  // Näherung für kurze Basis (S. 205), mit den Weiten der neutralen Gebiete
+  // p. 205, with the neutral widths
   const Bshort = 1 / ((k.DE * k.wB * prm.NB) / (k.DB * effectiveLength(k.wE, k.LE) * prm.NE) + (k.wB * k.wB) / (2 * k.LB * k.LB))
   const g = bipolarEdges(k)
   const zones: Zone[] = [
@@ -347,11 +327,6 @@ export function evaluateBipolar(
   return s
 }
 
-/**
- * Ränder der Gebiete über x, immer aufsteigend: die RLZ enden an den neutralen Resten von Emitter und
- * Kollektor (w_E, w_C); reicht die BE-RLZ über die Basis hinaus (Durchgriff), stoßen beide RLZ in
- * einem Punkt aneinander und die Basis hat die Weite 0.
- */
 export function bipolarEdges(s: Pick<BipolarState, 'params' | 'wE' | 'wC' | 'bBE' | 'bBC'>): { eEdge: number; bE: number; bC: number; cEdge: number } {
   const prm = s.params
   const eEdge = s.wE
@@ -361,7 +336,6 @@ export function bipolarEdges(s: Pick<BipolarState, 'params' | 'wE' | 'wC' | 'bBE
   return { eEdge, bE, bC, cEdge }
 }
 
-/** Profile in der Konvention des npn, beim pnp gespiegelt */
 function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const prm = s.params
   const mat = s.mat
@@ -374,7 +348,6 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const pB0 = fullIonization(mat.ni, 0, prm.NB).p
   const nC0 = fullIonization(mat.ni, prm.NC, 0).n
   const pnE0plain = fullIonization(mat.ni, prm.NE, 0).p
-  // Die Spannungen an den Übergängen wie bei den Strömen (knapp unter U_D, auch bei U_CE < 0)
   const VBE = Math.max(s.UD_BE - s.UjBE, 1e-3)
   const VBC = Math.max(s.UD_BC - s.UjBC, 1e-3)
   const { eEdge: xa, bE: xb, bC: xa2, cEdge: xb2 } = bipolarEdges(s)
@@ -382,11 +355,10 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const xj2 = prm.WE + prm.WB
   const xend = prm.WE + prm.WB + prm.WC
   const punch = s.punch || xa2 <= xb
-  // Bandverbiegung b(x) in V (Energie der Elektronen über dem Emitter)
+  // b(x) in V: energy of the electrons above the emitter
   const bAt = (x: number): { b: number; E: number; rho: number } => {
     if (x < xa) return { b: 0, E: 0, rho: 0 }
     if (x < xj1) {
-      // beim Durchgriff durch den Emitter kommt das gleichförmige Feld am Kontakt dazu
       const d = x - xa
       return { b: s.EcE * d + ((q * prm.NE) / (2 * eps)) * d * d, E: s.EcE + ((q * prm.NE) / eps) * d, rho: q * prm.NE }
     }
@@ -400,7 +372,6 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
       return { b: VBE - ((q * prm.NB) / (2 * eps)) * d * d, E: -((q * prm.NB) / eps) * d, rho: -q * prm.NB }
     }
     if (x < xb2) {
-      // ebenso durch den Kollektor
       const d = xb2 - x
       return { b: VBE - VBC + s.EcC * d + ((q * prm.NC) / (2 * eps)) * d * d, E: -(s.EcC + ((q * prm.NC) / eps) * d), rho: q * prm.NC }
     }
@@ -419,14 +390,12 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   pts.push(xend)
   const pr = emptyProfiles(pts.length)
   const WLE = UT * Math.log(NL / nE0)
-  // Minoritäten als gewichtete Summe positiver Teile, nie als p₀ + Überschuss: in Sperrrichtung ist
-  // der Überschuss fast −p₀, die Differenz würde 0 und W_Fp liefe um viele eV weg
   const eBE = Math.exp(Math.min(700, s.UjBE / UT))
   const eBC = Math.exp(Math.min(700, s.UjBC / UT))
   const unit = (v: number) => Math.min(1, Math.max(0, v))
   const exEdgeE = pnE0plain * Math.expm1(Math.min(700, s.UjBE / UT))
   const exEdgeC = s.pnC0 * Math.expm1(Math.min(700, s.UjBC / UT))
-  // Minoritäten der Basis an ihren Rändern: n(n + N_B) = n_i²·e^(U/U_T), ohne Differenz gerechnet
+  // n·(n + N_B) = n_i²·e^(U/U_T)
   const edgeMinor = (e: number) => (mat.ni * mat.ni * e) / (prm.NB / 2 + Math.sqrt((prm.NB * prm.NB) / 4 + mat.ni * mat.ni * e))
   const nBedgeE = edgeMinor(eBE)
   const nBedgeC = edgeMinor(eBC)
@@ -464,7 +433,6 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
     pr.p[i] = p
     pr.WL[i] = WL
     pr.WV[i] = WV
-    // als Differenz der Logarithmen: N_L/10⁻³⁰⁰ liefe über
     pr.WFn[i] = WL - UT * (Math.log(NL) - Math.log(Math.max(n, 1e-300)))
     pr.WFp[i] = WV + UT * (Math.log(NV) - Math.log(Math.max(p, 1e-300)))
     pr.E[i] = E
@@ -489,7 +457,6 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   return pr
 }
 
-/** Fälle (Abschnitt 11, „Fälle“) und Hinweise */
 export function detectBipolar(s: BipolarState, c: Constants): { case: string; hints: string[] } {
   const prm = s.params
   const th = cv(c, 'thEqBip')
@@ -509,7 +476,6 @@ export function detectBipolar(s: BipolarState, c: Constants): { case: string; hi
   if (s.gamma < cv(c, 'thGamma') && (key === 'active' || key === 'saturation')) hints.push('emitterDoping')
   if (key === 'active') {
     hints.push(prm.NB <= prm.NC ? 'earlyStrong' : 'earlyWeak')
-    // B über I_C an beiden Enden: Rekombination in der BE-RLZ oder starke Injektion
     if (s.j.rek > cv(c, 'thBLow') * s.j.B) hints.push('lowCurrent')
     else if (s.exE > cv(c, 'thStrong') * prm.NB) hints.push('highCurrent')
     if (1 - s.alphaT > cv(c, 'thBaseLoss')) hints.push('baseLifetime')

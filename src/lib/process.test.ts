@@ -15,8 +15,8 @@ import { bipolarFrame, crystalFrame, junctionFrame, mosfetFrame } from '@/lib/vi
 const a = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, C)
 const b = evaluateJunction({ ...JUNCTION_INITIAL, U: -5 }, C)
 
-describe('Vorgänge und Uhr', () => {
-  it('jeder Vorgang endet bei jeder Zeitlupe, in Echtzeit und mit reduzierter Bewegung im selben Zustand', () => {
+describe('processes and clock', () => {
+  it('every process ends in the same state at any slow motion, in real time and with reduced motion', () => {
     const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain)
     const end = shownFrame(p, p.duration)
     for (const slow of [1, 1e3, 5e4, 1e9]) {
@@ -28,7 +28,7 @@ describe('Vorgänge und Uhr', () => {
     }
   })
 
-  it('n Schritte vor und n zurück ergeben dasselbe Bild, auch über den Anfang hinweg', () => {
+  it('n steps forward and n back give the same picture, even across the beginning', () => {
     const tr = junctionTransient(a, b, C)
     const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, {
       transient: tr,
@@ -49,7 +49,7 @@ describe('Vorgänge und Uhr', () => {
     }
   })
 
-  it('in der Pause ändert sich zwischen zwei Bildern nichts', () => {
+  it('nothing changes between two frames while paused', () => {
     const clock = new Clock()
     clock.setPaused(true)
     const t = clock.t
@@ -60,37 +60,33 @@ describe('Vorgänge und Uhr', () => {
   })
 })
 
-// --- Kein Teilchen kommt aus dem Nichts ------------------------------------------------------
-
 function check(prev: Dot[], next: Dot[], maxStep: number) {
   const byId = new Map(prev.map((d) => [d.id, d]))
   const nextIds = new Set(next.map((d) => d.id))
   for (const d of next) {
     const p = byId.get(d.id)
     if (!p) {
-      // neu: nur an einem Kontakt, als Paar, an einer Störstelle
-      expect(['contact', 'pair', 'ion'], `${d.id} erscheint bei ${d.u.toFixed(3)}`).toContain(d.edge)
+      expect(['contact', 'pair', 'ion'], `${d.id} appears at ${d.u.toFixed(3)}`).toContain(d.edge)
       continue
     }
     const dist = Math.hypot(d.u - p.u, (d.v - p.v) * 0.3)
-    expect(dist, `${d.id} springt`).toBeLessThan(maxStep)
+    expect(dist, `${d.id} jumps`).toBeLessThan(maxStep)
   }
   for (const p of prev) {
     if (nextIds.has(p.id)) continue
-    // verschwunden: nur an einem Kontakt, durch Rekombination, als Paar, an einer Störstelle
-    expect(['contact', 'rec', 'pair', 'ion'], `${p.id} verschwindet bei ${p.u.toFixed(3)}`).toContain(p.edge)
+    expect(['contact', 'rec', 'pair', 'ion'], `${p.id} disappears at ${p.u.toFixed(3)}`).toContain(p.edge)
   }
 }
 
-describe('Kein Teilchen kommt aus dem Nichts', () => {
+describe('no particle comes out of nowhere', () => {
   const cases = [
-    { name: 'Halbleiter', make: (U: number, light: number, T: number) => { const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U: U * 10, light, T: 250 + T * 100 }, C); const f = crystalFrame(s); return crystalPlan(s, f) } },
-    { name: 'pn-Übergang', make: (U: number, light: number, T: number) => { const s = evaluateJunction({ ...JUNCTION_INITIAL, U: U * 0.7, light, T: 280 + T * 40 }, C); const f = junctionFrame(s); return junctionPlan(s, f) } },
-    { name: 'Bipolartransistor', make: (U: number, _l: number, T: number) => { const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE: 0.5 + U * 0.2, T: 280 + T * 40 }, C); const f = bipolarFrame(s); return bipolarPlan(s, f) } },
+    { name: 'semiconductor', make: (U: number, light: number, T: number) => { const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U: U * 10, light, T: 250 + T * 100 }, C); const f = crystalFrame(s); return crystalPlan(s, f) } },
+    { name: 'pn junction', make: (U: number, light: number, T: number) => { const s = evaluateJunction({ ...JUNCTION_INITIAL, U: U * 0.7, light, T: 280 + T * 40 }, C); const f = junctionFrame(s); return junctionPlan(s, f) } },
+    { name: 'bipolar transistor', make: (U: number, _l: number, T: number) => { const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE: 0.5 + U * 0.2, T: 280 + T * 40 }, C); const f = bipolarFrame(s); return bipolarPlan(s, f) } },
     { name: 'MOSFET', make: (U: number, _l: number, T: number) => { const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0.5 + U, T: 280 + T * 40 }, C); const f = mosfetFrame(s); return mosfetPlan(s, f) } },
   ]
   for (const c of cases) {
-    it(`${c.name}: 600 kleine Schritte, auch beim Verstellen von Spannung, Licht und Temperatur`, () => {
+    it(`${c.name}: 600 small steps, also while voltage, light and temperature change`, () => {
       let plan = c.make(0, 0, 0)
       let an = reanchor(null, plan, 0)
       const dt = 0.01
@@ -98,7 +94,6 @@ describe('Kein Teilchen kommt aus dem Nichts', () => {
       for (let i = 1; i <= 600; i++) {
         const phase = i * dt
         if (i % 100 === 0) {
-          // Verstellen: neue Zahlen und Geschwindigkeiten, die Anker halten den Stand
           const k = i / 600
           plan = c.make(k, k > 0.4 ? 0.5 : 0, k)
           an = reanchor(an, plan, phase)
@@ -111,8 +106,7 @@ describe('Kein Teilchen kommt aus dem Nichts', () => {
   }
 })
 
-describe('Ein Vorgang löst einen laufenden ab', () => {
-  // Durchlass → Sperr, mitten im Vorgang weiter auf −4 V: der neue beginnt beim gezeigten Bild
+describe('a process replaces a running one', () => {
   const c = evaluateJunction({ ...JUNCTION_INITIAL, U: -4 }, C)
   const regionsOf = (s: typeof b) => [
     { key: 'n', u0: 0.5, u1: 1, zone: 2, major0: s.n.major0, minor0: s.n.minor0, minorField: 'p' as const, UT: s.mat.UT },
@@ -121,31 +115,28 @@ describe('Ein Vorgang löst einen laufenden ab', () => {
   const tr1 = junctionTransient(a, b, C)
   const p1 = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, { transient: tr1, regions: regionsOf(b) })
   for (const [name, t] of [
-    ['in der Speicherphase', tr1.ts * 0.5],
-    ['nach 30 %', p1.duration * 0.3],
-    ['im Übergang in den Endzustand', p1.duration * 0.95],
+    ['in the storage phase', tr1.ts * 0.5],
+    ['after 30 %', p1.duration * 0.3],
+    ['fading into the final state', p1.duration * 0.95],
   ] as const) {
-    it(`Dichten, Strom und Bänder springen nicht (${name})`, () => {
+    it(`densities, current and bands do not jump (${name})`, () => {
       const start = transientStart(p1, t)!
       expect(start).toBeDefined()
       const now = shownFrame(p1, t)
       const tr2 = junctionTransient(b, c, C, start)
       const p2 = makeProcess(now, junctionFrame(c), c.tauMain, { transient: tr2, regions: regionsOf(c) })
-      // Strom und Spannung am Übergang wie gezeigt
       expectRel(tr2.j[0], shownScalar(p1, 'j', t), 1e-9)
       expect(tr2.uj![0]).toBeCloseTo(tr1.uj ? Number(tr1.uj[Math.round(t / (tr1.times[1] - tr1.times[0]))]) : 0, 1)
-      // Dichten im ersten gezeigten Bild wie im letzten des alten Vorgangs (log, höchstens 0,05 Dekaden)
       const first = shownFrame(p2, 0)
       for (const field of ['n', 'p'] as const) {
         let worst = 0
         for (let i = 0; i < now.u.length; i++) worst = Math.max(worst, Math.abs(Math.log10(first[field][i] / now[field][i])))
         expect(worst).toBeLessThan(0.05)
       }
-      // die Bänder ebenso
       for (let i = 0; i < now.u.length; i++) expect(Math.abs(first.WL[i] - now.WL[i])).toBeLessThan(1e-6)
     })
   }
-  it('auch beim Halbleiter: Licht aus und mitten im Abklingen wieder an', () => {
+  it('the semiconductor too: light off and on again while the excess decays', () => {
     const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.5 }, C)
     const off = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0 }, C)
     const region = (s: typeof on) => [{ key: 'bar', u0: 0, u1: 1, major0: s.eq.n, minor0: s.eq.p, minorField: 'p' as const, UT: s.mat.UT }]
@@ -159,14 +150,25 @@ describe('Ein Vorgang löst einen laufenden ab', () => {
       expect(worst).toBeLessThan(0.05)
     }
   })
-  it('ohne laufenden Vorgang kein Anfang (dann der stationäre Zustand davor)', () => {
+  it('no start without a running process, then the steady state before it holds', () => {
     expect(transientStart(p1, p1.duration)).toBeUndefined()
     expect(transientStart(makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain), 0)).toBeUndefined()
   })
 })
 
-describe('Halbleiter an der Eigenleitungsschwelle', () => {
-  it('die Minoritäten gleiten zu ihren neuen Plätzen, auch beim Ziehen über die Schwelle hin und her', () => {
+describe('densities of a stored process', () => {
+  it('fade into the final state, or the rest of the decay would jump by decades on the log scale at the end', () => {
+    const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.5 }, C)
+    const off = evaluateCrystal(CRYSTAL_INITIAL, C)
+    const bar = [{ key: 'bar', u0: 0, u1: 1, major0: off.eq.n, minor0: off.eq.p, minorField: 'p' as const }]
+    const decay = makeProcess(crystalFrame(on), crystalFrame(off), off.tau, { transient: crystalTransient(on, off, C), regions: bar })
+    const last = shownFrame(decay, decay.duration * (1 - 1e-6))
+    last.p.forEach((v, i) => expect(Math.abs(Math.log10(v / decay.to.p[i]))).toBeLessThan(0.01))
+  })
+})
+
+describe('semiconductor at the intrinsic threshold', () => {
+  it('minorities glide to their new places, also when dragged back and forth across the threshold', () => {
     const make = (T: number) => {
       const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ND: 1e14, T }, C)
       return crystalPlan(s, crystalFrame(s))

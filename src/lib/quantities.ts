@@ -1,17 +1,12 @@
-// Zeichen und Einheit jeder Größe an einer Stelle; Regler, Achsen, Plaketten und die Legende der
-// Formeln nehmen ihre Beschriftung von hier. Die Namen in Worten stehen in `src/messages.ts`
-// (`quantityNames`, gleicher Schlüssel). Werte werden in den Einheiten der Rechnung gespeichert;
-// `units` nennt die Einheiten, in denen sie angezeigt werden können (Faktor: Wert = Anzeige · f).
+// Values are stored in the units of the model; `factor`: value = displayed · factor.
 
 export type Unit = { label: string; factor: number }
 
 export type Quantity = {
-  /** Formelzeichen in TeX und als Text für Beschriftungen in Mono */
+  /** TeX; `text` is the plain form for mono labels */
   tex: string
   text: string
-  /** mögliche Einheiten, aufsteigend; die Anzeige wählt die passende */
   units: readonly Unit[]
-  /** Art: Parameter, Konstante oder berechnet */
   kind: 'param' | 'computed'
 }
 
@@ -84,7 +79,6 @@ const q = (tex: string, text: string, units: Unit[], kind: Quantity['kind'] = 'c
 })
 
 export const QUANTITIES = {
-  // Parameter
   T: q('T', 'T', one('K'), 'param'),
   ND: q('N_D', 'N_D', DENS, 'param'),
   NA: q('N_A', 'N_A', DENS, 'param'),
@@ -110,7 +104,6 @@ export const QUANTITIES = {
   UBS: q('U_{BS}', 'U_BS', V, 'param'),
   light: q('\\Phi', 'Φ', one('%'), 'param'),
   hnu: q('h\\nu', 'hν', one('eV'), 'param'),
-  // berechnet
   UT: q('U_T', 'U_T', V),
   ni: q('n_i', 'n_i', DENS),
   n: q('n', 'n', DENS),
@@ -175,10 +168,8 @@ export const QUANTITIES = {
   K: q('K', 'K', one('A/V²')),
   Eox: q('E_{ox}', 'E_ox', FIELD),
   psis: q('\\psi_s', 'ψ_s', V),
-  // im Modell in V/Dekade
   S: q('S', 'S', [{ label: 'mV/dec', factor: 1e-3 }]),
   Tj: q('T_j', 'T_j', one('K')),
-  // Hilfsgrößen der Formeln
   NLT: q('N_L', 'N_L', DENS),
   NVT: q('N_V', 'N_V', DENS),
   kT: q('kT', 'kT', one('eV')),
@@ -206,7 +197,6 @@ export const QUANTITIES = {
   a: q('U_{GS}-U_{th}', 'U_GS − U_th', V),
   lambdaM: q('\\lambda', 'λ', one('1/V')),
   muCh: q('\\mu_n', 'μ_n', one('cm²/(V·s)')),
-  // Gegenstücke für pnp und pFET (Löcher statt Elektronen, n-Substrat): siehe MIRROR
   jpE: q('j_{pE}', 'j_pE', JD),
   jpC: q('j_{pC}', 'j_pC', JD),
   DEn: q('D_n', 'D_n', one('cm²/s')),
@@ -228,11 +218,7 @@ export const QUANTITIES = {
 
 export type QuantityKey = keyof typeof QUANTITIES
 
-/**
- * Größen, deren Zeichen am Träger hängt, und ihr Gegenstück. Transistor und MOSFET rechnen wie npn
- * und nFET; beim pnp und pFET zeigen Formeln, Legenden und Regler das Gegenstück (D_p statt D_n,
- * j_pE statt j_nE, N_D für das n-Substrat). Die Werte bleiben unter dem ursprünglichen Schlüssel.
- */
+/** The models compute pnp and pFET as npn and nFET and keep these keys; only what is shown swaps the carriers */
 const PAIRS: [QuantityKey, QuantityKey][] = [
   ['NA', 'ND'],
   ['mun', 'mup'],
@@ -252,12 +238,10 @@ const PAIRS: [QuantityKey, QuantityKey][] = [
 ]
 export const MIRROR: Partial<Record<string, QuantityKey>> = Object.fromEntries(PAIRS.flatMap(([a, b]) => [[a, b], [b, a]]))
 
-/** Die Größe, wie sie gezeigt wird: beim pnp und pFET ihr Gegenstück */
 export function shownQuantity<K extends string>(key: K, mirrored: boolean): K | QuantityKey {
   return mirrored ? (MIRROR[key] ?? key) : key
 }
 
-/** Die passende Einheit für einen Wert: die größte, in der er mindestens 1 ist */
 export function pickUnit(units: readonly Unit[], v: number): Unit {
   const a = Math.abs(v)
   if (a === 0 || !Number.isFinite(a)) return units.find((u) => u.factor === 1) ?? units[0]

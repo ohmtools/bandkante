@@ -2,10 +2,8 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <!-- `viewport-fit=cover`: sonst meldet iOS alle Safe-Area-Abstände als 0, und die Tab-Leiste
-         läge in der installierten App unter dem Home-Indikator. Die App rückt selbst um
-         `env(safe-area-inset-*)` ein. `interactive-widget=resizes-visual`: die Bildschirmtastatur
-         ändert nie die Stufe (DESIGN.md, „App shell“). -->
+    <!-- Without viewport-fit=cover iOS reports every safe area as 0. resizes-visual: the on-screen
+         keyboard must never change the step. -->
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual"
@@ -13,15 +11,13 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <!-- Setzt shadcns .dark-Klasse vor dem ersten Zeichnen, damit im Dunkelmodus nichts weiß
-         aufblitzt; ThemeProvider hält sie danach aktuell. Eine eigene Datei statt Inline-Script,
-         damit die Content-Security-Policy ohne Hash auskommt. -->
+    <!-- Before the first paint, so dark mode does not flash white; a file of its own because the
+         Content-Security-Policy forbids inline scripts. -->
     <script src="/dark.js"></script>
     <title>%APP_NAME%</title>
     <meta name="description" content="%APP_DESCRIPTION%" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- iOS nimmt das Symbol für den Home-Bildschirm nur von hier, nie aus dem Manifest;
-         `scripts/app-icons.mjs` rendert es aus `public/logo.svg`. -->
+    <!-- iOS takes the home screen icon only from here, never from the manifest. -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

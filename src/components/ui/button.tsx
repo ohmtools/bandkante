@@ -15,8 +15,6 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
-        // Hand-edit: destructive actions are filled red (`--accent-red`), the
-        // one accent of the app; red text alone is `text-destructive`.
         destructive:
           "bg-red text-red-foreground hover:bg-red/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 focus-visible:border-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",

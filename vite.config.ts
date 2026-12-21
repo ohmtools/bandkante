@@ -8,11 +8,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import { APP_DESCRIPTION, APP_NAME } from './src/lib/app.ts'
 
-// Für Hosting in einem Unterverzeichnis BASE_PATH=/bandkante/ setzen.
 const base = process.env.BASE_PATH ?? '/'
 
-// Steht im Footer, damit sich jeder Stand unterscheiden lässt; der Git-Hook
-// (scripts/bump-version.mjs) erhöht sie bei jedem Commit.
 const APP_VERSION: string = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'),
 ).version
@@ -23,7 +20,6 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(APP_VERSION),
   },
   plugins: [
-    // Name und Beschreibung in index.html aus src/lib/app.ts
     {
       name: 'app-name',
       transformIndexHtml: (html) =>
@@ -34,7 +30,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg'],
-      // Die Symbole des Manifests liest nur die Installation (online), nie die App selbst
+      // Only the installation reads them, and that is online.
       includeManifestIcons: false,
       manifest: {
         name: APP_NAME,
@@ -45,15 +41,11 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'any',
-        // Startbildschirm: der dunkle Grund des OhmTools-Designs
         background_color: '#000000',
         theme_color: '#000000',
         categories: ['education', 'science'],
-        // `any` (Windows, Desktop-Browser): das Zeichen ohne Hintergrund mit schwarzem Saum, als
-        // SVG und als PNG für Browser ohne SVG-Symbole; ein randloses maskable auf der dunklen
-        // Material-Fläche, sonst setzt Android das Symbol auf eine weiße Platte; monochrome für
-        // Androids eingefärbte Symbole. iOS liest nichts davon (`apple-touch-icon` in index.html).
-        // Die PNGs aus `npm run icons`.
+        // Without maskable Android puts the icon on a white plate; monochrome is for its themed
+        // icons. iOS reads none of these (`apple-touch-icon` in index.html).
         icons: [
           { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -64,18 +56,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // KaTeX bringt ~20 Schriftschnitte mit, die meisten erscheinen nie: nicht alle
-        // vorab laden (~250 KB), sondern jeden beim ersten Gebrauch cachen
-        // Geist bringt weitere Schriftsysteme mit; Deutsch und Englisch treffen ihren
-        // `unicode-range` nie, der Browser fragt sie also auch nie an. Die App-Symbole liest nur
-        // die Installation.
+        // KaTeX has about 20 fonts (250 KB), most never shown: each is cached on first use below.
+        // German and English never hit the unicode-range of Geist's other scripts.
         globIgnores: [
           '**/KaTeX_*',
           '**/geist-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           '**/geist-mono-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           'apple-touch-icon.png',
           'icon-*.png',
-          // Die Quelle der Symbole; die App zeichnet ihre eigene Kopie (`Logo`).
           'logo.svg',
         ],
         runtimeCaching: [
@@ -91,7 +79,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // Große Bibliotheken in eigene Dateien, damit sie bei App-Updates im Cache bleiben
+        // Files of their own, so app updates leave the large libraries in the cache.
         codeSplitting: {
           groups: [
             { name: 'katex', test: /node_modules[\\/]katex[\\/]/ },

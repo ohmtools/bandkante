@@ -17,11 +17,6 @@ function shown(d: ConstDef, v: number): string {
   return formatTrim(v / d.scale, 6)
 }
 
-/**
- * Abschnitt „Konstanten“ der Einstellungen: jeder Hintergrundwert, mit dem die App rechnet, in Gruppen
- * zum Aufklappen. Ein geänderter Wert ist markiert und hat einen Knopf zurück; Werte außerhalb des
- * Vertrauensbereichs warnen, verbieten aber nichts. Erst die festen Grenzen weisen eine Eingabe ab.
- */
 export function ConstantsSettings({
   constants,
   changes,
@@ -154,8 +149,6 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const name = m.constNames[d.base] ?? d.base
   return (
     <div id={`const-${d.key}`} className="flex flex-col gap-1 border-t py-2">
-      {/* Feld, Einheit und Knopf rücken rechts bündig in eine eigene Zeile, wenn dem Namen sonst weniger
-          als 10 rem blieben (auf dem Telefon liefe er sonst ins Feld) */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="w-16 shrink-0 text-sm">
           <Tex math={d.tex} />
@@ -184,7 +177,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             }}
             onChange={(e) => {
               setText(e.target.value)
-              // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
+              // 50 nm · 10⁻⁷ would be 4.9999…·10⁻⁶ and no longer the default.
               const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
               if (!Number.isFinite(v)) return setError(m.notANumber)
               if (!withinLimits(d.key, v)) return setError(m.limitError(shown(d, d.min), shown(d, d.max)))
@@ -198,7 +191,6 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
               isChanged && !warning && 'border-foreground/40',
             )}
           />
-          {/* mit eingetipptem Präfix nur die Grundeinheit: „20m“ neben „eV“ statt „meV“ (gilt als 20 meV) */}
           <span className="w-20 shrink-0 text-xs text-muted-foreground">{unitBesideInput(text, d.unit)}</span>
           <Button
             variant="ghost"

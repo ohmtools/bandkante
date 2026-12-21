@@ -5,8 +5,8 @@ import { addShadow, differingParams, findShadow, isShadow, MAX_SHADOWS, nextColo
 
 const P = { material: 'Si', NA: 1e18, ND: 4.5e14, U: 0 }
 
-describe('Schatten', () => {
-  it('legt keinen zweiten mit denselben Einstellungen an, auch bei anderer Reihenfolge der Schlüssel', () => {
+describe('shadows', () => {
+  it('adds no second one with the same settings, whatever the order of the keys', () => {
     const a = addShadow([], P, DEFAULTS, 'a')
     expect(a.added).not.toBeNull()
     const b = addShadow(a.list, { U: 0, ND: 4.5e14, NA: 1e18, material: 'Si' }, DEFAULTS, 'b')
@@ -14,7 +14,7 @@ describe('Schatten', () => {
     expect(b.list).toHaveLength(1)
   })
 
-  it('andere Konstanten sind andere Einstellungen', () => {
+  it('other constants are other settings', () => {
     const a = addShadow([], P, DEFAULTS, 'a')
     const k = Object.keys(DEFAULTS)[0]
     const b = addShadow(a.list, P, withChanges({ [k]: DEFAULTS[k] * 1.1 }), 'b')
@@ -22,7 +22,7 @@ describe('Schatten', () => {
     expect(findShadow(b.list, P, DEFAULTS)?.id).toBe('a')
   })
 
-  it('höchstens MAX_SHADOWS, jede Farbe zuerst einmal', () => {
+  it('at most MAX_SHADOWS, using every colour once first', () => {
     let list: Shadow[] = []
     for (let i = 0; i < MAX_SHADOWS + 2; i++) list = addShadow(list, { ...P, U: i / 10 }, DEFAULTS, `s${i}`).list
     expect(list).toHaveLength(MAX_SHADOWS)
@@ -31,20 +31,20 @@ describe('Schatten', () => {
     expect(SHADOW_COLORS.length).toBeGreaterThanOrEqual(MAX_SHADOWS)
   })
 
-  it('nach dem Löschen bekommt der nächste die freie Farbe', () => {
+  it('after a deletion the next one gets the free colour', () => {
     let list: Shadow[] = []
     for (let i = 0; i < 3; i++) list = addShadow(list, { ...P, U: i / 10 }, DEFAULTS, `s${i}`).list
     const freed = list[1].color
     expect(nextColor(list.filter((s) => s.id !== 's1'))).toBe(freed)
   })
 
-  it('nennt die Parameter, die sich unterscheiden', () => {
+  it('names the parameters that differ', () => {
     const s = addShadow([], P, DEFAULTS, 'a').added as Shadow
     expect(differingParams(s, { ...P, U: 0.6 })).toEqual(['U'])
     expect(differingParams(s, P)).toEqual([])
   })
 
-  it('erkennt gespeicherte Schatten und verwirft kaputte', () => {
+  it('recognises stored shadows and drops broken ones', () => {
     const s = addShadow([], P, DEFAULTS, 'a').added
     expect(isShadow(JSON.parse(JSON.stringify(s)))).toBe(true)
     expect(isShadow({ id: 'x', params: {}, constants: {}, color: 'pink' })).toBe(false)

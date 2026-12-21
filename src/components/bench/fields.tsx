@@ -12,14 +12,12 @@ import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/qua
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 
-/** Was Felder und Formeln brauchen: Werte der Simulation, Konstanten, Material */
 export type BenchValues = {
   sim: Sim
   values: Record<string, number>
   constants: Constants
   material: string
   openConstant: (key: string) => void
-  /** pnp oder pFET: Formeln und Legenden mit den gespiegelten Zeichen (Löcher, n-Substrat) */
   mirrored: boolean
 }
 
@@ -27,17 +25,14 @@ export const BenchContext = createContext<BenchValues | null>(null)
 
 export function useBenchValues(): BenchValues {
   const v = useContext(BenchContext)
-  if (!v) throw new Error('BenchContext fehlt')
+  if (!v) throw new Error('BenchContext is missing')
   return v
 }
 
-
-/** Wert mit Einheit einer Größe */
 export function fmtQ(v: number, q: QuantityKey, digits = 3): string {
   return formatWithUnits(v, QUANTITIES[q].units, digits)
 }
 
-/** Seitenangabe wie im Skript, auf Englisch mit „p.“ */
 export function formatRef(ref: string): string {
   const r = parseRef(ref)
   const loc = (s: string) =>
@@ -50,13 +45,6 @@ export function formatRef(ref: string): string {
   return loc(r.text)
 }
 
-/**
- * Wert in einem kleinen Feld (24 px hoch, größere Tippfläche): Feld heißt änderbar. Tippen macht es
- * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix (500n, 300m), nie mit
- * Einheit; gültige Zahlen wirken sofort, Enter schließt,
- * Esc stellt den alten Wert her. Darunter steht der Bereich; Unlesbares und Werte außerhalb werden
- * dort erklärt und nicht übernommen.
- */
 export function ValueField({
   value,
   display,
@@ -78,24 +66,20 @@ export function ValueField({
   max: number
   allowZero?: boolean
   onChange: (v: number) => void
-  /** angezeigte Einheit → Rechnung (z. B. µm → cm) */
+  // From the shown unit, e.g. µm, to the one calculated in, cm.
   toInternal?: (v: number) => number
   fromInternal?: (v: number) => number
   unit?: string
   className?: string
-  /** Bereich und Fehler links bündig darunter (am linken Rand, wo rechts bündig hinausragte) */
   boxStart?: boolean
 }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
-  // Bereich und Fehler über dem Feld, wenn darunter kein Platz ist (die Quellen unten am Rand)
-  const [above, setAbove] = useState(false)
+  const [boxAbove, setBoxAbove] = useState(false)
   const original = useRef(value)
   const input = useRef<HTMLInputElement>(null)
   const button = useRef<HTMLButtonElement>(null)
-  // Nach Enter oder Esc zurück auf den Knopf (sonst landete der Fokus auf der Seite); nach dem
-  // Verlassen des Felds nicht
   const refocus = useRef(false)
   const boxId = useId()
   useEffect(() => {
@@ -111,7 +95,7 @@ export function ValueField({
     setText(fmtShown(value))
     setError(null)
     const r = button.current?.getBoundingClientRect()
-    setAbove(!!r && r.bottom + 96 > window.innerHeight)
+    setBoxAbove(!!r && r.bottom + 96 > window.innerHeight)
     setEditing(true)
   }
   const apply = (s: string) => {
@@ -121,12 +105,10 @@ export function ValueField({
       setError(m.notANumber)
       return
     }
-    // auf 15 Stellen: 5 µs sind sonst 4,9999999999999996·10⁻⁶ s (im Link, und ein Schatten mit genau
-    // 5 µs gälte als anders)
+    // 5 µs would be 4.9999999999999996·10⁻⁶ s, and a shadow with 5 µs count as different.
     const v = Number(toInternal(shown).toPrecision(15))
-    // Spielraum für Rundung beim Umrechnen, auch bei negativen Grenzen (−16 V)
-    const tol = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
-    const ok = (allowZero && v === 0) || (v >= min - tol && v <= max + tol)
+    const roundingSlack = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
+    const ok = (allowZero && v === 0) || (v >= min - roundingSlack && v <= max + roundingSlack)
     if (!ok) {
       setError(m.outOfRange)
       return
@@ -135,7 +117,7 @@ export function ValueField({
     onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v)))
   }
   const rangeText = () => {
-    // gespiegelt (pnp, pFET) vertauschen sich die Enden: das kleinere zuerst
+    // Mirrored (pnp, pFET) the ends swap.
     const ends = [fromInternal(min), fromInternal(max)].sort((x, y) => x - y)
     const a = formatNumber(ends[0])
     const b = formatNumber(ends[1])
@@ -147,7 +129,7 @@ export function ValueField({
       <span className={cn('relative inline-flex', className)}>
         <input
           ref={input}
-          // im selben Tippen fokussieren, sonst öffnet iOS die Tastatur erst beim zweiten
+          // Focused within the tap, or iOS opens the keyboard only at the second one.
           autoFocus
           aria-label={label}
           aria-invalid={error !== null}
@@ -162,8 +144,7 @@ export function ValueField({
           onBlur={() => setEditing(false)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              // ohne preventDefault ginge das keypress an den wieder fokussierten Knopf und öffnete
-              // das Feld sofort neu
+              // Or the keypress would reach the button that is focused again and reopen the field.
               e.preventDefault()
               refocus.current = true
               setEditing(false)
@@ -180,7 +161,7 @@ export function ValueField({
             error && 'border-destructive',
           )}
         />
-        <span id={boxId} className={cn('absolute z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md', above ? 'bottom-7' : 'top-7', boxStart ? 'left-0' : 'right-0')}>
+        <span id={boxId} className={cn('absolute z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md', boxAbove ? 'bottom-7' : 'top-7', boxStart ? 'left-0' : 'right-0')}>
           <span className="block text-muted-foreground">{rangeText()}</span>
           {error && <span className="block text-destructive">{error}</span>}
         </span>
@@ -191,7 +172,6 @@ export function ValueField({
     <button
       ref={button}
       type="button"
-      // der sichtbare Wert gehört zum Namen (sonst hört ein Bildschirmleser nur „Wert eingeben“)
       aria-label={m.enterValue(label, display)}
       onClick={start}
       className={cn(
@@ -204,25 +184,21 @@ export function ValueField({
   )
 }
 
-/** TeX für eine Zahl mit Einheit: 1{,}5 \cdot 10^{10}\,\mathrm{cm^{-3}} */
 export function texNumber(v: number, units?: readonly { label: string; factor: number }[]): string {
   if (!Number.isFinite(v)) return '\\infty'
   const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
   const x = v / u.factor
-  // Dezimalkomma auch in der englischen Oberfläche ({,} ohne Abstand dahinter)
   const dec = '{,}'
   let s: string
   const a = Math.abs(x)
   if (x === 0) s = '0'
   else if (a >= 1e-3 && a < 1e5) {
-    // ab 1 000 mit schmalem Abstand zwischen den Tausendern, wie überall (1 350)
     const [int, frac] = String(Number(x.toPrecision(3))).split('.')
     s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
   }
   else {
     let e = Math.floor(Math.log10(a))
     let mant = Number((x / 10 ** e).toPrecision(3))
-    // 9,9996·10²⁰ rundet auf 10,0: eine Stelle weiter
     if (Math.abs(mant) >= 10) {
       mant = Number((mant / 10).toPrecision(3))
       e += 1
@@ -234,7 +210,6 @@ export function texNumber(v: number, units?: readonly { label: string; factor: n
 
 const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'
 
-/** Einheit für TeX: µ, Ω, ·, % und Hochzahlen (cm⁻³s⁻¹, A/(cm²·K²)) überall ersetzt */
 function texUnit(label: string): string {
   return label
     .replaceAll('µ', '\\mu ')
@@ -244,7 +219,6 @@ function texUnit(label: string): string {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^{${[...run].map((c) => '0123456789-'[SUPER.indexOf(c)]).join('')}}`)
 }
 
-/** Größe einer Formel: Name, Zeichen, Einheiten, Wert */
 function varInfo(key: string, ctx: BenchValues) {
   const cdef = DEF[key] ?? DEF[`${key}_${ctx.material}`] ?? (key === 'epsox' ? DEF.epsr_SiO2 : undefined)
   if (cdef) {
@@ -256,7 +230,6 @@ function varInfo(key: string, ctx: BenchValues) {
       constKey: cdef.key,
     }
   }
-  // gezeigt wird das Gegenstück (D_p statt D_n …), der Wert steht unter dem ursprünglichen Schlüssel
   const shown = shownQuantity(key, ctx.mirrored)
   const q = (QUANTITIES as Record<string, (typeof QUANTITIES)[QuantityKey]>)[shown]
   return {
@@ -268,11 +241,6 @@ function varInfo(key: string, ctx: BenchValues) {
   }
 }
 
-/**
- * Berechneter Wert, punktiert unterstrichen; Tippen öffnet die Formel: Name und Seite, die Formel,
- * dieselbe mit den Zahlen eingesetzt, das Ergebnis und die Legende. Das Popover bleibt offen,
- * während man Regler bewegt, und rechnet mit.
- */
 export function Computed({
   formula,
   quantity,
@@ -296,7 +264,6 @@ export function Computed({
     const info = varInfo(k, ctx)
     return info.value === undefined ? null : texNumber(info.value, info.units)
   })
-  // Die Formeln stehen mit Dezimalkomma ({,}), in beiden Sprachen
   const tex = f.tex
   return (
     <Popup
@@ -308,7 +275,6 @@ export function Computed({
       trigger={
         <button
           type="button"
-          // mit sichtbarem Formelzeichen („w_B = 895 nm“) gehört es auch in den Namen
           aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >

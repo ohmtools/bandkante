@@ -5,10 +5,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-// The element group "Expanding" (DESIGN.md, "Which group"): extra
-// information in its place that blocks nothing, the same on every step. A
-// muted ghost button with a chevron that turns; what opens fades and slides
-// in a little.
 export function Expand({
   title,
   icon,
@@ -17,7 +13,6 @@ export function Expand({
   children,
 }: {
   title: ReactNode;
-  // A lucide icon before the title.
   icon?: ReactNode;
   defaultOpen?: boolean;
   className?: string;

@@ -48,12 +48,6 @@ function sup(n: number): string {
   return String(n).split('').map((c) => map[c] ?? c).join('')
 }
 
-/**
- * Diagramm der Messung als SVG: Achsen mit Werten, Kurven, der Arbeitspunkt als roter Punkt mit
- * gestrichelter Linie zur Achse, Schatten grau. Die Beschreibung mit den aktuellen Werten steht für
- * Screenreader daneben.
- */
-/** Ein Schatten im Diagramm: seine Kurven in seiner Farbe (CSS) */
 export type ChartShadow = { spec: ChartSpec; color: string }
 
 export function Chart({ spec, shadows = [], height = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
@@ -70,7 +64,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   }, [])
   const padL = 44
   const padR = 8
-  // Oben steht der Titel der y-Achse, unten unter den Zahlen der der x-Achse
   const padT = 22
   const padB = 38
   const H = height
@@ -135,7 +128,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   return (
     <div ref={box} className={cn('relative w-full', className)}>
       <svg width={W} height={H} role="img" aria-label={plainSub(spec.description)} className="block overflow-visible">
-        {/* Gitter und Achsen */}
         {yTicks.map((t, i) => (
           <g key={`y${i}`}>
             <line x1={padL} x2={W - padR} y1={py(yLog ? 10 ** t.v : t.v)} y2={py(yLog ? 10 ** t.v : t.v)} stroke="var(--grid)" />
@@ -164,7 +156,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
         <text x={0} y={11} className="fill-[var(--muted-foreground)] text-[11px]">
           <SvgSub text={spec.y.label} />
         </text>
-        {/* Balken */}
         {spec.bars?.map((b, i) => {
           const bw = (W - padL - padR) / spec.bars!.length
           const X = padL + i * bw + bw * 0.2
@@ -178,7 +169,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             </g>
           )
         })}
-        {/* Hilfslinien */}
         {spec.guides?.map((g, i) =>
           g.y !== undefined ? (
             <g key={`g${i}`}>
@@ -196,11 +186,9 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             </g>
           ) : null,
         )}
-        {/* Kurven nur in der Fläche des Diagramms */}
         <clipPath id={clipId}>
           <rect x={padL} y={padT - 6} width={Math.max(0, W - padL - padR + 6)} height={Math.max(0, H - padT - padB + 12)} />
         </clipPath>
-        {/* Schatten */}
         <g clipPath={`url(#${clipId})`}>
           {shadows.map((sh, k) => (
             <g key={`s${k}`}>
@@ -215,10 +203,8 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
           ))}
         </g>
         {spec.point && Number.isFinite(spec.point.x) && Number.isFinite(spec.point.y) && (() => {
-          // logarithmisch liegt 0 (j = 0 im Gleichgewicht) oder ein Wert unter der Achse am unteren Rand:
-          // der Arbeitspunkt bleibt sichtbar
-          const below = yLog && (spec.point.y <= 0 || ty(spec.point.y) < Y0)
-          const cy = below ? H - padB : py(spec.point.y)
+          const belowLogAxis = yLog && (spec.point.y <= 0 || ty(spec.point.y) < Y0)
+          const cy = belowLogAxis ? H - padB : py(spec.point.y)
           return (
             <g>
               <line x1={px(spec.point.x)} x2={px(spec.point.x)} y1={cy} y2={zeroY ?? H - padB} stroke="var(--accent-red)" strokeDasharray="2 3" />

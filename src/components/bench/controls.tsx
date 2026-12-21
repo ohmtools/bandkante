@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { m } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { formatNumber, formatPrefixed, formatTrim, formatWithUnits } from '@/lib/format'
+import type { TimeLevel } from '@/lib/layout'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
@@ -17,8 +18,6 @@ import { nearestStep, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } fro
 import { cn } from '@/lib/utils'
 import type { MarkSpec, Params } from '@/sims/types'
 
-
-/** Wert eines Parameters für die Anzeige, immer mit Einheit; „ohne“ bei 0 */
 export function paramText(sp: ParamSpec, v: number, sign = 1): string {
   if (sp.kind === 'logOff' && v === 0) return m.none
   if (sp.key === 'light') return `${formatTrim(Math.round(v * 100))} %`
@@ -29,8 +28,6 @@ export function paramText(sp: ParamSpec, v: number, sign = 1): string {
 
 export type SetParam = (patch: Params, opts?: { commit?: boolean }) => void
 
-/** Regler mit Name, Formelzeichen und Wertfeld; die Bahn darunter */
-/** Farbfeld eines Gebiets: n blau (Elektronen), p orange (Löcher), wie im Bauelement */
 export function Swatch({ kind }: { kind: 'n' | 'p' }) {
   return (
     <span
@@ -61,11 +58,8 @@ export function ParamSlider({
   setParams: SetParam
   constants: Constants
   label: string
-  /** Statt des Namens als Text, z. B. ein Menü */
   title?: ReactNode
-  /** Farbfeld des Gebiets vor dem Titel */
   swatch?: 'n' | 'p'
-  /** Name, Formelzeichen und Wert mittig über der Bahn (Quellen) */
   centered?: boolean
   marks?: MarkSpec[]
   sign?: number
@@ -85,12 +79,8 @@ export function ParamSlider({
     label: m.markGoTo(mk.label),
     onSelect: () => setParams({ [k]: mk.at }, { commit: true }),
   }))
-  // n-Substrat des pFET heißt N_D (Gegenstück der Größe)
   const q = QUANTITIES[shownQuantity(sp.quantity, params.type === 'pnp' || params.type === 'pfet')]
   return (
-    // Der Name steht ganz da oder gar nicht (Fit); das Wertfeld trägt ihn für Screenreader. Ist die
-    // Spalte sehr schmal, weicht mit Farbfeld (das das Gebiet nennt) auch das Zeichen. Ein Menü im
-    // Namen bleibt als Pfeil.
     <div className={cn('@container flex min-w-0 flex-col', className)}>
       <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>
         {!compact && (
@@ -124,7 +114,7 @@ export function ParamSlider({
         label={label}
         valueText={paramText(sp, v, sign)}
         step={sp.step}
-        offEnd={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
+        noneBelow={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
         onChange={(p) => setParams({ [k]: sp.fromPos(p, constants, mat) })}
         onCommit={() => setParams({}, { commit: true })}
       />
@@ -132,7 +122,6 @@ export function ParamSlider({
   )
 }
 
-/** Thermometer: senkrechter Regler, Anzeige in K und °C; quer als waagrechter Regler */
 export function Thermometer({
   sim,
   params,
@@ -206,7 +195,6 @@ export function Thermometer({
   )
 }
 
-/** Kachel unter dem Thermometer (mindestens 44 px hoch) */
 export function Tile({ value, label, onClick, ...rest }: { value: ReactNode; label: string; onClick?: () => void } & Record<string, unknown>) {
   return (
     <button
@@ -275,14 +263,11 @@ export function ChannelTile({ params, setParams, constants }: { params: Params; 
   )
 }
 
-/** Lampe: Regler für die Stärke; Tippen auf die Lampe öffnet die Photonenenergie */
 export function LampControl({ sim, params, setParams, constants }: { sim: Sim; params: Params; setParams: SetParam; constants: Constants }) {
   const mat = params.material as Material
   const Wg = cv(constants, 'Wg', mat)
   const direct = mat === 'GaAs' || mat === 'GaN' || mat === 'AlN'
   return (
-    // schmal (1024 px mit offener Landkarte) bleibt vom Namen nur die Lampe, sonst stieße das Feld an
-    // den Regler rechts daneben
     <div className="@container flex min-w-0 flex-col">
       <div className="flex h-6 items-center justify-between gap-2">
         <Popup
@@ -328,7 +313,7 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
   )
 }
 
-/** Kleines Bild W(k): direkt senkrecht, indirekt nur mit Phonon (Zusatz Bandlücke S. 8) */
+// Lecture notes, supplement on the band gap, p. 8
 function GapSketch({ direct, Wg, hnu }: { direct: boolean; Wg: number; hnu: number }) {
   const ok = hnu >= Wg
   return (
@@ -342,7 +327,6 @@ function GapSketch({ direct, Wg, hnu }: { direct: boolean; Wg: number; hnu: numb
   )
 }
 
-/** Quelle im Stromkreis: Pille mit Name, Wert, Regler, Skala und Polung an beiden Enden */
 export function Source({
   sim,
   k,
@@ -384,7 +368,6 @@ export function Source({
   )
 }
 
-/** Plakette auf dem Draht: Strom (oder σ) mit Formel */
 export function Badge({ prefix, quantity, formula, value }: { prefix: string; quantity: QuantityKey; formula: string; value: number }) {
   return (
     <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-ring bg-background px-2.5 font-mono text-xs whitespace-nowrap">
@@ -394,7 +377,6 @@ export function Badge({ prefix, quantity, formula, value }: { prefix: string; qu
   )
 }
 
-/** Schritt zurück, Pause, Schritt vor und der Knopf „Zeitlupe 1 : 50 000“ mit dem Popover */
 export function TimeBar({
   paused,
   onPause,
@@ -408,14 +390,8 @@ export function TimeBar({
   place = 'bench',
   level = 0,
 }: {
-  /**
-   * header: im Header (breit, quer); top: oben in der Werkbank (iPad hochkant); phone: in der ersten
-   * Zeile der Werkbank neben dem Aufbau, die Schritte mittig und die Geschwindigkeit rechts (die Gruppe
-   * fügt sich in die Zeile ein); alle mit dem Popover nach unten. bench: über den Quellen
-   */
   place?: 'header' | 'top' | 'bench' | 'phone'
-  /** wie knapp (`TimeLevel`): 1 Geschwindigkeit nur mit dem Verhältnis, 2 auch ohne Schritte (im Popover) */
-  level?: 0 | 1 | 2
+  level?: Exclude<TimeLevel, 3>
   paused: boolean
   onPause: () => void
   onStep: (dir: 1 | -1) => void
@@ -423,19 +399,14 @@ export function TimeBar({
   setTempo: (t: Partial<Tempo>) => void
   resetTempo: () => void
   isDefault: boolean
-  /** echte Zeit des laufenden Vorgangs oder null */
   realTime: number | null
   tauMain: number
 }) {
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`
-  // Nur das Verhältnis, ohne „Zeitlupe“; läuft ein Vorgang, dazu seine echte Zeit
-  // Wo der Platz knapp ist, weichen zuerst Tacho und Pfeil, dann die Schritte (ins Popover); gemessen von
-  // dem, der sie setzt (`timeWidths`, `pickTimeLevel`), nicht an festen Breiten
   const steps = level < 2
   const down = place !== 'bench'
   const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
-  // Halten wiederholt den Schritt. Der Zeitgeber steht in einem Ref: jeder Schritt rendert neu, ein
-  // Zeitgeber im Closure ließe sich danach nicht mehr anhalten.
+  // In a ref: every step renders again, and a timer in the closure could no longer be stopped.
   const timer = useRef(0)
   const stepRef = useRef(onStep)
   useLayoutEffect(() => {
@@ -459,7 +430,7 @@ export function TimeBar({
       onPointerLeave: stop,
       onPointerCancel: stop,
       onLostPointerCapture: stop,
-      // Tastatur und Bildschirmleser lösen einen Klick ohne Zeiger aus (detail 0)
+      // Keyboards and screen readers click without a pointer (detail 0).
       onClick: (e: MouseEvent) => {
         if (e.detail === 0) stepRef.current(dir)
       },
@@ -503,11 +474,7 @@ export function TimeBar({
   )
 }
 
-/**
- * Stelle eines Werts auf einer Bahn mit Stufen: auf einer Stufe genau dort, dazwischen (ein
- * eingetippter Wert) logarithmisch zwischen den beiden Nachbarn
- */
-function stepPos(steps: readonly number[], v: number) {
+function logPosBetweenSteps(steps: readonly number[], v: number) {
   const n = steps.length - 1
   for (let i = 0; i < n; i++) {
     const a = steps[i]
@@ -530,10 +497,8 @@ function SpeedPanel({
   reset: () => void
   isDefault: boolean
   tauMain: number
-  /** Einzelschritte auch hier, wenn der Header sie bei knapper Breite ausblendet */
   onStep?: (dir: 1 | -1) => void
 }) {
-  // Zeitlupe als Exponent (1 : 10¹³ … 1 : 1), in Stufen 1, 2, 5; links die stärkste Dehnung
   const slowSteps = [...SLOW_STEPS].reverse()
   const realPerSecond = 1 / tempo.slow
   const process = 3 * tauMain * tempo.slow
@@ -566,7 +531,7 @@ function SpeedPanel({
             </span>
           </div>
           <Track
-            pos={stepPos(slowSteps, tempo.slow)}
+            pos={logPosBetweenSteps(slowSteps, tempo.slow)}
             label={m.slowMotion}
             valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}
             step={1 / (slowSteps.length - 1)}
@@ -581,7 +546,6 @@ function SpeedPanel({
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.stepSize}</span>
             <span className="flex items-center gap-1">
-              {/* eingetippt wird die echte Zeit eines Schritts, wie sie dasteht (25p, 3e-11) */}
               <ValueField
                 value={tempo.step}
                 display={fmtQ(stepReal, 'tau')}
@@ -606,7 +570,7 @@ function SpeedPanel({
             </span>
           </div>
           <Track
-            pos={stepPos(STEP_SIZES, tempo.step)}
+            pos={logPosBetweenSteps(STEP_SIZES, tempo.step)}
             label={m.stepSize}
             valueText={`${formatTrim(tempo.step)} s`}
             step={1 / (STEP_SIZES.length - 1)}
@@ -630,7 +594,7 @@ function SpeedPanel({
             />
           </div>
           <Track
-            pos={stepPos(PARTICLE_FACTORS, tempo.particles)}
+            pos={logPosBetweenSteps(PARTICLE_FACTORS, tempo.particles)}
             label={m.particlesAndCurrents}
             valueText={`${formatTrim(tempo.particles)}×`}
             step={1 / (PARTICLE_FACTORS.length - 1)}

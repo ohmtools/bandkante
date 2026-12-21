@@ -7,11 +7,6 @@ import { useStep } from "@/lib/ohmtools/steps";
 
 export type AreaSection = SettingsSection;
 
-// The element group "Area" (DESIGN.md, "Which group"): an area of its own
-// with sections, visited rarely (the settings). A page listing the sections,
-// each a page of its own, on phones and compact screens; a large dialog with
-// the sections on the left on wide screens. Its state comes from
-// `useArea()` (`lib/ohmtools/open-state.ts`).
 export function Area({
   state,
   title,

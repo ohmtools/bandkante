@@ -15,12 +15,10 @@ import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params } from '@/sims/types'
 
-/** Farbpunkt eines Schattens */
 function Dot({ color, className }: { color: ShadowColor; className?: string }) {
   return <span aria-hidden className={cn('inline-block size-3 shrink-0 rounded-full', className)} style={{ background: `var(--${SHADOW_VAR[color]})` }} />
 }
 
-/** Was ein Schatten anders hat als die aktuellen Einstellungen: Formelzeichen und Wert */
 function Differences({ sim, shadow, params, constants }: { sim: Sim; shadow: Shadow; params: Params; constants: Constants }) {
   const keys = differingParams(shadow, params)
   const otherConstants = settingsKey({}, shadow.constants) !== settingsKey({}, constantChanges(constants))
@@ -34,7 +32,6 @@ function Differences({ sim, shadow, params, constants }: { sim: Sim; shadow: Sha
     else if (k === 'metal') parts.push(v ? m.metal : m.pRegion)
     else if (k === 'type') parts.push(v === 'nfet' ? 'nFET' : v === 'pfet' ? 'pFET' : String(v))
     else if (sp && typeof v === 'number') {
-      // Spannungen beim pnp/pFET wie auf der Werkbank mit Vorzeichen
       const sg = sp.kind === 'voltage' ? (shadow.params.type === 'pnp' || shadow.params.type === 'pfet' ? -1 : 1) : 1
       parts.push(
         <span className="whitespace-nowrap">
@@ -58,11 +55,6 @@ function Differences({ sim, shadow, params, constants }: { sim: Sim; shadow: Sha
   )
 }
 
-/**
- * „Schatten“ und daneben das Dropdown. Ein Tippen auf „Schatten“ friert die aktuellen Einstellungen
- * als neuen Schatten ein (nie zwei mit denselben Einstellungen); im Dropdown je Schatten die Farbe,
- * Einstellungen anwenden und löschen.
- */
 export function ShadowControl({
   sim,
   shadows,
@@ -78,7 +70,6 @@ export function ShadowControl({
   params: Params
   setParams: (p: Params) => void
   constants: Constants
-  /** Abweichungen der Konstanten setzen: ein Schatten bringt seine mit */
   setConstantChanges: (c: Record<string, number>) => void
 }) {
   const [picking, setPicking] = useState<string | null>(null)
@@ -92,7 +83,6 @@ export function ShadowControl({
   }
   const recolor = (id: string, color: ShadowColor) => setShadows(shadows.map((s) => (s.id === id ? { ...s, color } : s)))
   const remove = (id: string) => setShadows(shadows.filter((s) => s.id !== id))
-  // Die Einstellungen eines Schattens sind Parameter und Konstanten
   const apply = (s: Shadow) => {
     setParams(s.params)
     if (settingsKey({}, s.constants) !== settingsKey({}, constantChanges(constants))) setConstantChanges({ ...s.constants })
@@ -109,7 +99,6 @@ export function ShadowControl({
         onClick={add}
       >
         <Ghost data-icon="inline-start" />
-        {/* Telefon (auch quer, wo die Linse eine halbe Breite hat): nur das Zeichen */}
         <span className="hidden compact:inline short:hidden">{m.shadow}</span>
       </Button>
       <Popup

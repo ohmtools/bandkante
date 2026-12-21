@@ -45,7 +45,6 @@ function SheetContent({
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
-  // Hand-edit: the close button's name in the app's language.
   closeLabel?: string;
 }) {
   return (

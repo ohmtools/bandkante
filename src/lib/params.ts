@@ -1,6 +1,3 @@
-// Die Parameter jeder Simulation (Abschnitt 4): Bereich, Art des Reglers, Ort auf der Werkbank.
-// Ein Regler arbeitet mit einer Position von 0 bis 1; Spannungsregler gehen in beide Richtungen,
-// 0 V liegt genau in der Mitte. Die Bereiche sind fest und stehen nicht in den Einstellungen.
 import { cv, DEFAULTS, type Constants, type Material } from '@/lib/constants'
 import {
   BIPOLAR_UBE,
@@ -34,18 +31,16 @@ export type ParamSpec = {
   place: Place
   min: number
   max: number
-  /** „ohne“, dann logarithmisch: der kleinste Wert außer 0 */
+  /** 'logOff': the smallest value besides 0 */
   low?: number
   choices?: readonly string[]
-  /** Position 0…1 zum Wert; bei Spannungen hängt der Bereich vom Material ab (U_max) */
+  /** pos from 0 to 1; the range of a voltage depends on the material */
   fromPos: (pos: number, c?: Constants, material?: Material) => number
   toPos: (v: number, c?: Constants, material?: Material) => number
-  /** Schrittweite der Pfeiltasten als Anteil der Bahn */
   step: number
 }
 
-/** „ohne“ liegt auf den ersten 4 % der Bahn */
-const OFF = 0.04
+const OFF_SHARE = 0.04
 
 function lin(key: string, quantity: QuantityKey, place: Place, min: number, max: number, step = 0.01): ParamSpec {
   return {
@@ -77,7 +72,6 @@ function log(key: string, quantity: QuantityKey, place: Place, min: number, max:
   }
 }
 
-/** „ohne“, dann logarithmisch */
 function logOff(key: string, quantity: QuantityKey, place: Place, min: number, max: number): ParamSpec {
   const a = Math.log10(min)
   const b = Math.log10(max)
@@ -90,8 +84,8 @@ function logOff(key: string, quantity: QuantityKey, place: Place, min: number, m
     max,
     low: min,
     step: 0.01,
-    fromPos: (p) => (p < OFF ? 0 : 10 ** (a + ((b - a) * (clamp01(p) - OFF)) / (1 - OFF))),
-    toPos: (v) => (v <= 0 ? 0 : OFF + (1 - OFF) * clamp01((Math.log10(v) - a) / (b - a))),
+    fromPos: (p) => (p < OFF_SHARE ? 0 : 10 ** (a + ((b - a) * (clamp01(p) - OFF_SHARE)) / (1 - OFF_SHARE))),
+    toPos: (v) => (v <= 0 ? 0 : OFF_SHARE + (1 - OFF_SHARE) * clamp01((Math.log10(v) - a) / (b - a))),
   }
 }
 
@@ -163,7 +157,7 @@ export const PARAMS: { [K in Sim]: readonly ParamSpec[] } = {
     choice('type', 'NB', 'tile', ['npn', 'pnp']),
     log('NE', 'NE', 'head', 1e17, 1e20),
     log('WE', 'WE', 'handle', 0.1e-4, 300e-4),
-    // eine Basis über 10¹⁸ cm⁻³ wäre entartet (N_V ≈ 10¹⁹ cm⁻³, S. 38), kein Transistor des Skripts
+    // more would make the base degenerate (N_V ≈ 10¹⁹ cm⁻³, p. 38)
     log('NB', 'NB', 'head', 1e15, 1e18),
     log('WB', 'WB', 'handle', 0.05e-4, 20e-4),
     log('NC', 'NC', 'head', 1e14, 1e18),
@@ -192,7 +186,6 @@ export function spec(sim: Sim, key: string): ParamSpec {
   return s
 }
 
-/** Einheit eines Parameters im Eingabefeld und im Titel einer Achse der Landkarte */
 export function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
   if (sp.key === 'light') return { unit: '%', factor: 0.01 }
   const units = QUANTITIES[sp.quantity].units

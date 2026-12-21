@@ -3,9 +3,6 @@ import type { ReactNode } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// The title row of a panel or a page: on phones a back arrow before the
-// title (the panel is a page there), elsewhere a close button after the
-// actions. A sub view has its back arrow everywhere. 56px, like the header.
 export function PanelHeader({
   title,
   subtitle,

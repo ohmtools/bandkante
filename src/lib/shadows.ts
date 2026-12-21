@@ -1,16 +1,12 @@
-// Schatten: eingefrorene Einstellungen einer Simulation, dünn unter Linse und Messung gezeichnet.
-// Ein Schatten ist durch seine Parameter und die geänderten Konstanten bestimmt; zwei mit denselben
-// Einstellungen gibt es nicht. Gemerkt wird nur das, das Bild rechnet die Simulation neu.
 import { changed, withChanges, type Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 
-/** Farben in der Reihenfolge, in der neue Schatten sie bekommen */
 export const SHADOW_COLORS = ['grey', 'teal', 'lime', 'amber', 'violet', 'blue', 'orange'] as const
 export type ShadowColor = (typeof SHADOW_COLORS)[number]
 
 export const MAX_SHADOWS = 6
 
-/** CSS-Variable der Farbe (Tokens des Designs) */
+/** CSS variable (design token) */
 export const SHADOW_VAR: Record<ShadowColor, string> = {
   grey: 'ring',
   teal: 'kind-tu-border',
@@ -30,12 +26,11 @@ export type Params = Record<string, unknown>
 export type Shadow = {
   id: string
   params: Params
-  /** nur die vom Standard abweichenden Konstanten */
+  /** only those that differ from the defaults */
   constants: Record<string, number>
   color: ShadowColor
 }
 
-/** Geänderte Konstanten als kleines Objekt */
 export function constantChanges(c: Constants): Record<string, number> {
   return Object.fromEntries(changed(c).map((k) => [k, c[k]]))
 }
@@ -48,7 +43,6 @@ function stable(v: Record<string, unknown>): string {
   return JSON.stringify(Object.keys(v).sort().map((k) => [k, v[k]]))
 }
 
-/** Schlüssel der Einstellungen: gleiche Parameter und gleiche Konstanten heißt gleicher Schatten */
 export function settingsKey(params: Params, constants: Record<string, number>): string {
   return `${stable(params)}|${stable(constants)}`
 }
@@ -58,14 +52,12 @@ export function findShadow(list: readonly Shadow[], params: Params, constants: C
   return list.find((s) => settingsKey(s.params, s.constants) === key)
 }
 
-/** Die erste Farbe, die noch kein Schatten hat (sonst die des ältesten) */
 export function nextColor(list: readonly Shadow[]): ShadowColor {
   return SHADOW_COLORS.find((c) => !list.some((s) => s.color === c)) ?? list[0]?.color ?? 'grey'
 }
 
 export type AddResult = { list: Shadow[]; added: Shadow | null; reason: 'duplicate' | 'full' | null }
 
-/** Neuer Schatten der aktuellen Einstellungen; nie ein zweiter mit denselben, höchstens MAX_SHADOWS */
 export function addShadow(list: readonly Shadow[], params: Params, constants: Constants, id: string): AddResult {
   if (findShadow(list, params, constants)) return { list: [...list], added: null, reason: 'duplicate' }
   if (list.length >= MAX_SHADOWS) return { list: [...list], added: null, reason: 'full' }
@@ -73,7 +65,6 @@ export function addShadow(list: readonly Shadow[], params: Params, constants: Co
   return { list: [...list, added], added, reason: null }
 }
 
-/** Parameter, in denen sich ein Schatten von den aktuellen Einstellungen unterscheidet */
 export function differingParams(s: Shadow, params: Params): string[] {
   const keys = new Set([...Object.keys(s.params), ...Object.keys(params)])
   return [...keys].filter((k) => JSON.stringify(s.params[k]) !== JSON.stringify(params[k]))

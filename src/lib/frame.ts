@@ -1,15 +1,10 @@
-// Was Bauelement und Linse zeigen, als Bild über der Bildschirm-Position u (0 links, 1 rechts):
-// die Profile eines Zustands, abgetastet über u. Die Gebiete haben feste Plätze, die RLZ ist
-// gedehnt; die Abbildung von x auf u ist stückweise linear. Ein Vorgang interpoliert zwischen zwei
-// Bildern; Dichten im Logarithmus.
+// u is the position on screen from 0 (left) to 1 (right), x the real position in cm.
 import type { Profiles } from '@/lib/sims/common'
 
 export type DrawnZone = {
   kind: 'p' | 'n' | 'rlz' | 'metal' | 'i' | 'oxide'
-  /** echte Lage in cm */
   x0: number
   x1: number
-  /** Platz im Bild */
   u0: number
   u1: number
 }
@@ -28,11 +23,10 @@ export type Frame = {
   E: Float64Array
   phi: Float64Array
   rho: Float64Array
-  /** Werte, die mit der Zeit gleiten: Ströme, Grenzen … */
+  /** values that glide with the process: currents, edges */
   scalars: Record<string, number>
 }
 
-/** x → u über die Gebiete */
 export function xToU(zones: DrawnZone[], x: number): number {
   if (zones.length === 0) return 0
   if (x <= zones[0].x0) return zones[0].u0
@@ -45,7 +39,6 @@ export function xToU(zones: DrawnZone[], x: number): number {
   return zones[zones.length - 1].u1
 }
 
-/** u → x über die Gebiete */
 export function uToX(zones: DrawnZone[], u: number): number {
   if (zones.length === 0) return 0
   if (u <= zones[0].u0) return zones[0].x0
@@ -78,7 +71,6 @@ const FIELDS = ['n', 'p', 'WL', 'WV', 'WFn', 'WFp', 'E', 'phi', 'rho'] as const
 type Field = (typeof FIELDS)[number]
 const LOG: ReadonlySet<Field> = new Set(['n', 'p'])
 
-/** Profile über x auf das feste Raster über u legen */
 export function makeFrame(zones: DrawnZone[], pr: Profiles | null, scalars: Record<string, number> = {}): Frame {
   const N = FRAME_POINTS
   const u = new Float64Array(N)
@@ -106,7 +98,6 @@ function logArr(pr: Profiles, k: 'n' | 'p' | Field): Float64Array {
   return l
 }
 
-/** Zwischen zwei Bildern: k = 0 ist a, k = 1 ist b */
 export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
   if (k <= 0) return a
   if (k >= 1) return b
@@ -140,12 +131,10 @@ function lerpZones(a: DrawnZone[], b: DrawnZone[], k: number): DrawnZone[] {
   }))
 }
 
-/** Gedehnte RLZ: die gezeichnete Breite wächst mit √(U_D − U) */
 export function dilatedWidth(barrier: number, base = 0.11, ref = 0.75): number {
   return Math.min(0.34, Math.max(0.012, base * Math.sqrt(Math.max(barrier, 0) / ref)))
 }
 
-/** Wert eines Feldes an der Stelle u */
 export function frameAt(fr: Frame, field: Field, u: number): number {
   const N = fr.u.length
   const pos = Math.min(N - 1, Math.max(0, u * (N - 1)))

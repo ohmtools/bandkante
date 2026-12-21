@@ -1,31 +1,24 @@
-// Die Effekte K1.1 bis K5.15 (Abschnitt 9 bis 12): wo sie im Parameterraum liegen, woran die
-// Erkennung sie erkennt und wohin man schauen soll. Dieselben Parameter benutzen die Tests (jeder
-// Effekt ist allein über die Regler erreichbar) und die Anleitung. Texte stehen in
-// `src/messages.ts` unter dem Schlüssel des Effekts.
 import type { BipolarParams } from '@/lib/sims/bipolar'
 import type { CrystalParams } from '@/lib/sims/crystal'
 import type { JunctionParams } from '@/lib/sims/junction'
 import type { MosfetParams } from '@/lib/sims/mosfet'
 import type { Sim } from '@/lib/sims'
 
-/**
- * Wie der Effekt erkannt wird: als Fall, als Hinweis, als Vorgang in Zeitlupe (die Anleitung stellt
- * erst `before`, dann `patch` ein) oder in einem Diagramm der Messung.
- */
+/** process: the guide sets `before`, then `patch`; chart: seen in a chart of the measurement */
 export type EffectKind = 'case' | 'hint' | 'process' | 'chart'
 
 export type Effect<P> = {
   id: string
-  /** Schlüssel des Falls oder Hinweises, sonst ein eigener */
+  /** key of the case or hint, else its own */
   key: string
   kind: EffectKind
-  /** weitere Schlüssel, die derselbe Effekt trägt (Zener oder Lawine …) */
+  /** more keys that belong to the same effect */
   also?: string[]
   patch: Partial<P>
   before?: Partial<P>
   lens?: string
   chart?: string
-  /** Seiten im Skript; „derived“ und „beyond“ statt einer Seite */
+  /** pages of the script, "derived: …" or "beyond" */
   ref: string
 }
 
@@ -107,12 +100,10 @@ export const EFFECTS: { [K in Sim]: Effect<never>[] } = {
   mosfet: MOSFET_EFFECTS as Effect<never>[],
 }
 
-/** Der Effekt (K-Nummer) zu einem Fall oder Hinweis einer Simulation */
 export function effectOf(sim: Sim, key: string): Effect<never> | undefined {
   return EFFECTS[sim].find((e) => e.key === key || e.also?.includes(key))
 }
 
-/** Seitenangaben, wie im Skript; die Oberfläche übersetzt „S.“ und die beiden Sonderfälle */
 export type RefKind = { kind: 'pages'; text: string } | { kind: 'derived'; text: string } | { kind: 'beyond' }
 
 export function parseRef(ref: string): RefKind {

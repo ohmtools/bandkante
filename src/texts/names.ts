@@ -1,6 +1,3 @@
-// Namen der Konstanten (nach `base` im Register), ihrer Gruppen, der Größen (nach dem Schlüssel in
-// `src/lib/quantities.ts`) und der Voraussetzungen der zweiten Prüfung.
-
 export const constNamesDe: Record<string, string> = {
   q: 'Elementarladung',
   k: 'Boltzmann-Konstante',

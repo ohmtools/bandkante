@@ -1,9 +1,6 @@
-// Texte der Effekte, Fälle und Hinweise: Name und ein bis zwei Sätze für die Karte „Effekt“, die
-// Plakette und die Anleitung. Schlüssel: Simulation und Schlüssel der Erkennung.
 export type EffectText = { title: string; text: string }
 
 export const effectsDe: Record<string, EffectText> = {
-  // Halbleiter
   'crystal.freezeout': { title: 'Ausfrieren', text: 'k·T reicht nicht mehr für den Abstand zum Donatorniveau: Die Elektronen sitzen wieder an ihren Phosphoratomen, n < N_D, W_F liegt zwischen Donatorniveau und W_L.' },
   'crystal.exhaustion': { title: 'Störstellenerschöpfung', text: 'Alle Störstellen sind ionisiert, n ≈ N_D. Die Kurve n(T) bildet ein Plateau.' },
   'crystal.intrinsic': { title: 'Eigenleitung', text: 'n_i erreicht die Dotierung: n ≈ p, die Dotierung spielt keine Rolle mehr, W_F rückt in die Mitte. Kleine Bandlücke oder schwache Dotierung bringen das früher.' },
@@ -25,7 +22,6 @@ export const effectsDe: Record<string, EffectText> = {
   'crystal.lightOff': { title: 'Licht aus und an', text: 'Ausschalten lässt die Dichte exponentiell mit τ abklingen; Einschalten lässt sie mit derselben Zeitkonstante einschwingen.' },
   'crystal.photonWeak': { title: 'Photon zu schwach', text: 'Ist hν < W_g, wird nichts erzeugt. Im indirekten Halbleiter wird nur mit Hilfe eines Phonons absorbiert.' },
   'crystal.fieldLight': { title: 'Feld plus Licht', text: 'Die Drift zieht das Überschussprofil in Feldrichtung lang und staucht es gegen die Feldrichtung.' },
-  // pn-Übergang
   'junction.shortRegion': { title: 'Kurzes Bahngebiet', text: 'Viel kürzer als L: Das Minoritätenprofil wird eine Gerade bis zum Kontakt, in j_s steht die Weite statt L, es fließt mehr Strom.' },
   'junction.longRegion': { title: 'Langes Bahngebiet', text: 'Länger als L: Das Minoritätenprofil klingt exponentiell ab, bevor es den Kontakt erreicht.' },
   'junction.asymmetric': { title: 'Asymmetrischer Übergang', text: 'Die RLZ liegt fast ganz in der schwach dotierten Seite; der Strom besteht fast nur aus den Minoritäten, die dorthin injiziert werden.' },
@@ -53,7 +49,6 @@ export const effectsDe: Record<string, EffectText> = {
   'junction.schottky': { title: 'Schottky-Diode', text: 'Metall statt p-Gebiet: Den Strom tragen Elektronen, die über die Barriere ins Metall laufen (thermische Emission). Kleinere Schwelle, kaum Minoritäteninjektion, kaum Speicherladung, schnelles Schalten.' },
   'junction.measureUD': { title: 'U_D messen', text: 'Aufgetragen als 1/C_s² über U liegen die Werte auf einer Geraden; sie schneidet die U-Achse bei U_D.' },
   'junction.equilibrium': { title: 'Gleichgewicht', text: 'Diffusion und Drift heben sich auf: W_F ist ortskonstant, es fließt kein Strom.' },
-  // Bipolartransistor
   'bipolar.shortBase': { title: 'Kurze Basis', text: 'w_B ≪ L_n: Das Profil ist eine Gerade, fast alle Elektronen kommen durch, α_T ≈ 1, B ist groß.' },
   'bipolar.longBase': { title: 'Lange Basis', text: 'w_B ≳ L_n: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.' },
   'bipolar.profileEnds': { title: 'Endpunkte des Basisprofils', text: 'Beide Enden folgen dem Boltzmann-Faktor: links mit U_BE, rechts mit U_BC. Bei U_BC = 0 steht dort genau n_p0.' },
@@ -73,7 +68,6 @@ export const effectsDe: Record<string, EffectText> = {
   'bipolar.saturation': { title: 'Sättigung', text: 'Beide Übergänge in Durchlass: Das Basisprofil wird zum Trapez mit großer Speicherladung.' },
   'bipolar.cutoff': { title: 'Gesperrt', text: 'Beide Übergänge gesperrt: Beide Enden des Basisprofils liegen unter n_p0, es fließt kaum Strom.' },
   'bipolar.equilibrium': { title: 'Gleichgewicht', text: 'Ohne Spannungen: Bänder und Konzentrationen im Gleichgewicht, kein Strom.' },
-  // MOSFET
   'mosfet.surfaceStates': { title: 'Sechs Zustände unter dem Gate', text: 'Mit steigender U_GB: Akkumulation, Flachband, Verarmung, schwache Inversion, Schwelle (ψ_s = 2φ_b), starke Inversion.' },
   'mosfet.cutoff': { title: 'Sperrbereich, Unterschwelle', text: 'Unter U_th wächst I_D exponentiell, etwa eine Dekade je 80 mV, weil Elektronen die Barriere an der Source überwinden.' },
   'mosfet.substrate': { title: 'Substratdotierung', text: 'Höheres N_A erhöht U_th, die Verarmungszone wird schmaler.' },
@@ -182,7 +176,6 @@ export const effectsEn: Record<string, EffectText> = {
   'mosfet.subDiode': { title: 'Substrate diode conducts', text: 'Below about −0,6 V current flows even with the channel off, because the junction from substrate to drain is forward biased. A MOSFET blocks in one direction only.' },
 }
 
-/** Zustände unter dem Gate (K5.1) */
 export const surfaceDe: Record<string, string> = {
   accumulation: 'Akkumulation',
   flatband: 'Flachband',
@@ -200,8 +193,7 @@ export const surfaceEn: Record<string, string> = {
   strong: 'Strong inversion',
 }
 
-// pnp und pFET: dieselben Effekte mit Löchern statt Elektronen (und umgekehrt), gespiegelten Spannungen
-// und n-Substrat. Nur die Texte, die vom Träger oder vom Vorzeichen abhängen; die übrigen gelten so.
+// Only the texts that depend on the carrier or the sign: the others hold for pnp and pFET, too.
 export const effectsMirroredDe: Record<string, string> = {
   'bipolar.shortBase': 'w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1, B ist groß.',
   'bipolar.longBase': 'w_B ≳ L_p: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.',

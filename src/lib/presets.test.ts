@@ -12,20 +12,20 @@ import { MOSFET_INITIAL } from '@/lib/sims/mosfet'
 
 const INITIAL = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL }
 
-describe('Voreinstellungen', () => {
+describe('presets', () => {
   for (const sim of SIMS) {
     describe(sim, () => {
-      it('beginnen mit dem Ausgangszustand und sind ein paar wenige', () => {
+      it('start with the initial state and are only a few', () => {
         expect(PRESETS[sim][0].params).toEqual(INITIAL[sim])
         expect(PRESETS[sim].length).toBeGreaterThanOrEqual(4)
         expect(PRESETS[sim].length).toBeLessThanOrEqual(7)
       })
-      it('sind verschieden und werden wiedererkannt', () => {
+      it('differ and are recognised', () => {
         const ids = PRESETS[sim].map((p) => p.id)
         expect(new Set(ids).size).toBe(ids.length)
         for (const p of PRESETS[sim]) expect(presetOf(sim, p.params)).toBe(p.id)
       })
-      it('liegen in den Bereichen der Regler', () => {
+      it('lie within the ranges of the sliders', () => {
         for (const p of PRESETS[sim]) {
           for (const sp of PARAMS[sim]) {
             const v = p.params[sp.key]
@@ -40,7 +40,7 @@ describe('Voreinstellungen', () => {
         }
       })
       for (const p of PRESETS[sim]) {
-        it(`${p.id} zeigt ${p.expect}`, () => {
+        it(`${p.id} shows ${p.expect}`, () => {
           const model = MODELS[sim]
           expect(model.detect(model.evaluate(p.params, C), C).case).toBe(p.expect)
         })

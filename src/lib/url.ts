@@ -1,6 +1,3 @@
-// Zustand im Link (Abschnitt 7): alle Parameter, die gewählte Linse und die vom Standard
-// abweichenden Konstanten stehen in der Adresse. Fehlende oder ungültige Werte fallen auf den
-// Ausgangszustand bzw. den Standardwert zurück. Die Geschwindigkeit steht nicht im Link.
 import { DEF, withChanges, withinLimits, type Material } from '@/lib/constants'
 import { PARAMS } from '@/lib/params'
 import { SIMS, type Sim } from '@/lib/sims'
@@ -9,13 +6,13 @@ export type LinkState = {
   sim: Sim
   params: Record<string, unknown>
   lens: string | null
-  /** nur die Abweichungen vom Standard */
+  /** only those that differ from the defaults */
   constants: Record<string, number>
-  /** ob der Link Parameter enthielt (dann gelten genau seine Konstanten) */
+  /** the link names parameters: then exactly its constants apply */
   hasParams: boolean
 }
 
-/** Genau (liest sich als dieselbe Zahl), in der kürzeren Form: 0.03, 300, 4.5e14, 1e18 */
+/** The shorter of the two forms that read back as the same number: 0.03, 300, 4.5e14, 1e18 */
 function fmt(v: number): string {
   const plain = String(v)
   const exp = v.toExponential().replace('e+', 'e')
@@ -40,7 +37,6 @@ export function toHash(sim: Sim, params: Record<string, unknown>, lens: string |
   return `#${sp.toString()}`
 }
 
-/** Liest den Link; `initial` ist der Ausgangszustand der Simulation */
 export function fromHash(hash: string, initials: Record<Sim, Record<string, unknown>>): LinkState | null {
   const raw = hash.replace(/^#/, '')
   if (!raw) return null
@@ -50,7 +46,6 @@ export function fromHash(hash: string, initials: Record<Sim, Record<string, unkn
   if (!sim) return null
   const initial = initials[sim]
   const params: Record<string, unknown> = { ...initial }
-  // Zuerst die Konstanten: von ihnen (und vom Material) hängen die Grenzen der Spannungen ab
   const constants: Record<string, number> = {}
   for (const [k, s] of sp.entries()) {
     if (!k.startsWith('c.')) continue
@@ -72,7 +67,6 @@ export function fromHash(hash: string, initials: Record<Sim, Record<string, unkn
     } else {
       const v = Number(s)
       const material = typeof params.material === 'string' ? (params.material as Material) : undefined
-      // Spannungen: der Bereich des Reglers für das Material und die Konstanten des Links
       const lo = spec.kind === 'voltage' ? spec.fromPos(0, c, material) : (spec.low ?? spec.min)
       const hi = spec.kind === 'voltage' ? spec.fromPos(1, c, material) : spec.max
       const tol = 1e-9 * Math.max(Math.abs(lo), Math.abs(hi))

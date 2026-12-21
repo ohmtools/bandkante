@@ -19,8 +19,8 @@ const INITIALS = {
   mosfet: MOSFET_INITIAL,
 } as Record<Sim, Record<string, unknown>>
 
-describe('Zustand im Link', () => {
-  it('in die Adresse und zurück ergibt denselben Zustand', () => {
+describe('state in the link', () => {
+  it('there and back gives the same state', () => {
     for (const sim of SIMS) {
       const params = { ...INITIALS[sim] }
       for (const spec of PARAMS[sim]) {
@@ -40,17 +40,17 @@ describe('Zustand im Link', () => {
       }
     }
   })
-  it('kaputte Werte fallen auf den Ausgangszustand zurück', () => {
+  it('broken values fall back to the initial state', () => {
     const back = fromHash('#sim=junction&NA=abc&ND=1e30&T=-5&material=Unobtainium&c.Wg_Si=-3&c.foo=2', INITIALS)
     expect(back?.params).toEqual(JUNCTION_INITIAL)
     expect(back?.constants).toEqual({})
-    expect(fromHash('#sim=nichts', INITIALS)).toBeNull()
+    expect(fromHash('#sim=unknown', INITIALS)).toBeNull()
     expect(fromHash('', INITIALS)).toBeNull()
   })
 })
 
-describe('Konstanten', () => {
-  it('jeder Eintrag hat Einheit, Grenzen, Vertrauensbereich und Quelle', () => {
+describe('constants', () => {
+  it('every entry has a unit, limits, a trusted range and a source', () => {
     for (const d of DEFS) {
       expect(d.min, d.key).toBeLessThan(d.max)
       expect(d.value, d.key).toBeGreaterThanOrEqual(d.min)
@@ -63,7 +63,7 @@ describe('Konstanten', () => {
     }
   })
 
-  it('mit Standardwerten erscheint keine Warnung, in keinem Reglerzustand', () => {
+  it('no warning with the defaults, at any position of the sliders', () => {
     expect(valueWarnings(C)).toEqual([])
     for (const sim of SIMS) {
       for (const pos of [0, 0.5, 1]) {
@@ -74,7 +74,7 @@ describe('Konstanten', () => {
     }
   })
 
-  it('knapp außerhalb jedes Vertrauensbereichs erscheint eine Warnung', () => {
+  it('a warning just outside every trusted range', () => {
     for (const d of DEFS) {
       const outside = d.trust[1] * (d.trust[1] >= 0 ? 1.01 : 0.99) + (d.trust[1] === 0 ? 1e-6 : 0)
       const v = outside <= d.max ? outside : d.trust[0] * (d.trust[0] >= 0 ? 0.99 : 1.01)
@@ -83,12 +83,11 @@ describe('Konstanten', () => {
     }
   })
 
-  it('verletzte Reihenfolge der Schwellen warnt', () => {
+  it('thresholds in the wrong order warn', () => {
     expect(valueWarnings(withChanges({ thShort: 4 }))).toContain('thShort')
   })
 
-  it('innerhalb seiner Grenzen geändert ändert jede Konstante mindestens ein Ergebnis, ohne NaN', () => {
-    // Zustände, in denen jede Konstante wirkt
+  it('every constant changes at least one result within its limits, without NaN', () => {
     const probes: { sim: Sim; p: Record<string, unknown> }[] = [
       { sim: 'crystal', p: { ...CRYSTAL_INITIAL, light: 0.3, U: 5, T: 300 } },
       { sim: 'crystal', p: { ...CRYSTAL_INITIAL, ND: 1e15, T: 60 } },
@@ -139,8 +138,6 @@ describe('Konstanten', () => {
       }
     }
     const base = probes.map(({ sim, p }) => signature(sim, p, C))
-    // Schwellen der Erkennung ändern Fälle, keine Ergebnisse, die Grenzen der Regler nur, wohin man
-    // kommt (src/lib/limits.test.ts); R_V wirkt nur beim Umschalten (src/lib/transient.test.ts)
     for (const d of DEFS.filter((d) => d.group !== 'detection' && d.group !== 'limits' && d.key !== 'RV')) {
       const v = d.value === 0 ? 0.1 : d.value * (d.value > 0 ? 1.3 : 0.7)
       const v2 = Math.min(d.max, Math.max(d.min, v))
@@ -151,29 +148,27 @@ describe('Konstanten', () => {
         expect(allFinite(sig), `${d.key} in ${sim}`).toBe(true)
         if (sig.some((x, k) => Math.abs(x - base[i][k]) > 1e-9 * Math.abs(base[i][k]) + 1e-300)) differs = true
       })
-      expect(differs, `${d.key} ändert kein Ergebnis`).toBe(true)
+      expect(differs, `${d.key} changes no result`).toBe(true)
     }
   }, 60000)
 
-  it('Zurücksetzen stellt genau die Standardwerte her', () => {
+  it('a reset restores exactly the defaults', () => {
     expect(changed(withChanges({}))).toEqual([])
     expect(withChanges({})).toEqual(C)
   })
 
-  it('jede Voraussetzung der zweiten Prüfung hat einen Auslöser', () => {
+  it('every assumption of the second check can be violated, and the constants responsible are named', () => {
     const w = (sim: Sim, p: object, ch: Record<string, number>) => modelWarnings(sim, p as Record<string, unknown>, withChanges(ch)).map((x) => x.assumption)
     expect(w('junction', JUNCTION_INITIAL, { Wg_Si: 0.5, NL_Si: 1e21, NV_Si: 1e21 })).toContain('doping')
     expect(w('crystal', { ...CRYSTAL_INITIAL, ND: 1e16 }, { NL_Si: 1e15 })).toContain('boltzmann')
     expect(w('junction', JUNCTION_INITIAL, { Wg_Si: 0.5, NL_Si: 1e21, NV_Si: 1e21 })).toContain('barrier')
     expect(w('junction', { ...JUNCTION_INITIAL, Wn: 10e-4 }, { muMaxP_Si: 48000, muMinP_Si: 5500 })).toContain('collisions')
-    // Der Löser: ein nicht endliches Ergebnis zählt als Fehlschlag
     expect(violated('junction', { ...JUNCTION_INITIAL, NA: Number.NaN }, C)).toContain('solver')
-    // und die betroffenen Konstanten werden genannt
     const mw = modelWarnings('crystal', { ...CRYSTAL_INITIAL } as Record<string, unknown>, withChanges({ NL_Si: 1e15, q: 1.7e-19 }))
     expect(mw.find((x) => x.assumption === 'boltzmann')?.constants).toEqual(['NL_Si'])
   })
 
-  it('Boltzmann beim pnp und pFET mit den gespiegelten Bändern (p-Emitter gegen N_V, n-Substrat gegen N_L)', () => {
+  it('Boltzmann for pnp and pFET with mirrored bands (p emitter against N_V, n substrate against N_L)', () => {
     const c = withChanges({ NV_Si: 5e18 })
     expect(violated('bipolar', { ...BIPOLAR_INITIAL, type: 'pnp', NE: 1e18 }, c)).toContain('boltzmann')
     expect(violated('bipolar', { ...BIPOLAR_INITIAL, type: 'npn', NE: 1e18 }, c)).not.toContain('boltzmann')
@@ -183,8 +178,8 @@ describe('Konstanten', () => {
   })
 })
 
-describe('Geschwindigkeit', () => {
-  it('„Automatisch anpassen“ hält die Hauptzeit für jede Lebensdauer und Basisweite zwischen 0,15 und 2 s', () => {
+describe('speed', () => {
+  it('"Adjust automatically" keeps the main time between 0.15 and 2 s for every lifetime and base width', () => {
     for (let i = 0; i <= 40; i++) {
       const tau0 = 10 ** (-8 + (4 * i) / 40)
       const s = evaluateJunction({ ...JUNCTION_INITIAL, tau0 }, C, { quick: true })
@@ -200,7 +195,7 @@ describe('Geschwindigkeit', () => {
       expect(s.tauMain * slow).toBeLessThanOrEqual(SCREEN_MAX)
     }
   })
-  it('die Standardwerte lassen einen Vorgang in ein bis zwei Sekunden ablaufen', () => {
+  it('with the defaults a process takes one to two seconds', () => {
     const j = evaluateJunction(JUNCTION_INITIAL, C, { quick: true })
     expect(processScreenTime(j.tauMain, DEFAULT_TEMPO.junction.slow)).toBeGreaterThan(1)
     expect(processScreenTime(j.tauMain, DEFAULT_TEMPO.junction.slow)).toBeLessThan(2)

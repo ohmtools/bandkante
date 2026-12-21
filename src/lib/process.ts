@@ -1,7 +1,3 @@
-// Ein Vorgang nach jeder Änderung (Abschnitt 7, „Bewegung und Zeitlupe“): Das Bild gleitet vom
-// gezeigten in den neuen Zustand, mit der Hauptzeit der Simulation (Lebensdauer, Laufzeit). Wo eine
-// echte Diffusion in der Zeit zählt (Speicherladung, Licht aus und an), kommen die Profile aus den
-// gespeicherten Lösungen. Das Bild ist eine reine Funktion der Simulationszeit t.
 import { frameAt as fieldAt, lerpFrame, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
 import { SNAP_POINTS, currentAt, snapAt, type Transient, type TransientStart } from '@/lib/transient'
@@ -9,18 +5,13 @@ import { SNAP_POINTS, currentAt, snapAt, type Transient, type TransientStart } f
 export type Process = {
   from: Frame
   to: Frame
-  /** Hauptzeit in s (echte Zeit) */
+  /** s of real time, like `duration` */
   tau: number
-  /** Ende des Vorgangs in echter Zeit */
   duration: number
   transient: Transient | null
-  /**
-   * wo die gespeicherten Profile im Bild liegen: Gebiet, Anfang (am RLZ-Rand) und Ende in u. Mit
-   * `zone` folgen Anfang und Ende dieser Zone des gezeigten Bildes (die Ränder gleiten mit),
-   * `reversed` heißt: der RLZ-Rand ist das rechte Ende der Zone.
-   */
+  /** where the stored profiles lie on screen, u0 at the depletion edge */
   regions: Region[]
-  /** ein anderes Bauelement: das Bild blendet einmal über */
+  /** another device: the whole picture fades over once */
   crossfade: boolean
 }
 
@@ -28,31 +19,29 @@ export type Region = {
   key: string
   u0: number
   u1: number
+  /** the ends follow this zone of the shown frame; `reversed`: the depletion edge is its right end */
   zone?: number
   reversed?: boolean
   major0: number
   minor0: number
   minorField: 'n' | 'p'
-  /** U_T: die Quasi-Fermi-Niveaus folgen den Dichten */
+  /** if set, the quasi-Fermi levels follow the densities */
   UT?: number
 }
 
-/** Anteil am Ende eines Vorgangs, in dem die gespeicherte Lösung (logarithmisch) in den Endzustand übergeht */
+/** last share of a process in which the stored solution fades into the final state */
 const BLEND = 0.15
 
-/** Wie weit die gespeicherte Lösung zur Zeit t schon in den Endzustand übergegangen ist (0 bis 1) */
 function blendAt(p: Process, t: number): number {
   return Math.min(1, Math.max(0, (t / p.duration - (1 - BLEND)) / BLEND))
 }
 
-/** Vorgänge, die kürzer als ein Bild sind, springen; danach steht der Endzustand */
 export function makeProcess(from: Frame, to: Frame, tau: number, opts: Partial<Process> = {}): Process {
   const transient = opts.transient ?? null
   const duration = transient ? transient.duration : Math.max(0, 5 * tau)
   return { from, to, tau, duration, transient, regions: opts.regions ?? [], crossfade: opts.crossfade ?? false }
 }
 
-/** Anteil des Wegs zur Zeit t (exponentielle Annäherung mit der Hauptzeit) */
 export function progress(p: Process, t: number): number {
   if (p.duration <= 0 || t >= p.duration) return 1
   if (t <= 0) return 0
@@ -60,12 +49,6 @@ export function progress(p: Process, t: number): number {
   return (1 - Math.exp(-t / p.tau)) / (1 - Math.exp(-p.duration / p.tau))
 }
 
-/**
- * Wie weit Bänder und Zonen sind: beim pn-Übergang mit Speicherphase nach der Spannung am Übergang
- * aus der gespeicherten Lösung (sie bleibt in Durchlass, bis die Ladung am Rand abgebaut ist), sonst
- * exponentiell mit der Hauptzeit. Ohne Speicherphase setzt die ideale Quelle U_j im ersten Schritt:
- * danach zu richten hieße springen statt gleiten.
- */
 export function zoneProgress(p: Process, t: number): number {
   const uj = p.transient?.uj
   const storage = !!uj && uj.length > 1 && Math.abs(uj[1] - uj[uj.length - 1]) > 1e-9
@@ -77,7 +60,6 @@ export function zoneProgress(p: Process, t: number): number {
   return Math.min(1, Math.max(0, (u - a) / (b - a)))
 }
 
-/** Das gezeigte Bild zur Zeit t */
 export function shownFrame(p: Process, t: number): Frame {
   if (t >= p.duration) return p.to
   if (t <= 0 && !p.transient) return p.from
@@ -92,8 +74,6 @@ export function shownFrame(p: Process, t: number): Frame {
     WFp: Float64Array.from(base.WFp),
     scalars: { ...base.scalars },
   }
-  // Gegen Ende geht die gespeicherte Lösung im Logarithmus in den Endzustand über: der Rest des
-  // Abklingens springt sonst auf der logarithmischen Achse um Dekaden
   const w = blendAt(p, t)
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
@@ -112,9 +92,6 @@ export function shownFrame(p: Process, t: number): Frame {
       const a = Math.floor(pos)
       const b = Math.min(SNAP_POINTS - 1, a + 1)
       const ex = snap[a] + (snap[b] - snap[a]) * (pos - a)
-      // Unter Sperr ist der Überschuss am RLZ-Rand fast −minor0: die Summe löscht sich zu 0 (oder
-      // Rundungsrauschen) aus, die Dichte fiele um Dutzende Dekaden und W_F um viele eV. Untergrenze:
-      // die kleinere der beiden stationären Dichten davor und danach (dazwischen liegt die Lösung)
       const minorField = r.minorField
       const floor = Math.max(Math.min(p.from[minorField][i], p.to[minorField][i]), 1e-300)
       const minorT = Math.max(r.minor0 + ex, floor)
@@ -127,7 +104,7 @@ export function shownFrame(p: Process, t: number): Frame {
       const pp = Math.exp((1 - w) * Math.log(pT) + w * Math.log(pB))
       fr.n[i] = n
       fr.p[i] = pp
-      // Die Quasi-Fermi-Niveaus folgen den Dichten: W_Fn = W_L − U_T·ln(N_L/n) bei festem W_L
+      // W_Fn = W_L − U_T·ln(N_L/n) at fixed W_L
       if (r.UT) {
         fr.WFn[i] = base.WFn[i] + r.UT * Math.log(n / nB)
         fr.WFp[i] = base.WFp[i] - r.UT * Math.log(pp / pB)
@@ -140,7 +117,6 @@ export function shownFrame(p: Process, t: number): Frame {
   return fr
 }
 
-/** Ein Wert des Bildes zur Zeit t (für die Plaketten), ohne das ganze Bild zu rechnen */
 export function shownScalar(p: Process, key: string, t: number): number {
   if (p.transient && key === 'j' && t < p.duration) {
     const w = blendAt(p, t)
@@ -158,11 +134,7 @@ export function shownScalar(p: Process, key: string, t: number): number {
 
 export { fieldAt }
 
-/**
- * Der gezeigte Stand eines laufenden Vorgangs mit gespeicherter Lösung als Anfang des nächsten: der
- * Überschuss je Gebiet (wie gezeigt, auch im Übergang in den Endzustand), Strom und U_j. Ohne
- * gespeicherte Lösung oder nach dem Ende nichts: dann beginnt der nächste im stationären Zustand.
- */
+/** The state shown at t as the start of the process that replaces this one */
 export function transientStart(p: Process, t: number): TransientStart | undefined {
   const tr = p.transient
   if (!tr || t >= p.duration) return undefined
@@ -176,8 +148,6 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
       snaps[r.key] = snap
       continue
     }
-    // Wie in shownFrame: gegen Ende im Logarithmus der Dichte zum Endzustand hin (die Zonen stehen
-    // dann schon praktisch am Ziel)
     const z = r.zone !== undefined ? p.to.zones[r.zone] : null
     const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
     const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
@@ -192,11 +162,7 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
   return { snaps, j: shownScalar(p, 'j', tt), uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined }
 }
 
-/**
- * Die Uhr einer Simulation: t ist die echte Zeit seit Beginn des letzten Vorgangs, `phase` die
- * Teilchenzeit (Bildschirmzeit mal Faktor). Pause hält beide an; ein Schritt bewegt beide um die
- * Schrittweite. Zurück geht es bis kurz vor Beginn des letzten Vorgangs.
- */
+/** t: real time in s since the last process began; phase: screen time times factor, moves the particles */
 export class Clock {
   t = 0
   phase = 0
@@ -212,7 +178,7 @@ export class Clock {
     for (const fn of this.listeners) fn()
   }
 
-  /** Ein Bild weiter: dt Bildschirmzeit in s */
+  /** dtScreen in s */
   advance(dtScreen: number, slow: number, factor: number, still: boolean) {
     if (this.paused) return
     this.t += dtScreen / slow
@@ -220,12 +186,7 @@ export class Clock {
     this.emit()
   }
 
-  /**
-   * Ein Schritt um die Schrittweite (Bildschirmzeit), vor oder zurück. Vor dem Beginn zeigt das Bild
-   * den Zustand davor, nach dem Ende den Endzustand; die Uhr selbst wird nicht begrenzt, damit n
-   * Schritte vor und n zurück genau dasselbe Bild ergeben. Mit `still` (reduzierte Bewegung) stehen
-   * die Teilchen, nur der Vorgang macht den Schritt.
-   */
+  /** `still` (reduced motion): only the process steps, the particles stand */
   step(dir: 1 | -1, stepScreen: number, slow: number, factor: number, still = false) {
     this.paused = true
     this.t += (dir * stepScreen) / slow
@@ -238,20 +199,17 @@ export class Clock {
     this.emit()
   }
 
-  /** Ein neuer Vorgang beginnt bei 0 (in der Pause bleibt er dort stehen) */
   restart() {
     this.t = 0
     this.emit()
   }
 
-  /** Echtzeit oder reduzierte Bewegung: gleich ans Ende */
   finish(duration: number) {
     this.t = Math.max(this.t, duration)
     this.emit()
   }
 }
 
-/** Ein Wert eines Feldes an u zur Zeit t */
 export function valueAt(p: Process, t: number, field: 'n' | 'p' | 'WL' | 'WV' | 'WFn' | 'WFp' | 'E' | 'phi' | 'rho', u: number): number {
   return fieldAt(shownFrame(p, t), field, u)
 }

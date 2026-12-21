@@ -1,6 +1,3 @@
-// Welche Teilchen jede Simulation zeigt: Mengen am Ort (Majoritäten, Minoritäten) und Ströme
-// (Injektion mit Rekombination, Generation, Elektronen von Kontakt zu Kontakt). Die Zahlen folgen
-// den berechneten Dichten (Lupe: Logarithmus) und Strömen; die Wege und Orte dem Bild.
 import type { Frame } from '@/lib/frame'
 import { frameAt, xToU } from '@/lib/frame'
 import { dotsFor, type Leg, type Plan, type Population, type Pt, type Stream } from '@/lib/particles'
@@ -18,14 +15,13 @@ function rnd(n: number): number {
   return (x >>> 0) / 4294967296
 }
 
-/** Zahl gleichzeitiger Teilchen eines Stroms aus der Stromdichte, logarithmisch */
 function streamCount(j: number, ref = 1e-12, per = 1.1, max = 14): number {
   const a = Math.abs(j)
   if (!(a > ref)) return 0
   return Math.min(max, per * Math.log10(a / ref))
 }
 
-/** Tempo einer Drift (Breiten je s) aus einer Geschwindigkeit, logarithmisch */
+/** v in cm/s, result in widths per second */
 function driftSpeed(v: number): number {
   const a = Math.abs(v)
   if (a < 1) return 0
@@ -42,8 +38,6 @@ function meanOver(fr: Frame, field: 'n' | 'p', u0: number, u1: number): number {
   return Math.exp(s / k)
 }
 
-// --- Halbleiter -----------------------------------------------------------------------------
-
 export function crystalPlan(s: CrystalState, fr: Frame): Plan {
   const prm = s.params
   if (prm.material === 'SiO2') return { pops: [], streams: [] }
@@ -51,9 +45,6 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
   const intrinsic = s.mat.ni > 0.3 * Math.abs(prm.ND - prm.NA)
   const n = s.eq.n
   const p = s.eq.p
-  // Eigenleitung: Elektronen und Löcher als Paare an denselben Plätzen. Die Majorität behält dabei ihre
-  // Plätze (11 für Elektronen, 13 für Löcher), nur die wenigen Minoritäten ziehen um; sonst sprängen an
-  // der Schwelle alle Punkte
   const seedE = nType || !intrinsic ? 11 : 13
   const seedH = !nType || !intrinsic ? 13 : 11
   const pops: Population[] = [
@@ -83,21 +74,19 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
     },
   ]
   const streams: Stream[] = []
-  // thermische Generation und Rekombination: ein Paar entsteht, läuft auseinander und wieder zusammen
   streams.push(blink('gr', 0.5, 0.5, 0.45, 1, 0.08))
   if (s.lightOn) {
     const center = prm.lamp
     const half = s.coneHalf
     const ex = fr.scalars.excess ?? s.maxExcess
     const count = Math.min(10, Math.max(1, 1.2 * Math.log10(Math.max(ex, 1e8) / 1e8)))
-    // Drift verschiebt den Ort der Rekombination in Feldrichtung
     const shift = Math.max(-0.25, Math.min(0.25, prm.U / 40))
     streams.push(blink('light', center, half, 0.06, count, 0.35, shift))
   }
   return { pops, streams }
 }
 
-/** Paare: entstehen in [c − half, c + half], laufen auseinander und rekombinieren wieder */
+/** Pairs created within center ± half that run apart and recombine */
 function blink(id: string, center: number, half: number, spread: number, count: number, rate: number, shift = 0): Stream {
   return {
     id,
@@ -116,8 +105,6 @@ function blink(id: string, center: number, half: number, spread: number, count: 
     },
   }
 }
-
-// --- pn-Übergang ----------------------------------------------------------------------------
 
 export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   const prm = s.params
@@ -138,20 +125,14 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   void js
   const diffN = s.j.diffN
   const diffP = s.j.diffP
-  // Injektion in Durchlass: Elektronen vom rechten Kontakt rekombinieren im p-Gebiet mit Löchern vom
-  // linken; Löcher entsprechend im n-Gebiet. Der Ort folgt dem Profil (e-Funktion mit L).
   const Lp = Math.min(1, s.p.L / s.p.wNeutral) * (zp.u1 - zp.u0)
   const Ln = Math.min(1, s.n.L / s.n.wNeutral) * (zn.u1 - zn.u0)
   if (!prm.metal && diffP > 0) streams.push(recStream('injP', streamCount(diffP), contactR, contactL, (k) => Math.max(zp.u0 + 0.01, a - Lp * -Math.log(1 - 0.9 * rnd(k)))))
-  // Schottky: der Strom sind Elektronen, die über die Barriere ins Metall laufen (rückwärts aus dem
-  // Metall heraus); die Löcherinjektion zeigt nur ihren echten, winzigen Anteil daran
   const therm = s.j.therm
   if (prm.metal && therm !== 0) {
     const metalEdge: Pt = { u: a, v: 0.5 }
     streams.push(therm > 0 ? flowStream('therm', streamCount(therm), contactR, metalEdge, 'e') : flowStream('therm', streamCount(therm), metalEdge, contactR, 'e'))
   }
-  // Bei der Schottky-Diode tragen die Elektronen fast den ganzen Strom: Löcher und RLZ bekommen nur
-  // ihren Anteil an den Teilchen (beim pn-Übergang jeder Anteil nach seinem Logarithmus)
   const total = Math.max(Math.abs(s.j.total), 1e-300)
   const share = (j: number, own: number) => (prm.metal ? streamCount(s.j.total) * Math.min(1, Math.abs(j) / total) : own)
   const injN = share(diffN, streamCount(diffN))
@@ -159,7 +140,6 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   const rlzN = share(s.j.rlz, streamCount(s.j.rlz, 1e-12, 0.8, 6))
   if (s.j.rlz > 0 && rlzN > 0) streams.push(recStream('rlz', rlzN, contactR, contactL, (k) => a + (b - a) * rnd(k)))
   if (s.j.tunnel > 0) streams.push(recStream('tunnel', streamCount(s.j.tunnel, 1e-9, 1.4), contactR, contactL, (k) => a + (b - a) * (0.4 + 0.2 * rnd(k))))
-  // Sperr: Generation in der RLZ (und Durchbruch), Licht
   const gen = Math.abs(Math.min(0, s.j.rlz)) + Math.abs(Math.min(0, diffN + diffP))
   const genN = share(gen, streamCount(gen, 1e-12, 0.6, 4))
   if (prm.U < 0 && gen > 0 && genN > 0) streams.push(genStream('gen', genN, () => a + (b - a) * 0.5, a, b, contactL, contactR))
@@ -189,7 +169,6 @@ function recStream(id: string, count: number, eFrom: Pt, hFrom: Pt, at: (k: numb
   }
 }
 
-/** Träger einer Art laufen von einem Kontakt zum anderen (Majoritäten, kein Partner) */
 function flowStream(id: string, count: number, from: Pt, to: Pt, kind: 'e' | 'h'): Stream {
   return {
     id,
@@ -220,9 +199,6 @@ function genStream(id: string, count: number, at: (k: number) => number, a: numb
   }
 }
 
-// --- Bipolartransistor ------------------------------------------------------------------------
-
-/** Anteil, der sichtbar rekombiniert: mindestens 1 von 20 */
 export function shownRecombination(alphaT: number): { shown: number; real: number; exaggerated: boolean } {
   const real = Math.max(0, Math.min(1, 1 - alphaT))
   const shown = Math.max(real, 0.05)
@@ -266,7 +242,6 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
         const enterBase = forward ? zb.u0 : zb.u1
         const leaveBase = forward ? zb.u1 : zb.u0
         if (recombines) {
-          // Ort nach dem Profil: bei langer Basis nahe am Emitter
           const xi = rnd(slot + 13)
           const d = Math.min(1, -L * Math.log(1 - xi * (1 - Math.exp(-1 / L))))
           const r: Pt = { u: enterBase + (leaveBase - enterBase) * d, v: v + 0.1 }
@@ -279,7 +254,6 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
       },
       recAt: false,
     })
-    // ② Löcher aus der Basis in den Emitter (übertrieben oft) und ④ Paare in der BC-RLZ
     streams.push({
       id: 'two',
       count: 1,
@@ -321,9 +295,7 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
   return { pops, streams }
 }
 
-// --- MOSFET ---------------------------------------------------------------------------------
-
-/** Oberfläche des Halbleiters bei einem Drittel der Höhe */
+/** Share of the height where the surface of the semiconductor lies */
 export const SURFACE = 1 / 3
 
 export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
@@ -333,7 +305,6 @@ export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
   const car: 'e' | 'h' = nfet ? 'e' : 'h'
   const sub: 'e' | 'h' = nfet ? 'h' : 'e'
   const top = SURFACE + 0.04
-  // Kontakte von Source und Drain: die Mitte ihrer Flächen an der Oberfläche (draw/device.ts)
   const sourcePad: Pt = { u: WELL * 0.45, v: SURFACE }
   const drainPad: Pt = { u: 1 - WELL * 0.45, v: SURFACE }
   const pops: Population[] = [
@@ -341,8 +312,6 @@ export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
     { id: 'D', kind: car, u0: 1 - WELL + 0.02, u1: 0.98, v0: top, v1: 0.62, count: 7, drift: 0, enter: 'right', from: drainPad },
     { id: 'B', kind: sub, u0: 0.03, u1: 0.97, v0: 0.72, v1: 0.95, count: 9, drift: 0, enter: 'left', from: { u: 0.5, v: 1 } },
   ]
-  // Akkumulation: Löcher unter dem Gate. Immer im Plan (sonst 0), damit sie aus dem Substrat kommen und
-  // dorthin gehen statt aufzutauchen und zu verschwinden
   const st = s.cross?.state
   pops.push({ id: 'acc', kind: sub, u0: WELL, u1: 1 - WELL, v0: top, v1: top + 0.06, count: st === 'accumulation' ? 6 : 0, drift: 0, enter: 'left', from: { u: 0.5, v: 1 } })
   const streams: Stream[] = []
@@ -358,7 +327,6 @@ export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
       rate: 0.3,
       legs: (slot) => {
         const v = top + 0.015 + 0.03 * rnd(slot)
-        // vom Kontakt der Source durch die Wanne, den Kanal entlang und in den Kontakt des Drains
         const a: Pt = sourcePad
         const b: Pt = drainPad
         const ia: Pt = { u: WELL * 0.5, v: top + 0.08 }

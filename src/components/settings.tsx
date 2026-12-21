@@ -11,7 +11,6 @@ import { getLocale, locales, m, setLocale } from '@/i18n'
 import { REPO_URL } from '@/lib/app'
 
 
-/** Allgemein, der erste Abschnitt der Einstellungen: Sprache und Installation. */
 export function GeneralSettings({ prompt }: { prompt: InstallPrompt }) {
   return (
     <>
@@ -38,7 +37,6 @@ export function GeneralSettings({ prompt }: { prompt: InstallPrompt }) {
   )
 }
 
-/** Über, der letzte Abschnitt: Logo, Name, Version, Quellcode. */
 export function AboutSettings() {
   return (
     <Group>
@@ -52,7 +50,6 @@ export function AboutSettings() {
   )
 }
 
-// Eine Gruppe: ein Titel über ihren Bedienelementen, Linien zwischen den Gruppen, 24 px um jede
 function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 py-6 first:pt-2 compact:first:pt-4">

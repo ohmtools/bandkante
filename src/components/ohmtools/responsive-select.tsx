@@ -15,10 +15,6 @@ import { useStep } from "@/lib/ohmtools/steps";
 
 export type ResponsiveSelectItem<Value extends string> = { value: Value; label: ReactNode };
 
-// A field with a fixed list of options (DESIGN.md, "Which popup"): the same
-// trigger everywhere; its list is a drawer from the bottom with 44px rows on
-// phones and the select's popup from compact on. Picking closes it; so do a
-// swipe down, a press outside and Esc, which change nothing.
 export function ResponsiveSelect<Value extends string>({
   id,
   value,
@@ -33,7 +29,6 @@ export function ResponsiveSelect<Value extends string>({
   value: Value | null;
   onValueChange: (value: Value) => void;
   items: readonly ResponsiveSelectItem<Value>[];
-  // The drawer's heading on phones (usually the field's label).
   title: string;
   placeholder?: ReactNode;
   disabled?: boolean;
@@ -51,7 +46,6 @@ export function ResponsiveSelect<Value extends string>({
         }}
         items={items}
         disabled={disabled}
-        // Phones: the trigger opens the drawer instead of the popup.
         {...(narrow && {
           open: false,
           onOpenChange: (open: boolean) => {

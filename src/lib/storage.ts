@@ -1,6 +1,3 @@
-// Lokal gemerkt (Abschnitt 7): offene Seitenleisten, gewählte Linse und Diagramm, geänderte
-// Konstanten und die Geschwindigkeiten je Simulation. Ohne Speicher (privater Modus) bleibt alles
-// beim Standard.
 import { APP_SLUG } from '@/lib/app'
 
 const PREFIX = `${APP_SLUG}:`
@@ -20,7 +17,7 @@ export function save(key: string, value: unknown) {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
   } catch {
-    /* Speicher nicht verfügbar */
+    /* no storage, e.g. private mode */
   }
 }
 

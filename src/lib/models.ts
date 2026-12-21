@@ -1,5 +1,3 @@
-// Die vier Modelle ohne Oberfläche: dieselben reinen Funktionen wie auf der Werkbank, für Rechnungen
-// außerhalb von React (Web Worker, Tests).
 import type { Constants } from '@/lib/constants'
 import { detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
 import type { Detected } from '@/lib/sims/common'

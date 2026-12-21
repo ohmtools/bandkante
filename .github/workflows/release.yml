@@ -1,24 +1,11 @@
 name: Release
 
-# Von Hand gestartet: Actions → Release → „Run workflow“ auf main. Veröffentlichte
-# Releases sind unveränderlich, deshalb bereitet dieser Workflow das Release als
-# Entwurf vor, veröffentlicht wird es von Hand:
-# 1. setzt die Version: „current“ nimmt die aus package.json (der Pre-Commit-Hook
-#    erhöht sie bei jedem Commit) oder, wenn es sie schon als Release gibt, die
-#    nächste Patch-Version; „patch“, „minor“ und „major“ erhöhen sie
-# 2. Lint, Tests, Build; erst danach werden der Versions-Commit (falls nötig) und
-#    der Tag gepusht, und der Build kommt als ZIP an einen Release-Entwurf
-# 3. das Container-Image (Build + static-web-server) in der GitHub Container
-#    Registry als ghcr.io/<owner>/<repo>
-# 4. verlinkt den fertigen Entwurf in der Zusammenfassung des Laufs: dort die
-#    Beschreibung schreiben und „Publish release“ drücken
-# Eine Version mit Bindestrich (1.3.0-rc.1, in package.json gesetzt) ist ein
-# Pre-release: kein „latest“-Image.
+# Published releases are immutable: this prepares a draft, a person publishes it.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: current = Version aus package.json
+        description: current = version in package.json
         type: choice
         default: current
         options: [current, patch, minor, major]
@@ -34,8 +21,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       sha: ${{ steps.push.outputs.sha }}
     steps:
-      # Das Repository nutzt SHA-256 für Git-Objekte; actions/checkout kann das nicht holen,
-      # git selbst erkennt das Format beim Klonen.
+      # actions/checkout cannot fetch a SHA-256 repository; git clone detects the object format.
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
@@ -46,37 +32,36 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Version setzen
+      - name: Set the version
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
           BUMP: ${{ inputs.version }}
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::error::Releases gibt es nur von main"
+            echo "::error::Releases are made from main only"
             exit 1
           fi
           current() { echo "v$(node -p 'require("./package.json").version')"; }
-          # Der Commit, auf den ein Tag auf GitHub zeigt; leer, wenn es den Tag nicht gibt
-          tagged() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
-          raise() { npm version "$1" --no-git-tag-version > /dev/null; }
+          commit_of_tag() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
+          bump_version() { npm version "$1" --no-git-tag-version > /dev/null; }
 
-          [ "$BUMP" = current ] || raise "$BUMP"
+          [ "$BUMP" = current ] || bump_version "$BUMP"
           tag="$(current)"
-          at="$(tagged "$tag")"
+          at="$(commit_of_tag "$tag")"
           if [ "$BUMP" = current ] && [ "$at" = "$(git rev-parse HEAD)" ]; then
-            # Getaggt, aber vor dem Release abgebrochen: damit weitermachen
+            # Tagged by a run that failed before its release: carry on with that tag.
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-              echo "::error::$tag hat schon ein Release oder einen Entwurf und main hat nichts Neues"
+              echo "::error::$tag already has a release or a draft and main has nothing new"
               exit 1
             fi
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
-            raise patch
+            bump_version patch
             tag="$(current)"
-            at="$(tagged "$tag")"
+            at="$(commit_of_tag "$tag")"
           fi
           if [ -n "$at" ] && [ "$at" != "$(git rev-parse HEAD)" ]; then
-            echo "::error::$tag gibt es schon"
+            echo "::error::$tag already exists"
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -87,9 +72,9 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ vars.BASE_PATH || '/' }}
-      # Mit GITHUB_TOKEN gepusht, startet also keinen weiteren Workflow; main und Tag
-      # gehen nur zusammen durch (main ist inzwischen weiter: Release neu starten).
-      - name: Version und Tag pushen
+      # Pushed with GITHUB_TOKEN, so it starts no other workflow. Fails when main has moved on
+      # meanwhile: run the release again.
+      - name: Push version and tag together
         id: push
         env:
           TAG: ${{ steps.version.outputs.tag }}
@@ -105,7 +90,7 @@ jobs:
           git tag -f "$TAG"
           git push --atomic origin "${refs[@]}"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Release-Entwurf mit dem Build als ZIP anlegen
+      - name: Create the release draft with the build as a ZIP
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -119,15 +104,12 @@ jobs:
             --draft --verify-tag --title "$TAG" --generate-notes $pre
 
   image:
-    # Erst veröffentlichen, wenn Lint und Tests oben durchgelaufen sind
     needs: assets
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      # Das Repository nutzt SHA-256 für Git-Objekte; actions/checkout kann das nicht holen,
-      # git selbst erkennt das Format beim Klonen.
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
@@ -145,14 +127,13 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
-          # v1.2.3 → Tags v1.2.3, 1.2.3, 1.2; „latest“ nur für reguläre Releases (kein Pre-release)
           tags: |
             type=raw,value=${{ needs.assets.outputs.tag }}
             type=semver,pattern={{version}},value=${{ needs.assets.outputs.tag }}
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.assets.outputs.tag }}
           flavor: |
             latest=${{ !contains(needs.assets.outputs.tag, '-') }}
-          # github.sha ist der Commit vor dem Versions-Commit
+          # Not github.sha: that is the commit before the version commit.
           labels: |
             org.opencontainers.image.revision=${{ needs.assets.outputs.sha }}
       - uses: docker/build-push-action@v7
@@ -164,23 +145,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             BASE_PATH=${{ vars.BASE_PATH || '/' }}
-          # Ohne Provenance-Attestation: sonst zeigt ghcr Index, Image und Attestation als
-          # drei Versionen
+          # With the attestation ghcr lists index, image and attestation as three versions.
           provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   draft:
-    # Zuletzt: der Link erscheint erst, wenn ZIP und Image beide da sind
     needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:
-      # Entwürfe sieht nur, wer schreiben darf
+      # Only who may write sees drafts.
       contents: write
     steps:
-      - env:
+      - name: Link the draft now that ZIP and image are both there
+        env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.assets.outputs.tag }}
         run: |
           url="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
-          echo "### [Beschreibung von $TAG schreiben und veröffentlichen](${url/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
+          echo "### [Write the description of $TAG and publish it](${url/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"

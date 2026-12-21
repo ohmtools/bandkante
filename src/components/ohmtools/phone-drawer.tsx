@@ -3,8 +3,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 
-// The ways a person leaves a popup without choosing anything: a swipe down,
-// a press outside, Esc, the back gesture, the close button.
+// Base UI's reasons for leaving without choosing anything.
 const DISMISS = new Set([
   "swipe",
   "outside-press",
@@ -14,16 +13,10 @@ const DISMISS = new Set([
   "close-press",
 ]);
 
-// What leaving a popup that way does (DESIGN.md, "Popups"):
-// - "close": it closes. For popups where closing loses nothing: a menu, a
-//   popover, a selection, an editor whose changes apply at once.
-// - a function: the popup's Cancel, run without asking.
-// - "block": nothing. The popup has no Cancel and waits for its buttons.
 export type Dismiss = "close" | "block" | (() => void);
 
 type ChangeDetails = { reason: string; cancel: () => void };
 
-// An `onOpenChange` for a Base UI popup root that applies `dismiss`.
 export function dismissible(
   dismiss: Dismiss,
   onOpenChange: (open: boolean) => void,
@@ -40,7 +33,6 @@ export function dismissible(
   };
 }
 
-// Open state for a popup that may be controlled (`open` given) or not.
 export function useOpenState(
   open: boolean | undefined,
   onOpenChange: ((open: boolean) => void) | undefined,
@@ -56,11 +48,6 @@ export function useOpenState(
   ];
 }
 
-// A drawer from the bottom: every popup's container on phones (DESIGN.md,
-// "Elements by step"). The swipe handle shows only where a swipe closes it.
-// The content starts 16px under the handle and scrolls inside the drawer;
-// `footer` holds the buttons, stacked full width at 44px, the main one on
-// top (put it last, as in a dialog's footer).
 export function PhoneDrawer({
   open,
   onOpenChange,
@@ -77,7 +64,6 @@ export function PhoneDrawer({
   onOpenChange: (open: boolean) => void;
   dismiss: Dismiss;
   title: ReactNode;
-  // The content shows its own heading; the title is for screen readers.
   titleHidden?: boolean;
   description?: ReactNode;
   initialFocus?: React.ComponentProps<typeof DrawerContent>["initialFocus"];
