@@ -33,7 +33,7 @@ import { autoSlow, type Tempo } from '@/lib/tempo'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
-import { WELL } from '@/lib/view'
+import { JUNCTION_AT, WELL } from '@/lib/view'
 import { allowed } from '@/lib/limits'
 import type { Sim } from '@/lib/sims'
 import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI } from '@/sims/types'
@@ -243,7 +243,7 @@ export function SimRoot(props: Props) {
     if (intro.current !== null) {
       const t = Math.max(0, intro.current) / 3.6
       if (t < 1 && !params.metal) {
-        drawThought(ctx, pal, W, H, t, 0.42)
+        drawThought(ctx, pal, W, H, t, JUNCTION_AT, target.zones[1])
         return
       }
     }
