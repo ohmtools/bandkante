@@ -94,7 +94,7 @@ export const MOSFET_EFFECTS: Effect<MosfetParams>[] = [
   { id: 'K5.8', key: 'tempCross', kind: 'hint', patch: { UGS: 1.15, UDS: 1, T: 300 }, chart: 'transfer', ref: 'S. 283, 300' },
   { id: 'K5.9', key: 'pfet', kind: 'hint', patch: { type: 'pfet', UGS: 1, UDS: 1 }, ref: 'S. 260, 63' },
   { id: 'K5.10', key: 'depletionType', kind: 'hint', patch: { NK: 1e18, UGS: 0, UDS: 1 }, chart: 'transfer', ref: 'S. 260' },
-  { id: 'K5.11', key: 'gateCaps', kind: 'chart', patch: { UGS: 1.5, UDS: 0.5 }, chart: 'caps', ref: 'S. 290–295' },
+  { id: 'K5.11', key: 'gateCaps', kind: 'chart', patch: { UGS: 1.5, UDS: 0.5 }, chart: 'gateCaps', ref: 'S. 290–295' },
   { id: 'K5.12', key: 'quasiFermi', kind: 'hint', patch: { UGS: 1, UDS: 0.5, cut: 0.9 }, lens: 'cross', ref: 'Zusatz MOS S. 71, S. 297–298' },
   { id: 'K5.13', key: 'interface', kind: 'hint', patch: { UGS: 1, UDS: 0.3 }, ref: 'S. 64' },
   { id: 'K5.14', key: 'vsBipolar', kind: 'chart', patch: { UGS: 1, UDS: 1 }, chart: 'transfer', ref: 'S. 318' },

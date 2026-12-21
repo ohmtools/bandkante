@@ -68,7 +68,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
     setW(el.clientWidth)
     return () => ro.disconnect()
   }, [])
-  const padL = 44
+  let padL = 44
   const padR = 8
   // Oben steht der Titel der y-Achse, unten unter den Zahlen der der x-Achse
   const padT = 22
@@ -107,8 +107,11 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
     if (spec.y.max === undefined) Y1 += pad
     if (Y0 > 0 && !yLog && spec.y.min === undefined) Y0 = Math.min(0, Y0)
   }
-  if (X1 - X0 < 1e-12) X1 = X0 + 1
-  if (Y1 - Y0 < 1e-12) Y1 = Y0 + 1
+  // Alles auf einem Wert: eine Spanne in dessen Größenordnung. Gemessen wird relativ, denn auch Ströme
+  // um 10⁻²⁰ A haben eine Kurve; logarithmisch ist es eine Dekade.
+  const flat = (a: number, b: number) => !(b - a > 1e-9 * Math.max(Math.abs(a), Math.abs(b)))
+  if (flat(X0, X1)) X1 = X0 + (xLog ? 1 : Math.abs(X0) || 1)
+  if (flat(Y0, Y1)) Y1 = Y0 + (yLog ? 1 : Math.abs(Y0) || 1)
   const px = (v: number) => padL + ((tx(v) - X0) / (X1 - X0)) * (W - padL - padR)
   const py = (v: number) => padT + (1 - (ty(v) - Y0) / (Y1 - Y0)) * (H - padT - padB)
   const path = (s: Series) => {
@@ -130,6 +133,8 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   }
   const xTicks = spec.x.ticks ?? (xLog ? decadeTicks(X0, X1) : niceTicks(X0, X1).map((v) => ({ v, text: formatNumber(v) })))
   const yTicks = yLog ? decadeTicks(Y0, Y1) : niceTicks(Y0, Y1).map((v) => ({ v, text: formatNumber(v) }))
+  // „−2·10⁻²⁰“ ist breiter als der Rand: 6,6 px je Zeichen (mono, 11 px) und 4 px Abstand
+  if (!yLog) padL = Math.max(padL, ...yTicks.map((t) => 6.6 * t.text.length + 4))
   const zeroY = !yLog && Y0 < 0 && Y1 > 0 ? py(0) : null
   const zeroX = !xLog && X0 < 0 && X1 > 0 && !spec.bars ? px(0) : null
   return (

@@ -278,9 +278,13 @@ export function evaluateMosfet(
   let CGSk = 0
   let CGDk = 0
   if (aa <= 0) {
-    const wdep = Math.sqrt((2 * eps * Math.max(psiSource, b.UT)) / (q * prm.NA))
-    const Cdep = (eps / wdep) * WIDTH * prm.L
-    CGB = (CoxTotal * Cdep) / (CoxTotal + Cdep)
+    // C_ox in Reihe mit der Kapazität des Substrats |dQ/dψ| aus den Löchern und der Verarmungszone:
+    // in der Akkumulation geht C_GB gegen C_ox. Ohne die Elektronen der Inversion: ihre Ladung kommt
+    // aus Source und Drain, nicht aus dem Substrat.
+    const x = psiSource / b.UT
+    const slope = Math.abs(x) < 1e-3 ? Math.SQRT1_2 : Math.abs(Math.expm1(-x)) / (2 * Math.sqrt(x + Math.expm1(-x)))
+    const Csub = ((b.gamma * CoxTotal) / Math.sqrt(b.UT)) * slope
+    CGB = (CoxTotal * Csub) / (CoxTotal + Csub)
   } else if (UDSf < aa) {
     const den = 2 * aa - UDSf
     CGSk = (2 / 3) * CoxTotal * (1 - ((aa - UDSf) / den) ** 2)
@@ -364,8 +368,9 @@ function crossSection(b: Base, c: Constants, prm: MosfetParams, UGB: number, UFB
   else if (psis < twoPhiV - UT) state = 'weak'
   else if (Math.abs(psis - twoPhiV) <= UT) state = 'threshold'
   else state = 'strong'
-  // Unter einer Inversion mit 2φ_b + U_CB < 0 (Drain in Durchlass) bliebe die Wurzel negativ
-  const psiLim = Math.max(0, Math.min(psis, twoPhiV))
+  // Bei 2φ_b + U_CB < 0 (Source oder Drain in Durchlass) bliebe die Wurzel negativ; mit Tiefe 0 wären
+  // die Bänder flach, obwohl ψ_s > 0 ist: mindestens die Tiefe zu U_T
+  const psiLim = Math.min(psis, Math.max(twoPhiV, UT))
   const wd = psis > 0 ? Math.sqrt((2 * eps * psiLim) / (q * prm.NA)) : 0
   const LD = Math.sqrt((eps * UT) / (q * prm.NA))
   const depth = Math.max(3 * Math.max(wd, 1e-6), 6 * LD, 0.3e-4)
@@ -441,7 +446,8 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
   else if (prm.UDS < a) key = 'triode'
   else key = 'saturation'
   const hints: string[] = []
-  if (s.Uth < 0) hints.push('depletionType')
+  // U_th < 0 gibt es auch heiß und schwach dotiert; der Text meint die Kanaldotierung
+  if (prm.NK > 0 && s.Uth < 0) hints.push('depletionType')
   if (s.sigma * Math.abs(prm.UDS) > cv(c, 'thDibl')) hints.push('shortChannel')
   if (prm.UBS !== 0) hints.push('bodyEffect')
   if (Math.abs(s.Eox) > cv(c, 'thEox')) hints.push('oxide')
