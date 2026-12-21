@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { modelWarnings, violated } from '@/lib/checks'
-import { DEFAULTS as C, DEFS, changed, trusted, valueWarnings, withChanges } from '@/lib/constants'
+import { DEFAULTS as C, DEFS, ORDERED, changed, trusted, valueWarnings, withChanges, withinLimits } from '@/lib/constants'
 import { allFinite } from '@/lib/physics/numeric'
 import { spread } from '@/lib/layout'
 import { onTrack, PARAMS, spec } from '@/lib/params'
@@ -46,6 +46,11 @@ describe('Zustand im Link', () => {
     const back = fromHash('#sim=junction&NA=abc&ND=1e30&T=-5&material=Unobtainium&c.Wg_Si=-3&c.foo=2', INITIALS)
     expect(back?.params).toEqual(JUNCTION_INITIAL)
     expect(back?.constants).toEqual({})
+    // leere Werte (ein abgeschnittener Link) sind keine 0
+    expect(fromHash('#sim=crystal&ND=', INITIALS)?.params).toEqual(CRYSTAL_INITIAL)
+    expect(fromHash('#sim=mosfet&UGS=&UDS=+&cut=', INITIALS)?.params).toEqual(MOSFET_INITIAL)
+    expect(fromHash('#sim=junction&c.PhiMH=', INITIALS)?.constants).toEqual({})
+    expect(fromHash('#sim=crystal&ND=0', INITIALS)?.params.ND).toBe(0)
     expect(fromHash('#sim=nichts', INITIALS)).toBeNull()
     expect(fromHash('', INITIALS)).toBeNull()
   })
@@ -94,13 +99,27 @@ describe('Konstanten', () => {
     }
   })
 
+  it('jede Konstante nimmt ihre eigenen Grenzen an, wie die Eingabe sie rundet', () => {
+    for (const d of DEFS) {
+      expect(withinLimits(d.key, Number(d.min.toPrecision(12))), `${d.key} min`).toBe(true)
+      expect(withinLimits(d.key, Number(d.max.toPrecision(12))), `${d.key} max`).toBe(true)
+    }
+  })
+
   it('mit Standardwerten erscheint keine Warnung, in keinem Reglerzustand', () => {
     expect(valueWarnings(C)).toEqual([])
+    // Ohne Änderung prüft die App nichts: hier die Voraussetzungen selbst, danach mit einer Änderung,
+    // die nichts bewirkt (an den Enden der Regler sind manche schon mit den Standardwerten verletzt)
+    for (const [a, b] of ORDERED) expect(C[a], `${a} < ${b}`).toBeLessThan(C[b])
+    const c = withChanges({ thCutDrain: C.thCutDrain * (1 + 1e-9) })
+    expect(changed(c)).toEqual(['thCutDrain'])
     for (const sim of SIMS) {
+      // der Emitter ist mit Absicht so stark dotiert, dass Boltzmann nur noch näherungsweise gilt
+      expect(violated(sim, INITIALS[sim], C), sim).toEqual(sim === 'bipolar' ? ['boltzmann'] : [])
       for (const pos of [0, 0.5, 1]) {
         const params = { ...INITIALS[sim] }
         for (const spec of PARAMS[sim]) if (spec.kind !== 'choice') params[spec.key] = spec.fromPos(pos)
-        expect(modelWarnings(sim, params, C)).toEqual([])
+        expect(modelWarnings(sim, params, c), `${sim} ${pos}`).toEqual([])
       }
     }
   })

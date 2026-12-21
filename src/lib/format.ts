@@ -121,12 +121,6 @@ export function formatWithUnits(v: number, units: readonly Unit[], digits = 3): 
   return label ? `${formatNumber(shown, digits)} ${label}` : formatNumber(shown, digits)
 }
 
-/** Dichte wie „4,5·10¹⁴ cm⁻³“, 0 als „ohne“ (Text kommt von außen) */
-export function formatDensity(v: number, none: string): string {
-  if (v <= 0) return none
-  return `${formatNumber(v)} cm⁻³`
-}
-
 /** Dezimalpräfixe beim Eintippen als Zehnerexponent; „u“ steht für µ */
 const PREFIXES: Record<string, number> = {
   a: -18,

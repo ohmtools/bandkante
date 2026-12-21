@@ -13,6 +13,13 @@ import { MOSFET_INITIAL } from '@/lib/sims/mosfet'
 const INITIAL = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL }
 
 describe('Voreinstellungen', () => {
+  it('der Lesekopf und eine dunkle Lampe ändern nicht, welche eingestellt ist', () => {
+    expect(presetOf('mosfet', { ...MOSFET_INITIAL, cut: 0.6 })).toBe('initial')
+    expect(presetOf('junction', { ...JUNCTION_INITIAL, lamp: 0.2 })).toBe('initial')
+    const solar = PRESETS.junction.find((p) => p.id === 'solar')!.params
+    expect(presetOf('junction', { ...solar, lamp: 0.2 })).toBeNull()
+    expect(presetOf('mosfet', { ...MOSFET_INITIAL, UGS: 0.3 })).toBeNull()
+  })
   for (const sim of SIMS) {
     describe(sim, () => {
       it('beginnen mit dem Ausgangszustand und sind ein paar wenige', () => {

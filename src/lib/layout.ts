@@ -1,9 +1,6 @@
 // Layout der App, das die Elementgruppen des Designs nicht mitbringen. Die Stufen stehen in
 // `@/lib/ohmtools/steps` (`useStep()`).
 
-/** Breit genug für die Formelzeile über dem Plot (Tailwinds `lg:`, hängt nur an der Breite) */
-export const LG_QUERY = '(width >= 64rem)'
-
 /**
  * Seitenabstand des Inhalts: 16 px auf dem Telefon, 24 px ab `compact:`, mindestens die Safe Area
  * (die Kamera eines Telefons quer), wie im Header von `AppShell`.

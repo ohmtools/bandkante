@@ -2,7 +2,7 @@
 // eingestellt (Knopf in der Kopfleiste). Die erste ist immer der Ausgangszustand beim ersten Laden.
 // Jede ist vollständig: Ausgangszustand und Änderung, so ergibt sie immer dasselbe Bild. `expect`
 // ist der Fall, den die Erkennung dort meldet (Test in `presets.test.ts`); Namen und Beschreibungen
-// stehen in `src/messages.ts` unter `presets`.
+// stehen in `src/messages.ts` unter `presetList`.
 import type { Sim } from '@/lib/sims'
 import { BIPOLAR_INITIAL, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, type CrystalParams } from '@/lib/sims/crystal'
@@ -10,7 +10,7 @@ import { JUNCTION_INITIAL, type JunctionParams } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, type MosfetParams } from '@/lib/sims/mosfet'
 
 export type Preset = {
-  /** Schlüssel der Texte: `presets[sim][id]` */
+  /** Schlüssel der Texte: `presetList[sim][id]` */
   id: string
   params: Record<string, unknown>
   /** der Fall, den die Erkennung dort meldet */
@@ -56,8 +56,12 @@ export const PRESETS: Record<Sim, Preset[]> = {
   ]),
 }
 
-/** Die Voreinstellung, die genau den Parametern entspricht, oder keine */
+/**
+ * Die Voreinstellung, die genau den Parametern entspricht, oder keine. Der Lesekopf des MOSFET und eine
+ * Lampe, die nicht leuchtet, zählen nicht: ihr Ort ändert das Bauelement nicht.
+ */
 export function presetOf(sim: Sim, params: Record<string, unknown>): string | null {
-  const hit = PRESETS[sim].find((p) => Object.keys(p.params).every((k) => p.params[k] === params[k]))
+  const counts = (k: string) => k !== 'cut' && (k !== 'lamp' || !!params.light)
+  const hit = PRESETS[sim].find((p) => Object.keys(p.params).every((k) => !counts(k) || p.params[k] === params[k]))
   return hit ? hit.id : null
 }

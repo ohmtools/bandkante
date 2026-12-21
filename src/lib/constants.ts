@@ -139,7 +139,8 @@ const defs: ConstDef[] = []
 
 function add(spec: Spec, value: number, material?: Material) {
   const key = material ? `${spec.base}_${material}` : spec.base
-  const [min, max] = spec.limits ?? limitsOf(spec.kind, value)
+  // Gerundet: 2·10⁻⁸ / 1000 ist 2,0000000000000002·10⁻¹¹, die angezeigte Grenze selbst fiele sonst durch
+  const [min, max] = (spec.limits ?? limitsOf(spec.kind, value)).map((x) => Number(x.toPrecision(12)))
   defs.push({
     key,
     base: spec.base,
