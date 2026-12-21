@@ -208,8 +208,8 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.beginPath()
   ctx.moveTo(0, ys)
   ctx.lineTo(0, ys + dep * 0.5 + 10)
-  ctx.quadraticCurveTo(gx0 + 10, ys + dep * 0.55 + 10, gx0 + 20, ys + Math.max(6, sc.depS * dep))
-  ctx.lineTo(gx1 - 20, ys + Math.max(6, sc.depD * dep))
+  ctx.quadraticCurveTo(gx0 + 10, ys + dep * 0.55 + 10, gx0 + 20, ys + sc.depS * dep)
+  ctx.lineTo(gx1 - 20, ys + sc.depD * dep)
   ctx.quadraticCurveTo(gx1 - 10, ys + dep * 0.62 + 14, W, ys + dep * 0.6 + 14)
   ctx.lineTo(W, ys)
   ctx.closePath()
@@ -220,7 +220,7 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
     for (let y = ys + step / 2; y < H - 4; y += step) {
       const inWell = (x < gx0 && y < ys + dep * 0.5) || (x > gx1 && y < ys + dep * 0.6)
       const t = Math.min(1, Math.max(0, (x - gx0) / (gx1 - gx0)))
-      const depth = ys + Math.max(6, (sc.depS + (sc.depD - sc.depS) * t) * dep)
+      const depth = ys + (sc.depS + (sc.depD - sc.depS) * t) * dep
       const depleted = inWell ? false : x > gx0 && x < gx1 ? y < depth : false
       const kind = inWell ? (sc.nfet ? 'D' : 'A') : sc.nfet ? 'A' : 'D'
       drawIon(ctx, pal, kind, x, y, depleted ? 1 : 0.3)
@@ -263,6 +263,11 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.fillRect(gx0, ys - sc.oxide - gateH, gx1 - gx0, gateH)
   ctx.fillRect(WELL * 0.15 * W, ys - 18, WELL * 0.6 * W, 18)
   ctx.fillRect(W - WELL * 0.75 * W, ys - 18, WELL * 0.6 * W, 18)
+  ctx.globalAlpha = sc.fade ?? 1
+  drawFlashes(ctx, pal, sc.flashes, (u, v) => [u * W, v * H])
+  drawDots(ctx, pal, sc.dots, (u, v) => [u * W, v * H])
+  ctx.globalAlpha = 1
+  // Namen nach den Teilchen, die in Wannen und Substrat mit einem Rand in der Farbe ihres Gebiets
   if (sc.labels) {
     const lb = sc.labels
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
@@ -280,18 +285,21 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
     // Wannen n⁺ (p⁺ beim pFET) und das Substrat unten rechts
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'left'
+    const named = (t: string, x: number, y: number, halo: string) => {
+      ctx.strokeStyle = halo
+      ctx.lineWidth = 3
+      ctx.lineJoin = 'round'
+      ctx.strokeText(t, x, y)
+      ctx.fillText(t, x, y)
+    }
     const wellText = sc.nfet ? 'n⁺' : 'p⁺'
-    ctx.fillText(wellText, WELL * 0.5 * W, ys + dep * 0.25)
+    named(wellText, WELL * 0.5 * W, ys + dep * 0.25, well)
     ctx.textAlign = 'right'
-    ctx.fillText(wellText, W - WELL * 0.5 * W, ys + dep * 0.3)
+    named(wellText, W - WELL * 0.5 * W, ys + dep * 0.3, well)
     ctx.textBaseline = 'alphabetic'
-    ctx.fillText(lb.substrate, W - PAD - 10, H - PAD - 8)
+    named(lb.substrate, W - PAD - 10, H - PAD - 8, sub)
     ctx.textAlign = 'left'
   }
-  ctx.globalAlpha = sc.fade ?? 1
-  drawFlashes(ctx, pal, sc.flashes, (u, v) => [u * W, v * H])
-  drawDots(ctx, pal, sc.dots, (u, v) => [u * W, v * H])
-  ctx.globalAlpha = 1
   if (sc.pinch !== null) {
     const px = gx0 + (gx1 - gx0) * sc.pinch
     ctx.fillStyle = pal.fg

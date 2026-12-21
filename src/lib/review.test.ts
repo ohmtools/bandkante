@@ -614,6 +614,47 @@ describe('Linse: Skalen, Größtwerte und Schatten', () => {
   })
 })
 
+describe('MOSFET im Querschnitt', () => {
+  const draw = (p: object) => {
+    const s = evaluateMosfet({ ...MOSFET_INITIAL, ...p }, C)
+    const order: string[] = []
+    const solid = new Set<number>()
+    const props: Record<string, unknown> = { globalAlpha: 1 }
+    const calls: Record<string, unknown> = {
+      measureText: (t: string) => ({ width: 7 * t.length }),
+      fillText: (t: string) => order.push(t),
+      arc: (_x: number, y: number, r: number) => {
+        // Ionen (r = 5) im Substrat mit voller Deckkraft: verarmt (der Punkt des Lesekopfs liegt darüber)
+        if (r === 5 && props.globalAlpha === 1 && y > 0.35 * 234) solid.add(y)
+        if (r === 4) order.push('dot')
+      },
+    }
+    const ctx = new Proxy(props, {
+      get: (o, k: string) => calls[k] ?? o[k] ?? (() => undefined),
+      set: (o, k: string, v) => {
+        o[k] = v
+        return true
+      },
+    })
+    const pal = new Proxy({}, { get: () => '#000000' })
+    const dots = [{ u: 0.95, v: 0.92, kind: 'e', alpha: 1 }]
+    mosfetUI.drawDevice({ ctx, pal, W: 900, H: 234, frame: mosfetFrame(s), dots, flashes: [], readhead: null, fade: 1 } as never, s, s.params as never)
+    return { rows: solid.size, order }
+  }
+  it('keine RLZ unter dem Gate bei Akkumulation, tiefer mit der Bandverbiegung', () => {
+    for (const type of ['nfet', 'pfet']) {
+      expect(draw({ type, UGS: -2 }).rows).toBe(0)
+      expect(draw({ type, UGS: 1 }).rows).toBeGreaterThan(2)
+    }
+    expect(draw({ UGS: -2, UDS: 5 }).rows).toBe(0)
+  })
+  it('die Namen liegen über den Teilchen', () => {
+    const { order } = draw({})
+    expect(order.filter((t) => t !== 'dot').length).toBeGreaterThan(4)
+    expect(order.lastIndexOf('dot')).toBeLessThan(order.findIndex((t) => t !== 'dot'))
+  })
+})
+
 describe('Landkarte: nur Paare, die sich lohnen', () => {
   it('jedes Paar nennt zwei Achsen, der Standard ist eins (in derselben Richtung)', () => {
     for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]) {

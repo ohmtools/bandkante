@@ -113,8 +113,10 @@ export const mosfetUI: SimUI<MosfetState> = {
       oxide: 4 + ((prm.dox - 2e-7) / 18e-7) * 10,
       // Q_K aus ϱ = −Q_K (linear überblendet; n wird logarithmisch überblendet, der Kanal käme spät)
       channel: (t) => Math.min(14, Math.max(0, (-frameAt(fr, 'rho', along(t)) / qRef) * 14)),
-      depS: 0.12 + 0.45 * wd(psiAt(0)) * 0.6,
-      depD: 0.12 + 0.45 * wd(psiAt(1)) * 0.6 + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) : 0),
+      // w_d ~ √ψ_s: ohne Bandverbiegung und in Akkumulation keine RLZ unter dem Gate, auch nicht der
+      // Zuschlag am Drain
+      depS: 0.42 * wd(psiAt(0)),
+      depD: 0.42 * wd(psiAt(1)) + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) * Math.min(1, wd(psiAt(1))) : 0),
       pinch: prm.UDS > s.UDSsat && s.a > 0 ? 1 - s.dL / prm.L : null,
       cut: prm.cut,
       fade: d.fade,

@@ -139,12 +139,14 @@ those files.
 | Field | `kind-tu-border` | line with a light fill |
 | Band edges, characteristics | `foreground` | 2px |
 | Metal, wires, contacts, gate | `ring` | fill or line |
-| Names in the device (Source, Gate, Drain, n⁺, p substrate) | `foreground` | 12px medium, inside the contacts and regions; "Gate" on the left of the gate, beside the E_ox badge |
+| Names in the device (Source, Gate, Drain, n⁺, p substrate) | `foreground` | 12px medium, inside the contacts and regions, over the particles with a halo in the region's fill; "Gate" on the left of the gate, beside the E_ox badge |
 | Operating point, current effect, cut, read head | `accent-red` | dot; lines with a dot at the start |
 | Light | `warning` as a light fill | cone from the lamp |
 
 - Neutral regions carry the fill of their majority and show their ions at
   30 %; the depletion zone has no fill and shows its ions fully.
+- Under the gate the depletion zone's depth follows √ψ_s: at flat band and in
+  accumulation there is none, the filled substrate reaches the oxide.
 - The depletion zone is drawn wider than to scale (its drawn width grows with
   √(U_D − U)); "Depletion zone stretched" stands beside the lens tabs, the
   real width in the dimension row.
