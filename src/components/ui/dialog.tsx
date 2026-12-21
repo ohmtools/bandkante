@@ -43,7 +43,6 @@ function DialogContent({
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
-  // Hand-edit: the close button's name in the app's language.
   closeLabel?: string;
 }) {
   return (
@@ -52,8 +51,6 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          // Hand-edit: on narrow screens a sheet from the bottom edge, full
-          // width, scrolling inside itself (`compact:` and up: centred).
           "popup-glass text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ring-foreground/30 grid gap-6 text-sm ring-1 duration-400 data-closed:fill-mode-forwards fixed z-50 outline-none",
           "inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-[10px] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10",
           "compact:inset-x-auto compact:top-1/2 compact:bottom-auto compact:left-1/2 compact:w-full compact:max-w-[min(28rem,calc(100%-2rem))] compact:-translate-x-1/2 compact:-translate-y-1/2 compact:rounded-[10px] compact:p-6 compact:duration-200 compact:data-open:slide-in-from-bottom-0 compact:data-open:zoom-in-95 compact:data-closed:slide-out-to-bottom-0 compact:data-closed:zoom-out-95",
@@ -76,9 +73,6 @@ function DialogContent({
   );
 }
 
-// `pr-10` keeps the whole header clear of the close button in the top right
-// corner: without it the title sits against the X and a wrapping description
-// runs underneath it.
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -100,9 +94,6 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      // Hand-edit: `compact:` instead of `sm:`, so a phone turned sideways
-      // gets the centred dialog's row of buttons too. Below it the buttons
-      // stack full width, the main one on top.
       className={cn("gap-2 flex flex-col-reverse compact:flex-row compact:justify-end", className)}
       {...props}
     >

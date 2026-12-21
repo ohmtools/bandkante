@@ -128,8 +128,6 @@ function AlertDialogAction({ className, ...props }: React.ComponentProps<typeof 
   return <Button data-slot="alert-dialog-action" className={cn("", className)} {...props} />;
 }
 
-// Hand-edit: cancel is a ghost button (user decision: buttons are ghost
-// unless they are the main action).
 function AlertDialogCancel({
   className,
   variant = "ghost",

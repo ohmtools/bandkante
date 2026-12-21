@@ -7,28 +7,16 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { transition } from "@/lib/ohmtools/motion";
 
-// The settings in sections, the same sections on every step (DESIGN.md,
-// "Settings"): "General" first, "About" last. On wide screens a dialog with
-// the sections on the left (`SettingsDialog`); on phones and compact screens
-// a page listing the sections, each a page of its own (`SettingsPage`),
-// shown in place of the view. Groups within a section are split by lines:
-// give each its own element, the section draws the lines between them.
 export type SettingsSection = {
   key: string;
   icon: LucideIcon;
   label: string;
-  // What is set now, muted at the right of the page's row (the language,
-  // the version in mono).
   value?: ReactNode;
   content: ReactNode;
 };
 
 type Labels = { title: string; closeLabel?: string; backLabel?: string };
 
-// Wide screens: a dialog of up to 1000×720, the sections on the left, the
-// open one on the right with the close button, scrolling inside the dialog.
-// `section` selects a section whenever the dialog opens with it (or it
-// changes while open); without it the dialog shows the one shown last.
 export function SettingsDialog({
   open,
   onClose,
@@ -43,15 +31,13 @@ export function SettingsDialog({
   section?: string;
 }) {
   const [key, setKey] = useState(at ?? sections[0]?.key);
-  // Adjusted while rendering, not in an effect: the right section from the
-  // dialog's first frame on.
+  // While rendering, not in an effect: the right section from the first frame on.
   const [seen, setSeen] = useState({ open, at });
   if (seen.open !== open || seen.at !== at) {
     setSeen({ open, at });
     if (open && at) setKey(at);
   }
   const section = sections.find((one) => one.key === key) ?? sections[0];
-  // The focus starts on the section shown, not on the first one.
   const current = useRef<HTMLButtonElement | null>(null);
 
   return (
@@ -103,11 +89,6 @@ export function SettingsDialog({
   );
 }
 
-// Phones and compact screens: a page listing the sections as 56px rows, each
-// with what is set now, and each section a page of its own one level deeper
-// (back goes to the list, the list's back closes the settings). The pages
-// come in by the view transitions `forward` and `back`. With `section` it
-// opens at that section's page; back still leads to the list.
 export function SettingsPage({
   onClose,
   sections,
@@ -161,8 +142,6 @@ export function SettingsPage({
   );
 }
 
-// The language switch under "General": tabs, each language named in itself
-// (English, Deutsch). The only place to switch the language.
 export function LanguageTabs<Locale extends string>({
   locales,
   value,
@@ -172,7 +151,6 @@ export function LanguageTabs<Locale extends string>({
   locales: readonly Locale[];
   value: Locale;
   onChange: (locale: Locale) => void;
-  // The tab list's accessible name ("Language").
   label: string;
 }) {
   return (
@@ -194,7 +172,6 @@ export function LanguageTabs<Locale extends string>({
   );
 }
 
-// A language named in itself: "de" -> "Deutsch".
 export function languageName(locale: string): string {
   return new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
 }

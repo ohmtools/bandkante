@@ -36,11 +36,6 @@ function TabsList({
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-  // Hand-edit: the default variant's picked look is one indicator that
-  // glides to the active tab (before the tabs, so it paints under them); the
-  // tabs themselves stay flat (`src/components/ui/NOTES.md`). Measured here,
-  // not with Base UI's `Tabs.Indicator`: that one cost 3 KB gzip of the
-  // first load for what `offsetLeft` / `offsetWidth` tell.
   const ref = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState<{ left: number; width: number } | null>(null);
   React.useLayoutEffect(() => {
@@ -57,7 +52,6 @@ function TabsList({
       );
     };
     measure();
-    // Another tab picked, or a tab or the list changed size (fonts, labels).
     const mutations = new MutationObserver(measure);
     mutations.observe(list, { subtree: true, attributeFilter: ["data-active"] });
     const sizes = new ResizeObserver(measure);
@@ -76,6 +70,7 @@ function TabsList({
       className={cn(tabsListVariants({ variant }), "relative", className)}
       {...props}
     >
+      {/* Before the tabs, so it paints under them. */}
       {variant === "default" && active && (
         <span
           aria-hidden

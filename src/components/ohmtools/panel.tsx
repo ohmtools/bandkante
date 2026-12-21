@@ -6,17 +6,6 @@ import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// The element group "Panel" (DESIGN.md, "Which group"): used beside the
-// content, for longer and again and again. A page of its own on phones (back
-// arrow), a sheet from the right over the content on compact screens, a
-// closable sidebar beside the content on wide screens. `usePanels()`
-// (`lib/ohmtools/open-state.ts`) holds the open state of an app's panels and moves it the design's way: one at a
-// time, or where the app allows two and they fit beside the content (from
-// 100rem) up to two, each a sidebar of its own. A sub view of the panel (zeiteisen's
-// category) passes `onBack`: its back arrow shows on every step and returns
-// to the panel's main view. On wide screens the person drags the sidebar's
-// left edge to the width they like, within the panel's `width` range; the
-// width stays on this device (`storageKey`).
 export function Panel({
   open,
   onClose,
@@ -34,29 +23,16 @@ export function Panel({
 }: {
   open: boolean;
   onClose: () => void;
-  // A sub view is shown: back to the panel's main view.
   onBack?: () => void;
   title: string;
   subtitle?: string;
-  // Icon buttons beside the title.
   actions?: ReactNode;
-  // The sidebar's width in px on wide screens: the range the person may drag
-  // it in, and where it starts (`initial`, else 340 within the range). The
-  // compact sheet takes `initial` from 380px on; on phones the panel is a
-  // page of the screen's width.
   width?: PanelWidth;
-  // The localStorage key the width the person gave the sidebar is kept
-  // under, on this device: the app's own prefix, one key per panel
-  // (`bandkante:width-measure`).
   storageKey: string;
-  // `false`: the compact sheet leaves the focus to the panel, which takes
-  // it on its own (a text area opened by a shortcut).
   initialFocus?: boolean;
   closeLabel?: string;
   backLabel?: string;
-  // The name of the sidebar's edge that changes its width.
   resizeLabel?: string;
-  // The panel's content; it scrolls inside the panel.
   children: ReactNode;
 }) {
   const step = useStep();
@@ -65,8 +41,7 @@ export function Panel({
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
-  // One container for several panels (zeiteisen's groups and notes) passes
-  // the key of the one it shows: each keeps its own width.
+  // One container may show several panels in turn: each keeps its own width.
   if (stored.key !== storageKey) setStored({ key: storageKey, width: readWidth(storageKey) });
   const [drag, setDrag] = useState<number | null>(null);
   const shown = clamp(drag ?? stored.width ?? initial, range);
@@ -103,10 +78,6 @@ export function Panel({
       {...(step === "wide" ? { onBack, onClose, closeLabel } : { onBack: onBack ?? onClose })}
     />
   );
-  // Wide: a column of its own in the sidebar, with the line on its left, so
-  // two open panels stand side by side. Where the window leaves less room
-  // than the width asks for (the sidebar takes at most half of it), the
-  // column gives way down to `min`.
   return createPortal(
     step === "wide" ? (
       <section
@@ -121,7 +92,7 @@ export function Panel({
           onDrag={setDrag}
           onDone={(next) => {
             setDrag(null);
-            // Back at the start: nothing to keep, a later `initial` applies.
+            // The initial width is not stored, so a later `initial` applies.
             const keep = next === null || next === initial ? null : next;
             setStored({ key: storageKey, width: keep });
             writeWidth(storageKey, keep);
@@ -140,13 +111,12 @@ export function Panel({
   );
 }
 
-// A panel's width range on wide screens, in px.
+// In px.
 export type PanelWidth = { min: number; max: number; initial?: number };
 
 const DEFAULT_WIDTH = { min: 280, max: 480, initial: 340 } satisfies PanelWidth;
 
-// The sidebar takes at most this part of the window (`AppShell`'s
-// `wide:max-w-1/2`): the content keeps the other half.
+// The same share as `max-w-1/2` on `AppShell`'s sidebar.
 const SIDEBAR_SHARE = 0.5;
 
 const clamp = (value: number, { min, max }: { min: number; max: number }) =>
@@ -170,10 +140,6 @@ function writeWidth(key: string, value: number | null) {
   }
 }
 
-// The sidebar's left edge: drag it (or focus it and use the arrow keys,
-// Home and End) to change the width; a double click returns to the panel's
-// own width. Inside the column, over the line, so it covers neither the
-// content's scrollbar nor its edge; wider for a finger.
 function ResizeEdge({
   label,
   width,
@@ -184,13 +150,9 @@ function ResizeEdge({
   label: string;
   width: number;
   range: { min: number; max: number };
-  // The width while dragging.
   onDrag: (width: number) => void;
-  // The width to keep; `null`: the panel's own.
   onDone: (width: number | null) => void;
 }) {
-  // How far the column may grow: its own maximum, and no further than the
-  // sidebar's share of the window allows.
   const limit = (column: HTMLElement) => {
     const sidebar = column.parentElement;
     const row = sidebar?.parentElement;
@@ -213,7 +175,6 @@ function ResizeEdge({
     root.style.cursor = "col-resize";
     root.style.userSelect = "none";
     handle.dataset.dragging = "";
-    // The sidebar is on the right: dragging to the left widens it.
     const move = (e: globalThis.PointerEvent) => {
       last = clamp(Math.min(most, start + startX - e.clientX), range);
       onDrag(last);

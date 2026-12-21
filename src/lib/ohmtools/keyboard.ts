@@ -1,27 +1,9 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/keyboard.ts (copied by `ohmtools-design add`, do not edit)
 
-// Keeps the field being typed in above the on-screen keyboard. The keyboard
-// covers the page rather than resizing it (`interactive-widget=resizes-visual`,
-// specs/app-shell.md), and the page is one viewport tall and never scrolls
-// (DESIGN.md, "App shell"). Safari is meant to move the page so a focused
-// field shows above the keyboard, but on the iPad it often does not, and the
-// person types blind (found in bandkante, 2026-12-17). So while a field has
-// the focus and the keyboard would cover it, the whole page is lifted (a
-// `translate` on `<body>`) just enough to show the field with what describes
-// it (`aria-describedby`: a range, an error), and drops back when the focus
-// leaves or the keyboard goes. What the browser has shifted itself counts
-// (`visualViewport`). Not lifted: a field in a drawer (`DrawerContent` stands
-// above the keyboard itself), one taller than what the keyboard leaves (a
-// long text area: lifting cannot show it, the app shortens it instead) and
-// anything while the page is zoomed. Call once, at the start.
-
-// Space between the field and the keyboard, and the top of what shows.
 const GAP = 12;
 
-// How far the page is lifted now, px.
 let lift = 0;
 
-// Inputs without a keyboard of their own.
 const NO_KEYBOARD = new Set([
   "button",
   "checkbox",
@@ -45,9 +27,9 @@ function typing(): HTMLElement | null {
   return field ? a : null;
 }
 
-// The focused field with what describes it, as it would be without the lift.
 function fieldBox(): { top: number; bottom: number } | null {
   const field = typing();
+  // A drawer stands above the keyboard on its own.
   if (!field || field.closest('[data-slot="drawer-popup"]')) return null;
   let { top, bottom } = field.getBoundingClientRect();
   for (const id of (field.getAttribute("aria-describedby") ?? "").split(/\s+/)) {
@@ -78,13 +60,13 @@ function update() {
   document.body.style.translate = lift ? `0 ${-lift}px` : "";
 }
 
+// Safari on the iPad often leaves the focused field under the on-screen
+// keyboard: specs/app-shell.md, "App shell".
 export function keepFieldsAboveKeyboard(): void {
   const later = () => requestAnimationFrame(update);
-  // A field focused (the keyboard comes after: then the viewport's resize),
-  // left, typed in (an error makes its description taller), moved with a
-  // scrolling area; the keyboard, the window or the visible part changed.
   document.addEventListener("focusin", later);
   document.addEventListener("focusout", later);
+  // Typing can bring up an error, which makes the field's description taller.
   document.addEventListener("input", later, true);
   document.addEventListener("scroll", later, { capture: true, passive: true });
   window.addEventListener("resize", later);

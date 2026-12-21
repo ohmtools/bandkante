@@ -5,13 +5,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// Details or small settings that belong to one element on the screen
-// (DESIGN.md, "Which popup"), taking effect at once: a drawer from the
-// bottom on phones, a popover at the element from compact on, scrolling
-// inside itself where the screen is short. Closing loses nothing, so a swipe
-// down, a press outside and Esc close it.
-//
-// `trigger` is the element that opens it, a `Button` with its content.
 export function ResponsivePopover({
   trigger,
   open,
@@ -26,9 +19,7 @@ export function ResponsivePopover({
   trigger: ReactElement<Record<string, unknown>>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  // The drawer's heading on phones; the popover's accessible name.
   title: string;
-  // The content shows its own heading; the drawer's title is for screen readers.
   titleHidden?: boolean;
   align?: "start" | "center" | "end";
   side?: "top" | "bottom" | "left" | "right";

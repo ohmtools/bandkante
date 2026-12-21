@@ -5,12 +5,6 @@ import { Button } from "@/components/ui/button";
 import { EditorSheet } from "@/components/ohmtools/editor-sheet";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// The element group "Editing in the page" (DESIGN.md, "Which group"): the
-// point of the view, changed often, taking effect at once (faltung's
-// formulas). Where it `fits` (at most two lines, what it changes stays in
-// sight), the editor stands in the page; where not, the page shows the
-// `summary` with an edit button that opens the editor in a drawer (phones)
-// or a sheet from the right (compact). `fits` defaults to wide screens.
 export function PageEditor({
   fits,
   title,
@@ -20,14 +14,10 @@ export function PageEditor({
   children,
 }: {
   fits?: boolean;
-  // The editor's heading where it opens over the page ("Functions").
   title: string;
-  // What is set now, shown where the editor does not fit.
   summary: ReactNode;
-  // The edit button's label ("Edit").
   editLabel: string;
   closeLabel?: string;
-  // The editor; the same in the page and over it.
   children: ReactNode;
 }) {
   const step = useStep();

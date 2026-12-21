@@ -1,8 +1,5 @@
 /* ohmtools/design: shadcn/src/styles/ohmtools.css (copied by `ohmtools-design add`, do not edit) */
-/* OhmTools design: shadcn base-vega, zeiteisen's theme, the app shell's
-   steps, frosted glass and motion.
-   github.com/ohmtools/design, generated from tokens/ by `npm run build`.
-   The app's src/index.css imports it (shadcn/index.css). */
+/* github.com/ohmtools/design, generated from tokens/ by `npm run build`. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -11,28 +8,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Three steps, the same content in other containers (DESIGN.md, "App
-   shell"): narrow (the base: phones upright, one column, the view's controls
-   in a bar at the bottom, every popup a drawer), `compact:` (phones turned
-   sideways, iPads upright, small laptops: one header row, popups, panels as
-   a sheet from the right) from 40rem or on a short landscape screen,
-   `wide:` (large iPads, iPads in landscape, desktops: a closable sidebar
-   beside the content) from 64rem, at any height (user decision 2026-12-17;
-   was 700px, then 600px of height): a sidebar takes width, not height. A
-   short wide window (an iPad mini in landscape under Safari's bars, about
-   1133 x 577) is wide AND `short:`: sidebars, with a lower header and less
-   in each line. `compact:` holds on `wide:` screens
-   too, like Tailwind's breakpoints. `lg:` / `md:` stay for what only
-   cares about width. `compact` in the block form: Tailwind 4.3 drops
-   everything after the comma of a media query list in the one-line form. */
+/* The block form: in the one-line form Tailwind 4.3 drops everything after
+   the comma of a media query list. */
 @custom-variant compact {
   @media (width >= 40rem), (height < 600px) and (orientation: landscape) {
     @slot;
   }
 }
 @custom-variant wide (@media (width >= 64rem));
-/* A phone turned sideways (or any short landscape window): a lower header,
-   less in each line. */
 @custom-variant short (@media (height < 600px) and (orientation: landscape));
 
 @theme inline {
@@ -154,7 +137,6 @@
   --block-room: #525252;
 }
 
-/* OLED dark: a black ground, surfaces a step above it. */
 .dark {
   --background: #000000;
   --foreground: #fafafa;
@@ -219,24 +201,18 @@
   html {
     @apply font-sans;
   }
-  /* Every step is one viewport tall (DESIGN.md, "App shell"): the page has
-     nothing to scroll, yet iOS pulls it in its rubber band, and takes a
-     horizontal swipe for that pull. */
+  /* iOS pulls even a page with nothing to scroll in its rubber band. */
   html,
   body {
     overscroll-behavior: none;
   }
 }
 
-/* Floating surfaces (popovers, menus, dialogs, sheets, drawers, toasts):
-   frosted glass, `popover` at 72 % over a blurred backdrop. Lines, fields
-   and hovers inside are tints of the foreground, so they show on the glass
-   in both modes. The edge is the component's: a ring of `foreground` at
-   30 %, or a border of it on sheets and drawers. */
 @utility popup-glass {
   background-color: color-mix(in oklab, var(--popover) 72%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
+  /* Tints of the foreground show on the glass in both modes. */
   --border: color-mix(in oklab, var(--foreground) 12%, transparent);
   --input: color-mix(in oklab, var(--foreground) 15%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
@@ -244,10 +220,6 @@
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;
 }
 
-/* View transitions (`transition()` in lib/ohmtools/motion.ts): the browser
-   shoots the page before and after a change and animates between the shots.
-   `html[data-transition]` names the kind for as long as one runs; outside it
-   nothing carries a `view-transition-name`. */
 @keyframes ohm-in-right {
   from {
     opacity: 0;
@@ -280,9 +252,6 @@
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* `panel` (wide): the sidebar slides in from the right and out the same
-   way; the rest of the page stands at its new width at once (a crossfade of
-   two widths shows every line twice). */
 html[data-transition="panel"] [data-vt="panel"] {
   view-transition-name: panel;
 }
@@ -300,9 +269,6 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-duration: 400ms;
 }
 
-/* `forward` / `back` (phones, compact settings): a page of its own comes
-   in from the right, what it covers steps aside to the left; back is the
-   mirror. */
 html[data-transition="forward"]::view-transition-old(root) {
   animation-name: ohm-out-left;
   animation-duration: 400ms;
@@ -318,8 +284,6 @@ html[data-transition="back"]::view-transition-new(root) {
   animation-name: ohm-in-left;
 }
 
-/* `view-next` / `view-previous`: the view behind another tab comes in
-   from that tab's side; only the incoming view moves, the rest stands. */
 html[data-transition^="view-"] [data-vt="view"] {
   view-transition-name: view;
 }
@@ -339,8 +303,6 @@ html[data-transition="view-previous"]::view-transition-new(view) {
   animation-name: ohm-in-left;
 }
 
-/* Reduced motion: no movement anywhere, the app's own or shadcn's; state
-   changes still show, at once. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

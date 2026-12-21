@@ -15,15 +15,6 @@ import {
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// A list of actions or one choice that closes once picked (DESIGN.md, "Which
-// popup"): a drawer from the bottom with 44px rows on phones, a menu at the
-// trigger from compact on. Closing loses nothing, so a swipe down, a press
-// outside and Esc close it.
-//
-//   <ResponsiveMenu trigger={<Button variant="outline">Example</Button>} title="Examples">
-//     <ResponsiveMenuItem checked onSelect={…}>Rectangle</ResponsiveMenuItem>
-//   </ResponsiveMenu>
-
 type MenuContext = { narrow: boolean; close: () => void; checks: boolean };
 
 const Context = createContext<MenuContext>({ narrow: false, close: () => {}, checks: false });
@@ -42,10 +33,8 @@ export function ResponsiveMenu({
   trigger: ReactElement<Record<string, unknown>>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  // The drawer's heading on phones; the menu's accessible name.
   title: string;
   titleHidden?: boolean;
-  // A choice: every item keeps room for the tick of the picked one.
   checks?: boolean;
   align?: "start" | "center" | "end";
   className?: string;
@@ -97,11 +86,9 @@ export function ResponsiveMenuItem({
   children,
 }: {
   onSelect: () => void;
-  // In a choice (`checks`): whether this is the picked one.
   checked?: boolean;
   destructive?: boolean;
   disabled?: boolean;
-  // A lucide icon before the label.
   icon?: ReactNode;
   children: ReactNode;
 }) {
@@ -157,7 +144,6 @@ export function ResponsiveMenuSeparator() {
   return <DropdownMenuSeparator />;
 }
 
-// Items under a muted heading.
 export function ResponsiveMenuGroup({
   label,
   children,

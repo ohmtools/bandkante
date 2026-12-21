@@ -6,10 +6,6 @@ import { useShell } from "@/components/ohmtools/app-shell";
 import { transition } from "@/lib/ohmtools/motion";
 import { useStep } from "@/lib/ohmtools/steps";
 
-// The element group "View" (DESIGN.md, "Which group"): main views of equal
-// rank behind tabs, in the bar at the bottom on phones, in the header from
-// compact on. The view behind another tab comes in from that tab's side.
-// Render the picked view's content as the shell's content.
 export function Views<Value extends string>({
   value,
   onValueChange,
@@ -19,7 +15,6 @@ export function Views<Value extends string>({
   value: Value;
   onValueChange: (value: Value) => void;
   items: readonly { value: Value; label: ReactNode }[];
-  // The tab list's accessible name ("Views").
   label: string;
 }) {
   const narrow = useStep() === "narrow";
@@ -48,9 +43,6 @@ export function Views<Value extends string>({
   );
 }
 
-// The view's own controls (zeiteisen's week and day), with the views: in the
-// bar at the bottom on phones, in the header from compact on. `narrow` adds
-// what only phones need (a day picker where compact screens show the week).
 export function ViewControls({ children, narrow }: { children?: ReactNode; narrow?: ReactNode }) {
   const isNarrow = useStep() === "narrow";
   const target = useShell().slots[isNarrow ? "bar" : "views"];
