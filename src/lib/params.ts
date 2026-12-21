@@ -95,6 +95,15 @@ function logOff(key: string, quantity: QuantityKey, place: Place, min: number, m
   }
 }
 
+/**
+ * Position 0…1 zur Stelle −1…1 um die 0 V in der Mitte. Pfeilschritte treffen die Mitte nur bis auf
+ * Rundung (0,49999999999999994); ohne das Einrasten stünde dort −7,89·10⁻²⁵ µV statt 0 V.
+ */
+export function signedPos(p: number): number {
+  const s = 2 * clamp01(p) - 1
+  return Math.abs(s) < 1e-9 ? 0 : s
+}
+
 function voltage(key: string, quantity: QuantityKey, place: Place, map: (c: Constants, m?: Material) => VoltageMap): ParamSpec {
   const m0 = map(DEFAULTS)
   return {
@@ -105,7 +114,7 @@ function voltage(key: string, quantity: QuantityKey, place: Place, map: (c: Cons
     min: m0.min,
     max: m0.max,
     step: 0.005,
-    fromPos: (p, c = DEFAULTS, mat) => map(c, mat).toU(2 * clamp01(p) - 1),
+    fromPos: (p, c = DEFAULTS, mat) => map(c, mat).toU(signedPos(p)),
     toPos: (v, c = DEFAULTS, mat) => (map(c, mat).toS(v) + 1) / 2,
   }
 }

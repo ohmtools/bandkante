@@ -3,7 +3,7 @@
 import type { Constants, Material } from '@/lib/constants'
 import { MODELS, type Params } from '@/lib/models'
 import { limitsOfState } from '@/lib/limits'
-import { spec } from '@/lib/params'
+import { signedPos, spec } from '@/lib/params'
 import { voltageMap } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
@@ -30,7 +30,7 @@ export type AxisCore = {
 export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
   if (sim === 'bipolar' && key === 'UBC') {
     return {
-      fromPos: (p) => UBC_MAP.toU(2 * p - 1),
+      fromPos: (p) => UBC_MAP.toU(signedPos(p)),
       toPos: (v) => (UBC_MAP.toS(v) + 1) / 2,
       get: (p) => (p.UBE as number) - (p.UCE as number),
       set: (p, v) => ({ ...p, UCE: (p.UBE as number) - v }),

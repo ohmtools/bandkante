@@ -5,6 +5,7 @@ import { DEFAULTS as C, DEFS, changed, trusted, valueWarnings, withChanges } fro
 import { allFinite } from '@/lib/physics/numeric'
 import { spread } from '@/lib/layout'
 import { onTrack, PARAMS, spec } from '@/lib/params'
+import { axisCore } from '@/lib/mapgrid'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
@@ -217,6 +218,35 @@ describe('Konstanten', () => {
     const n = withChanges({ NL_Si: 5e17 })
     expect(violated('mosfet', { ...MOSFET_INITIAL, type: 'pfet', NA: 1e17 }, n)).toContain('boltzmann')
     expect(violated('mosfet', { ...MOSFET_INITIAL, type: 'nfet', NA: 1e17 }, n)).not.toContain('boltzmann')
+  })
+})
+
+describe('Spannungsregler', () => {
+  it('Tastenschritte treffen 0 V genau: Pos1 und zehnmal Bild auf, und einzeln weg und zurück', () => {
+    for (const sim of SIMS) {
+      for (const sp of PARAMS[sim]) {
+        if (sp.kind !== 'voltage') continue
+        const go = (v: number, d: number) => sp.fromPos(Math.min(1, Math.max(0, sp.toPos(v) + d)))
+        let v = sp.fromPos(0)
+        for (let i = 0; i < 10; i++) v = go(v, sp.step * 10)
+        expect(v, `${sim} ${sp.key} Bild auf`).toBe(0)
+        for (const n of [1, 7, 45, 67, 99]) {
+          for (const d of [sp.step, -sp.step]) {
+            for (let i = 0; i < n; i++) v = go(v, d)
+            for (let i = 0; i < n; i++) v = go(v, -d)
+            expect(v, `${sim} ${sp.key} ${n} Schritte`).toBe(0)
+          }
+        }
+      }
+    }
+  })
+  it('der Punkt der Landkarte trifft U_BC = 0 genau', () => {
+    const ax = axisCore('bipolar', 'UBC')
+    for (let n = 1; n < 25; n++) {
+      let v = ax.fromPos(0.5 + n * 0.02, C)
+      for (let i = 0; i < n; i++) v = ax.fromPos(ax.toPos(v, C) - 0.02, C)
+      expect(v, `${n} Schritte`).toBe(0)
+    }
   })
 })
 
