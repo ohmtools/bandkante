@@ -348,8 +348,8 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         guides: gain
           ? [
-              { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}` },
-              { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}` },
+              { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}`, bottom: true },
+              { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}`, bottom: true },
             ]
           : [],
         note: gain ? undefined : noGain(s),

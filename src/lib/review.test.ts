@@ -17,6 +17,7 @@ import { effectText, m } from '@/i18n'
 import { EFFECTS, mirroredTexts } from '@/lib/effects'
 import { de, en } from '@/messages'
 import { allowed, restrict, within } from '@/lib/limits'
+import { diffusionAtFrequency } from '@/lib/physics/devices'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
@@ -123,7 +124,6 @@ describe('Formel zum Wert', () => {
       expect(new Set(used), name).toEqual(new Set(vars))
     }
   })
-})
   it('negative Zahlen stehen nach einem Rechenzeichen in Klammern („j_B + (−139)“)', () => {
     const states: [SimUI<never>, Params[]][] = [
       [crystalUI, [{}, { ND: 0, NA: 1e16, U: -1 }, { U: -1, light: 0.5 }]],
@@ -148,6 +148,7 @@ describe('Formel zum Wert', () => {
       }
     expect(negative).toBeGreaterThan(20)
   })
+})
 
 describe('Modelle an den Rändern des Bereichs', () => {
   it('Schottky: endliche Quasi-Fermi-Niveaus, im Metall dessen Fermi-Niveau', () => {
@@ -1084,12 +1085,34 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
   })
 
   it('Ausgangskennlinien: U_DSsat hängt nicht am Arbeitspunkt und endet an den Grenzen', () => {
-    const locus = (UDS: number) => chart('output', { L: 0.05e-4, UGS: 1, UDS }).series.at(-1)!
+    const L = 0.05e-4
+    const locus = (UDS: number) => chart('output', { L, UGS: 1, UDS }).series.at(-1)!
     const [a, b] = [locus(0.1), locus(0.4)]
     a.x.forEach((x, i) => expect(x).toBeCloseTo(b.x[i], 9))
-    const ugs = [-0.4, -0.2, 0, 0.2, 0.4].map((d) => 1 + d)
-    a.y.forEach((y, i) => expect(Number.isFinite(y)).toBe(allowed('mosfet', { ...MOSFET_INITIAL, L: 0.05e-4, UGS: ugs[i], UDS: a.x[i] } as unknown as Params, C)))
-    expect(a.y.filter(Number.isFinite).length).toBe(2)
+    // zu jedem Punkt das U_GS, bei dem der Kanal dort abschnürt (a = U_DS)
+    const s = at({ L, UGS: 1, UDS: 0 })
+    const UGS = a.x.map((x) => s.Uth + (1 - s.sigma) * x)
+    a.y.forEach((y, i) => expect(Number.isFinite(y), String(a.x[i])).toBe(allowed('mosfet', { ...MOSFET_INITIAL, L, UGS: UGS[i], UDS: a.x[i] } as unknown as Params, C)))
+    expect(a.y.some(Number.isNaN)).toBe(true)
+    // bis an die Grenze: dahinter fehlte sonst die Hälfte
+    const last = a.y.findLastIndex(Number.isFinite)
+    expect(a.x[last + 1] - a.x[last]).toBeLessThan(0.03)
+  })
+  it('die Legende nennt nur Kurven, die man sieht: U_DSsat auch beim kurzen Kanal, n_i nicht unter der Achse', () => {
+    const legend = (spec: ChartSpec) => renderToStaticMarkup(createElement(Chart, { spec })).split('</svg>')[1]
+    for (const p of [{}, { L: 0.05e-4, UGS: 0.8 }, { L: 0.05e-4, UGS: 1.1 }]) {
+      const spec = chart('output', p)
+      expect(spec.series.at(-1)!.y.filter(Number.isFinite).length, JSON.stringify(p)).toBeGreaterThan(5)
+      expect(legend(spec)).toContain('DSsat')
+    }
+    // im Sperrbereich keine Abschnürung, beim letzten liegt sie ganz hinter den Grenzen
+    for (const p of [{ UGS: -0.6 }, { L: 0.084e-4, T: 447, UGS: 2.04, UBS: -2.99 }]) expect(legend(chart('output', p))).not.toContain('DSsat')
+    const density = (material: string) => {
+      const s = evaluateCrystal({ ...CRYSTAL_INITIAL, material, ND: 1e16 } as never, C)
+      return legend(crystalUI.chart('densityT', s, s.params as never, C, { log: true }))
+    }
+    expect(density('Si')).toMatch(/<sub>i</)
+    expect(density('AlN')).not.toMatch(/<sub>i</)
   })
 
   it('der Hinweis „Verarmungstyp“ kommt nur mit Kanaldotierung', () => {
@@ -1171,6 +1194,18 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
       }
     }
   })
+  it('g_m im Sperrbereich aus dem Kanalstrom, auch wo die Substratdiode den Drainstrom trägt', () => {
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const p of [{ UGS: -0.6 }, { UGS: -1 }, { UGS: -0.8, T: 400 }, { UGS: -0.8, UDS: -0.5 }]) {
+        const s = at({ ...p, type })
+        const name = JSON.stringify([type, p])
+        expectRel(compute(mosfetFormulas(s).gm, s), s.gm, 0.01)
+        const v = mosfetUI.values(s, C)
+        expect(Math.abs(v.ID + v.IBD - v.Ich), name).toBeLessThanOrEqual(1e-12 * Math.abs(v.IBD))
+        // der Vergleich mit dem Bipolartransistor nimmt denselben Strom, sonst zeigte er nicht den Faktor m
+        expect(chart('transfer', { ...p, type }).note, name).toContain(fmtQ(Math.abs(s.Ich) / s.mat.UT, 'gm'))
+      }
+  })
   it('g_m in der Sättigung: beide Seiten der Formel sind gleich', () => {
     for (const p of [{ L: 0.05e-4, UGS: 0.8 }, { UGS: 1, UDS: 3 }]) {
       const s = at(p)
@@ -1194,18 +1229,6 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
     expectRel(gm[60] / 0.5, s.gm, 0.01)
     expect(s.gm).toBeLessThan(0)
   })
-  it('g_m im Sperrbereich aus dem Kanalstrom, auch wo die Substratdiode den Drainstrom trägt', () => {
-    for (const type of ['nfet', 'pfet'] as const)
-      for (const p of [{ UGS: -0.6 }, { UGS: -1 }, { UGS: -0.8, T: 400 }, { UGS: -0.8, UDS: -0.5 }]) {
-        const s = at({ ...p, type })
-        const name = JSON.stringify([type, p])
-        expectRel(compute(mosfetFormulas(s).gm, s), s.gm, 0.01)
-        const v = mosfetUI.values(s, C)
-        expect(Math.abs(v.ID + v.IBD - v.Ich), name).toBeLessThanOrEqual(1e-12 * Math.abs(v.IBD))
-        // der Vergleich mit dem Bipolartransistor nimmt denselben Strom, sonst zeigte er nicht den Faktor m
-        expect(chart('transfer', { ...p, type }).note, name).toContain(fmtQ(Math.abs(s.Ich) / s.mat.UT, 'gm'))
-      }
-  })
 
   it('C(V): der Arbeitspunkt liegt genau und auf der Kurve', () => {
     for (const p of [{ UGS: 0.419 }, { NA: 1e15, T: 250, UGS: 0.354 }, { type: 'pfet' as const, UGS: 0.419, UBS: 0.2 }]) {
@@ -1228,6 +1251,46 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
     const flat = (v: number, log: boolean): ChartSpec => ({ x: { label: 'x', min: 0, max: 1 }, y: { label: 'y', log, min: v, max: v }, series: [{ x: [0, 1], y: [v, v], color: 'fg' }], description: '' })
     expect(html(flat(0, false))).toContain('>0,5<')
     expect(html(flat(1e-12, true)).match(/>10⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+</g)).toEqual(['>10⁻¹²<', '>10⁻¹¹<'])
+  })
+
+  it('eine Kurve verlässt das Diagramm, statt am Rand waagrecht weiterzulaufen', () => {
+    for (const log of [false, true]) {
+      const spec: ChartSpec = { x: { label: 'x', min: 0, max: 4 }, y: { label: 'y', log, min: 1, max: 100 }, series: [{ x: [0, 1, 2, 3, 4], y: [10, 1e5, 1e9, 1e-3, 1e-5], color: 'fg' }], description: '' }
+      const html = renderToStaticMarkup(createElement(Chart, { spec }))
+      const d = html.match(/<path d="([^"]+)" fill="none"/)![1]
+      const Y = [...d.matchAll(/[ML][\d.-]+ ([\d.-]+)/g)].map((r) => Number(r[1]))
+      const [, top, height] = html.match(/<clipPath.*?y="([\d.]+)".*? height="([\d.]+)"/)!.map(Number)
+      expect(Y).toHaveLength(5)
+      Y.forEach((y, i) => expect(y >= top && y <= top + height, `${log} ${i} ${y}`).toBe(i === 0 || (!log && i > 2)))
+    }
+  })
+  it('Hilfslinien: nur in der Fläche, was außerhalb liegt steht darunter; der Text liegt über den Kurven', () => {
+    const show = (p: Record<string, unknown>) => {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)
+      return renderToStaticMarkup(createElement(Chart, { spec: bipolarUI.chart('betaF', s, s.params as never, C, { log: true }) }))
+    }
+    const lines = (html: string) => html.match(/stroke="var\(--kind-s-border\)" stroke-dasharray/g)?.length ?? 0
+    const inside = show({})
+    expect(lines(inside)).toBe(2)
+    expect(inside).not.toContain('</p>')
+    // die Texte nach der Kurve, je in einer eigenen Zeile
+    const texts = [...inside.matchAll(/<text x="[^"]+" y="([\d.]+)"[^>]*paint-order="stroke"/g)]
+    expect(texts).toHaveLength(2)
+    expect(texts[0].index).toBeGreaterThan(inside.indexOf('<path'))
+    expect(Math.abs(Number(texts[0][1]) - Number(texts[1][1]))).toBeGreaterThanOrEqual(16)
+    // f_β = 111 Hz und f_T = 38 Hz liegen links von 1 kHz
+    const slow = show({ UBE: 0.3, UCE: 5, WB: 10e-4 })
+    expect(lines(slow)).toBe(0)
+    expect(slow.split('</svg>')[1]).toMatch(/111 Hz.*38,4 Hz/)
+  })
+  it('C_D über f: bei kurzer Speicherzeit geht der Wert für kleine f nicht in der Rundung unter', () => {
+    for (const tau of [5e-12, 1e-8, 1e-5]) for (const f of [10, 1e4, 1e9]) {
+      const { gd, CD } = diffusionAtFrequency(1, tau, tau, f)
+      // g_d + jωC_D/2 = √(1 + jωτ) (C_D ist auf f → 0 bezogen): das Quadrat gibt wieder 1 + jωτ
+      const w = 2 * Math.PI * f
+      expectRel(gd * CD, tau, 1e-9)
+      expect(gd ** 2 - ((w * CD) / 2) ** 2, `${tau} ${f}`).toBeCloseTo(1, 6)
+    }
   })
 
   it('pFET: die Texte nennen die Richtung von U_th, nicht die des Betrags', () => {

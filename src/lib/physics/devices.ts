@@ -33,11 +33,10 @@ export function diffusionCapacitance(tau: number, gd: number): number {
 /** g_d(ω) und C_D(ω) mit √(1 + jωτ) (S. 157) */
 export function diffusionAtFrequency(gd: number, CD: number, tau: number, f: number) {
   const wt = 2 * Math.PI * f * tau
-  // √(1 + j·wt) = a + j·b
+  // √(1 + j·wt) = a + j·b, dabei 2ab = wt: C_D·2b/wt = C_D/a (r − 1 wäre bei kleinem wt nur Rundung)
   const r = Math.hypot(1, wt)
   const a = Math.sqrt((r + 1) / 2)
-  const b = Math.sqrt((r - 1) / 2)
-  return { gd: gd * a, CD: wt < 1e-9 ? CD : (CD * 2 * b) / wt }
+  return { gd: gd * a, CD: CD / a }
 }
 
 /** 1/j_s·dj_s/dT = 3/T + W_g/(k·T²) (S. 133), W_g in eV */

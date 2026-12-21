@@ -125,7 +125,9 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
         continue
       }
       const X = px(vx)
-      const Y = Math.min(H - padB + 4, Math.max(padT - 4, py(vy)))
+      // Weit außerhalb begrenzt (SVG verträgt keine beliebigen Zahlen), nie am Rand: dort liefe die Kurve
+      // als waagrechte Linie weiter. Was übersteht, schneidet clipPath ab
+      const Y = Math.min(9 * H, Math.max(-9 * H, py(vy)))
       d += `${pen ? 'L' : 'M'}${X.toFixed(1)} ${Y.toFixed(1)}`
       pen = true
     }
@@ -137,6 +139,17 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   if (!yLog) padL = Math.max(padL, ...yTicks.map((t) => 6.6 * t.text.length + 4))
   const zeroY = !yLog && Y0 < 0 && Y1 > 0 ? py(0) : null
   const zeroX = !xLog && X0 < 0 && X1 > 0 && !spec.bars ? px(0) : null
+  // Hilfslinien nur in der Fläche: links davon stehen die Zahlen der y-Achse. Was außerhalb liegt (f_T
+  // eines langsamen Transistors), steht als Text unter dem Diagramm
+  const allGuides = (spec.guides ?? []).filter((g) => Number.isFinite(g.x ?? g.y))
+  const within = (g: { x?: number }) => g.x === undefined || (tx(g.x) >= X0 && tx(g.x) <= X1)
+  const guides = allGuides.filter(within)
+  const outside = allGuides.filter((g) => !within(g))
+  // Legende nur für Kurven, die man sieht (nicht ganz hinter den Grenzen, nicht ganz neben der Achse)
+  const legend = spec.series.filter((s) => {
+    const v = s.y.filter((y) => Number.isFinite(y) && !(yLog && y <= 0)).map(ty)
+    return s.label && v.length > 1 && Math.min(...v) <= Y1 && Math.max(...v) >= Y0
+  })
   return (
     <div ref={box} className={cn('relative w-full', className)}>
       <svg width={W} height={H} role="img" aria-label={plainSub(spec.description)} className="block overflow-visible">
@@ -184,26 +197,15 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
           )
         })}
         {/* Hilfslinien */}
-        {spec.guides?.map((g, i) =>
-          g.y !== undefined ? (
-            <g key={`g${i}`}>
-              <line x1={padL} x2={W - padR} y1={py(g.y)} y2={py(g.y)} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
-              <text x={W - padR} y={py(g.y) - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">
-                <SvgSub text={g.text ?? ''} />
-              </text>
-            </g>
-          ) : g.x !== undefined && Number.isFinite(g.x) ? (
-            <g key={`g${i}`}>
-              <line x1={px(g.x)} x2={px(g.x)} y1={padT} y2={H - padB} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
-              <text x={Math.min(W - padR, Math.max(padL, px(g.x)))} y={padT + 22 + i * 12} textAnchor={px(g.x) > W * 0.6 ? 'end' : 'start'} dx={px(g.x) > W * 0.6 ? -4 : 4} className="fill-[var(--muted-foreground)] font-mono text-[11px]">
-                <SvgSub text={g.text ?? ''} />
-              </text>
-            </g>
-          ) : null,
-        )}
+        {guides.map((g, i) => {
+          const [x1, x2] = g.x === undefined ? [padL, W - padR] : [px(g.x), px(g.x)]
+          const [y1, y2] = g.y === undefined ? [padT, H - padB] : [py(g.y), py(g.y)]
+          return <line key={i} x1={x1} x2={x2} y1={y1} y2={y2} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
+        })}
         {/* Kurven nur in der Fläche des Diagramms */}
         <clipPath id={clipId}>
-          <rect x={padL} y={padT - 6} width={Math.max(0, W - padL - padR + 6)} height={Math.max(0, H - padT - padB + 12)} />
+          {/* 1,5 px mehr: eine Linie auf dem Rand behält ihre ganze Breite, die Zahlen der Achse bleiben frei */}
+          <rect x={padL - 1.5} y={padT - 1.5} width={Math.max(0, W - padL - padR + 3)} height={Math.max(0, H - padT - padB + 3)} />
         </clipPath>
         {/* Schatten */}
         <g clipPath={`url(#${clipId})`}>
@@ -212,13 +214,45 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
               {sh.spec.series.map((s, i) => (
                 <path key={i} d={path(s)} fill="none" stroke={sh.color} strokeWidth={1.5} opacity={s.color === 'ring' ? 0.5 : 1} />
               ))}
-              {sh.spec.point && (!yLog || sh.spec.point.y > 0) && <circle cx={px(sh.spec.point.x)} cy={py(sh.spec.point.y)} r={4.5} fill={sh.color} />}
             </g>
           ))}
+        </g>
+        {/* Arbeitspunkte der Schatten: ganz oder, außerhalb der Achsen, gar nicht */}
+        {shadows.map(({ spec: { point }, color }, k) => {
+          if (!point || (yLog && point.y <= 0)) return null
+          const [cx, cy] = [px(point.x), py(point.y)]
+          return cx > padL - 1 && cx < W - padR + 1 && cy > padT - 1 && cy < H - padB + 1 && <circle key={k} cx={cx} cy={cy} r={4.5} fill={color} />
+        })}
+        <g clipPath={`url(#${clipId})`}>
           {spec.series.map((s, i) => (
             <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
           ))}
         </g>
+        {/* Text der Hilfslinien über den Kurven, mit einem Rand in der Farbe der Karte */}
+        {guides.map((g, i) => {
+          const w = 6.6 * plainSub(g.text).length
+          const X = g.x === undefined ? padL : px(g.x)
+          // links der Linie, wo er dort hinpasst (unten) oder rechts wenig Platz ist (oben)
+          const end = g.x !== undefined && (g.bottom ? X - padL > w + 8 : X > W * 0.6)
+          // unten rechts der Linie, solange er nicht bis unter das Ende der fallenden Kurve reicht, sonst ganz
+          // links, über die Linie hinweg
+          const start = !g.bottom ? Math.min(X + 4, W - w) : X + 4 + w <= padL + 0.88 * (W - padL - padR) ? X + 4 : padL + 4
+          return (
+            <text
+              key={i}
+              x={end ? X - 4 : start}
+              // waagrechte Linie: links über ihr, wo die niedrigen Balken stehen; sonst je Text eine Zeile
+              y={g.y !== undefined ? py(g.y) - 4 : g.bottom ? H - padB - 10 - (guides.length - 1 - i) * 16 : padT + 10 + i * 16}
+              textAnchor={end ? 'end' : 'start'}
+              paintOrder="stroke"
+              strokeWidth={4}
+              strokeLinejoin="round"
+              className={cn('fill-[var(--muted-foreground)] stroke-[var(--card)] text-[11px] forced-colors:stroke-[Canvas]', g.x !== undefined && 'font-mono')}
+            >
+              <SvgSub text={g.text} />
+            </text>
+          )
+        })}
         {spec.point && Number.isFinite(spec.point.x) && Number.isFinite(spec.point.y) && (() => {
           // logarithmisch liegt 0 (j = 0 im Gleichgewicht) oder ein Wert unter der Achse am unteren Rand:
           // der Arbeitspunkt bleibt sichtbar
@@ -232,16 +266,20 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
           )
         })()}
       </svg>
-      {spec.series.some((s) => s.label) && (
+      {outside.length > 0 && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          <Sub text={outside.map((g) => g.text).join(', ')} />
+        </p>
+      )}
+      {legend.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {spec.series
-            .filter((s) => s.label)
-            .map((s) => (
-              <span key={s.label} className="inline-flex items-center gap-1">
-                <span aria-hidden className="inline-block h-0.5 w-3 rounded-full" style={{ background: COLORS[s.color] }} />
-                <Sub text={s.label ?? ''} />
-              </span>
-            ))}
+          {legend.map((s) => (
+            <span key={s.label} className="inline-flex items-center gap-1">
+              {/* die Farbe sagt, welche Kurve: sie bleibt auch bei erzwungenen Farben */}
+              <span aria-hidden className="inline-block h-0.5 w-3 rounded-full forced-color-adjust-none" style={{ background: COLORS[s.color] }} />
+              <Sub text={s.label ?? ''} />
+            </span>
+          ))}
         </div>
       )}
     </div>

@@ -160,8 +160,8 @@ export type ChartSpec = {
   ghostPoint?: { x: number; y: number } | null
   /** Balken (Bandlücken) */
   bars?: { label: string; v: number; color: Series['color']; highlight?: boolean }[]
-  /** senkrechte oder waagrechte Hilfslinien mit Text */
-  guides?: { x?: number; y?: number; text: string }[]
+  /** senkrechte oder waagrechte Hilfslinien mit Text; `bottom`: er steht unten, wo unter einer fallenden Kurve Platz ist */
+  guides?: { x?: number; y?: number; text: string; bottom?: boolean }[]
   /** Text unter dem Diagramm (Erklärung, Werte) */
   note?: string
   /** Textbeschreibung mit den aktuellen Werten */

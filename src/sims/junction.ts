@@ -358,7 +358,7 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
           { x: xs, y: g.map((v) => v / s.gd), color: 'fg', width: 2, label: "g'_d" },
           { x: xs, y: cd.map((v) => v / Math.max(s.CD, 1e-30)), color: 'fermi', width: 2, label: "C'_D" },
         ],
-        guides: [{ x: fc, text: `1/(2πτ) = ${fmtQ(fc, 'fT')}` }],
+        guides: [{ x: fc, text: `1/(2πτ) = ${fmtQ(fc, 'fT')}`, bottom: true }],
         description: m.chartDescription(name, `g′_d = ${fmtQ(s.gd, 'gd')}, C′_D = ${fmtQ(s.CD, 'CD')}, τ = ${fmtQ(tau, 'tau')}`),
       }
     }

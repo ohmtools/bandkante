@@ -279,7 +279,13 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           hi = Math.max(hi, st.ID)
         }
         series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
+      }
+      // U_DSsat dichter als die Kennlinien: beim kurzen Kanal liegen von fünf Punkten zu wenige innerhalb
+      // der Grenzen
+      for (let i = 0; i <= 40; i++) {
+        const UGS = prm.UGS - 0.4 + (0.8 * i) / 40
         const sat = { ...prm, UGS, UDS: pinchOff(s, UGS) }
+        if (sat.UDS <= 0) continue
         const st = evaluateMosfet(sat, c, { quick: true })
         satX.push(sat.UDS)
         satY.push(within('mosfet', sat, st, c) ? show(st.ID) : NaN)
