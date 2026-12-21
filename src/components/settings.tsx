@@ -46,6 +46,7 @@ export function AboutSettings() {
         <Brand name={m.appTitle} />
         <GitHubLink href={REPO_URL} label={m.sourceCode} />
       </div>
+      <Hint>{m.aboutText}</Hint>
       <Hint>{m.footerNote}</Hint>
       <Hint>{m.credits}</Hint>
     </Group>

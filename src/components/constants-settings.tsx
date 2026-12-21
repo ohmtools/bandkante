@@ -57,7 +57,7 @@ export function ConstantsSettings({
   const warn = (d: ConstDef) => {
     const v = constants[d.key]
     if (v === d.value) return null
-    if (!trusted(d.key, v)) return m.trustWarning(m.trustWhy[d.kind])
+    if (!trusted(d.key, v)) return m.trustWarning(shown(d, d.trust[0]), shown(d, d.trust[1]), d.unit, m.trustWhy[d.kind])
     const swapped = ([a, b]: readonly [string, string]) => (a === d.key || b === d.key) && constants[a] >= constants[b]
     if (ORDERED.some(swapped)) return m.orderWarning
     if (MOBILITY_ORDER.some(swapped)) return m.mobilityWarning
@@ -217,7 +217,6 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
       {warning && (
         <p className="flex items-start gap-1 text-xs text-warning">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-          {/* ein Kasten für den ganzen Satz: die Indizes (μ_min) lägen sonst als eigene Teile daneben */}
           <span><Sub text={warning} /></span>
         </p>
       )}
