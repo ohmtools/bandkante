@@ -192,6 +192,11 @@ export function spec(sim: Sim, key: string): ParamSpec {
   return s
 }
 
+/** Liegt der Wert im Bereich des Reglers? Eine Marke darüber hinaus stünde an seinem Ende, also falsch. */
+export function onTrack(sp: ParamSpec, v: number, c?: Constants, material?: Material): boolean {
+  return v >= sp.fromPos(0, c, material) - 1e-9 && v <= sp.fromPos(1, c, material) + 1e-9
+}
+
 /** Einheit eines Parameters im Eingabefeld und im Titel einer Achse der Landkarte */
 export function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
   if (sp.key === 'light') return { unit: '%', factor: 0.01 }

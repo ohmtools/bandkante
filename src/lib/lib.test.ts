@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { modelWarnings, violated } from '@/lib/checks'
 import { DEFAULTS as C, DEFS, changed, trusted, valueWarnings, withChanges } from '@/lib/constants'
 import { allFinite } from '@/lib/physics/numeric'
-import { PARAMS } from '@/lib/params'
+import { spread } from '@/lib/layout'
+import { onTrack, PARAMS, spec } from '@/lib/params'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
@@ -46,6 +47,35 @@ describe('Zustand im Link', () => {
     expect(back?.constants).toEqual({})
     expect(fromHash('#sim=nichts', INITIALS)).toBeNull()
     expect(fromHash('', INITIALS)).toBeNull()
+  })
+})
+
+describe('Marken und Weiten bleiben im Rahmen', () => {
+  const uth = (prm: Partial<typeof MOSFET_INITIAL>) => evaluateMosfet({ ...MOSFET_INITIAL, ...prm }, C).Uth
+  it('eine Schwellspannung jenseits des Reglers der Gatespannung liegt nicht auf seiner Bahn', () => {
+    const UGS = spec('mosfet', 'UGS')
+    const high = uth({ NA: 1e18, dox: 20e-7 })
+    const low = uth({ NA: 1e17, NK: 1e18, dox: 20e-7 })
+    expect(high).toBeGreaterThan(3)
+    expect(low).toBeLessThan(-3)
+    expect(onTrack(UGS, high, C)).toBe(false)
+    expect(onTrack(UGS, low, C)).toBe(false)
+    expect(onTrack(UGS, uth({}), C)).toBe(true)
+    // die Enden selbst gehören dazu
+    expect(onTrack(UGS, 3, C) && onTrack(UGS, -3, C)).toBe(true)
+  })
+  it('die Bahn richtet sich beim pn-Übergang nach dem Material', () => {
+    const U = spec('junction', 'U')
+    const end = U.fromPos(1, C, 'GaN')
+    expect(onTrack(U, end, C, 'GaN')).toBe(true)
+    expect(onTrack(U, end, C, 'Ge')).toBe(false)
+  })
+  it('Weiten rücken auseinander und bleiben in der Zeile, sonst stehen sie auf ihrer Stelle', () => {
+    expect(spread([10, 100, 200], [50, 60, 40], 300, 4)).toEqual([10, 100, 200])
+    // links hinaus und zwei übereinander
+    expect(spread([-20, 41, 200], [66, 82, 66], 328, 4)).toEqual([0, 70, 200])
+    // rechts hinaus: die Nachbarn weichen nach links
+    expect(spread([10, 230, 290], [50, 60, 40], 300, 4)).toEqual([10, 196, 260])
   })
 })
 

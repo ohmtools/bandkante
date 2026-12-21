@@ -25,7 +25,7 @@ export function PresetMenu({ sim, params, apply }: { sim: Sim; params: Params; a
         checks
         align="end"
         trigger={
-          <TooltipTrigger render={<Button variant="ghost" size="icon" className="size-10 compact:size-9" aria-label={m.presets} />}>
+          <TooltipTrigger render={<Button variant="ghost" size="icon" className="size-[min(2.5rem,40px)] compact:size-9" aria-label={m.presets} />}>
             <FlaskConical />
           </TooltipTrigger>
         }

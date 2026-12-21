@@ -60,3 +60,15 @@ export function pickTimeLevel(widths: readonly number[], room: number, canLeave:
   for (let i = 0; i < (canLeave ? 2 : 3); i++) if (widths[i] <= room + 0.5) return i as TimeLevel
   return canLeave ? 3 : 2
 }
+
+/**
+ * Stellen für Kästen in einer Zeile der Breite `room`: jeder bleibt auf seiner Wunschstelle `home`
+ * (linke Kante), außer er stieße an den Nachbarn (Abstand `gap`) oder ragte hinaus. Erst schieben sie
+ * sich von links nach rechts, dann vom rechten Rand zurück; so bleiben sie auch rechts in der Zeile.
+ */
+export function spread(home: readonly number[], widths: readonly number[], room: number, gap: number): number[] {
+  const x = [...home]
+  for (let i = 0; i < x.length; i++) x[i] = Math.max(x[i], i ? x[i - 1] + widths[i - 1] + gap : 0)
+  for (let i = x.length - 1; i >= 0; i--) x[i] = Math.min(x[i], (i < x.length - 1 ? x[i + 1] - gap : room) - widths[i])
+  return x
+}

@@ -50,6 +50,7 @@ const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Rec
 
 type PanelKey = 'measure' | 'map' | 'guide'
 
+/** Knopf im Header; wächst auf dem Telefon nicht mit der Schrift, sonst ragten die letzten hinaus */
 function HeaderButton({ label, onClick, pressed, children }: { label: string; onClick: () => void; pressed?: boolean; children: React.ReactNode }) {
   return (
     <Tooltip>
@@ -58,7 +59,7 @@ function HeaderButton({ label, onClick, pressed, children }: { label: string; on
           <Button
             variant="ghost"
             size="icon"
-            className={cn('size-10 compact:size-9', pressed && 'bg-accent')}
+            className={cn('size-[min(2.5rem,40px)] compact:size-9', pressed && 'bg-accent')}
             onClick={onClick}
             aria-label={label}
             aria-pressed={pressed}

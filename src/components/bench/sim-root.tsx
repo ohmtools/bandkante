@@ -21,9 +21,9 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER, pickTimeLevel, timeWidths } from '@/lib/layout'
+import { GUTTER, pickTimeLevel, spread, timeWidths } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
-import { fieldUnit, spec } from '@/lib/params'
+import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
 import { Clock, makeProcess, shownFrame, shownScalar, nextStart, type Process } from '@/lib/process'
 import type { TransientStart } from '@/lib/transient'
@@ -374,7 +374,8 @@ export function SimRoot(props: Props) {
       const t = e.target as HTMLElement | null
       if (e.ctrlKey || e.metaKey || e.altKey || (t && t.closest('input, textarea, [contenteditable], [role="dialog"], [role="menu"]'))) return
       if (e.key === ' ') {
-        if (t?.closest('button')) return
+        // ein Griff ist auch ein <button>, hat aber keinen Klick: dort pausiert sie wie auf jedem Regler
+        if (t?.closest('button:not([role="slider"])')) return
         e.preventDefault()
         // gehaltene Leertaste schaltet nicht im Takt der Wiederholung hin und her
         if (!e.repeat) togglePause()
@@ -411,7 +412,8 @@ export function SimRoot(props: Props) {
     out.UGS = ui.marks(state, constants, 'UGS')
     // keine Marke jenseits der Grenzen der Regler: dorthin käme man nicht
     const now = (state as { params: Params }).params
-    for (const k of Object.keys(out)) out[k] = out[k].filter((mk) => allowed(sim, { ...now, [k]: mk.at }, constants))
+    const mat = now.material as Material | undefined
+    for (const k of Object.keys(out)) out[k] = out[k].filter((mk) => onTrack(spec(sim, k), mk.at, constants, mat) && allowed(sim, { ...now, [k]: mk.at }, constants))
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, constants])
@@ -493,7 +495,7 @@ export function SimRoot(props: Props) {
   // Hochkant steht das Gate zuerst über die ganze Breite, darunter die beiden anderen nebeneinander;
   // quer in der Mitte zwischen ihnen, wie am Bauelement
   const gateItem = { key: 'UGS', label: () => m.gateVoltage }
-  const sourceList: readonly { key: string; label: () => string }[] = !gateSource
+  const sourceList: readonly { key: string; at?: 'left' | 'right' | 'center'; label: () => string }[] = !gateSource
     ? ui.sources
     : narrow
       ? [gateItem, ...ui.sources]
@@ -508,6 +510,7 @@ export function SimRoot(props: Props) {
       setParams={setParams}
       constants={constants}
       label={s.label()}
+      plusRight={s.at === 'right'}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
       // auf dem Telefon (hochkant und quer) ohne Skala: Bauelement und Linse brauchen die Höhe
@@ -595,7 +598,7 @@ export function SimRoot(props: Props) {
   const readout = showU !== null ? ui.readout(state, frameNow, showU, lens) : []
   // Lupe: wie viele Träger je cm³ ein Punkt bedeutet
   const scaleText = (() => {
-    if (lens !== 'densities') return null
+    if (lens !== 'densities') return []
     const best = (kind: 'e' | 'h') => {
       const pops = plan.pops.filter((p) => p.kind === kind && p.count > 0)
       if (!pops.length) return null
@@ -607,33 +610,44 @@ export function SimRoot(props: Props) {
     }
     const e = best('e')
     const h = best('h')
-    return [e && m.perDot(m.electronsPer, formatNumber(e)), h && m.perDot(m.holesPer, formatNumber(h))].filter(Boolean).join(' · ')
+    return [e && m.perDot(m.electronsPer, formatNumber(e)), h && m.perDot(m.holesPer, formatNumber(h))].filter((t): t is string => !!t)
   })()
-  // MOSFET quer: der Schnitt ist der Lesekopf, sein Wert steht immer da. In einer schmalen Linse
-  // (Telefon, iPad mit offener Seitenleiste) läge der Kasten über den Bändern: dort steht er darunter.
-  const crossReadout = sim === 'mosfet' && lens === 'cross' && showU !== null && readout.length > 0
+  // MOSFET: der Schnitt ist der Lesekopf, sein Wert steht immer da. In der Linse gibt es keine Stelle,
+  // die immer frei wäre (die Bänder wandern mit U_GS, der pFET spiegelt sie): er steht darunter.
+  const cutReadout = sim === 'mosfet' && readout.length > 0
   const readoutText = <Sub text={readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')} />
+  const scaleParts = scaleText.map((t) => (
+    <span key={t} className="whitespace-nowrap">
+      {t}
+    </span>
+  ))
+  // Zeile unter der Linse; ist sie niedrig (Telefon mit der Karte der Anleitung), braucht das Bild sie selbst
+  const below = 'shrink-0 font-mono text-xs leading-4 text-muted-foreground [@container(height<5.75rem)]:hidden'
   const lensBox = (
-    <div className="@container flex h-full min-h-0 flex-col gap-1">
+    <div className="flex h-full min-h-0 flex-col gap-1 [container-type:size]">
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="flex-1 rounded-lg border bg-card">
-      {scaleText && <span className="pointer-events-none absolute bottom-1 left-2 max-w-[calc(100%-7rem)] truncate rounded-sm bg-card/80 px-1 font-mono text-[11px] text-muted-foreground">{scaleText}</span>}
-      {showU !== null && readout.length > 0 && (
+      {/* in der Linse nur, wo beide Trägerarten in eine Zeile neben „Ort x →“ passen; zwei Zeilen lägen über L_n */}
+      {scaleText.length > 0 && (
+        <span className="pointer-events-none absolute bottom-1 left-2 hidden max-w-[calc(100%-4.25rem)] gap-x-3 rounded-sm bg-card/80 px-1 font-mono text-[11px] text-muted-foreground @min-[32.5rem]:flex">
+          {scaleParts}
+        </span>
+      )}
+      {showU !== null && readout.length > 0 && !cutReadout && (
         <div
-          className={cn('pointer-events-none absolute top-7 w-max rounded-sm border bg-background px-2 py-0.5 font-mono text-xs', crossReadout && '@max-[35rem]:hidden')}
+          className="pointer-events-none absolute top-7 w-max rounded-sm border bg-background px-2 py-0.5 font-mono text-xs"
           // unter den Achsentiteln, auf der Seite des Lesekopfs mit mehr Platz; bricht um statt hinauszuragen
           style={
-            sim === 'mosfet' && lens === 'cross'
-              ? { right: 8, maxWidth: 'calc(100% - 1rem)' }
-              : showU > 0.5
-                ? { right: `calc(${(1 - showU) * 100}% + 8px)`, maxWidth: `calc(${showU * 100}% - 16px)` }
-                : { left: `calc(${showU * 100}% + 8px)`, maxWidth: `calc(${(1 - showU) * 100}% - 16px)` }
+            showU > 0.5
+              ? { right: `calc(${(1 - showU) * 100}% + 8px)`, maxWidth: `calc(${showU * 100}% - 16px)` }
+              : { left: `calc(${showU * 100}% + 8px)`, maxWidth: `calc(${(1 - showU) * 100}% - 16px)` }
           }
         >
           {readoutText}
         </div>
       )}
     </CanvasBox>
-    {crossReadout && <p className="hidden shrink-0 font-mono text-xs leading-4 text-muted-foreground @max-[35rem]:block">{readoutText}</p>}
+    {cutReadout && <p className={below}>{readoutText}</p>}
+    {scaleText.length > 0 && <p className={cn(below, 'flex flex-wrap gap-x-3 @min-[32.5rem]:hidden')}>{scaleParts}</p>}
     </div>
   )
 
@@ -685,7 +699,8 @@ export function SimRoot(props: Props) {
   // Quer auf einem sehr schmalen Telefon (iPhone SE), wo der Header sie nicht hält: ganz oben in der
   // Werkbank, rechts neben dem Aufbau (wie hochkant), nie zwischen Linse und Quellen
   const besideSetup = short && !inHeader
-  // Neben dem Aufbau (Telefon hochkant, quer ohne Platz im Header): so knapp wie nötig, gemessen
+  // Neben dem Aufbau (Telefon hochkant, quer ohne Platz im Header) und neben Thermometer und Kacheln
+  // (iPad hochkant): so knapp wie nötig, gemessen
   const [timeRowEl, setTimeRowEl] = useState<HTMLDivElement | null>(null)
   const rowLevel = useRowTimeLevel(timeRowEl)
   const timeBar = (
@@ -701,7 +716,7 @@ export function SimRoot(props: Props) {
       tauMain={tauMain}
       // quer, wenn der Header sie nicht hält: knapp wie dort (nur Pause und Verhältnis), oben neben dem Aufbau
       place={inHeader || besideSetup ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
-      level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup ? rowLevel : 0}
+      level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup || onTop ? rowLevel : 0}
     />
   )
   // Telefon hochkant: die erste Zeile der Werkbank, wie die obere Zeile auf dem iPad hochkant
@@ -729,6 +744,12 @@ export function SimRoot(props: Props) {
     </div>
   )
 
+  // Telefon hochkant, niedriges Fenster (iPhone SE unter Safaris Leisten): die Werkbank ist dort ein
+  // Größen-Container, nach ihrer Höhe weichen die Maßzeile, dann mit der Karte der Anleitung auch die
+  // Linse. Nicht nach der Fensterhöhe: die Leiste unten ist beim MOSFET höher.
+  const guideCard = narrow && !!props.guide
+  const lensYields = guideCard && '[@container(height<21.25rem)]:hidden'
+
   return (
     <BenchContext value={bench}>
       {wideLayout ? (
@@ -753,11 +774,12 @@ export function SimRoot(props: Props) {
           </section>
         </div>
       ) : (
-        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER)}>
+        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER, narrow && '[container-type:size]')}>
           {topRow}
           {!narrow && !short && (
-            <div className="flex shrink-0 items-center gap-4">
-              <div className="w-52 shrink-0">
+            <div ref={setTimeRowEl} className="flex shrink-0 items-center gap-4">
+              {/* darf unter seine 11,5rem nur, wenn auch die knappste Zeitsteuerung sonst nicht passt */}
+              <div className="max-w-52 min-w-34 flex-[1_1_11.5rem]">
                 <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -770,14 +792,15 @@ export function SimRoot(props: Props) {
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
           {/* Telefon quer: knapp, damit Bauelement und Linse bleiben */}
           {/* darf schrumpfen (ihr Text scrollt dann in ihr), damit die Werkbank nie überläuft */}
-          {props.guide && <div className="flex min-h-18 shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5">{props.guide}</div>}
+          {/* auf dem Telefon hochkant nie unter drei Zeilen Text: dort weicht vorher die Linse */}
+          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-24 [@container(height<13.75rem)]:p-2' : 'min-h-18')}>{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {/* oben links wie auf dem Telefon hochkant, in einer Zeile mit dem Menü der Linse; die
                     Zeitsteuerung rechts daneben, wenn sie nicht in den Header passt */}
-                <div ref={besideSetup ? setTimeRowEl : undefined} className="flex shrink-0 items-center justify-between gap-1">
+                <div ref={besideSetup ? setTimeRowEl : undefined} className={cn('flex shrink-0 items-center justify-between gap-1', besideSetup && 'h-9')}>
                   {setupButton}
                   {besideSetup && timeBar}
                 </div>
@@ -785,17 +808,26 @@ export function SimRoot(props: Props) {
                 <div className="h-8 shrink-0">{dims}</div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                {lensTabs}
+                {/* so hoch wie die Zeile daneben: Bauelement und Linse beginnen auf einer Höhe */}
+                <div className={cn('flex shrink-0 items-center *:flex-1', besideSetup && 'h-9')}>{lensTabs}</div>
                 <div className="min-h-0 flex-1">{lensBox}</div>
               </div>
             </div>
           ) : (
             <>
               {/* die Mindesthöhen gering: ein niedriges Fenster (unter 700 px) passt so ohne Scrollen */}
-              <div className={cn('relative', narrow ? 'min-h-20 shrink grow-0 basis-40 [@media(height<700px)]:basis-32' : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
-              <div className="h-8 shrink-0">{dims}</div>
-              <div className="shrink-0">{lensTabs}</div>
-              <div className="min-h-20 flex-[250] compact:min-h-24 compact:[@media(height<800px)]:min-h-18">{lensBox}</div>
+              <div className={cn('relative', narrow ? cn('shrink grow-0 basis-40 [@media(height<700px)]:basis-32', guideCard ? 'min-h-13 [@container(height<13.75rem)]:min-h-10' : 'min-h-13 [@container(height<15.75rem)]:basis-14!') : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
+              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'))}>{dims}</div>
+              <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
+              <div
+                className={cn(
+                  'min-h-20 flex-[250] compact:min-h-24 compact:[@media(height<800px)]:min-h-18',
+                  narrow && (guideCard ? '[@container(height<23.75rem)]:min-h-16' : '[@container(height<13.75rem)]:min-h-10'),
+                  lensYields,
+                )}
+              >
+                {lensBox}
+              </div>
             </>
           )}
           {narrow ? (
@@ -822,8 +854,9 @@ export function SimRoot(props: Props) {
 }
 
 /**
- * Stufe der Zeitsteuerung in einer Zeile mit dem Aufbau-Knopf vorn (`TimeLevel`, ohne 3): was nach dem
- * Knopf und 4 px Abstand bleibt
+ * Stufe der Zeitsteuerung in einer Zeile der Werkbank (`TimeLevel`, ohne 3): was alles andere darin samt
+ * Abständen übrig lässt. Ein dehnbares Kind (das Thermometer) zählt mit seiner Grundbreite: mit der
+ * gerade gezeigten hinge die Messung an ihrem eigenen Ergebnis.
  */
 function useRowTimeLevel(row: HTMLElement | null): 0 | 1 | 2 {
   const [level, setLevel] = useState<0 | 1 | 2>(0)
@@ -831,13 +864,15 @@ function useRowTimeLevel(row: HTMLElement | null): 0 | 1 | 2 {
     if (!row) return
     const measure = () => {
       const widths = timeWidths()
-      const setup = row.querySelector(':scope > button')
-      if (!widths || !setup) return
+      if (!widths) return
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0
-      setLevel(pickTimeLevel(widths, row.clientWidth - setup.getBoundingClientRect().width - gap, false) as 0 | 1 | 2)
+      const others = Array.from(row.children).filter((el) => !el.querySelector('[data-time-speed]'))
+      const used = others.reduce((w, el) => w + (parseFloat(getComputedStyle(el).flexBasis) || el.getBoundingClientRect().width) + gap, 0)
+      setLevel(pickTimeLevel(widths, row.clientWidth - used, false) as 0 | 1 | 2)
     }
     const ro = new ResizeObserver(measure)
-    ro.observe(row)
+    // auch die Kinder: die Texte der Kacheln ändern ihre Breite, die der Zeile nicht
+    for (const el of [row, ...Array.from(row.children)]) ro.observe(el)
     const speed = row.querySelector('[data-time-speed]')
     if (speed) ro.observe(speed)
     measure()
@@ -975,6 +1010,8 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
         value={v}
         display={len(v)}
         label={m.quantityNames[k] ?? k}
+        // links außen ragte der Hinweis unter dem Feld sonst aus dem Fenster
+        boxStart={k === 'Wp' || k === 'WE'}
         min={sp.min}
         max={sp.max}
         unit={fu.unit}
@@ -1025,15 +1062,44 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
   } else {
     items.push({ u0: WELL, u1: 1 - WELL, node: field('L', 'L') })
   }
+  // Jeder Wert steht mittig unter seinem Gebiet; ist es schmaler als er, rückt er so weit, dass sich
+  // zwei Nachbarn nicht verdecken und keiner hinausragt (die Maßlinie bleibt am Gebiet)
+  const row = useRef<HTMLDivElement>(null)
+  const place = () => {
+    const el = row.current
+    if (!el) return
+    const left = el.getBoundingClientRect().left
+    const nodes = Array.from(el.children, (sp) => sp.firstElementChild as HTMLElement)
+    const widths = nodes.map((n) => n.getBoundingClientRect().width)
+    // aus dem Gebiet gerechnet, nicht aus der schon verschobenen Lage: sonst wanderte der Wert
+    const home = Array.from(el.children, (sp, i) => {
+      const r = sp.getBoundingClientRect()
+      return r.left - left + (r.width - widths[i]) / 2
+    })
+    spread(home, widths, el.clientWidth, 4).forEach((x, i) => {
+      nodes[i].style.left = Math.abs(x - home[i]) < 0.5 ? '' : `${x - home[i]}px`
+    })
+  }
+  useLayoutEffect(place)
+  // Weiten ändern sich auch ohne Rendern hier: Fenster, Schrift, ein geöffnetes Eingabefeld
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const ro = new ResizeObserver(place)
+    ro.observe(el)
+    for (const sp of Array.from(el.children)) ro.observe(sp.firstElementChild as HTMLElement)
+    return () => ro.disconnect()
+  }, [items.length])
   return (
-    <div className="@container relative h-full font-mono text-xs text-muted-foreground">
+    <div ref={row} className="@container relative h-full font-mono text-xs text-muted-foreground">
       {items.map((it, i) => (
         <span
           key={i}
-          className={cn('absolute top-1.5 flex justify-center border-t pt-1 whitespace-nowrap', it.strong ? 'border-foreground text-foreground' : 'border-ring')}
+          className={cn('pointer-events-none absolute top-1.5 flex justify-center border-t pt-1 whitespace-nowrap', it.strong ? 'border-foreground text-foreground' : 'border-ring')}
           style={{ left: `${it.u0 * 100}%`, width: `${(it.u1 - it.u0) * 100}%` }}
         >
-          {it.node}
+          {/* verschoben über `left`: ein `translate` legte den Hinweis unter dem Feld hinter die nächste Zeile */}
+          <span className="pointer-events-auto relative flex shrink-0">{it.node}</span>
         </span>
       ))}
     </div>
@@ -1069,7 +1135,8 @@ function DeviceOverlay({
     if (!r) return 0
     return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
   }
-  const dragging = useRef<null | 'read' | 'lamp' | 'cut'>(null)
+  // was gerade gezogen wird und von welchem Zeiger: ein zweiter Finger (der Handballen) zählt nicht
+  const dragging = useRef<null | { kind: 'read' | 'lamp' | 'cut'; id: number }>(null)
   const lampU = sim === 'junction' ? xToU(frame.zones, (params.lamp as number) * ((params.Wp as number) + (params.Wn as number))) : sim === 'crystal' ? (params.lamp as number) : null
   const setFromU = (kind: 'read' | 'lamp' | 'cut', u: number) => {
     if (kind === 'read') setReadhead(u)
@@ -1079,32 +1146,38 @@ function DeviceOverlay({
     } else setParams({ cut: Math.min(1, Math.max(0, (u - WELL) / (1 - 2 * WELL))) })
   }
   const down = (e: RPointerEvent) => {
-    if (e.target !== e.currentTarget) return
+    if (e.target !== e.currentTarget || dragging.current || (e.pointerType === 'mouse' && e.button !== 0)) return
     const u = uOf(e)
     let kind: 'read' | 'lamp' | 'cut' = sim === 'mosfet' ? 'cut' : 'read'
     if (lampU !== null && (params.light as number) > 0 && Math.abs(u - lampU) < 0.04 && e.nativeEvent.offsetY < 40) kind = 'lamp'
-    dragging.current = kind
+    dragging.current = { kind, id: e.pointerId }
     e.currentTarget.setPointerCapture(e.pointerId)
     setFromU(kind, u)
   }
   const move = (e: RPointerEvent) => {
-    if (dragging.current) setFromU(dragging.current, uOf(e))
-    // mit der Maus: Darüberfahren zeigt die Werte an der Stelle
-    else if (e.pointerType === 'mouse') setHover(uOf(e))
+    if (dragging.current?.id === e.pointerId) setFromU(dragging.current.kind, uOf(e))
+    // mit der Maus: Darüberfahren zeigt die Werte an der Stelle, auch beim Ziehen (sonst blieben sie,
+    // wo man gedrückt hat)
+    if (e.pointerType === 'mouse') setHover(uOf(e))
   }
-  const up = () => {
-    if (dragging.current && dragging.current !== 'read') setParams({}, { commit: true })
+  const up = (e: RPointerEvent) => {
+    const d = dragging.current
+    if (d?.id !== e.pointerId) return
     dragging.current = null
+    if (d.kind !== 'read') setParams({}, { commit: true })
   }
   const badge = ui.badgeAt(frame)
+  const badgeAt = Math.min(85, Math.max(15, badge.u * 100))
   return (
     <div
       ref={box}
-      className="absolute inset-0 cursor-crosshair touch-none"
+      className="@container absolute inset-0 cursor-crosshair touch-none select-none"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      // geht der Zeiger verloren, ohne loszulassen, nähme das Bauelement sonst keinen neuen mehr an
+      onLostPointerCapture={up}
       onPointerLeave={() => setHover(null)}
       role="group"
       tabIndex={0}
@@ -1116,6 +1189,8 @@ function DeviceOverlay({
         const d = e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0
         if (!d) return
         e.preventDefault()
+        // die ruhende Maus gibt die Anzeige ab: es gilt der Lesekopf, den die Taste bewegt
+        setHover(null)
         if (sim === 'mosfet') {
           setParams({ cut: Math.min(1, Math.max(0, (params.cut as number) + d)) }, { commit: true })
         } else if (e.shiftKey && lampU !== null && (params.light as number) > 0) {
@@ -1126,8 +1201,9 @@ function DeviceOverlay({
     >
       {extra}
       <span
-        className={cn('pointer-events-none absolute flex h-6 -translate-x-1/2 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium whitespace-nowrap', badge.bottom ? 'bottom-2' : 'top-2')}
-        style={{ left: `${Math.min(85, Math.max(15, badge.u * 100))}%` }}
+        className={cn('pointer-events-none absolute flex h-6 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium whitespace-nowrap', badge.bottom ? 'bottom-2' : 'top-2')}
+        // mittig über der Stelle, aber ganz im Bauelement: % ist hier ihre eigene Breite, cqw die des Bauelements
+        style={{ left: `${badgeAt}%`, transform: `translateX(clamp(8px - ${badgeAt}cqw, -50%, ${100 - badgeAt}cqw - 100% - 8px))` }}
       >
         <span className="size-2 rounded-full bg-red" />
         {caseTitle}
@@ -1138,11 +1214,15 @@ function DeviceOverlay({
           aria-label={m.readheadRemove}
           className="absolute top-0 size-6 -translate-x-1/2 rounded-full"
           style={{ left: `${readhead * 100}%` }}
-          onClick={() => setReadhead(null)}
+          onClick={() => {
+            setReadhead(null)
+            // der Knopf verschwindet mit dem Lesekopf: der Fokus bleibt am Bauelement, nicht am Seitenanfang
+            box.current?.focus()
+          }}
         />
       )}
       {lampU !== null && (params.light as number) > 0 && (
-        <span aria-label={m.lamp} role="img" className="pointer-events-none absolute top-0 h-2 w-8 -translate-x-1/2 rounded-b-md bg-warning/70" style={{ left: `${lampU * 100}%` }} />
+        <span aria-label={m.lamp} role="img" className="pointer-events-none absolute top-0 h-2 w-8 -translate-x-1/2 rounded-b-md bg-warning/70" style={{ left: `clamp(1rem, ${lampU * 100}%, 100% - 1rem)` }} />
       )}
       {ui.handles.filter((h) => !h.hidden?.(params)).map((h) => (
         <Handle key={h.key} ui={ui} h={h} params={params} setParams={setParams} frame={frame} />
@@ -1155,7 +1235,9 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
   const sp = spec(ui.sim, h.key)
   const z = frame.zones[h.edge]
   const u = ui.sim === 'mosfet' ? 1 - WELL : h.side === 'left' ? z?.u0 ?? 0 : z?.u1 ?? 1
-  const start = useRef<{ x: number; pos: number; w: number } | null>(null)
+  const start = useRef<{ id: number; x: number; pos: number; w: number } | null>(null)
+  // nur der Zeiger, der den Griff gefasst hat, zieht ihn und lässt ihn los
+  const own = (e: RPointerEvent) => start.current?.id === e.pointerId
   const v = params[h.key] as number
   const label = h.label()
   // Ein Griff am Rand des Bauelements (Emitter, p-Gebiet, Kollektor, n-Gebiet, Länge des Kristalls):
@@ -1181,25 +1263,31 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       style={{ left: `calc(${u * 100}% + ${u < 0.01 ? 4 : u > 0.99 ? -4 : 0}px)` }}
       onPointerDown={(e) => {
         e.stopPropagation()
-        if (e.pointerType === 'mouse' && e.button !== 0) return
+        if (start.current || (e.pointerType === 'mouse' && e.button !== 0)) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const w = (e.currentTarget.parentElement?.clientWidth ?? 600) * 0.6
-        start.current = { x: e.clientX, pos: sp.toPos(v), w }
+        start.current = { id: e.pointerId, x: e.clientX, pos: sp.toPos(v), w }
       }}
       onPointerMove={(e) => {
         const s = start.current
-        if (!s) return
+        if (!s || !own(e)) return
         const pos = Math.min(1, Math.max(0, s.pos + (e.clientX - s.x) / s.w))
         setParams({ [h.key]: sp.fromPos(pos) })
       }}
-      onPointerUp={() => {
-        if (!start.current) return
+      onPointerUp={(e) => {
+        if (!own(e)) return
         start.current = null
         setParams({}, { commit: true })
       }}
-      onPointerCancel={() => (start.current = null)}
-      onLostPointerCapture={() => (start.current = null)}
+      onPointerCancel={(e) => {
+        if (own(e)) start.current = null
+      }}
+      onLostPointerCapture={(e) => {
+        if (own(e)) start.current = null
+      }}
       onKeyDown={(e) => {
+        // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Pfeile dem Browser
+        if (e.altKey || e.ctrlKey || e.metaKey) return
         const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.02 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.02 : 0
         if (!d) return
         e.preventDefault()

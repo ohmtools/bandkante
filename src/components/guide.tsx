@@ -183,7 +183,8 @@ export function GuidePanel({
 
   return (
     <div className={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden pb-4'}>
-      {constantsChanged && <p className="text-xs text-warning">{m.constantsInGuide}</p>}
+      {/* in einer niedrigen Werkbank (Telefon hochkant) braucht der Text die Zeilen; das Symbol im Header sagt es auch */}
+      {constantsChanged && <p className="text-xs text-warning [@container(height<28.75rem)]:hidden">{m.constantsInGuide}</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted-foreground">{m.guideStep(index + 1, steps.length)}</span>
         <div className="flex gap-1">

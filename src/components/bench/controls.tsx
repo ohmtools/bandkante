@@ -165,11 +165,12 @@ export function Thermometer({
   const celsius = <span className="font-mono text-xs text-muted-foreground">{formatTrim(Math.round(T - 273.15))} °C</span>
   if (horizontal) {
     return (
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="@container flex min-w-0 flex-1 flex-col">
         <div className="flex h-6 items-center justify-between gap-2">
           <span className="font-medium">{m.temperature}</span>
           <span className="flex items-center gap-2">
-            {celsius}
+            {/* sehr schmal (iPad geteilt, hochkant) reicht der Platz nur für Name und Feld */}
+            <span className="@max-[11rem]:hidden">{celsius}</span>
             {field}
           </span>
         </div>
@@ -352,6 +353,7 @@ export function Source({
   label,
   marks = [],
   sign = 1,
+  plusRight = false,
   ticks,
   className,
 }: {
@@ -363,11 +365,13 @@ export function Source({
   label: string
   marks?: MarkSpec[]
   sign?: number
+  /** positiv heißt Plus am rechten Ende: U_CE und U_DS, deren rechtes Ende am Kollektor (Drain) hängt */
+  plusRight?: boolean
   ticks: string[]
   className?: string
 }) {
   const v = (params[k] as number) * sign
-  const plusLeft = v >= 0
+  const plusLeft = plusRight ? v < 0 : v >= 0
   return (
     <div className={cn('grid h-[72px] grid-cols-[16px_1fr_16px] items-center gap-x-2 rounded-lg border border-ring bg-background px-3 py-1', className)}>
       <span aria-hidden className="text-center font-mono text-base font-semibold">{plusLeft ? '+' : '−'}</span>

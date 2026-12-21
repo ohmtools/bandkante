@@ -78,7 +78,9 @@ those files.
   device and parallel down to the left source, collector (drain) to the right
   source; the node rule holds in the dots (the wire between the sources carries
   the base (substrate) current left of the node and the collector (drain)
-  current right of it); the gate source sits in the head row with a short wire to the gate.
+  current right of it); the gate source sits in the head row with a short wire
+  to the gate. A source's + stands at its positive end: for U_CE and U_DS on
+  the right, at the collector (drain).
 - Controls: name on the left, symbol (KaTeX) and value field on the right,
   the track below. In a source (and the gate) name, symbol and value are
   centred, the scale below names both ends with their unit and the 0; for a
@@ -124,7 +126,9 @@ those files.
   measurement wrap instead.
 - Every slider has a value field, also where there is no room for a name:
   the widths a handle changes are fields in the dimension row (the base as
-  "W_B [field] w_B = …", on narrow rows only the field), the speed popover
+  "W_B [field] w_B = …", on narrow rows only the field; under a region
+  narrower than its value the value moves aside, so that neighbours never
+  overlap or leave the row), the speed popover
   types the ratio, the real time of a step and the factor, any value in the
   range, the track then stands between its steps.
 
@@ -154,14 +158,16 @@ those files.
   real width in the dimension row.
 - Magnifier: the number of dots follows the logarithm of the density; minority
   carriers always show one or two dots. The densities lens states the scale
-  per carrier ("1 dot ≙ 10¹³ electrons/cm³").
+  per carrier ("1 dot ≙ 10¹³ electrons/cm³"): at the bottom of the lens where
+  both fit in one line, else in two lines under it, never cut off.
 - No particle comes out of nowhere: it enters through a contact, is created as
   a pair (flashing, both partners at the same place) or leaves an impurity;
   it ends at a contact, by recombination with a partner that visibly runs
   towards it, or at an impurity. Only a new device (material, doping, widths,
   npn/pnp, nFET/pFET) cross-fades the whole picture once.
 - The effect badge (pill with a red dot) sits where the effect arises: above
-  the depletion zone, above the base, bottom left in the MOSFET.
+  the depletion zone, above the base, bottom left in the MOSFET;
+  always whole, at least 8px inside the device.
 - A direct semiconductor in forward bias glows at the junction in the colour
   of W_g (dark red for GaAs, blue-violet for GaN) with the wavelength written
   beside it; Si and Ge show heat instead.
@@ -182,9 +188,10 @@ those files.
   depth, small log n and p below) and along the channel.
 - The read head (tap or drag in the device, arrow keys) is a red line with a
   dot that runs on through the lens; a small mono badge states what holds
-  there. In the MOSFET across the gate, where the cut is always on, the badge
-  stands under the lens when the lens is narrower than 35rem (phones, an iPad
-  with a sidebar open), so it never covers the bands. With a mouse, hovering shows the same values. In the MOSFET the cut
+  there. In the MOSFET, where the cut is always on, the values always stand in
+  a line under the lens, so they never cover the bands or the curves along the
+  channel; where the lens is very low (under 92px with that line) the picture
+  takes the line. With a mouse, hovering shows the same values. In the MOSFET the cut
   is the read head.
 - Shadows: "Shadow" freezes the current settings (parameters and changed
   constants) as a new shadow; its curves lie under lens and chart as thin
@@ -287,7 +294,12 @@ stays open while sliders move and updates.
   a drawer), the three step buttons in the middle, the speed button right
   (on narrow phones only the ratio). Device 160px high (128px under 700px height), dimensions, the lens
   as a menu (no tab may run out of the picture) with the shadow icon on the
-  right, the lens fills the rest. Tabs at the bottom (short names), the
+  right, the lens fills the rest. Low windows give way by the height of the
+  bench, not of the window (its content, at a 16px font): under 292px the
+  dimension row goes and the device shrinks before the lens (the handles
+  still set the widths). With the guide open, its card keeps the title and the
+  first lines of its text (at least 120px): the dimension row goes under
+  460px, the lens with its menu under 340px, until the card is closed. Tabs at the bottom (short names), the
   badges and the sources above them in the bar (`ViewControls narrow`). The
   environment, the tiles and the head row are behind the setup button, but
   the MOSFET's gate is a source in the bar (the voltage one sets most):
@@ -321,7 +333,9 @@ stays open while sliders move and updates.
 - **iPad upright** (compact): the stage over the whole width; one row on top
   with the thermometer (horizontal), the tiles, link and reset, and on the
   right the time controls (as in the header on desktop); the head row below;
-  above the sources only the badges. Measurement and map as a sheet from the
+  above the sources only the badges. Where the row is too narrow (an iPad
+  mini, a split view) the time controls give way by measurement and the
+  thermometer narrows, below 11rem without °C. Measurement and map as a sheet from the
   right.
 - **Desktop**: device and lens grow with the window height; the stage is at
   most 1500px wide. Hover shows values, handles have a resize cursor, every
