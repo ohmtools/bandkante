@@ -317,7 +317,8 @@ function varInfo(key: string, ctx: BenchValues) {
 /**
  * Berechneter Wert, punktiert unterstrichen; Tippen öffnet die Formel: Name und Seite, die Formel,
  * dieselbe mit den Zahlen eingesetzt, das Ergebnis und die Legende. Das Popover bleibt offen,
- * während man Regler bewegt, und rechnet mit; eine Konstante schließt es und öffnet die Einstellungen.
+ * während man Regler bewegt (auch über ihre Marken), und rechnet mit; eine Konstante schließt es und
+ * öffnet die Einstellungen.
  */
 export function Computed({
   formula,
@@ -337,14 +338,14 @@ export function Computed({
 }) {
   const ctx = useBenchValues()
   const [open, setOpen] = useState(false)
-  // Ein Druck auf einen Regler (auch einen Griff) gälte als Druck daneben und schlösse. Gemerkt bis zur
-  // nächsten Eingabe, denn mit der Maus schließt erst der Klick nach dem Loslassen; eine Taste löscht
-  // es, sonst hielte es nach einem Ziehen auch Esc auf
+  // Ein Druck auf einen Regler (auch einen Griff oder eine Marke) gälte als Druck daneben und schlösse.
+  // Gemerkt bis zur nächsten Eingabe, denn mit der Maus schließt erst der Klick nach dem Loslassen; eine
+  // Taste löscht es, sonst hielte es nach einem Ziehen auch Esc auf
   const onSlider = useRef(false)
   useEffect(() => {
     if (!open) return
     const down = (e: PointerEvent) => {
-      onSlider.current = e.target instanceof Element && !!e.target.closest('[role="slider"]')
+      onSlider.current = e.target instanceof Element && !!e.target.closest('[role="slider"], [data-mark]')
     }
     const key = () => {
       onSlider.current = false

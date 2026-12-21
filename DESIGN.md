@@ -100,7 +100,8 @@ those files.
   stays however the field is left; the same in the constants. The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;
-  tapping one names it (the tooltip with a mouse, a toast with a finger) and
+  tapping one names it (the tooltip with a mouse, a toast with a finger, in the
+  other half of the screen so that it covers neither slider nor value) and
   moves the slider there. An arrow key goes to the next step, also from a
   typed value between two steps; with Alt, Ctrl or ⌘ it is not the slider's.
   A second finger on a track is ignored while the first drags.
@@ -284,7 +285,7 @@ numbers, the result, and a legend (symbol, meaning, value with unit, whether
 parameter, constant or computed; a constant closes it and opens the settings
 there, with the focus on its row). Where the settings are a page (phone, iPad
 upright), the measurement it came from steps back and returns when they close.
-It stays open while sliders move and updates.
+It stays open while sliders move, also by their marks, and updates.
 
 ## Time
 

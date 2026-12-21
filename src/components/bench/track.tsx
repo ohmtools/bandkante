@@ -161,6 +161,8 @@ export function Track({
             render={
               <button
                 type="button"
+                // gehört zum Regler: eine offene Formel bleibt offen (Computed)
+                data-mark
                 aria-label={plainSub(m.label)}
                 onPointerDown={(e) => {
                   e.stopPropagation()
@@ -169,7 +171,12 @@ export function Track({
                 onClick={(e) => {
                   e.stopPropagation()
                   m.onSelect()
-                  if (touched.current) toast(<Sub text={m.name} />, { id: 'mark' })
+                  if (touched.current) {
+                    // in der anderen Hälfte des Bildschirms: unten rechts verdeckte sie U_CE und U_DS
+                    const r = e.currentTarget.getBoundingClientRect()
+                    const low = r.top + r.bottom > window.innerHeight
+                    toast(<Sub text={m.name} />, { id: 'mark', position: low ? 'top-center' : 'bottom-center', style: { marginTop: 'env(safe-area-inset-top)' } })
+                  }
                   touched.current = false
                 }}
                 className={cn(
@@ -182,7 +189,8 @@ export function Track({
           >
             <span aria-hidden className={cn('block rounded-[1px] bg-foreground forced-colors:bg-[CanvasText]', vertical ? 'h-0.5 w-[7px]' : 'h-[7px] w-0.5')} />
           </TooltipTrigger>
-          <TooltipContent><Sub text={m.label} /></TooltipContent>
+          {/* er schiebt sich beim Erscheinen kurz über die Marke: ein schneller Klick ginge an ihn */}
+          <TooltipContent className="pointer-events-none"><Sub text={m.label} /></TooltipContent>
         </Tooltip>
       ))}
     </div>
