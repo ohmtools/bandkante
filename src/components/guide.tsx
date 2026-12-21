@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
 import { Sub } from '@/components/sub'
 import { formatRef, ValueField } from '@/components/bench/fields'
@@ -79,6 +79,9 @@ export function GuidePanel({
   constantsChanged,
   constants,
   initial,
+  index,
+  setIndex,
+  edits,
   compact = false,
   onClose,
 }: {
@@ -90,11 +93,15 @@ export function GuidePanel({
   /** für die Bereiche der Spannungsregler (hängen wie das Material an W_g) */
   constants: Constants
   initial: Params
+  /** der Schritt, je Simulation in App gemerkt: die Anleitung baut sich beim Schließen und Drehen ab */
+  index: number
+  setIndex: (i: number) => void
+  /** zählt die Änderungen von Hand (App): danach gleitet und setzt der Schritt nichts mehr */
+  edits: RefObject<number>
   compact?: boolean
   onClose?: () => void
 }) {
   const steps = useMemo(() => guideSteps(sim), [sim])
-  const [index, setIndex] = useState(0)
   const dir = useRef<1 | -1>(1)
   const textRef = useRef<HTMLDivElement>(null)
   const current = useRef<Params>(params)
@@ -110,6 +117,8 @@ export function GuidePanel({
     window.clearTimeout(timeout.current)
   }
   useEffect(() => cancel, [])
+  // Stand von `edits`, als der Schritt begann
+  const seen = useRef(0)
 
   // Die Regler gleiten in die neuen Werte (Positionen der Regler), dann bleibt der Schritt stehen
   const glide = (from: Params, to: Params, done?: () => void) => {
@@ -122,6 +131,7 @@ export function GuidePanel({
     const start = performance.now()
     const dur = 700
     const frame = (now: number) => {
+      if (edits.current !== seen.current) return
       const k = easeInOut(Math.min(1, (now - start) / dur))
       const p: Params = {}
       for (const sp of specs) {
@@ -151,6 +161,7 @@ export function GuidePanel({
   const go = (i: number) => {
     const next = steps[Math.max(0, Math.min(steps.length - 1, i))]
     cancel()
+    seen.current = edits.current
     dir.current = i >= index ? 1 : -1
     setIndex(Math.max(0, Math.min(steps.length - 1, i)))
     const target = { ...initial, ...next.patch }
@@ -159,7 +170,9 @@ export function GuidePanel({
     if (next.key === 'thoughtExperiment') window.dispatchEvent(new Event('bandkante:intro'))
     if (before) {
       glide(current.current, before, () => {
-        timeout.current = window.setTimeout(() => apply(target), 900)
+        timeout.current = window.setTimeout(() => {
+          if (edits.current === seen.current) apply(target)
+        }, 900)
       })
     } else glide(current.current, target)
   }

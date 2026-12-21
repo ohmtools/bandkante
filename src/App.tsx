@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
 import { BrandName, Logo } from '@/components/brand'
@@ -25,11 +25,11 @@ import { DEFAULTS, changed, sameChanges, validChanges, valueWarnings, withChange
 import { SHORT_QUERY, useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { SIMS, type Sim } from '@/lib/sims'
-import { isRecord, load, save } from '@/lib/storage'
+import { isRecord, load, onOtherTab, save, tabStore } from '@/lib/storage'
 import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
-import { fromHash, toHash } from '@/lib/url'
+import { fromHash, toHash, validParams } from '@/lib/url'
 import { restrict, sanitize, violatedLimits } from '@/lib/limits'
-import { isShadow, MAX_SHADOWS, type Shadow } from '@/lib/shadows'
+import { readShadows, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
 import { PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
@@ -47,6 +47,13 @@ export const UIS: Record<Sim, SimUI<unknown>> = {
 }
 
 const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Record<Sim, Params>
+
+// Was auf dem Gerät gemerkt ist: beim Start gelesen und wenn ein anderer Tab es ändert
+const loadConstants = () => validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
+const loadShadows = () => {
+  const st = load<Record<string, unknown>>('shadows', {}, isRecord)
+  return Object.fromEntries(SIMS.map((s) => [s, readShadows(s, st[s], INITIALS[s])])) as Record<Sim, Shadow[]>
+}
 
 type PanelKey = 'measure' | 'map' | 'guide'
 
@@ -142,19 +149,23 @@ export default function App() {
   // Start: aus dem Link oder dem Ausgangszustand
   const [boot] = useState(() => {
     const link = fromHash(window.location.hash, INITIALS)
-    const stored = validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
+    const stored = loadConstants()
     // Die Adresse trägt immer alle Parameter: nach dem Neuladen (auch beim Sprachwechsel) ist es der
     // eigene Link mit den gemerkten Konstanten. Nur ein Link mit anderen Konstanten ist fremd.
     const foreign = link !== null && link.hasParams && !sameChanges(link.constants, stored)
     return { link, stored, foreign }
   })
   const [sim, setSim] = useState<Sim>(boot.link?.sim ?? load('sim', 'junction', (v): v is Sim => SIMS.includes(v as Sim)))
-  // Ein Link jenseits der Grenzen der Regler (ältere Fassung): Spannungen zur Mitte, sonst der Ausgangszustand
+  // Die gewünschten Einstellungen; was davon gilt, leitet `params` unten ab. Die Adresse trägt nur die
+  // sichtbare Simulation: die anderen drei merkt sich der Tab, damit ein Neuladen (Sprache, neue
+  // Fassung, eingefügter Link) sie nicht zurücksetzt. Ohne Link beginnt alles beim Ausgangszustand.
   const [paramsBy, setParamsBy] = useState<Record<Sim, Params>>(() => {
     const link = boot.link
     if (!link) return INITIALS
     const c = withChanges(boot.foreign ? link.constants : boot.stored)
-    return { ...INITIALS, [link.sim]: sanitize(link.sim, link.params, c, INITIALS[link.sim]) }
+    const kept = load<Record<string, unknown>>('params', {}, isRecord, tabStore)
+    const others = SIMS.map((s) => [s, validParams(s, isRecord(kept[s]) ? kept[s] : {}, c, INITIALS[s])])
+    return { ...Object.fromEntries(others), [link.sim]: link.params }
   })
   // Hat ein Link Parameter, gelten genau seine Konstanten; die lokal gemerkten bleiben unberührt
   const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.foreign && boot.link ? boot.link.constants : null)
@@ -186,17 +197,22 @@ export default function App() {
     const st = load<Record<string, unknown>>('tempo', {}, (v): v is Record<string, unknown> => isRecord(v))
     return Object.fromEntries(SIMS.map((s) => [s, isTempo(st[s]) ? st[s] : DEFAULT_TEMPO[s]])) as Record<Sim, Tempo>
   })
-  // Schatten je Simulation, lokal gemerkt; fehlende Parameter (ältere Fassung) aus dem Ausgangszustand
-  const [shadowsBy, setShadowsBy] = useState<Record<Sim, Shadow[]>>(() => {
-    const st = load<Record<string, unknown>>('shadows', {}, (v): v is Record<string, unknown> => isRecord(v))
-    return Object.fromEntries(
-      SIMS.map((s) => {
-        const list = Array.isArray(st[s]) ? (st[s] as unknown[]).filter(isShadow).slice(0, MAX_SHADOWS) : []
-        return [s, list.map((sh) => ({ ...sh, params: { ...INITIALS[s], ...sh.params } }))]
-      }),
-    ) as Record<Sim, Shadow[]>
-  })
-  useEffect(() => save('shadows', shadowsBy), [shadowsBy])
+  // Schatten je Simulation, lokal gemerkt
+  const [shadowsBy, setShadowsBy] = useState<Record<Sim, Shadow[]>>(loadShadows)
+  const setShadows = (list: Shadow[]) => {
+    const next = { ...shadowsBy, [sim]: list }
+    setShadowsBy(next)
+    save('shadows', next)
+  }
+  // Schatten und Konstanten folgen den anderen Tabs: jeder schreibt sie ganz und löschte sonst, was ein
+  // anderer inzwischen geändert hat. Gespeichert wird darum nur beim Ändern, nie nach dem Lesen.
+  useEffect(() => onOtherTab(['shadows'], () => setShadowsBy(loadShadows())), [])
+  useEffect(() => onOtherTab(['constants'], () => setStoredConstants(loadConstants())), [])
+  // Nur für diese Sitzung: Achsen der Landkarte, linear/log je Diagramm und der Schritt der Anleitung;
+  // die Seitenleisten bauen sich beim Schließen, Ersetzen und Drehen ab
+  const [axesBy, setAxesBy] = useState<Partial<Record<Sim, [string, string]>>>({})
+  const [logBy, setLogBy] = useState<Partial<Record<Sim, Record<string, boolean>>>>({})
+  const [guideStepBy, setGuideStepBy] = useState<Partial<Record<Sim, number>>>({})
   useEffect(() => save('lens', lensBy), [lensBy])
   useEffect(() => save('chart', chartBy), [chartBy])
   useEffect(() => save('tempo', tempoBy), [tempoBy])
@@ -213,17 +229,20 @@ export default function App() {
   const togglePanel = panels.toggle
   const settingsArea = useArea()
 
-  const params = paramsBy[sim]
+  // Was gilt: die gewünschte Einstellung innerhalb der Grenzen, die mit den Konstanten wandern. Gemerkt
+  // bleibt der Wunsch: beim Tippen einer Konstante (5000 über 5 und 50) kommt er mit ihr zurück.
+  const params = useMemo(() => sanitize(sim, paramsBy[sim], constants, INITIALS[sim]), [sim, paramsBy, constants])
   const ui = UIS[sim]
   // Jede Änderung höchstens bis an die Grenzen der Regler (src/lib/limits.ts); dort ein Hinweis, warum
   const setParams = useCallback(
     (patch: Params) => {
       if (Object.keys(patch).length === 0) return
       setParamsBy((all) => {
-        const prev = all[sim]
+        const prev = sanitize(sim, all[sim], constants, INITIALS[sim])
         const next = restrict(sim, prev, patch, constants)
         const wanted = { ...prev, ...patch }
-        if (Object.keys(patch).some((k) => next[k] !== wanted[k])) {
+        // auch Spannungen, die eine Auswahl (Material) mitzieht
+        if (Object.keys(wanted).some((k) => next[k] !== wanted[k])) {
           const why = violatedLimits(sim, wanted, constants)[0]
           if (why) queueMicrotask(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
         }
@@ -232,9 +251,21 @@ export default function App() {
     },
     [sim, constants],
   )
+  // Zählt, was von Hand geändert wird (Regler, Landkarte, Zurücksetzen, Voreinstellung, Schatten): die
+  // Anleitung bricht dann ihr Gleiten ab, statt es zu überschreiben
+  const edits = useRef(0)
+  const editParams = useCallback(
+    (patch: Params) => {
+      if (Object.keys(patch).length === 0) return
+      edits.current++
+      setParams(patch)
+    },
+    [setParams],
+  )
 
   // Zustand in der Adresse, ohne neuen Eintrag im Verlauf. Gedrosselt: beim Ziehen änderte sie sich
-  // 60-mal je Sekunde, Safari wirft nach 100 Aufrufen in kurzer Zeit einen Fehler.
+  // 60-mal je Sekunde, Safari wirft nach 100 Aufrufen in kurzer Zeit einen Fehler. Daneben für diesen
+  // Tab alle vier Simulationen.
   useEffect(() => {
     const hash = toHash(sim, params, lensBy[sim], constantChanges)
     const id = window.setTimeout(() => {
@@ -243,9 +274,10 @@ export default function App() {
       } catch {
         /* zu viele Aufrufe: der nächste Stand schreibt sie */
       }
+      save('params', Object.fromEntries(SIMS.map((s) => [s, sanitize(s, paramsBy[s], constants, INITIALS[s])])), tabStore)
     }, 250)
     return () => window.clearTimeout(id)
-  }, [sim, params, lensBy, constantChanges])
+  }, [sim, params, paramsBy, lensBy, constants, constantChanges])
 
   const copyLink = useCallback(async () => {
     const url = window.location.origin + window.location.pathname + toHash(sim, params, lensBy[sim], constantChanges)
@@ -257,9 +289,23 @@ export default function App() {
     }
   }, [sim, params, lensBy, constantChanges])
 
-  const reset = useCallback(() => setParamsBy((all) => ({ ...all, [sim]: INITIALS[sim] })), [sim])
   // Eine Voreinstellung ersetzt alle Parameter der Simulation
-  const applyPreset = useCallback((p: Params) => setParamsBy((all) => ({ ...all, [sim]: p })), [sim])
+  const applyPreset = useCallback(
+    (p: Params) => {
+      edits.current++
+      setParamsBy((all) => ({ ...all, [sim]: p }))
+    },
+    [sim],
+  )
+  const reset = useCallback(() => applyPreset(INITIALS[sim]), [applyPreset, sim])
+  // Ein Schatten bringt seine Konstanten mit: beides in einem Schritt, geprüft wird mit ihnen
+  const applyShadow = useCallback(
+    (s: Shadow) => {
+      applyPreset(s.params)
+      if (!sameChanges(s.constants, constantChanges)) setConstantChanges({ ...s.constants })
+    },
+    [applyPreset, constantChanges, setConstantChanges],
+  )
 
   // Warnungen der Konstanten
   const changedKeys = changed(constants)
@@ -350,6 +396,12 @@ export default function App() {
     [setParams, sim],
   )
 
+  const guideProps = {
+    index: guideStepBy[sim] ?? 0,
+    setIndex: (i: number) => setGuideStepBy((all) => ({ ...all, [sim]: i })),
+    edits,
+  }
+
   return (
     <TooltipProvider>
       <AppShell
@@ -412,9 +464,8 @@ export default function App() {
           key={sim}
           ui={ui}
           params={params}
-          setParams={setParams}
+          setParams={editParams}
           constants={constants}
-          setConstantChanges={setConstantChanges}
           lens={lensBy[sim]}
           setLens={(l) => setLensBy((all) => ({ ...all, [sim]: l }))}
           tempo={tempo}
@@ -427,10 +478,11 @@ export default function App() {
           timeSlot={timeInHeader && timeLevel < 3 ? timeSlot : null}
           timeLevel={timeLevel < 3 ? (timeLevel as 0 | 1 | 2) : 0}
           shadows={shadowsBy[sim]}
-          setShadows={(list) => setShadowsBy((all) => ({ ...all, [sim]: list }))}
+          setShadows={setShadows}
+          applyShadow={applyShadow}
           guide={
             isOpen('guide') && step !== 'wide' ? (
-              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} compact onClose={() => panels.hide('guide')} />
+              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} compact onClose={() => panels.hide('guide')} />
             ) : null
           }
           panels={(runtime: SimRuntime) => (
@@ -444,18 +496,20 @@ export default function App() {
                   detected={runtime.detected}
                   chart={chartBy[sim]}
                   setChart={(c) => setChartBy((all) => ({ ...all, [sim]: c }))}
+                  logBy={logBy[sim] ?? {}}
+                  setLog={(c, v) => setLogBy((all) => ({ ...all, [sim]: { ...all[sim], [c]: v } }))}
                   shadows={runtime.shadows}
                   storage={runtime.storage}
                   transient={runtime.transient}
                 />
               </Panel>
               <Panel open={isOpen('map')} onClose={() => panels.hide('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
-                <MapPanel ui={ui} params={params} setParams={setParams} constants={constants} detected={runtime.detected} />
+                <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
               </Panel>
               {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit
                   die Werkbank sichtbar und bedienbar bleibt */}
               <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
-                <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} />
+                <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} />
               </Panel>
             </>
           )}

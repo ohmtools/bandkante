@@ -1,17 +1,20 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { DEFAULTS as C, withChanges } from '@/lib/constants'
+import { DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
 import { allowed, restrict, sanitize, violatedLimits } from '@/lib/limits'
-import type { Params } from '@/lib/models'
+import { computeMap, FORBIDDEN } from '@/lib/mapgrid'
+import { MODELS, type Params } from '@/lib/models'
+import { spec } from '@/lib/params'
 import { PRESETS } from '@/lib/presets'
-import { SIMS } from '@/lib/sims'
+import { SIMS, type Sim } from '@/lib/sims'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
+import { fromHash, toHash } from '@/lib/url'
 
-const INITIAL: Record<string, Params> = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL }
+const INITIAL: Record<Sim, Params> = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL }
 
 describe('Grenzen der Regler', () => {
   it('Ausgangszustände, Voreinstellungen und jeder Schritt der Anleitung liegen innerhalb', () => {
@@ -90,5 +93,74 @@ describe('Grenzen der Regler', () => {
     expect(allowed('bipolar', fixed, C)).toBe(true)
     expect(fixed.UBE as number).toBeGreaterThan(0.65)
     expect(sanitize('bipolar', { ...BIPOLAR_INITIAL, NE: 1e17, NB: 1e18 }, C, BIPOLAR_INITIAL)).toBe(BIPOLAR_INITIAL)
+  })
+
+  it('ein neues Material begrenzt U auf seinen Regler, der Link gibt denselben Zustand', () => {
+    for (const a of JUNCTION_MATERIALS) {
+      const from = { ...JUNCTION_INITIAL, material: a, U: 0 }
+      const prev = sanitize('junction', { ...from, U: spec('junction', 'U').fromPos(1, C, a) }, C, from)
+      for (const b of JUNCTION_MATERIALS) {
+        const got = restrict('junction', prev, { material: b }, C)
+        expect(got.material).toBe(b)
+        expect(got.U as number, `${a} → ${b}`).toBeLessThanOrEqual(spec('junction', 'U').fromPos(1, C, b))
+        expect(fromHash(toHash('junction', got, null, {}), INITIAL)?.params, `${a} → ${b}`).toEqual(got)
+      }
+    }
+    // GaAs bei 1,3 V: Silizium endet bei genau 1 V, nicht knapp darunter
+    expect(restrict('junction', { ...JUNCTION_INITIAL, material: 'GaAs', ND: 1e16, U: 1.3 }, { material: 'Si' }, C).U).toBe(1)
+  })
+
+  it('geänderte Konstanten: was gilt, liegt auf dem Regler und innerhalb der Grenzen, der Wunsch bleibt', () => {
+    const wish = { ...CRYSTAL_INITIAL, U: 20 }
+    const low = withChanges({ jMax: 100 })
+    const got = sanitize('crystal', wish, low, CRYSTAL_INITIAL)
+    expect(allowed('crystal', got, low)).toBe(true)
+    expect(got.U as number).toBeLessThan(2)
+    // nach dem Neuladen (Link und dieselben Konstanten) derselbe Zustand
+    const back = fromHash(toHash('crystal', got, null, { jMax: 100 }), INITIAL)
+    expect(sanitize('crystal', back!.params, low, CRYSTAL_INITIAL)).toEqual(got)
+    // die Konstante zurück: der Wunsch gilt wieder, als dasselbe Objekt
+    expect(sanitize('crystal', wish, C, CRYSTAL_INITIAL)).toBe(wish)
+    // kleineres W_g: der Regler endet früher, kein Grenzwert verbietet die Spannung
+    const gan = withChanges({ Wg_GaN: 2 })
+    expect(sanitize('junction', { ...JUNCTION_INITIAL, material: 'GaN', U: 2.6 }, gan, JUNCTION_INITIAL).U).toBe(spec('junction', 'U').fromPos(1, gan, 'GaN'))
+  })
+
+  it('verbieten die Konstanten selbst den Ausgangszustand, bewegen sich die Regler weiter', () => {
+    const c = withChanges({ EoxBD: C.EoxBD / 1000 })
+    expect(allowed('mosfet', MOSFET_INITIAL, c)).toBe(false)
+    const next = restrict('mosfet', MOSFET_INITIAL, { L: 2e-4 }, c)
+    expect(sanitize('mosfet', next, c, MOSFET_INITIAL)).toBe(next)
+  })
+
+  it('beim Ziehen rechnet die Prüfung das Modell nur einmal', () => {
+    const run = vi.spyOn(MODELS.junction, 'evaluate')
+    try {
+      let p: Params = sanitize('junction', { ...JUNCTION_INITIAL }, C, JUNCTION_INITIAL)
+      run.mockClear()
+      for (let i = 1; i <= 10; i++) p = sanitize('junction', restrict('junction', sanitize('junction', p, C, JUNCTION_INITIAL), { U: i / 100 }, C), C, JUNCTION_INITIAL)
+      expect(p.U).toBe(0.1)
+      expect(run).toHaveBeenCalledTimes(10)
+    } finally {
+      run.mockRestore()
+    }
+  })
+
+  it('U_CE bleibt auch in der Landkarte mit U_BC als Achse auf seinem Regler', async () => {
+    for (const type of ['npn', 'pnp']) {
+      const p = { ...BIPOLAR_INITIAL, type }
+      // die Enden gehören dazu (Ausgangskennlinie), dahinter ist Schluss
+      expect(violatedLimits('bipolar', { ...p, UBE: 0, UCE: -2 }, C)).toEqual([])
+      expect(violatedLimits('bipolar', { ...p, UCE: 10 }, C)).toEqual([])
+      expect(violatedLimits('bipolar', { ...p, UBE: -3, UCE: -4 }, C)).toContain('range')
+      const got = restrict('bipolar', p, { UBE: -3.2, UCE: -4 }, C)
+      expect(got.UCE as number).toBeGreaterThanOrEqual(-2)
+      expect(fromHash(toHash('bipolar', got, null, {}), INITIAL)?.params).toEqual(got)
+    }
+    let cells: string[] = []
+    await computeMap({ sim: 'bipolar', axes: ['UBE', 'UBC'], params: BIPOLAR_INITIAL, constants: C }, (x) => (cells = x), () => false, 1000)
+    // oben links: U_BE = −5 V, U_BC = 0,9 V; die vier Betriebsarten bleiben
+    expect(cells[31 * 48]).toBe(FORBIDDEN)
+    for (const k of ['active', 'saturation', 'cutoff', 'inverse']) expect(cells).toContain(k)
   })
 })

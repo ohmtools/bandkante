@@ -1,8 +1,11 @@
 // Schatten: eingefrorene Einstellungen einer Simulation, dünn unter Linse und Messung gezeichnet.
 // Ein Schatten ist durch seine Parameter und die geänderten Konstanten bestimmt; zwei mit denselben
 // Einstellungen gibt es nicht. Gemerkt wird nur das, das Bild rechnet die Simulation neu.
-import { changed, withChanges, type Constants } from '@/lib/constants'
+import { changed, validChanges, withChanges, type Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
+import { sanitize } from '@/lib/limits'
+import type { Sim } from '@/lib/sims'
+import { validParams } from '@/lib/url'
 
 /** Farben in der Reihenfolge, in der neue Schatten sie bekommen */
 export const SHADOW_COLORS = ['grey', 'teal', 'lime', 'amber', 'violet', 'blue', 'orange'] as const
@@ -91,4 +94,19 @@ export function isShadow(v: unknown): v is Shadow {
     Object.values(s.constants).every((x) => typeof x === 'number') &&
     SHADOW_COLORS.includes(s.color as ShadowColor)
   )
+}
+
+/**
+ * Die gespeicherten Schatten einer Simulation, geprüft wie ein Link (beschädigter Speicher, andere
+ * Fassung): sonst bliebe die App bei jedem Start leer, weil das Bild eines Schattens nicht rechnet.
+ */
+export function readShadows(sim: Sim, stored: unknown, initial: Params): Shadow[] {
+  const out: Shadow[] = []
+  for (const s of Array.isArray(stored) ? stored.filter(isShadow) : []) {
+    const constants = validChanges(s.constants)
+    const c = withChanges(constants)
+    const params = sanitize(sim, validParams(sim, s.params, c, initial), c, initial)
+    if (out.length < MAX_SHADOWS && !findShadow(out, params, c)) out.push({ id: s.id, params, constants, color: s.color })
+  }
+  return out
 }

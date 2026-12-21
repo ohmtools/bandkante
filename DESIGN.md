@@ -53,7 +53,8 @@ those files.
   lose their steps there.
 - Presets: a menu of a few classic devices and operating points per
   simulation (`src/lib/presets.ts`), each with its name and one muted line;
-  the first is the initial state, the one set now is ticked. A preset sets
+  the first is the initial state, the one set now is ticked (the read head of
+  the MOSFET and the place of a lamp that is off do not count). A preset sets
   all parameters of the simulation (constants, lens and chart stay).
 - On phones the name beside the logo gives way to the buttons: when it does
   not fit whole, only the logo stays (never "Bandk…").
@@ -210,9 +211,10 @@ those files.
   the seven colours grey `ring`, teal, green, amber, violet, blue, orange from
   the data tokens), what differs from now ("U = 0.60 V", "as now"), apply its
   settings, delete; "Delete all". New shadows take the first free colour.
-  Stored per simulation, not in the link; the picture is computed again from
-  the settings (the steady state, not a moment of a process). Across the gate
-  the state and all shadows share one depth, the deepest of them.
+  Stored per simulation on the device, not in the link; other open tabs follow.
+  The picture is computed again from the settings (the steady state, not a
+  moment of a process). Across the gate the state and all shadows share one
+  depth, the deepest of them.
 - Axes: every chart names both axes with quantity, symbol and unit
   ("Current density j_C in A/cm²", indices set low). The lens: the energy
   "Energy W in eV, 0 at W_F on the left" with numbers on the right, densities
@@ -256,11 +258,19 @@ page.
 - **Limits of the controls**: a slider, a field or the map point stops just
   before a setting the model forbids (`src/lib/limits.ts`), with a toast that
   says why (one at a time); curves of the measurement end there, marks beyond
-  it are left out.
+  it are left out. Another material takes the voltages along, at most to the
+  end of their sliders. When constants move the limits, the bench shows the
+  nearest allowed setting (without a toast, the settings cover it); the setting
+  itself returns with the constant, as long as nobody touches a control. Bench,
+  link and a reload always show the same state.
 - **Guide**: one step per effect plus the extra opening steps; back and next,
   the text slides in from the side, the sliders glide to the new values and
   the matching lens or chart opens. Wide: in the sidebar. Elsewhere: a compact
-  card above the device.
+  card above the device. The step stays (per simulation, until the page
+  reloads) when the guide closes, gives way to another sidebar or the device is
+  turned; so do the axes of the map and linear/log of each chart. Whoever
+  changes something by hand while the sliders glide takes over: the guide
+  stops there.
 
 ## Formula for a value
 

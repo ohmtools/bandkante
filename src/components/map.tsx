@@ -46,9 +46,8 @@ const BREAKDOWN = new Set(['zener', 'zenerAvalanche', 'avalanche', 'thermal', 'p
  * aktuelle Zustand und lässt sich ziehen; die Karte verändert nur die zwei Parameter ihrer Achsen.
  * Die Grenzen werden aus den übrigen Parametern berechnet (dieselbe Erkennung wie die Plakette).
  */
-export function MapPanel({ ui, params, setParams, constants, detected }: { ui: SimUI<unknown>; params: Params; setParams: (p: Params, o?: { commit?: boolean }) => void; constants: Constants; detected: Detected }) {
+export function MapPanel({ ui, axes, setAxes, params, setParams, constants, detected }: { ui: SimUI<unknown>; axes: [string, string]; setAxes: (a: [string, string]) => void; params: Params; setParams: (p: Params, o?: { commit?: boolean }) => void; constants: Constants; detected: Detected }) {
   const sim = ui.sim
-  const [axes, setAxes] = useState<[string, string]>(ui.mapDefault)
   const sign = (sim === 'bipolar' && params.type === 'pnp') || (sim === 'mosfet' && params.type === 'pfet') ? -1 : 1
   const ax = axisDef(sim, axes[0], sign, axes[1])
   const ay = axisDef(sim, axes[1], sign, axes[0])

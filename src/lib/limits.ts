@@ -9,6 +9,7 @@ import { PARAMS } from '@/lib/params'
 import { allFinite } from '@/lib/physics/numeric'
 import { breakdown } from '@/lib/physics/semiconductor'
 import type { BipolarParams, BipolarState } from '@/lib/sims/bipolar'
+import { BIPOLAR_UCE } from '@/lib/sims/common'
 import type { CrystalState } from '@/lib/sims/crystal'
 import type { JunctionState } from '@/lib/sims/junction'
 import type { MosfetParams, MosfetState } from '@/lib/sims/mosfet'
@@ -17,9 +18,10 @@ import type { Sim } from '@/lib/sims'
 /**
  * Warum eine Einstellung verboten ist: zu viel Strom, Durchbruch des BE-Übergangs (kennt das Modell
  * nicht), Zener-Durchbruch am Kollektor, Durchgriff der Basis, Durchbruch des Oxids, Emitter schwächer
- * dotiert als die Basis, Substratdiode in Durchlass, kein endliches Ergebnis
+ * dotiert als die Basis, Substratdiode in Durchlass, U_CE jenseits ihres Reglers (dorthin führt nur
+ * die Landkarte mit U_BC als Achse), kein endliches Ergebnis
  */
-export const LIMITS = ['current', 'breakdown', 'zener', 'punch', 'oxide', 'doping', 'substrate', 'solver'] as const
+export const LIMITS = ['current', 'breakdown', 'zener', 'punch', 'oxide', 'doping', 'substrate', 'range', 'solver'] as const
 export type Limit = (typeof LIMITS)[number]
 
 /** Welche Grenzen eine Einstellung verletzt (leer: erlaubt) */
@@ -63,6 +65,8 @@ export function limitsOfState(sim: Sim, params: Params, state: unknown, c: Const
         // bricht, ist kein Kollektor. Den Durchbruch des BE-Übergangs kennt das Modell nicht.
         if (s.br.avalanche === 0) out.push('zener')
         if (p.UBE < 0 && -p.UBE > breakdown(c, s.mat.Wg, p.NE, p.NB, p.T).U) out.push('breakdown')
+        // Mit Spielraum: die Kennlinien rechnen genau an den Enden des Reglers
+        if (p.UCE < BIPOLAR_UCE.min - 1e-9 || p.UCE > BIPOLAR_UCE.max + 1e-9) out.push('range')
         break
       }
       case 'mosfet': {
@@ -108,6 +112,21 @@ function atPos(sim: Sim, key: string, pos: number, p: Params, c: Constants): num
   return sp.fromPos(pos, c, p.material as Material | undefined)
 }
 
+/**
+ * Die Spannungen auf die Enden ihrer Regler begrenzt (sie hängen vom Material und von W_g ab: GaN bis
+ * 3,6 V, Silizium bis 1 V); dasselbe Objekt, wenn alle darauf liegen
+ */
+function onSliders(sim: Sim, p: Params, c: Constants): Params {
+  let q = p
+  for (const s of PARAMS[sim]) {
+    if (s.kind !== 'voltage') continue
+    const v = p[s.key] as number
+    const on = Math.min(atPos(sim, s.key, 1, p, c), Math.max(atPos(sim, s.key, 0, p, c), v))
+    if (on !== v) q = { ...q, [s.key]: on }
+  }
+  return q
+}
+
 /** Die Spannungen auf ihren Reglern zur Mitte (0 V) hin, bis die Einstellung erlaubt ist; sonst null */
 export function towardZero(sim: Sim, p: Params, c: Constants): Params | null {
   if (allowed(sim, p, c)) return p
@@ -129,20 +148,30 @@ export function towardZero(sim: Sim, p: Params, c: Constants): Params | null {
   return at(lo)
 }
 
+/** Schon geprüfte Einstellungen (nie verändert, jede Änderung ist ein neues Objekt) */
+const checked = new WeakMap<Params, { sim: Sim; c: Constants; valid: Params }>()
+
 /**
  * Die Änderung `patch` an `prev`, höchstens bis zur Grenze: die geänderten Zahlen wandern auf ihren
  * Reglern von `prev` zum Ziel und bleiben vor der ersten verbotenen Stelle stehen. Eine Auswahl
- * (Material, Typ, Kontakt) springt; ist sie dann verboten, gehen die Spannungen zur Mitte hin. War
- * schon `prev` verboten (geänderte Konstanten, alter Schatten), gilt die Änderung unverändert.
+ * (Material, Typ, Kontakt) springt, die Spannungen dabei höchstens an die Enden ihrer neuen Regler;
+ * ist sie dann verboten, gehen sie zur Mitte hin. War schon `prev` verboten (die Konstanten
+ * verbieten selbst den Ausgangszustand), gilt die Änderung unverändert.
  */
 export function restrict(sim: Sim, prev: Params, patch: Params, c: Constants): Params {
-  const next = { ...prev, ...patch }
-  if (allowed(sim, next, c) || !allowed(sim, prev, c)) return next
   const specs = PARAMS[sim]
   const changedChoice = Object.keys(patch).some((k) => {
     const sp = specs.find((s) => s.key === k)
     return sp?.kind === 'choice' && patch[k] !== prev[k]
   })
+  const wanted = { ...prev, ...patch }
+  const next = changedChoice ? onSliders(sim, wanted, c) : wanted
+  if (allowed(sim, next, c)) {
+    // schon geprüft: beim Ziehen rechnet `sanitize` dafür nicht noch einmal
+    if (onSliders(sim, next, c) === next) checked.set(next, { sim, c, valid: next })
+    return next
+  }
+  if (!allowed(sim, prev, c)) return next
   if (changedChoice) return towardZero(sim, next, c) ?? prev
   const keys = Object.keys(patch).filter((k) => {
     const sp = specs.find((s) => s.key === k)
@@ -168,9 +197,17 @@ export function restrict(sim: Sim, prev: Params, patch: Params, c: Constants): P
 }
 
 /**
- * Eine Einstellung aus dem Link oder einem gemerkten Zustand: erlaubt, oder die Spannungen zur Mitte
- * hin, oder sonst `fallback`
+ * Was von einer Einstellung gilt (Link, Voreinstellung, Schatten, geänderte Konstanten): sie selbst
+ * (dasselbe Objekt), wenn sie erlaubt ist, sonst die Spannungen auf ihre Regler begrenzt und zur
+ * Mitte hin, sonst `fallback`. Verbieten die Konstanten auch den, gilt sie bis auf die Enden der
+ * Regler unverändert: sonst bewegte sich kein Regler mehr. App leitet damit den gezeigten Zustand
+ * aus dem gewünschten ab; geprüft wird jede Einstellung je Satz Konstanten nur einmal.
  */
 export function sanitize(sim: Sim, p: Params, c: Constants, fallback: Params): Params {
-  return towardZero(sim, p, c) ?? fallback
+  const hit = checked.get(p)
+  if (hit && hit.sim === sim && hit.c === c) return hit.valid
+  const on = onSliders(sim, p, c)
+  const valid = towardZero(sim, on, c) ?? (allowed(sim, fallback, c) ? fallback : on)
+  checked.set(p, { sim, c, valid })
+  return valid
 }

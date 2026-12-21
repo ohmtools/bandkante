@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS, withChanges } from '@/lib/constants'
-import { addShadow, differingParams, findShadow, isShadow, MAX_SHADOWS, nextColor, SHADOW_COLORS, type Shadow } from '@/lib/shadows'
+import { addShadow, differingParams, findShadow, isShadow, MAX_SHADOWS, nextColor, readShadows, SHADOW_COLORS, type Shadow } from '@/lib/shadows'
+import { evaluateJunction, JUNCTION_INITIAL } from '@/lib/sims/junction'
 
+const J = JUNCTION_INITIAL as Record<string, unknown>
 const P = { material: 'Si', NA: 1e18, ND: 4.5e14, U: 0 }
 
 describe('Schatten', () => {
@@ -49,5 +51,23 @@ describe('Schatten', () => {
     expect(isShadow(JSON.parse(JSON.stringify(s)))).toBe(true)
     expect(isShadow({ id: 'x', params: {}, constants: {}, color: 'pink' })).toBe(false)
     expect(isShadow(null)).toBe(false)
+  })
+
+  it('liest gespeicherte Schatten geprüft: Unbrauchbares fällt auf den Ausgangszustand, das Bild rechnet', () => {
+    const raw = (params: unknown, constants: object = {}, id = 'a') => ({ id, params, constants, color: 'grey' })
+    const stored = [raw({ material: 'InP', U: 0.4 }), raw({ NA: null, ND: -5, T: 0, metal: 'x', foo: 1, U: 0.3 }, { foo: 3 }, 'b'), raw([], {}, 'c')]
+    const list = readShadows('junction', stored, J)
+    expect(list.map((s) => s.params)).toEqual([{ ...J, U: 0.4 }, { ...J, U: 0.3 }, J])
+    expect(list[1].constants).toEqual({})
+    for (const s of list) expect(evaluateJunction(s.params as typeof JUNCTION_INITIAL, withChanges(s.constants)).j.total).toBeTypeOf('number')
+    for (const x of [undefined, null, 'x', {}, [null, 3]]) expect(readShadows('junction', x, J)).toEqual([])
+    // nie zwei mit denselben Einstellungen, auch nicht nach dem Prüfen
+    expect(readShadows('junction', [raw({ NA: -1 }), raw({ NA: -2 }, {}, 'b')], J)).toHaveLength(1)
+  })
+
+  it('liest gültige Schatten unverändert, mit den Bereichen ihrer eigenen Konstanten', () => {
+    const c = withChanges({ Wg_GaAs: 1.5 })
+    const list = addShadow([], { ...J, material: 'GaAs', ND: 1e16, U: 1.55 }, c, 'a').list
+    expect(readShadows('junction', JSON.parse(JSON.stringify(list)), J)).toEqual(list)
   })
 })

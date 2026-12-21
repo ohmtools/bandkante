@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Computed, formatRef } from '@/components/bench/fields'
@@ -29,6 +29,8 @@ export function MeasurementPanel({
   detected,
   chart,
   setChart,
+  logBy,
+  setLog,
   shadows,
   storage,
   transient,
@@ -40,15 +42,16 @@ export function MeasurementPanel({
   detected: Detected
   chart: string
   setChart: (c: string) => void
+  /** linear (false) oder logarithmisch je Diagramm, soweit gewählt */
+  logBy: Record<string, boolean>
+  setLog: (chart: string, v: boolean) => void
   shadows: readonly ShownShadow[]
   storage: boolean
   transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }) {
-  // linear oder logarithmisch je Diagramm; Ausgangskennlinien beginnen linear, die anderen logarithmisch
-  const [logBy, setLogBy] = useState<Record<string, boolean>>({})
   const key = ui.charts.includes(chart) ? chart : ui.charts[0]
+  // Ausgangskennlinien beginnen linear, die anderen logarithmisch
   const log = logBy[key] ?? !(ui.linearCharts ?? []).includes(key)
-  const setLog = (v: boolean) => setLogBy((all) => ({ ...all, [key]: v }))
   const spec = useMemo(() => ui.chart(key, state, params, constants, { log }), [ui, key, state, params, constants, log])
   const shadowSpecs = useMemo(
     () => shadows.map((sh) => ({ spec: ui.chart(key, sh.state, sh.params, sh.constants, { log }), color: `var(--${SHADOW_VAR[sh.color]})` })),
@@ -78,7 +81,7 @@ export function MeasurementPanel({
             ))}
           </Popup>
           {spec.scaleToggle && (
-            <Tabs className="ml-auto" value={log ? 'log' : 'lin'} onValueChange={(v) => setLog(v === 'log')}>
+            <Tabs className="ml-auto" value={log ? 'log' : 'lin'} onValueChange={(v) => setLog(key, v === 'log')}>
               <TabsList aria-label={m.scale}>
                 <TabsTrigger value="lin">{m.linear}</TabsTrigger>
                 <TabsTrigger value="log">{m.log}</TabsTrigger>

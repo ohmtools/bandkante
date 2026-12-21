@@ -52,8 +52,12 @@ sichtbaren Änderung beide lesen.
   Oxid) oder was das Skript nicht bespricht (Durchgriff, Zener-Durchbruch am Kollektor, Substratdiode
   in Durchlass …); `restrict` hält einen Regler davor an, die Landkarte schraffiert solche Zellen,
   Kennlinien enden dort. Ausgangszustände, Voreinstellungen und jeder Effekt liegen innerhalb (Tests).
+  `App` merkt sich den Wunsch (`paramsBy`) und zeigt, was davon gilt (`params`, abgeleitet mit `sanitize`):
+  so gelten geänderte Konstanten, Links, Voreinstellungen und Schatten ohne eigene Prüfung.
 - `shadows.ts`: Schatten sind gemerkte Einstellungen (Parameter und geänderte Konstanten) mit Farbe;
   nie zwei mit denselben Einstellungen (Test in `shadows.test.ts`). Das Bild rechnet die Werkbank neu.
+- Aus Link und Speicher kommt nur Geprüftes in den Zustand (`validParams`, `validChanges`, `readShadows`).
+  Schatten und Konstanten folgen den anderen Tabs (`onOtherTab`): beim Ändern speichern, nie im Effekt.
 - Jede Achse jedes Diagramms trägt Größe, Formelzeichen und Einheit (`m.axis`, Linsen über
   `src/sims/axes.ts`); ein neues Diagramm auch.
 - `frame.ts`, `view.ts`, `process.ts`, `transient.ts`, `particles.ts`, `plans.ts` und `draw/` machen

@@ -57,7 +57,6 @@ type Props = {
   params: Params
   setParams: SetParam
   constants: Constants
-  setConstantChanges: (c: Record<string, number>) => void
   lens: string
   setLens: (l: string) => void
   tempo: Tempo
@@ -73,6 +72,7 @@ type Props = {
   timeLevel?: 0 | 1 | 2
   shadows: readonly Shadow[]
   setShadows: (list: Shadow[]) => void
+  applyShadow: (s: Shadow) => void
   /** Anleitung als Karte über dem Bauelement (wo sie keine Seitenleiste ist) */
   guide?: ReactNode
   /**
@@ -573,7 +573,7 @@ export function SimRoot(props: Props) {
       measure={lensTabList}
       menu={lensMenu}
       hint={ui.lensHint(state, lens) ?? ''}
-      shadow={<ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} params={params} setParams={(p) => setParams(p, { commit: true })} constants={constants} setConstantChanges={props.setConstantChanges} />}
+      shadow={<ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} applyShadow={props.applyShadow} params={params} constants={constants} />}
     />
   )
 
@@ -1010,8 +1010,6 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
         value={v}
         display={len(v)}
         label={m.quantityNames[k] ?? k}
-        // links außen ragte der Hinweis unter dem Feld sonst aus dem Fenster
-        boxStart={k === 'Wp' || k === 'WE'}
         min={sp.min}
         max={sp.max}
         unit={fu.unit}
