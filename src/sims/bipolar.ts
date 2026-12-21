@@ -5,9 +5,9 @@ import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
-import { frameAt } from '@/lib/frame'
+import { frameAt, type Frame } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
-import { bipolarPlan, shownRecombination } from '@/lib/plans'
+import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
 import { baseDrawnWidth, bipolarFrame, EMITTER_END } from '@/lib/view'
@@ -24,15 +24,12 @@ const P = (p: Params) => p as unknown as BipolarParams
  * Basis, ④ der eigene Strom des anderen Übergangs (gesperrt sein Sperrstrom, in Sättigung sein
  * Durchlassstrom). Alle im selben Maß: dem größten Klemmenstrom.
  */
-export function currentParts(s: BipolarState): { parts: { one: number; two: number; three: number; four: number }; inverse: boolean } {
+export function currentParts(s: Pick<BipolarState, 'UjBE' | 'UjBC'> & { j: Omit<BipolarState['j'], 'aval' | 'extra' | 'B'> }): { parts: { one: number; two: number; three: number; four: number }; inverse: boolean } {
   const j = s.j
-  const inverse = s.UjBC > s.UjBE
-  const n1 = inverse ? j.nC : j.nE
-  const n2 = inverse ? j.nE : j.nC
+  const { inverse, injected: n1, alpha } = injection(s)
   const p1 = inverse ? j.pC : j.pE
   const own2 = inverse ? j.pE + j.rek : j.pC + j.genBC
   const jRef = Math.max(Math.abs(j.E), Math.abs(j.C), Math.abs(n1) + Math.abs(p1), Math.abs(own2), 1e-30)
-  const alpha = n1 !== 0 ? n2 / n1 : 0
   const r = shownRecombination(alpha)
   const inj = Math.min(1, Math.abs(n1) / jRef)
   const three = (r.exaggerated ? r.shown : r.real) * inj
@@ -42,6 +39,12 @@ export function currentParts(s: BipolarState): { parts: { one: number; two: numb
     parts: { one: Math.max(0, inj - three), two: r.exaggerated ? Math.max(two, 0.05) : two, three, four: r.exaggerated ? Math.max(four, 0.04) : four },
     inverse,
   }
+}
+
+/** Die Ströme des gezeigten Bildes: während eines Vorgangs gleiten sie, wie die Plaketten */
+function shownCurrents(f: Frame) {
+  const { E, C, nE, nC, pE, pC, rek, genBC, UjBE, UjBC } = f.scalars
+  return { UjBE, UjBC, j: { E, C, nE, nC, pE, pC, rek, genBC } }
 }
 
 export const bipolarUI: SimUI<BipolarState> = {
@@ -116,7 +119,7 @@ export const bipolarUI: SimUI<BipolarState> = {
   lensHint: (s, lens) => {
     if (lens === 'currents' && currentParts(s).inverse) return m.currentsInverse
     if (lens === 'currents' || lens === 'densities') {
-      const r = shownRecombination(s.alphaT)
+      const r = shownRecombination(injection(s).alpha)
       if (r.exaggerated) return m.sideExaggerated
     }
     return m.rlzStretched
@@ -157,7 +160,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     if (l.lens === 'bands') drawBands(l.ctx, l.pal, { ...base, dots: l.dots })
     else if (l.lens === 'field') drawField(l.ctx, l.pal, { ...base, axes: lensAxes({ rows: FIELD_ROWS() }), rowScale: FIELD_SCALE, labels: { rho: 'ϱ', E: 'E', phi: 'φ' } })
     else if (l.lens === 'currents') {
-      const p = currentParts(s)
+      const p = currentParts(shownCurrents(l.frame))
       drawCurrents(l.ctx, l.pal, {
         ...base,
         axes: lensAxes({ y: m.axis.currentWidth }),

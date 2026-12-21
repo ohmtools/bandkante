@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS as C } from '@/lib/constants'
-import { layout, reanchor, type Dot } from '@/lib/particles'
-import { bipolarPlan, crystalPlan, junctionPlan, mosfetPlan } from '@/lib/plans'
-import { Clock, makeProcess, shownFrame, shownScalar, transientStart } from '@/lib/process'
+import { home, layout, reanchor, type Dot } from '@/lib/particles'
+import { bipolarPlan, crystalPlan, injection, junctionPlan, mosfetPlan } from '@/lib/plans'
+import { Clock, makeProcess, nextStart, shownFrame, shownScalar, transientStart } from '@/lib/process'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
 import { crystalTransient, junctionTransient } from '@/lib/transient'
 import { expectRel } from '@/lib/test-utils'
-import { bipolarFrame, crystalFrame, junctionFrame, mosfetFrame } from '@/lib/view'
+import { computeStored } from '@/lib/stored'
+import { bipolarFrame, crystalFrame, junctionFrame, JUNCTION_AT, mosfetFrame, WELL } from '@/lib/view'
+import { m } from '@/i18n'
+import { bipolarUI } from '@/sims/bipolar'
+import { crystalUI } from '@/sims/crystal'
+import { junctionUI } from '@/sims/junction'
+import { mosfetUI } from '@/sims/mosfet'
+import type { Params, SimUI } from '@/sims/types'
 
 const a = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, C)
 const b = evaluateJunction({ ...JUNCTION_INITIAL, U: -5 }, C)
@@ -49,6 +56,21 @@ describe('Vorgänge und Uhr', () => {
     }
   })
 
+  it('mit reduzierter Bewegung wirkt der erste Schritt zurück sofort, und weiter geht es ans Ende', () => {
+    const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain)
+    const clock = new Clock()
+    clock.finish(p.duration)
+    // eine Weile warten: die Uhr bleibt am Ende stehen
+    for (let i = 0; i < 300; i++) clock.advance(1 / 60, 5e4, 1, true, p.duration)
+    expect(clock.t).toBe(p.duration)
+    clock.step(-1, 0.05, 5e4, 1, true)
+    expect(clock.t).toBeLessThan(p.duration)
+    expect(clock.phase).toBe(0)
+    clock.setPaused(false)
+    clock.advance(1 / 60, 5e4, 1, true, p.duration)
+    expect(shownFrame(p, clock.t)).toBe(p.to)
+  })
+
   it('in der Pause ändert sich zwischen zwei Bildern nichts', () => {
     const clock = new Clock()
     clock.setPaused(true)
@@ -75,6 +97,8 @@ function check(prev: Dot[], next: Dot[], maxStep: number) {
     const dist = Math.hypot(d.u - p.u, (d.v - p.v) * 0.3)
     expect(dist, `${d.id} springt`).toBeLessThan(maxStep)
   }
+  // nie außerhalb des Bauelements
+  for (const d of next) expect(d.u >= 0 && d.u <= 1, `${d.id} bei ${d.u.toFixed(3)}`).toBe(true)
   for (const p of prev) {
     if (nextIds.has(p.id)) continue
     // verschwunden: nur an einem Kontakt, durch Rekombination, als Paar, an einer Störstelle
@@ -85,8 +109,11 @@ function check(prev: Dot[], next: Dot[], maxStep: number) {
 describe('Kein Teilchen kommt aus dem Nichts', () => {
   const cases = [
     { name: 'Halbleiter', make: (U: number, light: number, T: number) => { const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U: U * 10, light, T: 250 + T * 100 }, C); const f = crystalFrame(s); return crystalPlan(s, f) } },
+    { name: 'Halbleiter, Lampe am Rand', make: (U: number, light: number, T: number) => { const s = evaluateCrystal({ ...CRYSTAL_INITIAL, U: -U * 10, light: 0.5 + light, lamp: T > 0.5 ? 1 : 0, T: 300 }, C); const f = crystalFrame(s); return crystalPlan(s, f) } },
     { name: 'pn-Übergang', make: (U: number, light: number, T: number) => { const s = evaluateJunction({ ...JUNCTION_INITIAL, U: U * 0.7, light, T: 280 + T * 40 }, C); const f = junctionFrame(s); return junctionPlan(s, f) } },
     { name: 'Bipolartransistor', make: (U: number, _l: number, T: number) => { const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE: 0.5 + U * 0.2, T: 280 + T * 40 }, C); const f = bipolarFrame(s); return bipolarPlan(s, f) } },
+    { name: 'Bipolartransistor, normal bis gesättigt und invers', make: (U: number) => { const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE: U > 0.6 ? 0 : 0.65, UCE: U > 0.6 ? -0.65 : U > 0.3 ? 0.1 : 5 }, C); const f = bipolarFrame(s); return bipolarPlan(s, f) } },
+    { name: 'MOSFET, heiß mit Sperrstrom am Drain, dann in Durchlass', make: (U: number) => { const s = evaluateMosfet({ ...MOSFET_INITIAL, NA: 1e15, T: 450, UDS: U > 0.6 ? -0.5 : 5 * (1 - U) }, C); const f = mosfetFrame(s); return mosfetPlan(s, f) } },
     { name: 'MOSFET', make: (U: number, _l: number, T: number) => { const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0.5 + U, T: 280 + T * 40 }, C); const f = mosfetFrame(s); return mosfetPlan(s, f) } },
   ]
   for (const c of cases) {
@@ -165,7 +192,225 @@ describe('Ein Vorgang löst einen laufenden ab', () => {
   })
 })
 
+describe('Ein Vorgang beginnt beim gezeigten Bild, auch wenn sich das Gleichgewicht ändert', () => {
+  // wie in sim-root: Parameter davor, der letzte Wechsel (steht bei `at` seiner Dauer oder ist vorbei), der neue
+  const run = (ui: SimUI<unknown>, before: Params, change: Params | null, next: Params, at = 0.06) => {
+    const evalAt = (p: Params) => ui.evaluate({ ...ui.initial, ...p }, C)
+    const from = evalAt(before)
+    const mid = change ? evalAt({ ...before, ...change }) : from
+    const to = evalAt({ ...before, ...change, ...next })
+    const stored = ui.stored!
+    const params = (s: unknown) => (s as { params: Params }).params
+    const tr1 = change && stored.needed(from, mid) ? computeStored({ sim: ui.sim, from: params(from), to: params(mid), constants: C }) : null
+    const tau = Math.max(ui.tauMain(from), ui.tauMain(mid))
+    const p1 = change ? makeProcess(ui.frame(from), ui.frame(mid), tau, tr1 ? { transient: tr1, regions: stored.regions(mid) } : {}) : makeProcess(ui.frame(from), ui.frame(from), 0)
+    const t = change ? at * p1.duration : 0
+    const regions = stored.regions(to)
+    expect(stored.needed(mid, to)).toBe(true)
+    const start = nextStart(p1, t, stored.regions(mid), regions)
+    const tr = computeStored({ sim: ui.sim, from: params(mid), to: params(to), constants: C, start })!
+    const now = shownFrame(p1, t)
+    const p2 = makeProcess(now, ui.frame(to), ui.tauMain(to), { transient: tr, regions })
+    return { p1, t, now, start, tr, p2, regions }
+  }
+  const cases: [string, SimUI<unknown>, Params, Params | null, Params][] = [
+    ['pn: T gleitet noch, dann U', junctionUI as SimUI<unknown>, { U: 0.5 }, { T: 400 }, { U: 0.6 }],
+    ['pn: U läuft noch, dann T und U zusammen', junctionUI as SimUI<unknown>, { U: 0.5 }, { U: 0.6 }, { U: 0.3, T: 400 }],
+    ['pn: T und U zusammen, kälter', junctionUI as SimUI<unknown>, { U: -5, T: 450 }, null, { U: 0, T: 300 }],
+    ['pn: T und U zusammen, wärmer', junctionUI as SimUI<unknown>, { U: -5 }, null, { U: 0, T: 450 }],
+    ['Halbleiter: T gleitet noch, dann Licht aus', crystalUI as SimUI<unknown>, { light: 0.5 }, { T: 500 }, { light: 0 }],
+    ['Halbleiter: T und Licht zusammen', crystalUI as SimUI<unknown>, { light: 0.5 }, null, { light: 0, T: 500 }],
+    ['Halbleiter: aus dem Ausfrieren, Licht an', crystalUI as SimUI<unknown>, { T: 50 }, null, { light: 0.5, T: 300 }],
+  ]
+  for (const [name, ui, before, change, next] of cases)
+    it(name, () => {
+      const { p1, t, now, start, p2, regions } = run(ui, before, change, next)
+      expect(start).toBeDefined()
+      expectRel(shownScalar(p2, 'j', 0) || 1e-300, shownScalar(p1, 'j', t) || 1e-300, 1e-9)
+      const first = shownFrame(p2, 0)
+      const edges = regions.flatMap((r) => (r.zone !== undefined ? [now.zones[r.zone].u0, now.zones[r.zone].u1] : [])).filter((u) => u > 0 && u < 1)
+      for (let i = 0; i < now.u.length; i++) {
+        // die eine Stützstelle neben dem Rand der RLZ liegt halb in ihr
+        if (edges.some((u) => Math.abs(u - now.u[i]) < 1 / (now.u.length - 1))) continue
+        for (const f of ['n', 'p'] as const) expect(Math.abs(Math.log10(first[f][i] / now[f][i])), `${f} bei ${now.u[i]}`).toBeLessThan(0.2)
+        for (const f of ['WL', 'WFn', 'WFp'] as const) expect(Math.abs(first[f][i] - now[f][i]), `${f} bei ${now.u[i]}`).toBeLessThan(0.02)
+      }
+      // auch dieser Vorgang ist eine reine Funktion der Zeit: n Schritte vor und zurück, dasselbe Bild
+      const clock = new Clock()
+      clock.t = p2.duration * 0.2
+      const here = shownFrame(p2, clock.t)
+      for (const dir of [1, -1] as const) for (let i = 0; i < 25; i++) clock.step(dir, 0.05, 0.05 / (p2.duration * 0.07), 1)
+      const back = shownFrame(p2, clock.t)
+      for (let i = 0; i < here.u.length; i++) expectRel(back.p[i], here.p[i], 1e-6)
+    })
+  it('bei gleicher Temperatur bleibt der genaue Anfang', () => {
+    expect(run(junctionUI as SimUI<unknown>, { U: 0.5 }, null, { U: 0.6 }).start).toBeUndefined()
+    const r = run(junctionUI as SimUI<unknown>, { U: 0.5 }, { U: -5 }, { U: -4 }, 0.3)
+    expect(r.start).toEqual(transientStart(r.p1, r.t))
+  })
+  it('ein wartender Auftrag behält seinen Anfang, bis sich die Temperatur ändert', () => {
+    const at = (p: Params) => junctionUI.evaluate({ ...junctionUI.initial, ...p }, C)
+    const regions = (p: Params) => junctionUI.stored!.regions(at(p))
+    const still = makeProcess(junctionUI.frame(at({ U: 0.5 })), junctionUI.frame(at({ U: 0.5 })), 0)
+    const start = { snaps: {}, j: 1 }
+    expect(nextStart(still, 0, regions({ U: 0.6 }), regions({ U: 0.7 }), { start })).toBe(start)
+    const other = nextStart(still, 0, regions({ U: 0.6 }), regions({ U: 0.7, T: 400 }), { start })
+    expect(other).not.toBe(start)
+    expect(other!.uj).toBeCloseTo(at({ U: 0.5 }).Uj, 9)
+  })
+  it('aus der Sperrung heraus keine Speicherphase, auch wenn es kälter wird', () => {
+    expect(run(junctionUI as SimUI<unknown>, { U: -5, T: 450 }, null, { U: -1, T: 300 }).tr.ts).toBeNaN()
+  })
+})
+
+describe('Linse und Lesekopf folgen dem gezeigten Bild', () => {
+  it('MOSFET: Querschnitt und Abschnürung gleiten mit der Uhr, der Schnitt gilt sofort', () => {
+    const on = evaluateMosfet(MOSFET_INITIAL, C)
+    const off = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0.1 }, C)
+    const p = makeProcess(mosfetFrame(on), mosfetFrame(off), on.tauMain)
+    const psi = (s: typeof on, t: number) => mosfetUI.readout(s, shownFrame(p, t), 0.5, 'cross')[0].v
+    // in der Pause am Anfang steht alles noch wie davor
+    expect(psi(off, 0)).toBeCloseTo(on.cross!.psis, 9)
+    expect(psi(off, p.duration)).toBe(off.cross!.psis)
+    const mid = psi(off, on.tauMain * 0.5)
+    expect(mid).toBeLessThan(on.cross!.psis)
+    expect(mid).toBeGreaterThan(off.cross!.psis)
+    expect(shownScalar(p, 'Eox', 0)).toBeCloseTo(on.Eox, 6)
+    // am Schnitt wird nur abgelesen
+    const moved = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 0.1, cut: 0.9 }, C)
+    expect(psi(moved, 0)).toBeCloseTo(evaluateMosfet({ ...MOSFET_INITIAL, cut: 0.9 }, C).cross!.psis, 9)
+  })
+  it('Bipolar: das Bild trägt die Ströme der Linse', () => {
+    for (const o of [{}, { UBE: 0, UCE: -0.65 }, { type: 'pnp' as const }]) {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...o }, C)
+      const { scalars } = bipolarFrame(s)
+      for (const k of ['nE', 'nC', 'pE', 'pC', 'rek', 'genBC', 'E', 'C'] as const) expect(scalars[k]).toBe(s.j[k])
+      expect([scalars.UjBE, scalars.UjBC]).toEqual([s.UjBE, s.UjBC])
+    }
+  })
+  it('MOSFET: Knotenregel I_S = I_D + I_B, auch mit Substratdioden', () => {
+    for (const o of [{}, { UBS: 0.5, T: 400 }, { UGS: -1, UDS: -0.55, T: 400 }, { UDS: -0.5, type: 'pfet' as const }]) {
+      const { ID, IB, IS } = mosfetFrame(evaluateMosfet({ ...MOSFET_INITIAL, ...o }, C)).scalars
+      expectRel(ID + IB, IS, 1e-6)
+    }
+  })
+})
+
+describe('Teilchen zeigen das Modell', () => {
+  const slots = Array.from({ length: 200 }, (_, i) => i)
+  const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length
+  it('Halbleiter: Paare rekombinieren auf der Seite, zu der der Überschuss driftet', () => {
+    for (const [o, U] of [[{ ND: 1e16, NA: 0 }, 5], [{ ND: 1e16, NA: 0 }, -5], [{ ND: 0, NA: 1e16 }, 5], [{ ND: 0, NA: 1e16 }, -5]] as const) {
+      const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ...o, U, light: 0.5 }, C)
+      const x = Array.from(s.grid!)
+      const ex = Array.from(s.excess!)
+      let sum = 0
+      let mom = 0
+      for (let i = 1; i < x.length; i++) {
+        const w = 0.5 * (ex[i] + ex[i - 1]) * (x[i] - x[i - 1])
+        sum += w
+        mom += w * 0.5 * (x[i] + x[i - 1])
+      }
+      const centre = mom / sum / s.params.length
+      const legs = crystalPlan(s, crystalFrame(s)).streams.find((q) => q.id === 'light')!.legs
+      const at = mean(slots.map((k) => legs(k)[0].path[2].u))
+      expect(Math.sign(at - 0.5), JSON.stringify([o, U])).toBe(Math.sign(centre - 0.5))
+      // Elektronen laufen zum Pluspol (links bei U > 0)
+      expect(Math.sign(mean(slots.map((k) => legs(k)[0].path[1].u - legs(k)[1].path[1].u)))).toBe(-Math.sign(U))
+    }
+  })
+  it('Schottky: keine Löcher im Metall', () => {
+    for (const o of [{ U: 0.3 }, { U: 0.6 }, { U: -5 }, { U: -1, light: 0.5 }]) {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ...o }, C)
+      const an = reanchor(null, junctionPlan(s, junctionFrame(s)), 0, true)
+      for (let i = 0; i < 300; i++) for (const d of layout(an, i * 0.05).dots) if (d.kind === 'h') expect(d.u, `${d.id} ${JSON.stringify(o)}`).toBeGreaterThan(JUNCTION_AT - 0.02)
+    }
+  })
+  it('Bipolar: invers injiziert der Kollektor, ④ nur an einem gesperrten Übergang', () => {
+    const plan = (o: object) => {
+      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...o }, C)
+      const f = bipolarFrame(s)
+      const pl = bipolarPlan(s, f)
+      return { s, f, get: (id: string) => pl.streams.find((q) => q.id === id) }
+    }
+    for (const type of ['npn', 'pnp']) {
+      const inv = plan({ type, UBE: 0, UCE: -0.7 })
+      for (const k of slots) for (const leg of inv.get('two')!.legs(k)) expect(leg.path.at(-1)!.u).toBeGreaterThan(inv.f.zones[4].u0)
+      expect(inv.get('four')).toBeUndefined()
+      expect(plan({ type, UCE: 0.1 }).get('four')).toBeUndefined()
+      const normal = plan({ type })
+      for (const leg of normal.get('two')!.legs(1)) expect(leg.path.at(-1)!.u).toBeLessThan(normal.f.zones[0].u1)
+      expect(normal.get('four')).toBeDefined()
+      // invers mit gesperrtem Emitter: ④ an der BE-RLZ
+      const deep = plan({ type, UBE: -0.1, UCE: -0.75 })
+      const z = deep.f.zones[1]
+      expect(deep.get('four')!.legs(1)[0].path[0].u).toBeCloseTo((z.u0 + z.u1) / 2, 9)
+    }
+    // lange Basis, kurze Lebensdauer: fast alles rekombiniert (nC/nE wäre hier 73)
+    const long = plan({ WB: 20e-4, tau0: 10e-9, UBE: -0.1, UCE: -0.75 })
+    expect(injection(long.s).alpha).toBeLessThan(0.05)
+    expect(mean(slots.map((k) => (long.get('run')!.legs(k).length === 2 ? 1 : 0)))).toBeGreaterThan(0.9)
+    expect(bipolarUI.lensHint(long.s, 'densities')).toBe(m.rlzStretched)
+    expect(bipolarUI.lensHint(plan({}).s, 'densities')).toBe(m.sideExaggerated)
+  })
+  it('MOSFET: der Sperrstrom am Drain ist Erzeugung, in Durchlass Rekombination', () => {
+    for (const type of ['nfet', 'pfet'] as const) {
+      const s = evaluateMosfet({ ...MOSFET_INITIAL, type, T: 450, NA: 1e15, UDS: 5 }, C)
+      const { streams } = mosfetPlan(s, mosfetFrame(s))
+      expect(streams.find((q) => q.id === 'diode')).toBeUndefined()
+      const gen = streams.find((q) => q.id === 'diodeGen')!
+      expect(gen.genAt).toBe(true)
+      const [car, sub] = gen.legs(3)
+      expect(car.path[0]).toEqual(sub.path[0])
+      expect([car.kind, sub.kind]).toEqual(type === 'nfet' ? ['e', 'h'] : ['h', 'e'])
+      // der Ladungsträger der Wanne in den Drain, der andere zum Substratkontakt
+      expect(car.path.at(-1)!.u).toBeGreaterThan(1 - WELL)
+      expect(sub.path.at(-1)!.v).toBe(1)
+      const fwd = evaluateMosfet({ ...MOSFET_INITIAL, type, T: 400, UGS: -1, UDS: -0.55 }, C)
+      const ids = mosfetPlan(fwd, mosfetFrame(fwd)).streams.map((q) => q.id)
+      expect(ids).toContain('diode')
+      expect(ids).not.toContain('diodeGen')
+    }
+  })
+  it('ruhende Teilchen stehen gleichmäßig: keine Lücke wie eine Raumladungszone', () => {
+    let sum = 0
+    let count = 0
+    for (let seed = 1; seed <= 300; seed++)
+      for (const n of [6, 9, 12, 16]) {
+        const u = Array.from({ length: n }, (_, k) => home(seed * 7919, k).a).sort((x, y) => x - y)
+        const gaps = u.map((x, i) => (i ? x - u[i - 1] : x)).concat(1 - u[n - 1])
+        sum += Math.max(...gaps) * n
+        count++
+      }
+    // größte Lücke in mittleren Abständen: der reine Zufall gäbe etwa 2,5 bis 3
+    expect(sum / count).toBeLessThan(2)
+  })
+})
+
 describe('Halbleiter an der Eigenleitungsschwelle', () => {
+  it('auch wenn die Kompensation den Typ wechselt, verschwindet kein Teilchen sichtbar mitten im Stab', () => {
+    const make = (NA: number) => {
+      const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ND: 1e16, NA }, C)
+      return crystalPlan(s, crystalFrame(s))
+    }
+    for (const [from, to] of [[9.9e15, 1.02e16], [1.02e16, 9.9e15], [5e15, 2e16]]) {
+      let an = reanchor(null, make(from), 0)
+      let prev = layout(an, 0).dots
+      an = reanchor(an, make(to), 0)
+      for (let i = 1; i <= 300; i++) {
+        const next = layout(an, i * 0.01).dots
+        const seen = (list: Dot[], d: Dot) => list.some((q) => q.id === d.id)
+        // die Mengen; Ströme haben ihre eigenen Regeln (oben)
+        const jumps = [...prev.filter((d) => !seen(next, d)), ...next.filter((d) => !seen(prev, d))].filter((d) => /^[eh]:/.test(d.id) && d.u > 0.04 && d.u < 0.96)
+        for (const d of jumps) expect(d.alpha, `${d.id} bei ${d.u.toFixed(2)}, ${(i / 100).toFixed(2)} s`).toBeLessThan(0.3)
+        for (const d of next) {
+          const p = prev.find((q) => q.id === d.id)
+          if (p) expect(Math.abs(d.alpha - p.alpha), `${d.id} ${(i / 100).toFixed(2)} s`).toBeLessThan(0.35)
+        }
+        prev = next
+      }
+    }
+  })
   it('die Minoritäten gleiten zu ihren neuen Plätzen, auch beim Ziehen über die Schwelle hin und her', () => {
     const make = (T: number) => {
       const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ND: 1e14, T }, C)

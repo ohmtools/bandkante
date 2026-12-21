@@ -18,8 +18,11 @@ export type Transient = {
   times: Float64Array
   /** Strom über der Zeit (A/cm²) */
   j: Float64Array
-  /** gespeicherte Profile des Überschusses je Gebiet, gleichmäßig über die neutrale Weite */
-  snaps: Record<string, Float32Array[]>
+  /**
+   * gespeicherte Profile des Überschusses je Gebiet, gleichmäßig über die neutrale Weite; doppelt genau,
+   * weil Überschuss und Gleichgewicht sich fast zu 0 ergänzen können
+   */
+  snaps: Record<string, Float64Array[]>
   duration: number
   /** Speicherzeit und Sperrverzögerung (Umschalten), sonst NaN */
   ts: number
@@ -38,7 +41,7 @@ export type Transient = {
  * Gebiet (wie die gespeicherten Profile gleichmäßig über die relative Lage abgelegt), dem Strom und
  * beim pn-Übergang der Spannung am Übergang. Ohne ihn beginnt er im stationären Zustand von `from`.
  */
-export type TransientStart = { snaps: Record<string, Float32Array>; j: number; uj?: number }
+export type TransientStart = { snaps: Record<string, Float64Array>; j: number; uj?: number }
 
 /** Wert eines gleichmäßig abgelegten Profils an der relativen Lage s (0 bis 1) */
 function sampleRel(a: ArrayLike<number>, s: number): number {
@@ -48,8 +51,8 @@ function sampleRel(a: ArrayLike<number>, s: number): number {
   return a[i] + (a[i + 1] - a[i]) * (pos - i)
 }
 
-function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float32Array {
-  const out = new Float32Array(n)
+function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float64Array {
+  const out = new Float64Array(n)
   const L = x[x.length - 1]
   for (let i = 0; i < n; i++) out[i] = interp(x, y, (L * i) / (n - 1))
   return out
@@ -99,7 +102,9 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const dt = tauMin / 100
   const steps = Math.min(1500, Math.ceil(duration / dt))
   const dtUse = duration / steps
-  let limited = jR > 0 && setup.some((s) => s.c[0] > 0)
+  // Nur aus dem Durchlass heraus: Minoritäten von einer höheren Temperatur sind keine Speicherladung
+  const uj0 = start?.uj ?? from.Uj
+  let limited = jR > 0 && uj0 > 0 && setup.some((s) => s.c[0] > 0)
   // Was nicht aus den Bahngebieten kommt: RLZ, Durchbruch, Tunnel und vom Licht nur der Teil in der
   // RLZ (den Rest liefert der Fluss am Rand, die Erzeugung steckt im Transport)
   const photoRlz = -q * lg.g0 * Math.max(0, Math.min(edgeN, lg.to) - Math.max(edgeP, lg.from))
@@ -107,11 +112,11 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
   const uj = new Float64Array(steps + 1)
-  const snaps: Record<string, Float32Array[]> = {}
+  const snaps: Record<string, Float64Array[]> = {}
   for (const s of setup) snaps[s.side] = [resample(s.x, s.c)]
   // Strom und Spannung zur Zeit 0: noch die alten (die gezeigten eines abgelösten Vorgangs)
   jArr[0] = start ? start.j : from.j.total
-  uj[0] = start?.uj ?? from.Uj
+  uj[0] = uj0
   const UT = to.mat.UT
   let ts = NaN
   let trr = NaN
@@ -194,7 +199,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const dt = duration / steps
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
-  const snaps: Record<string, Float32Array[]> = { bar: [resample(x, cur)] }
+  const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur)] }
   const mean = (y: Float64Array) => y.reduce((a, b) => a + b, 0) / y.length
   jArr[0] = start ? start.j : from.j
   for (let k = 1; k <= steps; k++) {
@@ -207,7 +212,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
 }
 
 /** Profil zu einer Zeit, linear zwischen den gespeicherten Schritten */
-export function snapAt(tr: Transient, key: string, t: number): Float32Array | null {
+export function snapAt(tr: Transient, key: string, t: number): Float64Array | null {
   const list = tr.snaps[key]
   if (!list || list.length === 0) return null
   const n = tr.times.length
@@ -218,7 +223,7 @@ export function snapAt(tr: Transient, key: string, t: number): Float32Array | nu
   const f = (t - tr.times[i]) / dt
   const a = list[i]
   const b = list[i + 1]
-  const out = new Float32Array(a.length)
+  const out = new Float64Array(a.length)
   for (let k = 0; k < a.length; k++) out[k] = a[k] + f * (b[k] - a[k])
   return out
 }

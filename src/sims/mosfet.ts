@@ -7,7 +7,7 @@ import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
 import { formatNumber, formatTrim } from '@/lib/format'
 import { drainCurrentKey, mosfetFormulas } from '@/lib/formulas'
-import { frameAt } from '@/lib/frame'
+import { frameAt, type Frame } from '@/lib/frame'
 import { mosfetPlan } from '@/lib/plans'
 import { MOS_UDS, MOS_UGS } from '@/lib/sims/common'
 import {
@@ -18,6 +18,7 @@ import {
   WIDTH,
   type MosfetParams,
   type MosfetState,
+  type Operating,
 } from '@/lib/sims/mosfet'
 import { mosfetFrame, WELL } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
@@ -25,6 +26,8 @@ import { lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as MosfetParams
+/** Der Zustand zum gezeigten Bild: während eines Vorgangs gleiten Spannungen und Temperatur */
+const shownState = (s: MosfetState, f: Frame) => s.at(f.scalars as Operating)
 
 export const mosfetUI: SimUI<MosfetState> = {
   sim: 'mosfet',
@@ -101,6 +104,8 @@ export const mosfetUI: SimUI<MosfetState> = {
     const qRef = s.Cox * 1.5
     // aus dem gezeigten Bild, damit der Kanal mit der Uhr gleitet: Q_K steht in n, ψ_s in W_L
     const fr = d.frame
+    const now = shownState(s, fr)
+    const UDS = now.params.UDS
     const along = (t: number) => WELL + (1 - 2 * WELL) * t
     const psiAt = (t: number) => s.mat.Wg - s.mat.UT * Math.log(s.mat.NV / prm.NA) - frameAt(fr, 'WL', along(t))
     const wd = (psi: number) => Math.sqrt(Math.max(psi, 0) / 1.5)
@@ -116,8 +121,8 @@ export const mosfetUI: SimUI<MosfetState> = {
       // w_d ~ √ψ_s: ohne Bandverbiegung und in Akkumulation keine RLZ unter dem Gate, auch nicht der
       // Zuschlag am Drain
       depS: 0.42 * wd(psiAt(0)),
-      depD: 0.42 * wd(psiAt(1)) + (prm.UDS > 0 ? 0.08 * Math.sqrt(prm.UDS) * Math.min(1, wd(psiAt(1))) : 0),
-      pinch: prm.UDS > s.UDSsat && s.a > 0 ? 1 - s.dL / prm.L : null,
+      depD: 0.42 * wd(psiAt(1)) + (UDS > 0 ? 0.08 * Math.sqrt(UDS) * Math.min(1, wd(psiAt(1))) : 0),
+      pinch: UDS > now.UDSsat && now.a > 0 ? 1 - now.dL / prm.L : null,
       cut: prm.cut,
       fade: d.fade,
       labels: { source: m.source, gate: m.gate, drain: m.drain, substrate: prm.type === 'nfet' ? m.pSubstrate : m.nSubstrate },
@@ -125,10 +130,12 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   drawLens: (l, s) => {
     const prm = s.params
-    if (l.lens === 'cross' && s.cross) {
+    // Auch der Querschnitt folgt dem gezeigten Bild; der Schnitt selbst ist ein Parameter und gilt sofort
+    const cross = l.lens === 'cross' ? shownState(s, l.frame).cross : null
+    if (cross) {
       // Das Modell rechnet in der Konvention des nFET: beim pFET Energien und Spannungen spiegeln
       // (W_L = −W_V′, W_V = −W_L′) und Elektronen und Löcher tauschen, jeder Schatten nach seinem Typ
-      const cr = mirrorCross(s.cross, s.sign)
+      const cr = mirrorCross(cross, s.sign)
       drawCross(l.ctx, l.pal, {
         W: l.W,
         H: l.H,
@@ -197,8 +204,9 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   drag: { key: 'cut', zone: () => [WELL, 1 - WELL] },
   badgeAt: () => ({ u: 0.16, bottom: true }),
-  readout: (s) => {
-    const cr = s.cross ? mirrorCross(s.cross, s.sign) : null
+  readout: (s, f) => {
+    const cross = shownState(s, f).cross
+    const cr = cross ? mirrorCross(cross, s.sign) : null
     if (!cr) return []
     return [
       { q: 'ψ_s', v: cr.psis },

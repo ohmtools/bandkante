@@ -76,7 +76,9 @@ those files.
   invisible without current. Transistor and MOSFET: emitter (source) down to
   the node between the two sources, base (substrate) out of the bottom of the
   device and parallel down to the left source, collector (drain) to the right
-  source; the gate source sits in the head row with a short wire to the gate.
+  source; the node rule holds in the dots (the wire between the sources carries
+  the base (substrate) current left of the node and the collector (drain)
+  current right of it); the gate source sits in the head row with a short wire to the gate.
 - Controls: name on the left, symbol (KaTeX) and value field on the right,
   the track below. In a source (and the gate) name, symbol and value are
   centred, the scale below names both ends with their unit and the 0; for a
@@ -259,7 +261,8 @@ stays open while sliders move and updates.
   simulation time: a step forward and one back give the same picture. It is
   computed in a Web Worker at once (no waiting for the gesture to rest; while
   dragging, each new job replaces the waiting one). Until it arrives (50 to
-  400 ms) the picture waits; the process then starts from exactly that picture.
+  400 ms) the picture waits; the process then starts from exactly that picture,
+  also when the temperature changes with it or another process still runs.
   The solution also gives the junction voltage over time, and bands and the
   depletion zone follow it: during the storage time the junction stays forward
   biased. The map is computed in a worker too.
@@ -271,9 +274,11 @@ stays open while sliders move and updates.
   never during a running process). Per simulation, stored locally, not in the
   link.
 - Pause stops everything that moves by itself; a slider in pause starts the
-  process at 0 and stays there. Space pauses, comma and period step.
+  process at 0 and stays there. Lens, read head and badges show the same
+  moment as the device. Space pauses, comma and period step.
 - With `prefers-reduced-motion` nothing moves: processes jump to their end,
-  particles stand still; the step buttons still go through the last process.
+  particles stand still; the step buttons still go through the last process,
+  from its end; the current over time shows while one steps through it.
 
 ## Other steps
 

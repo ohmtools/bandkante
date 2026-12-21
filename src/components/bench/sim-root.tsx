@@ -25,7 +25,7 @@ import { GUTTER, pickTimeLevel, timeWidths } from '@/lib/layout'
 import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
 import { fieldUnit, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
-import { Clock, makeProcess, shownFrame, shownScalar, transientStart, type Process } from '@/lib/process'
+import { Clock, makeProcess, shownFrame, shownScalar, nextStart, type Process } from '@/lib/process'
 import type { TransientStart } from '@/lib/transient'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
@@ -92,6 +92,12 @@ const sourceTicks = (sim: Sim, key: string, p: Params, c: Constants): string[] =
   const mat = p.material as Material | undefined
   return ends(-sp.fromPos(0, c, mat), sp.fromPos(1, c, mat))
 }
+
+/**
+ * Zeigt die Messung den Strom über der Zeit? Bis 1,5 × Dauer; mit reduzierter Bewegung steht die Uhr am
+ * Ende, dort nur, solange man durch den Vorgang schrittet
+ */
+const transientShown = (p: Process, t: number, reduce: boolean) => p.transient !== null && t < p.duration * (reduce ? 1 : 1.5)
 
 export function SimRoot(props: Props) {
   const { ui, params, setParams, constants, lens } = props
@@ -167,10 +173,12 @@ export function SimRoot(props: Props) {
     clock.restart()
     if (reduce || slow === 1) clock.finish(proc.current.duration)
     if (needs && stored) {
-      // Löst er einen laufenden Vorgang mit gespeicherter Lösung ab, beginnt er genau bei dessen Bild
-      // (sonst sprängen Dichten und Bänder auf den stationären Zustand davor). Wartet schon ein
-      // Auftrag, steht das Bild bei dem Stand, den jener mitbekam.
-      const start = pendingJob.current !== 0 ? pendingStart.current : transientStart(before, tBefore)
+      // Er beginnt genau beim gezeigten Bild, auch mitten in einem anderen Vorgang (sonst sprängen
+      // Dichten und Bänder auf den stationären Zustand davor). Wartet schon ein Auftrag (für p.state),
+      // steht das Bild bei dem Stand, den jener mitbekam.
+      const waiting = pendingJob.current !== 0
+      const regions = stored.regions(state)
+      const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined)
       pendingStart.current = start
       const to = { state, params }
       const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start }, (tr) => {
@@ -179,7 +187,7 @@ export function SimRoot(props: Props) {
         pendingStart.current = undefined
         settled.current = to
         const now = shownFrame(proc.current, clock.t)
-        proc.current = tr ? makeProcess(now, target, Math.max(tau, 1e-30), { transient: tr, regions: stored.regions(state) }) : makeProcess(now, target, Math.max(tau, 1e-30))
+        proc.current = tr ? makeProcess(now, target, Math.max(tau, 1e-30), { transient: tr, regions }) : makeProcess(now, target, Math.max(tau, 1e-30))
         clock.restart()
         if (reduce || tempoRef.current.slow === 1) clock.finish(proc.current.duration)
       })
@@ -269,11 +277,15 @@ export function SimRoot(props: Props) {
     let shownT = NaN
     let shownProc: Process | null = null
     let trWasShown = false
+    // Der Vorgang, den die Oberfläche zuletzt zeigte, und ob er da schon vorbei war
+    let uiProc: Process | null = null
+    let uiDone = true
+    let shownSvg: SVGSVGElement | null = null
     const frame = (ts: number) => {
       const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0
       last = ts
       const tp = tempoRef.current
-      clock.advance(dt, tp.slow, tp.particles, reduce)
+      clock.advance(dt, tp.slow, tp.particles, reduce, proc.current.duration)
       // vorbei ist es erst, wenn es ohne Pause zu Ende läuft (in der Pause bleibt es zurückschrittweise)
       if (intro.current !== null && !clock.paused) {
         intro.current += dt
@@ -290,7 +302,9 @@ export function SimRoot(props: Props) {
       // Punkte auf den Drähten: Tempo nach dem Logarithmus des Stroms
       const svg = wireRef.current
       lastPhase = clock.phase
-      if (svg && moved) {
+      // neu gezeichnete Drähte (Fenster anders breit) auch, wenn sonst alles steht
+      if (svg && (moved || svg !== shownSvg)) {
+        shownSvg = svg
         const p = proc.current
         const mainKey = ui.badges[ui.badges.length - 1]?.scalar ?? 'j'
         const keyOf = (which: string) => (which === 'main' ? mainKey : which)
@@ -314,15 +328,19 @@ export function SimRoot(props: Props) {
         }
       }
       const active = clock.t < proc.current.duration
-      // das Diagramm „Strom über der Zeit“ bleibt bis 1,5 × Dauer: so lange weiter rendern, danach
-      // einmal, damit es verschwindet
-      const trShown = proc.current.transient !== null && clock.t < proc.current.duration * 1.5
+      // das Diagramm „Strom über der Zeit“ bleibt bis 1,5 × Dauer (`transientShown`): so lange weiter
+      // rendern, danach einmal, damit es verschwindet
+      const trShown = transientShown(proc.current, clock.t, reduce)
       if (ts - lastUi > 100) {
         lastUi = ts
         setProcessActive(active && !clock.paused)
-        // in der Pause rendern die Schritte selbst neu
-        if ((active || trShown || trWasShown) && !clock.paused) setTick((x) => x + 1)
+        // Ein neuer Vorgang und sein Ende rendern je einmal, auch in der Pause (die gespeicherte Lösung
+        // kommt aus dem Worker) und wenn er schon vorbei ist (reduzierte Bewegung, Echtzeit): sonst
+        // zeigten Plaketten und Maße den Stand davor. In der Pause rendern die Schritte selbst neu.
+        if (((active || trShown || trWasShown) && !clock.paused) || proc.current !== uiProc || active === uiDone) setTick((x) => x + 1)
         trWasShown = trShown
+        uiProc = proc.current
+        uiDone = !active
       }
       raf = requestAnimationFrame(frame)
     }
@@ -373,7 +391,7 @@ export function SimRoot(props: Props) {
   const storage =
     sim === 'junction' && !params.metal && proc.current.transient !== null && Number.isFinite(proc.current.transient.ts) && clock.t < proc.current.duration && (params.U as number) < 0
   const tr = proc.current.transient
-  const trNow = tr && clock.t < proc.current.duration * 1.5 ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
+  const trNow = tr && transientShown(proc.current, clock.t, reduce) ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
   const runtime: SimRuntime = { sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow }
 
   const bench: BenchValues = {
@@ -1227,16 +1245,19 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
     } else {
       // Emitter (Source) links herunter zum Knoten zwischen den Quellen, Basis (Substrat) unten aus dem
       // Bauelement nach links und parallel herunter zur linken Quelle, Kollektor (Drain) rechts zur
-      // rechten Quelle
+      // rechten Quelle. Jeder Draht läuft so, wie sein Strom beim npn (nFET) fließt: in Basis und
+      // Kollektor hinein, aus dem Emitter heraus und am Knoten auf beide Quellen verteilt (j_E = j_B + j_C)
       const sw = Math.min(360, (W - 48) / 2)
       const below = src[1] + 6
       const node = W / 2
       const bip = ui.sim === 'bipolar'
       const bx = bip ? 16 + base * (W - 32) : W / 2
-      paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: bip ? 'jE' : 'ID' })
-      paths.push({ d: `M${16 + sw} ${ySrc}H${W - 16 - sw}`, flow: bip ? 'jE' : 'ID' })
-      paths.push({ d: `M${bx} ${dev[1]}V${dev[1] + 12}H${x0 + 7}V${ySrc}H16`, flow: bip ? 'jB' : 'IBS' })
-      paths.push({ d: `M${W - 16} ${yDev}H${x1}V${ySrc}H${W - 16}`, flow: bip ? 'jC' : 'ID' })
+      const [out, into, main] = bip ? ['jE', 'jB', 'jC'] : ['IS', 'IB', 'ID']
+      paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: out })
+      paths.push({ d: `M${node} ${ySrc}H${16 + sw}`, flow: into })
+      paths.push({ d: `M${node} ${ySrc}H${W - 16 - sw}`, flow: main })
+      paths.push({ d: `M16 ${ySrc}H${x0 + 7}V${dev[1] + 12}H${bx}V${dev[1]}`, flow: into })
+      paths.push({ d: `M${W - 16} ${ySrc}H${x1}V${yDev}H${W - 16}`, flow: main })
       if (ui.sim === 'mosfet') paths.push({ d: `M${W / 2} ${dev[0] - 12}V${dev[0] + 24}`, flow: 'none' })
     }
   }
@@ -1290,10 +1311,9 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
     )
   }
   if (ui.sim === 'mosfet') {
-    const s = state as { Eox: number; jG: number; sign: number }
     return (
       <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap">
-        <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(s.Eox)} />
+        <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(frame.scalars.Eox)} />
       </span>
     )
   }

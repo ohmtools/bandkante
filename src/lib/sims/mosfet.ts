@@ -152,6 +152,9 @@ export type CrossSection = {
   Uox: number
 }
 
+/** Was am Bauelement von außen anliegt */
+export type Operating = Pick<MosfetParams, 'T' | 'UGS' | 'UDS' | 'UBS'>
+
 export type MosfetState = {
   params: MosfetParams
   sign: number
@@ -199,6 +202,11 @@ export type MosfetState = {
   Qx: Float64Array
   psix: Float64Array
   cross: CrossSection | null
+  /**
+   * Derselbe MOSFET mit anderen Spannungen und anderer Temperatur, ohne Profile: das gezeigte Bild eines
+   * Vorgangs liegt zwischen zwei Zuständen, Querschnitt und Abschnürung werden dafür neu gerechnet
+   */
+  at: (v: Operating) => MosfetState
   tauMain: number
   zones: Zone[]
   profiles: Profiles | null
@@ -225,8 +233,8 @@ export function evaluateMosfet(
   const Uth00 = thresholdOf(b, c, T, 0, 0)
   const UFB = Uth00 - 2 * b.phib - b.gamma * Math.sqrt(hFunction(2 * b.phib, b.UT, 2 * b.phib))
   const UGB = prm.UGS - prm.UBS
-  // Kanal längs x
-  const nx = opts.quick ? 0 : 61
+  // Kanal längs x (für die Profile)
+  const nx = opts.quick || opts.profiles === false ? 0 : 61
   const xs = new Float64Array(nx)
   const Ux = new Float64Array(nx)
   const Qx = new Float64Array(nx)
@@ -343,6 +351,8 @@ export function evaluateMosfet(
     Qx,
     psix,
     cross,
+    at: ({ T, UGS, UDS, UBS }) =>
+      T === prm.T && UGS === prm.UGS && UDS === prm.UDS && UBS === prm.UBS ? s : evaluateMosfet({ ...prm, T, UGS, UDS, UBS }, c, { profiles: false }),
     tauMain,
     zones: [
       { from: 0, to: 0.25, kind: 'n', share: 0.25 },

@@ -98,6 +98,9 @@ export function shownFrame(p: Process, t: number): Frame {
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
     if (!snap) continue
+    // Die Majorität im Gleichgewicht gleitet mit, wenn sie sich ändert (Ausfrieren, Eigenleitung): am
+    // Kontakt ist der Überschuss 0, dort steht sie im Bild davor
+    const major0 = r.major0 ** k * Math.max(fieldAt(p.from, r.minorField === 'n' ? 'p' : 'n', r.u1), 1e-300) ** (1 - k)
     const z = r.zone !== undefined ? fr.zones[r.zone] : null
     const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
     const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
@@ -118,7 +121,7 @@ export function shownFrame(p: Process, t: number): Frame {
       const minorField = r.minorField
       const floor = Math.max(Math.min(p.from[minorField][i], p.to[minorField][i]), 1e-300)
       const minorT = Math.max(r.minor0 + ex, floor)
-      const majorT = Math.max(r.major0 + ex, 1e-300)
+      const majorT = Math.max(major0 + ex, 1e-300)
       const nT = r.minorField === 'n' ? minorT : majorT
       const pT = r.minorField === 'n' ? majorT : minorT
       const nB = Math.max(base.n[i], 1e-300)
@@ -168,7 +171,7 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
   if (!tr || t >= p.duration) return undefined
   const tt = Math.max(0, t)
   const w = blendAt(p, tt)
-  const snaps: Record<string, Float32Array> = {}
+  const snaps: Record<string, Float64Array> = {}
   for (const r of p.regions) {
     const snap = snapAt(tr, r.key, tt)
     if (!snap) continue
@@ -181,7 +184,7 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
     const z = r.zone !== undefined ? p.to.zones[r.zone] : null
     const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
     const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
-    const out = new Float32Array(snap.length)
+    const out = new Float64Array(snap.length)
     for (let k = 0; k < snap.length; k++) {
       const a = Math.max(r.minor0 + snap[k], 1e-300)
       const b = Math.max(fieldAt(p.to, r.minorField, u0 + ((u1 - u0) * k) / (snap.length - 1)), 1e-300)
@@ -193,9 +196,56 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
 }
 
 /**
+ * Der Anfang aus dem Bild selbst: der Überschuss ist die gezeigte Dichte über dem Gleichgewicht des
+ * neuen Zustands. Das Bild liegt auf einem Raster: zwischen dem Rand der RLZ und dem ersten Punkt im
+ * Gebiet gilt dessen Wert (sonst mischte sich die Dichte der RLZ hinein), dazwischen linear, wie die
+ * gespeicherte Lösung (am gesperrten Rand ist die Dichte praktisch 0, ihr Logarithmus zöge alles mit).
+ */
+function startFromFrame(fr: Frame, regions: readonly Region[], j: number, uj?: number): TransientStart {
+  const snaps: Record<string, Float64Array> = {}
+  const N = fr.u.length - 1
+  for (const r of regions) {
+    const z = r.zone !== undefined ? fr.zones[r.zone] : null
+    const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
+    const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
+    const lo = Math.ceil(Math.min(u0, u1) * N - 1e-9) / N
+    const hi = Math.floor(Math.max(u0, u1) * N + 1e-9) / N
+    snaps[r.key] = Float64Array.from({ length: SNAP_POINTS }, (_, k) => {
+      const u = u0 + ((u1 - u0) * k) / (SNAP_POINTS - 1)
+      return interp(fr.u, fr[r.minorField], Math.max(lo, Math.min(hi, u))) - r.minor0
+    })
+  }
+  return { snaps, j, uj }
+}
+
+/** Gelten in zwei Zuständen dieselben Minoritäten im Gleichgewicht (bis auf etwas Eigenerwärmung)? */
+function sameEquilibrium(a: readonly Region[], b: readonly Region[]): boolean {
+  return b.every((r) => a.some((q) => q.key === r.key && q.minorField === r.minorField && Math.abs(q.minor0 - r.minor0) <= 0.02 * r.minor0))
+}
+
+/**
+ * Womit die nächste gespeicherte Lösung beginnt, damit ihr erstes Bild das gezeigte ist. Genau ist der
+ * Überschuss des laufenden Vorgangs (`transientStart`) oder nach dem Ende der stationäre Zustand davor
+ * (undefined). Beide gelten nur über demselben Gleichgewicht: hat sich die Temperatur mitgeändert, oder
+ * läuft ein Vorgang ohne gespeicherte Lösung, zählt das Bild. `basis` sind die Gebiete des Zustands,
+ * zu dem der genaue Anfang gehört, `regions` die des neuen. Wartet schon ein Auftrag (`waiting`),
+ * steht das Bild bei dem Stand, den jener mitbekam.
+ */
+export function nextStart(p: Process, t: number, basis: readonly Region[], regions: readonly Region[], waiting?: { start: TransientStart | undefined }): TransientStart | undefined {
+  const running = !waiting && p.duration > 0 && t < p.duration
+  const same = sameEquilibrium(running && p.transient ? p.regions : basis, regions)
+  if (same && waiting) return waiting.start
+  if (same && !running) return undefined
+  if (same && p.transient) return transientStart(p, t)
+  const tr = p.transient
+  const uj = running && tr?.uj ? interp(tr.times, tr.uj, Math.max(0, t)) : shownScalar(p, 'Uj', t)
+  return startFromFrame(shownFrame(p, t), regions, shownScalar(p, 'j', t), Number.isFinite(uj) ? uj : undefined)
+}
+
+/**
  * Die Uhr einer Simulation: t ist die echte Zeit seit Beginn des letzten Vorgangs, `phase` die
  * Teilchenzeit (Bildschirmzeit mal Faktor). Pause hält beide an; ein Schritt bewegt beide um die
- * Schrittweite. Zurück geht es bis kurz vor Beginn des letzten Vorgangs.
+ * Schrittweite. Vor dem Beginn zeigt das Bild den Zustand davor, die Uhr selbst läuft weiter.
  */
 export class Clock {
   t = 0
@@ -212,11 +262,17 @@ export class Clock {
     for (const fn of this.listeners) fn()
   }
 
-  /** Ein Bild weiter: dt Bildschirmzeit in s */
-  advance(dtScreen: number, slow: number, factor: number, still: boolean) {
+  /**
+   * Ein Bild weiter: dt Bildschirmzeit in s. Mit `still` (reduzierte Bewegung) steht t am Ende des
+   * Vorgangs (`end`) statt weiterzulaufen: sonst nähme ein Schritt zurück erst die Wartezeit zurück.
+   */
+  advance(dtScreen: number, slow: number, factor: number, still: boolean, end = this.t) {
     if (this.paused) return
-    this.t += dtScreen / slow
-    if (!still) this.phase += dtScreen * factor
+    if (still) this.t = end
+    else {
+      this.t += dtScreen / slow
+      this.phase += dtScreen * factor
+    }
     this.emit()
   }
 

@@ -103,7 +103,7 @@ export function crystalFrame(s: CrystalState): Frame {
 }
 
 export function junctionFrame(s: JunctionState): Frame {
-  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier })
+  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, Uj: s.Uj })
 }
 
 export function bipolarFrame(s: BipolarState): Frame {
@@ -112,9 +112,32 @@ export function bipolarFrame(s: BipolarState): Frame {
     jB: s.sign * s.j.B,
     jC: s.sign * s.j.C,
     alphaT: s.alphaT,
+    // die Anteile und die Spannungen an den Übergängen für die Linse „Ströme“ (Konvention des npn)
+    E: s.j.E,
+    C: s.j.C,
+    nE: s.j.nE,
+    nC: s.j.nC,
+    pE: s.j.pE,
+    pC: s.j.pC,
+    rek: s.j.rek,
+    genBC: s.j.genBC,
+    UjBE: s.UjBE,
+    UjBC: s.UjBC,
   })
 }
 
 export function mosfetFrame(s: MosfetState): Frame {
-  return makeFrame(mosfetZones(s), s.profiles, { ID: s.sign * s.ID, IBS: s.sign * s.IBS, a: s.a })
+  return makeFrame(mosfetZones(s), s.profiles, {
+    // Ströme an den Klemmen (Knotenregel: IS = ID + IB): in den Drain, ins Substrat, aus der Source
+    ID: s.sign * s.ID,
+    IB: s.sign * (s.IBS + s.IBD),
+    IS: s.sign * (s.Ich + s.IBS),
+    Eox: s.Eox,
+    a: s.a,
+    // was von außen anliegt: daraus rechnen Querschnitt, Lesekopf und Abschnürung (`at` im Zustand)
+    T: s.params.T,
+    UGS: s.params.UGS,
+    UDS: s.params.UDS,
+    UBS: s.params.UBS,
+  })
 }
