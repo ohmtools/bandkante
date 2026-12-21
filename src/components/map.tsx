@@ -13,7 +13,7 @@ import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, FORBIDDEN, labelSpots, NX, NY, type AxisCore } from '@/lib/mapgrid'
+import { axisCore, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -211,17 +211,13 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Tasten dem Browser
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const d = 1 / 50
-    let fx = px
-    let fy = py
-    if (e.key === 'ArrowRight') fx += d
-    else if (e.key === 'ArrowLeft') fx -= d
-    else if (e.key === 'ArrowUp') fy += d
-    else if (e.key === 'ArrowDown') fy -= d
+    let p: Params
+    if (e.key === 'ArrowRight') p = stepAxis(ax, params, d, constants, mat)
+    else if (e.key === 'ArrowLeft') p = stepAxis(ax, params, -d, constants, mat)
+    else if (e.key === 'ArrowUp') p = stepAxis(ay, params, d, constants, mat)
+    else if (e.key === 'ArrowDown') p = stepAxis(ay, params, -d, constants, mat)
     else return
     e.preventDefault()
-    let p: Params = { ...params }
-    p = ax.set(p, ax.fromPos(Math.min(1, Math.max(0, fx)), constants, mat))
-    p = ay.set(p, ay.fromPos(Math.min(1, Math.max(0, fy)), constants, mat))
     setParams(p, { commit: true })
   }
   const here = effectText(sim, detected.case, mirroredTexts(sim, params))

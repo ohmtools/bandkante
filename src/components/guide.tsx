@@ -228,11 +228,9 @@ export function GuidePanel({
         </h3>
         <p><Sub text={step.text} /></p>
         {step.ref && <p className="font-mono text-xs text-muted-foreground">{formatRef(step.ref)}</p>}
-        {(step.lens || step.chart) && (
-          <p className="text-xs text-muted-foreground">
-            {m.guideLook} <Sub text={step.chart ? m.guideLookChart(m.charts[step.chart]) : m.guideLookLens(lensName(step.lens ?? ''))} />
-          </p>
-        )}
+        <p className="text-xs text-muted-foreground">
+          {m.guideLook} <Sub text={step.chart ? m.guideLookChart(m.charts[step.chart]) : step.lens ? m.guideLookLens(lensName(step.lens)) : m.guideLookDevice} />
+        </p>
         {step.atoms && !compact && <AtomBands />}
         {step.atoms && compact && <AtomBands small />}
       </div>
@@ -254,18 +252,18 @@ function AtomBands({ small = false }: { small?: boolean }) {
   const spread = (1 - d) ** 2
   const level = (y0: number, color: string, n: number, dir: number) =>
     Array.from({ length: n }, (_, i) => {
-      const off = (i / (n - 1) - 0.5) * 50 * spread + dir * 18 * spread
+      const off = ((i / (n - 1) - 0.5) * 50 + dir * 18) * spread * (H / 150)
       return <line key={`${y0}-${i}`} x1={110} x2={W - 10} y1={y0 + off} y2={y0 + off} stroke={color} strokeWidth={1} opacity={0.8} />
     })
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-      <svg viewBox={`0 0 ${W} ${H}`} className={small ? 'w-full max-w-80' : 'w-full'} role="img" aria-label={m.guideTexts['crystal.bandsForm'].title}>
+      <svg viewBox={`0 0 ${W} ${H + 14}`} className={small ? 'w-full max-w-80' : 'w-full'} role="img" aria-label={m.guideTexts['crystal.bandsForm'].title}>
         {level(H * 0.33, 'var(--kind-ue-border)', 12, -1)}
         {level(H * 0.67, 'var(--kind-pr-border)', 12, 1)}
         <text x={10} y={H * 0.33 + 4} className="fill-current font-mono text-[11px]">3p</text>
         <text x={10} y={H * 0.67 + 4} className="fill-current font-mono text-[11px]">3s</text>
-        <text x={60} y={14} className="fill-[var(--muted-foreground)] text-[11px]">{m.guideEnergy}</text>
-        <text x={W - 10} y={H - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">{m.guideStates}</text>
+        <text x={10} y={11} className="fill-[var(--muted-foreground)] text-[11px]">{m.guideEnergy}</text>
+        <text x={W - 10} y={H + 10} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">{m.guideStates}</text>
       </svg>
       <div className="flex h-6 items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">{m.guideAtomDistance}</span>

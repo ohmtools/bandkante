@@ -21,6 +21,8 @@ export type AxisCore = {
   toPos: (v: number, c: Constants, mat?: Material) => number
   get: (p: Params) => number
   set: (p: Params, v: number) => Params
+  /** Position des kleinsten Werts außer „ohne“ (0), bei Achsen, die damit beginnen */
+  off?: number
 }
 
 /**
@@ -41,8 +43,22 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
     fromPos: (p, c, mat) => sp.fromPos(p, c, mat),
     toPos: (v, c, mat) => sp.toPos(v, c, mat),
     get: (p) => p[key] as number,
+    off: sp.low === undefined ? undefined : sp.toPos(sp.low),
     set: (p, v) => (sim === 'bipolar' && key === 'UBE' && other === 'UBC' ? { ...p, UBE: v, UCE: v - ((p.UBE as number) - (p.UCE as number)) } : { ...p, [key]: v }),
   }
+}
+
+/**
+ * Ein Schritt der Pfeiltasten auf einer Achse, `d` als Anteil ihrer Länge. Nur diese Achse wird
+ * gesetzt: über die Position gerundet, läge der Wert der anderen knapp daneben (und bei N_E = N_B schon
+ * jenseits der Grenze). „Ohne“ ist breiter als ein Schritt, also in einem Zug hinaus und hinein.
+ */
+export function stepAxis(axis: AxisCore, p: Params, d: number, c: Constants, mat?: Material): Params {
+  const pos = axis.toPos(axis.get(p), c, mat)
+  const off = axis.off ?? 0
+  let next = pos + d
+  if (d > 0 ? pos < off : pos > off) next = Math.max(next, off)
+  return axis.set({ ...p }, axis.fromPos(Math.min(1, Math.max(0, next)), c, mat))
 }
 
 export type LabelSpot = { key: string; x: number; y: number; vertical: boolean; tw: number }

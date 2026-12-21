@@ -162,12 +162,12 @@ export function formatShare(x: number): string {
 }
 
 /** Strom über der Zeit während eines Vorgangs (Speicherladung, Licht): blendet sich ein */
-function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {
+export function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {
   const n = tr.times.length
-  const step = Math.max(1, Math.floor(n / 120))
   const xs: number[] = []
   const ys: number[] = []
-  for (let i = 0; i < n; i += step) {
+  // jede Stützstelle: die Speicherzeit kann kürzer sein als ein Hundertstel des Vorgangs
+  for (let i = 0; i < n; i++) {
     if (tr.times[i] > tr.t) break
     xs.push(tr.times[i] * 1e6)
     ys.push(tr.j[i])

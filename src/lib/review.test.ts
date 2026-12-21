@@ -15,7 +15,7 @@ import { MIRROR, shownQuantity } from '@/lib/quantities'
 import { effectText, m } from '@/i18n'
 import { EFFECTS, mirroredTexts } from '@/lib/effects'
 import { de, en } from '@/messages'
-import { allowed, within } from '@/lib/limits'
+import { allowed, restrict, within } from '@/lib/limits'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
@@ -31,13 +31,14 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { labelSpots } from '@/lib/mapgrid'
+import { axisCore, labelSpots, stepAxis } from '@/lib/mapgrid'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
 import { makeProcess, zoneProgress } from '@/lib/process'
 import { expectRel } from '@/lib/test-utils'
 import { effectsMirroredDe, effectsMirroredEn } from '@/texts/effects'
+import { TransientChart } from '@/components/measurement'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
@@ -671,6 +672,50 @@ describe('Landkarte: nur Paare, die sich lohnen', () => {
   })
 })
 
+describe('Landkarte: Pfeiltasten am Punkt', () => {
+  const ui: SimUI<unknown>[] = [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]
+  it('jede Achse, die mit „ohne“ beginnt: hinaus auf den kleinsten Wert und wieder zurück', () => {
+    let seen = 0
+    for (const u of ui) {
+      for (const [x, y] of u.mapPairs) {
+        for (const [k, other] of [[x, y], [y, x]]) {
+          const low = PARAMS[u.sim].find((s) => s.key === k)?.low
+          if (low === undefined) continue
+          seen++
+          const axis = axisCore(u.sim, k, other)
+          const p0 = { ...u.initial, [k]: 0 } as Record<string, unknown>
+          const p1 = stepAxis(axis, p0, 0.02, C)
+          expectRel(p1[k] as number, low, 1e-12)
+          const p2 = stepAxis(axis, p1, 0.02, C)
+          expect(p2[k] as number).toBeGreaterThan(low)
+          expectRel(stepAxis(axis, p2, -0.02, C)[k] as number, low, 1e-12)
+          expect(stepAxis(axis, p1, -0.02, C)[k]).toBe(0)
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0)
+  })
+  it('ein Schritt ändert nur die Achse der Taste, die andere nicht einmal beim Runden', () => {
+    for (const u of ui) {
+      for (const [x, y] of u.mapPairs) {
+        for (const [k, other] of [[x, y], [y, x]]) {
+          const p0 = u.initial as unknown as Record<string, unknown>
+          const p1 = stepAxis(axisCore(u.sim, k, other), p0, 0.02, C)
+          // U_BC setzt U_CE; neben U_BC hält U_BE es fest, U_CE folgt
+          const moves = k === 'UBC' ? ['UCE'] : k === 'UBE' && other === 'UBC' ? ['UBE', 'UCE'] : [k]
+          for (const key of Object.keys(p0)) if (!moves.includes(key)) expect(p1[key], `${u.sim} ${k}: ${key}`).toBe(p0[key])
+        }
+      }
+    }
+  })
+  it('bei N_E = N_B bewegt sich U_CE (die Rundung von N_B galt sonst als Grenze)', () => {
+    const p0 = { ...BIPOLAR_INITIAL, NE: 3e17, NB: 3e17, UCE: 5 } as unknown as Record<string, unknown>
+    const p1 = restrict('bipolar', p0, stepAxis(axisCore('bipolar', 'UCE', 'NB'), p0, -0.02, C), C)
+    expect(p1.UCE as number).toBeLessThan(4.6)
+    expect(p1.NB).toBe(3e17)
+  })
+})
+
 describe('Landkarte: Namen der Gebiete', () => {
   const nx = 20
   const ny = 10
@@ -703,6 +748,21 @@ describe('Speicherphase', () => {
     const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, { transient: tr, regions: [] })
     expect(zoneProgress(p, tr.ts / 2)).toBeLessThan(0.05)
     expect(zoneProgress(p, tr.ts * 1.5)).toBeGreaterThan(0.95)
+  })
+  it('das Diagramm „Strom über der Zeit“ zeigt den Rückstrom auch bei kurzer Speicherzeit', () => {
+    // K3.11: t_s = 0,4 µs von 60 µs, jede zwölfte Stützstelle ließ das Plateau aus
+    const from = { ...J0, U: 0.6 }
+    const to = { ...J0, U: -5 }
+    const s = computeStored({ sim: 'junction', from, to, constants: C })!
+    const all = { times: s.times, j: s.j, t: s.times[s.times.length - 1], ts: s.ts }
+    const html = renderToStaticMarkup(createElement(TransientChart, { tr: all }))
+    const d = [...html.matchAll(/ d="(M[^"]+)"/g)].map((r) => r[1]).sort((a, b) => b.length - a.length)[0]
+    const lowest = Math.max(...[...d.matchAll(/[ML][\d.-]+ ([\d.-]+)/g)].map((r) => Number(r[1])))
+    // die y-Achse reicht 5 % unter den kleinsten Strom: er liegt 4 % der Fläche über dem unteren Rand
+    const H = 130
+    const [top, bottom] = [22, H - 38]
+    const [min, max] = [Math.min(...s.j) * 1.05, Math.max(...s.j) * 1.05]
+    expect(lowest).toBeCloseTo(top + (1 - (Math.min(...s.j) - min) / (max - min)) * (bottom - top), 0)
   })
   it('ohne Speicherphase gleiten Bänder und Zonen mit der Hauptzeit (kein Sprung im ersten Schritt)', () => {
     for (const [u0, u1] of [
