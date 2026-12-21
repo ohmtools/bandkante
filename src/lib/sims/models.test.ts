@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULTS as C, withChanges, type Constants } from '@/lib/constants'
+import { DEFAULTS as C, DEF, DEFS, withChanges, type Constants } from '@/lib/constants'
 import {
   BIPOLAR_EFFECTS,
   CRYSTAL_EFFECTS,
@@ -182,6 +182,51 @@ describe('Bipolartransistor: Hinweise und Kennlinien', () => {
       expect(wrong, JSON.stringify(p)).toBe('')
     }
   })
+  it('j_C fällt nicht mit U_CE, auch wenn die RLZ einen dünnen Kollektor fast füllt', () => {
+    for (const p of [{ NC: 1e15, WC: 0.3e-4 }, { NC: 1e15, WC: 0.3e-4, NB: 1e16 }, { type: 'pnp' as const, NC: 1e14, WC: 1e-4, NB: 1e16 }, { NC: 1e15, WC: 0.3e-4, UBE: 0.8 }]) {
+      const name = JSON.stringify(p)
+      const end = at({ ...p, UCE: 1 }).j.C
+      let max = -Infinity
+      let reached = false
+      for (let i = 0; i <= 60; i++) {
+        const prm = { ...BIPOLAR_INITIAL, ...p, UCE: -0.2 + i * 0.02 }
+        const s = evaluateBipolar(prm, C, { quick: true })
+        expect(s.j.C, `${name} ${prm.UCE}`).toBeGreaterThan(max - 0.01 * end)
+        max = Math.max(max, s.j.C)
+        // einmal erlaubt, bleibt es so: keine Lücke im Regler
+        const ok = violatedLimits('bipolar', prm as unknown as Params, C).length === 0
+        expect(ok || !reached, `${name} ${prm.UCE}`).toBe(true)
+        reached ||= ok
+      }
+      expect(reached).toBe(true)
+    }
+  })
+  it('der Sperrstrom des Emitters wächst nicht ins Vielfache, wenn die RLZ ihn ganz füllt', () => {
+    for (const type of ['npn', 'pnp'] as const) {
+      const thin = (UBE: number) => at({ type, NE: 1e17, NB: 1e17, NC: 1e15, WE: 0.1e-4, UBE })
+      expect(thin(-5).EcE).toBeGreaterThan(0)
+      expect(thin(-5).j.pE / thin(-0.1).j.pE, type).toBeLessThan(3)
+    }
+  })
+  it('über U_D hinaus sinkt j_C nicht mit U_BE, und in Sättigung nicht mit U_CE', () => {
+    for (const p of [{ NB: 3e15, NC: 3e15 }, { type: 'pnp' as const, NE: 1e18, NB: 3e15, NC: 1e17, T: 400, UCE: 1 }]) {
+      const upTo = (UBE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, ...p, UBE }, C, { quick: true })
+      let last = 0
+      for (let i = 0; i <= 30; i++) {
+        const s = upTo(0.6 + i * 0.01)
+        expect(s.j.C, `${JSON.stringify(p)} ${s.params.UBE}`).toBeGreaterThan(last * (1 - 1e-9))
+        last = s.j.C
+      }
+      expect(upTo(0.9).params.UBE).toBeGreaterThan(upTo(0.9).UD_BE)
+    }
+    // U_BE weit über U_D, dünner Kollektor: keine Kerbe in der Ausgangskennlinie
+    let last = -Infinity
+    for (let i = 0; i <= 60; i++) {
+      const s = at({ type: 'pnp', NE: 1.7e17, NB: 2.8e15, WB: 0.088e-4, NC: 1.4e14, WC: 0.15e-4, T: 450, UCE: -0.2 + i * 0.02 })
+      expect(s.j.C, `${s.params.UCE}`).toBeGreaterThan(last)
+      last = s.j.C
+    }
+  })
   it('„Emitterdotierung“ nur, wenn sie schuld ist; der kleine Strom steht zuerst', () => {
     for (const p of [{ UBE: 0.3 }, { UBE: 0.3, NE: 1e20 }, { UBE: 0.3, type: 'pnp' as const }, { UCE: 0 }]) expect(hints(p), JSON.stringify(p)).not.toContain('emitterDoping')
     expect(hints({ NE: 1e17, NB: 1e17 })).toContain('emitterDoping')
@@ -272,6 +317,38 @@ reach('crystal', CRYSTAL_EFFECTS, [])
 reach('junction', JUNCTION_EFFECTS, [])
 reach('bipolar', BIPOLAR_EFFECTS, [])
 reach('mosfet', MOSFET_EFFECTS, [])
+
+describe('Konstanten an ihren Grenzen', () => {
+  it('Transistor und MOSFET rechnen endlich, für jede Konstante und jeden Typ', () => {
+    for (const d of DEFS) {
+      if (d.group === 'limits' || d.group === 'detection' || (d.material && d.material !== 'Si' && d.material !== 'SiO2')) continue
+      for (const v of [d.min, d.max]) {
+        const c = withChanges({ [d.key]: v })
+        for (const type of ['npn', 'pnp'] as const) {
+          const s = evaluateBipolar({ ...BIPOLAR_INITIAL, type }, c, { quick: true })
+          expect(allFinite([s.j.E, s.j.B, s.j.C, s.wB]), `${d.key} = ${v}, ${type}`).toBe(true)
+        }
+        for (const type of ['nfet', 'pfet'] as const) {
+          const s = evaluateMosfet({ ...MOSFET_INITIAL, type }, c, { quick: true })
+          expect(allFinite([s.ID, s.Uth, s.gm, s.Eox]), `${d.key} = ${v}, ${type}`).toBe(true)
+        }
+      }
+    }
+  })
+})
+
+describe('n_i unter der kleinsten Zahl (k an der unteren Grenze)', () => {
+  it('U_D bleibt fast die Bandlücke, und unter ihr fließt nichts', () => {
+    const c = withChanges({ k: DEF.k.min })
+    const b = evaluateBipolar(BIPOLAR_INITIAL, c)
+    expect(b.mat.ni).toBe(0)
+    expectRel(b.UD_BE, b.mat.Wg, 0.01)
+    expect([b.j.E, b.j.B, b.j.C].map(Math.abs)).toEqual([0, 0, 0])
+    const j = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.5 }, c, { quick: true })
+    expectRel(j.UD, j.mat.Wg, 0.01)
+    expect(j.j.total).toBe(0)
+  })
+})
 
 describe('Halbleiter mit Licht und Spannung', () => {
   const at = (p: Partial<CrystalParams>, quick = false) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...p }, C, { quick })

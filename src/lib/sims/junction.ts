@@ -9,10 +9,12 @@ import { bisect, expClamp } from '@/lib/physics/numeric'
 import {
   breakdown,
   builtIn,
+  debyeLength,
   depletion,
   type Depletion,
   diffusionConstant,
   diffusionLength,
+  diffusionWidth,
   effectiveLength,
   fullIonization,
   injectedExcess,
@@ -78,7 +80,7 @@ export type Side = {
   L: number
   /** neutrale Weite */
   wNeutral: number
-  /** Weite, über die die Minoritäten diffundieren: wNeutral, aber nie unter zwei Debye-Längen (sideAt) */
+  /** Weite, über die die Minoritäten diffundieren: wNeutral, aber nie unter zwei Debye-Längen (diffusionWidth) */
   wDiff: number
   /** Überschuss der Minoritäten am Rand der RLZ */
   excess: number
@@ -187,13 +189,8 @@ function sideAt(env: Env, kind: 'p' | 'n', Tm: number, w: number, Uj: number): S
   const tau = lifetime(c, prm.tau0, N)
   const L = diffusionLength(D, tau)
   const wNeutral = Math.max(width - w, MIN_NEUTRAL * width)
-  // Füllt die RLZ ein dünnes Gebiet fast aus, wüchse der Diffusionsstrom mit 1/wNeutral ins Hundertfache
-  // und fiele mit steigender Spannung wieder, weil sich das Gebiet schneller öffnet, als e^(U/U_T)
-  // steigt. Der Rand der RLZ ist aber nicht schärfer als die Debye-Länge: für die Diffusion bleiben
-  // mindestens zwei davon, und die RLZ behält mindestens eine. Damit wächst der Strom auch bei starker
-  // Injektion (e^(U/2U_T)) immer mit der Spannung.
-  const LD = Math.sqrt((cv(c, 'eps0') * mat.epsr * mat.UT) / (env.q * major0))
-  const wDiff = Math.max(Math.min(wNeutral, width - LD), Math.min(width, 2 * LD))
+  // Damit wächst der Strom auch bei starker Injektion (e^(U/2U_T)) immer mit der Spannung
+  const wDiff = diffusionWidth(wNeutral, width, debyeLength(c, mat.epsr, mat.UT, major0))
   const excess = injectedExcess(mat.ni, N, Uj, mat.UT)
   const jDiff = (env.q * D * excess) / effectiveLength(wDiff, L)
   return { N, major0, minor0, muMinor, muMajor, D, tau, L, wNeutral, wDiff, excess, jDiff }
@@ -223,7 +220,7 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   if (prm.metal) {
     const n0 = fullIonization(mat.ni, prm.ND, 0).n
     UD = Math.max(cv(c, 'PhiB', prm.material) - UT * Math.log(mat.NL / n0), 1e-3)
-  } else UD = builtIn(UT, prm.NA, prm.ND, mat.ni)
+  } else UD = builtIn(UT, prm.NA, prm.ND, mat.ni, mat.lnNi)
   // Die RLZ endet spätestens am neutralen Rest vor dem Kontakt (Durchgriff, siehe depletion)
   const room = 1 - MIN_NEUTRAL
   const dep = prm.metal ? depletion(c, mat.epsr, UD, Uj, 0, prm.ND, 0, room * prm.Wn) : depletion(c, mat.epsr, UD, Uj, prm.NA, prm.ND, room * prm.Wp, room * prm.Wn)
@@ -345,7 +342,7 @@ function solveJunction(env: Env, Tm: number): { Uj: number; inner: Inner; R: num
   // Beim pn-Übergang der Bahnwiderstand an einem Bezugspunkt knapp unter U_D. Bei der Schottky-Diode
   // injiziert nichts, er hängt nur an der neutralen Weite und gilt bei U_j: öffnet sich ein dünnes
   // Gebiet, wüchse er sonst mit U schneller als der Strom, und die Kennlinie fiele
-  const Rref = env.prm.metal ? NaN : seriesResistance(env, at(Math.min(U, 0.9 * builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni))))
+  const Rref = env.prm.metal ? NaN : seriesResistance(env, at(Math.min(U, 0.9 * builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni, env.mat.lnNi))))
   const Rat = (i: Inner) => (env.prm.metal ? seriesResistance(env, i) : Rref)
   const span = Math.abs(U) + 1
   const f = (Uj: number) => {

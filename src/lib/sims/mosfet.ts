@@ -7,6 +7,7 @@ import { drainCurrentSmooth, oxideCapacitance, softF } from '@/lib/physics/devic
 import { bisect } from '@/lib/physics/numeric'
 import {
   diffusionConstant,
+  fullIonization,
   materialAt,
   mobility,
   type Carrier,
@@ -66,8 +67,11 @@ function base(prm: MosfetParams, c: Constants): Base {
   const m300 = materialAt(c, 'Si', 300)
   const q = cv(c, 'q')
   const Cox = oxideCapacitance(c, prm.dox)
-  const phib = mat.UT * (Math.log(prm.NA) - mat.lnNi)
-  const phib300 = m300.UT * (Math.log(prm.NA) - m300.lnNi)
+  // mit den Majoritäten bei vollständiger Ionisation wie U_D (builtIn): bei Eigenleitung (geänderte
+  // Konstanten) geht φ_b gegen 0, statt negativ zu werden, √(2φ_b) bliebe sonst ohne Ergebnis
+  const phiOf = (at: MaterialState) => at.UT * (Math.log(fullIonization(at.ni, 0, prm.NA).p) - at.lnNi)
+  const phib = phiOf(mat)
+  const phib300 = phiOf(m300)
   const gamma = Math.sqrt(2 * q * cv(c, 'eps0') * mat.epsr * prm.NA) / Cox
   const Ut0 = cv(c, 'PhiMH') + phib300 + gamma * Math.sqrt(2 * phib300) - (q * prm.NK * cv(c, 'dK')) / Cox
   const mu0 = prm.type === 'nfet' ? cv(c, 'muChN') : cv(c, 'muChP')

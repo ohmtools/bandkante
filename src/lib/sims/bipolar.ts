@@ -7,9 +7,11 @@ import { rlzCurrent } from '@/lib/physics/devices'
 import {
   breakdown,
   builtIn,
+  debyeLength,
   depletion,
   diffusionConstant,
   diffusionLength,
+  diffusionWidth,
   effectiveLength,
   fullIonization,
   injectedExcess,
@@ -72,7 +74,9 @@ export type BipolarState = {
   mat: MaterialState
   /** +1 für npn, −1 für pnp: Vorzeichen der Spannungen und Ströme an den Klemmen */
   sign: number
+  /** zwischen den Klemmen */
   UBC: number
+  /** Sperrspannung am BC-Übergang: ohne den Teil von U_BE, der an den Bahngebieten abfällt */
   UCB: number
   /** Spannungen an den Übergängen, knapp unter U_D gehalten (der Rest fällt an den Bahngebieten ab) */
   UjBE: number
@@ -93,7 +97,7 @@ export type BipolarState = {
   EcE: number
   EcC: number
   wB: number
-  /** Weite, über die die Minoritäten durch die Basis diffundieren: w_B, aber nie unter zwei Debye-Längen */
+  /** Weite, über die die Minoritäten durch die Basis diffundieren: w_B, aber nie unter zwei Debye-Längen (diffusionWidth) */
   wDiff: number
   wE: number
   wC: number
@@ -154,19 +158,28 @@ function core(prm: BipolarParams, c: Constants): Core {
   const UT = mat.UT
   const q = cv(c, 'q')
   const eps = cv(c, 'eps0') * mat.epsr
+  const LD = (N: number) => debyeLength(c, mat.epsr, UT, N)
   const npn = prm.type === 'npn'
   const bCar: Carrier = npn ? 'n' : 'p'
   const eCar: Carrier = npn ? 'p' : 'n'
   const { UBE, UCE } = prm
   const UBC = UBE - UCE
-  const UD_BE = builtIn(UT, prm.NE, prm.NB, mat.ni)
-  const UD_BC = builtIn(UT, prm.NB, prm.NC, mat.ni)
+  const UD_BE = builtIn(UT, prm.NE, prm.NB, mat.ni, mat.lnNi)
+  const UD_BC = builtIn(UT, prm.NB, prm.NC, mat.ni, mat.lnNi)
+  // Durchlass über die Diffusionsspannung hinaus (U_CE = −2 V gibt U_BC ≈ 2,7 V): die Übergänge
+  // bleiben knapp unter U_D, der Rest fällt an den Bahngebieten ab (unten). Ohne das wüchsen die
+  // Ströme mit e^(U/U_T) auf 10³⁴ A/cm².
+  const UjBE = softBelow(UBE, UD_BE, UT)
+  // Was am BE-Übergang nicht ankommt, liegt auch nicht am BC-Übergang: sonst machte jedes weitere mV von
+  // U_BE nur die BC-RLZ schmaler, die Basis weiter und j_C kleiner
+  const UBCi = UjBE - UCE
+  const UjBC = softBelow(UBCi, UD_BC, UT)
   // Emitter und Kollektor behalten 1 % neutralen Rest: reicht die RLZ dorthin (dünn und schwach
   // dotiert, hohe Sperrspannung), endet sie am Kontakt (Durchgriff); die Basis begrenzt unten der
   // Durchgriff der beiden RLZ aufeinander
   const room = 0.99
   const dBE = depletion(c, mat.epsr, UD_BE, UBE, prm.NE, prm.NB, room * prm.WE, Infinity)
-  const dBC = depletion(c, mat.epsr, UD_BC, UBC, prm.NB, prm.NC, Infinity, room * prm.WC)
+  const dBC = depletion(c, mat.epsr, UD_BC, UBCi, prm.NB, prm.NC, Infinity, room * prm.WC)
   const { w: wBE, wa: eBE, wb: bBE } = dBE
   const { w: wBC, wa: bBC, wb: cBC } = dBC
   const wBraw = prm.WB - bBE - bBC
@@ -181,18 +194,10 @@ function core(prm: BipolarParams, c: Constants): Core {
   const tauB = lifetime(c, prm.tau0, prm.NB)
   const LB = diffusionLength(DB, tauB)
   const np0 = fullIonization(mat.ni, 0, prm.NB).n
-  // Durchlass über die Diffusionsspannung hinaus (U_CE = −2 V gibt U_BC ≈ 2,7 V): die Übergänge
-  // bleiben knapp unter U_D, der Rest fällt an den Bahngebieten ab (unten). Ohne das wüchsen die
-  // Ströme mit e^(U/U_T) auf 10³⁴ A/cm².
-  const UjBE = softBelow(UBE, UD_BE, UT)
-  const UjBC = softBelow(UBC, UD_BC, UT)
   const exE = injectedExcess(mat.ni, prm.NB, UjBE, UT)
   const exC = injectedExcess(mat.ni, prm.NB, UjBC, UT)
-  // Kurz vor dem Durchgriff wüchse der Strom mit 1/w_B in das Hundertfache und fiele mit steigendem
-  // U_BE wieder. Wie beim pn-Übergang (sideAt): nie unter zwei Debye-Längen, und die BE-RLZ behält
-  // mindestens eine; so scharf ist ihr Rand nicht
-  const LD = Math.sqrt((eps * UT) / (q * prm.NB))
-  const wDiff = Math.max(Math.min(wB, prm.WB - LD - bBC), Math.min(prm.WB, 2 * LD))
+  // Kurz vor dem Durchgriff öffnet die BE-RLZ die Basis: der Strom wächst trotzdem mit U_BE
+  const wDiff = diffusionWidth(wB, prm.WB, LD(prm.NB), prm.WB - bBC)
   const r = wDiff / LB
   const coth = r > 20 ? 1 : 1 / Math.tanh(r)
   const csch = r > 20 ? 0 : 1 / Math.sinh(r)
@@ -205,19 +210,20 @@ function core(prm: BipolarParams, c: Constants): Core {
   const DE = diffusionConstant(UT, muE)
   const LE = diffusionLength(DE, lifetime(c, prm.tau0, prm.NE))
   const NBGN = cv(c, 'NBGN')
-  const dWg = prm.NE > NBGN ? cv(c, 'dWgBGN') * Math.log(prm.NE / NBGN) : 0
-  const pnE0 = fullIonization(mat.ni, prm.NE, 0).p * Math.exp(dWg / UT)
-  const pE = ((q * DE * pnE0) / effectiveLength(wE, LE)) * Math.expm1(Math.min(700, UjBE / UT))
+  // Höchstens die ganze Lücke verschwindet; im Logarithmus, sonst gäbe es mit extremen Konstanten 0·∞
+  const dWg = prm.NE > NBGN ? Math.min(cv(c, 'dWgBGN') * Math.log(prm.NE / NBGN), mat.Wg) : 0
+  const pnE0 = Math.exp(2 * mat.lnNi - Math.log(fullIonization(mat.ni, prm.NE, 0).n) + dWg / UT)
+  const pE = ((q * DE * pnE0) / effectiveLength(diffusionWidth(wE, prm.WE, LD(prm.NE)), LE)) * Math.expm1(Math.min(700, UjBE / UT))
   // Kollektor
   const muC = mobility(c, 'Si', eCar, prm.NC, prm.T)
   const DC = diffusionConstant(UT, muC)
   const LC = diffusionLength(DC, lifetime(c, prm.tau0, prm.NC))
   const pnC0 = fullIonization(mat.ni, prm.NC, 0).p
-  const pC = ((q * DC * pnC0) / effectiveLength(wC, LC)) * Math.expm1(Math.min(700, UjBC / UT))
+  const pC = ((q * DC * pnC0) / effectiveLength(diffusionWidth(wC, prm.WC, LD(prm.NC)), LC)) * Math.expm1(Math.min(700, UjBC / UT))
   const rek = rlzCurrent(q, mat.ni, wBE, lifetime(c, prm.tau0, Math.min(prm.NE, prm.NB)), UjBE, UT)
   const genBC = rlzCurrent(q, mat.ni, wBC, lifetime(c, prm.tau0, Math.min(prm.NB, prm.NC)), UjBC, UT)
   // Lawine in der BC-RLZ
-  const UCB = -UBC
+  const UCB = -UBCi
   const brk = breakdown(c, mat.Wg, prm.NB, prm.NC, prm.T)
   const M = UCB > 0 ? multiplication(c, UCB, brk.U, 1e3) : 1
   // Durchgriff: die Spannung, bei der w_B = 0 wird
@@ -235,7 +241,7 @@ function core(prm: BipolarParams, c: Constants): Core {
   const extraAv = av / Rbulk
   // Durchlass jenseits von U_D über die Bahnwiderstände
   const fwdBE = (UBE - UjBE) / Rbulk
-  const fwdBC = (UBC - UjBC) / Rbulk
+  const fwdBC = (UBCi - UjBC) / Rbulk
   const aval = (M - 1) * nC + extraAv
   const E = nE + pE + rek + extraPt + fwdBE
   const C = M * nC - pC - genBC + extraPt + extraAv - fwdBC

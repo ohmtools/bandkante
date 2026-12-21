@@ -186,13 +186,13 @@ export function diffusionLength(D: number, tau: number): number {
 
 /**
  * Diffusionsspannung U_D = U_T·ln(N_A·N_D/n_i²), mit den Majoritäten bei vollständiger Ionisation,
- * damit U_D bei Eigenleitung gegen 0 geht statt negativ zu werden (S. 117).
+ * damit U_D bei Eigenleitung gegen 0 geht statt negativ zu werden (S. 117). `lnNi`, weil n_i selbst mit
+ * geänderten Konstanten unter die kleinste Zahl fallen kann.
  */
-export function builtIn(UT: number, NA: number, ND: number, ni: number): number {
-  if (ni === 0) return UT * (Math.log(NA) + Math.log(ND))
+export function builtIn(UT: number, NA: number, ND: number, ni: number, lnNi = Math.log(ni)): number {
   const pp = fullIonization(ni, 0, NA).p
   const nn = fullIonization(ni, ND, 0).n
-  return UT * (Math.log(pp) + Math.log(nn) - 2 * Math.log(ni))
+  return UT * (Math.log(pp) + Math.log(nn) - 2 * lnNi)
 }
 
 /** Die Formel des Skripts ohne Eigenleitungs-Korrektur, für die Prüfwerte */
@@ -323,6 +323,22 @@ export function sinhOutflowEnd(c1: number, c2: number, w: number, L: number): nu
 /** L·tanh(w/L): an die Stelle von L tritt bei kurzen Gebieten die Weite (S. 189) */
 export function effectiveLength(w: number, L: number): number {
   return w / L > 20 ? L : L * Math.tanh(w / L)
+}
+
+/** Debye-Länge √(ε·U_T/(q·N)): schärfer ist der Rand einer RLZ nicht */
+export function debyeLength(c: Constants, epsr: number, UT: number, N: number): number {
+  return Math.sqrt((cv(c, 'eps0') * epsr * UT) / (cv(c, 'q') * N))
+}
+
+/**
+ * Weite, über die die Minoritäten durch ein neutrales Gebiet diffundieren: die neutrale Weite w des
+ * Gebiets mit der Weite W, aber nie unter zwei Debye-Längen LD, und die RLZ, die sie freigibt, behält
+ * mindestens eine (`room`: die Weite ohne diese RLZ). Füllt die RLZ ein dünnes Gebiet fast aus, wüchse
+ * der Diffusionsstrom sonst mit 1/w ins Hundertfache und fiele mit steigender Spannung wieder, weil
+ * sich das Gebiet schneller öffnet, als e^(U/U_T) steigt.
+ */
+export function diffusionWidth(w: number, W: number, LD: number, room = W): number {
+  return Math.max(Math.min(w, room - LD), Math.min(W, 2 * LD))
 }
 
 /**
