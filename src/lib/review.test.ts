@@ -377,9 +377,34 @@ describe('pnp und pFET: gespiegelte Zeichen', () => {
     // im Übergang überwiegen die Akzeptoren immer auf einer Seite: nichts zu spiegeln
     expect(mirroredTexts('junction', { ...JUNCTION_INITIAL })).toBe(false)
     for (const t of [de, en]) {
-      expect(t.effectsMirrored['crystal.freezeout']).toMatch(/Akzeptorniveau|acceptor level/)
+      expect(t.effects['crystal.freezeout'].text).toMatch(/sinkender Temperatur rückt W_F zum Donatorniveau|temperature falls, W_F moves to the donor level/)
+      expect(t.effectsMirrored['crystal.freezeout']).toMatch(/sinkender Temperatur rückt W_F zum Akzeptorniveau|temperature falls, W_F moves to the acceptor level/)
       expect(t.effectsMirrored['crystal.exhaustion']).toContain('p ≈ N_A')
       expect(t.effectsMirrored['crystal.ptc']).toMatch(/bleibt p|p stays/)
+    }
+  })
+})
+
+describe('Ausfrieren: wo W_F liegt', () => {
+  /** Abstand von W_F und des Störstellenniveaus zur Bandkante der Majoritäten */
+  const at = (material: 'Si' | 'Ge' | 'GaAs', type: 'n' | 'p', other: number, T: number) => {
+    const [ND, NA] = type === 'n' ? [1e16, other] : [other, 1e16]
+    const s = evaluateCrystal({ ...CRYSTAL_INITIAL, material, ND, NA, T }, C, { profiles: false })
+    return { WF: type === 'n' ? s.mat.Wg - s.eq.eta : s.eq.eta, level: type === 'n' ? s.eq.dWD : s.eq.dWA, case: detectCrystal(s, C).case }
+  }
+  // was der Text des Falls sagt: nicht „liegt zwischen“, das stimmt am Anfang des Ausfrierens nie
+  it('mit sinkender Temperatur am Niveau, ohne die andere Dotierung zwischen Niveau und Band', () => {
+    for (const type of ['n', 'p'] as const) {
+      const start = at('Si', type, 0, 80)
+      expect(start.case).toBe('freezeout')
+      expect(start.WF).toBeGreaterThan(start.level)
+      for (const material of ['Si', 'Ge', 'GaAs'] as const) {
+        const pure = at(material, type, 0, 5)
+        expect(pure.WF, `${material} ${type}`).toBeGreaterThan(0)
+        expect(pure.WF, `${material} ${type}`).toBeLessThan(pure.level)
+        const both = at(material, type, 5e15, 5)
+        expect(Math.abs(both.WF - both.level) / both.level, `${material} ${type}`).toBeLessThan(0.12)
+      }
     }
   })
 })
@@ -393,7 +418,9 @@ describe('Halbleiter: Diagramme und Messwerte', () => {
   it('Dichte über T zeigt die Majoritäten: beim p-Halbleiter p mit seinem Plateau', () => {
     const p = chart('densityT', { ND: 0, NA: 1e16 })
     expect(p.series[0].label).toBe('p')
-    expect(p.y.label).toContain(m.axis.holeDensity)
+    // die Achse gilt auch für die Schatten, die ihre eigenen Majoritäten zeigen: n und p
+    expect(p.y.label).toMatch(/ n, p in cm⁻³$/)
+    expect(chart('densityT', {}).y.label).toBe(p.y.label)
     expect(p.point!.y / 1e16).toBeCloseTo(1, 1)
     expect(p.description).toContain('p = ')
     expect(chart('densityT', {}).series[0].label).toBe('n')

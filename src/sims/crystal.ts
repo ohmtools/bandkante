@@ -211,7 +211,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       if (key === 'densityT') {
         return {
           x: { label: m.axis.temperatureInv, ticks },
-          y: { label: `${major === 'n' ? m.axis.electronDensity : m.axis.holeDensity} ${major} in cm⁻³`, log: true, min: 1e6, max: insulator ? 1e20 : undefined },
+          // jeder Schatten zeigt seine eigenen Majoritäten: die Achse gilt für n und p
+          y: { label: m.axis.majorities, log: true, min: 1e6, max: insulator ? 1e20 : undefined },
           series: [
             { x: xs, y: ys, color: major === 'n' ? 'el' : 'ho', width: 2, label: major },
             { x: xs, y: ni, color: 'ring', dashed: true, label: 'n_i' },

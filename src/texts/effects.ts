@@ -4,7 +4,7 @@ export type EffectText = { title: string; text: string }
 
 export const effectsDe: Record<string, EffectText> = {
   // Halbleiter
-  'crystal.freezeout': { title: 'Ausfrieren', text: 'k·T reicht nicht mehr für den Abstand zum Donatorniveau: Die Elektronen sitzen wieder an ihren Donatoren, n < N_D, W_F liegt zwischen Donatorniveau und W_L.' },
+  'crystal.freezeout': { title: 'Ausfrieren', text: 'k·T reicht nicht mehr für den Abstand zum Donatorniveau: Die Elektronen sitzen wieder an ihren Donatoren, n < N_D. Mit sinkender Temperatur rückt W_F zum Donatorniveau, ohne Akzeptoren sogar zwischen dieses und W_L.' },
   'crystal.exhaustion': { title: 'Störstellenerschöpfung', text: 'Alle Störstellen sind ionisiert, n ≈ N_D (mit Akzeptoren N_D − N_A). Die Kurve n(T) bildet ein Plateau.' },
   'crystal.intrinsic': { title: 'Eigenleitung', text: 'n_i erreicht die Dotierung: n ≈ p, die Dotierung spielt keine Rolle mehr, W_F rückt in die Mitte. Kleine Bandlücke oder schwache Dotierung bringen das früher.' },
   'crystal.minorities': { title: 'Minoritäten im Keller', text: 'Je höher die Dotierung, desto weniger Minoritäten: Sie liegen weit unter n_i, und n·p bleibt n_i².' },
@@ -95,7 +95,7 @@ export const effectsDe: Record<string, EffectText> = {
 }
 
 export const effectsEn: Record<string, EffectText> = {
-  'crystal.freezeout': { title: 'Freeze-out', text: 'k·T no longer covers the distance to the donor level: the electrons sit on their donors again, n < N_D, W_F lies between the donor level and W_L.' },
+  'crystal.freezeout': { title: 'Freeze-out', text: 'k·T no longer covers the distance to the donor level: the electrons sit on their donors again, n < N_D. As the temperature falls, W_F moves to the donor level, without acceptors even between that level and W_L.' },
   'crystal.exhaustion': { title: 'Extrinsic (saturation) range', text: 'All impurities are ionised, n ≈ N_D (with acceptors N_D − N_A). The curve n(T) forms a plateau.' },
   'crystal.intrinsic': { title: 'Intrinsic conduction', text: 'n_i reaches the doping: n ≈ p, the doping no longer matters, W_F moves to mid-gap. A small band gap or weak doping makes it happen earlier.' },
   'crystal.minorities': { title: 'Minorities in the basement', text: 'The higher the doping, the fewer minority carriers: they lie far below n_i, and n·p stays n_i².' },
@@ -204,7 +204,7 @@ export const surfaceEn: Record<string, string> = {
 // und n-Substrat; ebenso der Halbleiter mit überwiegenden Akzeptoren. Nur die Texte, die vom Träger oder
 // vom Vorzeichen abhängen; die übrigen gelten so.
 export const effectsMirroredDe: Record<string, string> = {
-  'crystal.freezeout': 'k·T reicht nicht mehr für den Abstand zum Akzeptorniveau: Die Löcher sitzen wieder an ihren Akzeptoren, p < N_A, W_F liegt zwischen W_V und Akzeptorniveau.',
+  'crystal.freezeout': 'k·T reicht nicht mehr für den Abstand zum Akzeptorniveau: Die Löcher sitzen wieder an ihren Akzeptoren, p < N_A. Mit sinkender Temperatur rückt W_F zum Akzeptorniveau, ohne Donatoren sogar zwischen dieses und W_V.',
   'crystal.exhaustion': 'Alle Störstellen sind ionisiert, p ≈ N_A (mit Donatoren N_A − N_D). Die Kurve p(T) bildet ein Plateau.',
   'crystal.ptc': 'Im Plateau bleibt p konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.',
   'bipolar.shortBase': 'w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1, B ist groß.',
@@ -231,7 +231,7 @@ export const effectsMirroredDe: Record<string, string> = {
 }
 
 export const effectsMirroredEn: Record<string, string> = {
-  'crystal.freezeout': 'k·T no longer covers the distance to the acceptor level: the holes sit on their acceptors again, p < N_A, W_F lies between W_V and the acceptor level.',
+  'crystal.freezeout': 'k·T no longer covers the distance to the acceptor level: the holes sit on their acceptors again, p < N_A. As the temperature falls, W_F moves to the acceptor level, without donors even between that level and W_V.',
   'crystal.exhaustion': 'All impurities are ionised, p ≈ N_A (with donors N_A − N_D). The curve p(T) forms a plateau.',
   'crystal.ptc': 'In the plateau p stays constant but μ falls with T: σ decreases as the temperature rises.',
   'bipolar.shortBase': 'w_B ≪ L_p: the profile is a straight line, almost all holes get through, α_T ≈ 1, B is large.',
