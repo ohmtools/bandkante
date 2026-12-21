@@ -35,7 +35,7 @@ export function Swatch({ kind }: { kind: 'n' | 'p' }) {
   return (
     <span
       aria-hidden
-      className={cn('size-2.5 shrink-0 rounded-[3px] border-[1.5px]', kind === 'n' ? 'border-kind-ue-border bg-kind-ue' : 'border-kind-pr-border bg-kind-pr')}
+      className={cn('size-2.5 shrink-0 rounded-[3px] border-[1.5px] forced-color-adjust-none', kind === 'n' ? 'border-kind-ue-border bg-kind-ue' : 'border-kind-pr-border bg-kind-pr')}
     />
   )
 }
@@ -666,8 +666,8 @@ function SpeedPanel({
             {m.autoAdjust}
             <span className="mt-1 block text-xs text-muted-foreground">{m.autoAdjustHint}</span>
           </span>
-          <span aria-hidden className={cn('mt-0.5 flex h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors', tempo.auto ? 'justify-end bg-foreground' : 'justify-start bg-input')}>
-            <span className="size-4 rounded-full bg-background" />
+          <span aria-hidden className={cn('mt-0.5 flex h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors forced-colors:border forced-colors:p-px', tempo.auto ? 'justify-end bg-foreground' : 'justify-start bg-input')}>
+            <span className="size-4 rounded-full bg-background forced-colors:bg-[CanvasText]" />
           </span>
         </button>
       </div>

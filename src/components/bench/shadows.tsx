@@ -15,9 +15,9 @@ import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params } from '@/sims/types'
 
-/** Farbpunkt eines Schattens */
+/** Farbpunkt eines Schattens, auch bei erzwungenen Farben in seiner */
 function Dot({ color, className }: { color: ShadowColor; className?: string }) {
-  return <span aria-hidden className={cn('inline-block size-3 shrink-0 rounded-full', className)} style={{ background: `var(--${SHADOW_VAR[color]})` }} />
+  return <span aria-hidden className={cn('inline-block size-3 shrink-0 rounded-full forced-color-adjust-none', className)} style={{ background: `var(--${SHADOW_VAR[color]})` }} />
 }
 
 /** Was ein Schatten anders hat als die aktuellen Einstellungen: Formelzeichen und Wert */
@@ -174,7 +174,7 @@ export function ShadowControl({
                           onClick={() => recolor(s.id, c)}
                           className="grid size-8 place-items-center rounded-full hover:bg-accent"
                         >
-                          <span className="grid size-5 place-items-center rounded-full" style={{ background: `var(--${SHADOW_VAR[c]})` }}>
+                          <span className="grid size-5 place-items-center rounded-full forced-color-adjust-none" style={{ background: `var(--${SHADOW_VAR[c]})` }}>
                             {s.color === c && <Check className="size-3.5 text-background" strokeWidth={3} />}
                           </span>
                         </button>
