@@ -1,7 +1,7 @@
 // Fehler aus dem Code-Review: jeder Test hält fest, was vorher schiefging.
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { fmtQ } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
@@ -18,6 +18,7 @@ import { EFFECTS, mirroredTexts } from '@/lib/effects'
 import { de, en } from '@/messages'
 import { allowed, restrict, within } from '@/lib/limits'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
+import * as diffusion from '@/lib/physics/diffusion'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
@@ -245,9 +246,16 @@ describe('Vorgänge in der Zeit', () => {
   })
   it('Halbleiter: auch ein langer, stark dotierter Stab rechnet den Vorgang schnell', () => {
     const p = { ...CRYSTAL_INITIAL, length: 0.1, ND: 1e19, tau0: 10e-9 }
-    const t0 = performance.now()
-    crystalTransient(evaluateCrystal(p, C), evaluateCrystal({ ...p, light: 1 }, C), C)
-    expect(performance.now() - t0).toBeLessThan(1000)
+    // die Arbeit gezählt, nicht die Zeit: 600 Schritte auf höchstens 4000 Abständen (40 000 dauerten Sekunden)
+    const run = vi.spyOn(diffusion, 'diffusionStep')
+    try {
+      crystalTransient(evaluateCrystal(p, C), evaluateCrystal({ ...p, light: 1 }, C), C)
+      const points = run.mock.calls.reduce((n, [x]) => n + x.length, 0)
+      expect(points).toBeGreaterThan(600 * 400)
+      expect(points).toBeLessThanOrEqual(600 * 4001)
+    } finally {
+      run.mockRestore()
+    }
   })
 })
 

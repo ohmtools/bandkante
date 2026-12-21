@@ -109,5 +109,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Ein Hänger fällt auf, eine ausgelastete Maschine nicht: die Tests zählen Arbeit, keine Zeit
+    testTimeout: 60_000,
   },
 })

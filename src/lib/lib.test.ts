@@ -210,7 +210,7 @@ describe('Konstanten', () => {
       })
       expect(differs, `${d.key} ändert kein Ergebnis`).toBe(true)
     }
-  }, 60000)
+  })
 
   it('Zurücksetzen stellt genau die Standardwerte her', () => {
     expect(changed(withChanges({}))).toEqual([])

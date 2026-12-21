@@ -111,7 +111,7 @@ describe('pn-Übergang: Kennlinie', () => {
     const a = at({ material: 'GaAs', ND: 5e17, U: -16 })
     expectRel(a.Uj, -a.br.U, 0.001)
     expect(Math.abs(a.j.total)).toBeGreaterThan(1000)
-  }, 20000)
+  })
   it('der Zener-Strom geht bei U = 0 stetig durch null', () => {
     for (const material of ['Si', 'Ge'] as const) {
       const p = { material, NA: 1e19, ND: 1e19 }
@@ -135,7 +135,7 @@ describe('pn-Übergang: Kennlinie', () => {
             }
             expect(wrong, JSON.stringify(p)).toBe('')
           }
-  }, 20000)
+  })
   it('C_D ist die Änderung der gespeicherten Ladung, auch in einem kurzen Bahngebiet', () => {
     for (const p of [{}, { Wn: 50e-4 }, { Wn: 5e-4 }, { Wp: 0.1e-4, Wn: 0.1e-4, NA: 1e17, ND: 1e17 }]) {
       const charge = (s: ReturnType<typeof at>) =>
