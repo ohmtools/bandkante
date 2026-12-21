@@ -40,6 +40,33 @@ const p = (key: string): FormulaVar => ({ key, kind: 'param' })
 const k = (key: string): FormulaVar => ({ key, kind: 'const' })
 const c = (key: string): FormulaVar => ({ key, kind: 'computed' })
 
+/**
+ * I_D des MOSFET: Kanalstrom (je Typ und Richtung) ohne den Strom I_BD der Substratdiode am Drain,
+ * darunter F, das den Übergang in die Unterschwelle glättet. Umbrochen, damit es in das Popover passt.
+ * `a` ist die Größe der Übersteuerung, `where` ihre Definition, wenn sie in der Formel nur a heißt.
+ */
+function drainCurrentFormula(o: { tex: [string, string, string]; sub: [string, string, string]; a: string; where?: string }): Formula {
+  const lines = (first: string, rest: string[]) => `\\begin{aligned}I_D ={}& ${first}${rest.map((r) => ` \\\\ ${r}`).join('')}\\end{aligned}`
+  return {
+    result: 'ID',
+    tex: lines(o.tex[0], [
+      `&${o.tex[1]}`,
+      `&\\cdot ${o.tex[2]}-I_{BD}`,
+      ...(o.where ? [`a ={}& ${o.where}`] : []),
+      'F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)',
+    ]),
+    sub: lines(o.sub[0], [
+      `&${o.sub[1]}`,
+      `&\\cdot ${o.sub[2]}`,
+      '&- ({IBD})',
+      'F(u) ={}& 2 \\cdot {m} \\cdot {UT}',
+      '&\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot {m} \\cdot {UT})}\\bigr)',
+    ]),
+    ref: 'S. 270–282, 320',
+    vars: [c('K'), c(o.a), p('UDS'), c('lambdaM'), c('IBD'), c('m'), c('UT')],
+  }
+}
+
 export const FORMULAS: Record<string, Formula> = {
   UT: { result: 'UT', tex: 'U_T = \\frac{k\\,T}{q}', sub: 'U_T = \\frac{{k} \\cdot {T}}{{q}}', ref: 'S. 81', vars: [k('k'), p('T'), k('q')] },
   ni: {
@@ -253,13 +280,11 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('UT'), p('NA'), c('ni')],
     mirror: { tex: '\\varphi_b = U_T\\ln\\frac{N_D}{n_i}' },
   },
-  ID: {
-    result: 'ID',
-    tex: 'I_D = \\frac K2\\left[F(U_{GS}-U_{th})^2-F(U_{GS}-U_{th}-U_{DS})^2\\right](1+\\lambda U_{DS})',
-    sub: 'I_D = \\frac{{K}}{2} \\cdot \\left[F({a})^2 - F({a} - ({UDS}))^2\\right] \\cdot (1 + {lambdaM} \\cdot {UDS})',
-    ref: 'S. 270–282, 320',
-    vars: [c('K'), c('a'), p('UDS'), c('lambdaM')],
-  },
+  ID: drainCurrentFormula({
+    tex: ['\\frac K2\\bigl[F(U_{GS}-U_{th})^2', '-F(U_{GS}-U_{th}-U_{DS})^2\\bigr]', '(1+\\lambda U_{DS})'],
+    sub: ['\\frac{{K}}{2} \\cdot \\bigl[F({a})^2', '- F({a} - ({UDS}))^2\\bigr]', '(1 + {lambdaM} \\cdot {UDS})'],
+    a: 'a',
+  }),
   K: {
     result: 'K',
     tex: "K = \\mu_n\\,C'_{ox}\\,\\frac WL",
@@ -280,11 +305,11 @@ export const FORMULAS: Record<string, Formula> = {
   },
   gmSat: {
     result: 'gm',
-    tex: 'g_m \\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) = \\sqrt{2K|I_D|}',
+    tex: '\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}',
     sub: 'g_m \\approx {K} \\cdot {a} \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
     ref: 'S. 278',
     vars: [c('K'), c('a'), c('lambdaM'), p('UDS')],
-    mirror: { tex: 'g_m \\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) = \\sqrt{2K|I_D|}' },
+    mirror: { tex: '\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}' },
   },
   Eox: { result: 'Eox', tex: '|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}', sub: '|E_{ox}| = \\frac{|{Uox}|}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
   S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
@@ -302,12 +327,25 @@ FORMULAS.UDSsatP = {
   tex: 'U_{DSsat} = \\min(U_{GS}-U_{th},\\,0)',
   sub: 'U_{DSsat} = \\min({UGS} - ({Uth}),\\,0)',
 }
-// U_DS gegen die Richtung des Kanals (nFET mit U_DS < 0, pFET mit U_DS > 0): Source und Drain tauschen
-FORMULAS.IDrev = {
-  ...FORMULAS.ID,
-  tex: 'I_D = -\\frac K2\\left[F(a)^2-F(a+U_{DS})^2\\right](1-\\lambda U_{DS})',
-  sub: 'I_D = -\\frac{{K}}{2} \\cdot \\left[F({a})^2 - F({a} + ({UDS}))^2\\right] \\cdot (1 - {lambdaM} \\cdot ({UDS}))',
-}
+FORMULAS.IDP = drainCurrentFormula({
+  tex: ['{-}\\frac K2\\bigl[F(U_{th}-U_{GS})^2', '-F(U_{th}-U_{GS}+U_{DS})^2\\bigr]', '(1-\\lambda U_{DS})'],
+  sub: ['{-}\\frac{{K}}{2} \\cdot \\bigl[F({a})^2', '- F({a} + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
+  a: 'a',
+})
+// U_DS gegen die Richtung des Kanals (nFET mit U_DS < 0, pFET mit U_DS > 0): Source und Drain tauschen,
+// die Übersteuerung a zählt vom Drain aus
+FORMULAS.IDrev = drainCurrentFormula({
+  tex: ['{-}\\frac K2\\bigl[F(a)^2', '-F(a+U_{DS})^2\\bigr]', '(1-\\lambda U_{DS})'],
+  sub: ['{-}\\frac{{K}}{2} \\cdot \\bigl[F({aRev})^2', '- F({aRev} + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
+  a: 'aRev',
+  where: 'U_{GD}-U_{th}(U_{BD},U_{SD})',
+})
+FORMULAS.IDPrev = drainCurrentFormula({
+  tex: ['\\frac K2\\bigl[F(a)^2', '-F(a-U_{DS})^2\\bigr]', '(1+\\lambda U_{DS})'],
+  sub: ['\\frac{{K}}{2} \\cdot \\bigl[F({aRev})^2', '- F({aRev} - {UDS})^2\\bigr]', '(1 + {lambdaM} \\cdot {UDS})'],
+  a: 'aRev',
+  where: 'U_{th}(U_{BD},U_{SD})-U_{GD}',
+})
 // Mit vertauschten Anschlüssen gilt die gezeigte Schwelle für U_DS = 0 (ohne den Durchgriff σ·U_DS)
 for (const key of ['Uth', 'UthP']) {
   const f = FORMULAS[key]
@@ -315,13 +353,26 @@ for (const key of ['Uth', 'UthP']) {
 }
 // …und mit vertauschten Anschlüssen fließt der Strom rückwärts: die Steilheit wechselt ihr Vorzeichen,
 // die Sättigung liegt bei der Übersteuerung a des getauschten Kanals
-for (const key of ['gmSub', 'gmTri', 'gmSat']) {
+for (const key of ['gmSub', 'gmTri']) {
   const f = FORMULAS[key]
   const neg = (t: string) => t.replace('\\approx ', '\\approx -')
   FORMULAS[`${key}Rev`] = { ...f, tex: neg(f.tex), sub: neg(f.sub), mirror: f.mirror && { tex: neg(f.mirror.tex), sub: f.mirror.sub && neg(f.mirror.sub) } }
 }
-FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({a},\\,0)', vars: [c('a')] }
-FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({a},\\,0)', vars: [c('a')] }
+// a ist dort nicht U_GS − U_th: die Formel nennt a, beim nFET wie beim pFET
+FORMULAS.gmSatRev = {
+  ...FORMULAS.gmSat,
+  tex: '\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}',
+  sub: 'g_m \\approx -{K} \\cdot {aRev} \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
+  vars: [c('K'), c('aRev'), c('lambdaM'), p('UDS')],
+  mirror: undefined,
+}
+FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({aRev},\\,0)', vars: [c('aRev')] }
+FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({aRev},\\,0)', vars: [c('aRev')] }
+
+/** Die Formel des Drainstroms nach Typ und Richtung */
+export function drainCurrentKey(pfet: boolean, swapped: boolean): string {
+  return `ID${pfet ? 'P' : ''}${swapped ? 'rev' : ''}`
+}
 
 /** Formeln des MOSFET passend zu Typ, Richtung und Arbeitsbereich */
 export function mosfetFormulas(s: { params: { type: string; UDS: number }; a: number; swapped: boolean }): { Uth: string; UDSsat: string; gm: string; ID: string } {
@@ -332,7 +383,6 @@ export function mosfetFormulas(s: { params: { type: string; UDS: number }; a: nu
     Uth: `${pfet ? 'UthP' : 'Uth'}${rev ? '0' : ''}`,
     UDSsat: rev ? (pfet ? 'UDSsatRevP' : 'UDSsatRev') : pfet ? 'UDSsatP' : 'UDSsat',
     gm: `${region}${rev ? 'Rev' : ''}`,
-    // echte U_DS gegen die Kanalrichtung: nFET vertauscht oder pFET vorwärts
-    ID: rev !== pfet ? 'IDrev' : 'ID',
+    ID: drainCurrentKey(pfet, rev),
   }
 }

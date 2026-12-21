@@ -6,7 +6,7 @@ import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
 import { formatNumber, formatTrim } from '@/lib/format'
-import { mosfetFormulas } from '@/lib/formulas'
+import { drainCurrentKey, mosfetFormulas } from '@/lib/formulas'
 import { frameAt } from '@/lib/frame'
 import { mosfetPlan } from '@/lib/plans'
 import { MOS_UDS, MOS_UGS } from '@/lib/sims/common'
@@ -57,6 +57,7 @@ export const mosfetUI: SimUI<MosfetState> = {
       Ut0: sg * s.Ut0,
       Uth: sg * s.Uth,
       a: s.a,
+      aRev: s.a,
       m: s.m,
       S: s.S,
       K: s.K,
@@ -70,7 +71,7 @@ export const mosfetUI: SimUI<MosfetState> = {
       Uox: sg * s.Eox * prm.dox,
       jG: s.jG,
       W: WIDTH,
-      IBD: s.IBD,
+      IBD: sg * s.IBD,
       q: cv(c, 'q'),
     }
   },
@@ -91,7 +92,7 @@ export const mosfetUI: SimUI<MosfetState> = {
     { key: 'UBS', at: 'left', label: () => m.srcBS },
     { key: 'UDS', at: 'right', label: () => m.srcDS },
   ],
-  badges: [{ scalar: 'ID', quantity: 'ID', formula: (p) => ((p.UDS as number) < 0 !== (p.type === 'pfet') ? 'IDrev' : 'ID'), at: 'right', prefix: 'I_D' }],
+  badges: [{ scalar: 'ID', quantity: 'ID', formula: (p) => drainCurrentKey(p.type === 'pfet', (p.UDS as number) < 0), at: 'right', prefix: 'I_D' }],
   lensHint: () => m.notToScale,
   newDevice: (a, b) => ['type', 'NA', 'NK', 'dox', 'L'].some((k) => a[k] !== b[k]),
   drawDevice: (d, s) => {
@@ -184,8 +185,10 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   marks: (s, c, key) => {
     void c
-    if (key === 'UGS') return [{ key: 'threshold', at: s.Uth, label: m.marks.threshold }]
-    if (key === 'UDS' && s.a > 0) return [{ key: 'pinch', at: s.UDSsat, label: m.marks.pinch }]
+    // wo der Kanal öffnet (a = 0): vorwärts U_th, vertauscht die Schwelle vom Drain aus
+    if (key === 'UGS') return [{ key: 'threshold', at: s.params.UGS - s.a, label: m.marks.threshold }]
+    const pinch = pinchOff(s, s.params.UGS)
+    if (key === 'UDS' && pinch > 0) return [{ key: 'pinch', at: pinch, label: m.marks.pinch }]
     return []
   },
   drag: { key: 'cut', zone: () => [WELL, 1 - WELL] },
@@ -213,6 +216,17 @@ export const mosfetUI: SimUI<MosfetState> = {
     ['NA', 'NK'],
   ],
   mapDefault: ['UGS', 'UDS'],
+}
+
+/**
+ * U_DS der Abschnürung (vorwärts) bei U_GS; 0: keine. U_th sinkt mit U_DS (DIBL), wo der Kanal
+ * abschnürt gilt also U_DS = U_GS − U_th(0) + σ·U_DS.
+ */
+function pinchOff(s: MosfetState, UGS: number): number {
+  if (s.sigma >= 1) return 0
+  // vertauscht ist U_th schon die Schwelle bei U_DS = 0
+  const Uth0 = s.Uth + s.sigma * Math.max(s.params.UDS, 0)
+  return Math.max(0, UGS - Uth0) / (1 - s.sigma)
 }
 
 /** Querschnitt beim pFET gespiegelt: Energien und Spannungen mit −1, Elektronen und Löcher getauscht */
@@ -252,9 +266,10 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           hi = Math.max(hi, st.ID)
         }
         series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
-        const st = evaluateMosfet({ ...prm, UGS, UDS: Math.max(0, UGS - s.Uth) }, c, { quick: true })
-        satX.push(Math.max(0, UGS - s.Uth))
-        satY.push(show(st.ID))
+        const sat = { ...prm, UGS, UDS: pinchOff(s, UGS) }
+        const st = evaluateMosfet(sat, c, { quick: true })
+        satX.push(sat.UDS)
+        satY.push(within('mosfet', sat, st, c) ? show(st.ID) : NaN)
       }
       series.push({ x: satX, y: satY, color: 'fermi', dashed: true, label: 'U_DSsat' })
       return {
@@ -273,14 +288,16 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const xs: number[] = []
       const ys: number[] = []
       const gm: number[] = []
+      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
       for (let i = 0; i <= 90; i++) {
         const UGS = -3 + (6 * i) / 90
         const st = evaluateMosfet({ ...prm, UGS }, c, { quick: true })
         const st2 = evaluateMosfet({ ...prm, UGS: UGS + 1e-3 }, c, { quick: true })
         const ok = within('mosfet', { ...prm, UGS }, st, c)
         xs.push(MOS_UGS.toS(UGS))
-        ys.push(!ok ? NaN : log ? Math.max(Math.abs(st.Ich), 1e-18) : st.Ich)
-        gm.push(!ok ? NaN : Math.max((st2.Ich - st.Ich) / 1e-3, 1e-18))
+        ys.push(ok ? show(st.ID) : NaN)
+        // aus dem Kanalstrom: der Strom der Substratdiode hängt nicht von U_GS ab
+        gm.push(ok ? (st2.Ich - st.Ich) / 1e-3 : NaN)
       }
       const gmb = Math.abs(s.ID) / s.mat.UT
       return {
@@ -291,19 +308,23 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           // g_m auf der Achse von I_D: mit 0,5 V malgenommen, damit Größe und Einheit stimmen (A/µm)
           ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m · 0,5 V' }]),
         ],
-        point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.Ich) : s.Ich },
+        point: { x: MOS_UGS.toS(prm.UGS), y: show(s.ID) },
         scaleToggle: true,
         note: m.vsBipolar(fmtQ(s.gm, 'gm'), fmtQ(gmb, 'gm')),
         description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000)} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),
       }
     }
     case 'cv': {
-      const cvr = capacitanceCurve(prm, c)
+      const cvr = capacitanceCurve(prm, c, 320)
+      // der Arbeitspunkt genau gerechnet und als Stützstelle: die Kurve ist an der Schwelle steil
+      const UGB = prm.UGS - prm.UBS
+      const at = capacitanceCurve(prm, c, 2, UGB, UGB + 1e-3).points[0]
+      const points = [...cvr.points, at].sort((a, b) => a.U - b.U)
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_GB' : '−U_GB'} in V` },
         y: { label: `${m.axis.capacitanceRel} C′/C′_ox`, min: 0, max: 1.1 },
-        series: [{ x: cvr.points.map((pt) => pt.U), y: cvr.points.map((pt) => pt.C / cvr.Cox), color: 'fg', width: 2 }],
-        point: { x: prm.UGS - prm.UBS, y: (cvr.points.reduce((a, pt) => (Math.abs(pt.U - (prm.UGS - prm.UBS)) < Math.abs(a.U - (prm.UGS - prm.UBS)) ? pt : a)).C) / cvr.Cox },
+        series: [{ x: points.map((pt) => pt.U), y: points.map((pt) => pt.C / cvr.Cox), color: 'fg', width: 2 }],
+        point: { x: UGB, y: at.C / cvr.Cox },
         description: m.chartDescription(name, `C′_ox = ${fmtQ(s.Cox, 'Cox')}`),
       }
     }

@@ -1,6 +1,10 @@
 // Fehler aus dem Code-Review: jeder Test hält fest, was vorher schiefging.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { Chart } from '@/components/chart'
+import { guideSteps } from '@/components/guide'
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { drawBands } from '@/lib/draw/lens'
@@ -8,15 +12,16 @@ import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } fr
 import { fillFormula, FORMULAS, mosfetFormulas, shownFormula } from '@/lib/formulas'
 import { MIRROR, shownQuantity } from '@/lib/quantities'
 import { effectText, m } from '@/i18n'
-import { mirroredTexts } from '@/lib/effects'
+import { EFFECTS, mirroredTexts } from '@/lib/effects'
 import { de, en } from '@/messages'
+import { allowed, within } from '@/lib/limits'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal } from '@/lib/sims/crystal'
-import { JUNCTION_INITIAL, detectJunction, evaluateJunction } from '@/lib/sims/junction'
-import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
+import { detectJunction, evaluateJunction, JUNCTION_INITIAL } from '@/lib/sims/junction'
+import { capacitanceCurve, detectMosfet, evaluateMosfet, MOSFET_INITIAL, type MosfetParams } from '@/lib/sims/mosfet'
 import { crystalTransient, junctionTransient } from '@/lib/transient'
 import { fromHash, toHash } from '@/lib/url'
 import { bipolarFrame, junctionFrame, mosfetFrame } from '@/lib/view'
@@ -24,14 +29,14 @@ import { JUNCTION_INITIAL as J0 } from '@/lib/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
-import { within } from '@/lib/limits'
 import { PARAMS } from '@/lib/params'
 import { labelSpots } from '@/lib/mapgrid'
-import type { SimUI } from '@/sims/types'
+import type { ChartSpec, Params, SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
 import { makeProcess, zoneProgress } from '@/lib/process'
 import { expectRel } from '@/lib/test-utils'
+import { effectsMirroredDe, effectsMirroredEn } from '@/texts/effects'
 
 const finite = (a: ArrayLike<number>) => Array.from(a).every(Number.isFinite)
 const monotonic = (a: ArrayLike<number>) => Array.from(a).every((v, i, arr) => i === 0 || v >= arr[i - 1])
@@ -291,7 +296,7 @@ describe('Zweite Durchsicht: Physik', () => {
     expect(f.UDSsat).toBe('UDSsatP')
     expect(Math.min(v.UGS - v.Uth, 0)).toBeCloseTo(s.sign * s.UDSsat, 9)
     expect(v.Uth).toBeLessThan(0)
-    expect(f.ID).toBe('IDrev')
+    expect(f.ID).toBe('IDP')
   })
 })
 
@@ -689,5 +694,185 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
     expect(sat.description).not.toContain('U_ea')
     expect(bChart('output', {}, false).description).toContain('U_ea')
     expect(bChart('output', { NB: 1e15, NC: 1e17, WB: 5e-4 }, false).guides).toHaveLength(1)
+  })
+})
+
+describe('Anleitung', () => {
+  it('jeder Schritt nennt eine Linse und ein Diagramm, die es in seiner Simulation gibt', () => {
+    for (const ui of [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]) {
+      for (const step of [...EFFECTS[ui.sim], ...guideSteps(ui.sim)]) {
+        if (step.lens) expect(ui.lenses, `${ui.sim}.${step.key}`).toContain(step.lens)
+        if (step.chart) expect(ui.charts, `${ui.sim}.${step.key}`).toContain(step.chart)
+      }
+    }
+  })
+})
+
+describe('MOSFET: Marken, Diagramme und Formeln', () => {
+  const at = (p: Partial<MosfetParams>) => evaluateMosfet({ ...MOSFET_INITIAL, ...p }, C)
+  const chart = (key: string, p: Partial<MosfetParams>, log = false): ChartSpec => {
+    const s = at(p)
+    return mosfetUI.chart(key, s, s.params as unknown as Params, C, { log })
+  }
+
+  it('Marken: dort öffnet der Kanal und dort schnürt er ab, auch vertauscht und mit kurzem Kanal', () => {
+    for (const p of [{}, { UDS: -0.4 }, { UDS: -0.5, UGS: 0.6, UBS: -1 }, { L: 0.05e-4, UGS: 0.8, UDS: 0.05 }, { L: 0.05e-4, UGS: 0.8 }, { L: 0.1e-4, UGS: 0.6, UDS: 3 }, { NK: 1e18, UGS: 0 }, { type: 'pfet' as const, UDS: -0.4 }, { type: 'pfet' as const, NK: 1e18, L: 0.1e-4 }]) {
+      const s = at(p)
+      const name = JSON.stringify(p)
+      expect(at({ ...p, UGS: mosfetUI.marks(s, C, 'UGS')[0].at }).a, name).toBeCloseTo(0, 9)
+      const hit = at({ ...p, UDS: mosfetUI.marks(s, C, 'UDS')[0].at })
+      expect(hit.params.UDS / hit.a, name).toBeCloseTo(1, 9)
+      expect(detectMosfet(hit, C).case, name).toBe('pinch')
+    }
+    // vertauscht leitet der Kanal schon, vorwärts nicht: keine Abschnürung zu zeigen
+    expect(at({ UGS: 0.2, UDS: -0.5 }).a).toBeGreaterThan(0)
+    expect(mosfetUI.marks(at({ UGS: 0.2, UDS: -0.5 }), C, 'UDS')).toEqual([])
+    expect(mosfetUI.marks(evaluateMosfet({ ...MOSFET_INITIAL, L: 0.05e-4 }, { ...C, sigma0: 100 }), C, 'UDS')).toEqual([])
+  })
+
+  it('Ausgangskennlinien: U_DSsat hängt nicht am Arbeitspunkt und endet an den Grenzen', () => {
+    const locus = (UDS: number) => chart('output', { L: 0.05e-4, UGS: 1, UDS }).series.at(-1)!
+    const [a, b] = [locus(0.1), locus(0.4)]
+    a.x.forEach((x, i) => expect(x).toBeCloseTo(b.x[i], 9))
+    const ugs = [-0.4, -0.2, 0, 0.2, 0.4].map((d) => 1 + d)
+    a.y.forEach((y, i) => expect(Number.isFinite(y)).toBe(allowed('mosfet', { ...MOSFET_INITIAL, L: 0.05e-4, UGS: ugs[i], UDS: a.x[i] } as unknown as Params, C)))
+    expect(a.y.filter(Number.isFinite).length).toBe(2)
+  })
+
+  it('der Hinweis „Verarmungstyp“ kommt nur mit Kanaldotierung', () => {
+    const hot = at({ NA: 1e15, T: 400, UGS: 0 })
+    expect(hot.Uth).toBeLessThan(0)
+    expect(detectMosfet(hot, C).hints).not.toContain('depletionType')
+    expect(detectMosfet(at({ NK: 1e18, UGS: 0 }), C).hints).toContain('depletionType')
+  })
+
+  it('C_GB geht in der Akkumulation gegen C_ox wie C(V) und fällt bis zur Schwelle', () => {
+    for (const UGS of [-3, -2, -1, -0.5, 0]) {
+      const s = at({ UGS })
+      const cv = capacitanceCurve(s.params, C, 2, UGS, UGS + 1e-3)
+      expectRel(s.CGB / s.CoxTotal, cv.points[0].C / cv.Cox, 0.01)
+    }
+    expect(at({ UGS: -3 }).CGB / at({ UGS: -3 }).CoxTotal).toBeGreaterThan(0.95)
+    // stetig über das Flachband, und die Elektronen der Inversion zählen nicht mit
+    let prev = at({ UGS: -3 })
+    for (let UGS = -2.99; UGS < prev.Uth; UGS += 0.01) {
+      const s = at({ UGS })
+      expect(s.CGB, String(UGS)).toBeLessThan(prev.CGB)
+      expect((prev.CGB - s.CGB) / s.CoxTotal, String(UGS)).toBeLessThan(0.05)
+      prev = s
+    }
+  })
+
+  it('Querschnitt: an der Oberfläche steht ψ_s, auch bei 2φ_b + U_CB < 0', () => {
+    for (const p of [{ NA: 1e15, T: 420, UBS: 0.5, UDS: 0.5, cut: 0 }, { UDS: -1, cut: 1 }, {}, { UGS: -2 }]) {
+      const cr = at(p).cross!
+      expect(cr.psi[0], JSON.stringify(p)).toBeCloseTo(cr.psis, 9)
+    }
+  })
+
+  // TeX der eingesetzten Formel als JavaScript: genug für I_D, g_m und U_DSsat
+  const compute = (key: string, s: ReturnType<typeof at>): number => {
+    const v = mosfetUI.values(s, C)
+    const js = fillFormula(shownFormula(key, s.sign < 0)!, (k) => `(${v[k]})`)
+      .replaceAll(/\\begin\{aligned\}|\\end\{aligned\}|\{\}|&/g, '')
+      .replaceAll('{-}', '-')
+      .replaceAll(/\\frac\{(.*?)\}\{2\}/g, '($1/2)')
+      .replaceAll('\\bigl[', '(')
+      .replaceAll('\\bigr]', ')')
+      .replaceAll(/\|(.*?)\|/g, 'Math.abs($1)')
+      .replaceAll(/\\(max|min)/g, 'Math.$1')
+      .replaceAll('\\cdot', '*')
+      .replaceAll('\\,', '')
+      .replaceAll('^2', '**2')
+      .split('F(u) =')[0]
+      .replaceAll('\\\\', '')
+      .replace(/^.*?(=|\\approx)/, '')
+    const F = (u: number) => 2 * v.m * v.UT * Math.log1p(Math.exp(u / (2 * v.m * v.UT)))
+    return Function('F', `return ${js}`)(F) as number
+  }
+  it('die eingesetzten Zahlen geben den gezeigten Drainstrom, beide Typen und Richtungen, auch mit Substratdiode', () => {
+    const keys = new Set<string>()
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const NK of [0, 1e18])
+        for (const p of [{}, { UGS: 0.3 }, { UDS: 0.1 }, { UDS: -0.4 }, { UGS: -1, UDS: -0.55, T: 400 }, { UDS: 0, UBS: 0.5 }, { L: 0.05e-4, UGS: 0.8 }, { L: 0.05e-4, UGS: 0.3, UDS: -0.3 }]) {
+          const s = at({ ...p, type, NK })
+          const f = mosfetFormulas(s)
+          keys.add(f.ID)
+          const name = `${f.ID} ${JSON.stringify({ ...p, NK })}`
+          const shown = mosfetUI.values(s, C).ID
+          // 10⁻²⁰: Rest der Differenz zweier gleicher Quadrate
+          expect(Math.abs(compute(f.ID, s) - shown), name).toBeLessThan(1e-6 * Math.abs(shown) + 1e-20)
+          expect(compute(f.UDSsat, s), name).toBeCloseTo(s.sign * s.UDSsat, 9)
+        }
+    expect([...keys].sort()).toEqual(['ID', 'IDP', 'IDPrev', 'IDrev'])
+  })
+  it('vertauscht nennt keine Formel U_GS − U_th: a zählt vom Drain aus', () => {
+    for (const type of ['nfet', 'pfet'] as const) {
+      const f = mosfetFormulas(at({ type, UDS: -0.9, UGS: 0.2 }))
+      expect(f.gm).toBe('gmSatRev')
+      for (const key of [f.ID, f.gm, f.UDSsat]) {
+        const shown = shownFormula(key, type === 'pfet')!
+        expect(shown.vars.map((v) => v.key), key).toContain('aRev')
+        expect(shown.vars.map((v) => v.key), key).not.toContain('a')
+        expect(shown.tex, key).not.toMatch(/U_\{GS\}/)
+      }
+    }
+  })
+  it('g_m in der Sättigung: beide Seiten der Formel sind gleich', () => {
+    for (const p of [{ L: 0.05e-4, UGS: 0.8 }, { UGS: 1, UDS: 3 }]) {
+      const s = at(p)
+      expectRel(Math.sqrt(2 * s.K * s.Ich * (1 + s.lambda * s.params.UDS)), s.gm, 0.01)
+      expectRel(compute('gmSat', s), s.gm, 0.01)
+    }
+    for (const mirrored of [false, true]) for (const key of ['gmSat', 'gmSatRev']) expect(shownFormula(key, mirrored)!.tex).toContain('\\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}')
+  })
+
+  it('Übertragungskennlinie: I_D mit Substratdiode, g_m mit Vorzeichen', () => {
+    for (const p of [{ UGS: -1, UDS: -0.55, T: 400 }, { UDS: 0, UBS: 0.5 }, {}]) {
+      const s = at(p)
+      expect(chart('transfer', p).point!.y).toBe(s.ID)
+      expect(chart('transfer', p, true).point!.y).toBe(Math.max(Math.abs(s.ID), 1e-20))
+      const { x, y } = chart('transfer', p).series[0]
+      const i = x.findIndex((_, k) => Math.abs(-3 + (6 * k) / 90 - s.params.UGS) < 1e-9)
+      expectRel(y[i], s.ID, 1e-6)
+    }
+    const s = at({ UDS: -0.4 })
+    const gm = chart('transfer', { UDS: -0.4 }).series[1].y
+    expectRel(gm[60] / 0.5, s.gm, 0.01)
+    expect(s.gm).toBeLessThan(0)
+  })
+
+  it('C(V): der Arbeitspunkt liegt genau und auf der Kurve', () => {
+    for (const p of [{ UGS: 0.419 }, { NA: 1e15, T: 250, UGS: 0.354 }, { type: 'pfet' as const, UGS: 0.419, UBS: 0.2 }]) {
+      const spec = chart('cv', p)
+      const { x, y } = spec.series[0]
+      const cv = capacitanceCurve(at(p).params, C, 2, spec.point!.x, spec.point!.x + 1e-3)
+      expect(spec.point!.y).toBeCloseTo(cv.points[0].C / cv.Cox, 6)
+      const i = x.findIndex((v) => v >= spec.point!.x)
+      const line = i === 0 ? y[0] : y[i - 1] + ((y[i] - y[i - 1]) * (spec.point!.x - x[i - 1])) / (x[i] - x[i - 1])
+      expect(line).toBeCloseTo(spec.point!.y, 6)
+    }
+  })
+
+  it('das lineare Diagramm richtet die Achse auch nach winzigen Strömen', () => {
+    const html = (spec: ChartSpec) => renderToStaticMarkup(createElement(Chart, { spec }))
+    const off = html(chart('output', { UGS: -2 }))
+    expect(off).not.toContain('>0,5<')
+    expect(off).toMatch(/10⁻²⁰/)
+    // alles 0: weiter 0 … 1; logarithmisch eine Dekade, nicht zwölf
+    const flat = (v: number, log: boolean): ChartSpec => ({ x: { label: 'x', min: 0, max: 1 }, y: { label: 'y', log, min: v, max: v }, series: [{ x: [0, 1], y: [v, v], color: 'fg' }], description: '' })
+    expect(html(flat(0, false))).toContain('>0,5<')
+    expect(html(flat(1e-12, true)).match(/>10⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+</g)).toEqual(['>10⁻¹²<', '>10⁻¹¹<'])
+  })
+
+  it('pFET: die Texte nennen die Richtung von U_th, nicht die des Betrags', () => {
+    // auch beim Verarmungstyp (U_th > 0) stimmt so, was Substrat, Dotierung, DIBL und Wärme tun
+    const Uth = (p: Partial<MosfetParams>) => mosfetUI.values(at({ type: 'pfet', NK: 1e18, L: 0.1e-4, UGS: 0.3, ...p }), C).Uth
+    expect(Uth({})).toBeGreaterThan(0)
+    expect(Uth({ UBS: -1 })).toBeLessThan(Uth({}))
+    expect(Uth({ NA: 3e17 })).toBeLessThan(Uth({}))
+    expect(Uth({ UDS: 2 })).toBeGreaterThan(Uth({}))
+    expect(Uth({ T: 350 })).toBeGreaterThan(Uth({}))
+    for (const key of ['cutoff', 'bodyEffect', 'substrate', 'shortChannel', 'tempCross']) for (const t of [effectsMirroredDe, effectsMirroredEn]) expect(t[`mosfet.${key}`], key).not.toContain('|U_th|')
   })
 })

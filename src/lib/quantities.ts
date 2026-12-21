@@ -206,6 +206,8 @@ export const QUANTITIES = {
   Ut0: q('U_{t0}', 'U_t0', V),
   sigmaD: q('\\sigma', 'σ', none),
   a: q('U_{GS}-U_{th}', 'U_GS − U_th', V),
+  // vertauschte Anschlüsse: vom Drain aus, das jetzt die Source ist (nFET U_GD − U_th(U_BD, U_SD))
+  aRev: q('a', 'a', V),
   lambdaM: q('\\lambda', 'λ', one('1/V')),
   muCh: q('\\mu_n', 'μ_n', one('cm²/(V·s)')),
   // Gegenstücke für pnp und pFET (Löcher statt Elektronen, n-Substrat): siehe MIRROR
