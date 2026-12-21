@@ -12,8 +12,8 @@ export type Pt = { u: number; v: number }
 
 /**
  * Eine Menge am Ort: zittert thermisch, driftet optional. Neue Teilchen kommen nach `enter`:
- * durch den linken oder rechten Kontakt, als Paar mit dem Teilchen gleicher Nummer aus `partner`,
- * oder von einer Störstelle. Fällt die Zahl, gehen sie denselben Weg zurück.
+ * durch den linken oder rechten Kontakt, als Paar mit dem Teilchen gleicher Nummer der Menge mit
+ * demselben `seed`, oder von einer Störstelle. Fällt die Zahl, gehen sie denselben Weg zurück.
  */
 export type Population = {
   id: string
@@ -29,7 +29,6 @@ export type Population = {
   enter: 'left' | 'right' | 'pair' | 'ion'
   /** Kontakt, durch den neue Teilchen eintreten (statt des Randes des Gebiets) */
   from?: Pt
-  partner?: string
   /** Startwert des Zufalls, damit Paare dieselben Plätze haben */
   seed?: number
 }
@@ -82,11 +81,14 @@ function strHash(s: string): number {
   return h >>> 0
 }
 
-/** gleichmäßig verteilte Plätze: Folge mit dem goldenen Schnitt, leicht gestreut */
-function home(seed: number, k: number): { a: number; b: number } {
-  const g = 0.6180339887
-  const a = (hash(seed + k * 7919) * 0.35 + k * g) % 1
-  const b = (hash(seed + k * 104729 + 1) * 0.9 + 0.05) % 1
+/**
+ * Gleichmäßig verteilte Plätze, leicht gestreut: über die Breite die Folge mit dem goldenen Schnitt
+ * (die Bänder zeigen nur sie), über die Höhe eine zweite, die nicht mit ihr im Takt läuft. Der Anfang
+ * beider Folgen hängt am Startwert.
+ */
+export function home(seed: number, k: number): { a: number; b: number } {
+  const a = (hash(seed) + k * 0.6180339887 + 0.04 * hash(seed + k * 7919)) % 1
+  const b = 0.05 + 0.9 * ((hash(seed + 1) + k * 0.569840291 + 0.04 * hash(seed + k * 104729 + 1)) % 1)
   return { a, b }
 }
 
@@ -356,7 +358,10 @@ export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
         const was = place(o.enterFrom)
         u = was.u + (u - was.u) * se
         v = was.v + (v - was.v) * se
-        alpha = was.alpha + (alpha - was.alpha) * se
+        // wer dabei geht oder kommt, steht zwischen beiden Orten, oft mitten im Bild: er blendet mit
+        // seiner Präsenz aus oder ein (am Anfang und Ende des Gleitens nicht, dort gilt je eine Art)
+        const mid = Math.min(1, sr / 0.1, (1 - sr) / 0.1)
+        alpha = (was.alpha + (alpha - was.alpha) * se) * (1 - mid * (1 - Math.min(1, pres / 0.25)))
       }
       if (p.enter === 'pair' && pres < 0.25 && p.kind === 'e' && !p.from) flashes.push({ u: hu, v: hv, kind: 'gen', age: pres / 0.25 })
       const inside = p.from && pres < 1
@@ -428,9 +433,4 @@ export function dotsFor(density: number, area: number, minimum = 1): number {
   // 10¹⁰ → 1 bis 2, 10¹⁶ → 12, 10¹⁹ → 18 Punkte je Fläche 1
   const n = Math.max(minimum, Math.min(40, (lg - 8) * 1.6)) * area
   return Math.max(minimum, n)
-}
-
-/** Maßstab der Lupe: wie viele Träger je cm³ ein Punkt bedeutet */
-export function perDot(density: number, dots: number): number {
-  return dots > 0 ? density / dots : 0
 }

@@ -84,21 +84,28 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
   ]
   const streams: Stream[] = []
   // thermische Generation und Rekombination: ein Paar entsteht, läuft auseinander und wieder zusammen
-  streams.push(blink('gr', 0.5, 0.5, 0.45, 1, 0.08))
+  // bei U > 0 liegt der Pluspol links: dorthin laufen die Elektronen der Paare
+  const eSide = prm.U > 0 ? -1 : 1
+  streams.push(blink('gr', 0.5, 0.5, 0.45, 1, 0.08, eSide))
   if (s.lightOn) {
     const center = prm.lamp
     const half = s.coneHalf
     const ex = fr.scalars.excess ?? s.maxExcess
     const count = Math.min(10, Math.max(1, 1.2 * Math.log10(Math.max(ex, 1e8) / 1e8)))
-    // Drift verschiebt den Ort der Rekombination in Feldrichtung
-    const shift = Math.max(-0.25, Math.min(0.25, prm.U / 40))
-    streams.push(blink('light', center, half, 0.06, count, 0.35, shift))
+    // Drift verschiebt den Ort der Rekombination wie die Minoritäten: Löcher (n-Typ) in Feldrichtung,
+    // Elektronen (p-Typ) dagegen
+    const shift = Math.sign(s.muAmbi) * Math.max(-0.25, Math.min(0.25, prm.U / 40))
+    streams.push(blink('light', center, half, 0.06, count, 0.35, eSide, shift))
   }
   return { pops, streams }
 }
 
-/** Paare: entstehen in [c − half, c + half], laufen auseinander und rekombinieren wieder */
-function blink(id: string, center: number, half: number, spread: number, count: number, rate: number, shift = 0): Stream {
+/**
+ * Paare: entstehen in [c − half, c + half], laufen auseinander (das Elektron nach `eSide`) und
+ * rekombinieren wieder, alles im Bauelement
+ */
+function blink(id: string, center: number, half: number, spread: number, count: number, rate: number, eSide: 1 | -1, shift = 0): Stream {
+  const inside = (u: number) => Math.min(0.98, Math.max(0.02, u))
   return {
     id,
     count,
@@ -106,12 +113,12 @@ function blink(id: string, center: number, half: number, spread: number, count: 
     genAt: true,
     recAt: true,
     legs: (slot) => {
-      const g: Pt = { u: center + (rnd(slot) * 2 - 1) * half, v: V0 + (V1 - V0) * rnd(slot + 7) }
-      const r: Pt = { u: Math.min(0.98, Math.max(0.02, g.u + shift + (rnd(slot + 3) - 0.5) * spread)), v: V0 + (V1 - V0) * rnd(slot + 9) }
-      const a = spread * (0.5 + rnd(slot + 5))
+      const g: Pt = { u: inside(center + (rnd(slot) * 2 - 1) * half), v: V0 + (V1 - V0) * rnd(slot + 7) }
+      const r: Pt = { u: inside(g.u + shift + (rnd(slot + 3) - 0.5) * spread), v: V0 + (V1 - V0) * rnd(slot + 9) }
+      const a = eSide * spread * (0.5 + rnd(slot + 5))
       return [
-        { kind: 'e', path: [g, { u: g.u + a, v: g.v - 0.08 }, r], wiggle: 0.01 },
-        { kind: 'h', path: [g, { u: g.u - a, v: g.v + 0.08 }, r], wiggle: 0.01 },
+        { kind: 'e', path: [g, { u: inside(g.u + a), v: g.v - 0.08 }, r], wiggle: 0.01 },
+        { kind: 'h', path: [g, { u: inside(g.u - a), v: g.v + 0.08 }, r], wiggle: 0.01 },
       ]
     },
   }
@@ -125,7 +132,8 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   const a = zr.u0
   const b = zr.u1
   const pops: Population[] = []
-  const contactL: Pt = { u: 0, v: 0.5 }
+  // im Metall gibt es keine Löcher: sie kommen und gehen an seinem Rand
+  const contactL: Pt = { u: prm.metal ? a : 0, v: 0.5 }
   const contactR: Pt = { u: 1, v: 0.5 }
   if (!prm.metal) {
     pops.push({ id: 'pH', kind: 'h', u0: 0.01, u1: a, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'p', zp.u0, zp.u1), zp.u1 - zp.u0 + 0.3), drift: 0, enter: 'left' })
@@ -166,8 +174,9 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   if (s.j.breakdown < 0) streams.push(genStream('br', streamCount(s.j.breakdown, 1e-9, 1.6), (k) => a + (b - a) * rnd(k), a, b, contactL, contactR))
   if (s.lightOn) {
     const len = prm.Wp + prm.Wn
-    const c0 = xToU(fr.zones, (prm.lamp - s.coneHalf) * len)
-    const c1 = xToU(fr.zones, (prm.lamp + s.coneHalf) * len)
+    // im Metall entstehen keine Paare: dort beginnt der Kegel erst an seinem Rand
+    const c0 = Math.max(contactL.u, xToU(fr.zones, (prm.lamp - s.coneHalf) * len))
+    const c1 = Math.max(c0, xToU(fr.zones, (prm.lamp + s.coneHalf) * len))
     streams.push(genStream('light', streamCount(s.j.photo, 1e-9, 1.4), (k) => c0 + (c1 - c0) * rnd(k), a, b, contactL, contactR))
   }
   return { pops, streams }
@@ -229,6 +238,17 @@ export function shownRecombination(alphaT: number): { shown: number; real: numbe
   return { shown, real, exaggerated: real < 0.05 }
 }
 
+/**
+ * Welcher Übergang injiziert (der mit der größeren Spannung: normal BE, invers BC), was er in die Basis
+ * schickt und welcher Anteil davon am anderen ankommt. Im inversen Betrieb ist `alphaT` = nC/nE der
+ * Kehrwert davon.
+ */
+export function injection(s: { UjBE: number; UjBC: number; j: { nE: number; nC: number } }): { inverse: boolean; injected: number; alpha: number } {
+  const inverse = s.UjBC > s.UjBE
+  const injected = inverse ? s.j.nC : s.j.nE
+  return { inverse, injected, alpha: injected !== 0 ? (inverse ? s.j.nE : s.j.nC) / injected : 0 }
+}
+
 export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
   const prm = s.params
   const npn = prm.type === 'npn'
@@ -249,9 +269,10 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
   const streams: Stream[] = []
   const left: Pt = { u: 0, v: 0.45 }
   const right: Pt = { u: 1, v: 0.45 }
-  const forward = s.j.nC >= 0
-  const runners = Math.min(35, Math.max(0, 4 * Math.log10(Math.max(Math.abs(s.j.nE), 1e-12) / 1e-9)))
-  const rec = shownRecombination(s.alphaT)
+  const { inverse, injected, alpha } = injection(s)
+  const forward = !inverse
+  const runners = Math.min(35, Math.max(0, 4 * Math.log10(Math.max(Math.abs(injected), 1e-12) / 1e-9)))
+  const rec = shownRecombination(alpha)
   const L = Math.max(1e-6, Math.min(4, s.LB / Math.max(s.wB, 1e-7)))
   if (runners > 0 && !s.punch) {
     streams.push({
@@ -266,7 +287,7 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
         const enterBase = forward ? zb.u0 : zb.u1
         const leaveBase = forward ? zb.u1 : zb.u0
         if (recombines) {
-          // Ort nach dem Profil: bei langer Basis nahe am Emitter
+          // Ort nach dem Profil: bei langer Basis nahe am injizierenden Übergang
           const xi = rnd(slot + 13)
           const d = Math.min(1, -L * Math.log(1 - xi * (1 - Math.exp(-1 / L))))
           const r: Pt = { u: enterBase + (leaveBase - enterBase) * d, v: v + 0.1 }
@@ -279,33 +300,40 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
       },
       recAt: false,
     })
-    // ② Löcher aus der Basis in den Emitter (übertrieben oft) und ④ Paare in der BC-RLZ
+    // ② Löcher aus der Basis in das injizierende Gebiet (übertrieben oft) und ④ Paare in der RLZ des
+    // anderen Übergangs, nur wenn er sperrt (in Durchlass entstehen dort keine)
+    const [from, edge, away] = forward ? [left, ze.u1, 0] : [right, zc.u0, 1]
     streams.push({
       id: 'two',
       count: 1,
       rate: 0.12,
       recAt: true,
       legs: (slot) => {
-        const r: Pt = { u: ze.u1 * (0.3 + 0.5 * rnd(slot)), v: 0.3 + 0.4 * rnd(slot + 1) }
+        const r: Pt = { u: away + (edge - away) * (0.3 + 0.5 * rnd(slot)), v: 0.3 + 0.4 * rnd(slot + 1) }
         return [
-          { kind: maj, path: [{ ...left, v: r.v }, r], wiggle: 0.01 },
-          { kind: min, path: [baseContact, { u: uBase, v: 0.7 }, { u: ze.u1, v: r.v }, r], wiggle: 0.01 },
+          { kind: maj, path: [{ ...from, v: r.v }, r], wiggle: 0.01 },
+          { kind: min, path: [baseContact, { u: uBase, v: 0.7 }, { u: edge, v: r.v }, r], wiggle: 0.01 },
         ]
       },
     })
-    streams.push({
-      id: 'four',
-      count: 1,
-      rate: 0.1,
-      genAt: true,
-      legs: (slot) => {
-        const g: Pt = { u: (fr.zones[3].u0 + fr.zones[3].u1) / 2, v: 0.3 + 0.4 * rnd(slot) }
-        return [
-          { kind: maj, path: [g, { ...right, v: g.v }], wiggle: 0.01 },
-          { kind: min, path: [g, { u: zb.u1 - 0.01, v: 0.8 }, baseContact], wiggle: 0.01 },
-        ]
-      },
-    })
+    if ((forward ? s.UBC : prm.UBE) < 0) {
+      const zone = fr.zones[forward ? 3 : 1]
+      const to = forward ? right : left
+      const uOut = forward ? zb.u1 - 0.01 : zb.u0 + 0.01
+      streams.push({
+        id: 'four',
+        count: 1,
+        rate: 0.1,
+        genAt: true,
+        legs: (slot) => {
+          const g: Pt = { u: (zone.u0 + zone.u1) / 2, v: 0.3 + 0.4 * rnd(slot) }
+          return [
+            { kind: maj, path: [g, { ...to, v: g.v }], wiggle: 0.01 },
+            { kind: min, path: [g, { u: uOut, v: 0.8 }, baseContact], wiggle: 0.01 },
+          ]
+        },
+      })
+    }
   }
   if (s.punch && Math.abs(s.j.E) > 0) {
     streams.push({
@@ -368,10 +396,26 @@ export function mosfetPlan(s: MosfetState, fr: Frame): Plan {
       },
     })
   }
-  if (Math.abs(s.IBD) > 1e-13) {
+  // Sperrstrom des Drain-Übergangs: Paare entstehen in der RLZ unter der Wanne und laufen auseinander
+  if (s.IBD < -1e-13) {
+    streams.push({
+      id: 'diodeGen',
+      count: Math.min(10, 1.5 * Math.log10(-s.IBD / 1e-14)),
+      rate: 0.3,
+      genAt: true,
+      legs: (slot) => {
+        const g: Pt = { u: 1 - WELL * (0.3 + 0.6 * rnd(slot)), v: 0.73 + 0.04 * rnd(slot + 1) }
+        return [
+          { kind: car, path: [g, { u: g.u, v: 0.5 }, drainPad], wiggle: 0.005 },
+          { kind: sub, path: [g, { u: 0.5 + 0.3 * rnd(slot + 2), v: 1 }], wiggle: 0.005 },
+        ]
+      },
+    })
+  }
+  if (s.IBD > 1e-13) {
     streams.push({
       id: 'diode',
-      count: Math.min(10, 1.5 * Math.log10(Math.abs(s.IBD) / 1e-14)),
+      count: Math.min(10, 1.5 * Math.log10(s.IBD / 1e-14)),
       rate: 0.3,
       recAt: true,
       legs: (slot) => {
