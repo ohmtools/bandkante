@@ -16,6 +16,9 @@ export const FORBIDDEN = '-'
 /** U_BC als Achse des Transistors: U_CE = U_BE − U_BC */
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
 
+/** Aus Differenzen gerechnet bleibt um 0 V ein Rest (1,1·10⁻¹⁶ V), den Feld und Link zeigten */
+const settle = (U: number): number => (Math.abs(U) < 1e-9 ? 0 : U)
+
 export type AxisCore = {
   fromPos: (p: number, c: Constants, mat?: Material) => number
   toPos: (v: number, c: Constants, mat?: Material) => number
@@ -34,8 +37,8 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
     return {
       fromPos: (p) => UBC_MAP.toU(signedPos(p)),
       toPos: (v) => (UBC_MAP.toS(v) + 1) / 2,
-      get: (p) => (p.UBE as number) - (p.UCE as number),
-      set: (p, v) => ({ ...p, UCE: (p.UBE as number) - v }),
+      get: (p) => settle((p.UBE as number) - (p.UCE as number)),
+      set: (p, v) => ({ ...p, UCE: settle((p.UBE as number) - v) }),
     }
   }
   const sp = spec(sim, key)
@@ -44,7 +47,7 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
     toPos: (v, c, mat) => sp.toPos(v, c, mat),
     get: (p) => p[key] as number,
     off: sp.low === undefined ? undefined : sp.toPos(sp.low),
-    set: (p, v) => (sim === 'bipolar' && key === 'UBE' && other === 'UBC' ? { ...p, UBE: v, UCE: v - ((p.UBE as number) - (p.UCE as number)) } : { ...p, [key]: v }),
+    set: (p, v) => (sim === 'bipolar' && key === 'UBE' && other === 'UBC' ? { ...p, UBE: v, UCE: settle(v - ((p.UBE as number) - (p.UCE as number))) } : { ...p, [key]: v }),
   }
 }
 

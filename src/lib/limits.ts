@@ -5,7 +5,7 @@
 // (Durchgriff, Substratdiode in Durchlass, Zener-Durchbruch am Kollektor …) nicht.
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { MODELS, type Params } from '@/lib/models'
-import { PARAMS } from '@/lib/params'
+import { PARAMS, signedPos } from '@/lib/params'
 import { allFinite } from '@/lib/physics/numeric'
 import { breakdown } from '@/lib/physics/semiconductor'
 import type { BipolarParams, BipolarState } from '@/lib/sims/bipolar'
@@ -193,7 +193,15 @@ export function restrict(sim: Sim, prev: Params, patch: Params, c: Constants): P
     if (allowed(sim, at(mid), c)) lo = mid
     else hi = mid
   }
-  return at(lo)
+  let stop = at(lo)
+  // Liegt die Grenze genau bei 0 V, endet die Suche knapp daneben (−1,4·10⁻¹¹ V): dann gilt 0 V
+  for (const k of keys) {
+    const s = (t: number) => signedPos(from[k] + t * (to[k] - from[k]))
+    if (specs.find((x) => x.key === k)?.kind !== 'voltage' || s(lo) * s(hi) > 0) continue
+    const zero = { ...stop, [k]: 0 }
+    if (allowed(sim, zero, c)) stop = zero
+  }
+  return stop
 }
 
 /**

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
 import { allowed, restrict, sanitize, violatedLimits } from '@/lib/limits'
-import { computeMap, FORBIDDEN } from '@/lib/mapgrid'
+import { axisCore, computeMap, FORBIDDEN, stepAxis } from '@/lib/mapgrid'
 import { MODELS, type Params } from '@/lib/models'
 import { spec } from '@/lib/params'
 import { PRESETS } from '@/lib/presets'
@@ -60,6 +60,23 @@ describe('Grenzen der Regler', () => {
     expect(j).toBeGreaterThan(0.95 * C.jMax)
     // erlaubte Änderungen gelten genau
     expect(restrict('bipolar', prev, { UBE: 0.7 }, C).UBE).toBe(0.7)
+  })
+
+  it('liegt die Grenze genau bei 0 V, bleibt der Regler bei 0 V stehen, nicht knapp daneben', () => {
+    for (const type of ['nfet', 'pfet']) {
+      // U_BS − U_DS höchstens 0,6 V
+      const p = { ...MOSFET_INITIAL, type, UDS: -0.6 }
+      expect(restrict('mosfet', { ...p, UBS: -1 }, { UBS: 0.5 }, C).UBS).toBe(0)
+      expect(restrict('mosfet', { ...p, UBS: -3 }, { UBS: 0.1 }, C).UBS).toBe(0)
+      expect(restrict('mosfet', { ...p, UBS: 0 }, { UBS: 0.5 }, C).UBS).toBe(0)
+      // auf der Landkarte zusammen mit der anderen Achse
+      expect(restrict('mosfet', { ...p, UBS: -1, UGS: 1 }, { UBS: 0.5, UGS: 2 }, C).UBS).toBe(0)
+    }
+    const c = withChanges({ thSubDiode: 0.3 })
+    expect(restrict('mosfet', { ...MOSFET_INITIAL, UBS: 0.3, UDS: 1 }, { UDS: -1 }, c).UDS).toBe(0)
+    // eine Grenze daneben bleibt, wo sie ist
+    const got = restrict('mosfet', { ...MOSFET_INITIAL, UDS: -0.5, UBS: -1 }, { UBS: 0.5 }, C)
+    expect(Math.abs((got.UBS as number) - 0.1)).toBeLessThan(1e-4)
   })
 
   it('zwei Achsen der Landkarte bleiben auf der Linie zum Ziel stehen', () => {
@@ -156,6 +173,14 @@ describe('Grenzen der Regler', () => {
       const got = restrict('bipolar', p, { UBE: -3.2, UCE: -4 }, C)
       expect(got.UCE as number).toBeGreaterThanOrEqual(-2)
       expect(fromHash(toHash('bipolar', got, null, {}), INITIAL)?.params).toEqual(got)
+    }
+    // U_CE folgt aus Differenzen: 0 V bleiben 0 V, auch nach Schritten hin und zurück
+    for (const axis of [axisCore('bipolar', 'UBE', 'UBC'), axisCore('bipolar', 'UBC', 'UBE')]) {
+      for (const n of [1, 2, 3, 5]) {
+        let q: Params = { ...BIPOLAR_INITIAL, UBE: 0.65, UCE: 0 }
+        for (let i = 0; i < 2 * n; i++) q = stepAxis(axis, q, i < n ? -0.02 : 0.02, C)
+        expect(q.UCE).toBe(0)
+      }
     }
     let cells: string[] = []
     await computeMap({ sim: 'bipolar', axes: ['UBE', 'UBC'], params: BIPOLAR_INITIAL, constants: C }, (x) => (cells = x), () => false, 1000)
