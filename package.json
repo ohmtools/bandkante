@@ -2,7 +2,7 @@
   "name": "bandkante",
   "private": true,
   "license": "BSD-3-Clause",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,8 +12,7 @@
     "lint": "oxlint",
     "icons": "node scripts/app-icons.mjs",
     "prepare": "npm run hooks",
-    "hooks": "git config core.hooksPath .githooks || true",
-    "release": "git tag \"v$npm_package_version\" && git push origin \"v$npm_package_version\""
+    "hooks": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

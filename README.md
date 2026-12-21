@@ -48,7 +48,6 @@ npm test          # Vitest
 npm run lint      # oxlint
 npm run build     # nach dist/ (Unterverzeichnis: BASE_PATH=/bandkante/ npm run build)
 npm run icons     # App-Symbole (PNG) aus public/logo.svg
-npm run release   # aktuelle Version taggen und den Tag pushen
 ```
 
 `npm install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
@@ -62,11 +61,14 @@ Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social previ
 
 ## Deployment
 
-`npm run release` pusht den Tag `v<version>` aus `package.json`; der Workflow baut
-`bandkante-<tag>.zip` und das Image `ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und
-veröffentlicht dann das Release (Releases sind unveränderlich, also nie von Hand auf GitHub
-anlegen). Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen; das Image liefert
-weiterhin unter `/` aus, der Proxy muss das Präfix also entfernen (Caddy: `handle_path`).
+Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht
+die Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
+`patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
+Er testet, setzt den Tag `v<version>`, baut `bandkante-<tag>.zip` und das Image
+`ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und veröffentlicht dann das Release (Releases
+sind unveränderlich, also nie von Hand auf der Releases-Seite anlegen). Für ein Unterverzeichnis die
+Repository-Variable `BASE_PATH` setzen; das Image liefert weiterhin unter `/` aus, der Proxy muss
+das Präfix also entfernen (Caddy: `handle_path`).
 
 Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) auf Port
 8080, läuft als `nobody` und sendet alle Header selbst (CSP, COOP/COEP/CORP,
