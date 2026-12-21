@@ -679,7 +679,7 @@ export function SimRoot(props: Props) {
       title={m.setup}
       align="start"
       side="bottom"
-      className={short ? 'w-[min(44rem,calc(100vw-2rem))]' : 'w-[min(26rem,calc(100vw-2rem))]'}
+      className={short ? 'w-[min(44rem,calc(100vw-2rem))]' : 'compact:w-[min(26rem,calc(100vw-2rem))]'}
       trigger={
         <Button variant="outline" size="sm" className="shrink-0 gap-1.5 font-medium">
           <Wrench aria-hidden />

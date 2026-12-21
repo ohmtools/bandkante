@@ -118,7 +118,7 @@ export function ShadowControl({
         titleHidden
         align="end"
         side="bottom"
-        className="w-[min(24rem,calc(100vw-2rem))]"
+        className="compact:w-[min(24rem,calc(100vw-2rem))]"
         trigger={
           <Button variant="outline" size="sm" aria-label={m.shadowList} className="gap-1 rounded-l-none px-2">
             {shadows.length > 0 && (
@@ -170,13 +170,12 @@ export function ShadowControl({
                     </Button>
                   </div>
                   {picking === s.id && (
-                    <div role="radiogroup" aria-label={m.shadowColor} className="flex flex-wrap gap-1 pt-1 pl-10">
+                    <div role="group" aria-label={m.shadowColor} className="flex flex-wrap gap-1 pt-1 pl-10">
                       {SHADOW_COLORS.map((c) => (
                         <button
                           key={c}
                           type="button"
-                          role="radio"
-                          aria-checked={s.color === c}
+                          aria-pressed={s.color === c}
                           aria-label={m.shadowColors[c]}
                           title={m.shadowColors[c]}
                           onClick={() => recolor(s.id, c)}

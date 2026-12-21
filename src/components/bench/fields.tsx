@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
@@ -51,6 +51,36 @@ export function formatRef(ref: string): string {
 }
 
 /**
+ * Wo der Kasten mit Bereich und Fehler ganz zu sehen ist: im Fenster und in allem, was abschneidet
+ * (Werkbank, ein Popover, das scrollt). Rechts bündig mit dem Feld, sonst links bündig, sonst so weit
+ * verschoben wie nötig; darüber nur, wenn er unten nicht passt, oben aber doch.
+ */
+function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right: number } {
+  // die Bildschirmtastatur hebt die ganze Seite (keepFieldsAboveKeyboard): das Fenster mitgerechnet,
+  // damit der Kasten beim Tippen nicht die Seite wechselt
+  const lift = document.body.getBoundingClientRect().top
+  const clip = { left: 0, right: window.innerWidth, top: lift, bottom: lift + window.innerHeight }
+  for (let el = input.parentElement; el && el !== document.body; el = el.parentElement) {
+    const s = getComputedStyle(el)
+    if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+    const r = el.getBoundingClientRect()
+    clip.left = Math.max(clip.left, r.left)
+    clip.right = Math.min(clip.right, r.right)
+    clip.top = Math.max(clip.top, r.top)
+    clip.bottom = Math.min(clip.bottom, r.bottom)
+  }
+  const f = input.getBoundingClientRect()
+  const w = box.offsetWidth
+  const h = box.offsetHeight
+  const lo = clip.left + 8
+  const hi = clip.right - 8 - w
+  let x = f.right - w
+  if (x < lo) x = f.left
+  x = Math.max(lo, Math.min(x, hi))
+  return { above: f.bottom + 4 + h > clip.bottom && f.top - 4 - h >= clip.top, right: f.right - w - x }
+}
+
+/**
  * Wert in einem kleinen Feld (24 px hoch, größere Tippfläche): Feld heißt änderbar. Tippen macht es
  * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix (500n, 300m), nie mit
  * Einheit; gültige Zahlen wirken sofort, Enter schließt,
@@ -65,11 +95,11 @@ export function ValueField({
   max,
   allowZero = false,
   onChange,
+  onCancel,
   toInternal = (v) => v,
   fromInternal = (v) => v,
   unit,
   className,
-  boxStart = false,
 }: {
   value: number
   display: string
@@ -78,21 +108,25 @@ export function ValueField({
   max: number
   allowZero?: boolean
   onChange: (v: number) => void
+  /** Esc nach dem Tippen, wenn mehr zurückzustellen ist als der Wert; ohne gilt onChange(alter Wert) */
+  onCancel?: () => void
   /** angezeigte Einheit → Rechnung (z. B. µm → cm) */
   toInternal?: (v: number) => number
   fromInternal?: (v: number) => number
   unit?: string
   className?: string
-  /** Bereich und Fehler links bündig darunter (am linken Rand, wo rechts bündig hinausragte) */
-  boxStart?: boolean
 }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
-  // Bereich und Fehler über dem Feld, wenn darunter kein Platz ist (die Quellen unten am Rand)
-  const [above, setAbove] = useState(false)
+  // Bereich und Fehler rechts bündig unter dem Feld, sonst dort, wo sie ganz zu sehen sind
+  const [place, setPlace] = useState({ above: false, right: 0 })
   const original = useRef(value)
+  // Esc stellt nur zurück, was schon galt; onCancel mit den Werten vom Beginn, nicht den getippten
+  const applied = useRef(false)
+  const cancel = useRef(onCancel)
   const input = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLSpanElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   // Nach Enter oder Esc zurück auf den Knopf (sonst landete der Fokus auf der Seite); nach dem
   // Verlassen des Felds nicht
@@ -105,13 +139,17 @@ export function ValueField({
       button.current?.focus()
     }
   }, [editing])
+  // Erst am Eingabefeld messen: es ist breiter als der Knopf, und ein Fehler macht den Kasten höher
+  useLayoutEffect(() => {
+    if (editing && input.current && box.current) setPlace(boxPlace(input.current, box.current))
+  }, [editing, error])
   const fmtShown = (v: number) => formatInput(fromInternal(v))
   const start = () => {
     original.current = value
+    applied.current = false
+    cancel.current = onCancel
     setText(fmtShown(value))
     setError(null)
-    const r = button.current?.getBoundingClientRect()
-    setAbove(!!r && r.bottom + 96 > window.innerHeight)
     setEditing(true)
   }
   const apply = (s: string) => {
@@ -132,6 +170,7 @@ export function ValueField({
       return
     }
     setError(null)
+    applied.current = true
     onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v)))
   }
   const rangeText = () => {
@@ -170,7 +209,10 @@ export function ValueField({
             }
             if (e.key === 'Escape') {
               e.stopPropagation()
-              onChange(original.current)
+              if (applied.current) {
+                if (cancel.current) cancel.current()
+                else onChange(original.current)
+              }
               refocus.current = true
               setEditing(false)
             }
@@ -180,7 +222,8 @@ export function ValueField({
             error && 'border-destructive',
           )}
         />
-        <span id={boxId} className={cn('absolute z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-xs shadow-md', above ? 'bottom-7' : 'top-7', boxStart ? 'left-0' : 'right-0')}>
+        {/* die Maßzeile, in der manche Felder stehen, bricht nicht um und ist in Mono */}
+        <span ref={box} id={boxId} className={cn('absolute z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs whitespace-normal shadow-md', place.above ? 'bottom-7' : 'top-7')} style={{ right: place.right }}>
           <span className="block text-muted-foreground">{rangeText()}</span>
           {error && <span className="block text-destructive">{error}</span>}
         </span>
@@ -271,7 +314,7 @@ function varInfo(key: string, ctx: BenchValues) {
 /**
  * Berechneter Wert, punktiert unterstrichen; Tippen öffnet die Formel: Name und Seite, die Formel,
  * dieselbe mit den Zahlen eingesetzt, das Ergebnis und die Legende. Das Popover bleibt offen,
- * während man Regler bewegt, und rechnet mit.
+ * während man Regler bewegt, und rechnet mit; eine Konstante schließt es und öffnet die Einstellungen.
  */
 export function Computed({
   formula,
@@ -287,6 +330,27 @@ export function Computed({
   className?: string
 }) {
   const ctx = useBenchValues()
+  const [open, setOpen] = useState(false)
+  // Ein Druck auf einen Regler (auch einen Griff) gälte als Druck daneben und schlösse. Gemerkt bis zur
+  // nächsten Eingabe, denn mit der Maus schließt erst der Klick nach dem Loslassen; eine Taste löscht
+  // es, sonst hielte es nach einem Ziehen auch Esc auf
+  const onSlider = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    const down = (e: PointerEvent) => {
+      onSlider.current = e.target instanceof Element && !!e.target.closest('[role="slider"]')
+    }
+    const key = () => {
+      onSlider.current = false
+    }
+    window.addEventListener('pointerdown', down, true)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      window.removeEventListener('pointerdown', down, true)
+      window.removeEventListener('keydown', key, true)
+      onSlider.current = false
+    }
+  }, [open])
   const f = shownFormula(formula, ctx.mirrored)
   const shownQ = shownQuantity(quantity, ctx.mirrored)
   const name = m.quantityNames[shownQ] ?? quantity
@@ -301,10 +365,15 @@ export function Computed({
   return (
     <Popup
       kind="popover"
+      open={open}
+      onOpenChange={(o) => {
+        if (o || !onSlider.current) setOpen(o)
+      }}
       title={m.formulaFor(name)}
+      titleHidden
       align="start"
       side="top"
-      className="w-[min(30rem,calc(100vw-2rem))]"
+      className="compact:w-[min(30rem,calc(100vw-2rem))]"
       trigger={
         <button
           type="button"
@@ -342,7 +411,7 @@ export function Computed({
                   <span className="w-16 shrink-0">
                     <Tex math={info.tex} />
                   </span>
-                  <span className="min-w-0 flex-1 text-left">
+                  <span className="min-w-0 flex-1 text-left wrap-anywhere hyphens-auto">
                     <Sub text={info.name} />
                     <span className="block text-xs text-muted-foreground">{kind}</span>
                   </span>
@@ -355,7 +424,11 @@ export function Computed({
                     <button
                       type="button"
                       title={m.openConstant}
-                      onClick={() => ctx.openConstant(info.constKey as string)}
+                      onClick={() => {
+                        // sonst stünde die Formel vor den Einstellungen (auf dem Telefon verdeckt sie sie)
+                        setOpen(false)
+                        ctx.openConstant(info.constKey as string)
+                      }}
                       className="flex w-full items-center gap-2 py-1.5 hover:bg-accent"
                     >
                       {row}

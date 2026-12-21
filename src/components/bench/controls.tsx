@@ -158,7 +158,6 @@ export function Thermometer({
       min={sp.min}
       max={sp.max}
       unit="K"
-      boxStart={!horizontal}
       onChange={(x) => setParams({ T: x }, { commit: true })}
     />
   )
@@ -207,8 +206,8 @@ export function Thermometer({
   )
 }
 
-/** Kachel unter dem Thermometer (mindestens 44 px hoch) */
-export function Tile({ value, label, onClick, ...rest }: { value: ReactNode; label: string; onClick?: () => void } & Record<string, unknown>) {
+/** Kachel unter dem Thermometer (mindestens 44 px hoch); mit `Fit` als Name braucht sie `aria-label` */
+export function Tile({ value, label, onClick, ...rest }: { value: ReactNode; label: ReactNode; onClick?: () => void } & Record<string, unknown>) {
   return (
     <button
       type="button"
@@ -217,7 +216,7 @@ export function Tile({ value, label, onClick, ...rest }: { value: ReactNode; lab
       className="flex h-14 w-full min-w-[84px] flex-col items-center justify-center rounded-md border px-1 hover:bg-accent"
     >
       <span className="font-medium whitespace-nowrap">{value}</span>
-      <span className="text-xs whitespace-nowrap text-muted-foreground">{label}</span>
+      <span className="max-w-full text-xs whitespace-nowrap text-muted-foreground">{label}</span>
     </button>
   )
 }
@@ -244,7 +243,8 @@ export function LifetimeTile({ sim, params, setParams, constants }: { sim: Sim; 
       title={m.recombinationCentres}
       align="start"
       side="right"
-      className="w-72"
+      titleHidden
+      className="compact:w-72"
       trigger={<Tile value={<span className="font-mono text-xs">{fmtQ(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={`${fmtQ(tau0, 'tau0')} ${m.lifetime}, ${m.recombinationCentres}`} />}
     >
       <div className="flex flex-col gap-2">
@@ -259,13 +259,15 @@ export function LifetimeTile({ sim, params, setParams, constants }: { sim: Sim; 
 export function ChannelTile({ params, setParams, constants }: { params: Params; setParams: SetParam; constants: Constants }) {
   const NK = params.NK as number
   return (
+    // Die Dichte bricht vor der Einheit um, und der Name weicht dem kurzen: beide ragten aus der Kachel
     <Popup
       kind="popover"
       title={m.channelDoping}
       align="start"
       side="right"
-      className="w-72"
-      trigger={<Tile value={<span className="font-mono text-xs">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={m.channelDoping} aria-label={`${NK > 0 ? fmtQ(NK, 'NK') : m.none} ${m.channelDoping}`} />}
+      titleHidden
+      className="compact:w-72"
+      trigger={<Tile value={<span className="block text-center font-mono text-xs whitespace-normal">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={<Fit texts={[m.channelDoping, m.channelShort]} className="w-full justify-center justify-items-center" />} aria-label={`${NK > 0 ? fmtQ(NK, 'NK') : m.none} ${m.channelDoping}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.channelDoping}</span>
@@ -290,7 +292,8 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
           kind="popover"
           title={m.photonEnergy}
           align="center"
-          className="w-80"
+          titleHidden
+          className="compact:w-80"
           trigger={
             <button type="button" className="-ml-1 flex items-center gap-1 rounded-md px-1 font-medium hover:bg-accent" aria-label={`${m.light}, ${m.photonEnergy}`}>
               <Lamp className="size-4" />
@@ -491,7 +494,8 @@ export function TimeBar({
         title={m.speed}
         side={down ? 'bottom' : 'top'}
         align={down ? 'end' : 'center'}
-        className="w-[min(36rem,calc(100vw-2rem))]"
+        titleHidden
+        className="compact:w-[min(36rem,calc(100vw-2rem))]"
         trigger={
           <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs tabular-nums" data-time-speed aria-label={`${m.speed}: ${ratio}${time ? `, ${time}` : ''}${paused ? `, ${m.paused}` : ''}`}>
             {level === 0 && <Gauge aria-hidden data-time-trim />}
@@ -566,6 +570,8 @@ function SpeedPanel({
                 min={SLOW_STEPS[0]}
                 max={SLOW_STEPS[SLOW_STEPS.length - 1]}
                 onChange={(x) => setTempo({ slow: x, auto: false })}
+                // Tippen schaltet das automatische Anpassen aus, Esc stellt auch das wieder her
+                onCancel={() => setTempo({ slow: tempo.slow, auto: tempo.auto })}
               />
             </span>
           </div>
@@ -576,7 +582,7 @@ function SpeedPanel({
             step={1 / (slowSteps.length - 1)}
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
             <span>{m.oneSecondHere(fmtQ(realPerSecond, 'tau'))}</span>
             <span>{m.processTakes(`${formatNumber(process)} s`)}</span>
           </div>
@@ -616,7 +622,7 @@ function SpeedPanel({
             step={1 / (STEP_SIZES.length - 1)}
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
             <span>{m.inRealTime}</span>
             <span>{m.here(`${formatTrim(tempo.step)} s`)}</span>
           </div>
@@ -640,7 +646,7 @@ function SpeedPanel({
             step={1 / (PARTICLE_FACTORS.length - 1)}
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
             <span>{m.calmer}</span>
             <span>{m.faster}</span>
           </div>

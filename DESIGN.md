@@ -90,14 +90,17 @@ those files.
   prefix replaces the field's; in the constants, where the unit stands beside
   the field, it then shows only the base unit: `20m` beside `eV` in a meV
   field), valid values apply at once,
-  Enter closes, Esc restores, the range and errors show below. The track is
+  Enter closes, Esc restores, the range and errors show below (moved sideways
+  or above the field where something would cut them off). The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;
   tapping one names it and moves the slider there.
 - Voltage sliders are compressed so the interesting range has room (the maps
   in `src/lib/sims/common.ts`), and the voltage axes of the characteristic and
   the map use the same compression, labelled with real voltages.
-- Tiles 84 × 56px; the thermometer a vertical track with K and °C.
+- Tiles 84 × 56px; what does not fit whole breaks before the unit (the
+  channel doping's density) or takes a short name ("Channel"). The
+  thermometer is a vertical track with K and °C.
 - Nothing but a sidebar, a list or a long text scrolls, and nothing scrolls
   by accident: no element has a scrollbar it does not need, and the page
   itself never moves (`src/lib/no-scroll.ts` puts back what the browser
@@ -257,8 +260,8 @@ page.
 
 A popover: name and page, the formula (KaTeX), the same with the current
 numbers, the result, and a legend (symbol, meaning, value with unit, whether
-parameter, constant or computed; a constant opens the settings there). It
-stays open while sliders move and updates.
+parameter, constant or computed; a constant closes it and opens the settings
+there). It stays open while sliders move and updates.
 
 ## Time
 
