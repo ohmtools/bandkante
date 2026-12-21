@@ -1,6 +1,7 @@
 name: Release
 
-# Published releases are immutable: this prepares a draft, a person publishes it.
+# Published releases are immutable: this prepares a draft and publishes it last, or leaves that
+# to a person.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +10,9 @@ on:
         type: choice
         default: current
         options: [current, patch, minor, major]
+      notes:
+        description: Description in Markdown, published at once; empty = a draft to write it in
+        type: string
 
 concurrency: release
 
@@ -94,14 +98,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
           name="${GITHUB_REPOSITORY#*/}-${TAG//\//-}.zip"
           (cd dist && zip -qr9 "../$name" .)
           sha256sum "$name" > "$name.sha256"
           pre=""
           [[ "$TAG" == *-* ]] && pre="--prerelease"
+          # Through a file: the Markdown arrives as it was written
+          notes=(--generate-notes)
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+            notes=(--notes-file "$RUNNER_TEMP/notes.md")
+          fi
           gh release create "$TAG" "$name" "$name.sha256" --repo "$GITHUB_REPOSITORY" \
-            --draft --verify-tag --title "$TAG" --generate-notes $pre
+            --draft --verify-tag --title "$TAG" "${notes[@]}" $pre
 
   image:
     needs: assets
@@ -150,17 +161,25 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  draft:
+  publish:
     needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:
       # Only who may write sees drafts.
       contents: write
     steps:
-      - name: Link the draft now that ZIP and image are both there
+      - name: Publish the release or link its draft, now that ZIP and image exist
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.assets.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
-          url="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
-          echo "### [Write the description of $TAG and publish it](${url/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
+          url() { gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url; }
+          if [ -n "$NOTES" ]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            link="$(url)"
+            echo "### [$TAG is published]($link)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            link="$(url)"
+            echo "### [Write the description of $TAG and publish it](${link/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
+          fi
