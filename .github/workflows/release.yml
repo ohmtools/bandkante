@@ -2,7 +2,7 @@ name: Release
 
 # Von Hand gestartet: Actions → Release → „Run workflow“ auf main. Veröffentlichte
 # Releases sind unveränderlich, deshalb bereitet dieser Workflow das Release als
-# Entwurf vor, veröffentlicht wird es von Hand:
+# Entwurf vor und veröffentlicht es zuletzt oder überlässt das einem Menschen:
 # 1. setzt die Version: „current“ nimmt die aus package.json (der Pre-Commit-Hook
 #    erhöht sie bei jedem Commit) oder, wenn es sie schon als Release gibt, die
 #    nächste Patch-Version; „patch“, „minor“ und „major“ erhöhen sie
@@ -10,8 +10,9 @@ name: Release
 #    der Tag gepusht, und der Build kommt als ZIP an einen Release-Entwurf
 # 3. das Container-Image (Build + static-web-server) in der GitHub Container
 #    Registry als ghcr.io/<owner>/<repo>
-# 4. verlinkt den fertigen Entwurf in der Zusammenfassung des Laufs: dort die
-#    Beschreibung schreiben und „Publish release“ drücken
+# 4. veröffentlicht das Release mit „notes“ (Markdown) als Beschreibung; ohne
+#    „notes“ verlinkt er den fertigen Entwurf in der Zusammenfassung des Laufs: dort
+#    die Beschreibung schreiben und „Publish release“ drücken
 # Eine Version mit Bindestrich (1.3.0-rc.1, in package.json gesetzt) ist ein
 # Pre-release: kein „latest“-Image.
 on:
@@ -22,6 +23,9 @@ on:
         type: choice
         default: current
         options: [current, patch, minor, major]
+      notes:
+        description: Beschreibung in Markdown, wird sofort veröffentlicht; leer = Entwurf zum Selberschreiben
+        type: string
 
 concurrency: release
 
@@ -109,14 +113,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
           name="${GITHUB_REPOSITORY#*/}-${TAG//\//-}.zip"
           (cd dist && zip -qr9 "../$name" .)
           sha256sum "$name" > "$name.sha256"
           pre=""
           [[ "$TAG" == *-* ]] && pre="--prerelease"
+          # Über eine Datei: das Markdown kommt an, wie es geschrieben wurde
+          notes=(--generate-notes)
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+            notes=(--notes-file "$RUNNER_TEMP/notes.md")
+          fi
           gh release create "$TAG" "$name" "$name.sha256" --repo "$GITHUB_REPOSITORY" \
-            --draft --verify-tag --title "$TAG" --generate-notes $pre
+            --draft --verify-tag --title "$TAG" "${notes[@]}" $pre
 
   image:
     # Erst veröffentlichen, wenn Lint und Tests oben durchgelaufen sind
@@ -170,8 +181,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  draft:
-    # Zuletzt: der Link erscheint erst, wenn ZIP und Image beide da sind
+  publish:
+    # Zuletzt: das Release erscheint erst, wenn ZIP und Image beide da sind
     needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:
@@ -181,6 +192,14 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.assets.outputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
-          url="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
-          echo "### [Beschreibung von $TAG schreiben und veröffentlichen](${url/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
+          url() { gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url; }
+          if [ -n "$NOTES" ]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            link="$(url)"
+            echo "### [$TAG ist veröffentlicht]($link)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            link="$(url)"
+            echo "### [Beschreibung von $TAG schreiben und veröffentlichen](${link/\/tag\///edit/})" >> "$GITHUB_STEP_SUMMARY"
+          fi
