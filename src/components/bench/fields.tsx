@@ -6,6 +6,7 @@ import { Tex } from '@/components/tex'
 import { m } from '@/i18n'
 import { DEF, type Constants } from '@/lib/constants'
 import { parseRef } from '@/lib/effects'
+import { liveEntry } from '@/lib/entry'
 import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
 import { fillFormula, shownFormula } from '@/lib/formulas'
 import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/quantities'
@@ -85,7 +86,8 @@ function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right
  * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix (500n, 300m), nie mit
  * Einheit; gültige Zahlen wirken sofort, Enter schließt,
  * Esc stellt den alten Wert her. Darunter steht der Bereich; Unlesbares und Werte außerhalb werden
- * dort erklärt und nicht übernommen.
+ * dort erklärt und nicht übernommen, auch nicht ihr gültiger Anfang: dann gilt der alte Wert
+ * (`liveEntry`).
  */
 export function ValueField({
   value,
@@ -108,7 +110,10 @@ export function ValueField({
   max: number
   allowZero?: boolean
   onChange: (v: number) => void
-  /** Esc nach dem Tippen, wenn mehr zurückzustellen ist als der Wert; ohne gilt onChange(alter Wert) */
+  /**
+   * Zurück auf den Beginn (Esc, ungültig weitergetippt), wenn mehr zurückzustellen ist als der Wert;
+   * ohne gilt onChange(alter Wert)
+   */
   onCancel?: () => void
   /** angezeigte Einheit → Rechnung (z. B. µm → cm) */
   toInternal?: (v: number) => number
@@ -122,8 +127,8 @@ export function ValueField({
   // Bereich und Fehler rechts bündig unter dem Feld, sonst dort, wo sie ganz zu sehen sind
   const [place, setPlace] = useState({ above: false, right: 0 })
   const original = useRef(value)
-  // Esc stellt nur zurück, was schon galt; onCancel mit den Werten vom Beginn, nicht den getippten
-  const applied = useRef(false)
+  const [entry] = useState(liveEntry)
+  // onCancel mit den Werten vom Beginn, nicht den getippten
   const cancel = useRef(onCancel)
   const input = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLSpanElement>(null)
@@ -146,32 +151,33 @@ export function ValueField({
   const fmtShown = (v: number) => formatInput(fromInternal(v))
   const start = () => {
     original.current = value
-    applied.current = false
+    entry.begin()
     cancel.current = onCancel
     setText(fmtShown(value))
     setError(null)
     setEditing(true)
   }
+  const restore = () => {
+    if (cancel.current) cancel.current()
+    else onChange(original.current)
+  }
+  const reject = (why: string) => {
+    setError(why)
+    entry.typed(null, restore)
+  }
   const apply = (s: string) => {
     setText(s)
     const shown = parseNumber(s, unit)
-    if (!Number.isFinite(shown)) {
-      setError(m.notANumber)
-      return
-    }
+    if (!Number.isFinite(shown)) return reject(m.notANumber)
     // auf 15 Stellen: 5 µs sind sonst 4,9999999999999996·10⁻⁶ s (im Link, und ein Schatten mit genau
     // 5 µs gälte als anders)
     const v = Number(toInternal(shown).toPrecision(15))
     // Spielraum für Rundung beim Umrechnen, auch bei negativen Grenzen (−16 V)
     const tol = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
     const ok = (allowZero && v === 0) || (v >= min - tol && v <= max + tol)
-    if (!ok) {
-      setError(m.outOfRange)
-      return
-    }
+    if (!ok) return reject(m.outOfRange)
     setError(null)
-    applied.current = true
-    onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v)))
+    entry.typed(() => onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v))), restore)
   }
   const rangeText = () => {
     // gespiegelt (pnp, pFET) vertauschen sich die Enden: das kleinere zuerst
@@ -209,10 +215,7 @@ export function ValueField({
             }
             if (e.key === 'Escape') {
               e.stopPropagation()
-              if (applied.current) {
-                if (cancel.current) cancel.current()
-                else onChange(original.current)
-              }
+              entry.cancel(restore)
               refocus.current = true
               setEditing(false)
             }

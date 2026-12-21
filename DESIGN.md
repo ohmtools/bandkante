@@ -94,7 +94,10 @@ those files.
   the field, it then shows only the base unit: `20m` beside `eV` in a meV
   field), valid values apply at once,
   Enter closes, Esc restores, the range and errors show below (moved sideways
-  or above the field where something would cut them off). The track is
+  or above the field where something would cut them off). What is out of range
+  or unreadable does not apply, nor does its valid beginning (the 3 of `30`):
+  the value from before typing holds again at once, so nothing half-typed
+  stays however the field is left; the same in the constants. The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;
   tapping one names it (the tooltip with a mouse, a toast with a finger) and

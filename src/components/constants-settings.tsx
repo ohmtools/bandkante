@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
 import { DEFS, GROUPS, MATERIALS, MOBILITY_ORDER, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
+import { liveEntry } from '@/lib/entry'
 import { formatTrim, parseNumber, plainSub, unitBesideInput } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatRef } from '@/components/bench/fields'
@@ -20,7 +21,8 @@ function shown(d: ConstDef, v: number): string {
 /**
  * Abschnitt „Konstanten“ der Einstellungen: jeder Hintergrundwert, mit dem die App rechnet, in Gruppen
  * zum Aufklappen. Ein geänderter Wert ist markiert und hat einen Knopf zurück; Werte außerhalb des
- * Vertrauensbereichs warnen, verbieten aber nichts. Erst die festen Grenzen weisen eine Eingabe ab.
+ * Vertrauensbereichs warnen, verbieten aber nichts. Erst die festen Grenzen weisen eine Eingabe ab: dann
+ * gilt der Wert, der beim Betreten des Felds dastand, nicht ihr gültiger Anfang.
  */
 export function ConstantsSettings({
   constants,
@@ -44,7 +46,12 @@ export function ConstantsSettings({
     if (!d) return
     if (d.material) setMaterial(d.material)
     setOpen((o) => ({ ...o, [d.group]: true }))
-    const id = window.setTimeout(() => document.getElementById(`const-${focus}`)?.scrollIntoView({ block: 'center' }), 80)
+    // der Fokus auf die Zeile, nicht ins Feld (das öffnete die Bildschirmtastatur): von dort führt Tab hinein
+    const id = window.setTimeout(() => {
+      const row = document.getElementById(`const-${focus}`)
+      row?.scrollIntoView({ block: 'center' })
+      row?.focus({ preventScroll: true })
+    }, 80)
     return () => window.clearTimeout(id)
   }, [focus])
   const set = (key: string, v: number | null) => {
@@ -148,6 +155,8 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const [text, setText] = useState(shown(d, value))
   const [error, setError] = useState<string | null>(null)
   const focused = useRef(false)
+  const original = useRef(value)
+  const [entry] = useState(liveEntry)
   useEffect(() => {
     if (!focused.current) setText(shown(d, value))
   }, [d, value])
@@ -155,7 +164,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const source = d.source === 'lit' ? m.sourceLit : d.source === 'model' ? m.sourceModel : formatRef(d.source)
   const name = m.constNames[d.base] ?? d.base
   return (
-    <div id={`const-${d.key}`} className="flex flex-col gap-1 border-t py-2">
+    <div id={`const-${d.key}`} role="group" aria-label={plainSub(name)} tabIndex={-1} className="flex flex-col gap-1 border-t py-2 outline-none focus-visible:bg-accent">
       {/* Feld, Einheit und Knopf rücken rechts bündig in eine eigene Zeile, wenn dem Namen sonst weniger
           als 10 rem blieben (auf dem Telefon liefe er sonst ins Feld) */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -178,7 +187,11 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             autoCorrect="off"
             spellCheck={false}
             value={text}
-            onFocus={() => (focused.current = true)}
+            onFocus={() => {
+              focused.current = true
+              original.current = value
+              entry.begin()
+            }}
             onBlur={() => {
               focused.current = false
               setText(shown(d, value))
@@ -188,13 +201,12 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
               setText(e.target.value)
               // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
               const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
-              if (!Number.isFinite(v)) return setError(m.notANumber)
-              if (!withinLimits(d.key, v)) return setError(m.limitError(shown(d, d.min), shown(d, d.max)))
-              setError(null)
-              set(d.key, v)
+              const why = !Number.isFinite(v) ? m.notANumber : !withinLimits(d.key, v) ? m.limitError(shown(d, d.min), shown(d, d.max)) : null
+              setError(why)
+              entry.typed(why === null ? () => set(d.key, v) : null, () => set(d.key, original.current))
             }}
             className={cn(
-              'h-9 w-28 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:text-sm',
+              'h-9 w-40 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:w-36 md:text-sm',
               warning && 'border-warning',
               error && 'border-destructive',
               isChanged && !warning && 'border-foreground/40',
@@ -207,7 +219,13 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             size="icon"
             aria-label={m.resetToDefault(shown(d, d.value))}
             className={cn(!isChanged && 'invisible')}
-            onClick={() => set(d.key, null)}
+            onClick={() => {
+              // mit dem Finger behält das Feld dabei den Fokus: dann folgt es dem Wert nicht von selbst
+              original.current = d.value
+              setText(shown(d, d.value))
+              setError(null)
+              set(d.key, null)
+            }}
           >
             <RotateCcw />
           </Button>
