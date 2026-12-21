@@ -326,7 +326,7 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
         pos={params.light as number}
         label={m.light}
         valueText={`${Math.round((params.light as number) * 100)} %`}
-        onChange={(p) => setParams({ light: p })}
+        onChange={(p) => setParams({ light: spec(sim, 'light').fromPos(p) })}
         onCommit={() => setParams({}, { commit: true })}
       />
     </div>
