@@ -1,6 +1,7 @@
 // Pre-commit-Hook (`.githooks/pre-commit`): erhöht die Patch-Version in
 // `package.json` und `package-lock.json`, außer der Commit ändert sie schon.
-// Die Version steht im Footer, so lässt sich jeder Stand unterscheiden.
+// Die Version steht in den Einstellungen unter „Über“, so lässt sich jeder Stand
+// unterscheiden (außer automatischen Merges: dafür ruft git den Hook nicht auf).
 // Index und Arbeitskopie werden getrennt angepasst: nichts, was nicht
 // gestaged war, wird gestaged.
 import { execFileSync } from "node:child_process";

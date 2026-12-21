@@ -24,7 +24,7 @@ max-blocking-threads = 8
 # Manifest, Icons) und die Seite abschotten. Kein Server, keine Drittanbieter:
 # alles kommt vom eigenen Ursprung. 'unsafe-inline' bei Styles für die
 # style-Attribute von KaTeX; data: bei Schriften, weil Vite kleine
-# KaTeX-Schriften ins CSS einbettet. Inline-Scripts bleiben verboten (public/theme.js).
+# KaTeX-Schriften ins CSS einbettet. Inline-Scripts bleiben verboten (public/dark.js).
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]

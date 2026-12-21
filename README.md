@@ -53,12 +53,17 @@ npm run release   # aktuelle Version taggen und den Tag pushen
 
 `npm install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
 (`scripts/bump-version.mjs`); sie steht in den Einstellungen unter „Über“. Überspringen: `SKIP_VERSION_BUMP=1` oder
-`--no-verify`. Eine von Hand geänderte Version bleibt.
+`--no-verify`. Eine von Hand geänderte Version bleibt. Automatische Merge-Commits behalten die
+Version: dafür ruft git keinen `pre-commit`-Hook auf.
 
 `node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem OhmTools-Design: das Banner
 oben in dieser Datei (`scripts/og/banner-dark.png` und `banner-light.png`, je Farbschema eins) und
 das Vorschaubild `scripts/og/social-preview.png` (1280×640, Logo, Name und das Bänderdiagramm eines pn-Übergangs); das
 Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social preview“ hochgeladen.
+Das Skript braucht den Befehl `web-shot` im `PATH` (Headless Chromium, kein npm-Paket; Aufruf:
+`web-shot -t -s BREITExHÖHE quelle.svg ziel.png`). Ohne ihn bricht es nach dem ersten SVG ab;
+jeder Screenshot eines SVGs mit Chromium in dessen Größe und transparentem Hintergrund ergibt
+dasselbe Bild.
 
 ## Deployment
 

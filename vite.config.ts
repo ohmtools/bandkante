@@ -11,8 +11,8 @@ import { APP_DESCRIPTION, APP_NAME } from './src/lib/app.ts'
 // Für Hosting in einem Unterverzeichnis BASE_PATH=/bandkante/ setzen.
 const base = process.env.BASE_PATH ?? '/'
 
-// Steht im Footer, damit sich jeder Stand unterscheiden lässt; der Git-Hook
-// (scripts/bump-version.mjs) erhöht sie bei jedem Commit.
+// Steht in den Einstellungen unter „Über“, damit sich jeder Stand unterscheiden lässt; der
+// Git-Hook (scripts/bump-version.mjs) erhöht sie bei jedem Commit.
 const APP_VERSION: string = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'),
 ).version
@@ -64,13 +64,15 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // KaTeX bringt ~20 Schriftschnitte mit, die meisten erscheinen nie: nicht alle
-        // vorab laden (~250 KB), sondern jeden beim ersten Gebrauch cachen
+        // KaTeX bringt ~20 Schriftschnitte mit (~250 KB): vorab nur die, die in den Formeln
+        // vorkommen (Main-Regular, Math-Italic, Size1, Size2, Size4, ~60 KB; Size3 steckt im CSS),
+        // sonst fehlten sie offline nach dem ersten Besuch. Die übrigen werden beim ersten Gebrauch
+        // gecacht; braucht eine neue Formel einen davon (\mathbf, \mathbb …), hier herausnehmen.
         // Geist bringt weitere Schriftsysteme mit; Deutsch und Englisch treffen ihren
         // `unicode-range` nie, der Browser fragt sie also auch nie an. Die App-Symbole liest nur
         // die Installation.
         globIgnores: [
-          '**/KaTeX_*',
+          '**/KaTeX_{AMS,Caligraphic,Fraktur,Main-Bold,Main-Italic,Math-Bold,SansSerif,Script,Typewriter}*',
           '**/geist-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           '**/geist-mono-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           'apple-touch-icon.png',

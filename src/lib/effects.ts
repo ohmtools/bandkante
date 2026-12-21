@@ -1,7 +1,7 @@
 // Die Effekte K1.1 bis K5.15 (Abschnitt 9 bis 12): wo sie im Parameterraum liegen, woran die
 // Erkennung sie erkennt und wohin man schauen soll. Dieselben Parameter benutzen die Tests (jeder
 // Effekt ist allein über die Regler erreichbar) und die Anleitung. Texte stehen in
-// `src/messages.ts` unter dem Schlüssel des Effekts.
+// `src/texts/effects.ts` unter dem Schlüssel des Effekts.
 import type { BipolarParams } from '@/lib/sims/bipolar'
 import type { CrystalParams } from '@/lib/sims/crystal'
 import type { JunctionParams } from '@/lib/sims/junction'

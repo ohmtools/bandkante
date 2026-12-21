@@ -209,7 +209,7 @@ those files.
   the same settings (the button is greyed out then and a tap says so), at most
   six. The chevron beside it opens the list: per shadow a colour dot (tap:
   the seven colours grey `ring`, teal, green, amber, violet, blue, orange from
-  the data tokens), what differs from now ("U = 0.60 V", "as now"), apply its
+  the data tokens), what differs from now ("U = 600 mV", "as now"), apply its
   settings, delete; "Delete all". New shadows take the first free colour.
   Stored per simulation on the device, not in the link; other open tabs follow.
   The picture is computed again from the settings (the steady state, not a
@@ -368,3 +368,5 @@ ranges in mono. Always European, whatever the interface language: decimal comma
 with a narrow space (22 500). Typing follows ISO 80000: comma or point as the
 decimal sign, spaces group. The slow-motion ratio uses decimal prefixes (1 : 50k)
 to save room.
+Besides the design's three sizes, axis numbers and titles (lens, charts, map),
+scales and the badges on phones are 11px, subscripts on the canvas 9px.

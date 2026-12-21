@@ -476,8 +476,10 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
   return { case: key, hints }
 }
 
-/** C(V): Kapazität über U_GB bei U_CB = 0, je Fläche (S. 290) */
-/** C–V über U_GB; der Bereich deckt alle Regler ab (U_GS −3…3 V, U_BS −3…0,5 V: U_GB −3,5…6 V) */
+/**
+ * C(V): Kapazität über U_GB bei U_CB = 0, je Fläche (S. 290). Der Bereich deckt alle Regler ab
+ * (U_GS −3…3 V, U_BS −3…0,5 V: U_GB −3,5…6 V).
+ */
 export function capacitanceCurve(prm: MosfetParams, c: Constants, n = 160, Umin = MOS_UGS.min - MOS_UBS.max, Umax = MOS_UGS.max - MOS_UBS.min) {
   const b = base(prm, c)
   const UT = b.UT
