@@ -33,10 +33,10 @@ export function timeWidths(): [number, number, number] | null {
 
 /**
  * `others`: the buttons on the right plus the divider and gaps of the time controls; `hang`: how far those buttons reach into the padding (-mr-2).
- * A shell that wraps instead of shrinking does not count `hang` as room: relying on it would push the tabs into a second row.
+ * 1 px stays free: the shell rounds the widths it adds up, and by its sum the tabs would move to a second row.
  */
-export function headerRoom(w: { content: number; brand: number; views: number; gap: number; others: number; hang: number; wraps: boolean }): number {
-  return w.content - w.brand - w.views - w.gap - w.others + (w.wraps ? 0 : w.hang)
+export function headerRoom(w: { content: number; brand: number; views: number; gap: number; others: number; hang: number }): number {
+  return w.content - w.brand - w.views - w.gap - w.others + w.hang - 1
 }
 
 /** `canLeave`: the time controls have another place to go to */

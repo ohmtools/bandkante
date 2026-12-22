@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function EditorSheet({
@@ -22,6 +22,7 @@ export function EditorSheet({
   children: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  usePopupBack(open, "close", onOpenChange);
 
   if (narrow) {
     return (

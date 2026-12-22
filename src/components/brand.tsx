@@ -73,12 +73,10 @@ export function BrandName({ text }: { text: string }) {
       const logoWidth = Array.from(brand.children)
         .filter((c) => c !== name)
         .reduce((w, c) => w + c.getBoundingClientRect().width + gap, 0)
-      // Sideways the shell keeps the tabs in this row: squeezed, they would slide under the buttons. Compact
-      // it moves them to a second row by its own sum, which has to match here: without the overhang of the
-      // buttons (-mr-2) and rounded.
+      // The shell would move the tabs to a second row, by its own sum of rounded widths: 2 px stay free for that.
       const short = matchMedia(SHORT_QUERY).matches
       const tabs = short || currentStep() === 'compact' ? row.parentElement?.querySelector<HTMLElement>('[role=tablist]') : null
-      const between = tabs ? tabs.offsetWidth + 1 + 2 * rowGap + (short ? 0 : 2 - parseFloat(getComputedStyle(actions).marginRight)) : 0
+      const between = tabs ? tabs.offsetWidth + 1 + 2 * rowGap + 2 : 0
       const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - logoWidth - between
       setFits(name.scrollWidth <= room + 0.5)
     }

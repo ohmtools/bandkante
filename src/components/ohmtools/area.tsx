@@ -24,7 +24,7 @@ export function Area({
   const onClose = () => state.hide();
   const wide = useStep() === "wide";
   const target = useShell().slots.page;
-  usePage(open && !wide);
+  usePage(open && !wide, onClose);
 
   if (wide) {
     return (

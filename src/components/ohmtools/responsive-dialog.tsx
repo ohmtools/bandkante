@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { usePageSlot } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer, dismissible } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { useStep } from "@/lib/ohmtools/steps";
 
@@ -44,10 +44,12 @@ export function ResponsiveDialog({
   children?: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  const paged = narrow && page;
   const dismiss = onCancel ?? "block";
-  const slot = usePageSlot(narrow && page && open);
+  const slot = usePageSlot(open && paged, onCancel);
+  usePopupBack(open && !paged, dismiss, onOpenChange);
 
-  if (narrow && page && slot) {
+  if (paged && slot) {
     if (!open) return null;
     return createPortal(
       <DialogPage

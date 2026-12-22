@@ -10,11 +10,13 @@ export const DURATION_IN = 560;
 export const DURATION_OUT = 400;
 
 let running = 0;
+let still = false;
 
 const READY_WAIT_MS = 400;
 
 export function transition(kind: string, update: () => void, ready?: () => boolean): void {
   if (
+    still ||
     typeof document.startViewTransition !== "function" ||
     document.visibilityState !== "visible" ||
     reducedMotion()
@@ -38,6 +40,16 @@ export function transition(kind: string, update: () => void, ready?: () => boole
   void shown.finished.finally(() => {
     if (running === mine) delete root.dataset.transition;
   });
+  shown.ready.catch(() => {});
+}
+
+export function withoutMotion(action: () => void): void {
+  still = true;
+  try {
+    flushSync(action);
+  } finally {
+    still = false;
+  }
 }
 
 export type Change = { also?: () => void; motion?: boolean };
@@ -61,7 +73,7 @@ export function slideIn(
   direction: -1 | 0 | 1,
   { distance = 24, delay = 0, duration = DURATION_IN } = {},
 ): void {
-  if (reducedMotion()) return;
+  if (still || reducedMotion()) return;
   element.animate(
     [
       { opacity: 0, transform: `translateX(${direction * distance}px)` },

@@ -124,7 +124,7 @@ function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: bo
       const shown = slot.childElementCount > 0
       const others = actions.getBoundingClientRect().width - (shown ? slot.getBoundingClientRect().width + own : 0)
       const hang = -parseFloat(getComputedStyle(actions).marginRight)
-      setLevel(pickTimeLevel(widths, headerRoom({ content, brand: brandWidth, views, gap, others: others + own, hang, wraps: !short }), short))
+      setLevel(pickTimeLevel(widths, headerRoom({ content, brand: brandWidth, views, gap, others: others + own, hang }), short))
     }
     // Before the resized header is painted, or the tabs would lie under the buttons until React gets to it.
     const ro = new ResizeObserver(() => flushSync(measure))

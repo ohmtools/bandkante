@@ -90,14 +90,13 @@ describe('marks and widths stay inside their frame', () => {
     const seen = new Set<number>()
     for (let content = 880; content < 1140; content++) {
       const at = { content, brand: 119, views: views + 1 + 2 * gap, gap, others, hang }
-      const level = pickTimeLevel(widths, headerRoom({ ...at, wraps: true }), false)
-      // as AppShell (`need`): the buttons rounded and without their overhang; never tighter than necessary
-      const need = (i: number) => at.brand + views + Math.round(others + widths[i]) + 49
+      const level = pickTimeLevel(widths, headerRoom(at), false)
+      // as AppShell (`need`): the buttons rounded; never tighter than necessary, up to that rounding
+      const need = (i: number) => at.brand + views + Math.round(others + widths[i]) + 41
       if (level < 2) expect(need(level), `${content} px, level ${level}`).toBeLessThanOrEqual(content)
-      if (level > 0) expect(need(level - 1), `${content} px, level ${level}`).toBeGreaterThan(content)
-      // with low height nothing wraps, so the overhang counts as room
-      const low = pickTimeLevel(widths, headerRoom({ ...at, wraps: false }), true)
-      if (low < 3) expect(need(low) - hang).toBeLessThanOrEqual(content)
+      if (level > 0) expect(need(level - 1), `${content} px, level ${level}`).toBeGreaterThan(content - 2)
+      const low = pickTimeLevel(widths, headerRoom(at), true)
+      if (low < 3) expect(need(low)).toBeLessThanOrEqual(content)
       seen.add(level).add(low)
     }
     expect([...seen].sort()).toEqual([0, 1, 2, 3])

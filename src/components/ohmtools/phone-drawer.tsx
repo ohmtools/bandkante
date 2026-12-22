@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 // Base UI's reasons for leaving without choosing anything.
 const DISMISS = new Set([
@@ -22,30 +23,38 @@ export function dismissible(
   onOpenChange: (open: boolean) => void,
 ): (open: boolean, details: ChangeDetails) => void {
   return (open, details) => {
-    if (!open && DISMISS.has(details.reason)) {
-      if (dismiss === "block") {
-        details.cancel();
-        return;
-      }
-      if (typeof dismiss === "function") dismiss();
-    }
-    onOpenChange(open);
+    if (open || !DISMISS.has(details.reason)) onOpenChange(open);
+    else if (dismiss === "block") details.cancel();
+    else leave(dismiss, onOpenChange);
   };
 }
 
+function leave(dismiss: Exclude<Dismiss, "block">, onOpenChange: (open: boolean) => void) {
+  if (dismiss !== "close") dismiss();
+  onOpenChange(false);
+}
+
+export function usePopupBack(
+  open: boolean,
+  dismiss: Dismiss,
+  onOpenChange: (open: boolean) => void,
+) {
+  const back = dismiss === "block" ? undefined : () => leave(dismiss, onOpenChange);
+  useBack(open, "popup", back);
+}
+
 export function useOpenState(
-  open: boolean | undefined,
-  onOpenChange: ((open: boolean) => void) | undefined,
+  open?: boolean,
+  onOpenChange?: (open: boolean) => void,
 ): [boolean, (open: boolean) => void] {
   const [own, setOwn] = useState(false);
   const shown = open ?? own;
-  return [
-    shown,
-    (next) => {
-      if (open === undefined) setOwn(next);
-      onOpenChange?.(next);
-    },
-  ];
+  const setShown = (next: boolean) => {
+    if (open === undefined) setOwn(next);
+    onOpenChange?.(next);
+  };
+  usePopupBack(shown, "close", setShown);
+  return [shown, setShown];
 }
 
 export function PhoneDrawer({
@@ -56,6 +65,7 @@ export function PhoneDrawer({
   titleHidden = false,
   description,
   initialFocus,
+  finalFocus,
   footer,
   className,
   children,
@@ -67,6 +77,7 @@ export function PhoneDrawer({
   titleHidden?: boolean;
   description?: ReactNode;
   initialFocus?: React.ComponentProps<typeof DrawerContent>["initialFocus"];
+  finalFocus?: React.ComponentProps<typeof DrawerContent>["finalFocus"];
   footer?: ReactNode;
   className?: string;
   children?: ReactNode;
@@ -77,7 +88,7 @@ export function PhoneDrawer({
       onOpenChange={dismissible(dismiss, onOpenChange)}
       showSwipeHandle={dismiss !== "block"}
     >
-      <DrawerContent initialFocus={initialFocus}>
+      <DrawerContent initialFocus={initialFocus} finalFocus={finalFocus}>
         <div
           className={cn(
             "relative flex flex-col gap-4 overflow-y-auto px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
