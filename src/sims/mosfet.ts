@@ -299,7 +299,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const xs: number[] = []
       const ys: number[] = []
       const gm: number[] = []
-      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
+      // no 0 on a logarithmic axis: at U_DS = 0 there is no curve
+      const show = (v: number) => (log ? Math.abs(v) || NaN : v)
       for (let i = 0; i <= 90; i++) {
         const UGS = -3 + (6 * i) / 90
         const st = evaluateMosfet({ ...prm, UGS }, c, { quick: true })
@@ -319,7 +320,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
           ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m · 0,5 V' }]),
         ],
-        point: { x: MOS_UGS.toS(prm.UGS), y: show(s.ID) },
+        point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.ID) : s.ID },
         scaleToggle: true,
         note: m.vsBipolar(fmtQ(s.gm, 'gm'), fmtQ(gmb, 'gm')),
         description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000)} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),

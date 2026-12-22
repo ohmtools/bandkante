@@ -1358,7 +1358,7 @@ describe('MOSFET: marks, charts and formulas', () => {
     for (const p of [{ UGS: -1, UDS: -0.55, T: 400 }, { UDS: 0, UBS: 0.5 }, {}]) {
       const s = at(p)
       expect(chart('transfer', p).point!.y).toBe(s.ID)
-      expect(chart('transfer', p, true).point!.y).toBe(Math.max(Math.abs(s.ID), 1e-20))
+      expect(chart('transfer', p, true).point!.y).toBe(Math.abs(s.ID))
       const { x, y } = chart('transfer', p).series[0]
       const i = x.findIndex((_, k) => Math.abs(-3 + (6 * k) / 90 - s.params.UGS) < 1e-9)
       expectRel(y[i], s.ID, 1e-6)
@@ -1367,6 +1367,17 @@ describe('MOSFET: marks, charts and formulas', () => {
     const gm = chart('transfer', { UDS: -0.4 }).series[1].y
     expectRel(gm[60] / 0.5, s.gm, 0.01)
     expect(s.gm).toBeLessThan(0)
+  })
+
+  it('transfer characteristic, logarithmic: currents below 10⁻²⁰ A/µm keep their value and leave the chart', () => {
+    const spec = chart('transfer', { T: 250, UGS: -2 }, true)
+    const i = spec.series[0].x.findIndex((_, k) => Math.abs(-3 + (6 * k) / 90 + 2) < 1e-9)
+    expect(at({ T: 250, UGS: -2 }).ID).toBeLessThan(1e-23)
+    expectRel(spec.series[0].y[i], at({ T: 250, UGS: -2 }).ID, 1e-6)
+    expect(spec.point!.y).toBe(at({ T: 250, UGS: -2 }).ID)
+    // U_DS = 0: no current at all, so no curve and an axis with sensible decades
+    const none = renderToStaticMarkup(createElement(Chart, { spec: chart('transfer', { UDS: 0 }, true) }))
+    expect(none).not.toContain('10⁻³⁰⁰')
   })
 
   it('C(V): the operating point is exact and lies on the curve', () => {
