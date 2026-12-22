@@ -13,7 +13,7 @@ import { violatedLimits } from '@/lib/limits'
 import type { Params } from '@/lib/models'
 import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
-import { mobility } from '@/lib/physics/semiconductor'
+import { injectedExcess, mobility } from '@/lib/physics/semiconductor'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, detectJunction, evaluateJunction, neutralExcess, type JunctionParams } from '@/lib/sims/junction'
@@ -159,6 +159,20 @@ describe('pn junction: characteristic', () => {
       const grow = (sd: typeof a.n) => ({ ...sd, excess: sd.excess + ((sd.excess + sd.minor0) * d) / a.mat.UT })
       const b = { ...a, p: grow(a.p), n: grow(a.n) }
       expectRel(a.CD, (charge(b) - charge(a)) / d, 0.05)
+    }
+  })
+  it('in strong injection the stored charge, and with it C_D, grows only as e^(U/2U_T)', () => {
+    const p = { NA: 1e17, ND: 1e15, Wp: 20e-4, Wn: 20e-4 }
+    for (const U of [0.3, 0.55, 0.65, 0.8]) {
+      const s = at({ ...p, U })
+      const charge = (d: number) =>
+        (['p', 'n'] as const).reduce((acc, side) => {
+          const { x, ex } = neutralExcess(C, s, side, injectedExcess(s.mat.ni, s[side].N, s.Uj + d, s.mat.UT))
+          let sum = 0
+          for (let i = 1; i < x.length; i++) sum += 0.5 * (ex[i] + ex[i - 1]) * (x[i] - x[i - 1])
+          return acc + C.q * sum
+        }, 0)
+      expectRel(s.CD, (charge(1e-4) - charge(-1e-4)) / 2e-4, 0.05)
     }
   })
   it('"C_D dominates" appears only where it is true', () => {

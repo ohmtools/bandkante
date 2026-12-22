@@ -389,7 +389,9 @@ export function evaluateJunction(
   const gd = opts.quick ? NaN : (jAt(prm.U + dU) - j0) / dU
   // C_D = τ·g_d per side (p. 154–157); a short region stores only the triangle up to the contact, W′²/(2D) instead of τ
   const UT = m2.UT
-  const gDiff = (s: Side) => Math.max(0, (s.jDiff + q * s.D * s.minor0 / effectiveLength(s.wDiff, s.L)) / UT)
+  // the derivative of `injectedExcess`: from strong injection on the excess rises only as e^(U/2U_T)
+  const dExcess = (s: Side) => ((s.minor0 + s.excess) * (s.major0 + s.excess)) / (s.major0 + s.minor0 + 2 * s.excess) / UT
+  const gDiff = (s: Side) => Math.max(0, (q * s.D * dExcess(s)) / effectiveLength(s.wDiff, s.L))
   const tauQ = (s: Side) => s.tau * Math.tanh(s.wDiff / s.L) * Math.tanh(s.wDiff / (2 * s.L))
   const CD = prm.metal ? tauQ(inner.n) * gDiff(inner.n) : tauQ(inner.p) * gDiff(inner.p) + tauQ(inner.n) * gDiff(inner.n)
   const gDiffSum = prm.metal ? gDiff(inner.n) : gDiff(inner.p) + gDiff(inner.n)
