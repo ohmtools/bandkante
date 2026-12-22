@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { cv, DEFAULTS as C } from '@/lib/constants'
+import { fmtQ } from '@/components/bench/fields'
+import { cv, DEFAULTS as C, DEFS, withChanges, type Constants } from '@/lib/constants'
 import { allowed } from '@/lib/limits'
 import { junctionU } from '@/lib/sims/common'
 import { bipolarUI } from '@/sims/bipolar'
@@ -15,6 +16,26 @@ describe('Values of the measurement', () => {
     expect(gains({}).every(Number.isFinite)).toBe(true)
     expect(gains({ UBE: -1 }).every(Number.isNaN)).toBe(true)
     expect(gains({ UBE: 0, UCE: -0.6 }).every(Number.isNaN)).toBe(true)
+  })
+})
+
+describe('Constants', () => {
+  it('every constant of the MOSFET changes something the interface shows, or setting it would seem to do nothing', () => {
+    const states = [{}, { type: 'pfet' }, { dox: 2e-7, UGS: 2 }, { L: 0.05e-4, UGS: 0.8 }, { NK: 1e18, UGS: 0 }, { T: 450, UGS: 0, UDS: 0, UBS: 0.55 }].map((patch): Params => ({ ...mosfetUI.initial, ...patch }))
+    const values = (p: Params, c: Constants) => {
+      const s = mosfetUI.evaluate(p, c)
+      const { scalars } = mosfetUI.frame(s)
+      return [...mosfetUI.rows(s).map((r) => fmtQ(r.value, r.quantity)), ...mosfetUI.badges.map((b) => fmtQ(scalars[b.scalar], b.quantity))].join()
+    }
+    const charts = (p: Params, c: Constants) => {
+      const s = mosfetUI.evaluate(p, c)
+      return JSON.stringify(mosfetUI.charts.map((key) => mosfetUI.chart(key, s, p, c, { log: true })))
+    }
+    for (const p of states) expect(allowed('mosfet', p, C), JSON.stringify(p)).toBe(true)
+    for (const d of DEFS.filter((d) => d.group === 'mosfet')) {
+      const c = withChanges({ [d.key]: d.value * (d.value > 0 ? 1.3 : 0.7) })
+      expect([values, charts].some((shown) => states.some((p) => shown(p, c) !== shown(p, C))), d.key).toBe(true)
+    }
   })
 })
 

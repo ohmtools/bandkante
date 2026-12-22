@@ -187,6 +187,7 @@ export const mosfetUI: SimUI<MosfetState> = {
       { quantity: 'Uth', formula: f.Uth, value: s.sign * s.Uth },
       { quantity: 'UDSsat', formula: f.UDSsat, value: s.sign * s.UDSsat },
       { quantity: 'gm', formula: f.gm, value: s.gm },
+      { quantity: 'jG', formula: 'jG', value: s.jG },
     ]
   },
   marks: (s, c, key) => {

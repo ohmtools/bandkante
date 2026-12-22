@@ -321,7 +321,7 @@ export function Computed({
   const name = m.quantityNames[shownQ] ?? quantity
   const text = children ?? fmtQ(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
-  const digits = f.difference ? differenceDigits(f.vars.map((v) => ctx.values[v.key]), result) : 3
+  const digits = f.digits ?? (f.difference ? differenceDigits(f.vars.map((v) => ctx.values[v.key]), result) : 3)
   const sub = fillFormula(f, (k) => {
     const info = varInfo(k, ctx)
     return info.value === undefined ? null : texNumber(info.value, info.units, digits)

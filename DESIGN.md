@@ -252,9 +252,10 @@ page.
   scrolls sideways; the operating point red with a dashed line to the axis), the
   effect card (red dot, name, one or two sentences, the page in the notes, up
   to two hints, the specific ones before those that hold almost everywhere,
-  `shownHints`), three values that open their formula. While a process with a
-  stored solution runs (switching, light), the current over time fades in
-  above the effect.
+  `shownHints`), three values that open their formula; the MOSFET adds the
+  gate current density through the oxide, a magnitude like E_ox over the
+  device. While a process with a stored solution runs (switching, light), the
+  current over time fades in above the effect.
 - **Map of effects**: one menu "Axes" with the pairs of `mapPairs` ("N_B over
   U_CE", symbols only), the map (cases as light areas, each connected area
   labelled where it has most room around the name, horizontally if it fits,

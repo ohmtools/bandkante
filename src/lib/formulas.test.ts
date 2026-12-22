@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULTS as C } from '@/lib/constants'
+import { DEF, DEFAULTS as C } from '@/lib/constants'
 import { differenceDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
 import { sanitize } from '@/lib/limits'
+import { spec } from '@/lib/params'
+import { QUANTITIES } from '@/lib/quantities'
 import { evaluateMosfet, MOSFET_INITIAL } from '@/lib/sims/mosfet'
 import { expectRel } from '@/lib/test-utils'
 import { bipolarUI } from '@/sims/bipolar'
@@ -50,6 +52,7 @@ function valueOf(f: Formula, v: Record<string, number>): number {
     .replaceAll(']^{1/2}', ')**0.5')
   t = command(t, '\\sqrt', 1, (x) => `Math.sqrt(${x})`)
   t = command(t, 'e^', 1, (x) => `Math.exp(${x})`)
+  t = command(t, '10^', 1, (x) => `(10**(${x}))`)
   t = command(t, '\\frac', 2, (a, b) => `((${a})/(${b}))`)
   t = t
     .replaceAll(/\\ln\(\(/g, 'Math.log((')
@@ -76,7 +79,7 @@ const cases: [SimUI<never>, Params[]][] = [
   [
     mosfetUI,
     (['nfet', 'pfet'] as const).flatMap((type) =>
-      [{}, { UGS: 0.35 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }].map((p) => ({ type, ...p })),
+      [{}, { UGS: 0.35 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }, { dox: 2e-7, UGS: 2 }, { dox: 4e-7, UGS: -2 }].map((p) => ({ type, ...p })),
     ),
   ],
 ] as never
@@ -110,8 +113,29 @@ describe('formula of a value', () => {
       expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} instead of ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
       seen.add(key)
     }
-    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda', 'jEsum', 'jBdiff', 'jCdiff', 'jCgain'])
+    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'jG', 'lambda', 'jEsum', 'jBdiff', 'jCdiff', 'jCgain'])
       expect([...seen], key).toContain(key)
+  })
+
+  it('j_G is a magnitude, the same into the gate as out of it, and its constant has the same unit', () => {
+    for (const type of ['nfet', 'pfet'] as const) {
+      const s = evaluateMosfet({ ...MOSFET_INITIAL, type, UGS: -2 }, C)
+      const v = mosfetUI.values(s, C)
+      expect(Math.sign(v.Uox)).toBe(type === 'nfet' ? -1 : 1)
+      expect(v.jG).toBeGreaterThan(0)
+      expect(valueOf(FORMULAS.jG, { ...C, ...v, Uox: -v.Uox })).toBe(valueOf(FORMULAS.jG, { ...C, ...v }))
+      expect(valueOf(FORMULAS.jG, { ...C, ...v, Uox: 0 })).toBe(0)
+    }
+    expect(DEF.jG0.unit).toBe(QUANTITIES.jG.units[0].label)
+  })
+
+  it('even with rounded numbers the thickness in the power of ten gives the j_G shown, wherever the slider stands', () => {
+    const f = FORMULAS.jG
+    const dox = spec('mosfet', 'dox')
+    for (let i = 0; i <= 100; i++) {
+      const v = { ...C, ...mosfetUI.values(evaluateMosfet({ ...MOSFET_INITIAL, dox: dox.fromPos(i / 100) as number }, C, { quick: true }), C) }
+      expectRel(valueOf(f, Object.fromEntries(f.vars.map(({ key }) => [key, Number(v[key].toPrecision(f.digits ?? 3))]))), v.jG, 0.02)
+    }
   })
 
   it('even with rounded numbers the sum of the currents gives the current shown, also when two of them almost cancel', () => {

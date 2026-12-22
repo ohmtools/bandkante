@@ -294,7 +294,7 @@ one({ base: 'muChP', group: 'mosfet', kind: 'transport', tex: '\\mu_{K,p}', unit
 one({ base: 'expCh', group: 'mosfet', kind: 'exponent', tex: '\\alpha_K', unit: '', source: 'model' }, 1.5)
 one({ base: 'lambdaL', group: 'mosfet', kind: 'model', tex: '\\lambda L', unit: 'µm/V', scale: 1e-4, source: 'model' }, 0.05e-4)
 one({ base: 'Cov', group: 'mosfet', kind: 'model', tex: "C'_{ov}", unit: 'fF/µm', scale: 1e-15, source: 'model' }, 0.3e-15)
-one({ base: 'jG0', group: 'mosfet', kind: 'model', tex: 'j_{G,0}', unit: 'nA/µm²', scale: 1e-9 * 1e8, source: 'model' }, 1e-9 * 1e8)
+one({ base: 'jG0', group: 'mosfet', kind: 'model', tex: 'j_{G,0}', unit: 'A/cm²', source: 'model' }, 0.1)
 one({ base: 'UG0', group: 'mosfet', kind: 'model', tex: 'U_{ox,0}', unit: 'V', source: 'model' }, 1)
 one({ base: 'dox0', group: 'mosfet', kind: 'model', tex: 'd_{ox,0}', unit: 'nm', scale: 1e-7, source: 'S. 282' }, 2.6e-7)
 one({ base: 'ddox', group: 'mosfet', kind: 'model', tex: '\\Delta d_{ox}', unit: 'nm', scale: 1e-7, source: 'model' }, 0.2e-7)

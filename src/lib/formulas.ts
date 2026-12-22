@@ -12,6 +12,8 @@ export type Formula = {
   vars: FormulaVar[]
   /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`) */
   difference?: true
+  /** filled in with this many digits instead of three: rounded, a length in a power of ten changes the result by a factor */
+  digits?: number
   /** pnp and pFET: where symbols stand in the text itself; the legend is mirrored by MIRROR */
   mirror?: { tex: string; sub?: string }
 }
@@ -311,6 +313,14 @@ export const FORMULAS: Record<string, Formula> = {
   },
   gmNear: gmNearFormula('', 'a', 'U_{GS}-U_{th}', 'U_{th}-U_{GS}'),
   Eox: { result: 'Eox', tex: '|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}', sub: '|E_{ox}| = \\frac{|{Uox}|}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
+  jG: {
+    result: 'jG',
+    digits: 5,
+    tex: '|j_G| = j_{G,0}\\left(\\frac{U_{ox}}{U_{ox,0}}\\right)^2 \\cdot 10^{(d_{ox,0}-d_{ox})/\\Delta d_{ox}}',
+    sub: lines('|j_G|', '=', '{jG0}', '\\cdot \\left(\\frac{{Uox}}{{UG0}}\\right)^2', '\\cdot 10^{({dox0} - {dox})/{ddox}}'),
+    ref: 'S. 282',
+    vars: [k('jG0'), c('Uox'), k('UG0'), k('dox0'), p('dox'), k('ddox')],
+  },
   S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
 }
 
