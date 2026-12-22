@@ -124,16 +124,16 @@ export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
   // Wandert ein Rand, zählt die Lage im Gebiet, nicht die im Bild: sonst krümmten sich Bänder und
   // Potential neben dem Rand, an dem Feld und Ladung gerade enden
   const moves = zones !== b.zones && a.zones.some((z, i) => z.u0 !== b.zones[i].u0 || z.u1 !== b.zones[i].u1)
-  const pa = moves ? b.u.map((u) => samePlace(a.zones, zones, u) * (N - 1)) : null
-  const pb = moves ? b.u.map((u) => samePlace(b.zones, zones, u) * (N - 1)) : null
+  const pa = moves ? stencil(samePlaces(a.zones, zones, b.u)) : null
+  const pb = moves ? stencil(samePlaces(b.zones, zones, b.u)) : null
   for (const f of FIELDS) {
     const log = LOG.has(f)
     const A = log ? logOf(a[f]) : a[f]
     const B = log ? logOf(b[f]) : b[f]
     const arr = new Float64Array(N)
     for (let i = 0; i < N; i++) {
-      const va = pa ? between(A, pa[i]) : A[i]
-      const vb = pb ? between(B, pb[i]) : B[i]
+      const va = pa ? between(A, pa, i) : A[i]
+      const vb = pb ? between(B, pb, i) : B[i]
       const v = va + (vb - va) * k
       arr[i] = log ? Math.exp(v) : v
     }
@@ -148,29 +148,48 @@ export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
   return out
 }
 
-/** Wert zwischen zwei Stützstellen, `pos` in Stützstellen */
-function between(a: Float64Array, pos: number): number {
-  const i = Math.min(a.length - 2, Math.floor(pos))
-  return a[i] + (a[i + 1] - a[i]) * (pos - i)
+/** Stützstelle davor und Anteil bis zur nächsten, für alle Felder nur einmal gerechnet */
+type Stencil = { at: Int32Array; part: Float64Array }
+
+function stencil(us: Float64Array): Stencil {
+  const N = us.length
+  const at = new Int32Array(N)
+  const part = new Float64Array(N)
+  for (let i = 0; i < N; i++) {
+    const pos = us[i] * (N - 1)
+    at[i] = Math.min(N - 2, Math.floor(pos))
+    part[i] = pos - at[i]
+  }
+  return { at, part }
+}
+
+function between(a: Float64Array, s: Stencil, i: number): number {
+  const k = s.at[i]
+  return a[k] + (a[k + 1] - a[k]) * s.part[i]
 }
 
 /**
- * Welche Stelle eines Bilds mit den Gebieten `zones` der Stelle u im gezeigten Bild entspricht: dieselbe
- * Lage im selben Gebiet. Neben einer RLZ zählen nur Stützstellen im Gebiet selbst (dazwischen mischte
- * sich die Dichte der RLZ hinein, die um Dutzende Dekaden abfällt).
+ * Welche Stellen eines Bilds mit den Gebieten `zones` den Stellen `us` (aufsteigend) im gezeigten Bild
+ * entsprechen: dieselbe Lage im selben Gebiet. Neben einer RLZ zählen nur Stützstellen im Gebiet selbst
+ * (dazwischen mischte sich die Dichte der RLZ hinein, die um Dutzende Dekaden abfällt).
  */
-export function samePlace(zones: readonly DrawnZone[], shown: readonly DrawnZone[], u: number): number {
-  if (zones.length !== shown.length) return u
-  let i = 0
-  while (i < shown.length - 1 && u > shown[i].u1) i++
-  const z = zones[i]
-  const span = shown[i].u1 - shown[i].u0
-  const at = z.u0 + (span > 0 ? Math.min(1, Math.max(0, (u - shown[i].u0) / span)) : 0) * (z.u1 - z.u0)
-  if (z.kind === 'rlz') return at
+export function samePlaces(zones: readonly DrawnZone[], shown: readonly DrawnZone[], us: Float64Array): Float64Array {
+  if (zones.length !== shown.length) return us
+  const out = new Float64Array(us.length)
   const N = FRAME_POINTS - 1
-  const lo = Math.ceil(z.u0 * N - 1e-9) / N
-  const hi = Math.floor(z.u1 * N + 1e-9) / N
-  return lo <= hi ? Math.min(hi, Math.max(lo, at)) : at
+  let k = 0
+  for (let i = 0; i < shown.length; i++) {
+    const { u0, u1 } = shown[i]
+    const span = u1 - u0
+    const z = zones[i]
+    const lo = z.kind === 'rlz' ? 0 : Math.ceil(z.u0 * N - 1e-9) / N
+    const hi = z.kind === 'rlz' ? -1 : Math.floor(z.u1 * N + 1e-9) / N
+    for (; k < us.length && (us[k] <= u1 || i === shown.length - 1); k++) {
+      const at = z.u0 + (span > 0 ? Math.min(1, Math.max(0, (us[k] - u0) / span)) : 0) * (z.u1 - z.u0)
+      out[k] = lo <= hi ? Math.min(hi, Math.max(lo, at)) : at
+    }
+  }
+  return out
 }
 
 function lerpZones(a: DrawnZone[], b: DrawnZone[], k: number): DrawnZone[] {
@@ -212,4 +231,14 @@ export function frameAt(fr: Frame, field: Field, u: number): number {
   const b = fr[field][i + 1]
   if (LOG.has(field)) return Math.exp(Math.log(Math.max(a, 1e-300)) * (1 - t) + Math.log(Math.max(b, 1e-300)) * t)
   return a + (b - a) * t
+}
+
+/** Wie `frameAt` für eine Dichte eines Bilds, das bleibt (Anfang und Ende eines Vorgangs): die Logarithmen sind gemerkt */
+export function densityAt(fr: Frame, field: 'n' | 'p', u: number): number {
+  const log = logOf(fr[field])
+  const N = log.length
+  const pos = Math.min(N - 1, Math.max(0, u * (N - 1)))
+  const i = Math.min(N - 2, Math.floor(pos))
+  const t = pos - i
+  return Math.exp(log[i] * (1 - t) + log[i + 1] * t)
 }

@@ -2,7 +2,7 @@
 // gezeigten in den neuen Zustand, mit der Hauptzeit der Simulation (Lebensdauer, Laufzeit). Wo eine
 // echte Diffusion in der Zeit zählt (Speicherladung, Licht aus und an), kommen die Profile aus den
 // gespeicherten Lösungen. Das Bild ist eine reine Funktion der Simulationszeit t.
-import { frameAt as fieldAt, lerpFrame, samePlace, type Frame } from '@/lib/frame'
+import { densityAt, frameAt as fieldAt, lerpFrame, samePlaces, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
 import { SNAP_POINTS, approach, snapAt, solvedAt, type Transient, type TransientStart } from '@/lib/transient'
 
@@ -141,6 +141,9 @@ function frameOf(p: Process, t: number): Frame {
   // Die Temperatur gleitet als 1/T: dazu passt ln n_i ~ −W_g/(2kT), das geradlinig gleitet
   const UT = 1 / base.scalars.perUT
   const warms = p.from.scalars.perUT !== p.to.scalars.perUT
+  // dieselben Stellen der Gebiete in den Bildern davor und danach
+  const inFrom = samePlaces(p.from.zones, fr.zones, fr.u)
+  const inTo = samePlaces(p.to.zones, fr.zones, fr.u)
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
     if (!snap) continue
@@ -157,12 +160,11 @@ function frameOf(p: Process, t: number): Frame {
       const a = Math.floor(pos)
       const b = Math.min(SNAP_POINTS - 1, a + 1)
       const ex = snap[a] + (snap[b] - snap[a]) * (pos - a)
-      // dieselbe Stelle des Gebiets in den Bildern davor und danach
-      const a0 = samePlace(p.from.zones, fr.zones, u)
-      const b0 = samePlace(p.to.zones, fr.zones, u)
+      const a0 = inFrom[i]
+      const b0 = inTo[i]
       // Untergrenze: die kleinere der beiden stationären Dichten (dazwischen liegt die Lösung). Am
       // gesperrten Rand löscht sich die Summe zu 0 oder Rundungsrauschen aus
-      const floor = Math.min(fieldAt(p.from, r.minorField, a0), fieldAt(p.to, r.minorField, b0))
+      const floor = Math.min(densityAt(p.from, r.minorField, a0), densityAt(p.to, r.minorField, b0))
       const minorT = Math.max(withExcess(ex, eq.minor, r.minor0), floor)
       const majorT = eq.net + minorT
       const nT = r.minorField === 'n' ? minorT : majorT
