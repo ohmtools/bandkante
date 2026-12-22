@@ -288,6 +288,9 @@ page.
   `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
   value as a red pill at the top, "You are here" below. The map uses the same
   detection as the badge, computed in chunks so the bench stays responsive.
+  The area under the point carries the name shown below, also at 0: an axis
+  that starts with "none" begins with a strip computed at 0, and the middle
+  cell of a voltage axis is computed at 0 V.
   Cells beyond the limits of the controls stay empty, hatched in
   `muted-foreground` 30 % and labelled "Not simulated here"; the point stops at
   their edge.

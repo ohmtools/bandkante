@@ -5,8 +5,9 @@ import { signedPos, spec } from '@/lib/params'
 import { voltageMap } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
-export const NX = 48
-export const NY = 32
+/** Odd: the middle cell is computed at 0 V, where the point stands without a voltage */
+export const NX = 51
+export const NY = 33
 
 export const FORBIDDEN = '-'
 
@@ -24,6 +25,18 @@ export type AxisCore = {
   off?: number
 }
 
+/** Strip of "no light" at the start of the axis, so that the point at 0 lies in cells computed at 0 */
+const DARK_SHARE = 1 / 16
+const LIGHT_LOW = 0.01
+
+const LIGHT_AXIS: AxisCore = {
+  fromPos: (p) => (p < DARK_SHARE - 1e-9 ? 0 : LIGHT_LOW + ((1 - LIGHT_LOW) * (Math.min(1, p) - DARK_SHARE)) / (1 - DARK_SHARE)),
+  toPos: (v) => (v <= 0 ? 0 : DARK_SHARE + ((1 - DARK_SHARE) * Math.max(0, v - LIGHT_LOW)) / (1 - LIGHT_LOW)),
+  get: (p) => p.light as number,
+  set: (p, v) => ({ ...p, light: v }),
+  off: DARK_SHARE,
+}
+
 export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
   if (sim === 'bipolar' && key === 'UBC') {
     return {
@@ -33,6 +46,7 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
       set: (p, v) => ({ ...p, UCE: settle((p.UBE as number) - v) }),
     }
   }
+  if (key === 'light') return LIGHT_AXIS
   const sp = spec(sim, key)
   return {
     fromPos: (p, c, mat) => sp.fromPos(p, c, mat),

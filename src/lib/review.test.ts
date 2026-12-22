@@ -6,7 +6,7 @@ import { fmtQ } from '@/components/bench/fields'
 import { ConstantsSettings } from '@/components/constants-settings'
 import { Chart } from '@/components/chart'
 import { guideSteps } from '@/components/guide'
-import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
+import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges, type Material } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame, type Frame } from '@/lib/frame'
 import { drawBands, fieldCurve } from '@/lib/draw/lens'
@@ -20,6 +20,7 @@ import { allowed, restrict, within } from '@/lib/limits'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import * as diffusion from '@/lib/physics/diffusion'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
+import { MODELS } from '@/lib/models'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
@@ -34,7 +35,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { axisCore, cellEdges, fillFromCoarse, labelSpots, mapOrder, NX, NY, stepAxis } from '@/lib/mapgrid'
+import { axisCore, cellEdges, computeMap, fillFromCoarse, labelSpots, mapOrder, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -893,6 +894,45 @@ describe('map: axes and order of the cells', () => {
     }
     expect(new Set(fillFromCoarse(cells, known, nx))).toEqual(new Set(['case 0', 'case 8']))
   })
+})
+
+describe('map: the area under the point', () => {
+  const ui: SimUI<unknown>[] = [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]
+  const under = async (u: SimUI<unknown>, axes: [string, string], params: Record<string, unknown>) => {
+    let cells: string[] = []
+    await computeMap({ sim: u.sim, axes, params, constants: C }, (x) => (cells = x), () => false, 1000)
+    const [px, py] = axes.map((k, i) => {
+      const axis = axisCore(u.sim, k, axes[1 - i])
+      return axis.toPos(axis.get(params), C, params.material as Material)
+    })
+    const ix = Math.min(NX - 1, Math.floor(px * NX))
+    const iy = Math.min(NY - 1, Math.floor(py * NY))
+    return { cell: cells[iy * NX + ix], here: MODELS[u.sim].detect(MODELS[u.sim].evaluate(params, C), C).case }
+  }
+  it('without light and with the smallest light it has the name shown below the map', async () => {
+    for (const u of ui) {
+      for (const axes of u.mapPairs.filter((pair) => pair.includes('light'))) {
+        for (const light of [0, 0.01]) {
+          const { cell, here } = await under(u, [axes[0], axes[1]], { ...u.initial, light })
+          expect(cell, `${u.sim} ${axes.join()} light ${light}`).toBe(here)
+        }
+      }
+    }
+  }, 60_000)
+  it('at 0 V it has the name shown below the map, however narrow that area is', async () => {
+    const zero: Record<string, [[string, string], Record<string, unknown>][]> = {
+      crystal: [[['U', 'length'], { U: 0 }]],
+      junction: [[['U', 'ND'], { U: 0 }], [['U', 'T'], { U: 0, material: 'Ge', T: 260 }]],
+      bipolar: [[['UBE', 'UBC'], { UBE: 0, UCE: 0 }], [['UBE', 'UCE'], { UBE: 0, UCE: 0 }]],
+      mosfet: [[['UGS', 'UDS'], { UDS: 0 }], [['UGS', 'UDS'], { UGS: 0, NK: 1e18 }]],
+    }
+    for (const u of ui) {
+      for (const [axes, patch] of zero[u.sim]) {
+        const { cell, here } = await under(u, axes, { ...u.initial, ...patch })
+        expect(cell, `${u.sim} ${axes.join()} ${JSON.stringify(patch)}`).toBe(here)
+      }
+    }
+  }, 60_000)
 })
 
 describe('map: names of the areas', () => {

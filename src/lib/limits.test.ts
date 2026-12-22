@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
 import { allowed, restrict, sanitize, violatedLimits } from '@/lib/limits'
-import { axisCore, computeMap, FORBIDDEN, stepAxis } from '@/lib/mapgrid'
+import { axisCore, computeMap, FORBIDDEN, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { MODELS, type Params } from '@/lib/models'
 import { spec } from '@/lib/params'
 import { PRESETS } from '@/lib/presets'
@@ -206,7 +206,7 @@ describe('limits of the controls', () => {
     let cells: string[] = []
     await computeMap({ sim: 'bipolar', axes: ['UBE', 'UBC'], params: BIPOLAR_INITIAL, constants: C }, (x) => (cells = x), () => false, 1000)
     // top left: U_BE = −5 V, U_BC = 0.9 V; the four modes remain
-    expect(cells[31 * 48]).toBe(FORBIDDEN)
+    expect(cells[(NY - 1) * NX]).toBe(FORBIDDEN)
     for (const k of ['active', 'saturation', 'cutoff', 'inverse']) expect(cells).toContain(k)
   })
 })
