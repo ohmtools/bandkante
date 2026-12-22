@@ -67,8 +67,9 @@ image.
 ## Deployment
 
 A release is started on GitHub: Actions → Release → “Run workflow”. `current` publishes the version
-in `package.json` or, if that one already has a release, the next patch version; `patch`, `minor`
-and `major` raise it first, and the workflow commits the new version to `main`. It runs the tests,
+in `package.json` or, if that one already has a release, the next patch version; after a
+pre-release the next one (`1.3.0-rc.1` → `1.3.0-rc.2`), only `patch` turns it into `1.3.0`. `patch`,
+`minor` and `major` raise it first, and the workflow commits the new version to `main`. It runs the tests,
 sets the tag `v<version>`, builds `bandkante-<tag>.zip` and the image `ghcr.io/ohmtools/bandkante`
 (`<tag>`, `1.2`, `latest`) and then links a draft release in the summary of the run: write the
 description there and press “Publish release”. The field `notes` stays empty there: it drops line

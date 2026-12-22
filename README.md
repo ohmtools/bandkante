@@ -70,6 +70,7 @@ dasselbe Bild.
 
 Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht die
 Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
+nach einem Pre-release das nächste (`1.3.0-rc.1` → `1.3.0-rc.2`), erst `patch` macht daraus `1.3.0`.
 `patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
 Er testet, setzt den Tag `v<version>`, baut `bandkante-<tag>.zip` und das Image
 `ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
