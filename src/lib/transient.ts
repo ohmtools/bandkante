@@ -1,4 +1,5 @@
 import { cv, type Constants } from '@/lib/constants'
+import { FRAME_POINTS } from '@/lib/frame'
 import { boundaryFlux, diffusionStep, gradedGrid, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
 import { clamp, interp } from '@/lib/physics/numeric'
 import { diffusionLength, effectiveLength } from '@/lib/physics/semiconductor'
@@ -7,6 +8,8 @@ import type { CrystalState } from '@/lib/sims/crystal'
 
 /** points of each stored profile, evenly over its region */
 export const SNAP_POINTS = 160
+/** the bar fills the picture: on the same grid, or the steep edge of the light cone gets steps on the log scale */
+export const BAR_POINTS = FRAME_POINTS
 
 export type Transient = {
   /** s of real time */
@@ -280,7 +283,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
   const sigma = new Float64Array(steps + 1)
-  const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur)] }
+  const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur, BAR_POINTS)] }
   const mean = (y: Float64Array) => y.reduce((a, b) => a + b, 0) / y.length
   // The excess follows the solution; what else temperature and voltage change (velocity, mobility, current without excess) glides like the frame
   jArr[0] = start ? start.j : from.j
@@ -302,7 +305,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
     const ex = mean(cur)
     jArr[k] = glide(dark.j0, dark.j1) + ex * glide(v0, v1)
     sigma[k] = glide(dark.sigma0, dark.sigma1) + ex * glide(mu0, mu1)
-    snaps.bar.push(resample(x, cur))
+    snaps.bar.push(resample(x, cur, BAR_POINTS))
   }
   return { times, j: jArr, sigma, snaps, duration, ts: NaN, trr: NaN, jR: 0 }
 }

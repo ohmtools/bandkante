@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C, withChanges } from '@/lib/constants'
 import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
-import { crystalTransient, junctionTransient, snapAt, solvedAt } from '@/lib/transient'
+import { BAR_POINTS, crystalTransient, junctionTransient, snapAt, solvedAt } from '@/lib/transient'
 import { expectRel } from '@/lib/test-utils'
 
 describe('switching the diode (S. 165–166)', () => {
@@ -70,7 +70,7 @@ describe('light off and on (S. 93–94)', () => {
     const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.01, length: 1000e-4, tau0: 10e-9 }, C)
     const off = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0, length: 1000e-4, tau0: 10e-9 }, C)
     const tr = crystalTransient(on, off, C)
-    const mid = (t: number) => snapAt(tr, 'bar', t)![80]
+    const mid = (t: number) => snapAt(tr, 'bar', t)![BAR_POINTS >> 1]
     expectRel(mid(off.tau) / mid(0), Math.exp(-1), 0.02)
   })
 })

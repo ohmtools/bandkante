@@ -644,6 +644,13 @@ describe('light', () => {
     const i = Math.round(0.9 * f.zones[0].u1 * (f.u.length - 1))
     expect(f.n[i] / p.to.n[i]).toBeGreaterThan(0.1)
   })
+  it('semiconductor: the steep edge of the light cone stays straight when a process starts, without steps on the log scale', () => {
+    for (const [before, change] of [[{ ND: 0, NA: 1e16, U: -20, light: 0.5 }, { light: 0 }], [{ tau0: 1e-7, U: 10, light: 0.5 }, { light: 0.4 }]] as Params[][]) {
+      const p = chain(crystalUI as SimUI<unknown>, before, [change])
+      const first = shownFrame(p, 0)
+      for (const f of ['n', 'p'] as const) first[f].forEach((v, i) => expect(Math.abs(Math.log10(v / p.from[f][i])), `${f} at ${first.u[i]}`).toBeLessThan(0.1))
+    }
+  })
   it('semiconductor: when it goes out while U is still rising, j never flows backwards', () => {
     const [a, b, c] = [{ U: 0, light: 1 }, { U: 10, light: 1 }, { U: 10, light: 0 }].map((p) => crystalUI.evaluate({ ...crystalUI.initial, ...p }, C))
     const p1 = makeProcess(crystalUI.frame(a), crystalUI.frame(b), crystalUI.tauMain(b))

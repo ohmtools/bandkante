@@ -1,6 +1,6 @@
 import { densityAt, frameAt as fieldAt, lerpFrame, samePlaces, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
-import { SNAP_POINTS, approach, excessOf, snapAt, solvedAt, withExcess, type Transient, type TransientStart } from '@/lib/transient'
+import { BAR_POINTS, SNAP_POINTS, approach, excessOf, snapAt, solvedAt, withExcess, type Transient, type TransientStart } from '@/lib/transient'
 
 export type Process = {
   from: Frame
@@ -121,15 +121,16 @@ function frameOf(p: Process, t: number): Frame {
     const eq = equilibriumAt(p, r, k)
     const [u0, u1] = placeOf(r, fr)
     const N = fr.u.length
+    const last = snap.length - 1
     for (let i = 0; i < N; i++) {
       const u = fr.u[i]
       const lo = Math.min(u0, u1)
       const hi = Math.max(u0, u1)
       if (u < lo || u > hi || hi <= lo) continue
       const s = (u - u0) / (u1 - u0)
-      const pos = Math.min(SNAP_POINTS - 1, Math.max(0, s * (SNAP_POINTS - 1)))
+      const pos = Math.min(last, Math.max(0, s * last))
       const a = Math.floor(pos)
-      const b = Math.min(SNAP_POINTS - 1, a + 1)
+      const b = Math.min(last, a + 1)
       const ex = snap[a] + (snap[b] - snap[a]) * (pos - a)
       const a0 = inFrom[i]
       const b0 = inTo[i]
@@ -232,7 +233,8 @@ function startFromFrame(fr: Frame, regions: readonly Region[], j: number, uj?: n
   for (const r of regions) {
     const minor = minorOf(majorAt(fr, r), fr.scalars.lnNi)
     const shown = minorityIn(fr, r)
-    snaps[r.key] = Float64Array.from({ length: SNAP_POINTS }, (_, k) => excessOf(shown(k / (SNAP_POINTS - 1)), minor, r.minor0))
+    const length = r.key === 'bar' ? BAR_POINTS : SNAP_POINTS
+    snaps[r.key] = Float64Array.from({ length }, (_, k) => excessOf(shown(k / (length - 1)), minor, r.minor0))
   }
   const { sigma, perUT, lnNi } = fr.scalars
   return { snaps, j, sigma, uj, perUT, lnNi }
