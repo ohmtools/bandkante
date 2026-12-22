@@ -53,7 +53,9 @@ npm run icons     # app icons (PNG) from public/logo.svg
 `npm install` sets up a Git hook that raises the patch version with every commit
 (`scripts/bump-version.mjs`); the version is shown in the settings under “About”. To skip it, use
 `SKIP_VERSION_BUMP=1` or `--no-verify`. A version changed by hand is kept.
-Automatic merge commits keep the version: git runs no `pre-commit` hook for them.
+Automatic merge commits keep the version: git runs no `pre-commit` hook for them. Nor does it for
+`git revert`, which takes the version back, too: afterwards raise the version in `package.json` and
+`package-lock.json` by hand above the last one used (`npm version <version> --no-git-tag-version`).
 
 `node scripts/og/card.mjs` draws the images for GitHub following the OhmTools design: the banner at
 the top of this file (`scripts/og/banner-dark.png` and `banner-light.png`, one per colour scheme) and
