@@ -551,7 +551,6 @@ function SpeedPanel({
             label={m.slowMotion}
             valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}
             step={1 / (slowSteps.length - 1)}
-            stepped
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
@@ -591,7 +590,6 @@ function SpeedPanel({
             label={m.stepSize}
             valueText={`${formatTrim(tempo.step)} s`}
             step={1 / (STEP_SIZES.length - 1)}
-            stepped
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
@@ -616,7 +614,6 @@ function SpeedPanel({
             label={m.particlesAndCurrents}
             valueText={`${formatTrim(tempo.particles)}×`}
             step={1 / (PARTICLE_FACTORS.length - 1)}
-            stepped
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">

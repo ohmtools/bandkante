@@ -69,3 +69,16 @@ export function stepFrom(pos: number, step: number, n: number): number {
   const i = pos / step
   return ((n > 0 ? Math.floor(i + 1e-6) : Math.ceil(i - 1e-6)) + n) * step
 }
+
+const KEY_STEPS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }
+
+/** Where a key takes a slider, 0 to 1; `null`: not a key of the slider. `noneBelow`: the smallest position besides 0 */
+export function keyPos(key: string, pos: number, step: number, noneBelow = 0): number | null {
+  if (key === 'Home') return 0
+  if (key === 'End') return 1
+  if (!Object.hasOwn(KEY_STEPS, key)) return null
+  let next = stepFrom(pos, step, KEY_STEPS[key])
+  if (next > pos && pos < noneBelow) next = Math.max(next, noneBelow)
+  else if (next < pos && next < noneBelow) next = 0
+  return Math.min(1, Math.max(0, next))
+}
