@@ -407,6 +407,10 @@ in I_D stands instead.
   the lens goes under 9rem of bench on the phone upright; sideways the
   dimension row under 14rem, the badges under 10.5rem and, with the guide
   open, the sources under 15rem, so that device and lens stay in the picture.
+  In a low window from 600px on, the benches of the iPad and the desktop give
+  way too (`benchYields`), by the height their rows need (a sum of rem and px):
+  first the dimension row, then the badges, then the lens with its tabs, last
+  the padding of the guide card; the sources always stay in the picture.
 - No step ever scrolls the page or the bench: device, lens and the guide card
   shrink before anything overflows (checked down to 500px window height),
   and the bench clips as a last resort.

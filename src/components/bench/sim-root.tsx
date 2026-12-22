@@ -696,7 +696,8 @@ export function SimRoot(props: Props) {
   // On the phone the height of the bench decides what yields, not that of the window: the bar at the bottom
   // is higher for the MOSFET. First the dimensions, then with the guide's card the lens (landscape: the badges).
   const guideCard = narrow && !!props.guide
-  const lensYields = narrow && (guideCard ? '[@container(height<21.25rem)]:hidden' : '[@container(height<9rem)]:hidden')
+  const yields = benchYields(wideLayout ? 'wide' : onTop ? (props.guide ? 'compactGuide' : 'compact') : null)
+  const lensYields = narrow ? (guideCard ? '[@container(height<21.25rem)]:hidden' : '[@container(height<9rem)]:hidden') : yields.lens
 
   return (
     <BenchContext value={bench}>
@@ -707,19 +708,19 @@ export function SimRoot(props: Props) {
             <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
             <div className="mt-auto pt-2">{linkButtons}</div>
           </aside>
-          <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
+          <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2 [container-type:size]">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
             <div className={cn('grid h-18 shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
             <div className="relative min-h-[96px] flex-[200] px-4">{deviceBox}</div>
-            <div className="h-9 shrink-0 px-4">{dims}</div>
-            <div className="shrink-0 px-4">{lensTabs}</div>
-            <div className="min-h-[112px] flex-[250] px-4">{lensBox}</div>
-            <div className="shrink-0 px-4">{timeRow}</div>
+            <div className={cn('h-9 shrink-0 px-4', yields.dims)}>{dims}</div>
+            <div className={cn('shrink-0 px-4', lensYields)}>{lensTabs}</div>
+            <div className={cn('min-h-[112px] flex-[250] px-4', lensYields)}>{lensBox}</div>
+            <div className={cn('shrink-0 px-4', yields.badges)}>{timeRow}</div>
             <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
           </section>
         </div>
       ) : (
-        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER, (narrow || short) && '[container-type:size]')}>
+        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2 [container-type:size]', GUTTER)}>
           {topRow}
           {!narrow && !short && (
             <div ref={setTimeRowEl} className={cn('flex shrink-0 items-center gap-x-4 gap-y-2', timeRowFit.tight && 'flex-wrap')}>
@@ -736,7 +737,7 @@ export function SimRoot(props: Props) {
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
           {/* On the phone never below three lines of text: there the lens yields first. */}
-          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-[min(6rem,96px)] [@container(height<13.75rem)]:p-2' : 'min-h-18')}>{props.guide}</div>}
+          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-[min(6rem,96px)] [@container(height<13.75rem)]:p-2' : 'min-h-18', yields.guide)}>{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
@@ -767,12 +768,12 @@ export function SimRoot(props: Props) {
                           ? '[@container(height<9rem)]:hidden [@container(height<13.75rem)]:min-h-[min(2.5rem,40px)]'
                           : cn('[@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!'),
                       )
-                    : 'min-h-[min(4.5rem,72px)] flex-[200]',
+                    : cn('min-h-[min(4.5rem,72px)] flex-[200]', yields.device),
                 )}
               >
                 {deviceBox}
               </div>
-              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'))}>{dims}</div>
+              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'), yields.dims)}>{dims}</div>
               <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
               <div
                 className={cn(
@@ -796,7 +797,7 @@ export function SimRoot(props: Props) {
             />
           ) : (
             <>
-              <div className={cn('shrink-0', short && (props.guide ? '[@container(height<19rem)]:hidden' : '[@container(height<10.5rem)]:hidden'))}>{timeRow}</div>
+              <div className={cn('shrink-0', short && (props.guide ? '[@container(height<19rem)]:hidden' : '[@container(height<10.5rem)]:hidden'), yields.badges)}>{timeRow}</div>
               <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center', short && !!props.guide && '[@container(height<15rem)]:hidden')}>{sources}</div>
             </>
           )}
@@ -806,6 +807,35 @@ export function SimRoot(props: Props) {
       {props.panels(runtime)}
     </BenchContext>
   )
+}
+
+// The rows with text grow with the font, the pictures do not: the height all of it needs is a sum of rem and px, and with a
+// 16px font a window always has it (but the lowest ones with the guide's card).
+function benchYields(bench: 'wide' | 'compact' | 'compactGuide' | null): { dims?: string; badges?: string; lens?: string; device?: string; guide?: string } {
+  switch (bench) {
+    case 'wide':
+      return {
+        dims: '[@container(height<calc(18rem+208px))]:hidden',
+        badges: '[@container(height<calc(15.25rem+208px))]:hidden',
+        lens: '[@container(height<calc(13.25rem+208px))]:hidden',
+      }
+    case 'compact':
+      return {
+        dims: '[@container(height<calc(22rem+144px))]:hidden',
+        badges: '[@container(height<calc(19.5rem+144px))]:hidden',
+        lens: '[@container(height<calc(17.5rem+144px))]:hidden',
+      }
+    case 'compactGuide':
+      return {
+        dims: '[@container(height<calc(27rem+144px))]:hidden',
+        badges: '[@container(height<calc(24.5rem+144px))]:hidden',
+        lens: '[@container(height<calc(22.5rem+144px))]:hidden',
+        device: '[@container(height<calc(19.25rem+72px))]:min-h-[56px]',
+        guide: '[@container(height<calc(19.25rem+72px))]:min-h-[72px] [@container(height<calc(19.25rem+72px))]:p-2',
+      }
+    default:
+      return {}
+  }
 }
 
 // What flexes or gives way counts with the width it would have: with the one it has, the measurement would
@@ -1240,18 +1270,18 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
 
 function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObject<SVGSVGElement | null>; base: number }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number] } | null>(null)
+  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number]; under: number } | null>(null)
   useEffect(() => {
     const el = ref.current?.parentElement
     if (!el) return
     const measure = () => {
       const r = el.getBoundingClientRect()
       // The rows of the wide bench in SimRoot.
-      const [, , deviceRow, , , , , sourceRow] = Array.from<Element | undefined>(el.children)
+      const [, , deviceRow, dimsRow, , , , sourceRow] = Array.from<Element | undefined>(el.children)
       const dev = deviceRow?.getBoundingClientRect()
       const src = sourceRow?.getBoundingClientRect()
       if (!dev || !src) return
-      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top] })
+      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top], under: dimsRow?.clientHeight ? 12 : 6 })
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -1260,7 +1290,7 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   }, [])
   const paths: { d: string; flow: string }[] = []
   if (geo) {
-    const { W, dev, src } = geo
+    const { W, dev, src, under } = geo
     const yDev = (dev[0] + dev[1]) / 2
     const ySrc = (src[0] + src[1]) / 2
     const x0 = 6
@@ -1282,7 +1312,7 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
       paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: out })
       paths.push({ d: `M${node} ${ySrc}H${16 + sw}`, flow: into })
       paths.push({ d: `M${node} ${ySrc}H${W - 16 - sw}`, flow: main })
-      paths.push({ d: `M16 ${ySrc}H${x0 + 7}V${dev[1] + 12}H${bx}V${dev[1]}`, flow: into })
+      paths.push({ d: `M16 ${ySrc}H${x0 + 7}V${dev[1] + under}H${bx}V${dev[1]}`, flow: into })
       paths.push({ d: `M${W - 16} ${ySrc}H${x1}V${yDev}H${W - 16}`, flow: main })
       if (ui.sim === 'mosfet') paths.push({ d: `M${W / 2} ${dev[0] - 12}V${dev[0] + 24}`, flow: 'none' })
     }
