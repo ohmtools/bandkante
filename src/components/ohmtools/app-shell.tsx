@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   type ReactNode,
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
+import { focusAlong, pathOf } from "@/lib/ohmtools/page-focus";
 import { useMedia, useStep, SHORT_QUERY } from "@/lib/ohmtools/steps";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
@@ -45,6 +47,15 @@ export function usePageSlot(active: boolean): HTMLElement | null {
   return shell?.slots.page ?? null;
 }
 
+// Not `scrollWidth`: that counts the tabs' indicator where it sticks out of its list.
+function contentWidth(row: HTMLElement | undefined): number {
+  const boxes = Array.from(row?.children ?? [], (child) => child.getBoundingClientRect()).filter(
+    (box) => box.width > 0,
+  );
+  if (boxes.length === 0) return 0;
+  return Math.max(...boxes.map((box) => box.right)) - Math.min(...boxes.map((box) => box.left));
+}
+
 export function AppShell({
   title,
   brand,
@@ -65,7 +76,6 @@ export function AppShell({
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const viewsRef = useRef<HTMLDivElement | null>(null);
   // Stable refs: a new function each render would unset and set the slot
   // again, a state change every render.
   const refs = useMemo(() => {
@@ -79,10 +89,7 @@ export function AppShell({
       return () => set(name, undefined);
     };
     return {
-      views: (element: HTMLDivElement | null) => {
-        viewsRef.current = element;
-        return ref("views")(element);
-      },
+      views: ref("views"),
       sidebar: ref("sidebar"),
       page: ref("page"),
       bar: (element: HTMLElement | null) => {
@@ -103,30 +110,57 @@ export function AppShell({
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
 
   const [wrap, setWrap] = useState(false);
+  const [sizes, resized] = useReducer((count: number) => count + 1, 0);
   useLayoutEffect(() => {
-    const row = header.current;
-    if (!row || step === "narrow" || short) {
-      setWrap(false);
-      return;
-    }
-    const measure = () => {
-      const views = viewsRef.current?.scrollWidth ?? 0;
-      // 49: three 16px gaps and the 1px divider.
-      const need =
-        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 49;
-      const style = getComputedStyle(row);
-      const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      setWrap(views > 0 && need > room);
-    };
-    const observer = new ResizeObserver(measure);
-    for (const element of [row, brandRef.current, actionsRef.current, viewsRef.current]) {
+    const observer = new ResizeObserver(() => resized());
+    for (const element of [header.current, brandRef.current, actionsRef.current, slots.views]) {
       if (element) observer.observe(element);
     }
-    measure();
     return () => observer.disconnect();
+  }, [step, short, slots.views]);
+  const fitsOneRow = () => {
+    const row = header.current;
+    if (!row || step === "narrow" || short) return true;
+    const views = contentWidth(slots.views);
+    // 49: three 16px gaps and the 1px divider.
+    const need =
+      (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 49;
+    const style = getComputedStyle(row);
+    const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return views === 0 || Math.round(need) <= room;
+  };
+  // Into two rows only in the commit after a resize, not in the observer or with the step: until
+  // then the app is still shrinking its brand, views and actions for it, and one row may hold them.
+  useLayoutEffect(() => setWrap(!fitsOneRow()), [sizes, slots.views]);
+  useLayoutEffect(() => {
+    if (fitsOneRow()) setWrap(false);
   }, [step, short]);
 
   const inert = pages > 0;
+  const frame = useRef<HTMLDivElement>(null);
+  const opener = useRef<readonly Element[]>([]);
+  useEffect(() => {
+    const root = frame.current;
+    if (!root) return;
+    opener.current = [root];
+    const remember = ({ target }: Event) => {
+      if (target instanceof Element && !slots.page?.contains(target)) {
+        opener.current = pathOf(target, root);
+      }
+    };
+    // The click as well: Safari does not focus the button it presses.
+    const events = ["focusin", "click"];
+    for (const event of events) root.addEventListener(event, remember, true);
+    return () => {
+      for (const event of events) root.removeEventListener(event, remember, true);
+    };
+  }, [slots.page]);
+  useEffect(() => {
+    if (!inert) return;
+    return () => {
+      if ((document.activeElement ?? document.body) === document.body) focusAlong(opener.current);
+    };
+  }, [inert]);
   const views = (
     <div ref={refs.views} className="flex w-max min-w-0 items-center gap-4 empty:hidden" />
   );
@@ -134,7 +168,10 @@ export function AppShell({
   return (
     <ShellContext value={shell}>
       <ThemeProvider>
-        <div className={cn("relative flex h-dvh flex-col overflow-hidden text-sm", className)}>
+        <div
+          ref={frame}
+          className={cn("relative flex h-dvh flex-col overflow-hidden text-sm", className)}
+        >
           <h1 className="sr-only">{title}</h1>
           <header
             inert={inert}

@@ -1,6 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel.tsx (copied by `ohmtools-design add`, do not edit)
 import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
@@ -69,15 +70,6 @@ export function Panel({
   }
   const target = slots[step === "wide" ? "sidebar" : "page"];
   if (!open || !target) return null;
-  const header = (
-    <PanelHeader
-      title={title}
-      subtitle={subtitle}
-      actions={actions}
-      backLabel={backLabel}
-      {...(step === "wide" ? { onBack, onClose, closeLabel } : { onBack: onBack ?? onClose })}
-    />
-  );
   return createPortal(
     step === "wide" ? (
       <section
@@ -98,14 +90,27 @@ export function Panel({
             writeWidth(storageKey, keep);
           }}
         />
-        {header}
+        <PanelHeader
+          title={title}
+          subtitle={subtitle}
+          actions={actions}
+          onBack={onBack}
+          backLabel={backLabel}
+          onClose={onClose}
+          closeLabel={closeLabel}
+        />
         {body}
       </section>
     ) : (
-      <>
-        {header}
+      <Page
+        title={title}
+        subtitle={subtitle}
+        actions={actions}
+        onBack={onBack ?? onClose}
+        backLabel={backLabel}
+      >
         {body}
-      </>
+      </Page>
     ),
     target,
   );

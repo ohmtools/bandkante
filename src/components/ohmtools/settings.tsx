@@ -4,7 +4,7 @@ import { ChevronRight, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PanelHeader } from "@/components/ohmtools/panel-header";
+import { Page } from "@/components/ohmtools/page";
 import { transition } from "@/lib/ohmtools/motion";
 
 export type SettingsSection = {
@@ -97,19 +97,30 @@ export function SettingsPage({
   backLabel = "Back",
 }: Labels & { onClose: () => void; sections: readonly SettingsSection[]; section?: string }) {
   const [key, setKey] = useState<string | null>(at ?? null);
+  const [last, setLast] = useState(key);
+  const lastRow = useRef<HTMLButtonElement>(null);
   const section = sections.find((one) => one.key === key);
   const go = (next: string | null) =>
-    transition(next === null ? "back" : "forward", () => setKey(next));
+    transition(next === null ? "back" : "forward", () => {
+      setKey(next);
+      if (next !== null) setLast(next);
+    });
 
   if (!section) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <PanelHeader title={title} onBack={onClose} backLabel={backLabel} />
+      <Page
+        key="sections"
+        title={title}
+        onBack={onClose}
+        backLabel={backLabel}
+        initialFocus={lastRow}
+      >
         <nav aria-label={title} className="relative min-h-0 flex-1 overflow-y-auto pt-2">
           <ul>
             {sections.map(({ key: one, icon: Icon, label, value }) => (
               <li key={one} className="group">
                 <button
+                  ref={one === last ? lastRow : undefined}
                   type="button"
                   className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-[0.9375rem] font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
                   onClick={() => go(one)}
@@ -129,16 +140,20 @@ export function SettingsPage({
             ))}
           </ul>
         </nav>
-      </div>
+      </Page>
     );
   }
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <PanelHeader title={section.label} onBack={() => go(null)} backLabel={backLabel} />
+    <Page
+      key={`section ${section.key}`}
+      title={section.label}
+      onBack={() => go(null)}
+      backLabel={backLabel}
+    >
       <div className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] compact:px-6">
         {section.content}
       </div>
-    </div>
+    </Page>
   );
 }
 

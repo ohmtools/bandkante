@@ -1,5 +1,6 @@
 // ohmtools/design: shadcn/src/components/ui/tabs.tsx (copied by `ohmtools-design add`, do not edit)
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
@@ -37,24 +38,28 @@ function TabsList({
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   const ref = React.useRef<HTMLDivElement>(null);
-  const [active, setActive] = React.useState<{ left: number; width: number } | null>(null);
+  const [active, setActive] = React.useState<{
+    left: number;
+    width: number;
+    picked: boolean;
+  } | null>(null);
   React.useLayoutEffect(() => {
     const list = ref.current;
     if (!list || variant !== "default") return;
-    const measure = () => {
+    const measure = (picked: boolean) => {
       const tab = list.querySelector<HTMLElement>("[data-slot=tabs-trigger][data-active]");
       setActive((shown) =>
         !tab
           ? null
           : shown?.left === tab.offsetLeft && shown.width === tab.offsetWidth
             ? shown
-            : { left: tab.offsetLeft, width: tab.offsetWidth },
+            : { left: tab.offsetLeft, width: tab.offsetWidth, picked },
       );
     };
-    measure();
-    const mutations = new MutationObserver(measure);
+    measure(false);
+    const mutations = new MutationObserver(() => measure(true));
     mutations.observe(list, { subtree: true, attributeFilter: ["data-active"] });
-    const sizes = new ResizeObserver(measure);
+    const sizes = new ResizeObserver(() => flushSync(() => measure(false)));
     sizes.observe(list);
     for (const tab of list.children) sizes.observe(tab);
     return () => {
@@ -75,7 +80,11 @@ function TabsList({
         <span
           aria-hidden
           data-slot="tabs-indicator"
-          className="absolute top-[3px] bottom-[4px] left-0 rounded-md border border-transparent bg-background shadow-sm transition-[translate,width] duration-560 ease-[cubic-bezier(0.2,0,0,1)] dark:border-input dark:bg-input/30"
+          className={cn(
+            "absolute top-[3px] bottom-[4px] left-0 rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30",
+            active.picked &&
+              "transition-[translate,width] duration-560 ease-[cubic-bezier(0.2,0,0,1)]",
+          )}
           style={{ width: active.width, translate: `${active.left}px` }}
         />
       )}
