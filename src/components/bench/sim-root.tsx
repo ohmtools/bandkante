@@ -1394,7 +1394,7 @@ function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state:
     const kind = nm > 780 ? 'ir' : nm < 380 ? 'uv' : 'visible'
     const u = (frame.zones[1].u0 + frame.zones[1].u1) / 2
     return (
-      <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${u * 100}%` }}>
+      <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 [@container(height<4rem)]:hidden rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${u * 100}%` }}>
         <Computed formula="lambda" quantity="lambda" value={s.lambda} className="pointer-events-auto">{m.lightColour(`${formatTrim(Math.round(nm))} nm`, kind)}</Computed>
       </span>
     )
