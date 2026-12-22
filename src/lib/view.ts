@@ -45,8 +45,8 @@ export function bipolarZones(s: BipolarState): DrawnZone[] {
   const inner = npn ? 'p' : 'n'
   const j1 = EMITTER_END
   const j2 = j1 + baseDrawnWidth(prm.WB)
-  const w1 = dilatedWidth(s.UD_BE - prm.UBE, 0.06, 0.93)
-  const w2 = dilatedWidth(s.UD_BC - s.UBC, 0.06, 0.72)
+  const w1 = dilatedWidth(s.UD_BE - s.UjBE, 0.06, 0.93)
+  const w2 = dilatedWidth(s.UD_BC - s.UjBC, 0.06, 0.72)
   const f1 = s.bBE / s.wBE
   const f2 = s.bBC / s.wBC
   const a1 = Math.max(j1 - w1 * (1 - f1), 0.02)

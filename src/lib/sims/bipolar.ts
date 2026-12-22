@@ -78,7 +78,10 @@ export type BipolarState = {
   UBC: number
   /** Sperrspannung am BC-Übergang: ohne den Teil von U_BE, der an den Bahngebieten abfällt */
   UCB: number
-  /** Spannungen an den Übergängen, knapp unter U_D gehalten (der Rest fällt an den Bahngebieten ab) */
+  /**
+   * Spannungen an den Übergängen, knapp unter U_D gehalten (der Rest fällt an den Bahngebieten ab);
+   * hält U_D den BC-Übergang, sinkt U_jBE mit
+   */
   UjBE: number
   UjBC: number
   UD_BE: number
@@ -169,16 +172,21 @@ function core(prm: BipolarParams, c: Constants): Core {
   // Durchlass über die Diffusionsspannung hinaus (U_CE = −2 V gibt U_BC ≈ 2,7 V): die Übergänge
   // bleiben knapp unter U_D, der Rest fällt an den Bahngebieten ab (unten). Ohne das wüchsen die
   // Ströme mit e^(U/U_T) auf 10³⁴ A/cm².
-  const UjBE = softBelow(UBE, UD_BE, UT)
+  const U1 = softBelow(UBE, UD_BE, UT)
   // Was am BE-Übergang nicht ankommt, liegt auch nicht am BC-Übergang: sonst machte jedes weitere mV von
   // U_BE nur die BC-RLZ schmaler, die Basis weiter und j_C kleiner
-  const UBCi = UjBE - UCE
+  const UBCi = U1 - UCE
   const UjBC = softBelow(UBCi, UD_BC, UT)
+  // Ebenso umgekehrt: U_jBE − U_jBC bleibt U_CE. Hielte U_D nur den BC-Übergang, injizierte bei U_CE = 0
+  // allein der Emitter, und j_C flösse ohne Spannung. Liegt U_jBE 10 U_T unter U_jBC, ist sein Anteil
+  // verschwunden; weiter sinkt es nicht, die BE-RLZ des inversen Betriebs folgt U_BE
+  const rest = Math.min(UBCi - UjBC, Math.max(0, U1 - UjBC + 10 * UT))
+  const UjBE = U1 - rest
   // Emitter und Kollektor behalten 1 % neutralen Rest: reicht die RLZ dorthin (dünn und schwach
   // dotiert, hohe Sperrspannung), endet sie am Kontakt (Durchgriff); die Basis begrenzt unten der
   // Durchgriff der beiden RLZ aufeinander
   const room = 0.99
-  const dBE = depletion(c, mat.epsr, UD_BE, UBE, prm.NE, prm.NB, room * prm.WE, Infinity)
+  const dBE = depletion(c, mat.epsr, UD_BE, Math.min(UBE, UD_BE - 1e-3) - rest, prm.NE, prm.NB, room * prm.WE, Infinity)
   const dBC = depletion(c, mat.epsr, UD_BC, UBCi, prm.NB, prm.NC, Infinity, room * prm.WC)
   const { w: wBE, wa: eBE, wb: bBE } = dBE
   const { w: wBC, wa: bBC, wb: cBC } = dBC
@@ -239,9 +247,11 @@ function core(prm: BipolarParams, c: Constants): Core {
   const av = Math.max(0, UCB - brk.U * 0.999)
   const extraPt = pt / Rbulk
   const extraAv = av / Rbulk
-  // Durchlass jenseits von U_D über die Bahnwiderstände
-  const fwdBE = (UBE - UjBE) / Rbulk
-  const fwdBC = (UBCi - UjBC) / Rbulk
+  // Durchlass jenseits von U_D über die Bahnwiderstände: was an beiden Übergängen nicht ankommt. Der
+  // Strom teilt sich im Verhältnis e^(U_j/U_T): bei U_CE = 0 gleich, sonst fast alles zum stärkeren
+  const lead = (UBE - U1 + (UBCi - UjBC)) / Rbulk
+  const fwdBE = lead / (1 + Math.exp((UjBC - UjBE) / UT))
+  const fwdBC = lead / (1 + Math.exp((UjBE - UjBC) / UT))
   const aval = (M - 1) * nC + extraAv
   const E = nE + pE + rek + extraPt + fwdBE
   const C = M * nC - pC - genBC + extraPt + extraAv - fwdBC

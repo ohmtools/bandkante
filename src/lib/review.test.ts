@@ -190,11 +190,16 @@ describe('Modelle an den Rändern des Bereichs', () => {
     expect(monotonic(b.profiles!.x)).toBe(true)
     for (const z of bipolarFrame(b).zones) expect(z.x1 >= z.x0).toBe(true)
   })
-  it('Transistor rückwärts weit in Durchlass (U_CE = −2 V): endliche Ströme und Kleinsignalwerte', () => {
+  it('Transistor rückwärts weit in Durchlass (U_CE = −2 V): endliche Ströme, U_BE steuert nichts mehr', () => {
+    const at = (UBE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, UBE, UCE: -2 }, C)
+    expect(at(0).gm).toBeGreaterThan(1)
     for (const UBE of [0.65, 0.9]) {
-      const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE, UCE: -2 }, C)
-      expect(Math.abs(s.j.C)).toBeLessThan(1e6)
-      expect(Number.isFinite(s.beta) && Number.isFinite(s.rBE)).toBe(true)
+      const s = at(UBE)
+      expect(Math.abs(s.j.C)).toBeLessThan(1e4)
+      expect(s.j.E).toBeLessThan(0)
+      // der Emitter sammelt nur: sein Übergang sperrt gegen den am Kollektor, g_m verschwindet
+      expect(Math.abs(s.gm)).toBeLessThan(0.1)
+      expect(bipolarUI.chart('betaF', s, s.params as never, C, { log: true }).note).toBe(m.noGain)
     }
   })
   it('MOSFET: Querschnitt ohne NaN, auch wenn der Drain in Durchlass liegt', () => {

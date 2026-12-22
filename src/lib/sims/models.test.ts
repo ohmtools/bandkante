@@ -228,6 +228,46 @@ describe('Bipolartransistor: Hinweise und Kennlinien', () => {
       last = s.j.C
     }
   })
+  it('ohne U_CE fließt kein Strom aus dem Kollektor, auch weit über U_D des BC-Übergangs', () => {
+    const devices: Partial<BipolarParams>[] = [
+      {},
+      { NE: 1e18, NB: 1e16, NC: 1e17 },
+      { NC: 1e18 },
+      { NB: 1e16, NC: 1e15, T: 420 },
+      { NE: 3e17, NB: 1e17, NC: 1e18, T: 250 },
+      { WB: 0.3e-4, tau0: 1e-8, NC: 1e14 },
+    ]
+    for (const type of ['npn', 'pnp'] as const)
+      for (const p of devices)
+        for (let UBE = 0.3; UBE < 0.905; UBE += 0.05) {
+          const s = (UCE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, ...p, type, UBE, UCE }, C, { quick: true })
+          const name = JSON.stringify({ ...p, type, UBE })
+          expect(s(0).j.C, name).toBeLessThan(0)
+          expect(s(0).j.E, name).toBeGreaterThan(0)
+          // beide Übergänge behalten die Differenz U_CE
+          for (const UCE of [-0.1, 0, 0.02, 0.1, 0.3]) expect(s(UCE).UjBE - s(UCE).UjBC, name).toBeCloseTo(UCE, 9)
+          // j_C steigt mit U_CE durchgehend, die Knotenregel gilt; invers sammelt der Emitter
+          const max = Math.abs(s(1).j.C)
+          let last = -Infinity
+          for (let i = -80; i <= 60; i++) {
+            const { j } = s(i / 40)
+            expect(j.C, `${name} ${i / 40}`).toBeGreaterThan(last - 1e-3 * max)
+            expectRel(j.B + j.C, j.E, 1e-9)
+            if (i <= -12) expect(j.E, `${name} ${i / 40}`).toBeLessThan(0)
+            last = Math.max(last, j.C)
+          }
+        }
+  })
+  it('die Stromgrenze lässt U_BE keine Lücke, auch bei kleinem und negativem U_CE', () => {
+    for (const p of [
+      { type: 'pnp' as const, NE: 9.093e18, WE: 5.798e-4, NB: 4.101e17, WB: 0.1092e-4, NC: 4.421e17, WC: 2.174e-4, tau0: 4.041e-8, T: 392.5, UCE: -0.02176 },
+      { type: 'pnp' as const, NE: 3.332e17, NB: 2.497e17, WB: 0.08754e-4, NC: 3.827e16, WC: 5.354e-4, tau0: 4.23e-7, UCE: -0.5626 },
+      { NB: 3e17, WB: 0.3e-4, NC: 1e17, UCE: -0.5 },
+    ]) {
+      const ok = Array.from({ length: 141 }, (_, i) => (violatedLimits('bipolar', { ...BIPOLAR_INITIAL, ...p, UBE: 0.2 + i * 0.005 } as unknown as Params, C).length === 0 ? '1' : '0')).join('')
+      expect(ok, JSON.stringify(p)).toMatch(/^1+0*$/)
+    }
+  })
   it('„Emitterdotierung“ nur, wenn sie schuld ist; der kleine Strom steht zuerst', () => {
     for (const p of [{ UBE: 0.3 }, { UBE: 0.3, NE: 1e20 }, { UBE: 0.3, type: 'pnp' as const }, { UCE: 0 }]) expect(hints(p), JSON.stringify(p)).not.toContain('emitterDoping')
     expect(hints({ NE: 1e17, NB: 1e17 })).toContain('emitterDoping')
