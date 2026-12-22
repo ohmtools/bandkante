@@ -62,6 +62,14 @@ describe('check values of the whole MOSFET', () => {
     const at = (UDS: number) => evaluateMosfet({ ...MOSFET_INITIAL, UDS }, C, { quick: true }).Ich
     expectRel((at(d) - at(0)) / d, (at(0) - at(-d)) / d, 0.01)
   })
+  it('the oxide sees the same field when source and drain only swap their names', () => {
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const p of [{ dox: 2e-7, UGS: 2.4, UDS: -0.55, UBS: 0 }, { dox: 2.6e-7, UGS: 2, UDS: -1, UBS: -0.5 }, { dox: 2.6e-7, UGS: -1, UDS: -0.5, UBS: -0.2 }]) {
+        const [a, b] = [p, { ...p, UGS: p.UGS - p.UDS, UDS: -p.UDS, UBS: p.UBS - p.UDS }].map((q) => evaluateMosfet({ ...MOSFET_INITIAL, type, ...q }, C))
+        for (const key of ['Eox', 'jG', 'CGB'] as const) if (b[key] !== 0) expectRel(a[key], b[key], 1e-6)
+      }
+    expect(violatedLimits('mosfet', { ...MOSFET_INITIAL, dox: 2e-7, UGS: 2.4, UDS: -0.55 }, C)).toContain('oxide')
+  })
   it('matches level 1 in strong inversion', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 2, UDS: 3 }, C)
     const a = 2 - s.Uth

@@ -261,7 +261,7 @@ export function evaluateMosfet(
     const VCB = UofX(x) - prm.UBS
     cross = crossSection(b, c, prm, UGB, UFB, VCB)
   }
-  const psiSource = surfacePotential(UGB - UFB, b.gamma, b.UT, 2 * b.phib - prm.UBS)
+  const psiSource = surfacePotential(UGB - UFB, b.gamma, b.UT, 2 * b.phib - prm.UBS + Math.min(prm.UDS, 0))
   const Uox = UGB - UFB - psiSource
   const Eox = Uox / prm.dox
   const jG =
