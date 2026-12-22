@@ -389,6 +389,20 @@ describe('n_i unter der kleinsten Zahl (k an der unteren Grenze)', () => {
     expectRel(j.UD, j.mat.Wg, 0.01)
     expect(j.j.total).toBe(0)
   })
+  it('die Niveaus und Dichten des Übergangs bleiben endlich, ohne Spannung liegen beide gleich', () => {
+    for (const c of [withChanges({ k: DEF.k.min }), withChanges({ q: DEF.q.max })])
+      for (const material of ['Si', 'Ge', 'GaAs', 'GaN'] as const)
+        for (const metal of [false, true])
+          for (const U of [-5, -0.3, 0, 0.3, 1])
+            for (const light of [0, 0.6]) {
+              const s = evaluateJunction({ ...JUNCTION_INITIAL, material, metal, U, light, hnu: 3.5 }, c)
+              const pr = s.profiles!
+              const name = JSON.stringify({ material, metal, U, light, k: c.k })
+              for (const f of ['n', 'p', 'WL', 'WV', 'WFn', 'WFp', 'E', 'phi'] as const) expect(allFinite(pr[f]), `${name} ${f}`).toBe(true)
+              // im Gleichgewicht liegt überall dasselbe Fermi-Niveau
+              if (U === 0 && light === 0) for (let i = 0; i < pr.x.length; i++) expect(Math.abs(pr.WFn[i] - pr.WFp[i]), name).toBeLessThan(1e-3)
+            }
+  })
 })
 
 describe('Halbleiter mit Licht und Spannung', () => {

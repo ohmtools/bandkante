@@ -554,11 +554,10 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   const sample = (k: number, x: number, n: number, p: number, psi: number, E: number, rho: number) =>
     sampleLn(k, x, Math.log(Math.max(n, 1e-300)), Math.log(Math.max(p, 1e-300)), psi, E, rho)
   // Minoritäten unter Sperr: am Rand der RLZ minor0·e^(U_j/U_T), nach außen mehr. minor0 + Überschuss
-  // ergäbe dort 0 (Auslöschung), ihr Quasi-Fermi-Niveau läge Elektronenvolt daneben.
-  const lnMinor = (minor0: number, ex: number) => {
-    const v = Math.log(Math.max(minor0 + ex, 0))
-    return s.Uj < 0 ? Math.max(v, Math.log(minor0) + s.Uj / UT) : Math.log(Math.max(minor0 + ex, 1e-300))
-  }
+  // ergäbe dort 0 (Auslöschung), ihr Quasi-Fermi-Niveau läge Elektronenvolt daneben. ln minor0 über
+  // ln n_i: mit k oder q an ihren Grenzen ist n_i² selbst 0
+  const lnMinor = (sd: Side, ex: number) =>
+    Math.max(Math.log(Math.max(sd.minor0 + ex, 0)), 2 * s.mat.lnNi - Math.log(sd.major0) + Math.min(0, s.Uj) / UT)
   // p-Seite (oder Metall): vom Kontakt bis zum Rand der RLZ
   // Im Metall gibt es keine Halbleiterdichten; beide Niveaus sind sein Fermi-Niveau, um U_j unter dem
   // des n-Gebiets
@@ -568,7 +567,7 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
     if (exP) {
       const local = edgeP - x
       const ex = interpLocal(exP.x, exP.ex, local)
-      sampleLn(i, x, lnMinor(s.p.minor0, ex), Math.log(s.p.major0 + ex), 0, 0, 0)
+      sampleLn(i, x, lnMinor(s.p, ex), Math.log(s.p.major0 + ex), 0, 0, 0)
     } else {
       sample(i, x, 0, 0, 0, 0, 0)
       pr.n[i] = 0
@@ -600,7 +599,7 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
     }
     // Boltzmann von den Rändern: n fällt zum p-Gebiet (Metall) hin, p steigt (n·p bleibt gleich)
     const lnN = Math.log(nEdgeN) - (barrier - psi) / UT
-    const lnP = prm.metal ? lnMinor(s.n.minor0, s.n.excess) + (barrier - psi) / UT : Math.log(pEdgeP) - psi / UT
+    const lnP = prm.metal ? lnMinor(s.n, s.n.excess) + (barrier - psi) / UT : Math.log(pEdgeP) - psi / UT
     sampleLn(per + i, x, lnN, lnP, psi, E, rho)
   }
   // n-Seite: vom Rand der RLZ bis zum Kontakt
@@ -608,7 +607,7 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
     const x = edgeN + (s.n.wNeutral * (i + 1)) / per
     // am Kontakt genau 0, auch wo x − edgeN auf- oder abgerundet knapp davor liegt
     const ex = i === per - 1 ? 0 : interpLocal(exN.x, exN.ex, x - edgeN)
-    sampleLn(per + nR + i, x, Math.log(s.n.major0 + ex), lnMinor(s.n.minor0, ex), barrier, 0, 0)
+    sampleLn(per + nR + i, x, Math.log(s.n.major0 + ex), lnMinor(s.n, ex), barrier, 0, 0)
   }
   // dieselbe Raumladung als Kästen: am Übergang trifft das Feld beider Seiten auf |E|max
   pr.blocks = [
