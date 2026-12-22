@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronDown, RotateCcw } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
@@ -154,6 +154,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const focused = useRef(false)
   const original = useRef(value)
   const [entry] = useState(liveEntry)
+  const [errorId, warningId] = [useId(), useId()]
   useEffect(() => {
     if (!focused.current) setText(shown(d, value))
   }, [d, value])
@@ -176,6 +177,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
         <span className="ml-auto flex items-center gap-2">
           <input
             aria-label={plainSub(name)}
+            aria-invalid={error !== null}
+            // The keyboard lifts the page by it too (keepFieldsAboveKeyboard).
+            aria-describedby={[error && errorId, warning && warningId].filter(Boolean).join(' ') || undefined}
             inputMode="text"
             autoComplete="off"
             autoCapitalize="off"
@@ -225,9 +229,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
           </Button>
         </span>
       </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p id={errorId} className="text-xs text-destructive">{error}</p>}
       {warning && (
-        <p className="flex items-start gap-1 text-xs text-warning">
+        <p id={warningId} className="flex items-start gap-1 text-xs text-warning">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
           <span><Sub text={warning} /></span>
         </p>
