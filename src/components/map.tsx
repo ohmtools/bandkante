@@ -20,18 +20,18 @@ import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params, SimUI } from '@/sims/types'
 
-type AxisDef = AxisCore & { key: string; label: string; short: string; sym: string; text: (v: number) => string }
+type AxisDef = AxisCore & { key: string; name: string; label: string; short: string; sym: string; text: (v: number) => string }
 
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const core = axisCore(sim, key, other)
   if (sim === 'bipolar' && key === 'UBC') {
-    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', sym: 'U_BC', text: (v) => `${formatNumber(sign * v)} V` }
+    return { ...core, key, name: `${m.axis.voltage} U_BC`, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', sym: 'U_BC', text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
   const q = shownQuantity(sp.quantity, sign < 0)
-  const short = `${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
-  const label = `${m.quantityNames[q] ?? key} ${short}`
-  return { ...core, key, label, short, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
+  const name = `${m.quantityNames[q] ?? key} ${QUANTITIES[q].text}`
+  const unit = fieldUnit(sp).unit
+  return { ...core, key, name, label: `${name} in ${unit}`, short: `${QUANTITIES[q].text} in ${unit}`, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
 
@@ -273,7 +273,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
           role="slider"
           tabIndex={0}
           aria-label={m.mapPoint}
-          aria-valuetext={plainSub(`${ax.label} ${ax.text(ax.get(params))}, ${ay.label} ${ay.text(ay.get(params))}`)}
+          aria-valuetext={plainSub(`${ax.name} ${ax.text(ax.get(params))}, ${ay.name} ${ay.text(ay.get(params))}`)}
           aria-valuenow={Math.round(px * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
