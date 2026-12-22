@@ -31,15 +31,24 @@ export function save(key: string, value: unknown, store = deviceStore) {
 }
 
 /**
- * Meldet, wenn ein anderer Tab einen dieser Werte ändert (oder den Speicher leert). Das Gelesene nie
+ * Meldet, wenn ein anderer Tab einen dieser Werte ändert (oder den Speicher leert). Eine Seite aus dem
+ * Verlauf (Zurück) lief inzwischen nicht und bekam die Meldungen nicht unbedingt (WebKit): dann auch,
+ * sonst überschriebe ihre nächste Änderung, was der andere Tab gespeichert hat. Das Gelesene nie
  * zurückschreiben: zwei Tabs mit verschiedenen Fassungen antworteten einander sonst endlos.
  */
 export function onOtherTab(keys: readonly string[], changed: () => void): () => void {
   const listen = (e: StorageEvent) => {
     if (e.key === null || keys.some((k) => e.key === PREFIX + k)) changed()
   }
+  const restored = (e: PageTransitionEvent) => {
+    if (e.persisted) changed()
+  }
   window.addEventListener('storage', listen)
-  return () => window.removeEventListener('storage', listen)
+  window.addEventListener('pageshow', restored)
+  return () => {
+    window.removeEventListener('storage', listen)
+    window.removeEventListener('pageshow', restored)
+  }
 }
 
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)

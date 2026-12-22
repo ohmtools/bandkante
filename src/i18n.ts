@@ -47,11 +47,19 @@ export function setLocale(next: Locale) {
   location.reload()
 }
 
-/** Ein anderer Tab hat die Sprache gewechselt (oder den Speicher geleert): mitziehen. */
+/**
+ * Ein anderer Tab hat die Sprache gewechselt (oder den Speicher geleert): mitziehen. Eine Seite aus dem
+ * Verlauf hat das womöglich verpasst (siehe `onOtherTab`).
+ */
 export function followLocaleOfOtherTabs() {
-  window.addEventListener('storage', (e) => {
-    if (e.key !== null && e.key !== KEY) return
+  const follow = () => {
     if (resolveLocale() !== locale) location.reload()
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === null || e.key === KEY) follow()
+  })
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) follow()
   })
 }
 
