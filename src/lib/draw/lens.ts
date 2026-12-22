@@ -1,5 +1,5 @@
 import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
-import { hasCarriers, type Frame, type FrameBlock } from '@/lib/frame'
+import { hasCarriers, oneFermiLevel, type Frame, type FrameBlock } from '@/lib/frame'
 import type { Dot } from '@/lib/particles'
 
 export type ShadowLine = { frame: Frame; color: string }
@@ -219,7 +219,7 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   ctx.strokeStyle = pal.fermi
   ctx.lineWidth = 2
   ctx.setLineDash([6, 4])
-  const same = frame.WFn.every((v, i) => Math.abs(v - frame.WFp[i]) < 1e-3)
+  const same = oneFermiLevel(frame)
   polyline(ctx, X, frame.WFn.map(y))
   ctx.stroke()
   if (!same) {

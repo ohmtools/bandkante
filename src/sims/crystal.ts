@@ -3,7 +3,7 @@ import { m } from '@/i18n'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
-import { frameAt, shownDensity } from '@/lib/frame'
+import { fermiDistance, frameAt, shownDensity } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
 import { crystalPlan } from '@/lib/plans'
 import { driftVelocity, materialAt, mobility } from '@/lib/physics/semiconductor'
@@ -157,7 +157,7 @@ export const crystalUI: SimUI<CrystalState> = {
       { q: 'p', v: shownDensity(f, 'p', u) },
       { q: 'E', v: frameAt(f, 'E', u) },
     ]
-    if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
+    if (lens === 'bands') out.push(fermiDistance(f, u))
     if (lens === 'densities' && s.lightOn) {
       // j_n = q·D_n·dn/dx from the shown frame, between the neighbours of the nearest grid point.
       const N = f.u.length - 1

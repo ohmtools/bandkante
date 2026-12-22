@@ -233,3 +233,10 @@ export function densityAt(fr: Frame, field: 'n' | 'p', u: number): number {
   const t = pos - i
   return Math.exp(log[i] * (1 - t) + log[i + 1] * t)
 }
+
+/** without current and light: one Fermi level for both carriers */
+export const oneFermiLevel = (f: Frame) => f.WFn.every((v, i) => Math.abs(v - f.WFp[i]) < 1e-3)
+
+export function fermiDistance(f: Frame, u: number): { q: string; v: number } {
+  return { q: oneFermiLevel(f) ? 'W_L\u00a0−\u00a0W_F' : 'W_L\u00a0−\u00a0W_Fn', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) }
+}

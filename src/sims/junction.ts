@@ -5,7 +5,7 @@ import { cv, type Constants } from '@/lib/constants'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawField } from '@/lib/draw/lens'
-import { frameAt, shownDensity, xToU, type Frame } from '@/lib/frame'
+import { fermiDistance, frameAt, shownDensity, xToU, type Frame } from '@/lib/frame'
 import { formatTrim } from '@/lib/format'
 import { junctionPlan } from '@/lib/plans'
 import { effectiveLength } from '@/lib/physics/semiconductor'
@@ -222,7 +222,7 @@ export const junctionUI: SimUI<JunctionState> = {
       { q: 'p', v: shownDensity(f, 'p', u) },
       { q: 'E', v: frameAt(f, 'E', u) },
     ]
-    if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
+    if (lens === 'bands') out.push(fermiDistance(f, u))
     if (lens === 'field') out.push({ q: 'ϱ', v: frameAt(f, 'rho', u) })
     return out
   },

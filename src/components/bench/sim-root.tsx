@@ -872,7 +872,7 @@ function useTimeRow(row: HTMLElement | null): TimeRow {
 function readValue(q: string, v: number): string {
   if (q === 'n' || q === 'p') return `${formatNumber(v)} cm⁻³`
   if (q === 'E') return formatWithUnits(v, QUANTITIES.E.units)
-  if (q === 'WL−WF') return `${formatNumber(v)} eV`
+  if (q.startsWith('W_L')) return `${formatNumber(v)} eV`
   if (q === 'ϱ') return `${formatNumber(v)} A·s/cm³`
   if (q === 'ψ_s') return `${formatNumber(v)} V`
   if (q.startsWith('j_')) return formatWithUnits(v, QUANTITIES.j.units)

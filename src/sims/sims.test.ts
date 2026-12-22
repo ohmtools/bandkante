@@ -6,6 +6,7 @@ import type { Palette } from '@/lib/draw/common'
 import { allowed } from '@/lib/limits'
 import { junctionU } from '@/lib/sims/common'
 import { bipolarUI } from '@/sims/bipolar'
+import { crystalUI } from '@/sims/crystal'
 import { junctionUI } from '@/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
 import type { Params, SimUI } from '@/sims/types'
@@ -37,6 +38,20 @@ describe('Constants', () => {
       const c = withChanges({ [d.key]: d.value * (d.value > 0 ? 1.3 : 0.7) })
       expect([values, charts].some((shown) => states.some((p) => shown(p, c) !== shown(p, C))), d.key).toBe(true)
     }
+  })
+})
+
+describe('Values at the read head', () => {
+  const symbols = (ui: SimUI<unknown>, patch: Params, lens: string) => {
+    const s = ui.evaluate({ ...ui.initial, ...patch }, C)
+    return ui.readout(s, ui.frame(s), 0.7, lens).map((r) => r.q.replace(/\u00a0/g, ' '))
+  }
+  it('name the Fermi level as the lens does: W_Fn as soon as the two part', () => {
+    const pn = junctionUI as SimUI<unknown>
+    expect(symbols(pn, { U: 0 }, 'bands')).toContain('W_L − W_F')
+    expect(symbols(pn, { U: -8 }, 'bands')).toContain('W_L − W_Fn')
+    expect(symbols(bipolarUI as SimUI<unknown>, {}, 'bands')).toContain('W_L − W_Fn')
+    expect(symbols(crystalUI as SimUI<unknown>, { light: 0.5 }, 'bands')).toContain('W_L − W_Fn')
   })
 })
 

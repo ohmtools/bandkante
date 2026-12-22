@@ -4,7 +4,7 @@ import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
-import { frameAt, shownDensity, type Frame } from '@/lib/frame'
+import { fermiDistance, frameAt, shownDensity, type Frame } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
 import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
@@ -185,7 +185,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     { q: 'n', v: shownDensity(f, 'n', u) },
     { q: 'p', v: shownDensity(f, 'p', u) },
     { q: 'E', v: frameAt(f, 'E', u) },
-    { q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) },
+    fermiDistance(f, u),
   ].slice(0, s ? 4 : 0),
   chart: (key, s, p, c, opts) => bipolarChart(key, s, P(p), c, opts.log),
   mapPairs: [
