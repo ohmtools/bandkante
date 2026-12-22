@@ -310,7 +310,11 @@ page.
   reloads) when the guide closes, gives way to another sidebar or the device is
   turned; so do the axes of the map and linear/log of each chart. Whoever
   changes something by hand while the sliders glide takes over: the guide
-  stops there.
+  stops there. While the measurement is not in view, a step with a chart has a
+  button that opens it there (an icon in the row of buttons on the card, where
+  the step is then "4/17" if there is no room; with its name in the sidebar);
+  closing the measurement leads back to the guide, unless another sidebar was
+  opened meanwhile.
 
 ## Formula for a value
 

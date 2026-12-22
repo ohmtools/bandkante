@@ -337,6 +337,7 @@ export const de = {
   guideLookDevice: 'das Bauelement',
   guideAtomDistance: 'Atomabstand',
   guideApply: 'Einstellen',
+  guideShowChart: 'Diagramm zeigen',
 
   constants: 'Konstanten',
   constantsHint:
@@ -707,6 +708,7 @@ export const en: Messages = {
   guideLookDevice: 'the device',
   guideAtomDistance: 'Atomic distance',
   guideApply: 'Apply',
+  guideShowChart: 'Show chart',
 
   constants: 'Constants',
   constantsHint:
