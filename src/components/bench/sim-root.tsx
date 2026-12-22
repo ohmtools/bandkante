@@ -1392,7 +1392,7 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
     const u = (frame.zones[1].u0 + frame.zones[1].u1) / 2
     return (
       <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${u * 100}%` }}>
-        {m.lightColour(`${formatTrim(Math.round(nm))} nm`, kind)}
+        <Computed formula="lambda" quantity="lambda" value={s.lambda} className="pointer-events-auto">{m.lightColour(`${formatTrim(Math.round(nm))} nm`, kind)}</Computed>
       </span>
     )
   }

@@ -188,7 +188,7 @@ those files.
   always whole, at least 8px inside the device.
 - A direct semiconductor in forward bias glows at the junction in the colour
   of W_g (dark red for GaAs, blue-violet for GaN) with the wavelength written
-  beside it; Si and Ge show heat instead.
+  beside it (it opens its formula); Si and Ge show heat instead.
 - The transistor's diffusion length is a quiet 1px arrow from the emitter
   side of the neutral base, broken with two strokes when much longer than the
   base; its value shows on hover and opens the formula.
