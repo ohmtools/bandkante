@@ -41,13 +41,22 @@ export function emptyProfiles(n: number): Profiles {
   return { x: f(), n: f(), p: f(), WL: f(), WV: f(), WFn: f(), WFp: f(), E: f(), phi: f(), rho: f() }
 }
 
-export type VoltageMap = { toU: (s: number) => number; toS: (U: number) => number; min: number; max: number }
+export type VoltageMap = {
+  toU: (s: number) => number
+  toS: (U: number) => number
+  /** like toS, but goes on beyond the ends of the slider */
+  toAxis: (U: number) => number
+  min: number
+  max: number
+}
 
 /** Slider position s from −1 to 1, 0 V in the middle: a·s^ka above, −b·|s|^kb below */
 export function voltageMap(a: number, ka: number, b: number, kb: number): VoltageMap {
+  const toAxis = (U: number) => (U >= 0 ? (U / a) ** (1 / ka) : -((-U / b) ** (1 / kb)))
   return {
     toU: (s) => (s >= 0 ? a * s ** ka : -b * (-s) ** kb),
-    toS: (U) => (U >= 0 ? Math.min(1, (U / a) ** (1 / ka)) : -Math.min(1, (-U / b) ** (1 / kb))),
+    toS: (U) => Math.max(-1, Math.min(1, toAxis(U))),
+    toAxis,
     min: -b,
     max: a,
   }

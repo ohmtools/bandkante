@@ -1372,6 +1372,25 @@ describe('MOSFET: marks, charts and formulas', () => {
       expect(drawn).toContain(false)
     }
   })
+  it('shadows of another material or band gap stand at their own voltage, beyond the axis not at all', () => {
+    const spec = (key: string, p: Record<string, unknown>, c = C) => {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, ...p }, c)
+      return junctionUI.chart(key, s, s.params as never, c, { log: true })
+    }
+    const wide = withChanges({ Wg_Si: 1.5 })
+    for (const key of ['iv', 'caps']) {
+      const at = (U: number, shadow: ChartSpec) => {
+        const html = renderToStaticMarkup(createElement(Chart, { spec: spec(key, { U }), shadows: [{ spec: shadow, color: 'teal' }] }))
+        const cx = (fill: string) => Number(html.match(new RegExp(`<circle cx="([\\d.]+)"[^>]*fill="${fill}"`))?.[1] ?? NaN)
+        return [cx('teal'), cx('var\\(--accent-red\\)')]
+      }
+      for (const U of [0.5, -4]) for (const shadow of [spec(key, { material: 'GaAs', ND: 1e16, U }), spec(key, { U }, wide)]) {
+        const [sh, own] = at(U, shadow)
+        expect(sh, `${key} ${U}`).toBeCloseTo(own, 6)
+      }
+      expect(at(0.5, spec(key, { material: 'GaAs', ND: 1e16, U: 1.2 }))[0], key).toBeNaN()
+    }
+  })
   it('guide lines: only inside the area, what lies outside is named below it; their text lies above the curves', () => {
     const show = (p: Record<string, unknown>) => {
       const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)

@@ -5,7 +5,7 @@ import type { Dot, Flash, Plan } from '@/lib/particles'
 import type { Region } from '@/lib/process'
 import type { QuantityKey } from '@/lib/quantities'
 import type { ShadowColor } from '@/lib/shadows'
-import type { Detected } from '@/lib/sims/common'
+import type { Detected, VoltageMap } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
 export type Params = Record<string, unknown>
@@ -123,6 +123,8 @@ export type Axis = {
   ticks?: { v: number; text: string }[]
   min?: number
   max?: number
+  // Where the scale depends on the material: a shadow of another one is moved to the same voltages.
+  map?: VoltageMap
 }
 
 export type ChartSpec = {

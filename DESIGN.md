@@ -225,7 +225,9 @@ those files.
 - Shadows: "Shadow" freezes the current settings (parameters and changed
   constants) as a new shadow; its curves lie under lens and chart as thin
   lines (1.5px) in its colour, dashed where the chart's own curve is dashed
-  (U_DSsat, n_i), its operating point as a dot. Never two with
+  (U_DSsat, n_i), its operating point as a dot. Where the voltage axis depends
+  on the band gap, a shadow of another material stands at its real voltages; what
+  lies beyond the axis is left out. Never two with
   the same settings (the button is greyed out then and a tap says so), at most
   six. The chevron beside it opens the list: per shadow a colour dot (tap:
   the seven colours grey `ring`, teal, green, amber, violet, blue, orange from

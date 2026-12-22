@@ -260,7 +260,7 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       }
       const here = { x: map.toS(prm.U), y: log ? Math.abs(s.j.total) : s.j.total }
       return {
-        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
+        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1, map },
         y: { label: `${m.axis.currentDensity} ${log ? '|j|' : 'j'} in A/cm²`, log },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         point: here,
@@ -288,7 +288,7 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         cd.push(ok ? Math.max(st.CD, 1e-15) : NaN)
       }
       return {
-        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
+        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1, map },
         y: { label: `${m.axis.capacitance} C′ in F/cm²`, log: true },
         series: [
           { x: xs, y: cs, color: 'field', width: 2, label: "C'_s" },

@@ -50,7 +50,16 @@ function sup(n: number): string {
 
 export type ChartShadow = { spec: ChartSpec; color: string }
 
-export function Chart({ spec, shadows = [], height = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
+function onAxisOf(spec: ChartSpec, sh: ChartShadow): ChartShadow {
+  const [to, from] = [spec.x.map, sh.spec.x.map]
+  if (!to || !from || (to.min === from.min && to.max === from.max)) return sh
+  const move = (x: number) => to.toAxis(from.toU(x))
+  const { series, point } = sh.spec
+  return { ...sh, spec: { ...sh.spec, series: series.map((s) => ({ ...s, x: s.x.map(move) })), point: point && { ...point, x: move(point.x) } } }
+}
+
+export function Chart({ spec, shadows: ownShadows = [], height = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
+  const shadows = ownShadows.map((sh) => onAxisOf(spec, sh))
   const clipId = 'clip' + useId().replace(/:/g, '')
   const box = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(260)
