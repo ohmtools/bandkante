@@ -283,7 +283,8 @@ page.
 - **Map of effects**: one menu "Axes" with the pairs of `mapPairs` ("N_B over
   U_CE", symbols only), the map (cases as light areas, each connected area
   labelled where it has most room around the name, horizontally if it fits,
-  else vertically, else not at all; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
+  else vertically, else not at all; a name the point covers moves aside
+  within its area and stays there until it is covered again; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
   with avalanche hatched; every other case has one fixed colour of four,
   `kind-wf-border` 24 %, `kind-tu-border` 26 %, `kind-s-border` 28 %,
   `kind-ue-border` 28 %, chosen so that areas that meet differ), the red point draggable and keyboard operable, the x

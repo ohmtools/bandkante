@@ -126,8 +126,21 @@ export const cellEdges = (n: number, pixels: number): number[] => Array.from({ l
 
 export type LabelSpot = { key: string; x: number; y: number; vertical: boolean; tw: number }
 
-/** Cells count from the bottom left, `x` and `y` are px from there; the largest areas come first */
-export function labelSpots(cells: string[], nx: number, ny: number, cw: number, ch: number, width: (key: string) => number, halfH: number): LabelSpot[] {
+export type Dot = { x: number; y: number; r: number }
+
+function gapToDot(s: LabelSpot, halfH: number, dot: Dot): number {
+  const [w, h] = s.vertical ? [halfH, s.tw / 2] : [s.tw / 2, halfH]
+  return Math.hypot(Math.max(0, Math.abs(dot.x - s.x) - w), Math.max(0, Math.abs(dot.y - s.y) - h)) - dot.r
+}
+
+/** px a moved name keeps from the point where there is room, or dragging on would push it cell by cell */
+const DODGE = 24
+
+/**
+ * Cells count from the bottom left, `x` and `y` are px from there; the largest areas come first. A name keeps its place
+ * from `before` (same cells, same size) until `dot` covers it, and also then if its area has no other room.
+ */
+export function labelSpots(cells: string[], nx: number, ny: number, cw: number, ch: number, width: (key: string) => number, halfH: number, dot?: Dot, before: LabelSpot[] = []): LabelSpot[] {
   const comp = new Int32Array(nx * ny).fill(-1)
   const groups: number[][] = []
   for (let s = 0; s < cells.length; s++) {
@@ -165,8 +178,8 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
     const tw = width(key)
     const cx = g.reduce((a, k) => a + (k % nx), 0) / g.length
     const cy = g.reduce((a, k) => a + Math.floor(k / nx), 0) / g.length
-    let best: { k: number; vertical: boolean; score: number; d: number } | null = null
-    for (const vertical of [false, true]) {
+    const options = (vertical: boolean) => {
+      const found: { spot: LabelSpot; score: number; d: number }[] = []
       const across = Math.ceil(halfH / (vertical ? cw : ch) - 0.5)
       for (const k of g) {
         const ix = k % nx
@@ -184,13 +197,22 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
         const room = (along - 0.5) * (vertical ? ch : cw) - tw / 2 - 4
         const side = (half(k, vertical) - 0.5) * (vertical ? cw : ch) - halfH
         if (room < 0 || side < 0) continue
-        const score = Math.min(room, side)
-        const d = (ix - cx) ** 2 + (iy - cy) ** 2
-        if (!best || score > best.score + 1e-9 || (Math.abs(score - best.score) <= 1e-9 && d < best.d)) best = { k, vertical, score, d }
+        found.push({ spot: { key, x: (ix + 0.5) * cw, y: (iy + 0.5) * ch, vertical, tw }, score: Math.min(room, side), d: (ix - cx) ** 2 + (iy - cy) ** 2 })
       }
-      if (best) break
+      return found.sort((p, q) => (Math.abs(p.score - q.score) > 1e-9 ? q.score - p.score : p.d - q.d))
     }
-    if (best) out.push({ key, x: ((best.k % nx) + 0.5) * cw, y: (Math.floor(best.k / nx) + 0.5) * ch, vertical: best.vertical, tw })
+    const covered = (s: LabelSpot) => dot !== undefined && gapToDot(s, halfH, dot) < 0
+    const kept = before.find((s) => s.key === key && comp[Math.floor(s.y / ch) * nx + Math.floor(s.x / cw)] === comp[g[0]])
+    if (kept && !covered(kept)) {
+      out.push(kept)
+      continue
+    }
+    const all = [options(false), options(true)]
+    const best = kept ?? (all[0][0] ?? all[1][0])?.spot
+    if (!best) continue
+    const free = (gap: number) => (o: { spot: LabelSpot }) => dot !== undefined && gapToDot(o.spot, halfH, dot) >= gap
+    const moved = covered(best) ? all.map((o) => o.find(free(DODGE)) ?? o.find(free(0))).find((o) => o !== undefined) : undefined
+    out.push(moved?.spot ?? best)
   }
   return out
 }

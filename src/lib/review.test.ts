@@ -35,7 +35,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, labelSpots, mapOrder, NX, NY, stepAxis } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, labelSpots, mapOrder, NX, NY, stepAxis, type Dot, type LabelSpot } from '@/lib/mapgrid'
 import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -997,6 +997,46 @@ describe('map: names of the areas', () => {
     const b = spots.find((s) => s.key === 'b')
     expect(b?.vertical).toBe(true)
     expect(labelSpots(cells, nx, ny, 10, 10, () => 500, 7)).toEqual([])
+  })
+  const one = grid(() => 'a')
+  const place = (cells: string[], tw: number, dot?: Dot, before?: LabelSpot[]) => labelSpots(cells, nx, ny, 10, 10, () => tw, 7, dot, before)
+  const covers = (dot: Dot, s: LabelSpot) => {
+    const [w, h] = s.vertical ? [7, s.tw / 2] : [s.tw / 2, 7]
+    return Math.hypot(Math.max(0, Math.abs(dot.x - s.x) - w), Math.max(0, Math.abs(dot.y - s.y) - h)) < dot.r
+  }
+  it('the point never covers a name while its area has other room', () => {
+    let before: LabelSpot[] = []
+    for (let y = 0; y <= 100; y += 5) {
+      for (let x = 0; x <= 200; x += 2) {
+        const dot = { x, y, r: 9 }
+        before = place(one, 60, dot, before)
+        expect(before).toHaveLength(1)
+        expect(covers(dot, before[0]), `${x}, ${y}`).toBe(false)
+      }
+    }
+  })
+  it('a name keeps its place until the point covers it, or it would jump about during a drag', () => {
+    const start = place(one, 60)
+    const pushed = place(one, 60, { x: start[0].x, y: start[0].y, r: 9 }, start)
+    expect(pushed[0]).not.toEqual(start[0])
+    const away = { x: 5, y: 5, r: 9 }
+    expect(place(one, 60, away, start)).toEqual(start)
+    expect(place(one, 60, away, pushed)).toEqual(pushed)
+    let before = start
+    let jumps = 0
+    for (let x = 0; x <= 200; x++) {
+      const next = place(one, 60, { x, y: start[0].y, r: 9 }, before)
+      if (next[0] !== before[0]) jumps++
+      before = next
+    }
+    expect(jumps).toBeGreaterThan(0)
+    expect(jumps).toBeLessThan(3)
+  })
+  it('without other room in its area a covered name stays where it is', () => {
+    const cells = grid((_, iy) => (iy >= 4 && iy <= 6 ? 'b' : ''))
+    const start = place(cells, 180)
+    expect(place(cells, 180, { x: 100, y: 55, r: 9 }, start)).toEqual(start)
+    expect(place(cells, 180, { x: 100, y: 55, r: 9 })).toEqual(start)
   })
 })
 

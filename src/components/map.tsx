@@ -13,7 +13,7 @@ import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore, type MapColor } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore, type LabelSpot, type MapColor } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -32,6 +32,17 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const name = `${m.quantityNames[q] ?? key} ${QUANTITIES[q].text}`
   const unit = fieldUnit(sp).unit
   return { ...core, key, name, label: `${name} in ${unit}`, short: `${QUANTITIES[q].text} in ${unit}`, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
+}
+
+function blank(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D): { W: number; H: number; dpr: number } {
+  const dpr = window.devicePixelRatio || 1
+  // The border of the box makes the canvas lower than `size.H`; a scaled picture would blur the edges.
+  const W = cv.clientWidth
+  const H = cv.clientHeight
+  cv.width = Math.round(W * dpr)
+  cv.height = Math.round(H * dpr)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  return { W, H, dpr }
 }
 
 export function MapPanel({ ui, axes, setAxes, params, setParams, constants, detected }: { ui: SimUI<unknown>; axes: [string, string]; setAxes: (a: [string, string]) => void; params: Params; setParams: (p: Params, o?: { commit?: boolean }) => void; constants: Constants; detected: Detected }) {
@@ -64,6 +75,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   }, [gridKey])
 
   const canvas = useRef<HTMLCanvasElement>(null)
+  const names = useRef<HTMLCanvasElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ W: 300, H: 260 })
   useEffect(() => {
@@ -85,17 +97,8 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
-    const dpr = window.devicePixelRatio || 1
-    // The border of the box makes the canvas lower than `size.H`; a scaled picture would blur the edges.
-    const W = cv.clientWidth
-    const H = cv.clientHeight
-    cv.width = Math.round(W * dpr)
-    cv.height = Math.round(H * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const { W, H, dpr } = blank(cv, ctx)
     const pal = readPalette()
-    ctx.clearRect(0, 0, W, H)
-    const cw = W / NX
-    const ch = H / NY
     const xs = cellEdges(NX, cv.width).map((x) => x / dpr)
     const ys = cellEdges(NY, cv.height).map((y) => y / dpr)
     const fills: Record<MapColor, string> = {
@@ -158,15 +161,25 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         ctx.stroke()
       }
     }
+  }, [cells, size, sim, theme])
+
+  const px = ax.toPos(ax.get(params), constants, mat)
+  const py = ay.toPos(ay.get(params), constants, mat)
+  const placed = useRef<{ cells: string[]; W: number; H: number; spots: LabelSpot[] } | null>(null)
+  useEffect(() => {
+    const cv = names.current
+    const ctx = cv?.getContext('2d')
+    if (!cv || !ctx) return
+    const { W, H } = blank(cv, ctx)
+    const pal = readPalette()
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
-    for (const spot of labelSpots(cells, NX, NY, cw, ch, (k) => ctx.measureText(labelOf(k)).width, 7)) {
-      const half = spot.vertical ? { w: 7, h: spot.tw / 2 } : { w: spot.tw / 2, h: 7 }
-      const r = { x0: spot.x - half.w, y0: H - spot.y - half.h, x1: spot.x + half.w, y1: H - spot.y + half.h }
-      if (placed.some((q) => r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1)) continue
-      placed.push(r)
+    const last = placed.current
+    const before = last && last.cells === cells && last.W === W && last.H === H ? last.spots : []
+    const spots = labelSpots(cells, NX, NY, W / NX, H / NY, (k) => ctx.measureText(labelOf(k)).width, 7, { x: px * W, y: py * H, r: 9 }, before)
+    placed.current = { cells, W, H, spots }
+    for (const spot of spots) {
       ctx.save()
       ctx.translate(spot.x, H - spot.y)
       if (spot.vertical) ctx.rotate(-Math.PI / 2)
@@ -177,10 +190,8 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       ctx.fillText(labelOf(spot.key), 0, 0)
       ctx.restore()
     }
-  }, [cells, size, sim, theme, labelOf])
+  }, [cells, size, theme, labelOf, px, py])
 
-  const px = ax.toPos(ax.get(params), constants, mat)
-  const py = ay.toPos(ay.get(params), constants, mat)
   // The pointer that drags: a second finger must not.
   const dragging = useRef<number | null>(null)
   const setFrom = (e: PointerEvent) => {
@@ -269,6 +280,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
           onPointerCancel={drop}
           onLostPointerCapture={drop}
         />
+        <canvas ref={names} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         <div
           role="slider"
           tabIndex={0}
