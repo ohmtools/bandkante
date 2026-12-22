@@ -13,7 +13,7 @@ import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore, type MapColor } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -33,10 +33,6 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const unit = fieldUnit(sp).unit
   return { ...core, key, name, label: `${name} in ${unit}`, short: `${QUANTITIES[q].text} in ${unit}`, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
-
-
-const NEUTRAL = new Set(['exhaustion', 'equilibrium', 'ideal', 'active', 'saturation', 'ohm'])
-const BREAKDOWN = new Set(['zener', 'zenerAvalanche', 'avalanche', 'thermal', 'punch', 'subDiode'])
 
 export function MapPanel({ ui, axes, setAxes, params, setParams, constants, detected }: { ui: SimUI<unknown>; axes: [string, string]; setAxes: (a: [string, string]) => void; params: Params; setParams: (p: Params, o?: { commit?: boolean }) => void; constants: Constants; detected: Detected }) {
   const sim = ui.sim
@@ -85,7 +81,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   }, [])
   const cells = useMemo(() => grid?.cells ?? [], [grid])
   const labelOf = useCallback((k: string) => (k === FORBIDDEN ? m.mapForbidden : (m.effects[`${sim}.${k}`]?.title ?? k)), [sim])
-  const keys = useMemo(() => Array.from(new Set(cells.filter(Boolean))), [cells])
   useEffect(() => {
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
@@ -103,9 +98,14 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const ch = H / NY
     const xs = cellEdges(NX, cv.width).map((x) => x / dpr)
     const ys = cellEdges(NY, cv.height).map((y) => y / dpr)
-    const others = [alpha(pal.lime, 0.24), alpha(pal.field, 0.26), alpha(pal.fermi, 0.28)]
-    const plain = keys.filter((x) => !NEUTRAL.has(x) && !BREAKDOWN.has(x) && x !== FORBIDDEN)
-    const color = (k: string) => (NEUTRAL.has(k) ? alpha(pal.ring, 0.22) : BREAKDOWN.has(k) ? alpha(pal.ho, 0.3) : others[plain.indexOf(k) % 3])
+    const fills: Record<MapColor, string> = {
+      neutral: alpha(pal.ring, 0.22),
+      breakdown: alpha(pal.ho, 0.3),
+      lime: alpha(pal.lime, 0.24),
+      teal: alpha(pal.field, 0.26),
+      violet: alpha(pal.fermi, 0.28),
+      blue: alpha(pal.el, 0.28),
+    }
     for (let i = 0; i < cells.length; i++) {
       const k = cells[i]
       if (!k) continue
@@ -129,7 +129,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         ctx.restore()
         continue
       }
-      ctx.fillStyle = color(k)
+      ctx.fillStyle = fills[CASE_COLORS[sim][k]]
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
       if (k === 'avalanche') {
         ctx.strokeStyle = alpha(pal.ho, 0.5)
@@ -177,7 +177,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       ctx.fillText(labelOf(spot.key), 0, 0)
       ctx.restore()
     }
-  }, [cells, keys, size, sim, theme, labelOf])
+  }, [cells, size, sim, theme, labelOf])
 
   const px = ax.toPos(ax.get(params), constants, mat)
   const py = ay.toPos(ay.get(params), constants, mat)

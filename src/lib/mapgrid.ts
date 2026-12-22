@@ -11,6 +11,58 @@ export const NY = 33
 
 export const FORBIDDEN = '-'
 
+export type MapColor = 'neutral' | 'breakdown' | 'lime' | 'teal' | 'violet' | 'blue'
+
+/** Colours of cases that meet in a map must differ (tests); neutral ones may meet, their names and borders tell them apart */
+export const CASE_COLORS: Record<Sim, Record<string, MapColor>> = {
+  crystal: {
+    exhaustion: 'neutral',
+    ohm: 'neutral',
+    saturation: 'neutral',
+    photonWeak: 'lime',
+    compensation: 'lime',
+    insulator: 'lime',
+    weakInjection: 'teal',
+    intrinsic: 'teal',
+    strongInjection: 'violet',
+    fieldLight: 'blue',
+    freezeout: 'blue',
+  },
+  junction: {
+    equilibrium: 'neutral',
+    ideal: 'neutral',
+    zener: 'breakdown',
+    zenerAvalanche: 'breakdown',
+    avalanche: 'breakdown',
+    thermal: 'breakdown',
+    solar: 'lime',
+    vanish: 'lime',
+    reverse: 'teal',
+    photodiode: 'violet',
+    recombination: 'violet',
+    strong: 'blue',
+    schottky: 'blue',
+    tunnel: 'blue',
+  },
+  bipolar: {
+    active: 'neutral',
+    saturation: 'neutral',
+    equilibrium: 'neutral',
+    avalanche: 'breakdown',
+    punch: 'breakdown',
+    cutoff: 'violet',
+    inverse: 'lime',
+  },
+  mosfet: {
+    saturation: 'neutral',
+    subDiode: 'breakdown',
+    pinch: 'lime',
+    swapped: 'teal',
+    cutoff: 'violet',
+    triode: 'blue',
+  },
+}
+
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
 
 /** Differences leave a remainder around 0 V (1.1·10⁻¹⁶ V), which the field and the link would show */

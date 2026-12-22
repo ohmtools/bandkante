@@ -35,7 +35,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { axisCore, cellEdges, computeMap, fillFromCoarse, labelSpots, mapOrder, NX, NY, stepAxis } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, labelSpots, mapOrder, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -932,6 +932,52 @@ describe('map: the area under the point', () => {
         expect(cell, `${u.sim} ${axes.join()} ${JSON.stringify(patch)}`).toBe(here)
       }
     }
+  }, 60_000)
+})
+
+describe('map: colours of the cases', () => {
+  const uis: SimUI<unknown>[] = [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]
+  const plain = (color: string | undefined) => color !== 'neutral' && color !== 'breakdown'
+  it('every case has its own fixed colour, so none is drawn in that of its neighbour', () => {
+    for (const { sim, initial } of uis) {
+      for (const e of EFFECTS[sim]) {
+        const key = MODELS[sim].detect(MODELS[sim].evaluate({ ...initial, ...(e.patch as object) }, C), C).case
+        expect(CASE_COLORS[sim][key], `${sim}.${key}`).toBeDefined()
+      }
+    }
+    const mosfet = Object.values(CASE_COLORS.mosfet).filter(plain)
+    expect(new Set(mosfet).size).toBe(mosfet.length)
+  })
+  it('areas that meet have different colours, whatever the axes', async () => {
+    const maps: [SimUI<unknown>, [string, string], Record<string, unknown>][] = [
+      [uis[0], ['T', 'NA'], {}],
+      [uis[0], ['light', 'hnu'], {}],
+      [uis[0], ['light', 'ND'], {}],
+      [uis[0], ['U', 'length'], { light: 0.3 }],
+      [uis[1], ['U', 'ND'], {}],
+      [uis[1], ['U', 'T'], { material: 'Ge' }],
+      [uis[1], ['U', 'light'], {}],
+      [uis[1], ['U', 'light'], { metal: true }],
+      [uis[1], ['ND', 'NA'], { U: 0.1 }],
+      [uis[2], ['UBE', 'UBC'], {}],
+      [uis[3], ['UGS', 'UDS'], {}],
+      [uis[3], ['UGS', 'NA'], {}],
+    ]
+    let met = 0
+    for (const [{ sim, initial }, axes, patch] of maps) {
+      let cells: string[] = []
+      await computeMap({ sim, axes, params: { ...initial, ...patch }, constants: C }, (x) => (cells = x), () => false, 1000)
+      cells.forEach((a, k) => {
+        if (a === FORBIDDEN) return
+        expect(CASE_COLORS[sim][a], `${sim}.${a}`).toBeDefined()
+        for (const b of [k % NX < NX - 1 ? cells[k + 1] : a, cells[k + NX] ?? a]) {
+          if (a === b || b === FORBIDDEN || !plain(CASE_COLORS[sim][a])) continue
+          met++
+          expect(CASE_COLORS[sim][b], `${sim} ${axes.join()}: ${a} beside ${b}`).not.toBe(CASE_COLORS[sim][a])
+        }
+      })
+    }
+    expect(met).toBeGreaterThan(100)
   }, 60_000)
 })
 

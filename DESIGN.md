@@ -284,8 +284,9 @@ page.
   U_CE", symbols only), the map (cases as light areas, each connected area
   labelled where it has most room around the name, horizontally if it fits,
   else vertically, else not at all; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
-  with avalanche hatched, others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
-  `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
+  with avalanche hatched; every other case has one fixed colour of four,
+  `kind-wf-border` 24 %, `kind-tu-border` 26 %, `kind-s-border` 28 %,
+  `kind-ue-border` 28 %, chosen so that areas that meet differ), the red point draggable and keyboard operable, the x
   value as a red pill at the top, "You are here" below. The map uses the same
   detection as the badge, computed in chunks so the bench stays responsive.
   The area under the point carries the name shown below, also at 0: an axis
