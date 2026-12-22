@@ -554,6 +554,11 @@ describe('semiconductor: hint about the minorities', () => {
     expect(hints({ material: 'Ge', ND: 1e18, NA: 1e18 })).not.toContain('minorities')
     expect(hints({ ND: 1e16, NA: 0.95e16 })).toContain('minorities')
   })
+  it('does not appear under light, where n·p is far above n_i²', () => {
+    for (const light of [0.01, 0.5]) expect(hints({ light })).not.toContain('minorities')
+    // photons below the band gap change nothing
+    expect(hints({ light: 0.5, hnu: 1 })).toContain('minorities')
+  })
 })
 
 describe('further cases without a K number', () => {

@@ -287,7 +287,7 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     else if (w > cv(c, 'thLong') * s.L) hints.push('longSample')
     hints.push('lifetime')
   }
-  if (prm.material !== 'SiO2' && eqCase !== 'intrinsic' && s.minority0 < cv(c, 'thMinor') * ni) hints.push('minorities')
+  if (prm.material !== 'SiO2' && !s.lightOn && eqCase !== 'intrinsic' && s.minority0 < cv(c, 'thMinor') * ni) hints.push('minorities')
   if (prm.material !== 'SiO2') {
     const dT = 5
     const a = crystalAtT(prm, c, prm.T - dT)
