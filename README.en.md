@@ -67,18 +67,18 @@ image.
 ## Deployment
 
 A release is started on GitHub: Actions → Release → “Run workflow”. `current` publishes the version
-in `package.json` or, if that one already has a release, the next patch version; `patch`, `minor` and
-`major` raise it first, and the workflow commits the new version to `main`. It runs the tests, sets
-the tag `v<version>`, builds `bandkante-<tag>.zip` and the image `ghcr.io/ohmtools/bandkante`
+in `package.json` or, if that one already has a release, the next patch version; `patch`, `minor`
+and `major` raise it first, and the workflow commits the new version to `main`. It runs the tests,
+sets the tag `v<version>`, builds `bandkante-<tag>.zip` and the image `ghcr.io/ohmtools/bandkante`
 (`<tag>`, `1.2`, `latest`) and then links a draft release in the summary of the run: write the
-description there and press “Publish release”. With `notes` (Markdown) the
-workflow publishes the release itself, with that text as its description; the field on GitHub holds
-only one line, a longer text comes from a file:
+description there and press “Publish release”. The field `notes` stays empty there: it drops line
+breaks, and a single line always ends as a draft. Markdown of several lines from a file is published
+by the workflow itself as the description:
 `gh workflow run release.yml -f version=minor -F notes=@notes.md` (no line breaks inside a
-paragraph, GitHub shows them). Never start with “Draft a new release” on the Releases
-page: releases are immutable, so the ZIP could no longer be attached. The image is available even
-before the release is published. For a subdirectory, set the repository variable `BASE_PATH`; the
-image still serves from `/`, so the proxy has to strip the prefix (Caddy: `handle_path`).
+paragraph, GitHub shows them). Never start with “Draft a new release” on the Releases page: releases
+are immutable, so the ZIP could no longer be attached. The image is available even before the
+release is published. For a subdirectory, set the repository variable `BASE_PATH`; the image still
+serves from `/`, so the proxy has to strip the prefix (Caddy: `handle_path`).
 
 The image contains only `dist/` and [static-web-server](https://static-web-server.net) on port 8080,
 runs as `nobody` and sends all headers itself (CSP, COOP/COEP/CORP, Permissions-Policy, caching; see
