@@ -33,13 +33,15 @@ export function getLocale(): Locale {
   return locale
 }
 
-export function setLocale(next: Locale) {
+/** false: the language stays, because without storage the reload would bring back the old one */
+export function setLocale(next: Locale): boolean {
   try {
     localStorage.setItem(KEY, next)
   } catch {
-    return // Without storage the reload would bring back the old language.
+    return false
   }
   location.reload()
+  return true
 }
 
 export function followLocaleOfOtherTabs() {
