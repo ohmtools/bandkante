@@ -1051,6 +1051,12 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
         expect(spec.point).toBeUndefined()
         expect(spec.note).toBe(m.noGain)
       }
+    // „β über f“ zeigt eine Verstärkung genau dann, wenn die Zeile eine nennt
+    for (const type of ['npn', 'pnp'])
+      for (const p of [{ UBE: 0.65, UCE: -0.5 }, { UBE: 0, UCE: 5 }, { UBE: -1, UCE: 5 }, { UBE: 0.65, UCE: 5 }]) {
+        const some = Number.isFinite(bipolarUI.rows(B({ ...p, type })).find((r) => r.quantity === 'B')!.value)
+        expect(bChart('betaF', { ...p, type }).guides).toHaveLength(some ? 2 : 0)
+      }
     // ein negativer Anteil, der am Kollektor ankommt, ist keiner
     expect(bipolarUI.rows(B({ UCE: 0 })).map((r) => r.value)).toEqual([NaN, NaN, NaN])
     expect(bipolarUI.rows(B({ UCE: 0.1 }))[0].value).toBeGreaterThan(0)

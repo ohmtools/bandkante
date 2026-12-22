@@ -14,6 +14,8 @@ export type Formula = {
   sub: string
   ref: string
   vars: FormulaVar[]
+  /** Summe, deren Glieder sich fast aufheben können: dann mit mehr Stellen eingesetzt (differenceDigits) */
+  difference?: true
   /**
    * pnp und pFET: dieselbe Formel mit den Zeichen der Löcher (bzw. des n-Substrats), wo die Zeichen
    * im Text stehen; die Größen der Legende spiegelt MIRROR in quantities.ts.
@@ -26,6 +28,15 @@ export function shownFormula(key: string, mirrored: boolean): Formula | undefine
   const f = FORMULAS[key]
   if (!f || !mirrored || !f.mirror) return f
   return { ...f, tex: f.mirror.tex, sub: f.mirror.sub ?? f.sub }
+}
+
+/**
+ * Stellen für eine Summe, deren Glieder sich fast aufheben: gerundet auf drei bliebe 0 oder ein
+ * Vielfaches des gezeigten Werts
+ */
+export function differenceDigits(terms: readonly number[], result: number): number {
+  const lost = Math.log10(Math.max(...terms.map(Math.abs)) / Math.abs(result))
+  return lost > 1 && Number.isFinite(lost) ? Math.min(9, 3 + Math.ceil(lost)) : 3
 }
 
 /**
@@ -246,11 +257,9 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
   // Die Ströme an den Klemmen: Knotenregel und Stromverstärkung
-  jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: lines('j_E', '=', '{jC}', '+ ({jB})'), ref: 'S. 190', vars: [c('jC'), c('jB')] },
-  jBdiff: { result: 'jB', tex: 'j_B = j_E - j_C', sub: lines('j_B', '=', '{jE}', '- ({jC})'), ref: 'S. 190', vars: [c('jE'), c('jC')] },
-  // bei großem B sind j_E und j_C auf drei Stellen gleich: eingesetzt käme 0 heraus
-  jBgain: { result: 'jB', tex: 'j_B = \\frac{j_C}{B}', sub: 'j_B = \\frac{{jC}}{{B}}', ref: 'S. 198', vars: [c('jC'), c('B')] },
-  jCdiff: { result: 'jC', tex: 'j_C = j_E - j_B', sub: lines('j_C', '=', '{jE}', '- ({jB})'), ref: 'S. 190', vars: [c('jE'), c('jB')] },
+  jEsum: { result: 'jE', difference: true, tex: 'j_E = j_C + j_B', sub: lines('j_E', '=', '{jC}', '+ ({jB})'), ref: 'S. 190', vars: [c('jC'), c('jB')] },
+  jBdiff: { result: 'jB', difference: true, tex: 'j_B = j_E - j_C', sub: lines('j_B', '=', '{jE}', '- ({jC})'), ref: 'S. 190', vars: [c('jE'), c('jC')] },
+  jCdiff: { result: 'jC', difference: true, tex: 'j_C = j_E - j_B', sub: lines('j_C', '=', '{jE}', '- ({jB})'), ref: 'S. 190', vars: [c('jE'), c('jB')] },
   jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot ({jB})', ref: 'S. 198', vars: [c('B'), c('jB')] },
   B: { result: 'B', tex: 'B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}', sub: 'B = \\frac{{jC}}{{jB}}', ref: 'S. 198, 205', vars: [c('jC'), c('jB')] },
   Bshort: {

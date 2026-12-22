@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C } from '@/lib/constants'
-import { fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
+import { differenceDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
 import { sanitize } from '@/lib/limits'
 import { evaluateMosfet, MOSFET_INITIAL } from '@/lib/sims/mosfet'
 import { expectRel } from '@/lib/test-utils'
@@ -110,21 +110,22 @@ describe('Formel zum Wert', () => {
       expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} statt ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
       seen.add(key)
     }
-    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda', 'jEsum', 'jBdiff', 'jBgain', 'jCdiff', 'jCgain'])
+    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda', 'jEsum', 'jBdiff', 'jCdiff', 'jCgain'])
       expect([...seen], key).toContain(key)
   })
 
-  it('auch gerundet: j_B ist bei großer Stromverstärkung keine Differenz zweier gleicher Zahlen', () => {
-    const digits = (x: number) => Number(x.toPrecision(3))
+  it('auch gerundet: die Knotenregel gibt den gezeigten Strom, auch wenn sich zwei Ströme fast aufheben', () => {
     for (const type of ['npn', 'pnp'] as const)
-      for (const WB of [0.5e-4, 1e-4, 3e-4]) {
-        const p = { ...bipolarUI.initial, type, UBE: 0.65, UCE: 5, WB }
+      for (const q of [{ UBE: 0 }, { UBE: 0.65, UCE: 5, WB: 0.5e-4 }, { UBE: 0.65, UCE: 0 }, { UBE: 0.5, UCE: 7, NC: 1e17 }, { UBE: -1 }, { UBE: 0.3 }]) {
+        const p = { ...bipolarUI.initial, type, ...q }
         const s = bipolarUI.evaluate(p, C)
         const v = bipolarUI.values(s, C) as Record<string, number>
-        const badge = bipolarUI.badges.find((b) => b.scalar === 'jB')!
-        const f = shownFormula(badgeFormula(badge, p, s), type === 'pnp')!
-        const got = valueOf(f, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, digits(x)])))
-        expectRel(got, v.jB, 0.1)
+        for (const b of bipolarUI.badges) {
+          const f = shownFormula(badgeFormula(b, p, s), type === 'pnp')!
+          const digits = f.difference ? differenceDigits(f.vars.map((x) => v[x.key]), v[f.result]) : 3
+          const got = valueOf(f, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number(x.toPrecision(digits))])))
+          expectRel(got, v[f.result], 0.1)
+        }
       }
   })
 

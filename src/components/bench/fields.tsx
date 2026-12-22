@@ -8,7 +8,7 @@ import { DEF, type Constants } from '@/lib/constants'
 import { parseRef } from '@/lib/effects'
 import { liveEntry } from '@/lib/entry'
 import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
-import { fillFormula, shownFormula } from '@/lib/formulas'
+import { differenceDigits, fillFormula, shownFormula } from '@/lib/formulas'
 import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
@@ -251,7 +251,7 @@ export function ValueField({
 }
 
 /** TeX für eine Zahl mit Einheit: 1{,}5 \cdot 10^{10}\,\mathrm{cm^{-3}} */
-export function texNumber(v: number, units?: readonly { label: string; factor: number }[]): string {
+export function texNumber(v: number, units?: readonly { label: string; factor: number }[], digits = 3): string {
   if (!Number.isFinite(v)) return '\\infty'
   const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
   const x = v / u.factor
@@ -262,15 +262,15 @@ export function texNumber(v: number, units?: readonly { label: string; factor: n
   if (x === 0) s = '0'
   else if (a >= 1e-3 && a < 1e5) {
     // ab 1 000 mit schmalem Abstand zwischen den Tausendern, wie überall (1 350)
-    const [int, frac] = String(Number(x.toPrecision(3))).split('.')
+    const [int, frac] = String(Number(x.toPrecision(digits))).split('.')
     s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
   }
   else {
     let e = Math.floor(Math.log10(a))
-    let mant = Number((x / 10 ** e).toPrecision(3))
+    let mant = Number((x / 10 ** e).toPrecision(digits))
     // 9,9996·10²⁰ rundet auf 10,0: eine Stelle weiter
     if (Math.abs(mant) >= 10) {
-      mant = Number((mant / 10).toPrecision(3))
+      mant = Number((mant / 10).toPrecision(digits))
       e += 1
     }
     s = `${String(mant).replace('.', dec)} \\cdot 10^{${e}}`
@@ -363,9 +363,10 @@ export function Computed({
   const name = m.quantityNames[shownQ] ?? quantity
   const text = children ?? fmtQ(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
+  const digits = f.difference ? differenceDigits(f.vars.map((v) => ctx.values[v.key]), result) : 3
   const sub = fillFormula(f, (k) => {
     const info = varInfo(k, ctx)
-    return info.value === undefined ? null : texNumber(info.value, info.units)
+    return info.value === undefined ? null : texNumber(info.value, info.units, digits)
   })
   // Die Formeln stehen mit Dezimalkomma ({,}), in beiden Sprachen
   const tex = f.tex

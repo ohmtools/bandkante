@@ -113,7 +113,7 @@ export const bipolarUI: SimUI<BipolarState> = {
   ],
   badges: [
     { scalar: 'jE', quantity: 'jE', formula: 'jEsum', at: 'left', prefix: 'j_E' },
-    { scalar: 'jB', quantity: 'jB', formula: (_, s) => (currentGain(s) > 10 ? 'jBgain' : 'jBdiff'), at: 'base', prefix: 'j_B' },
+    { scalar: 'jB', quantity: 'jB', formula: 'jBdiff', at: 'base', prefix: 'j_B' },
     // wo es kein B gibt (Zeile „–“), gilt nur die Knotenregel
     { scalar: 'jC', quantity: 'jC', formula: (_, s) => (Number.isFinite(currentGain(s)) ? 'jCgain' : 'jCdiff'), at: 'right', prefix: 'j_C' },
   ],
