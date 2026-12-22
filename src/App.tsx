@@ -1,5 +1,6 @@
 import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
 import { BrandName, Logo } from '@/components/brand'
@@ -115,7 +116,7 @@ function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: bo
       // Sideways the name gives way (BrandName), so only the logo counts.
       const brandWidth = short ? (brand.firstElementChild?.getBoundingClientRect().width ?? 0) : brand.offsetWidth
       // Their own width: the shell may just have moved them to a second row. Not `scrollWidth`, which
-      // counts the sliding indicator (index.css).
+      // counts the sliding indicator.
       const tabs = row.parentElement?.querySelector<HTMLElement>('[role=tablist]')
       const views = tabs ? tabs.offsetWidth + 1 + 2 * gap : 0
       const dividerWithMargins = 9
@@ -125,7 +126,8 @@ function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: bo
       const hang = -parseFloat(getComputedStyle(actions).marginRight)
       setLevel(pickTimeLevel(widths, headerRoom({ content, brand: brandWidth, views, gap, others: others + own, hang, wraps: !short }), short))
     }
-    const ro = new ResizeObserver(measure)
+    // Before the resized header is painted, or the tabs would lie under the buttons until React gets to it.
+    const ro = new ResizeObserver(() => flushSync(measure))
     for (const el of [row, actions, slot, ...Array.from(row.children)]) ro.observe(el)
     const speed = document.querySelector('[data-time-speed]')
     if (speed) ro.observe(speed)

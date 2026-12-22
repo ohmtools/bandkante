@@ -14,9 +14,3 @@
     overflow: hidden;
   }
 }
-
-/* When the tabs get narrower (short names), the sliding indicator sticks out for a moment. The shell would
-   count that as overhang, wrap the row and not measure again. */
-header [role='tablist'] {
-  overflow: clip;
-}
