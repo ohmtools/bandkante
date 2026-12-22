@@ -135,12 +135,14 @@ export function Thermometer({
   setParams,
   marks,
   horizontal = false,
+  yields = {},
 }: {
   sim: Sim
   params: Params
   setParams: SetParam
   marks: MarkSpec[]
   horizontal?: boolean
+  yields?: { celsius?: string; bulb?: string }
 }) {
   const sp = spec(sim, 'T')
   const T = params.T as number
@@ -176,8 +178,8 @@ export function Thermometer({
     <div className="flex min-h-0 flex-1 flex-col items-center">
       <span className="h-6 text-xs leading-6 text-muted-foreground">{m.temperature}</span>
       {field}
-      <span className="mt-1">{celsius}</span>
-      <div className="relative mt-3 flex min-h-24 w-full flex-1 justify-center">
+      <span className={cn('mt-1', yields.celsius)}>{celsius}</span>
+      <div className="relative mt-3 flex min-h-[72px] w-full flex-1 justify-center">
         <div aria-hidden className="absolute top-0 bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-full border border-ring bg-muted" />
         <Track
           vertical
@@ -196,7 +198,7 @@ export function Thermometer({
           {formatTrim(sp.min)}
         </span>
       </div>
-      <div aria-hidden className="mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText]" />
+      <div aria-hidden className={cn('mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText]', yields.bulb)} />
     </div>
   )
 }

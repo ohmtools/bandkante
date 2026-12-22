@@ -704,8 +704,8 @@ export function SimRoot(props: Props) {
     <BenchContext value={bench}>
       {wideLayout ? (
         <div className={cn('flex min-h-0 flex-1 gap-2 overflow-hidden pt-4 pb-3', GUTTER)}>
-          <aside aria-label={m.environment} className="flex w-[max(84px,5.125rem)] shrink-0 flex-col items-center gap-2">
-            <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} />
+          <aside aria-label={m.environment} className="flex w-[max(84px,5.125rem)] shrink-0 flex-col items-center gap-2 [container-type:size]">
+            <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} yields={yields} />
             <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
             <div className="mt-auto pt-2">{linkButtons}</div>
           </aside>
@@ -812,13 +812,15 @@ export function SimRoot(props: Props) {
 
 // The rows with text grow with the font, the pictures do not: the height all of it needs is a sum of rem and px, and with a
 // 16px font a window always has it (but the lowest ones with the guide's card).
-function benchYields(bench: 'wide' | 'compact' | 'compactGuide' | null): { dims?: string; badges?: string; lens?: string; device?: string; guide?: string } {
+function benchYields(bench: 'wide' | 'compact' | 'compactGuide' | null): { dims?: string; badges?: string; lens?: string; device?: string; guide?: string; celsius?: string; bulb?: string } {
   switch (bench) {
     case 'wide':
       return {
         dims: '[@container(height<calc(18rem+208px))]:hidden',
         badges: '[@container(height<calc(15.25rem+208px))]:hidden',
         lens: '[@container(height<calc(13.25rem+208px))]:hidden',
+        celsius: '[@container(height<calc(19.75rem+96px))]:hidden',
+        bulb: '[@container(height<calc(18.25rem+72px))]:hidden',
       }
     case 'compact':
       return {

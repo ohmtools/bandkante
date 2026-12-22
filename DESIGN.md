@@ -425,7 +425,9 @@ in I_D stands instead.
   In a low window from 600px on, the benches of the iPad and the desktop give
   way too (`benchYields`), by the height their rows need (a sum of rem and px):
   first the dimension row, then the badges, then the lens with its tabs, last
-  the padding of the guide card; the sources always stay in the picture.
+  the padding of the guide card; the sources always stay in the picture. In
+  the environment column the °C go first, then the bulb of the thermometer; its
+  track shrinks down to 72px and never lies on the tiles.
 - No step ever scrolls the page or the bench: device, lens and the guide card
   shrink before anything overflows (checked down to 500px window height),
   and the bench clips as a last resort.
