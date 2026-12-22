@@ -185,7 +185,8 @@ those files.
   npn/pnp, nFET/pFET) cross-fades the whole picture once.
 - The effect badge (pill with a red dot) sits where the effect arises: above
   the depletion zone, above the base, bottom left in the MOSFET;
-  always whole, at least 8px inside the device.
+  always whole, at least 8px inside the device. In a device under 64px high
+  (a phone sideways with the guide open) the MOSFET's E_ox badge gives way to it.
 - A direct semiconductor in forward bias glows at the junction in the colour
   of W_g (dark red for GaAs, blue-violet for GaN) with the wavelength written
   beside it (it opens its formula); Si and Ge show heat instead.

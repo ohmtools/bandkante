@@ -538,7 +538,7 @@ export const en: Messages = {
   lensField: 'Field and charge',
   lensDensities: 'Densities',
   lensCurrents: 'Currents',
-  lensCross: 'Across, under the gate',
+  lensCross: 'Across the gate',
   lensAlong: 'Along the channel',
   rlzStretched: 'Depletion zone stretched',
   notToScale: 'not to scale',

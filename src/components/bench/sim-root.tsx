@@ -993,7 +993,7 @@ function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null
   }, [wantTabs])
   const showTabs = wantTabs && fits
   return (
-    <div ref={row} className="relative flex min-w-0 items-center gap-3">
+    <div ref={row} className="relative flex min-w-0 items-center gap-3 short:max-[600px]:gap-1">
       {tabs !== null && (
         <div aria-hidden inert className="pointer-events-none invisible absolute top-0 left-0 size-0 overflow-hidden">
           <div ref={probe} className="w-max">
@@ -1184,7 +1184,7 @@ function DeviceOverlay({
   return (
     <div
       ref={box}
-      className="@container absolute inset-0 cursor-crosshair touch-none select-none"
+      className="absolute inset-0 [container-type:size] cursor-crosshair touch-none select-none"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -1416,7 +1416,8 @@ function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state:
   }
   if (ui.sim === 'mosfet') {
     return (
-      <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap">
+      // in einem sehr niedrigen Bauelement (Telefon quer mit der Karte der Anleitung) läge sie auf der Effekt-Plakette
+      <span className="absolute top-1 left-1/2 -translate-x-1/2 [@container(height<4rem)]:hidden rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap">
         <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(frame.scalars.Eox)} result={Math.abs((state as { Eox: number }).Eox)} />
       </span>
     )
