@@ -398,7 +398,7 @@ describe('pnp and pFET: mirrored symbols', () => {
   it('every formula with electron symbols has a mirrored version without them', () => {
     for (const [key, f] of Object.entries(FORMULAS)) {
       if (!carrier.test(f.tex)) continue
-      if (['UD', 'w', 'wS', 'EmaxReach', 'j', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
+      if (['UD', 'w', 'wS', 'EmaxReach', 'j', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'jEparts', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
       expect(f.mirror, key).toBeDefined()
       if (key !== 'Bshort') expect(carrier.test(f.mirror!.tex), key).toBe(false)
       else expect(f.mirror!.tex).not.toBe(f.tex)

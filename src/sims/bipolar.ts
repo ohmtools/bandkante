@@ -6,6 +6,7 @@ import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
 import { fermiDistance, frameAt, shownDensity, type Frame } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
+import { emitterFormula } from '@/lib/formulas'
 import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
@@ -71,6 +72,8 @@ export const bipolarUI: SimUI<BipolarState> = {
     jC: s.sign * s.j.C,
     jnE: s.sign * s.j.nE,
     jnC: s.sign * s.j.nC,
+    jpE: s.sign * s.j.pE,
+    jRLZ: s.sign * s.j.rek,
     B: s.B,
     gamma: s.gamma,
     alphaT: s.alphaT,
@@ -106,7 +109,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     { key: 'UCE', at: 'right', label: () => m.srcCE },
   ],
   badges: [
-    { scalar: 'jE', quantity: 'jE', formula: 'jEsum', at: 'left', prefix: 'j_E' },
+    { scalar: 'jE', quantity: 'jE', formula: (_, s) => emitterFormula(s), at: 'left', prefix: 'j_E' },
     { scalar: 'jB', quantity: 'jB', formula: 'jBdiff', at: 'base', prefix: 'j_B' },
     // Without a B (row "–") only the node rule holds.
     { scalar: 'jC', quantity: 'jC', formula: (_, s) => (Number.isFinite(currentGain(s)) ? 'jCgain' : 'jCdiff'), at: 'right', prefix: 'j_C' },

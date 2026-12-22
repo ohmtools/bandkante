@@ -5,6 +5,7 @@ import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
 import { fermiDistance, frameAt, shownDensity } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
+import { majorityFormula } from '@/lib/formulas'
 import { crystalPlan } from '@/lib/plans'
 import { driftVelocity, materialAt, mobility } from '@/lib/physics/semiconductor'
 import { CRYSTAL_U } from '@/lib/sims/common'
@@ -43,6 +44,8 @@ export const crystalUI: SimUI<CrystalState> = {
     NVT: s.mat.NV,
     n: s.eq.n,
     p: s.eq.p,
+    WLF: s.mat.Wg - s.eq.eta,
+    WFV: s.eq.eta,
     NDp: s.eq.NDp,
     NAm: s.eq.NAm,
     dnMean: s.meanExcess,
@@ -129,8 +132,8 @@ export const crystalUI: SimUI<CrystalState> = {
   rows: (s) => [
     // In the insulator n·p = n_i² would give 0²/0, so both come from the neutrality. Under light the lens shows more than
     // these equilibrium densities.
-    { quantity: s.lightOn ? 'n0' : 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
-    { quantity: s.lightOn ? 'p0' : 'p', formula: s.eq.n >= s.eq.p && s.eq.n > 0 ? 'pMin' : 'pMaj', value: s.eq.p },
+    { quantity: s.lightOn ? 'n0' : 'n', formula: s.eq.n >= s.eq.p ? majorityFormula('n', s.eq, s.mat.ni) : 'nMin', value: s.eq.n },
+    { quantity: s.lightOn ? 'p0' : 'p', formula: s.eq.n >= s.eq.p && s.eq.n > 0 ? 'pMin' : majorityFormula('p', s.eq, s.mat.ni), value: s.eq.p },
     { quantity: 'ni', formula: 'ni', value: s.mat.ni },
   ],
   marks: (s, c, key) => {

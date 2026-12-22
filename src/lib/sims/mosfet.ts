@@ -165,6 +165,8 @@ export type MosfetState = {
   phib: number
   /** the threshold uses it: its temperature dependence is in c_T */
   phib300: number
+  /** smallest voltage under a root of the threshold */
+  Umin: number
   gamma: number
   Ut0: number
   Uth: number
@@ -310,6 +312,7 @@ export function evaluateMosfet(
     CoxTotal,
     phib: b.phib,
     phib300: b.phib300,
+    Umin: b.Umin,
     gamma: b.gamma,
     Ut0: b.Ut0,
     Uth: ch.swapped ? UthFwd : ch.Uth,

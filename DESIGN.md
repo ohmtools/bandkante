@@ -330,7 +330,11 @@ It stays open while sliders move, also by their marks, and updates.
 
 The numbers filled in have three digits like everywhere, and more where three
 would give another result: in an exponent and in differences of nearly equal
-numbers (`filledDigits`).
+numbers (`filledDigits`). Where a difference would need more than five, the
+popover shows another form of the same quantity if there is one: n and p from
+the Fermi level when donors and acceptors cancel in the cold
+(`majorityFormula`), j_E from its parts when j_C and j_B cancel
+(`emitterFormula`).
 
 The numbers break into one line per term or factor, so that no formula scrolls
 sideways, not even at 360px (328px of room); a root over several lines is

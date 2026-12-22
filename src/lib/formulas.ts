@@ -1,4 +1,8 @@
+import type { Neutral } from '@/lib/physics/semiconductor'
+import type { BipolarState } from '@/lib/sims/bipolar'
 import type { MosfetState } from '@/lib/sims/mosfet'
+
+type Values = Readonly<Record<string, number>>
 
 export type FormulaVar = { key: string; kind: 'param' | 'const' | 'computed' }
 
@@ -10,8 +14,9 @@ export type Formula = {
   sub: string
   ref: string
   vars: FormulaVar[]
-  /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`): the quantities as large as its terms, `true`: all in the legend */
-  difference?: true | readonly string[]
+  /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`): the quantities as large as its terms, `true`: all in the legend.
+   * A function where factors, logarithms or exponents count too: half of Σ|x·∂f/∂x| over the numbers x */
+  difference?: true | readonly string[] | ((v: Values, result: number) => number)
   /** filled in with at least this many digits instead of three: rounded, a number in an exponent changes the result by a factor */
   digits?: number
   /** pnp and pFET: where symbols stand in the text itself; the legend is mirrored by MIRROR */
@@ -27,12 +32,14 @@ export function shownFormula(key: string, mirrored: boolean): Formula | undefine
 /** Digits for a sum whose terms nearly cancel: rounded to `digits`, 0 or a multiple of the shown value would remain */
 function differenceDigits(terms: readonly number[], result: number, digits: number): number {
   const lost = Math.log10(Math.max(...terms.map(Math.abs)) / Math.abs(result))
-  return lost > 0.3 && Number.isFinite(lost) ? Math.min(9, digits + Math.ceil(lost)) : digits
+  return lost > 0.3 && Number.isFinite(lost) ? Math.min(12, digits + Math.ceil(lost)) : digits
 }
 
-export function filledDigits(f: Formula, values: Readonly<Record<string, number>>, result: number): number {
+/** `values` with the constants */
+export function filledDigits(f: Formula, values: Values, result: number): number {
   const digits = f.digits ?? 3
   if (!f.difference) return digits
+  if (typeof f.difference === 'function') return differenceDigits([f.difference(values, result)], result, digits)
   const keys = f.difference === true ? f.vars.map((v) => v.key) : f.difference
   return differenceDigits(keys.map((key) => values[key]), result, digits)
 }
@@ -83,6 +90,7 @@ function gmNearFormula(sign: '' | '-', a: string, where: string, whereP: string)
   const b = `{${a}} - |{UDS}|`
   return {
     result: 'gm',
+    digits: 4,
     tex: tex(where),
     sub: `\\begin{aligned}g_m &= ${sign}{K} \\\\ &\\quad \\cdot \\bigl[F({${a}}) \\cdot F'({${a}}) \\\\ &\\quad - F(${b}) \\\\ &\\quad \\cdot F'(${b})\\bigr] \\\\ &\\quad \\cdot (1 + {lambdaM} \\cdot |{UDS}|) \\\\ F(u) &= 2 \\cdot {m} \\cdot {UT} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot {m} \\cdot {UT})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot {m} \\cdot {UT})}}\\end{aligned}`,
     ref: 'derived: S. 278, 299',
@@ -133,6 +141,22 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 49–53',
     vars: [c('NAm'), c('NDp'), c('ni')],
   },
+  nFermi: {
+    result: 'n',
+    difference: (v, n) => (v.WLF / v.kT) * n,
+    tex: 'n = N_L\\,e^{-(W_L-W_F)/kT}',
+    sub: lines('n', '=', '{NLT}', '\\cdot e^{-{WLF}/{kT}}'),
+    ref: 'S. 34–44',
+    vars: [c('NLT'), c('WLF'), c('kT')],
+  },
+  pFermi: {
+    result: 'p',
+    difference: (v, p) => (v.WFV / v.kT) * p,
+    tex: 'p = N_V\\,e^{-(W_F-W_V)/kT}',
+    sub: lines('p', '=', '{NVT}', '\\cdot e^{-{WFV}/{kT}}'),
+    ref: 'S. 34–44',
+    vars: [c('NVT'), c('WFV'), c('kT')],
+  },
   pMin: { result: 'p', tex: 'p = \\frac{n_i^2}{n}', sub: 'p = \\frac{({ni})^2}{{n}}', ref: 'S. 49–53', vars: [c('ni'), c('n')] },
   nMin: { result: 'n', tex: 'n = \\frac{n_i^2}{p}', sub: 'n = \\frac{({ni})^2}{{p}}', ref: 'S. 49–53', vars: [c('ni'), c('p')] },
   Dp: { result: 'Dp', tex: 'D_p = U_T\\,\\mu_p', sub: 'D_p = {UT} \\cdot {mup}', ref: 'S. 79, 92', vars: [c('UT'), c('mup')] },
@@ -143,13 +167,15 @@ export const FORMULAS: Record<string, Formula> = {
   taup: { result: 'taup', tex: '\\tau = \\frac{\\tau_0}{1+N/N_\\tau}', sub: '\\tau = \\frac{{tau0}}{1+{Nside}/{Ntau}}', ref: 'S. 84–92', vars: [p('tau0'), c('Nside'), k('Ntau')] },
   UD: {
     result: 'UD',
+    difference: (v) => 2 * v.UT,
     tex: 'U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}',
-    sub: lines('U_D', '=', '{UT}', '\\cdot \\ln\\frac{{pp0} \\cdot {nn0}}{({ni})^2}'),
+    sub: lines('U_D', '=', '{UT}', '\\cdot \\ln\\Bigl(\\frac{{pp0}}{({ni})^2}', '\\cdot {nn0}\\Bigr)'),
     ref: 'S. 116–119',
     vars: [c('UT'), c('pp0'), c('nn0'), c('ni')],
   },
   UDs: {
     result: 'UD',
+    difference: (v) => v.UT * (Math.abs(Math.log(v.NLT / v.nn0)) + 1),
     tex: 'U_D = \\Phi_B-\\frac{W_L-W_F}{q}',
     sub: 'U_D = {PhiB} - {UT} \\cdot \\ln\\frac{{NLT}}{{nn0}}',
     ref: 'S. 175–178',
@@ -197,8 +223,12 @@ export const FORMULAS: Record<string, Formula> = {
   // listed even if 0: in reverse, with light and in breakdown one of them carries the current
   j: {
     result: 'j',
+    difference: (v) => {
+      const diffusion = Math.abs((v.Dp * v.pEdge) / v.LpEff) + Math.abs((v.Dn * v.nEdge) / v.LnEff)
+      return (3 * v.q * diffusion + Math.abs(v.jRLZ) + Math.abs(v.jBR) + Math.abs(v.jT) + Math.abs(v.jph)) / 2
+    },
     tex: "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
-    sub: '\\begin{aligned} j &= \\frac{{q} \\cdot {Dp}}{{LpEff}} \\\\ &\\quad \\cdot ({pEdge}) \\\\ &\\quad + \\frac{{q} \\cdot {Dn}}{{LnEff}} \\\\ &\\quad \\cdot ({nEdge}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jT}) \\\\ &\\quad + ({jph}) \\end{aligned}',
+    sub: '\\begin{aligned} j &= \\frac{{q}}{{LpEff}} \\\\ &\\quad \\cdot {Dp} \\cdot ({pEdge}) \\\\ &\\quad + \\frac{{q}}{{LnEff}} \\\\ &\\quad \\cdot {Dn} \\cdot ({nEdge}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jT}) \\\\ &\\quad + ({jph}) \\end{aligned}',
     ref: 'S. 120–140, 189',
     vars: [k('q'), c('Dp'), c('pEdge'), c('LpEff'), c('Dn'), c('nEdge'), c('LnEff'), c('jRLZ'), c('jBR'), c('jT'), c('jph')],
   },
@@ -237,6 +267,16 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
   jEsum: { result: 'jE', difference: true, tex: 'j_E = j_C + j_B', sub: lines('j_E', '=', '{jC}', '+ ({jB})'), ref: 'S. 190', vars: [c('jC'), c('jB')] },
+  // the current of the base-collector junction alone, in reverse up to 10¹⁴ times as large, would cancel in the sum
+  jEparts: {
+    result: 'jE',
+    difference: true,
+    tex: 'j_E = j_{nE} + j_{pE} + j_{RLZ}',
+    sub: lines('j_E', '=', '{jnE}', '+ ({jpE})', '+ ({jRLZ})'),
+    ref: 'derived: S. 190',
+    vars: [c('jnE'), c('jpE'), c('jRLZ')],
+    mirror: { tex: 'j_E = j_{pE} + j_{nE} + j_{RLZ}' },
+  },
   jBdiff: { result: 'jB', difference: true, tex: 'j_B = j_E - j_C', sub: lines('j_B', '=', '{jE}', '- ({jC})'), ref: 'S. 190', vars: [c('jE'), c('jC')] },
   jCdiff: { result: 'jC', difference: true, tex: 'j_C = j_E - j_B', sub: lines('j_C', '=', '{jE}', '- ({jB})'), ref: 'S. 190', vars: [c('jE'), c('jB')] },
   jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot ({jB})', ref: 'S. 198', vars: [c('B'), c('jB')] },
@@ -274,7 +314,7 @@ export const FORMULAS: Record<string, Formula> = {
   CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },
   Uth: {
     result: 'Uth',
-    difference: ['Ut0', 'gammaBody'],
+    difference: (v) => (Math.abs(v.Ut0) + v.gammaBody * Math.sqrt(2 * v.phib300 + Math.abs(v.UBS)) + Math.abs(v.sigmaD * v.UDS) + Math.abs(v.cT) * v.T) / 2,
     // φ_b at 300 K: the temperature is in the last term c_T·(T − 300 K)
     tex: lines('U_{th}', '=', 'U_{t0}', '+\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)', '-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)'),
     sub: lines('U_{th}', '=', '{Ut0}', '+ {gammaBody}', '\\cdot \\bigl[\\sqrt{2 \\cdot {phib300} - ({UBS})}', '- \\sqrt{2 \\cdot {phib300}}\\bigr]', '- {sigmaD} \\cdot {UDS}', '+ ({cT}) \\cdot ({T} - 300\\,\\mathrm K)'),
@@ -369,8 +409,18 @@ FORMULAS.IDPrev = drainCurrentFormula({
   a: 'aRev',
   where: 'U_{th}(U_{BD},U_{SD})-U_{GD}',
 })
-// with source and drain swapped the shown threshold is the one at U_DS = 0
+// with a forward substrate the model does not let the voltage under the root fall below U_min
 for (const key of ['Uth', 'UthP']) {
+  const f = FORMULAS[key]
+  FORMULAS[`${key}Min`] = {
+    ...f,
+    tex: f.tex.replace(/2\\varphi_\{b,300\}[+-]U_\{BS\}/, 'U_{min}'),
+    sub: f.sub.replace(/2 \\cdot \{phib300\} [+-] \(\{UBS\}\)/, '{Umin}'),
+    vars: f.vars.map((v) => (v.key === 'UBS' ? k('Umin') : v)),
+  }
+}
+// with source and drain swapped the shown threshold is the one at U_DS = 0
+for (const key of ['Uth', 'UthP', 'UthMin', 'UthPMin']) {
   const f = FORMULAS[key]
   FORMULAS[`${key}0`] = { ...f, sub: f.sub.replace('({UDS})', '0').replace('{UDS}', '0'), vars: f.vars.filter((v) => v.key !== 'UDS') }
 }
@@ -392,12 +442,26 @@ FORMULAS.gmNearRev = gmNearFormula('-', 'aRev', 'U_{GD}-U_{th}(U_{BD},U_{SD})', 
 FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({aRev},\\,0)', vars: [c('aRev')] }
 FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({aRev},\\,0)', vars: [c('aRev')] }
 
+/** Needs more digits than a number in an exponent: then another form of the same quantity is easier to read */
+const cancels = (key: string, values: Values, result: number) => filledDigits(FORMULAS[key], values, result) > 5
+
+/** Majority density. Compensated and frozen out it is the tiny rest of N_D⁺ − N_A⁻, which no number of digits shows: from the Fermi level there */
+export function majorityFormula(carrier: 'n' | 'p', eq: Neutral, ni: number): string {
+  return cancels(`${carrier}Maj`, { NDp: eq.NDp, NAm: eq.NAm, ni }, eq[carrier]) ? `${carrier}Fermi` : `${carrier}Maj`
+}
+
+/** j_E from j_C and j_B, or from its parts where those two cancel; not in forward beyond U_D or in punch-through, where the bulk adds a current */
+export function emitterFormula({ j }: Pick<BipolarState, 'j'>): string {
+  const whole = Math.abs(j.nE + j.pE + j.rek - j.E) <= 1e-3 * Math.abs(j.E)
+  return whole && cancels('jEsum', { jC: j.C, jB: j.B }, j.E) ? 'jEparts' : 'jEsum'
+}
+
 export function drainCurrentKey(pfet: boolean, swapped: boolean): string {
   return `ID${pfet ? 'P' : ''}${swapped ? 'rev' : ''}`
 }
 
 /** Where the approximation for g_m is off by more than a tenth, the derivative is shown instead: right at the threshold K·(U_GS − U_th) would give 0 */
-export function mosfetFormulas(s: Pick<MosfetState, 'params' | 'a' | 'swapped' | 'K' | 'lambda' | 'm' | 'mat' | 'Ich' | 'gm'>): { Uth: string; UDSsat: string; gm: string; ID: string } {
+export function mosfetFormulas(s: Pick<MosfetState, 'params' | 'a' | 'swapped' | 'K' | 'lambda' | 'm' | 'mat' | 'Ich' | 'gm' | 'phib300' | 'Umin'>): { Uth: string; UDSsat: string; gm: string; ID: string } {
   const pfet = s.params.type === 'pfet'
   const rev = s.swapped
   const UDS = Math.abs(s.params.UDS)
@@ -406,7 +470,7 @@ export function mosfetFormulas(s: Pick<MosfetState, 'params' | 'a' | 'swapped' |
   const shown = Math.abs(s.gm)
   const gm = Math.abs(approx - shown) > 0.1 * shown ? 'gmNear' : region
   return {
-    Uth: `${pfet ? 'UthP' : 'Uth'}${rev ? '0' : ''}`,
+    Uth: `${pfet ? 'UthP' : 'Uth'}${2 * s.phib300 - s.params.UBS < s.Umin ? 'Min' : ''}${rev ? '0' : ''}`,
     UDSsat: rev ? (pfet ? 'UDSsatRevP' : 'UDSsatRev') : pfet ? 'UDSsatP' : 'UDSsat',
     gm: `${gm}${rev ? 'Rev' : ''}`,
     ID: drainCurrentKey(pfet, rev),
