@@ -232,7 +232,9 @@ those files.
   lines (1.5px) in its colour, dashed where the chart's own curve is dashed
   (U_DSsat, n_i), its operating point as a dot. Where the voltage axis depends
   on the band gap, a shadow of another material stands at its real voltages; what
-  lies beyond the axis is left out. Never two with
+  lies beyond the axis is left out. In the charts a shadow of the other type (npn/pnp,
+  nFET/pFET) stands mirrored on the axes of the current one, so that the magnitudes
+  compare (a pnp with U_CE = −5 V at +5 V); the lens shows it with its true signs. Never two with
   the same settings (the button is greyed out then and a tap says so), at most
   six. The chevron beside it opens the list: per shadow a colour dot (tap:
   the seven colours grey `ring`, teal, green, amber, violet, blue, orange from
