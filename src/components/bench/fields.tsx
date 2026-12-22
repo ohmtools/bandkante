@@ -320,12 +320,15 @@ export function Computed({
   formula,
   quantity,
   value,
+  result = value,
   children,
   className,
 }: {
   formula: string
   quantity: QuantityKey
   value: number
+  /** Ergebnis der Formel, wo `value` während eines Vorgangs gleitet: die eingesetzten Werte sind die des Zustands danach */
+  result?: number
   children?: ReactNode
   className?: string
 }) {
@@ -397,7 +400,7 @@ export function Computed({
         </div>
         <div className="flex items-baseline justify-between gap-2 border-t pt-2">
           <span className="text-xs text-muted-foreground">{m.result}</span>
-          <span className="font-mono font-medium">{fmtQ(value, quantity)}</span>
+          <span className="font-mono font-medium">{fmtQ(result, quantity)}</span>
         </div>
         <div>
           <div className="mb-1 text-xs text-muted-foreground">{m.legend}</div>

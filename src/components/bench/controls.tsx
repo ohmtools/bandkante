@@ -393,11 +393,11 @@ export function Source({
 }
 
 /** Plakette auf dem Draht: Strom (oder σ) mit Formel */
-export function Badge({ prefix, quantity, formula, value }: { prefix: string; quantity: QuantityKey; formula: string; value: number }) {
+export function Badge({ prefix, quantity, formula, value, result }: { prefix: string; quantity: QuantityKey; formula: string; value: number; result?: number }) {
   return (
     <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-ring bg-background px-2.5 font-mono text-xs whitespace-nowrap">
       <Tex math={prefix} />
-      <Computed formula={formula} quantity={quantity} value={value} className="leading-4" />
+      <Computed formula={formula} quantity={quantity} value={value} result={result} className="leading-4" />
     </span>
   )
 }

@@ -530,7 +530,7 @@ export function SimRoot(props: Props) {
     const v = shownScalar(proc.current, b.scalar, clock.t)
     return (
       <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
-        <Badge prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+        <Badge prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} result={values[b.scalar]} />
       </span>
     )
   })
@@ -734,7 +734,7 @@ export function SimRoot(props: Props) {
     <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
       {ui.badges.map((b) => {
         const v = shownScalar(proc.current, b.scalar, clock.t)
-        return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} />
+        return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} result={values[b.scalar]} />
       })}
     </div>
   ) : (
@@ -1401,7 +1401,7 @@ function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown
   if (ui.sim === 'mosfet') {
     return (
       <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap">
-        <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(frame.scalars.Eox)} />
+        <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(frame.scalars.Eox)} result={Math.abs((state as { Eox: number }).Eox)} />
       </span>
     )
   }
