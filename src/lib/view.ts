@@ -99,11 +99,11 @@ export function mosfetZones(s: MosfetState): DrawnZone[] {
 }
 
 export function crystalFrame(s: CrystalState): Frame {
-  return makeFrame(crystalZones(s), s.profiles, { j: s.j, sigma: s.sigma, excess: s.maxExcess })
+  return makeFrame(crystalZones(s), s.profiles, { j: s.j, sigma: s.sigma, excess: s.maxExcess, Wg: s.mat.Wg, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, eta: s.eq.eta, lnN: s.eq.lnN, lnP: s.eq.lnP, ionized: s.ionized, Dn: s.Dn, L: s.L / s.params.length })
 }
 
 export function junctionFrame(s: JunctionState): Frame {
-  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, Uj: s.Uj })
+  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, Uj: s.Uj, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, Ln: s.p.L / s.p.wNeutral, Lp: s.n.L / s.n.wNeutral })
 }
 
 export function bipolarFrame(s: BipolarState): Frame {
@@ -112,6 +112,8 @@ export function bipolarFrame(s: BipolarState): Frame {
     jB: s.sign * s.j.B,
     jC: s.sign * s.j.C,
     alphaT: s.alphaT,
+    lnNi: s.mat.lnNi,
+    L: s.LB / s.wB,
     // die Anteile und die Spannungen an den Übergängen für die Linse „Ströme“ (Konvention des npn)
     E: s.j.E,
     C: s.j.C,

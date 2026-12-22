@@ -2,7 +2,7 @@
 // gezeigten in den neuen Zustand, mit der Hauptzeit der Simulation (Lebensdauer, Laufzeit). Wo eine
 // echte Diffusion in der Zeit zählt (Speicherladung, Licht aus und an), kommen die Profile aus den
 // gespeicherten Lösungen. Das Bild ist eine reine Funktion der Simulationszeit t.
-import { frameAt as fieldAt, lerpFrame, type Frame } from '@/lib/frame'
+import { frameAt as fieldAt, lerpFrame, samePlace, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
 import { SNAP_POINTS, currentAt, snapAt, type Transient, type TransientStart } from '@/lib/transient'
 
@@ -33,9 +33,41 @@ export type Region = {
   major0: number
   minor0: number
   minorField: 'n' | 'p'
-  /** U_T: die Quasi-Fermi-Niveaus folgen den Dichten */
-  UT?: number
 }
+
+/** Anfang (am RLZ-Rand) und Ende eines Gebiets im Bild */
+function placeOf(r: Region, f: Frame): [number, number] {
+  const z = r.zone !== undefined ? f.zones[r.zone] : null
+  if (!z) return [r.u0, r.u1]
+  return r.reversed ? [z.u1, z.u0] : [z.u0, z.u1]
+}
+
+/** Minorität aus der Majorität: n·p = n_i² */
+const minorOf = (major: number, lnNi: number) => Math.exp(2 * lnNi - Math.log(Math.max(major, 1e-300)))
+
+/** Majorität eines Gebiets im Gleichgewicht: am Kontakt ist der Überschuss 0 */
+const majorAt = (f: Frame, r: Region) => fieldAt(f, r.minorField === 'n' ? 'p' : 'n', r.u1)
+
+/**
+ * Das Gleichgewicht gleitet mit dem Bild vom alten in das neue: n_i und die Ladung der Störstellen
+ * (Ausfrieren) im Logarithmus, daraus die Minorität
+ */
+function equilibriumAt(p: Process, r: Region, k: number): { minor: number; net: number } {
+  const from = majorAt(p.from, r)
+  const a = Math.max(from - minorOf(from, p.from.scalars.lnNi), 1e-300)
+  const b = Math.max(r.major0 - r.minor0, 1e-300)
+  const net = Math.exp(Math.log(a) * (1 - k) + Math.log(b) * k)
+  const lnNi = p.from.scalars.lnNi * (1 - k) + p.to.scalars.lnNi * k
+  return { minor: minorOf(net / 2 + Math.hypot(net / 2, Math.exp(lnNi)), lnNi), net }
+}
+
+/**
+ * Die gespeicherte Lösung rechnet mit dem Gleichgewicht des Endzustands, gezeigt wird ihr Überschuss
+ * über dem gleitenden: Injektion und Licht als Dichte, ein Mangel (vor einer gesperrten RLZ) als Anteil,
+ * sonst wäre er größer als das, was da ist, und W_F fiele um Dutzende eV.
+ */
+const withExcess = (ex: number, minor: number, minor0: number) => (ex >= 0 ? minor + ex : minor * Math.max(0, 1 + ex / Math.max(minor0, 1e-300)))
+const excessOf = (density: number, minor: number, minor0: number) => (density >= minor ? density - minor : (density / minor - 1) * minor0)
 
 /** Anteil am Ende eines Vorgangs, in dem die gespeicherte Lösung (logarithmisch) in den Endzustand übergeht */
 const BLEND = 0.15
@@ -77,8 +109,19 @@ export function zoneProgress(p: Process, t: number): number {
   return Math.min(1, Math.max(0, (u - a) / (b - a)))
 }
 
+/** Das zuletzt gerechnete Bild je Vorgang: Bauelement, Linse und Oberfläche fragen nach demselben */
+const lastShown = new WeakMap<Process, { t: number; frame: Frame }>()
+
 /** Das gezeigte Bild zur Zeit t */
 export function shownFrame(p: Process, t: number): Frame {
+  const last = lastShown.get(p)
+  if (last && last.t === t) return last.frame
+  const frame = frameOf(p, t)
+  lastShown.set(p, { t, frame })
+  return frame
+}
+
+function frameOf(p: Process, t: number): Frame {
   if (t >= p.duration) return p.to
   if (t <= 0 && !p.transient) return p.from
   const k = zoneProgress(p, t)
@@ -95,15 +138,14 @@ export function shownFrame(p: Process, t: number): Frame {
   // Gegen Ende geht die gespeicherte Lösung im Logarithmus in den Endzustand über: der Rest des
   // Abklingens springt sonst auf der logarithmischen Achse um Dekaden
   const w = blendAt(p, t)
+  // Die Temperatur gleitet als 1/T: dazu passt ln n_i ~ −W_g/(2kT), das geradlinig gleitet
+  const UT = 1 / base.scalars.perUT
+  const warms = p.from.scalars.perUT !== p.to.scalars.perUT
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
     if (!snap) continue
-    // Die Majorität im Gleichgewicht gleitet mit, wenn sie sich ändert (Ausfrieren, Eigenleitung): am
-    // Kontakt ist der Überschuss 0, dort steht sie im Bild davor
-    const major0 = r.major0 ** k * Math.max(fieldAt(p.from, r.minorField === 'n' ? 'p' : 'n', r.u1), 1e-300) ** (1 - k)
-    const z = r.zone !== undefined ? fr.zones[r.zone] : null
-    const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
-    const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
+    const eq = equilibriumAt(p, r, k)
+    const [u0, u1] = placeOf(r, fr)
     const N = fr.u.length
     for (let i = 0; i < N; i++) {
       const u = fr.u[i]
@@ -115,26 +157,33 @@ export function shownFrame(p: Process, t: number): Frame {
       const a = Math.floor(pos)
       const b = Math.min(SNAP_POINTS - 1, a + 1)
       const ex = snap[a] + (snap[b] - snap[a]) * (pos - a)
-      // Unter Sperr ist der Überschuss am RLZ-Rand fast −minor0: die Summe löscht sich zu 0 (oder
-      // Rundungsrauschen) aus, die Dichte fiele um Dutzende Dekaden und W_F um viele eV. Untergrenze:
-      // die kleinere der beiden stationären Dichten davor und danach (dazwischen liegt die Lösung)
-      const minorField = r.minorField
-      const floor = Math.max(Math.min(p.from[minorField][i], p.to[minorField][i]), 1e-300)
-      const minorT = Math.max(r.minor0 + ex, floor)
-      const majorT = Math.max(major0 + ex, 1e-300)
+      // dieselbe Stelle des Gebiets in den Bildern davor und danach
+      const a0 = samePlace(p.from.zones, fr.zones, u)
+      const b0 = samePlace(p.to.zones, fr.zones, u)
+      // Untergrenze: die kleinere der beiden stationären Dichten (dazwischen liegt die Lösung). Am
+      // gesperrten Rand löscht sich die Summe zu 0 oder Rundungsrauschen aus
+      const floor = Math.min(fieldAt(p.from, r.minorField, a0), fieldAt(p.to, r.minorField, b0))
+      const minorT = Math.max(withExcess(ex, eq.minor, r.minor0), floor)
+      const majorT = eq.net + minorT
       const nT = r.minorField === 'n' ? minorT : majorT
       const pT = r.minorField === 'n' ? majorT : minorT
       const nB = Math.max(base.n[i], 1e-300)
       const pB = Math.max(base.p[i], 1e-300)
-      const n = Math.exp((1 - w) * Math.log(nT) + w * Math.log(nB))
-      const pp = Math.exp((1 - w) * Math.log(pT) + w * Math.log(pB))
-      fr.n[i] = n
-      fr.p[i] = pp
-      // Die Quasi-Fermi-Niveaus folgen den Dichten: W_Fn = W_L − U_T·ln(N_L/n) bei festem W_L
-      if (r.UT) {
-        fr.WFn[i] = base.WFn[i] + r.UT * Math.log(n / nB)
-        fr.WFp[i] = base.WFp[i] - r.UT * Math.log(pp / pB)
+      // Verhältnis zum gleitenden Bild, im Logarithmus
+      const dn = (1 - w) * (Math.log(Math.max(nT, 1e-300)) - Math.log(nB))
+      const dp = (1 - w) * (Math.log(Math.max(pT, 1e-300)) - Math.log(pB))
+      fr.n[i] = nB * Math.exp(dn)
+      fr.p[i] = pB * Math.exp(dp)
+      // Die Quasi-Fermi-Niveaus folgen den Dichten: W_Fn = W_L − U_T·ln(N_L/n) bei festem W_L. Ändert sich
+      // die Temperatur, gleitet der Logarithmus, (W_L − W_Fn)/U_T, statt des Niveaus
+      const level = (edge: 'WL' | 'WV', F: 'WFn' | 'WFp') => {
+        if (!warms) return base[F][i]
+        const ya = (fieldAt(p.from, F, a0) - fieldAt(p.from, edge, a0)) * p.from.scalars.perUT
+        const yb = (fieldAt(p.to, F, b0) - fieldAt(p.to, edge, b0)) * p.to.scalars.perUT
+        return (1 - w) * (base[edge][i] + UT * (ya + (yb - ya) * k)) + w * base[F][i]
       }
+      fr.WFn[i] = level('WL', 'WFn') + UT * dn
+      fr.WFp[i] = level('WV', 'WFp') - UT * dp
     }
   }
   const jT = currentAt(p.transient, Math.max(0, t))
@@ -171,24 +220,23 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
   if (!tr || t >= p.duration) return undefined
   const tt = Math.max(0, t)
   const w = blendAt(p, tt)
+  const base = w > 0 ? lerpFrame(p.from, p.to, zoneProgress(p, tt)) : null
   const snaps: Record<string, Float64Array> = {}
   for (const r of p.regions) {
     const snap = snapAt(tr, r.key, tt)
     if (!snap) continue
-    if (w <= 0) {
+    if (!base) {
       snaps[r.key] = snap
       continue
     }
-    // Wie in shownFrame: gegen Ende im Logarithmus der Dichte zum Endzustand hin (die Zonen stehen
-    // dann schon praktisch am Ziel)
-    const z = r.zone !== undefined ? p.to.zones[r.zone] : null
-    const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
-    const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
+    // Wie in shownFrame: gegen Ende im Logarithmus der Dichte zum gleitenden Bild hin
+    const eq = equilibriumAt(p, r, zoneProgress(p, tt))
+    const shown = minorityIn(base, r)
     const out = new Float64Array(snap.length)
     for (let k = 0; k < snap.length; k++) {
-      const a = Math.max(r.minor0 + snap[k], 1e-300)
-      const b = Math.max(fieldAt(p.to, r.minorField, u0 + ((u1 - u0) * k) / (snap.length - 1)), 1e-300)
-      out[k] = Math.exp((1 - w) * Math.log(a) + w * Math.log(b)) - r.minor0
+      const a = Math.max(withExcess(snap[k], eq.minor, r.minor0), 1e-300)
+      const b = Math.max(shown(k / (snap.length - 1)), 1e-300)
+      out[k] = excessOf(Math.exp((1 - w) * Math.log(a) + w * Math.log(b)), eq.minor, r.minor0)
     }
     snaps[r.key] = out
   }
@@ -196,24 +244,26 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
 }
 
 /**
- * Der Anfang aus dem Bild selbst: der Überschuss ist die gezeigte Dichte über dem Gleichgewicht des
- * neuen Zustands. Das Bild liegt auf einem Raster: zwischen dem Rand der RLZ und dem ersten Punkt im
- * Gebiet gilt dessen Wert (sonst mischte sich die Dichte der RLZ hinein), dazwischen linear, wie die
- * gespeicherte Lösung (am gesperrten Rand ist die Dichte praktisch 0, ihr Logarithmus zöge alles mit).
+ * Die Minorität eines Bilds über der Lage in einem Gebiet (0 am Rand der RLZ, 1 am Kontakt). Das Bild
+ * liegt auf einem Raster: zwischen dem Rand der RLZ und dem ersten Punkt im Gebiet gilt dessen Wert
+ * (sonst mischte sich die Dichte der RLZ hinein), dazwischen linear, wie die gespeicherte Lösung (am
+ * gesperrten Rand ist die Dichte praktisch 0, ihr Logarithmus zöge alles mit).
  */
+function minorityIn(f: Frame, r: Region): (s: number) => number {
+  const N = f.u.length - 1
+  const [u0, u1] = placeOf(r, f)
+  const lo = Math.ceil(Math.min(u0, u1) * N - 1e-9) / N
+  const hi = Math.floor(Math.max(u0, u1) * N + 1e-9) / N
+  return (s) => interp(f.u, f[r.minorField], Math.max(lo, Math.min(hi, u0 + (u1 - u0) * s)))
+}
+
+/** Der Anfang aus dem Bild selbst: der Überschuss ist die gezeigte Dichte über ihrem Gleichgewicht am Kontakt */
 function startFromFrame(fr: Frame, regions: readonly Region[], j: number, uj?: number): TransientStart {
   const snaps: Record<string, Float64Array> = {}
-  const N = fr.u.length - 1
   for (const r of regions) {
-    const z = r.zone !== undefined ? fr.zones[r.zone] : null
-    const u0 = z ? (r.reversed ? z.u1 : z.u0) : r.u0
-    const u1 = z ? (r.reversed ? z.u0 : z.u1) : r.u1
-    const lo = Math.ceil(Math.min(u0, u1) * N - 1e-9) / N
-    const hi = Math.floor(Math.max(u0, u1) * N + 1e-9) / N
-    snaps[r.key] = Float64Array.from({ length: SNAP_POINTS }, (_, k) => {
-      const u = u0 + ((u1 - u0) * k) / (SNAP_POINTS - 1)
-      return interp(fr.u, fr[r.minorField], Math.max(lo, Math.min(hi, u))) - r.minor0
-    })
+    const minor = minorOf(majorAt(fr, r), fr.scalars.lnNi)
+    const shown = minorityIn(fr, r)
+    snaps[r.key] = Float64Array.from({ length: SNAP_POINTS }, (_, k) => excessOf(shown(k / (SNAP_POINTS - 1)), minor, r.minor0))
   }
   return { snaps, j, uj }
 }

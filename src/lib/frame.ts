@@ -95,7 +95,7 @@ export function makeFrame(zones: DrawnZone[], pr: Profiles | null, scalars: Reco
     if (!pr) continue
     const x = uToX(zones, u[i])
     for (const k of FIELDS) {
-      if (LOG.has(k)) f[k][i] = Math.exp(sampleAt(pr.x, logArr(pr, k), x))
+      if (LOG.has(k)) f[k][i] = Math.exp(sampleAt(pr.x, logOf(pr[k]), x))
       else f[k][i] = sampleAt(pr.x, pr[k], x)
     }
   }
@@ -104,8 +104,8 @@ export function makeFrame(zones: DrawnZone[], pr: Profiles | null, scalars: Reco
 }
 
 const logCache = new WeakMap<Float64Array, Float64Array>()
-function logArr(pr: Profiles, k: 'n' | 'p' | Field): Float64Array {
-  const a = pr[k]
+/** Der Logarithmus einer Dichte, einmal gerechnet: ein Vorgang braucht ihn in jedem Bild */
+function logOf(a: Float64Array): Float64Array {
   let l = logCache.get(a)
   if (!l) {
     l = a.map((v) => Math.log(Math.max(v, 1e-300)))
@@ -119,14 +119,24 @@ export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
   if (k <= 0) return a
   if (k >= 1) return b
   const N = a.u.length
-  const out = { zones: lerpZones(a.zones, b.zones, k), u: b.u, scalars: {} as Record<string, number> } as Frame
+  const zones = lerpZones(a.zones, b.zones, k)
+  const out = { zones, u: b.u, scalars: {} as Record<string, number> } as Frame
+  // Wandert ein Rand, zählt die Lage im Gebiet, nicht die im Bild: sonst krümmten sich Bänder und
+  // Potential neben dem Rand, an dem Feld und Ladung gerade enden
+  const moves = zones !== b.zones && a.zones.some((z, i) => z.u0 !== b.zones[i].u0 || z.u1 !== b.zones[i].u1)
+  const pa = moves ? b.u.map((u) => samePlace(a.zones, zones, u) * (N - 1)) : null
+  const pb = moves ? b.u.map((u) => samePlace(b.zones, zones, u) * (N - 1)) : null
   for (const f of FIELDS) {
+    const log = LOG.has(f)
+    const A = log ? logOf(a[f]) : a[f]
+    const B = log ? logOf(b[f]) : b[f]
     const arr = new Float64Array(N)
-    const A = a[f]
-    const B = b[f]
-    if (LOG.has(f)) {
-      for (let i = 0; i < N; i++) arr[i] = Math.exp(Math.log(Math.max(A[i], 1e-300)) * (1 - k) + Math.log(Math.max(B[i], 1e-300)) * k)
-    } else for (let i = 0; i < N; i++) arr[i] = A[i] + (B[i] - A[i]) * k
+    for (let i = 0; i < N; i++) {
+      const va = pa ? between(A, pa[i]) : A[i]
+      const vb = pb ? between(B, pb[i]) : B[i]
+      const v = va + (vb - va) * k
+      arr[i] = log ? Math.exp(v) : v
+    }
     out[f] = arr
   }
   out.blocks = lerpBlocks(a.blocks, b.blocks, k)
@@ -136,6 +146,31 @@ export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
     out.scalars[key] = va === undefined || !Number.isFinite(va) ? vb : va + (vb - va) * k
   }
   return out
+}
+
+/** Wert zwischen zwei Stützstellen, `pos` in Stützstellen */
+function between(a: Float64Array, pos: number): number {
+  const i = Math.min(a.length - 2, Math.floor(pos))
+  return a[i] + (a[i + 1] - a[i]) * (pos - i)
+}
+
+/**
+ * Welche Stelle eines Bilds mit den Gebieten `zones` der Stelle u im gezeigten Bild entspricht: dieselbe
+ * Lage im selben Gebiet. Neben einer RLZ zählen nur Stützstellen im Gebiet selbst (dazwischen mischte
+ * sich die Dichte der RLZ hinein, die um Dutzende Dekaden abfällt).
+ */
+export function samePlace(zones: readonly DrawnZone[], shown: readonly DrawnZone[], u: number): number {
+  if (zones.length !== shown.length) return u
+  let i = 0
+  while (i < shown.length - 1 && u > shown[i].u1) i++
+  const z = zones[i]
+  const span = shown[i].u1 - shown[i].u0
+  const at = z.u0 + (span > 0 ? Math.min(1, Math.max(0, (u - shown[i].u0) / span)) : 0) * (z.u1 - z.u0)
+  if (z.kind === 'rlz') return at
+  const N = FRAME_POINTS - 1
+  const lo = Math.ceil(z.u0 * N - 1e-9) / N
+  const hi = Math.floor(z.u1 * N + 1e-9) / N
+  return lo <= hi ? Math.min(hi, Math.max(lo, at)) : at
 }
 
 function lerpZones(a: DrawnZone[], b: DrawnZone[], k: number): DrawnZone[] {

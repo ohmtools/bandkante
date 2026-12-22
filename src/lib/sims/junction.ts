@@ -606,7 +606,8 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   // n-Seite: vom Rand der RLZ bis zum Kontakt
   for (let i = 0; i < per; i++) {
     const x = edgeN + (s.n.wNeutral * (i + 1)) / per
-    const ex = interpLocal(exN.x, exN.ex, x - edgeN)
+    // am Kontakt genau 0, auch wo x − edgeN auf- oder abgerundet knapp davor liegt
+    const ex = i === per - 1 ? 0 : interpLocal(exN.x, exN.ex, x - edgeN)
     sampleLn(per + nR + i, x, Math.log(s.n.major0 + ex), lnMinor(s.n.minor0, ex), barrier, 0, 0)
   }
   // dieselbe Raumladung als Kästen: am Übergang trifft das Feld beider Seiten auf |E|max

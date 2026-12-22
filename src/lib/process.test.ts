@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS as C } from '@/lib/constants'
+import { lerpFrame } from '@/lib/frame'
 import { home, layout, reanchor, type Dot } from '@/lib/particles'
 import { bipolarPlan, crystalPlan, injection, junctionPlan, mosfetPlan } from '@/lib/plans'
 import { Clock, makeProcess, nextStart, shownFrame, shownScalar, transientStart } from '@/lib/process'
@@ -142,8 +143,8 @@ describe('Ein Vorgang löst einen laufenden ab', () => {
   // Durchlass → Sperr, mitten im Vorgang weiter auf −4 V: der neue beginnt beim gezeigten Bild
   const c = evaluateJunction({ ...JUNCTION_INITIAL, U: -4 }, C)
   const regionsOf = (s: typeof b) => [
-    { key: 'n', u0: 0.5, u1: 1, zone: 2, major0: s.n.major0, minor0: s.n.minor0, minorField: 'p' as const, UT: s.mat.UT },
-    { key: 'p', u0: 0.5, u1: 0, zone: 0, reversed: true, major0: s.p.major0, minor0: s.p.minor0, minorField: 'n' as const, UT: s.mat.UT },
+    { key: 'n', u0: 0.5, u1: 1, zone: 2, major0: s.n.major0, minor0: s.n.minor0, minorField: 'p' as const },
+    { key: 'p', u0: 0.5, u1: 0, zone: 0, reversed: true, major0: s.p.major0, minor0: s.p.minor0, minorField: 'n' as const },
   ]
   const tr1 = junctionTransient(a, b, C)
   const p1 = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, { transient: tr1, regions: regionsOf(b) })
@@ -175,7 +176,7 @@ describe('Ein Vorgang löst einen laufenden ab', () => {
   it('auch beim Halbleiter: Licht aus und mitten im Abklingen wieder an', () => {
     const on = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0.5 }, C)
     const off = evaluateCrystal({ ...CRYSTAL_INITIAL, light: 0 }, C)
-    const region = (s: typeof on) => [{ key: 'bar', u0: 0, u1: 1, major0: s.eq.n, minor0: s.eq.p, minorField: 'p' as const, UT: s.mat.UT }]
+    const region = (s: typeof on) => [{ key: 'bar', u0: 0, u1: 1, major0: s.eq.n, minor0: s.eq.p, minorField: 'p' as const }]
     const q1 = makeProcess(crystalFrame(on), crystalFrame(off), off.tau, { transient: crystalTransient(on, off, C), regions: region(off) })
     for (const t of [q1.duration * 0.2, q1.duration * 0.9]) {
       const now = shownFrame(q1, t)
@@ -425,6 +426,87 @@ describe('Halbleiter an der Eigenleitungsschwelle', () => {
       const next = layout(an, phase).dots
       check(prev, next, 0.08)
       prev = next
+    }
+  })
+})
+
+describe('Quasi-Fermi-Niveaus während eines Vorgangs', () => {
+  // wie in sim-root; `cut`: bei diesem Anteil des ersten Vorgangs löst der zweite ihn ab
+  const chain = (ui: SimUI<unknown>, before: Params, changes: Params[], cut = 1) => {
+    const evalAt = (p: Params) => ui.evaluate({ ...ui.initial, ...p }, C)
+    let prm = before
+    let state = evalAt(prm)
+    let p = makeProcess(ui.frame(state), ui.frame(state), 0)
+    for (const change of changes) {
+      const t = cut * p.duration
+      const next = { ...prm, ...change }
+      const to = evalAt(next)
+      const params = (s: unknown) => (s as { params: Params }).params
+      const regions = ui.stored!.regions(to)
+      const tr = ui.stored!.needed(state, to) ? computeStored({ sim: ui.sim, from: params(state), to: params(to), constants: C, start: nextStart(p, t, ui.stored!.regions(state), regions) }) : null
+      p = makeProcess(shownFrame(p, t), ui.frame(to), Math.max(ui.tauMain(state), ui.tauMain(to)), tr ? { transient: tr, regions } : {})
+      prm = next
+      state = to
+    }
+    return p
+  }
+  const pn = junctionUI as SimUI<unknown>
+  const bar = crystalUI as SimUI<unknown>
+  const cases: [string, SimUI<unknown>, Params, Params[], number?][] = [
+    ['pn: heiß und schwach dotiert, weiter in Sperrung', pn, { material: 'Ge', T: 450, U: -1 }, [{ U: -2 }]],
+    ['pn: heiß in die Sperrung', pn, { material: 'Ge', T: 450, U: 0 }, [{ U: -1 }]],
+    ['pn: wärmer und in die Sperrung', pn, { material: 'Ge', U: 0 }, [{ T: 400, U: -0.5 }]],
+    ['pn: wird noch wärmer, dann U', pn, { material: 'Ge', U: -1 }, [{ T: 450 }, { U: -1.1 }], 0.3],
+    ['Halbleiter: bis in die Eigenleitung, Licht an', bar, {}, [{ T: 800, light: 0.8 }]],
+    ['Halbleiter: schwach dotiert, Licht an', bar, { ND: 1e14 }, [{ T: 600, light: 0.8 }]],
+    ['Halbleiter: bis ins Ausfrieren, Licht aus', bar, { ND: 1e14, T: 650, tau0: 1e-8, light: 0.3 }, [{ T: 50, light: 0 }]],
+    ['Halbleiter: undotiert, wärmer und mehr Licht', bar, { material: 'GaAs', ND: 0, T: 400, light: 0.3 }, [{ T: 800, light: 1 }]],
+    ['Halbleiter: undotiert und heiß, Licht an', bar, { ND: 0, T: 700 }, [{ light: 0.3 }]],
+    ['Halbleiter: GaN aus dem Ausfrieren, Licht an', bar, { material: 'GaN', ND: 1e14, T: 50, hnu: 3.6 }, [{ T: 650, light: 1 }]],
+  ]
+  for (const [name, ui, before, changes, cut] of cases)
+    it(`bleiben zwischen beiden Zuständen (${name})`, () => {
+      const p = chain(ui, before, changes, cut)
+      expect(p.transient).not.toBeNull()
+      for (const f of ['WFn', 'WFp'] as const) {
+        const lo = Math.min(...p.from[f], ...p.to[f])
+        const hi = Math.max(...p.from[f], ...p.to[f])
+        for (const k of [0, 0.001, 0.01, 0.05, 0.15, 0.3, 0.5, 0.7, 0.9, 0.97]) {
+          const shown = shownFrame(p, k * p.duration)[f]
+          expect(Math.min(...shown), `${f} bei ${k}`).toBeGreaterThan(lo - 0.5)
+          expect(Math.max(...shown), `${f} bei ${k}`).toBeLessThan(hi + 0.5)
+        }
+      }
+    })
+})
+
+describe('Wandert ein Rand, bleibt das Bild an ihm gerade', () => {
+  it('neben der RLZ sind Bänder und Potential eben, wie Feld und Ladung', () => {
+    const pn = (U: number) => junctionFrame(evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e16, ND: 1e16, U }, C))
+    const npn = (o: object) => bipolarFrame(evaluateBipolar({ ...BIPOLAR_INITIAL, ...o }, C))
+    for (const [from, to] of [
+      [pn(0), pn(-4)],
+      [pn(0.5), pn(-5)],
+      [pn(-16), pn(0)],
+      [npn({}), npn({ UCE: 0.1 })],
+      [npn({ UBE: -1 }), npn({ UBE: 0.7 })],
+    ])
+      for (const k of [0.1, 0.5, 0.9]) {
+        const f = lerpFrame(from, to, k)
+        for (const z of f.zones.filter((q) => q.kind !== 'rlz')) {
+          const inside = Array.from(f.u.keys()).filter((i) => f.u[i] >= z.u0 && f.u[i] <= z.u1)
+          for (const key of ['WL', 'phi'] as const) {
+            const v = inside.map((i) => f[key][i])
+            expect(Math.max(...v) - Math.min(...v), `${key} in ${z.kind} bei ${k}`).toBeLessThan(1e-9)
+          }
+        }
+      }
+  })
+  it('am Anfang und Ende dasselbe Bild wie davor und danach', () => {
+    const [x, y] = [junctionFrame(a), junctionFrame(b)]
+    for (const [k, end] of [[1e-9, x], [1 - 1e-9, y]] as const) {
+      const f = lerpFrame(x, y, k)
+      for (const key of ['WL', 'WFn', 'WFp', 'phi'] as const) f[key].forEach((v, i) => expect(Math.abs(v - end[key][i])).toBeLessThan(1e-6))
     }
   })
 })

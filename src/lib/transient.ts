@@ -55,6 +55,9 @@ function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float
   const out = new Float64Array(n)
   const L = x[x.length - 1]
   for (let i = 0; i < n; i++) out[i] = interp(x, y, (L * i) / (n - 1))
+  // (L·i)/i ist nicht immer genau L: knapp vor dem Kontakt bliebe ein Rest des Überschusses, der bei
+  // einem winzigen Gleichgewicht (Kälte, GaN) um Dutzende Dekaden darüber liegt
+  out[n - 1] = y[y.length - 1]
   return out
 }
 
