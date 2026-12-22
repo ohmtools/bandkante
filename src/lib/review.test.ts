@@ -139,7 +139,7 @@ describe('Formel zum Wert', () => {
         const s = ui.evaluate(params, C)
         const v = ui.values(s, C)
         const mirrored = params.type === 'pnp' || params.type === 'pfet'
-        for (const key of [...ui.rows(s).map((r) => r.formula), ...ui.badges.map((b) => badgeFormula(b, params))]) {
+        for (const key of [...ui.rows(s).map((r) => r.formula), ...ui.badges.map((b) => badgeFormula(b, params, s))]) {
           const sub = fillFormula(shownFormula(key, mirrored)!, (k) => {
             if (v[k] < 0) negative++
             return v[k] < 0 ? '-1' : '1'
@@ -1054,6 +1054,18 @@ describe('Diagramme und Marken an Übergang und Transistor', () => {
     // ein negativer Anteil, der am Kollektor ankommt, ist keiner
     expect(bipolarUI.rows(B({ UCE: 0 })).map((r) => r.value)).toEqual([NaN, NaN, NaN])
     expect(bipolarUI.rows(B({ UCE: 0.1 }))[0].value).toBeGreaterThan(0)
+  })
+  it('die Plakette j_C rechnet nur mit B, wo die Zeile eins zeigt; sonst gilt j_C = j_E − j_B', () => {
+    const badge = bipolarUI.badges.find((b) => b.scalar === 'jC')!
+    for (const type of ['npn', 'pnp'])
+      for (const p of [{}, { UCE: 0.1 }, { UCE: 0.02 }, { UCE: 0 }, { UCE: -1 }, { UBE: -1 }, { UBE: 0, UCE: -0.65 }, { NB: 5e17, NC: 5e17, UCE: 6.3 }]) {
+        const s = B({ ...p, type })
+        const gain = Number.isFinite(bipolarUI.rows(s).find((r) => r.quantity === 'B')!.value)
+        expect(badgeFormula(badge, s.params as never, s), JSON.stringify([type, p])).toBe(gain ? 'jCgain' : 'jCdiff')
+        expect(gain).toBe(p.UCE === undefined ? p.UBE === undefined : p.UCE === 0.1)
+        const v = bipolarUI.values(s, C)
+        expectRel(gain ? v.B * v.jB : v.jE - v.jB, v.jC, 1e-6)
+      }
   })
   it('U_ea steht nur dabei, wo es sie gibt', () => {
     const sat = bChart('output', { UCE: 0.1 }, false)

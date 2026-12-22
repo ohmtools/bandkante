@@ -35,17 +35,17 @@ export type HandleItem = { key: string; edge: number; side: 'left' | 'right'; st
 export type SourceItem = { key: string; at: 'center' | 'left' | 'right'; label: () => string }
 
 /** Eine Plakette auf einem Draht */
-export type BadgeItem = {
+export type BadgeItem<S = unknown> = {
   scalar: string
   quantity: QuantityKey
-  /** Schlüssel in FORMULAS, oder je nach Parametern (pFET, vertauschte Anschlüsse) */
-  formula: string | ((p: Params) => string)
+  /** Schlüssel in FORMULAS, oder je nach Parametern (pFET, vertauschte Anschlüsse) und Zustand (ohne B) */
+  formula: string | ((p: Params, s: S) => string)
   at: 'left' | 'right' | 'center' | 'base'
   prefix: string
 }
 
-export function badgeFormula(b: BadgeItem, p: Params): string {
-  return typeof b.formula === 'function' ? b.formula(p) : b.formula
+export function badgeFormula<S>(b: BadgeItem<S>, p: Params, s: S): string {
+  return typeof b.formula === 'function' ? b.formula(p, s) : b.formula
 }
 
 export type ValueRow = { quantity: QuantityKey; formula: string; value: number; label?: string }
@@ -95,7 +95,7 @@ export type SimUI<S = unknown> = {
   tiles: readonly TileItem[]
   handles: readonly HandleItem[]
   sources: readonly SourceItem[]
-  badges: readonly BadgeItem[]
+  badges: readonly BadgeItem<S>[]
   /** Hinweis neben den Linsen-Tabs */
   lensHint: (s: S, lens: string) => string | null
   drawDevice: (d: DeviceCtx, s: S, p: Params) => void
