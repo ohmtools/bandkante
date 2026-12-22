@@ -703,6 +703,29 @@ describe('lens: scales, peak values and shadows', () => {
     expect([color(bands, 'Fn'), color(bands, 'Fp')]).toEqual(['mutedFg', 'mutedFg'])
     expect(bands.texts.some((x) => x.color === 'fermi')).toBe(false)
   })
+  it('densities: n and p stand beside their own line, never on each other, and not in the metal', () => {
+    const states: [unknown, unknown, string][] = [
+      ...[300, 480, 500, 520, 540, 560, 600, 700].flatMap((T) => [{ ND: 0, NA: 1e15 }, { ND: 1e15, NA: 0 }, { ND: 0, NA: 0 }].map((d): [unknown, unknown, string] => [crystalUI, evaluateCrystal({ ...CRYSTAL_INITIAL, ...d, T }, C), `${T} K ${JSON.stringify(d)}`])),
+      ...[{}, { U: -8 }, { U: 0.6 }, { material: 'GaN' as const, U: -8 }, { metal: true, ND: 1e16, U: 0.25 }, { metal: true, U: -5 }].map((o): [unknown, unknown, string] => [junctionUI, evaluateJunction({ ...JUNCTION_INITIAL, ...o }, C), JSON.stringify(o)]),
+      ...(['npn', 'pnp'] as const).map((type): [unknown, unknown, string] => [bipolarUI, evaluateBipolar({ ...BIPOLAR_INITIAL, type }, C), type]),
+    ]
+    for (const [ui, s, name] of states)
+      for (const H of [130, 200, 290]) {
+        const r = lens(ui, s, 'densities', { H })
+        const label = (t: string) => r.texts.find((x) => x.t === t && x.x < 800)!
+        // the middle of the letter and the line above or below it
+        const at = (color: string, x: number) => r.lines.filter((l) => l.color === color && l.pts.length > 5).flatMap((l) => l.pts).reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), [Infinity, Infinity])[1]
+        const [n, p] = [label('n'), label('p')]
+        const where = `${name} ${H}`
+        if (n.x === p.x) expect(Math.abs(n.y - p.y), where).toBeGreaterThan(11)
+        for (const [q, own, other] of [[n, 'el', 'ho'], [p, 'ho', 'el']] as const) {
+          const [a, b] = [own, other].map((k) => Math.abs(at(k, q.x) - (q.y - 4)))
+          expect(a, where).toBeLessThan(15)
+          expect(a, where).toBeLessThan(b + 0.01)
+          if (name.includes('metal')) expect(q.x, where).toBeGreaterThan(0.42 * 900)
+        }
+      }
+  })
   it('insulator and metal: no invented densities of 10⁻³⁰⁰ cm⁻³, neither read off nor on the axis nor as a line', () => {
     const oxide = evaluateCrystal({ ...CRYSTAL_INITIAL, material: 'SiO2', ND: 0, NA: 0 }, C)
     const values = (r: { q: string; v: number }[]) => Object.fromEntries(r.map((x) => [x.q, x.v]))

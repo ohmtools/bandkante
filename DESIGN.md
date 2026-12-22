@@ -247,7 +247,9 @@ those files.
   not the end of a padded scale), "Position x →" at the bottom. Numbers keep
   14px of height each: in a low lens the steps grow, "0" and the smallest value
   go first. Symbols in the lens (W_F, n, p) are text colours, only their lines
-  carry the data colour; the channel charge Q_K has the colour of its carriers.
+  carry the data colour; n and p stand beside their own line where a neutral
+  region begins: between the lines, or outside where these are close; n and p stand beside their own line where a neutral
+  region begins, between the lines or, with less than 34px there, outside; the channel charge Q_K has the colour of its carriers.
   The map names both axis titles with their first and last value.
 
 ## Sidebars

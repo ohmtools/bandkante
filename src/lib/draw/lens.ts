@@ -477,12 +477,23 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
   polyline(ctx, X, frame.p.map(line))
   ctx.stroke()
   ctx.restore()
-  const N = frame.u.length
   const inside = (yy: number) => Math.min(H - BOTTOM, Math.max(TOP + 12, yy))
-  // in the text colour for a contrast of 4.5 : 1
-  drawSymbol(ctx, pal.fg, 'n', 6, inside(y(frame.n[3]) - 6))
-  drawSymbol(ctx, pal.fg, 'p', 6, inside(y(frame.p[3]) + 16))
-  void N
+  // where a neutral region begins (not in the metal), the first one in which the line is in the picture
+  const place = (own: Float64Array) =>
+    frame.zones
+      .filter((z) => z.kind !== 'metal' && z.kind !== 'rlz')
+      .map((z) => frame.u.findIndex((u) => u >= z.u0) + 3)
+      .find((i) => X[i] < W - 60 && line(own[i]) <= H - BOTTOM)
+  // Far apart both names stand between the lines, else each on the outer side of its line.
+  for (const [name, own, other] of [['n', frame.n, frame.p], ['p', frame.p, frame.n]] as const) {
+    const i = place(own)
+    if (i === undefined) continue
+    const gap = y(other[i]) - y(own[i])
+    const upper = gap === 0 ? name === 'n' : gap > 0
+    const above = Math.abs(gap) > 34 ? !upper : upper
+    // in the text colour for a contrast of 4.5 : 1
+    drawSymbol(ctx, pal.fg, name, 6 + X[i] - X[3], inside(y(own[i]) + (above ? -6 : 16)))
+  }
   for (const l of sc.lengths ?? []) {
     const x0 = l.u * W
     const x1 = Math.max(4, Math.min(W - 4, x0 + l.dir * l.len * W))
