@@ -248,6 +248,8 @@ export const FORMULAS: Record<string, Formula> = {
   // Die Ströme an den Klemmen: Knotenregel und Stromverstärkung
   jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: lines('j_E', '=', '{jC}', '+ ({jB})'), ref: 'S. 190', vars: [c('jC'), c('jB')] },
   jBdiff: { result: 'jB', tex: 'j_B = j_E - j_C', sub: lines('j_B', '=', '{jE}', '- ({jC})'), ref: 'S. 190', vars: [c('jE'), c('jC')] },
+  // bei großem B sind j_E und j_C auf drei Stellen gleich: eingesetzt käme 0 heraus
+  jBgain: { result: 'jB', tex: 'j_B = \\frac{j_C}{B}', sub: 'j_B = \\frac{{jC}}{{B}}', ref: 'S. 198', vars: [c('jC'), c('B')] },
   jCdiff: { result: 'jC', tex: 'j_C = j_E - j_B', sub: lines('j_C', '=', '{jE}', '- ({jB})'), ref: 'S. 190', vars: [c('jE'), c('jB')] },
   jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot ({jB})', ref: 'S. 198', vars: [c('B'), c('jB')] },
   B: { result: 'B', tex: 'B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}', sub: 'B = \\frac{{jC}}{{jB}}', ref: 'S. 198, 205', vars: [c('jC'), c('jB')] },

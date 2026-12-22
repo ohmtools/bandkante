@@ -93,7 +93,7 @@ function* shown(): Generator<{ key: string; name: string; f: Formula; v: Record<
       const v = { ...constants, ...mat, epsox: constants.epsr_SiO2, ...ui.values(s, C) }
       const mirrored = p.type === 'pnp' || p.type === 'pfet'
       const beside = { crystal: [], junction: [st.reach ? 'wReach' : p.metal ? 'wS' : 'w', 'lambda'], bipolar: ['wB', 'LB'], mosfet: ['Eox'] }[ui.sim]
-      for (const key of [...ui.rows(s).map((r) => r.formula), ...ui.badges.map((b) => badgeFormula(b, p)), ...beside])
+      for (const key of [...ui.rows(s).map((r) => r.formula), ...ui.badges.map((b) => badgeFormula(b, p, s as never)), ...beside])
         yield { key, name: `${key} ${JSON.stringify(patch)}`, f: shownFormula(key, mirrored)!, v }
     }
 }
@@ -110,8 +110,22 @@ describe('Formel zum Wert', () => {
       expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} statt ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
       seen.add(key)
     }
-    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda'])
+    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda', 'jEsum', 'jBdiff', 'jBgain', 'jCdiff', 'jCgain'])
       expect([...seen], key).toContain(key)
+  })
+
+  it('auch gerundet: j_B ist bei großer Stromverstärkung keine Differenz zweier gleicher Zahlen', () => {
+    const digits = (x: number) => Number(x.toPrecision(3))
+    for (const type of ['npn', 'pnp'] as const)
+      for (const WB of [0.5e-4, 1e-4, 3e-4]) {
+        const p = { ...bipolarUI.initial, type, UBE: 0.65, UCE: 5, WB }
+        const s = bipolarUI.evaluate(p, C)
+        const v = bipolarUI.values(s, C) as Record<string, number>
+        const badge = bipolarUI.badges.find((b) => b.scalar === 'jB')!
+        const f = shownFormula(badgeFormula(badge, p, s), type === 'pnp')!
+        const got = valueOf(f, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, digits(x)])))
+        expectRel(got, v.jB, 0.1)
+      }
   })
 
   // Gemessen: drei Zahlen mit Einheit und Zehnerpotenz sind das meiste, was bei 360 px (328 px im Popover)
