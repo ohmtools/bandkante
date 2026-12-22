@@ -188,12 +188,12 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
   const name = m.charts[key]
   // Every curve is 0 in the insulator: fixed axes instead of made-up powers of ten, the point at the lower edge.
   const insulator = prm.material === 'SiO2'
+  // Only the majorities show freeze-out, exhaustion and intrinsic conduction, and they carry most of the current.
+  const major = prm.NA > prm.ND ? 'p' : 'n'
   switch (key) {
     case 'densityT':
     case 'sigmaT': {
       const xs: number[] = []
-      // Only the majorities show freeze-out, exhaustion and intrinsic conduction.
-      const major = prm.NA > prm.ND ? 'p' : 'n'
       const ys: number[] = []
       const ni: number[] = []
       const sg: number[] = []
@@ -253,8 +253,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: vn, color: 'el', width: 2, label: m.electrons },
           { x: xs, y: vp, color: 'ho', width: 2, label: m.holes },
         ],
-        point: { x: E, y: insulator ? 1e3 : Math.abs(driftVelocity(c, prm.material, 'n', mun, E)) },
-        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_n = ${formatNumber(s.vn)} cm/s`),
+        point: { x: E, y: insulator ? 1e3 : driftVelocity(c, prm.material, major, major === 'n' ? mun : mup, E) },
+        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_${major} = ${formatNumber(major === 'n' ? s.vn : s.vp)} cm/s`),
       }
     }
     case 'mobility': {
@@ -268,6 +268,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         up.push(mobility(c, prm.material, 'p', N, prm.T))
       }
       const N = Math.max(prm.ND + prm.NA, 1e13)
+      const values = [`μ_n = ${formatNumber(s.mun)}`, `μ_p = ${formatNumber(s.mup)}`]
+      if (major === 'p') values.reverse()
       return {
         x: { label: `${m.axis.doping} N in cm⁻³`, log: true },
         y: { label: `${m.axis.mobility} μ in cm²/(V·s)`, log: true, ...(insulator && { min: 1, max: 1e4 }) },
@@ -275,9 +277,9 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: un, color: 'el', width: 2, label: 'μ_n' },
           { x: xs, y: up, color: 'ho', width: 2, label: 'μ_p' },
         ],
-        point: { x: N, y: insulator ? 1 : mobility(c, prm.material, 'n', N, prm.T) },
+        point: { x: N, y: insulator ? 1 : mobility(c, prm.material, major, N, prm.T) },
         note: m.atT(fmtQ(prm.T, 'T')),
-        description: m.chartDescription(name, `μ_n = ${formatNumber(s.mun)}, μ_p = ${formatNumber(s.mup)} cm²/(V·s)`),
+        description: m.chartDescription(name, `N = ${fmtQ(prm.ND + prm.NA, 'NA')}, ${values.join(', ')} cm²/(V·s)`),
       }
     }
     default: {

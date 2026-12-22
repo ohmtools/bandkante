@@ -1145,6 +1145,18 @@ describe('charts and marks of junction and transistor', () => {
         }
       }
   })
+  it('the operating point of the semiconductor lies on the curve of the majorities, which carry the current', () => {
+    for (const material of ['Si', 'Ge', 'GaAs'])
+      for (const U of [0, 1, -20])
+        for (const [p, major] of [[{ ND: 0, NA: 1e16 }, 'p'], [{ ND: 1e16, NA: 0 }, 'n'], [{ ND: 1e17, NA: 1e15 }, 'n'], [{ ND: 1e15, NA: 1e17 }, 'p'], [{ ND: 0, NA: 0 }, 'n']] as const) {
+          const s = evaluateCrystal({ ...CRYSTAL_INITIAL, material, U, ...p } as never, C)
+          const spec = (key: string) => crystalUI.chart(key, s, s.params as never, C, { log: true })
+          const name = JSON.stringify([material, U, p])
+          for (const key of ['drift', 'mobility']) expect(off(spec(key), spec(key).series[major === 'n' ? 0 : 1]), `${key} ${name}`).toBeLessThan(0.02)
+          expect(spec('drift').description, name).toContain(`v_${major} = `)
+          expect(spec('mobility').description, name).toMatch(new RegExp(`N = .*cm⁻³, μ_${major} = `))
+        }
+  })
   it('the extension in 1/C_s² starts at the straight line, even at U > U_D', () => {
     const spec = jChart('invC2', { U: 1 })
     expect(spec.series[1].x[0]).toBeLessThan(spec.series[1].x[1])
