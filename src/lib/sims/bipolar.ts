@@ -211,8 +211,8 @@ function core(prm: BipolarParams, c: Constants): Core {
     const share = room * Math.min(1, Math.max(0.1, (UD_BC - Uz) / UT))
     const dBC = depletion(c, mat.epsr, UD_BC, Uz, prm.NB, prm.NC, Infinity, share * prm.WC)
     const { w: wBC, wa: bBC, wb: cBC } = dBC
-    const wBraw = prm.WB - bBE - bBC
-    const wB = Math.max(wBraw, 1e-4 * prm.WB)
+    const left = prm.WB - bBE - bBC
+    const wB = Math.max(left, 0)
     const wC = Math.max(prm.WC - cBC, 0.01 * prm.WC)
     // just before punch-through the base-emitter zone opens the base, and the current must still grow with U_BE
     const wDiff = diffusionWidth(wB, prm.WB, LD(prm.NB), prm.WB - bBC)
@@ -225,7 +225,7 @@ function core(prm: BipolarParams, c: Constants): Core {
     const pC = ((q * DC) / effectiveLength(diffusionWidth(wC, prm.WC, LD(prm.NC)), LC)) * injectedExcess(mat.ni, prm.NC, UjBC, UT)
     const genBC = rlzCurrent(q, mat.ni, wBC, tauBC, UjBC, UT)
     const inward = Math.max(0, pC + genBC - nC)
-    return { UjBC, EcC: dBC.Eb0, wBC, bBC, cBC, punch: wBraw <= 0, wB, wC, wDiff, r, coth, csch, exC, nC, pC, genBC, inward }
+    return { UjBC, EcC: dBC.Eb0, wBC, bBC, cBC, punch: left <= 0, wB, wC, wDiff, r, coth, csch, exC, nC, pC, genBC, inward }
   }
   // U_BC = U_jBC + j·R as in the diode, but only for a current from the base into the collector
   const free = collectorAt(UBCi)
@@ -269,7 +269,7 @@ function core(prm: BipolarParams, c: Constants): Core {
     EcE: dBE.Ea0,
     EcC,
     drop: { E: dropAt(opened.E), B: dropAt(opened.B), C: dropAt(opened.C) },
-    wB: punch ? 0 : wB,
+    wB,
     wDiff,
     wE,
     wC,

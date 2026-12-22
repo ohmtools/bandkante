@@ -101,7 +101,7 @@ export function bipolarFrame(s: BipolarState): Frame {
     jC: s.sign * s.j.C,
     alphaT: s.alphaT,
     lnNi: s.mat.lnNi,
-    L: s.LB / s.wB,
+    L: s.LB / Math.max(s.wB, 1e-4 * s.params.WB),
     wB: s.wB,
     // shares and junction voltages for the currents lens, in the npn convention
     E: s.j.E,

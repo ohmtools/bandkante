@@ -9,7 +9,7 @@ import {
   shownHints,
   type Effect,
 } from '@/lib/effects'
-import { violatedLimits } from '@/lib/limits'
+import { restrict, violatedLimits } from '@/lib/limits'
 import type { Params } from '@/lib/models'
 import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
@@ -20,6 +20,7 @@ import { JUNCTION_INITIAL, detectJunction, evaluateJunction, neutralExcess, type
 import { MOSFET_INITIAL, detectMosfet, evaluateMosfet, type MosfetParams } from '@/lib/sims/mosfet'
 import { PARAMS, type ParamSpec } from '@/lib/params'
 import { expectRel } from '@/lib/test-utils'
+import { bipolarFrame } from '@/lib/view'
 import { crystalUI } from '@/sims/crystal'
 
 describe('initial states (within 5 %)', () => {
@@ -213,6 +214,19 @@ describe('bipolar transistor: hints and characteristics', () => {
       expect(last).toBeGreaterThan(0)
       expect(wrong, JSON.stringify(p)).toBe('')
     }
+  })
+  it('up to punch-through w_B is what the depletion zones leave of the base, not a lower limit of the calculation', () => {
+    const p = { NB: 1e16, WB: 5e-5 }
+    const { UCE: edge } = restrict('bipolar', { ...BIPOLAR_INITIAL, ...p, UCE: 1 }, { UCE: 20 }, C) as unknown as BipolarParams
+    for (const UCE of [1, edge, edge + 0.01]) {
+      const s = at({ ...p, UCE })
+      expect(s.punch).toBe(UCE > edge)
+      expect(s.wB).toBe(Math.max(0, p.WB - s.bBE - s.bBC))
+      const { n, p: holes, WL, E } = s.profiles!
+      const { L } = bipolarFrame(s).scalars
+      expect(allFinite([L, s.j.E, s.j.B, s.j.C, ...n, ...holes, ...WL, ...E]), `${UCE}`).toBe(true)
+    }
+    expect(at({ ...p, UCE: edge }).wB).toBeLessThan(1e-5 * p.WB)
   })
   it('j_C does not fall with U_CE, even if the depletion zone almost fills a thin collector', () => {
     for (const p of [{ NC: 1e15, WC: 0.3e-4 }, { NC: 1e15, WC: 0.3e-4, NB: 1e16 }, { type: 'pnp' as const, NC: 1e14, WC: 1e-4, NB: 1e16 }, { NC: 1e15, WC: 0.3e-4, UBE: 0.8 }]) {
