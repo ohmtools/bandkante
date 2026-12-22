@@ -17,4 +17,10 @@ describe('Track of a slider', () => {
     for (const b of buttons) expect(b).toContain('data-mark')
     expect(html).toContain('role="slider"')
   })
+
+  it('shows the keyboard focus with an outline in forced colours, which take the shadow of the ring away', () => {
+    const html = renderToStaticMarkup(<Track pos={0.2} onChange={() => {}} label="Gate" valueText="0 V" />)
+    expect(html).toContain('group-focus-visible/track:ring-3')
+    expect(html).toContain('forced-colors:group-focus-visible/track:outline-2')
+  })
 })

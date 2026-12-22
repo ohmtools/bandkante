@@ -89,7 +89,7 @@ export function ShadowControl({
         aria-label={m.shadow}
         aria-disabled={!!existing || full}
         title={existing ? m.shadowExists : full ? m.shadowsFull(MAX_SHADOWS) : m.shadowTip}
-        className={cn('rounded-r-none border-r-0', (existing || full) && 'text-muted-foreground')}
+        className={cn('rounded-r-none border-r-0', (existing || full) && 'text-muted-foreground forced-colors:text-[GrayText]')}
         onClick={add}
       >
         <Ghost data-icon="inline-start" />

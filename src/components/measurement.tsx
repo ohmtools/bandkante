@@ -118,7 +118,7 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">
       <div className="flex items-center gap-2">
-        <span className="size-2 shrink-0 rounded-full bg-red" />
+        <span className="size-2 shrink-0 rounded-full bg-red forced-color-adjust-none" />
         <span className="font-semibold"><Sub text={t?.title ?? key} /></span>
         {eff && <span className="ml-auto font-mono text-xs text-muted-foreground">{eff.id}</span>}
       </div>

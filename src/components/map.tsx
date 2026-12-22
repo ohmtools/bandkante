@@ -273,7 +273,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
           aria-valuemin={0}
           aria-valuemax={100}
           onKeyDown={key}
-          className="pointer-events-none absolute size-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-card bg-red outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="pointer-events-none absolute size-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-card bg-red forced-color-adjust-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           style={{ left: `${px * 100}%`, bottom: `${py * 100}%` }}
         />
         <span className="pointer-events-none absolute -top-3 -translate-x-1/2 rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground" style={{ left: `${Math.min(88, Math.max(12, px * 100))}%` }}>
@@ -291,7 +291,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       <div className="flex flex-col gap-1 rounded-lg border bg-card p-3" aria-live="polite">
         <span className="text-xs text-muted-foreground">{m.youAreHere}</span>
         <span className={cn('flex items-center gap-2 font-semibold')}>
-          <span className="size-2 rounded-full bg-red" />
+          <span className="size-2 rounded-full bg-red forced-color-adjust-none" />
           <Sub text={here?.title ?? detected.case} />
           {eff && <span className="ml-auto font-mono text-xs font-normal text-muted-foreground">{eff.id}</span>}
         </span>

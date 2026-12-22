@@ -109,7 +109,11 @@ those files.
   tracks get a border, and what is only a fill (filled part, the line of a
   handle, mark, thermometer bulb, knob of a switch) takes `CanvasText`. Where
   the colour is the information (shadows, region swatches, legend lines of the
-  charts) it stays (`forced-color-adjust-none`).
+  charts, the red dot of the current effect, the point in the map, the lamp)
+  it stays (`forced-color-adjust-none`). The ring around a focused thumb is a
+  shadow and goes too: an outline stands in for it. The pictures keep the
+  palette of the theme, which follows the forced background: light on black,
+  dark on white.
 - Voltage sliders are compressed so the interesting range has room (the maps
   in `src/lib/sims/common.ts`), and the voltage axes of the characteristic and
   the map use the same compression, labelled with real voltages.

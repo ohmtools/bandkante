@@ -1116,7 +1116,7 @@ function DeviceOverlay({
         // Centred on the place but wholly in the device: here % is the badge's own width, cqw the device's.
         style={{ left: `${badgeAt}%`, transform: `translateX(clamp(8px - ${badgeAt}cqw, -50%, ${100 - badgeAt}cqw - 100% - 8px))` }}
       >
-        <span className="size-2 rounded-full bg-red" />
+        <span className="size-2 rounded-full bg-red forced-color-adjust-none" />
         {caseTitle}
       </span>
       {readhead !== null && sim !== 'mosfet' && (
@@ -1133,7 +1133,7 @@ function DeviceOverlay({
         />
       )}
       {lampU !== null && (params.light as number) > 0 && (
-        <span aria-label={m.lamp} role="img" className="pointer-events-none absolute top-0 h-2 w-8 -translate-x-1/2 rounded-b-md bg-warning/70" style={{ left: `clamp(1rem, ${lampU * 100}%, 100% - 1rem)` }} />
+        <span aria-label={m.lamp} role="img" className="pointer-events-none absolute top-0 h-2 w-8 -translate-x-1/2 rounded-b-md bg-warning/70 forced-color-adjust-none" style={{ left: `clamp(1rem, ${lampU * 100}%, 100% - 1rem)` }} />
       )}
       {ui.handles.filter((h) => !h.hidden?.(params)).map((h) => (
         <Handle key={h.key} ui={ui} h={h} params={params} setParams={setParams} frame={frame} />

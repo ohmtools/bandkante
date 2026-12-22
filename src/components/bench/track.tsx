@@ -143,6 +143,8 @@ export function Track({
           aria-hidden
           className={cn(
             'absolute size-4 rounded-full border border-foreground bg-white shadow-sm transition-shadow group-focus-visible/track:ring-3 group-focus-visible/track:ring-ring/50',
+            // The ring is a shadow, and forced colours take shadows away.
+            'forced-colors:group-focus-visible/track:outline-2 forced-colors:group-focus-visible/track:outline-offset-2',
             vertical ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-x-1/2 -translate-y-1/2',
           )}
           style={vertical ? { bottom: pct(pos) } : { left: pct(pos) }}
