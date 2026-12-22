@@ -10,9 +10,9 @@ export type Formula = {
   sub: string
   ref: string
   vars: FormulaVar[]
-  /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`) */
-  difference?: true
-  /** filled in with this many digits instead of three: rounded, a length in a power of ten changes the result by a factor */
+  /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`): the quantities as large as its terms, `true`: all in the legend */
+  difference?: true | readonly string[]
+  /** filled in with this many digits instead of three: rounded, a number in an exponent changes the result by a factor */
   digits?: number
   /** pnp and pFET: where symbols stand in the text itself; the legend is mirrored by MIRROR */
   mirror?: { tex: string; sub?: string }
@@ -25,9 +25,16 @@ export function shownFormula(key: string, mirrored: boolean): Formula | undefine
 }
 
 /** Digits for a sum whose terms nearly cancel: rounded to three, 0 or a multiple of the shown value would remain */
-export function differenceDigits(terms: readonly number[], result: number): number {
+function differenceDigits(terms: readonly number[], result: number): number {
   const lost = Math.log10(Math.max(...terms.map(Math.abs)) / Math.abs(result))
-  return lost > 1 && Number.isFinite(lost) ? Math.min(9, 3 + Math.ceil(lost)) : 3
+  return lost > 0.3 && Number.isFinite(lost) ? Math.min(9, 3 + Math.ceil(lost)) : 3
+}
+
+export function filledDigits(f: Formula, values: Readonly<Record<string, number>>, result: number): number {
+  if (f.digits) return f.digits
+  if (!f.difference) return 3
+  const keys = f.difference === true ? f.vars.map((v) => v.key) : f.difference
+  return differenceDigits(keys.map((key) => values[key]), result)
 }
 
 /** Fills in only the quantities of the legend, so the {th} of U_{th} stays; `number` returns TeX or null */
@@ -86,6 +93,7 @@ export const FORMULAS: Record<string, Formula> = {
   UT: { result: 'UT', tex: 'U_T = \\frac{k\\,T}{q}', sub: 'U_T = \\frac{{k} \\cdot {T}}{{q}}', ref: 'S. 81', vars: [k('k'), p('T'), k('q')] },
   ni: {
     result: 'ni',
+    digits: 5,
     tex: 'n_i = \\sqrt{N_L N_V}\\;e^{-W_g/2kT}',
     sub: lines('n_i', '=', '\\sqrt{{NLT} \\cdot {NVT}}', '\\cdot e^{-{Wg}/(2 \\cdot {kT})}'),
     ref: 'S. 34–44',
@@ -109,15 +117,17 @@ export const FORMULAS: Record<string, Formula> = {
   },
   nMaj: {
     result: 'n',
+    difference: true,
     tex: 'n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}',
-    sub: lines('n', '=', '\\frac{{NDp} - {NAm}}{2}', '+ \\Bigl[\\frac{({NDp} - {NAm})^2}{4}', '+ ({ni})^2\\Bigr]^{1/2}'),
+    sub: lines('n', '=', '\\bigl({NDp}', '- {NAm}\\bigr)/2', '+ \\Bigl[\\bigl({NDp}', '- {NAm}\\bigr)^2/4', '+ ({ni})^2\\Bigr]^{1/2}'),
     ref: 'S. 49–53',
     vars: [c('NDp'), c('NAm'), c('ni')],
   },
   pMaj: {
     result: 'p',
+    difference: true,
     tex: 'p = \\frac{N_A^--N_D^+}{2}+\\sqrt{\\left(\\frac{N_A^--N_D^+}{2}\\right)^2+n_i^2}',
-    sub: lines('p', '=', '\\frac{{NAm} - {NDp}}{2}', '+ \\Bigl[\\frac{({NAm} - {NDp})^2}{4}', '+ ({ni})^2\\Bigr]^{1/2}'),
+    sub: lines('p', '=', '\\bigl({NAm}', '- {NDp}\\bigr)/2', '+ \\Bigl[\\bigl({NAm}', '- {NDp}\\bigr)^2/4', '+ ({ni})^2\\Bigr]^{1/2}'),
     ref: 'S. 49–53',
     vars: [c('NAm'), c('NDp'), c('ni')],
   },
@@ -145,6 +155,7 @@ export const FORMULAS: Record<string, Formula> = {
   },
   barrier: {
     result: 'barrier',
+    difference: true,
     tex: '\\max(U_D - U,\\ 1\\,\\mathrm{mV})',
     sub: '\\max\\big({UD} - ({Uj}),\\ 1\\,\\mathrm{mV}\\big)',
     ref: 'S. 117',
@@ -215,8 +226,9 @@ export const FORMULAS: Record<string, Formula> = {
   lambda: { result: 'lambda', tex: '\\lambda = \\frac{h\\,c}{W_g}', sub: '\\lambda = \\frac{{h} \\cdot {c}}{{Wg} \\cdot {q}}', ref: 'S. 86, 180', vars: [k('h'), k('c'), k('Wg'), k('q')] },
   wB: {
     result: 'wB',
+    difference: true,
     tex: 'w_B = W_B - w_{BE,B} - w_{BC,B}',
-    sub: 'w_B = {WB} - {bBE} - {bBC}',
+    sub: lines('w_B', '=', '{WB}', '- {bBE}', '- {bBC}'),
     ref: 'S. 201–202',
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
@@ -258,6 +270,7 @@ export const FORMULAS: Record<string, Formula> = {
   CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },
   Uth: {
     result: 'Uth',
+    difference: ['Ut0', 'gammaBody'],
     // φ_b at 300 K: the temperature is in the last term c_T·(T − 300 K)
     tex: lines('U_{th}', '=', 'U_{t0}', '+\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)', '-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)'),
     sub: lines('U_{th}', '=', '{Ut0}', '+ {gammaBody}', '\\cdot \\bigl[\\sqrt{2 \\cdot {phib300} - ({UBS})}', '- \\sqrt{2 \\cdot {phib300}}\\bigr]', '- {sigmaD} \\cdot {UDS}', '+ ({cT}) \\cdot ({T} - 300\\,\\mathrm K)'),
@@ -292,7 +305,7 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('muCh'), c('Cox'), c('W'), p('L')],
     mirror: { tex: "K = \\mu_p\\,C'_{ox}\\,\\frac WL" },
   },
-  UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: 'U_{DSsat} = \\max({UGS} - ({Uth}),\\,0)', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
+  UDSsat: { result: 'UDSsat', difference: true, tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: lines('U_{DSsat}', '=', '\\max({UGS}', '- ({Uth}),\\,0)'), ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
   // Below the threshold the substrate diode may carry most of I_D, while the gate only controls the channel current.
   // Between the regions, above all around the threshold, none of the three holds: gmNear
   gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}', sub: 'g_m \\approx \\frac{|{Ich}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('Ich'), c('m'), c('UT')] },
@@ -332,7 +345,7 @@ FORMULAS.UthP = {
 FORMULAS.UDSsatP = {
   ...FORMULAS.UDSsat,
   tex: 'U_{DSsat} = \\min(U_{GS}-U_{th},\\,0)',
-  sub: 'U_{DSsat} = \\min({UGS} - ({Uth}),\\,0)',
+  sub: lines('U_{DSsat}', '=', '\\min({UGS}', '- ({Uth}),\\,0)'),
 }
 FORMULAS.IDP = drainCurrentFormula({
   tex: ['{-}\\frac K2\\bigl[F(U_{th}-U_{GS})^2', '-F(U_{th}-U_{GS}+U_{DS})^2\\bigr]', '(1-\\lambda U_{DS})'],

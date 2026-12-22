@@ -308,6 +308,10 @@ there, with the focus on its row). Where the settings are a page (phone, iPad
 upright), the measurement it came from steps back and returns when they close.
 It stays open while sliders move, also by their marks, and updates.
 
+The numbers filled in have three digits like everywhere, and more where three
+would give another result: in an exponent and in differences of nearly equal
+numbers (`filledDigits`).
+
 The numbers break into one line per term or factor, so that no formula scrolls
 sideways, not even at 360px (328px of room); a root over several lines is
 written [ … ]^(1/2). Where the approximations of g_m miss the value shown by
