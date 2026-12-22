@@ -253,8 +253,8 @@ those files.
   carry the data colour; W_F, W_Fn, W_Fp and the numbers of the bands move to the other
   side of their line where a band would run through them, and have an edge in the
   card's colour for a low lens without room; n and p stand beside their own line where a neutral
-  region begins: between the lines, or outside where these are close; n and p stand beside their own line where a neutral
-  region begins, between the lines or, with less than 34px there, outside; the channel charge Q_K has the colour of its carriers.
+  region begins, between the lines or, with less than 34px there, outside; the
+  channel charge Q_K has the colour of its carriers.
   The map names both axis titles with their first and last value.
 
 ## Sidebars
