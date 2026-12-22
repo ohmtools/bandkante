@@ -1,4 +1,4 @@
-Funde und offene Punkte: #ISSUE
+Closes #ISSUE
 
 ## Behoben
 
