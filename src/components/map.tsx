@@ -13,7 +13,7 @@ import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore } from '@/lib/mapgrid'
+import { axisCore, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -73,7 +73,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(() => setSize({ W: el.clientWidth, H: Math.max(220, Math.min(420, el.clientWidth * 0.85)) }))
+    const ro = new ResizeObserver(() => setSize({ W: el.clientWidth, H: Math.round(Math.max(220, Math.min(420, el.clientWidth * 0.85))) }))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -91,13 +91,18 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
     const dpr = window.devicePixelRatio || 1
-    cv.width = size.W * dpr
-    cv.height = size.H * dpr
+    // The border of the box makes the canvas lower than `size.H`; a scaled picture would blur the edges.
+    const W = cv.clientWidth
+    const H = cv.clientHeight
+    cv.width = Math.round(W * dpr)
+    cv.height = Math.round(H * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     const pal = readPalette()
-    ctx.clearRect(0, 0, size.W, size.H)
-    const cw = size.W / NX
-    const ch = size.H / NY
+    ctx.clearRect(0, 0, W, H)
+    const cw = W / NX
+    const ch = H / NY
+    const xs = cellEdges(NX, cv.width).map((x) => x / dpr)
+    const ys = cellEdges(NY, cv.height).map((y) => y / dpr)
     const others = [alpha(pal.lime, 0.24), alpha(pal.field, 0.26), alpha(pal.fermi, 0.28)]
     const plain = keys.filter((x) => !NEUTRAL.has(x) && !BREAKDOWN.has(x) && x !== FORBIDDEN)
     const color = (k: string) => (NEUTRAL.has(k) ? alpha(pal.ring, 0.22) : BREAKDOWN.has(k) ? alpha(pal.ho, 0.3) : others[plain.indexOf(k) % 3])
@@ -106,32 +111,31 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       if (!k) continue
       const ix = i % NX
       const iy = Math.floor(i / NX)
+      const [x0, x1, y0, y1] = [xs[ix], xs[ix + 1], ys[NY - 1 - iy], ys[NY - iy]]
       if (k === FORBIDDEN) {
-        const x0 = ix * cw
-        const y0 = size.H - (iy + 1) * ch
         ctx.save()
         ctx.beginPath()
-        ctx.rect(x0, y0, cw + 0.5, ch + 0.5)
+        ctx.rect(x0, y0, x1 - x0, y1 - y0)
         ctx.clip()
         ctx.strokeStyle = alpha(pal.mutedFg, 0.3)
         ctx.lineWidth = 1
         ctx.beginPath()
-        for (let d = -size.H; d < size.W; d += 7) {
-          if (d + size.H < x0 - 1 || d > x0 + cw + 1 + size.H) continue
-          ctx.moveTo(d, size.H)
-          ctx.lineTo(d + size.H, 0)
+        for (let d = -H; d < W; d += 7) {
+          if (d + H < x0 - 1 || d > x1 + 1 + H) continue
+          ctx.moveTo(d, H)
+          ctx.lineTo(d + H, 0)
         }
         ctx.stroke()
         ctx.restore()
         continue
       }
       ctx.fillStyle = color(k)
-      ctx.fillRect(ix * cw, size.H - (iy + 1) * ch, cw + 0.5, ch + 0.5)
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
       if (k === 'avalanche') {
         ctx.strokeStyle = alpha(pal.ho, 0.5)
         ctx.beginPath()
-        ctx.moveTo(ix * cw, size.H - iy * ch)
-        ctx.lineTo((ix + 1) * cw, size.H - (iy + 1) * ch)
+        ctx.moveTo(x0, y1)
+        ctx.lineTo(x1, y0)
         ctx.stroke()
       }
     }
@@ -140,16 +144,17 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     for (let i = 0; i < cells.length; i++) {
       const ix = i % NX
       const iy = Math.floor(i / NX)
+      const [x0, x1, y0, y1] = [xs[ix], xs[ix + 1], ys[NY - 1 - iy], ys[NY - iy]]
       if (ix < NX - 1 && cells[i] !== cells[i + 1]) {
         ctx.beginPath()
-        ctx.moveTo((ix + 1) * cw, size.H - iy * ch)
-        ctx.lineTo((ix + 1) * cw, size.H - (iy + 1) * ch)
+        ctx.moveTo(x1, y1)
+        ctx.lineTo(x1, y0)
         ctx.stroke()
       }
       if (iy < NY - 1 && cells[i] !== cells[i + NX]) {
         ctx.beginPath()
-        ctx.moveTo(ix * cw, size.H - (iy + 1) * ch)
-        ctx.lineTo((ix + 1) * cw, size.H - (iy + 1) * ch)
+        ctx.moveTo(x0, y0)
+        ctx.lineTo(x1, y0)
         ctx.stroke()
       }
     }
@@ -159,11 +164,11 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
     for (const spot of labelSpots(cells, NX, NY, cw, ch, (k) => ctx.measureText(labelOf(k)).width, 7)) {
       const half = spot.vertical ? { w: 7, h: spot.tw / 2 } : { w: spot.tw / 2, h: 7 }
-      const r = { x0: spot.x - half.w, y0: size.H - spot.y - half.h, x1: spot.x + half.w, y1: size.H - spot.y + half.h }
+      const r = { x0: spot.x - half.w, y0: H - spot.y - half.h, x1: spot.x + half.w, y1: H - spot.y + half.h }
       if (placed.some((q) => r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1)) continue
       placed.push(r)
       ctx.save()
-      ctx.translate(spot.x, size.H - spot.y)
+      ctx.translate(spot.x, H - spot.y)
       if (spot.vertical) ctx.rotate(-Math.PI / 2)
       ctx.lineWidth = 3
       ctx.strokeStyle = pal.bg

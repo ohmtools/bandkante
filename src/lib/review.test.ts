@@ -34,7 +34,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { axisCore, fillFromCoarse, labelSpots, mapOrder, stepAxis } from '@/lib/mapgrid'
+import { axisCore, cellEdges, fillFromCoarse, labelSpots, mapOrder, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -1505,4 +1505,15 @@ describe('settings of the constants', () => {
     expect(button).toContain('aria-disabled="true"')
     expect(button).not.toMatch(/ disabled=/)
   })
+})
+
+it('cells of the map meet on whole device pixels, since overlaps and gaps would show as a mesh', () => {
+  for (const n of [NX, NY]) {
+    for (let pixels = 200; pixels <= 1200; pixels++) {
+      const edges = cellEdges(n, pixels)
+      expect(edges).toHaveLength(n + 1)
+      expect([edges[0], edges[n]]).toEqual([0, pixels])
+      expect(edges.every((e, i) => Number.isInteger(e) && (i === 0 || e > edges[i - 1]))).toBe(true)
+    }
+  }
 })

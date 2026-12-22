@@ -55,6 +55,9 @@ export function stepAxis(axis: AxisCore, p: Params, d: number, c: Constants, mat
   return axis.set({ ...p }, axis.fromPos(Math.min(1, Math.max(0, next)), c, mat))
 }
 
+/** `n + 1` edges on whole device pixels: translucent cells must neither overlap nor leave a gap */
+export const cellEdges = (n: number, pixels: number): number[] => Array.from({ length: n + 1 }, (_, i) => Math.round((i * pixels) / n))
+
 export type LabelSpot = { key: string; x: number; y: number; vertical: boolean; tw: number }
 
 /** Cells count from the bottom left, `x` and `y` are px from there; the largest areas come first */
