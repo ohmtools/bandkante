@@ -106,7 +106,9 @@ those files.
   moves the slider there. An arrow key goes to the next step, also from a
   value between two steps; the last value not set by a key (preset, typed,
   dragged) counts as a step itself, so that keys there and back return to it;
-  with Alt, Ctrl or ⌘ it is not the slider's.
+  Page Up and Page Down go ten steps, Home and End to the ends; with Alt,
+  Ctrl or ⌘ a key is not the slider's. The handles in the device take the
+  same keys (`useSliderKeys`).
   A second finger on a track is ignored while the first drags.
 - In forced colours (Windows high contrast) the browser drops backgrounds:
   tracks get a border, and what is only a fill (filled part, the line of a

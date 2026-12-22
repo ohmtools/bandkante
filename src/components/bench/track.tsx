@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, type PointerEvent } from 'react'
 
+import { useSliderKeys } from '@/components/bench/slider-keys'
 import { Sub } from '@/components/sub'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { plainSub } from '@/lib/format'
 import { toast } from '@/lib/ohmtools/toast'
-import { keyPos } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
 
 // `label` says what the button does, `name` only what begins there, for the toast.
@@ -48,14 +48,6 @@ export function Track({
   // A finger opens no tooltip, so the name of a mark comes as a toast. Noted when it touches down, as
   // older Safaris do not name the pointer of a click.
   const touched = useRef(false)
-  const home = useRef(pos)
-  const shown = useRef(pos)
-  const byKey = useRef(false)
-  useLayoutEffect(() => {
-    if (pos !== shown.current && !byKey.current) home.current = pos
-    shown.current = pos
-    byKey.current = false
-  })
   const fromEvent = (e: PointerEvent) => {
     const el = ref.current
     if (!el) return pos
@@ -78,16 +70,16 @@ export function Track({
     dragging.current = null
     onCommit?.()
   }
-  const key = (e: KeyboardEvent) => {
-    // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
-    if (e.altKey || e.ctrlKey || e.metaKey) return
-    const next = keyPos(e.key, pos, step, noneBelow, onlySteps ? pos : home.current)
-    if (next === null) return
-    e.preventDefault()
-    byKey.current = true
-    onChange(next)
-    onCommit?.()
-  }
+  const key = useSliderKeys({
+    pos,
+    step,
+    noneBelow,
+    onlySteps,
+    onKey: (p) => {
+      onChange(p)
+      onCommit?.()
+    },
+  })
   const a = Math.min(zero, pos)
   const b = Math.max(zero, pos)
   const pct = (p: number) => `calc(${HALF_THUMB}px + (100% - ${2 * HALF_THUMB}px) * ${p})`

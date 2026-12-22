@@ -6,6 +6,7 @@ import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlide
 import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
+import { useSliderKeys } from '@/components/bench/slider-keys'
 import { freeSpot, type Box } from '@/components/bench/free-spot'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
 import { pickTimeRow, type TimeRow } from '@/components/bench/time-row'
@@ -1206,14 +1207,16 @@ function DeviceOverlay({
   )
 }
 
-function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: SimUI<unknown>['handles'][number]; params: Params; setParams: SetParam; frame: Frame }) {
+export function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: SimUI<unknown>['handles'][number]; params: Params; setParams: SetParam; frame: Frame }) {
   const sp = spec(ui.sim, h.key)
   const z = frame.zones[h.zone]
   const u = ui.sim === 'mosfet' ? 1 - WELL : h.side === 'left' ? z?.u0 ?? 0 : z?.u1 ?? 1
   const start = useRef<{ id: number; x: number; pos: number; w: number } | null>(null)
   const own = (e: RPointerEvent) => start.current?.id === e.pointerId
   const v = params[h.key] as number
+  const pos = sp.toPos(v)
   const label = h.label()
+  const key = useSliderKeys({ pos, step: sp.step, onKey: (p) => setParams({ [h.key]: sp.fromPos(p) }, { commit: true }) })
   // At the screen's edge Safari would take the drag for a swipe through the history.
   const outerEnd = u < 0.01 ? 'left' : u > 0.99 ? 'right' : null
   return (
@@ -1222,7 +1225,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       role="slider"
       aria-label={m.drag(label)}
       aria-valuetext={fmtQ(v, sp.quantity)}
-      aria-valuenow={Math.round(sp.toPos(v) * 100)}
+      aria-valuenow={Math.round(pos * 100)}
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
@@ -1241,7 +1244,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
         if (start.current || (e.pointerType === 'mouse' && e.button !== 0)) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const w = (e.currentTarget.parentElement?.clientWidth ?? 600) * 0.6
-        start.current = { id: e.pointerId, x: e.clientX, pos: sp.toPos(v), w }
+        start.current = { id: e.pointerId, x: e.clientX, pos, w }
       }}
       onPointerMove={(e) => {
         const s = start.current
@@ -1259,14 +1262,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       onLostPointerCapture={(e) => {
         if (own(e)) start.current = null
       }}
-      onKeyDown={(e) => {
-        // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
-        if (e.altKey || e.ctrlKey || e.metaKey) return
-        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.02 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.02 : 0
-        if (!d) return
-        e.preventDefault()
-        setParams({ [h.key]: sp.fromPos(Math.min(1, Math.max(0, sp.toPos(v) + d))) }, { commit: true })
-      }}
+      onKeyDown={key}
     />
   )
 }
