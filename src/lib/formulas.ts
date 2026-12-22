@@ -12,7 +12,7 @@ export type Formula = {
   vars: FormulaVar[]
   /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`): the quantities as large as its terms, `true`: all in the legend */
   difference?: true | readonly string[]
-  /** filled in with this many digits instead of three: rounded, a number in an exponent changes the result by a factor */
+  /** filled in with at least this many digits instead of three: rounded, a number in an exponent changes the result by a factor */
   digits?: number
   /** pnp and pFET: where symbols stand in the text itself; the legend is mirrored by MIRROR */
   mirror?: { tex: string; sub?: string }
@@ -24,17 +24,17 @@ export function shownFormula(key: string, mirrored: boolean): Formula | undefine
   return { ...f, tex: f.mirror.tex, sub: f.mirror.sub ?? f.sub }
 }
 
-/** Digits for a sum whose terms nearly cancel: rounded to three, 0 or a multiple of the shown value would remain */
-function differenceDigits(terms: readonly number[], result: number): number {
+/** Digits for a sum whose terms nearly cancel: rounded to `digits`, 0 or a multiple of the shown value would remain */
+function differenceDigits(terms: readonly number[], result: number, digits: number): number {
   const lost = Math.log10(Math.max(...terms.map(Math.abs)) / Math.abs(result))
-  return lost > 0.3 && Number.isFinite(lost) ? Math.min(9, 3 + Math.ceil(lost)) : 3
+  return lost > 0.3 && Number.isFinite(lost) ? Math.min(9, digits + Math.ceil(lost)) : digits
 }
 
 export function filledDigits(f: Formula, values: Readonly<Record<string, number>>, result: number): number {
-  if (f.digits) return f.digits
-  if (!f.difference) return 3
+  const digits = f.digits ?? 3
+  if (!f.difference) return digits
   const keys = f.difference === true ? f.vars.map((v) => v.key) : f.difference
-  return differenceDigits(keys.map((key) => values[key]), result)
+  return differenceDigits(keys.map((key) => values[key]), result, digits)
 }
 
 /** Fills in only the quantities of the legend, so the {th} of U_{th} stays; `number` returns TeX or null */
@@ -56,6 +56,8 @@ function drainCurrentFormula(o: { tex: [string, string, string]; sub: [string, s
   const lines = (first: string, rest: string[]) => `\\begin{aligned}I_D ={}& ${first}${rest.map((r) => ` \\\\ ${r}`).join('')}\\end{aligned}`
   return {
     result: 'ID',
+    digits: 5,
+    difference: ['IBD'],
     tex: lines(o.tex[0], [
       `&${o.tex[1]}`,
       `&\\cdot ${o.tex[2]}-I_{BD}`,
@@ -202,9 +204,11 @@ export const FORMULAS: Record<string, Formula> = {
   },
   jS: {
     result: 'j',
+    digits: 5,
+    difference: ['jpS', 'jRLZ', 'jBR', 'jph'],
     tex: '\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}',
     // with the temperature of the junction (self-heating)
-    sub: '\\begin{aligned} j &= {Astar} \\cdot ({Tj})^2 \\\\ &\\quad \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) \\\\ &\\quad + ({jpS}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jph}) \\end{aligned}',
+    sub: '\\begin{aligned} j &= {Astar} \\cdot ({Tj})^2 \\\\ &\\quad \\cdot e^{-{PhiB}/{UT}} \\\\ &\\quad \\cdot \\left(e^{{Uj}/{UT}}-1\\right) \\\\ &\\quad + ({jpS}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jph}) \\end{aligned}',
     ref: 'S. 175–178',
     vars: [k('Astar'), c('Tj'), k('PhiB'), c('UT'), c('Uj'), c('jpS'), c('jRLZ'), c('jBR'), c('jph')],
   },
@@ -294,7 +298,7 @@ export const FORMULAS: Record<string, Formula> = {
   },
   ID: drainCurrentFormula({
     tex: ['\\frac K2\\bigl[F(U_{GS}-U_{th})^2', '-F(U_{GS}-U_{th}-U_{DS})^2\\bigr]', '(1+\\lambda U_{DS})'],
-    sub: ['\\frac{{K}}{2} \\cdot \\bigl[F({a})^2', '- F({a} - ({UDS}))^2\\bigr]', '(1 + {lambdaM} \\cdot {UDS})'],
+    sub: ['\\frac{{K}}{2} \\\\ &\\cdot \\bigl[F({a})^2', '- F({a} \\\\ &\\quad - ({UDS}))^2\\bigr]', '(1 + {lambdaM} \\cdot {UDS})'],
     a: 'a',
   }),
   K: {
@@ -349,19 +353,19 @@ FORMULAS.UDSsatP = {
 }
 FORMULAS.IDP = drainCurrentFormula({
   tex: ['{-}\\frac K2\\bigl[F(U_{th}-U_{GS})^2', '-F(U_{th}-U_{GS}+U_{DS})^2\\bigr]', '(1-\\lambda U_{DS})'],
-  sub: ['{-}\\frac{{K}}{2} \\cdot \\bigl[F({a})^2', '- F({a} + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
+  sub: ['{-}\\frac{{K}}{2} \\\\ &\\cdot \\bigl[F({a})^2', '- F({a} \\\\ &\\quad + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
   a: 'a',
 })
 // source and drain swapped (nFET with U_DS < 0, pFET with U_DS > 0): the overdrive a counts from the drain
 FORMULAS.IDrev = drainCurrentFormula({
   tex: ['{-}\\frac K2\\bigl[F(a)^2', '-F(a+U_{DS})^2\\bigr]', '(1-\\lambda U_{DS})'],
-  sub: ['{-}\\frac{{K}}{2} \\cdot \\bigl[F({aRev})^2', '- F({aRev} + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
+  sub: ['{-}\\frac{{K}}{2} \\\\ &\\cdot \\bigl[F({aRev})^2', '- F({aRev} \\\\ &\\quad + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
   a: 'aRev',
   where: 'U_{GD}-U_{th}(U_{BD},U_{SD})',
 })
 FORMULAS.IDPrev = drainCurrentFormula({
   tex: ['\\frac K2\\bigl[F(a)^2', '-F(a-U_{DS})^2\\bigr]', '(1+\\lambda U_{DS})'],
-  sub: ['\\frac{{K}}{2} \\cdot \\bigl[F({aRev})^2', '- F({aRev} - {UDS})^2\\bigr]', '(1 + {lambdaM} \\cdot {UDS})'],
+  sub: ['\\frac{{K}}{2} \\\\ &\\cdot \\bigl[F({aRev})^2', '- F({aRev} \\\\ &\\quad - {UDS})^2\\bigr]', '(1 + {lambdaM} \\cdot {UDS})'],
   a: 'aRev',
   where: 'U_{th}(U_{BD},U_{SD})-U_{GD}',
 })

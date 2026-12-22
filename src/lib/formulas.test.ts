@@ -73,13 +73,13 @@ const cases: [SimUI<never>, Params[]][] = [
   [crystalUI, [{}, { U: -2 }, { ND: 1e15, NA: 3e16, U: 1 }, { material: 'Ge', T: 500 }, { material: 'GaAs', light: 0.5, U: 3 }, { ND: 1.23e17, NA: 1.17e17, T: 120 }, { T: 50 }, { material: 'AlN', ND: 1e16, NA: 1e17 }, { material: 'AlN', ND: 1e17, NA: 3.234567e16, T: 183.4567 }, { material: 'GaN', T: 100 }]],
   [
     junctionUI,
-    [{}, { U: 0.6 }, { U: -5, ND: 3e16 }, { U: -12, ND: 1e14, Wn: 1e-4 }, { material: 'Ge', T: 400 }, { material: 'GaAs', U: 1 }, { metal: true, U: 0.3 }, { metal: true, U: -8, ND: 1e15 }, { material: 'GaAs', ND: 1e16, U: 1.3 }, { U: 0.9, T: 351 }],
+    [{}, { U: 0.6 }, { U: -5, ND: 3e16 }, { U: -12, ND: 1e14, Wn: 1e-4 }, { material: 'Ge', T: 400 }, { material: 'GaAs', U: 1 }, { metal: true, U: 0.3 }, { metal: true, U: -8, ND: 1e15 }, { metal: true, material: 'GaN', U: 0.3, T: 258 }, { metal: true, light: 1, U: 0.1749 }, { material: 'GaAs', ND: 1e16, U: 1.3 }, { U: 0.9, T: 351 }],
   ],
   [bipolarUI, (['npn', 'pnp'] as const).flatMap((type) => [{ type }, { type, UBE: 0.65, UCE: 5 }, { type, UBE: -1 }, { type, NB: 1e16, WB: 5.5e-5, UCE: 4 }])],
   [
     mosfetUI,
     (['nfet', 'pfet'] as const).flatMap((type) =>
-      [{}, { UGS: 0.35 }, { UGS: 0.36 }, { NK: 3.7e17, T: 364 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }, { dox: 2e-7, UGS: 2 }, { dox: 4e-7, UGS: -2 }].map((p) => ({ type, ...p })),
+      [{}, { UGS: 0.35 }, { UGS: 0.36 }, { NK: 3.7e17, T: 364 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }, { dox: 2e-7, UGS: 2 }, { dox: 4e-7, UGS: -2 }, { UGS: -0.5, UDS: 0.12, T: 320 }, { UGS: -0.5, UDS: -0.12, T: 280 }].map((p) => ({ type, ...p })),
     ),
   ],
 ] as never
@@ -149,7 +149,7 @@ describe('formula of a value', () => {
       seen.set(key, Math.max(digits, seen.get(key) ?? 0))
     }
     // the cases need more than three digits
-    for (const key of ['ni', 'nMaj', 'pMaj', 'barrier', 'wB', 'Uth', 'UDSsat']) expect(seen.get(key), key).toBeGreaterThan(3)
+    for (const key of ['ni', 'nMaj', 'pMaj', 'barrier', 'wB', 'Uth', 'UDSsat', 'jS', 'ID', 'IDP', 'IDrev', 'IDPrev']) expect(seen.get(key), key).toBeGreaterThan(3)
   })
 
   it('even with rounded numbers the sum of the currents gives the current shown, also when two of them almost cancel', () => {
