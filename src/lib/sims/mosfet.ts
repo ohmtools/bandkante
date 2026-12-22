@@ -229,6 +229,8 @@ export function evaluateMosfet(
   const Uth00 = thresholdOf(b, c, T, 0, 0)
   const UFB = Uth00 - 2 * b.phib - b.gamma * Math.sqrt(hFunction(2 * b.phib, b.UT, 2 * b.phib))
   const UGB = prm.UGS - prm.UBS
+  // the drain field bends the bands as far as the gate voltage by which it lowers U_th (DIBL); the oxide keeps U_GB
+  const Usurf = UGB - UFB + b.sigma * Math.abs(prm.UDS)
   const nx = opts.quick || opts.profiles === false ? 0 : 61
   const xs = new Float64Array(nx)
   const Ux = new Float64Array(nx)
@@ -258,15 +260,15 @@ export function evaluateMosfet(
     Ux[i] = U
     const ref = prm.UDS >= 0 ? 0 : prm.UDS
     Qx[i] = b.Cox * Math.max(0, aEff(ch.a) - (U - ref))
-    psix[i] = surfacePotential(UGB - UFB, b.gamma, b.UT, 2 * b.phib + U - prm.UBS)
+    psix[i] = surfacePotential(Usurf, b.gamma, b.UT, 2 * b.phib + U - prm.UBS)
   }
   let cross: CrossSection | null = null
   if (!opts.quick) {
     const x = prm.cut * prm.L
     const VCB = UofX(x) - prm.UBS
-    cross = crossSection(b, c, prm, UGB, UFB, VCB)
+    cross = crossSection(b, c, prm, UGB, UFB, Usurf, VCB)
   }
-  const psiSource = surfacePotential(UGB - UFB, b.gamma, b.UT, 2 * b.phib - prm.UBS + Math.min(prm.UDS, 0))
+  const psiSource = surfacePotential(Usurf, b.gamma, b.UT, 2 * b.phib - prm.UBS + Math.min(prm.UDS, 0))
   const Uox = UGB - UFB - psiSource
   const Eox = Uox / prm.dox
   const jG =
@@ -356,12 +358,12 @@ export function evaluateMosfet(
   return s
 }
 
-function crossSection(b: Base, c: Constants, prm: MosfetParams, UGB: number, UFB: number, VCB: number): CrossSection {
+function crossSection(b: Base, c: Constants, prm: MosfetParams, UGB: number, UFB: number, Usurf: number, VCB: number): CrossSection {
   const q = cv(c, 'q')
   const eps = cv(c, 'eps0') * b.mat.epsr
   const UT = b.UT
   const twoPhiV = 2 * b.phib + VCB
-  const psis = surfacePotential(UGB - UFB, b.gamma, UT, twoPhiV)
+  const psis = surfacePotential(Usurf, b.gamma, UT, twoPhiV)
   let state: CrossSection['state']
   if (psis < -UT) state = 'accumulation'
   else if (Math.abs(psis) <= UT) state = 'flatband'

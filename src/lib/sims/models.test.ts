@@ -72,6 +72,23 @@ describe('check values of the whole MOSFET', () => {
       }
     expect(violatedLimits('mosfet', { ...MOSFET_INITIAL, dox: 2e-7, UGS: 2.4, UDS: -0.55 }, C)).toContain('oxide')
   })
+  it('the surface at the conducting end is inverted exactly where the channel conducts, also with a threshold lowered by U_DS', () => {
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const L of [0.03e-4, 0.05e-4, 0.1e-4, 10e-4])
+        for (const UBS of [0, -1])
+          for (const UDS of [-0.5, 0, 1, 3, 5])
+            for (let UGS = -1; UGS <= 3; UGS += 0.1) {
+              const s = evaluateMosfet({ ...MOSFET_INITIAL, type, L, UGS, UDS, UBS, cut: UDS < 0 ? 1 : 0 }, C)
+              const name = JSON.stringify({ type, L, UGS, UDS, UBS, a: s.a })
+              // "threshold" reaches ±U_T around 2φ_b, below a = 0 that is about m·U_T
+              if (s.a > 0.01) expect(['threshold', 'strong'], name).toContain(s.cross!.state)
+              if (s.a < -0.06) expect(['threshold', 'strong'], name).not.toContain(s.cross!.state)
+              const end = UDS < 0 ? s.psix.length - 1 : 0
+              expect(s.psix[end], name).toBeCloseTo(s.cross!.psis, 6)
+              // the oxide carries the same voltage in the lens as in the shown E_ox
+              expect(s.cross!.Uox, name).toBeCloseTo(s.Eox * s.params.dox, 6)
+            }
+  })
   it('matches level 1 in strong inversion', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 2, UDS: 3 }, C)
     const a = 2 - s.Uth
