@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -25,6 +25,7 @@ export function Track({
   className,
   onCommit,
   noneBelow,
+  onlySteps = false,
 }: {
   pos: number
   onChange: (pos: number) => void
@@ -38,6 +39,8 @@ export function Track({
   className?: string
   onCommit?: () => void
   noneBelow?: number
+  /** `onChange` rounds to the steps: a value between them is not one to come back to */
+  onlySteps?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   // The pointer that drags: a second finger or the palm on the track does not count.
@@ -45,6 +48,14 @@ export function Track({
   // A finger opens no tooltip, so the name of a mark comes as a toast. Noted when it touches down, as
   // older Safaris do not name the pointer of a click.
   const touched = useRef(false)
+  const home = useRef(pos)
+  const shown = useRef(pos)
+  const byKey = useRef(false)
+  useLayoutEffect(() => {
+    if (pos !== shown.current && !byKey.current) home.current = pos
+    shown.current = pos
+    byKey.current = false
+  })
   const fromEvent = (e: PointerEvent) => {
     const el = ref.current
     if (!el) return pos
@@ -70,9 +81,10 @@ export function Track({
   const key = (e: KeyboardEvent) => {
     // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
     if (e.altKey || e.ctrlKey || e.metaKey) return
-    const next = keyPos(e.key, pos, step, noneBelow)
+    const next = keyPos(e.key, pos, step, noneBelow, onlySteps ? pos : home.current)
     if (next === null) return
     e.preventDefault()
+    byKey.current = true
     onChange(next)
     onCommit?.()
   }

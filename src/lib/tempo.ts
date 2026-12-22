@@ -72,12 +72,26 @@ export function stepFrom(pos: number, step: number, n: number): number {
 
 const KEY_STEPS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }
 
-/** Where a key takes a slider, 0 to 1; `null`: not a key of the slider. `noneBelow`: the smallest position besides 0 */
-export function keyPos(key: string, pos: number, step: number, noneBelow = 0): number | null {
+/** Like `stepFrom`, with `home` as one more step where it lies between two others */
+function stepPastHome(pos: number, step: number, n: number, home: number): number {
+  const to = stepFrom(pos, step, n)
+  const onGrid = Math.abs(home / step - Math.round(home / step)) < 1e-6
+  const dir = Math.sign(n)
+  const passed = (home - pos) * dir > 1e-6 * step && (to - home) * dir > 0
+  if (onGrid || !passed) return to
+  const before = to - dir * step
+  return (before - home) * dir > 0 ? before : home
+}
+
+/**
+ * Where a key takes a slider, 0 to 1; `null`: not a key of the slider. `noneBelow`: the smallest position besides 0.
+ * `home`: the last position not set by a key, a step of its own, so that keys there and back return to it
+ */
+export function keyPos(key: string, pos: number, step: number, noneBelow = 0, home = pos): number | null {
   if (key === 'Home') return 0
   if (key === 'End') return 1
   if (!Object.hasOwn(KEY_STEPS, key)) return null
-  let next = stepFrom(pos, step, KEY_STEPS[key])
+  let next = stepPastHome(pos, step, KEY_STEPS[key], home)
   if (next > pos && pos < noneBelow) next = Math.max(next, noneBelow)
   else if (next < pos && next < noneBelow) next = 0
   return Math.min(1, Math.max(0, next))

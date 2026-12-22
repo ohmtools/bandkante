@@ -550,6 +550,7 @@ function SpeedPanel({
             pos={logPosBetweenSteps(slowSteps, tempo.slow)}
             label={m.slowMotion}
             valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}
+            onlySteps
             step={1 / (slowSteps.length - 1)}
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
@@ -589,6 +590,7 @@ function SpeedPanel({
             pos={logPosBetweenSteps(STEP_SIZES, tempo.step)}
             label={m.stepSize}
             valueText={`${formatTrim(tempo.step)} s`}
+            onlySteps
             step={1 / (STEP_SIZES.length - 1)}
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
@@ -613,6 +615,7 @@ function SpeedPanel({
             pos={logPosBetweenSteps(PARTICLE_FACTORS, tempo.particles)}
             label={m.particlesAndCurrents}
             valueText={`${formatTrim(tempo.particles)}×`}
+            onlySteps
             step={1 / (PARTICLE_FACTORS.length - 1)}
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />

@@ -313,6 +313,16 @@ describe('voltage sliders', () => {
     expect(press('ArrowRight', -0.0001)).toBe(0)
     expect(press('PageDown', 0.105)).toBeCloseTo(0.01, 12)
   })
+  it('a typed value is a step of its own on the way back, and only there', () => {
+    const U = spec('junction', 'U')
+    const home = U.toPos(0.005)
+    const press = (key: string, v: number) => U.fromPos(keyPos(key, U.toPos(v), U.step, 0, home)!)
+    expect(press('ArrowRight', 0)).toBeCloseTo(0.005, 12)
+    expect(press('ArrowLeft', 0.01)).toBeCloseTo(0.005, 12)
+    expect(press('ArrowLeft', 0.005)).toBe(0)
+    expect(press('ArrowRight', 0.005)).toBeCloseTo(0.01, 12)
+    expect(press('ArrowRight', 0.01)).toBeCloseTo(0.02, 12)
+  })
   it('every slider moves by exactly one step from each of its steps, and stops at its ends', () => {
     for (const sim of SIMS) {
       for (const sp of PARAMS[sim]) {

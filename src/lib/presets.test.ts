@@ -10,6 +10,7 @@ import { BIPOLAR_INITIAL } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL } from '@/lib/sims/junction'
 import { MOSFET_INITIAL } from '@/lib/sims/mosfet'
+import { keyPos } from '@/lib/tempo'
 
 const INITIAL = { crystal: CRYSTAL_INITIAL, junction: JUNCTION_INITIAL, bipolar: BIPOLAR_INITIAL, mosfet: MOSFET_INITIAL }
 
@@ -46,6 +47,30 @@ describe('presets', () => {
     }
     // the steps do leave rounding errors, so the test covers them
     expect(dusty).toBeGreaterThan(50)
+  })
+  it('keys there and back return to the preset from any slider, also from a value between two steps', () => {
+    for (const sim of SIMS) {
+      for (const p of PRESETS[sim]) {
+        const mat = p.params.material as Material | undefined
+        for (const sp of PARAMS[sim]) {
+          if (sp.kind === 'choice') continue
+          const none = sp.low === undefined ? undefined : sp.toPos(sp.low)
+          const home = sp.toPos(p.params[sp.key] as number, C, mat)
+          for (const [there, back, size] of [['ArrowRight', 'ArrowLeft', 1], ['ArrowLeft', 'ArrowRight', -1], ['PageUp', 'PageDown', 10], ['PageDown', 'PageUp', -10]] as const) {
+            for (const n of [1, 2, 7]) {
+              const end = home + n * size * sp.step
+              if (end > 1 || end < (none ?? 0)) continue
+              let v = p.params[sp.key] as number
+              for (let i = 0; i < 2 * n; i++) {
+                v = sp.fromPos(keyPos(i < n ? there : back, sp.toPos(v, C, mat), sp.step, none, home)!, C, mat)
+                if (i === n - 1) expect(presetOf(sim, { ...p.params, [sp.key]: v })).not.toBe(p.id)
+              }
+              expect(presetOf(sim, { ...p.params, [sp.key]: v }), `${sim} ${p.id} ${sp.key} ${n} ${there}`).toBe(p.id)
+            }
+          }
+        }
+      }
+    }
   })
   it('ten arrow steps down from 10 % light end in the dark, not at 10⁻¹⁷ with the lamp still on', () => {
     const sp = spec('crystal', 'light')

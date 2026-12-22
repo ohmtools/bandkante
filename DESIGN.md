@@ -104,7 +104,9 @@ those files.
   tapping one names it (the tooltip with a mouse, a toast with a finger, in the
   other half of the screen so that it covers neither slider nor value) and
   moves the slider there. An arrow key goes to the next step, also from a
-  typed value between two steps; with Alt, Ctrl or ⌘ it is not the slider's.
+  value between two steps; the last value not set by a key (preset, typed,
+  dragged) counts as a step itself, so that keys there and back return to it;
+  with Alt, Ctrl or ⌘ it is not the slider's.
   A second finger on a track is ignored while the first drags.
 - In forced colours (Windows high contrast) the browser drops backgrounds:
   tracks get a border, and what is only a fill (filled part, the line of a
