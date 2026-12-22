@@ -243,7 +243,6 @@ describe('bipolar transistor: hints and characteristics', () => {
           const name = JSON.stringify({ ...p, type, UBE })
           expect(s(0).j.C, name).toBeLessThan(0)
           expect(s(0).j.E, name).toBeGreaterThan(0)
-          for (const UCE of [-0.1, 0, 0.02, 0.1, 0.3]) expect(s(UCE).UjBE - s(UCE).UjBC, name).toBeCloseTo(UCE, 9)
           const max = Math.abs(s(1).j.C)
           let last = -Infinity
           for (let i = -80; i <= 60; i++) {
@@ -251,9 +250,48 @@ describe('bipolar transistor: hints and characteristics', () => {
             expect(j.C, `${name} ${i / 40}`).toBeGreaterThan(last - 1e-3 * max)
             expectRel(j.B + j.C, j.E, 1e-9)
             // inverse: the emitter collects
-            if (i <= -12) expect(j.E, `${name} ${i / 40}`).toBeLessThan(0)
+            if (i <= -12 && UBE < 0.4) expect(j.E, `${name} ${i / 40}`).toBeLessThan(0)
             last = Math.max(last, j.C)
           }
+        }
+  })
+  it('U_CE leaves the density at the emitter side of the base alone (p. 207), so j_B only falls out of saturation', () => {
+    const devices: Partial<BipolarParams>[] = [{}, { NB: 1e16 }, { T: 400 }, { NE: 3e17, NB: 2e15, NC: 2e14 }, { NC: 1e18 }, { WB: 5e-4, tau0: 1e-8, NC: 1e14 }]
+    for (const type of ['npn', 'pnp'] as const)
+      for (const p of devices)
+        for (const UBE of [0.65, 0.75, 0.8, 0.86, 0.9]) {
+          const s = (UCE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, ...p, type, UBE, UCE }, C, { quick: true })
+          const name = JSON.stringify({ ...p, type, UBE })
+          let last = Infinity
+          for (let i = -20; i <= 60; i++) {
+            const { j, exE } = s(i / 100)
+            expect(exE, name).toBe(s(1).exE)
+            expect(j.B, `${name} ${i / 100}`).toBeLessThanOrEqual(last * (1 + 1e-6))
+            last = j.B
+          }
+        }
+  })
+  it('the junctions share U_CE, except where a current into the collector drops across the bulk', () => {
+    for (const UBE of [0.3, 0.65, 0.86])
+      for (const UCE of [-2, -0.5, 0, 0.1, 0.3, 5]) {
+        const s = at({ UBE, UCE })
+        const left = s.UjBE - s.UjBC - UCE
+        if (s.j.C > 0) expect(left, `${UBE} ${UCE}`).toBeCloseTo(0, 9)
+        else expect(left, `${UBE} ${UCE}`).toBeGreaterThanOrEqual(0)
+      }
+  })
+  it('the Fermi levels at emitter and collector lie U_CE apart, and no density jumps, even far above U_D of the BC junction', () => {
+    for (const type of ['npn', 'pnp'] as const)
+      for (const UBE of [0, 0.65, 0.86])
+        for (const UCE of [-2, -0.65, 0, 0.1, 0.3]) {
+          const pr = evaluateBipolar({ ...BIPOLAR_INITIAL, type, UBE, UCE }, C).profiles!
+          const W = type === 'npn' ? pr.WFn : pr.WFp
+          const last = pr.x.length - 1
+          const name = `${type} ${UBE} ${UCE}`
+          expect(Math.abs(W[last] - W[0]), name).toBeCloseTo(Math.abs(UCE), 6)
+          // from the base side of the base-collector zone to its collector side
+          const majority = type === 'npn' ? pr.n : pr.p
+          for (let i = last - 105; i <= last - 95; i++) expect(Math.abs(Math.log(majority[i] / majority[i - 1])), `${name} ${i}`).toBeLessThan(0.7)
         }
   })
   it('the current limit leaves no gap in U_BE, even at small and negative U_CE', () => {

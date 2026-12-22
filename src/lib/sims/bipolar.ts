@@ -2,6 +2,7 @@
 // U_BE and U_CE are those of the npn.
 import { cv, type Constants } from '@/lib/constants'
 import { rlzCurrent } from '@/lib/physics/devices'
+import { bisect } from '@/lib/physics/numeric'
 import {
   breakdown,
   builtIn,
@@ -75,7 +76,7 @@ export type BipolarState = {
   UBC: number
   /** reverse voltage at the base-collector junction, without the part of U_BE that drops across the bulk */
   UCB: number
-  /** at the junctions, held just below U_D; where U_D holds the base-collector one, U_jBE falls with it */
+  /** at the junctions: U_jBE follows U_BE up to U_D, U_jBC follows U_BC until the bulk limits a current into the collector */
   UjBE: number
   UjBC: number
   UD_BE: number
@@ -159,17 +160,12 @@ function core(prm: BipolarParams, c: Constants): Core {
   const UBC = UBE - UCE
   const UD_BE = builtIn(UT, prm.NE, prm.NB, mat.ni, mat.lnNi)
   const UD_BC = builtIn(UT, prm.NB, prm.NC, mat.ni, mat.lnNi)
-  const U1 = softBelow(UBE, UD_BE, UT)
+  const UjBE = softBelow(UBE, UD_BE, UT)
   // what does not reach the base-emitter junction is missing at the base-collector one too, else more U_BE would only
   // widen the base and lower j_C
-  const UBCi = U1 - UCE
-  const UjBC = softBelow(UBCi, UD_BC, UT)
-  // and U_jBE − U_jBC stays U_CE, else j_C would flow at U_CE = 0. U_jBE stops 10 U_T below U_jBC, where its share is
-  // gone: in inverse operation its depletion zone follows U_BE
-  const rest = Math.min(UBCi - UjBC, Math.max(0, U1 - UjBC + 10 * UT))
-  const UjBE = U1 - rest
+  const UBCi = UjBE - UCE
   const room = 0.99
-  const dBE = depletion(c, mat.epsr, UD_BE, Math.min(UBE, UD_BE - 1e-3) - rest, prm.NE, prm.NB, room * prm.WE, Infinity)
+  const dBE = depletion(c, mat.epsr, UD_BE, Math.min(UBE, UD_BE - 1e-3), prm.NE, prm.NB, room * prm.WE, Infinity)
   const dBC = depletion(c, mat.epsr, UD_BC, UBCi, prm.NB, prm.NC, Infinity, room * prm.WC)
   const { w: wBE, wa: eBE, wb: bBE } = dBE
   const { w: wBC, wa: bBC, wb: cBC } = dBC
@@ -183,17 +179,11 @@ function core(prm: BipolarParams, c: Constants): Core {
   const tauB = lifetime(c, prm.tau0, prm.NB)
   const LB = diffusionLength(DB, tauB)
   const np0 = fullIonization(mat.ni, 0, prm.NB).n
-  const exE = injectedExcess(mat.ni, prm.NB, UjBE, UT)
-  const exC = injectedExcess(mat.ni, prm.NB, UjBC, UT)
   // just before punch-through the base-emitter zone opens the base, and the current must still grow with U_BE
   const wDiff = diffusionWidth(wB, prm.WB, LD(prm.NB), prm.WB - bBC)
   const r = wDiff / LB
   const coth = r > 20 ? 1 : 1 / Math.tanh(r)
   const csch = r > 20 ? 0 : 1 / Math.sinh(r)
-  const nE = ((q * DB) / LB) * (exE * coth - exC * csch)
-  const nC = ((q * DB) / LB) * (exE * csch - exC * coth)
-  // nE − nC, in a form where nearly equal numbers do not cancel
-  const recombBase = ((q * DB) / LB) * (exE + exC) * Math.tanh(Math.min(r / 2, 350))
   const muE = mobility(c, 'Si', eCar, prm.NE, prm.T)
   const DE = diffusionConstant(UT, muE)
   const LE = diffusionLength(DE, lifetime(c, prm.tau0, prm.NE))
@@ -206,9 +196,7 @@ function core(prm: BipolarParams, c: Constants): Core {
   const DC = diffusionConstant(UT, muC)
   const LC = diffusionLength(DC, lifetime(c, prm.tau0, prm.NC))
   const pnC0 = fullIonization(mat.ni, prm.NC, 0).p
-  const pC = ((q * DC * pnC0) / effectiveLength(diffusionWidth(wC, prm.WC, LD(prm.NC)), LC)) * Math.expm1(Math.min(700, UjBC / UT))
   const rek = rlzCurrent(q, mat.ni, wBE, lifetime(c, prm.tau0, Math.min(prm.NE, prm.NB)), UjBE, UT)
-  const genBC = rlzCurrent(q, mat.ni, wBC, lifetime(c, prm.tau0, Math.min(prm.NB, prm.NC)), UjBC, UT)
   const UCB = -UBCi
   const brk = breakdown(c, mat.Wg, prm.NB, prm.NC, prm.T)
   const M = UCB > 0 ? multiplication(c, UCB, brk.U, 1e3) : 1
@@ -216,23 +204,43 @@ function core(prm: BipolarParams, c: Constants): Core {
   const wBCpt = Math.max(prm.WB - bBE, 0) * ((prm.NB + prm.NC) / prm.NC)
   const Upt = (wBCpt * wBCpt) / (((2 * eps) / q) * (1 / prm.NB + 1 / prm.NC)) - UD_BC
   const rho = (N: number, mu: number) => 1 / (q * N * mu)
-  const Rbulk =
-    rho(prm.NE, mobility(c, 'Si', bCar, prm.NE, prm.T)) * wE +
-    rho(prm.NC, mobility(c, 'Si', bCar, prm.NC, prm.T)) * wC +
-    rho(prm.NB, mobility(c, 'Si', eCar, prm.NB, prm.T)) * Math.max(wB, 0.1 * prm.WB)
+  const rhoE = rho(prm.NE, mobility(c, 'Si', bCar, prm.NE, prm.T))
+  const rhoB = rho(prm.NB, mobility(c, 'Si', eCar, prm.NB, prm.T))
+  const rhoC = rho(prm.NC, mobility(c, 'Si', bCar, prm.NC, prm.T))
+  const Rbulk = rhoE * wE + rhoC * wC + rhoB * Math.max(wB, 0.1 * prm.WB)
+  // for forward current, which leaves hardly any depletion zone
+  const Ropen = rhoE * prm.WE + rhoC * prm.WC + rhoB * prm.WB
+  // p. 185–186, 207: the densities at the base follow U_BE and U_BC, each alone
+  const exE = injectedExcess(mat.ni, prm.NB, UjBE, UT)
+  const kB = (q * DB) / LB
+  const kC = (q * DC) / effectiveLength(diffusionWidth(wC, prm.WC, LD(prm.NC)), LC)
+  const tauBC = lifetime(c, prm.tau0, Math.min(prm.NB, prm.NC))
+  const collectorAt = (UjBC: number) => {
+    const exC = injectedExcess(mat.ni, prm.NB, UjBC, UT)
+    const nC = kB * (exE * csch - exC * coth)
+    // lightly doped, so strong injection (p. 139) sets in long before U_D
+    const pC = kC * injectedExcess(mat.ni, prm.NC, UjBC, UT)
+    const genBC = rlzCurrent(q, mat.ni, wBC, tauBC, UjBC, UT)
+    return { UjBC, exC, nC, pC, genBC, inward: Math.max(0, pC + genBC - nC) }
+  }
+  // U_BC = U_jBC + j·R as in the diode, but only for a current from the base into the collector
+  const free = collectorAt(UBCi)
+  const drop = free.inward * Ropen
+  const { UjBC, exC, nC, pC, genBC } =
+    drop > 1e-12 ? collectorAt(bisect((U) => U + collectorAt(U).inward * Ropen - UBCi, UBCi - drop, UBCi, 1e-12)) : free
+  const nE = kB * (exE * coth - exC * csch)
+  // nE − nC, in a form where nearly equal numbers do not cancel
+  const recombBase = kB * (exE + exC) * Math.tanh(Math.min(r / 2, 350))
   const pt = Math.max(0, UCB - Upt)
   const av = Math.max(0, UCB - brk.U * 0.999)
   const extraPt = pt / Rbulk
   const extraAv = av / Rbulk
-  // forward beyond U_D through the bulk resistances; the current splits as e^(U_j/U_T): evenly at U_CE = 0, else nearly
-  // all to the stronger junction
-  const lead = (UBE - U1 + (UBCi - UjBC)) / Rbulk
-  const fwdBE = lead / (1 + Math.exp((UjBC - UjBE) / UT))
-  const fwdBC = lead / (1 + Math.exp((UjBE - UjBC) / UT))
+  // forward beyond U_D through the bulk resistances
+  const fwdBE = (UBE - UjBE) / Ropen
   const aval = (M - 1) * nC + extraAv
   const E = nE + pE + rek + extraPt + fwdBE
-  const C = M * nC - pC - genBC + extraPt + extraAv - fwdBC
-  const B = pE + rek + recombBase + pC + genBC - (M - 1) * nC - extraAv + fwdBE + fwdBC
+  const C = M * nC - pC - genBC + extraPt + extraAv
+  const B = pE + rek + recombBase + pC + genBC - (M - 1) * nC - extraAv + fwdBE
   const gamma = nE / E
   const alphaT = nE !== 0 ? nC / nE : 0
   return {
@@ -372,7 +380,8 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const nC0 = fullIonization(mat.ni, prm.NC, 0).n
   const pnE0plain = fullIonization(mat.ni, prm.NE, 0).p
   const VBE = Math.max(s.UD_BE - s.UjBE, 1e-3)
-  const VBC = Math.max(s.UD_BC - s.UjBC, 1e-3)
+  // beyond U_D no barrier is left: the rest of the voltage drops across the neutral collector
+  const VBC = Math.max(s.UD_BC - softBelow(s.UjBC, s.UD_BC, UT), 1e-3)
   const { eEdge: xa, bE: xb, bC: xa2, cEdge: xb2 } = bipolarEdges(s)
   const xj1 = prm.WE
   const xj2 = prm.WE + prm.WB
@@ -417,15 +426,27 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
   const eBC = Math.exp(Math.min(700, s.UjBC / UT))
   const unit = (v: number) => Math.min(1, Math.max(0, v))
   const exEdgeE = pnE0plain * Math.expm1(Math.min(700, s.UjBE / UT))
-  const exEdgeC = s.pnC0 * Math.expm1(Math.min(700, s.UjBC / UT))
+  const exEdgeC = injectedExcess(mat.ni, prm.NC, s.UjBC, UT)
   // n·(n + N_B) = n_i²·e^(U/U_T)
   const edgeMinor = (e: number) => (mat.ni * mat.ni * e) / (prm.NB / 2 + Math.sqrt((prm.NB * prm.NB) / 4 + mat.ni * mat.ni * e))
   const nBedgeE = edgeMinor(eBE)
   const nBedgeC = edgeMinor(eBC)
   const pBedge = pB0 + s.exE
   const pBedge2 = pB0 + s.exC
+  // with strong injection the edges of the base-collector zone lie above the Boltzmann profile: ln of how far
+  const forward = s.UjBC > 0
+  const nAboveB = forward ? Math.log(nBedgeC / nC0) + VBC / UT : 0
+  const nAboveC = forward ? Math.log1p(exEdgeC / nC0) : 0
+  const pAboveC = forward ? Math.log((s.pnC0 + exEdgeC) / pBedge2) + VBC / UT : 0
+  // the neutral collector carries the voltage left between the junctions and U_CE: j·R evenly, what exceeds U_D along
+  // ln n, so that its Fermi level stays flat
+  const ohmic = s.UjBE - prm.UCE - s.UjBC
+  const beyond = forward ? s.UjBC - s.UD_BC + VBC : 0
   pts.forEach((x, i) => {
-    const { b, E, rho } = bAt(x)
+    const at = bAt(x)
+    const { rho } = at
+    const { E } = at
+    let { b } = at
     let n: number
     let p: number
     if (x < xa) {
@@ -442,12 +463,14 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
       n = s.np0 * Math.max(0, 1 - sE - sC) + nBedgeE * sE + nBedgeC * sC
       p = pB0 + sinhProfile(s.exE, s.exC, s.wB, s.LB, d)
     } else if (x < xb2) {
-      n = nC0 * Math.exp(-(b - (VBE - VBC)) / UT)
-      p = pBedge2 * Math.exp(-(VBE - b) / UT)
+      const up = (b - (VBE - VBC)) / VBC
+      n = nC0 * Math.exp((-up * VBC) / UT + nAboveB * up + nAboveC * (1 - up))
+      p = pBedge2 * Math.exp(((up - 1) * VBC) / UT + pAboveC * (1 - up))
     } else {
       const sv = unit(sinhProfile(1, 0, s.wC, s.LC, x - xb2))
       n = nC0 + exEdgeC * sv
-      p = s.pnC0 * (1 - sv + sv * eBC)
+      p = forward ? s.pnC0 + exEdgeC * sv : s.pnC0 * (1 - sv + sv * eBC)
+      b += (ohmic * (x - xb2)) / (xend - xb2) + (forward ? beyond * (1 - Math.log(n / nC0) / nAboveC) : 0)
     }
     const WL = WLE + b
     const WV = WL - mat.Wg
@@ -462,6 +485,11 @@ function bipolarProfiles(s: BipolarState, c: Constants): Profiles {
     pr.phi[i] = -b
     pr.rho[i] = rho
   })
+  if (ohmic + beyond > 0)
+    for (let i = pts.length - 100; i < pts.length; i++) {
+      const to = Math.min(i + 1, pts.length - 1)
+      pr.E[i] = (pr.phi[i - 1] - pr.phi[to]) / (pts[to] - pts[i - 1])
+    }
   // `bAt` gives the start of each section. In punch-through the base-emitter zone can reach past the base-collector
   // junction, so x0 is the largest bound so far
   const bounds = [xa, xj1, xb, xa2, xj2, xb2]

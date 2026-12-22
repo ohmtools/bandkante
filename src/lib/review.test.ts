@@ -187,15 +187,14 @@ describe('models at the edges of their range', () => {
     expect(monotonic(b.profiles!.x)).toBe(true)
     for (const z of bipolarFrame(b).zones) expect(z.x1 >= z.x0).toBe(true)
   })
-  it('transistor in reverse far into forward bias (U_CE = −2 V): finite currents, and U_BE controls nothing any more', () => {
-    const at = (UBE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, UBE, UCE: -2 }, C)
-    expect(at(0).gm).toBeGreaterThan(1)
-    for (const UBE of [0.65, 0.9]) {
+  it('transistor in reverse far into forward bias (U_CE = −2 V): finite currents, and U_BE controls next to nothing', () => {
+    const at = (UBE: number, UCE = -2) => evaluateBipolar({ ...BIPOLAR_INITIAL, UBE, UCE }, C)
+    for (const UBE of [0, 0.3, 0.65]) {
       const s = at(UBE)
       expect(Math.abs(s.j.C)).toBeLessThan(1e4)
       expect(s.j.E).toBeLessThan(0)
-      // the emitter only collects: its junction blocks compared with the one at the collector, so g_m vanishes
-      expect(Math.abs(s.gm)).toBeLessThan(0.1)
+      // the emitter only collects: its junction blocks compared with the one at the collector, so g_m all but vanishes
+      expect(Math.abs(s.gm)).toBeLessThan(0.05 * at(0.65, 5).gm)
       expect(bipolarUI.chart('betaF', s, s.params as never, C, { log: true }).note).toBe(m.noGain)
     }
   })
@@ -1079,7 +1078,7 @@ describe('charts and marks of junction and transistor', () => {
         expect(bChart('betaF', { ...p, type }).guides).toHaveLength(some ? 2 : 0)
       }
     // a negative fraction arriving at the collector is not a fraction
-    expect(bipolarUI.rows(B({ UCE: 0 })).map((r) => r.value)).toEqual([NaN, NaN, NaN])
+    expect(bipolarUI.rows(B({ UCE: -0.05 })).map((r) => r.value)).toEqual([NaN, NaN, NaN])
     expect(bipolarUI.rows(B({ UCE: 0.1 }))[0].value).toBeGreaterThan(0)
   })
   it('the badge j_C uses B only where the row shows one; otherwise j_C = j_E − j_B holds', () => {
