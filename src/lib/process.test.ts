@@ -550,6 +550,21 @@ describe('temperature or lifetime change together with voltage or light', () => 
       a.forEach((j, i) => expect(Math.abs(b[i] - j)).toBeLessThan(0.02 * top))
     }
   })
+  it('an edge whose density vanished in the process before does not turn the solution into NaN', () => {
+    const at = (o: Partial<typeof JUNCTION_INITIAL>) => evaluateJunction({ ...JUNCTION_INITIAL, ...o }, C)
+    const { regions } = junctionUI.stored!
+    const states = [at({ U: -4.228 }), at({ U: 0.7, T: 335 }), at({ U: 0.68, T: 335 }), at({ U: 0.66, T: 335 })]
+    let process = makeProcess(junctionFrame(states[0]), junctionFrame(states[0]), 0)
+    states.slice(1).forEach((to, i) => {
+      const from = states[i]
+      const t = i === 0 ? 1 : 1e-6
+      const start = nextStart(process, t, regions(from), regions(to))
+      const tr = computeStored({ sim: 'junction', from: from.params, to: to.params, constants: C, start })!
+      expect(tr.j.every(Number.isFinite)).toBe(true)
+      expect(tr.snaps.n.every((snap) => snap.every(Number.isFinite))).toBe(true)
+      process = makeProcess(shownFrame(process, t), junctionFrame(to), Math.max(from.tauMain, to.tauMain), { transient: tr, regions: regions(to) })
+    })
+  })
 })
 
 describe('when the voltage at the junction rises', () => {

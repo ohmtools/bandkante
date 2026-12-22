@@ -36,6 +36,8 @@ export const excessOf = (density: number, minor: number, minor0: number) => (den
 /** the same excess over another equilibrium */
 const rebase = (ex: number, minor: number, other: number) => (ex >= 0 ? ex : (ex / minor) * other)
 
+const logDensity = (d: number) => Math.log(Math.max(d, 1e-300))
+
 /** share of the way at time t, exactly 1 at the end */
 export function approach(t: number, tau: number, duration: number): number {
   return (1 - Math.exp(-t / tau)) / (1 - Math.exp(-duration / tau))
@@ -229,15 +231,14 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const steady = neutralExcess(c, to, key)
     const end = resample(steady.x, steady.ex)
     const base = tr.snaps[key][last].map((ex) => withExcess(ex, minor0, unit))
-    const ln = base.map((d, i) => Math.log(Math.max(minor1 + end[i], 1e-300) / Math.max(d, 1e-300)))
+    const ln = base.map((d, i) => logDensity(minor1 + end[i]) - logDensity(d))
     snaps[key] = tr.snaps[key].map((ex, k) => {
       const minor = minor0 * (minor1 / minor0) ** way[k]
       return ex.map((v, i) => {
         const density = withExcess(v, minor0, unit)
-        const growth = Math.exp(ln[i] * way[k])
         // what is still missing for the steady state is a share of it, what is too much decays by itself
         const more = Math.max(0, density - base[i]) * (dark ? minor / minor0 : 1)
-        return excessOf(Math.min(density, base[i]) * growth + more, minor, minor1)
+        return excessOf(Math.exp(logDensity(Math.min(density, base[i])) + ln[i] * way[k]) + more, minor, minor1)
       })
     })
   }
