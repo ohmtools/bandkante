@@ -290,11 +290,11 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         const ok = within('junction', { ...prm, U }, st, c)
         xs.push(sPos)
         cs.push(ok ? st.Cs : NaN)
-        cd.push(ok ? Math.max(st.CD, 1e-15) : NaN)
+        cd.push(ok ? st.CD : NaN)
       }
       return {
         x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1, map },
-        y: { label: `${m.axis.capacitance} C′ in F/cm²`, log: true },
+        y: { label: `${m.axis.capacitance} C′ in F/cm²`, log: true, min: 1e-15 },
         series: [
           { x: xs, y: cs, color: 'field', width: 2, label: "C'_s" },
           { x: xs, y: cd, color: 'fermi', width: 2, label: "C'_D" },

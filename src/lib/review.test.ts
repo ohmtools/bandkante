@@ -1127,6 +1127,14 @@ describe('charts and marks of junction and transistor', () => {
     expect(spec.series[1].x[0]).toBeLessThan(spec.series[1].x[1])
     expect(spec.series[1].y[0]).toBeGreaterThan(0)
   })
+  it('in reverse bias C′_D leaves the chart: a line at its lower edge would look like a constant capacitance', () => {
+    const spec = jChart('caps', { U: -4 })
+    const J = (U: number) => evaluateJunction({ ...JUNCTION_INITIAL, U }, C)
+    const map = spec.x.map!
+    spec.series[1].y.forEach((y, i) => Number.isFinite(y) && expect(y).toBe(J(map.toU(spec.series[1].x[i])).CD))
+    expect(Math.max(...spec.series[1].y.slice(0, 30).filter(Number.isFinite))).toBeLessThan(spec.y.min!)
+    expect(renderToStaticMarkup(createElement(Chart, { spec }))).toContain('10⁻¹⁴')
+  })
   it('capacitances end at the limits of the sliders', () => {
     const spec = jChart('caps', { material: 'Ge', ND: 1e18, Wn: 1e-4, Wp: 1e-4 })
     const st = J({ material: 'Ge', ND: 1e18, Wn: 1e-4, Wp: 1e-4, U: 1 })
