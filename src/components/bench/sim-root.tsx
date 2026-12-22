@@ -32,7 +32,7 @@ import type { TransientStart } from '@/lib/transient'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import { glowStrength, type JunctionState } from '@/lib/sims/junction'
-import { autoSlow, type Tempo } from '@/lib/tempo'
+import { nextSlow, type Tempo } from '@/lib/tempo'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
@@ -134,8 +134,8 @@ export function SimRoot(props: Props) {
     const tau = crossfade ? 0 : Math.max(tauMain, ui.tauMain(p.state))
     let slow = tempoRef.current.slow
     const tauAuto = crossfade ? tauMain : tau
-    if (tempoRef.current.auto && !running && tauAuto > 0) {
-      const next = autoSlow(slow, tauAuto)
+    if (tempoRef.current.auto && tauAuto > 0) {
+      const next = nextSlow(slow, tauAuto, running)
       if (next !== slow) {
         slow = next
         props.setTempo({ slow: next })

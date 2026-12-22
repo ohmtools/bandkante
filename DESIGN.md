@@ -329,9 +329,11 @@ in I_D stands instead.
   desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on
   screen, shown as real time), particles and currents (0.25× … 4×) and
-  "Adjust automatically" (keeps the main time on screen between 0.15 and 2 s,
-  never during a running process). Per simulation, stored locally, not in the
-  link.
+  "Adjust automatically" (keeps the main time on screen between 0.15 and 2 s;
+  a running process nobody touches keeps its ratio, and a change that replaces
+  it speeds the new one up only when that would take too long, never slows it
+  down, so that the ratio does not jump back and forth while dragging). Per
+  simulation, stored locally, not in the link.
 - Pause stops everything that moves by itself; a slider in pause starts the
   process at 0 and stays there. Lens (also n_i, the occupancy and the
   diffusion lengths), read head, badges and the computed widths (w, w_B) show

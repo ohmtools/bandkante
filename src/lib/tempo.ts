@@ -47,6 +47,12 @@ export function autoSlow(slow: number, tauMain: number): number {
   return s
 }
 
+/** A change during a process replaces it, but the ratio stays unless the new one would take too long: while dragging it would jump back and forth. */
+export function nextSlow(slow: number, tauMain: number, running: boolean): number {
+  const next = autoSlow(slow, tauMain)
+  return running ? Math.min(slow, next) : next
+}
+
 export function nearestStep(steps: readonly number[], v: number): number {
   let best = steps[0]
   for (const s of steps) if (Math.abs(Math.log(s / v)) < Math.abs(Math.log(best / v))) best = s

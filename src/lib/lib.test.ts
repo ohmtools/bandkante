@@ -13,7 +13,7 @@ import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
 import { SIMS, type Sim } from '@/lib/sims'
-import { autoSlow, DEFAULT_TEMPO, PARTICLE_FACTORS, processScreenTime, SCREEN_MAX, SCREEN_MIN, SLOW_STEPS, stepFrom } from '@/lib/tempo'
+import { autoSlow, DEFAULT_TEMPO, nextSlow, PARTICLE_FACTORS, processScreenTime, SCREEN_MAX, SCREEN_MIN, SLOW_STEPS, stepFrom } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 
 const INITIALS = {
@@ -346,6 +346,17 @@ describe('speed', () => {
       expect(s.tauMain * slow).toBeGreaterThanOrEqual(SCREEN_MIN)
       expect(s.tauMain * slow).toBeLessThanOrEqual(SCREEN_MAX)
     }
+  })
+  it('a change during a process speeds up one that would stand still for hours, but never slows down a short one', () => {
+    const active = evaluateBipolar(BIPOLAR_INITIAL, C, { quick: true })
+    const saturated = evaluateBipolar({ ...BIPOLAR_INITIAL, UCE: 0.04 }, C, { quick: true })
+    const slow = DEFAULT_TEMPO.bipolar.slow
+    expect(saturated.tauMain * slow).toBeGreaterThan(1000)
+    expect(nextSlow(slow, active.tauMain, true)).toBe(slow)
+    const fast = nextSlow(slow, saturated.tauMain, true)
+    expect(saturated.tauMain * fast).toBeLessThanOrEqual(SCREEN_MAX)
+    expect(nextSlow(fast, active.tauMain, true)).toBe(fast)
+    expect(nextSlow(fast, active.tauMain, false)).toBeGreaterThan(fast)
   })
   it('with the defaults a process takes one to two seconds', () => {
     const j = evaluateJunction(JUNCTION_INITIAL, C, { quick: true })
