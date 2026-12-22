@@ -18,6 +18,8 @@ export type Transient = {
   times: Float64Array
   /** Strom über der Zeit (A/cm²) */
   j: Float64Array
+  /** Halbleiter: Leitfähigkeit über der Zeit (S/cm), aus demselben Überschuss wie der Strom */
+  sigma?: Float64Array
   /**
    * gespeicherte Profile des Überschusses je Gebiet, gleichmäßig über die neutrale Weite; doppelt genau,
    * weil Überschuss und Gleichgewicht sich fast zu 0 ergänzen können
@@ -41,7 +43,12 @@ export type Transient = {
  * Gebiet (wie die gespeicherten Profile gleichmäßig über die relative Lage abgelegt), dem Strom und
  * beim pn-Übergang der Spannung am Übergang. Ohne ihn beginnt er im stationären Zustand von `from`.
  */
-export type TransientStart = { snaps: Record<string, Float64Array>; j: number; uj?: number }
+export type TransientStart = { snaps: Record<string, Float64Array>; j: number; sigma?: number; uj?: number }
+
+/** Anteil des Wegs zur Zeit t: exponentielle Annäherung mit der Hauptzeit, am Ende genau 1 */
+export function approach(t: number, tau: number, duration: number): number {
+  return (1 - Math.exp(-t / tau)) / (1 - Math.exp(-duration / tau))
+}
 
 /** Wert eines gleichmäßig abgelegten Profils an der relativen Lage s (0 bis 1) */
 function sampleRel(a: ArrayLike<number>, s: number): number {
@@ -203,16 +210,31 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const dt = duration / steps
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
+  const sigma = new Float64Array(steps + 1)
   const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur)] }
   const mean = (y: Float64Array) => y.reduce((a, b) => a + b, 0) / y.length
+  // Der Überschuss folgt der Lösung. Was sich durch Temperatur und Spannung sonst ändert (der Strom ohne
+  // ihn und das Tempo der Träger, ebenso Leitfähigkeit und Beweglichkeit), gleitet wie das Bild
   jArr[0] = start ? start.j : from.j
+  sigma[0] = start?.sigma ?? from.sigma
+  const first = mean(cur)
+  const v0 = q * (from.vn + from.vp)
+  const v1 = q * (to.vn + to.vp)
+  const mu0 = q * (from.mun + from.mup)
+  const mu1 = q * (to.mun + to.mup)
+  const dark = { j0: jArr[0] - first * v0, j1: to.jDriftN + to.jDriftP, sigma0: sigma[0] - first * mu0, sigma1: q * (to.eq.n * to.mun + to.eq.p * to.mup) }
+  const tau = Math.max(from.tau, to.tau)
   for (let k = 1; k <= steps; k++) {
     cur = diffusionStep(x, t, { kind: 'value', value: 0 }, { kind: 'value', value: 0 }, cur, dt)
     times[k] = k * dt
-    jArr[k] = to.jDriftN + to.jDriftP + q * mean(cur) * (to.vn + to.vp)
+    const way = approach(times[k], tau, duration)
+    const glide = (a: number, b: number) => a + (b - a) * way
+    const ex = mean(cur)
+    jArr[k] = glide(dark.j0, dark.j1) + ex * glide(v0, v1)
+    sigma[k] = glide(dark.sigma0, dark.sigma1) + ex * glide(mu0, mu1)
     snaps.bar.push(resample(x, cur))
   }
-  return { times, j: jArr, snaps, duration, ts: NaN, trr: NaN, jR: 0 }
+  return { times, j: jArr, sigma, snaps, duration, ts: NaN, trr: NaN, jR: 0 }
 }
 
 /** Profil zu einer Zeit, linear zwischen den gespeicherten Schritten */
@@ -238,6 +260,8 @@ function trapezoid(x: ArrayLike<number>, y: ArrayLike<number>): number {
   return sum
 }
 
-export function currentAt(tr: Transient, t: number): number {
-  return interp(tr.times, tr.j, t)
+/** Werte, die der gespeicherten Lösung folgen statt mit der Hauptzeit zu gleiten: `undefined` für alle anderen */
+export function solvedAt(tr: Transient, key: string, t: number): number | undefined {
+  const y = key === 'j' ? tr.j : key === 'sigma' ? tr.sigma : undefined
+  return y && interp(tr.times, y, t)
 }

@@ -4,7 +4,7 @@
 // gespeicherten Lösungen. Das Bild ist eine reine Funktion der Simulationszeit t.
 import { frameAt as fieldAt, lerpFrame, samePlace, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
-import { SNAP_POINTS, currentAt, snapAt, type Transient, type TransientStart } from '@/lib/transient'
+import { SNAP_POINTS, approach, snapAt, solvedAt, type Transient, type TransientStart } from '@/lib/transient'
 
 export type Process = {
   from: Frame
@@ -89,7 +89,7 @@ export function progress(p: Process, t: number): number {
   if (p.duration <= 0 || t >= p.duration) return 1
   if (t <= 0) return 0
   if (p.crossfade) return Math.min(1, t / p.duration)
-  return (1 - Math.exp(-t / p.tau)) / (1 - Math.exp(-p.duration / p.tau))
+  return approach(t, p.tau, p.duration)
 }
 
 /**
@@ -186,20 +186,26 @@ function frameOf(p: Process, t: number): Frame {
       fr.WFp[i] = level('WV', 'WFp') - UT * dp
     }
   }
-  const jT = currentAt(p.transient, Math.max(0, t))
-  const jEnd = p.to.scalars.j
-  fr.scalars.j = jEnd !== undefined && Number.isFinite(jEnd) ? (1 - w) * jT + w * jEnd : jT
+  for (const key of ['j', 'sigma']) {
+    const v = solvedScalar(p, key, t)
+    if (v !== undefined) fr.scalars[key] = v
+  }
   return fr
+}
+
+/** Strom und Leitfähigkeit aus der gespeicherten Lösung, gegen Ende in den Endzustand übergehend */
+function solvedScalar(p: Process, key: string, t: number): number | undefined {
+  const v = p.transient ? solvedAt(p.transient, key, Math.max(0, t)) : undefined
+  const end = p.to.scalars[key]
+  if (v === undefined || !Number.isFinite(end)) return v
+  const w = blendAt(p, t)
+  return (1 - w) * v + w * end
 }
 
 /** Ein Wert des Bildes zur Zeit t (für die Plaketten), ohne das ganze Bild zu rechnen */
 export function shownScalar(p: Process, key: string, t: number): number {
-  if (p.transient && key === 'j' && t < p.duration) {
-    const w = blendAt(p, t)
-    const jT = currentAt(p.transient, Math.max(0, t))
-    const jEnd = p.to.scalars.j
-    return jEnd !== undefined && Number.isFinite(jEnd) ? (1 - w) * jT + w * jEnd : jT
-  }
+  const solved = t < p.duration ? solvedScalar(p, key, t) : undefined
+  if (solved !== undefined) return solved
   const a = p.from.scalars[key]
   const b = p.to.scalars[key]
   if (b === undefined) return NaN
@@ -240,7 +246,7 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
     }
     snaps[r.key] = out
   }
-  return { snaps, j: shownScalar(p, 'j', tt), uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined }
+  return { snaps, j: shownScalar(p, 'j', tt), sigma: shownScalar(p, 'sigma', tt), uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined }
 }
 
 /**
@@ -265,7 +271,7 @@ function startFromFrame(fr: Frame, regions: readonly Region[], j: number, uj?: n
     const shown = minorityIn(fr, r)
     snaps[r.key] = Float64Array.from({ length: SNAP_POINTS }, (_, k) => excessOf(shown(k / (SNAP_POINTS - 1)), minor, r.minor0))
   }
-  return { snaps, j, uj }
+  return { snaps, j, sigma: fr.scalars.sigma, uj }
 }
 
 /** Gelten in zwei Zuständen dieselben Minoritäten im Gleichgewicht (bis auf etwas Eigenerwärmung)? */

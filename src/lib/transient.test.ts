@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C, withChanges } from '@/lib/constants'
 import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
-import { crystalTransient, currentAt, junctionTransient, snapAt } from '@/lib/transient'
+import { crystalTransient, junctionTransient, snapAt, solvedAt } from '@/lib/transient'
 import { expectRel } from '@/lib/test-utils'
 
 describe('Umschalten der Diode (S. 165–166)', () => {
@@ -12,9 +12,9 @@ describe('Umschalten der Diode (S. 165–166)', () => {
   const tr = junctionTransient(from, to, C)
 
   it('Sperrstrom fließt zuerst konstant weiter, dann fällt er', () => {
-    expect(currentAt(tr, tr.ts * 0.5)).toBeLessThan(0)
-    expectRel(-currentAt(tr, tr.ts * 0.5), 5 / C.RV, 0.02)
-    expect(Math.abs(currentAt(tr, tr.duration))).toBeLessThan(0.01 * tr.jR)
+    expect(solvedAt(tr, 'j', tr.ts * 0.5)!).toBeLessThan(0)
+    expectRel(-solvedAt(tr, 'j', tr.ts * 0.5)!, 5 / C.RV, 0.02)
+    expect(Math.abs(solvedAt(tr, 'j', tr.duration)!)).toBeLessThan(0.01 * tr.jR)
   })
   it('t_s ≈ τ·ln(1 + j_F/j_R) zur Kontrolle (Ladungssteuerung, für j_F ≫ j_R)', () => {
     const f = evaluateJunction({ ...JUNCTION_INITIAL, U: 0.75 }, C)
@@ -72,5 +72,32 @@ describe('Licht aus und an (S. 93–94)', () => {
     const tr = crystalTransient(on, off, C)
     const mid = (t: number) => snapAt(tr, 'bar', t)![80]
     expectRel(mid(off.tau) / mid(0), Math.exp(-1), 0.02)
+  })
+})
+
+describe('Halbleiter: Strom und Leitfähigkeit mit Licht und anderem dazu', () => {
+  const at = (o: Partial<typeof CRYSTAL_INITIAL>) => evaluateCrystal({ ...CRYSTAL_INITIAL, U: 5, ...o }, C)
+  const both = (tr: ReturnType<typeof crystalTransient>, share: number) => (['j', 'sigma'] as const).map((k) => solvedAt(tr, k, share * tr.duration)!)
+  it('was die Temperatur ändert, gleitet mit der Hauptzeit, in beiden gleich', () => {
+    for (const [a, b] of [[at({}), at({ T: 500, light: 0.5 })], [at({ T: 500, light: 0.5 }), at({})]]) {
+      const tr = crystalTransient(a, b, C)
+      expect(both(tr, 0)).toEqual([a.j, a.sigma])
+      // nach 1 % des Vorgangs (6 % von τ) ist fast noch der ganze Weg übrig
+      const [j, sigma] = both(tr, 0.01)
+      expect(Math.abs(j - a.j)).toBeLessThan(0.15 * Math.abs(b.j - a.j))
+      expect(Math.abs(sigma - a.sigma)).toBeLessThan(0.15 * Math.abs(b.sigma - a.sigma))
+      const end = both(tr, 1)
+      expectRel(end[0], b.j, 0.01)
+      expectRel(end[1], b.sigma, 0.01)
+    }
+  })
+  it('die Leitfähigkeit folgt dem Überschuss der Lösung wie der Strom', () => {
+    const tr = crystalTransient(at({ ND: 1e14 }), at({ ND: 1e14, light: 0.5 }), C)
+    // schwaches Feld: j = σ·E zu jeder Zeit
+    const { E } = at({ ND: 1e14 })
+    for (const share of [0.02, 0.1, 0.5, 1]) {
+      const [j, sigma] = both(tr, share)
+      expectRel(j, sigma * E, 0.1)
+    }
   })
 })
