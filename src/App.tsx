@@ -32,6 +32,7 @@ import { fromHash, toHash, validParams } from '@/lib/url'
 import { restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { readShadows, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
+import { lastOnly } from '@/lib/last-only'
 import { headerRoom, PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
@@ -48,6 +49,8 @@ export const UIS: Record<Sim, SimUI<unknown>> = {
 }
 
 const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Record<Sim, Params>
+
+const notifyLimit = lastOnly()
 
 const loadConstants = () => validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
 const loadShadows = () => {
@@ -230,7 +233,7 @@ export default function App() {
         // All of `wanted`: a choice (the material) can also move voltages.
         if (Object.keys(wanted).some((k) => next[k] !== wanted[k])) {
           const why = violatedLimits(sim, wanted, constants)[0]
-          if (why) queueMicrotask(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
+          if (why) notifyLimit(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
         }
         return { ...all, [sim]: next }
       })
