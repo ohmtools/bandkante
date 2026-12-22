@@ -12,7 +12,6 @@ import { CRYSTAL_U } from '@/lib/sims/common'
 import {
   CRYSTAL_INITIAL,
   crystalAtT,
-  crystalDiffusion,
   detectCrystal,
   evaluateCrystal,
   type CrystalParams,
@@ -84,7 +83,7 @@ export const crystalUI: SimUI<CrystalState> = {
   drawDevice: (d, s) => {
     const prm = s.params
     const mixed = prm.ND > 0 && prm.NA > 0
-    const frozen = 1 - s.ionized
+    const frozen = 1 - d.frame.scalars.ionized
     let k = 0
     drawBar(d.ctx, d.pal, {
       W: d.W,
@@ -108,12 +107,14 @@ export const crystalUI: SimUI<CrystalState> = {
   drawLens: (l, s) => {
     const base = { W: l.W, H: l.H, frame: l.frame, shadows: l.shadows, edges: [], readhead: l.readhead, axes: lensAxes({ y: m.axis.energyLeft }) }
     const prm = s.params
+    // Werte des gezeigten Bilds: sie gleiten mit der Uhr
+    const v = l.frame.scalars
     if (l.lens === 'bands') {
       const levels = prm.material === 'SiO2' ? undefined : { donor: prm.ND > 0 ? s.eq.dWD || undefined : undefined, acceptor: prm.NA > 0 ? s.eq.dWA || undefined : undefined }
       const w = Math.min(130, l.W * 0.2)
       drawBands(l.ctx, l.pal, { ...base, dots: l.dots, levels, labelX: w + 16 })
-      drawOccupancy(l.ctx, l.pal, 8, 8, w, l.H - 16, { Wg: s.mat.Wg, eta: s.eq.eta, kT: s.mat.UT, lnN: s.eq.lnN, lnP: s.eq.lnP }, m.axis.occupancy)
-    } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.lightOn ? [{ u: prm.lamp, len: Math.min(0.5, s.L / prm.length), label: 'L', dir: 1 }] : [] })
+      drawOccupancy(l.ctx, l.pal, 8, 8, w, l.H - 16, { Wg: v.Wg, eta: v.eta, kT: 1 / v.perUT, lnN: v.lnN, lnP: v.lnP }, m.axis.occupancy)
+    } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: Math.exp(v.lnNi), lengths: s.lightOn ? [{ u: prm.lamp, len: Math.min(0.5, v.L), label: 'L', dir: 1 }] : [] })
   },
   stored: {
     needed: (from, to) => {
@@ -125,7 +126,7 @@ export const crystalUI: SimUI<CrystalState> = {
     },
     regions: (to) => {
       const nType = to.eq.n >= to.eq.p
-      return [{ key: 'bar', u0: 0, u1: 1, major0: nType ? to.eq.n : to.eq.p, minor0: nType ? to.eq.p : to.eq.n, minorField: nType ? 'p' : 'n', UT: to.mat.UT }]
+      return [{ key: 'bar', u0: 0, u1: 1, major0: nType ? to.eq.n : to.eq.p, minor0: nType ? to.eq.p : to.eq.n, minorField: nType ? 'p' : 'n' }]
     },
   },
   rows: (s) => [
@@ -157,12 +158,15 @@ export const crystalUI: SimUI<CrystalState> = {
     const out: { q: string; v: number }[] = [
       { q: 'n', v: frameAt(f, 'n', u) },
       { q: 'p', v: frameAt(f, 'p', u) },
-      { q: 'E', v: s.E },
+      { q: 'E', v: frameAt(f, 'E', u) },
     ]
     if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
     if (lens === 'densities' && s.lightOn) {
-      const d = crystalDiffusion(s, u * s.params.length)
-      out.push({ q: 'j_n,diff', v: d.jn })
+      // j_n = q·D_n·dn/dx aus dem gezeigten Bild, zwischen den Nachbarn der nächsten Stützstelle
+      const N = f.u.length - 1
+      const i = Math.round(u * N)
+      const [a, b] = [Math.max(0, i - 1), Math.min(N, i + 1)]
+      out.push({ q: 'j_n,diff', v: (s.q * f.scalars.Dn * (f.n[b] - f.n[a])) / ((f.u[b] - f.u[a]) * s.params.length) })
     }
     return out
   },

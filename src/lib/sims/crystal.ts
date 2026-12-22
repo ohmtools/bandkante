@@ -217,19 +217,6 @@ function mean(x: Float64Array, y: Float64Array): number {
   return s / (x[x.length - 1] - x[0])
 }
 
-/** Diffusionsstrom je Trägerart an der Stelle x aus dem Profil des Überschusses */
-export function crystalDiffusion(s: CrystalState, x: number): { jn: number; jp: number } {
-  if (!s.grid || !s.excess) return { jn: 0, jp: 0 }
-  const q = s.q
-  const h = s.params.length / 400
-  // am Kontakt nur nach innen: jenseits davon gibt es kein Profil
-  const a = Math.max(0, x - h)
-  const b = Math.min(s.params.length, x + h)
-  const d = (interp(s.grid, s.excess, b) - interp(s.grid, s.excess, a)) / (b - a)
-  // j_n = q·D_n·dn/dx, j_p = −q·D_p·dp/dx
-  return { jn: q * s.Dn * d, jp: -q * s.Dp * d }
-}
-
 function crystalProfiles(s: CrystalState): Profiles {
   const prm = s.params
   const npts = 400

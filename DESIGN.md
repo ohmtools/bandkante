@@ -300,8 +300,11 @@ there). It stays open while sliders move and updates.
   never during a running process). Per simulation, stored locally, not in the
   link.
 - Pause stops everything that moves by itself; a slider in pause starts the
-  process at 0 and stays there. Lens, read head and badges show the same
-  moment as the device. Space pauses, comma and period step.
+  process at 0 and stays there. Lens (also n_i, the occupancy and the
+  diffusion lengths), read head and badges show the same moment as the device;
+  the formula of a badge gives the result of the settings, with the numbers put
+  in. While an edge of a depletion zone moves, bands and potential bend only up
+  to it, like field and charge. Space pauses, comma and period step.
 - With `prefers-reduced-motion` nothing moves: processes jump to their end,
   particles stand still; the step buttons still go through the last process,
   from its end; the current over time shows while one steps through it.

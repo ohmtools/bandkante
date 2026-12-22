@@ -107,7 +107,7 @@ export const mosfetUI: SimUI<MosfetState> = {
     const now = shownState(s, fr)
     const UDS = now.params.UDS
     const along = (t: number) => WELL + (1 - 2 * WELL) * t
-    const psiAt = (t: number) => s.mat.Wg - s.mat.UT * Math.log(s.mat.NV / prm.NA) - frameAt(fr, 'WL', along(t))
+    const psiAt = (t: number) => now.mat.Wg - now.mat.UT * Math.log(now.mat.NV / prm.NA) - frameAt(fr, 'WL', along(t))
     const wd = (psi: number) => Math.sqrt(Math.max(psi, 0) / 1.5)
     drawMos(d.ctx, d.pal, {
       W: d.W,

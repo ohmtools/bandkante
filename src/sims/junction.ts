@@ -160,10 +160,10 @@ export const junctionUI: SimUI<JunctionState> = {
     else {
       const prm = s.params
       const lengths = [
-        ...(prm.metal ? [] : [{ u: z[0].u1, len: Math.min(1, s.p.L / s.p.wNeutral) * (z[0].u1 - z[0].u0), label: 'L_n', dir: -1 as const }]),
-        { u: z[2].u0, len: Math.min(1, s.n.L / s.n.wNeutral) * (z[2].u1 - z[2].u0), label: 'L_p', dir: 1 as const },
+        ...(prm.metal ? [] : [{ u: z[0].u1, len: Math.min(1, f.scalars.Ln) * (z[0].u1 - z[0].u0), label: 'L_n', dir: -1 as const }]),
+        { u: z[2].u0, len: Math.min(1, f.scalars.Lp) * (z[2].u1 - z[2].u0), label: 'L_p', dir: 1 as const },
       ]
-      drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths, min: 0 })
+      drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: Math.exp(f.scalars.lnNi), lengths, min: 0 })
     }
   },
   stored: {
@@ -179,10 +179,9 @@ export const junctionUI: SimUI<JunctionState> = {
     regions: (to) => {
       const fz = junctionFrame(to).zones
       // Die Gebiete folgen den Zonen des gezeigten Bildes (die RLZ gleitet in ihre neue Breite)
-      const UT = to.mat.UT
       return [
-        { key: 'n', u0: fz[2].u0, u1: 1, zone: 2, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const, UT },
-        { key: 'p', u0: fz[0].u1, u1: 0, zone: 0, reversed: true, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const, UT },
+        { key: 'n', u0: fz[2].u0, u1: 1, zone: 2, major0: to.n.major0, minor0: to.n.minor0, minorField: 'p' as const },
+        { key: 'p', u0: fz[0].u1, u1: 0, zone: 0, reversed: true, major0: to.p.major0, minor0: to.p.minor0, minorField: 'n' as const },
       ]
     },
   },

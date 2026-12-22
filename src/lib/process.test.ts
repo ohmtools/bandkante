@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS as C } from '@/lib/constants'
+import type { Palette } from '@/lib/draw/common'
 import { lerpFrame } from '@/lib/frame'
 import { home, layout, reanchor, type Dot } from '@/lib/particles'
 import { bipolarPlan, crystalPlan, injection, junctionPlan, mosfetPlan } from '@/lib/plans'
@@ -509,4 +510,57 @@ describe('Wandert ein Rand, bleibt das Bild an ihm gerade', () => {
       for (const key of ['WL', 'WFn', 'WFp', 'phi'] as const) f[key].forEach((v, i) => expect(Math.abs(v - end[key][i])).toBeLessThan(1e-6))
     }
   })
+})
+
+describe('Bauelement und Linse zeigen denselben Augenblick', () => {
+  /** Zeichenfläche, die nur mitschreibt */
+  const record = (draw: (ctx: CanvasRenderingContext2D) => void) => {
+    const calls: string[] = []
+    const text = (args: unknown[]) => args.map((v) => (typeof v === 'number' ? v.toFixed(2) : JSON.stringify(v))).join()
+    const gradient = { addColorStop: (...args: unknown[]) => calls.push(`addColorStop(${text(args)})`) }
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (o, k: string) => {
+        if (k === 'canvas') return {}
+        if (k === 'measureText') return (t: string) => ({ width: t.length * 6 })
+        if (k in o) return o[k]
+        return (...args: unknown[]) => {
+          calls.push(`${k}(${text(args)})`)
+          return gradient
+        }
+      },
+      set: (o, k: string, v) => {
+        o[k] = v
+        calls.push(`${k}=${v}`)
+        return true
+      },
+    })
+    draw(ctx as unknown as CanvasRenderingContext2D)
+    return calls
+  }
+  const pal = new Proxy({}, { get: (_, k) => String(k) }) as Palette
+  const [W, H] = [936, 240]
+  const cases: [SimUI<unknown>, Params, Params][] = [
+    [crystalUI as SimUI<unknown>, { light: 0.5 }, { T: 500 }],
+    [crystalUI as SimUI<unknown>, { light: 0.5 }, { tau0: 1e-8 }],
+    [crystalUI as SimUI<unknown>, { T: 300 }, { T: 60 }],
+    [junctionUI as SimUI<unknown>, { U: 0.5 }, { T: 400 }],
+    [junctionUI as SimUI<unknown>, { U: 0.5 }, { tau0: 1e-8 }],
+    [bipolarUI as SimUI<unknown>, {}, { T: 400 }],
+    [bipolarUI as SimUI<unknown>, { WB: 1e-4 }, { WB: 10e-4 }],
+    [bipolarUI as SimUI<unknown>, { type: 'pnp' }, { tau0: 1e-8 }],
+    [mosfetUI as SimUI<unknown>, {}, { T: 450 }],
+  ]
+  for (const [ui, before, change] of cases)
+    it(`zu Beginn alles wie davor (${ui.sim} ${JSON.stringify(before)} → ${JSON.stringify(change)})`, () => {
+      const from = ui.evaluate({ ...ui.initial, ...before }, C)
+      const to = ui.evaluate({ ...ui.initial, ...before, ...change }, C)
+      const frame = shownFrame(makeProcess(ui.frame(from), ui.frame(to), 1), 0)
+      const device = (s: unknown) => record((ctx) => ui.drawDevice({ ctx, pal, W, H, frame, dots: [], flashes: [], readhead: null, fade: 1 }, s, {} as Params))
+      expect(device(to)).toEqual(device(from))
+      for (const lens of ui.lenses) {
+        const drawn = (s: unknown) => record((ctx) => ui.drawLens({ ctx, pal, W, H, lens, frame, shadows: [], dots: [], readhead: null }, s))
+        expect(drawn(to), lens).toEqual(drawn(from))
+        expect(ui.readout(to, frame, 0.3, lens), lens).toEqual(ui.readout(from, frame, 0.3, lens))
+      }
+    })
 })

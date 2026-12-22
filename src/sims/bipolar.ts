@@ -10,7 +10,7 @@ import { formatNumber } from '@/lib/format'
 import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
-import { baseDrawnWidth, bipolarFrame, EMITTER_END } from '@/lib/view'
+import { bipolarFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
@@ -128,9 +128,8 @@ export const bipolarUI: SimUI<BipolarState> = {
   drawDevice: (d, s) => {
     const npn = s.params.type === 'npn'
     const z = d.frame.zones
-    const L = s.LB
     const baseDrawn = z[2].u1 - z[2].u0
-    const lenU = s.wB > 0 ? (L / s.wB) * baseDrawn : 0
+    const lenU = s.wB > 0 ? d.frame.scalars.L * baseDrawn : 0
     drawBar(d.ctx, d.pal, {
       W: d.W,
       H: d.H,
@@ -141,10 +140,9 @@ export const bipolarUI: SimUI<BipolarState> = {
         const outer: 'A' | 'D' = npn ? 'D' : 'A'
         const inner: 'A' | 'D' = npn ? 'A' : 'D'
         if (zone.kind === 'rlz') {
-          // Die Übergänge liegen fest im Bild (bipolarZones): die RLZ teilt sich dort nach den
-          // Dotierungen, wie die Raumladung in der Linse
-          const inBaseSide = zone === z[1] ? u > EMITTER_END : u < EMITTER_END + baseDrawnWidth(s.params.WB)
-          return inBaseSide ? inner : outer
+          // die Kästen der Raumladung wie in der Linse, auch mitten in einem Vorgang
+          const b = d.frame.blocks?.find((q) => u < q.u1) ?? d.frame.blocks?.at(-1)
+          return (b?.rho ?? 0) > 0 ? 'D' : 'A'
         }
         return zone.kind === (npn ? 'p' : 'n') ? inner : outer
       },
@@ -170,7 +168,7 @@ export const bipolarUI: SimUI<BipolarState> = {
         reversed: p.inverse,
         labels: ['①', '②', '③', '④'],
       })
-    } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: s.mat.ni, lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, (s.LB / s.wB) * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
+    } else drawDensities(l.ctx, l.pal, { ...base, axes: lensAxes({ y: m.axis.densities }), ni: Math.exp(l.frame.scalars.lnNi), lengths: s.wB > 0 ? [{ u: z[2].u0, len: Math.min(0.6, l.frame.scalars.L * (z[2].u1 - z[2].u0)), label: s.params.type === 'npn' ? 'L_n' : 'L_p', dir: 1 }] : [] })
   },
   // γ und α_T gibt es wie B (currentGain) nur, solange der Emitter injiziert (S. 190, 205); gesperrt oder
   // invers wären es Verhältnisse winziger Ströme ohne Bedeutung: dann „–“

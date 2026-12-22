@@ -63,7 +63,8 @@ sichtbaren Änderung beide lesen.
 - `frame.ts`, `view.ts`, `process.ts`, `transient.ts`, `particles.ts`, `plans.ts` und `draw/` machen
   das Bild: Profile über der Bildschirm-Position, ein Vorgang je Änderung (gespeicherte Lösungen der
   zeitabhängigen Diffusion), Teilchen als reine Funktion der Uhr. Kein Teilchen kommt aus dem Nichts
-  (Test in `process.test.ts`).
+  (Test in `process.test.ts`). Was die Linse aus dem Zustand zeichnet und mit T, τ oder U gleitet, steht in
+  `scalars` des Bilds (`view.ts`), nie aus dem Endzustand (Test „zu Beginn alles wie davor“).
 - Schwere Rechnungen laufen im Web Worker (`worker.ts`, Zugang über `compute.ts`): die gespeicherten
   Lösungen (`stored.ts`) und die Landkarte (`mapgrid.ts`), beide über `models.ts` ohne Oberfläche. Bis
   eine Lösung da ist, wartet das Bild; Bänder und RLZ folgen dann der Spannung am Übergang aus der Lösung

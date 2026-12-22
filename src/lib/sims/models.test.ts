@@ -14,11 +14,12 @@ import type { Params } from '@/lib/models'
 import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
-import { CRYSTAL_INITIAL, crystalDiffusion, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
+import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, detectJunction, evaluateJunction, neutralExcess, type JunctionParams } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, detectMosfet, evaluateMosfet, type MosfetParams } from '@/lib/sims/mosfet'
 import { PARAMS, type ParamSpec } from '@/lib/params'
 import { expectRel } from '@/lib/test-utils'
+import { crystalUI } from '@/sims/crystal'
 
 describe('Ausgangszustände (Toleranz 5 %)', () => {
   it('Halbleiter: n = 10¹⁶, p = 2,25·10⁴ cm⁻³, Störstellenerschöpfung', () => {
@@ -387,7 +388,7 @@ describe('Halbleiter mit Licht und Spannung', () => {
   it('der Diffusionsstrom ist im kurzen Stab bis an den Kontakt gleich', () => {
     const length = 30e-4
     const s = at({ length, tau0: 100e-6, light: 0.5 })
-    const jn = (u: number) => crystalDiffusion(s, u * length).jn
+    const jn = (u: number) => crystalUI.readout(s, crystalUI.frame(s), u, 'densities').find((r) => r.q === 'j_n,diff')!.v
     for (const u of [0, 0.001]) {
       expectRel(jn(u), jn(0.01), 0.01)
       expectRel(jn(1 - u), jn(0.99), 0.01)
