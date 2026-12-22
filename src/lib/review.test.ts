@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { fmtQ } from '@/components/bench/fields'
+import { ConstantsSettings } from '@/components/constants-settings'
 import { Chart } from '@/components/chart'
 import { guideSteps } from '@/components/guide'
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
@@ -1428,5 +1429,14 @@ describe('MOSFET: marks, charts and formulas', () => {
     expect(Uth({ UDS: 2 })).toBeGreaterThan(Uth({}))
     expect(Uth({ T: 350 })).toBeGreaterThan(Uth({}))
     for (const key of ['cutoff', 'bodyEffect', 'substrate', 'shortChannel', 'tempCross']) for (const t of [effectsMirroredDe, effectsMirroredEn]) expect(t[`mosfet.${key}`], key).not.toContain('|U_th|')
+  })
+})
+
+describe('settings of the constants', () => {
+  it('"Reset all" keeps the keyboard focus when there is nothing left to reset: greyed out, not disabled', () => {
+    const html = renderToStaticMarkup(createElement(ConstantsSettings, { constants: C, changes: {}, setChanges: () => {}, modelWarnings: [], focus: null }))
+    const button = html.match(/<button[^>]*data-slot="button"[^>]*>/)![0]
+    expect(button).toContain('aria-disabled="true"')
+    expect(button).not.toMatch(/ disabled=/)
   })
 })

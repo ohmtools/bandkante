@@ -77,7 +77,7 @@ export function ConstantsSettings({
             </span>
           </div>
         ))}
-        <Button variant="outline" className="self-start" disabled={Object.keys(changes).length === 0} onClick={() => setAsk(true)}>
+        <Button variant="outline" className="self-start data-disabled:pointer-events-none data-disabled:opacity-50" disabled={Object.keys(changes).length === 0} focusableWhenDisabled onClick={() => setAsk(true)}>
           <RotateCcw data-icon="inline-start" />
           {m.constantsResetAll}
         </Button>
@@ -151,6 +151,7 @@ export function ConstantsSettings({
 function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; set: (k: string, v: number | null) => void; warning: string | null }) {
   const [text, setText] = useState(shown(d, value))
   const [error, setError] = useState<string | null>(null)
+  const row = useRef<HTMLDivElement>(null)
   const focused = useRef(false)
   const original = useRef(value)
   const [entry] = useState(liveEntry)
@@ -162,7 +163,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const source = d.source === 'lit' ? m.sourceLit : d.source === 'model' ? m.sourceModel : formatRef(d.source)
   const name = m.constNames[d.base] ?? d.base
   return (
-    <div id={`const-${d.key}`} role="group" aria-label={plainSub(name)} tabIndex={-1} className="flex flex-col gap-1 border-t py-2 outline-none focus-visible:bg-accent">
+    <div ref={row} id={`const-${d.key}`} role="group" aria-label={plainSub(name)} tabIndex={-1} className="flex flex-col gap-1 border-t py-2 outline-none focus-visible:bg-accent">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="w-16 shrink-0 text-sm">
           <Tex math={d.tex} />
@@ -217,7 +218,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             size="icon"
             aria-label={m.resetToDefault(shown(d, d.value))}
             className={cn(!isChanged && 'invisible')}
-            onClick={() => {
+            onClick={(e) => {
+              // The button goes, and its focus would go with it. The row, as above.
+              if (document.activeElement === e.currentTarget) row.current?.focus({ preventScroll: true })
               // Tapped by finger the field keeps the focus, so it does not follow the value by itself.
               original.current = d.value
               setText(shown(d, d.value))
