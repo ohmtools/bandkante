@@ -1062,6 +1062,13 @@ describe('charts and marks of junction and transistor', () => {
         const spec = bChart('output', { UCE }, log)
         expect(off(spec, spec.series[2]), `${UCE} ${log}`).toBeLessThan(0.02)
       }
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const log of [false, true])
+        for (const UDS of [0.01, 0.05, -0.05, 0.13, 1]) {
+          const s = evaluateMosfet({ ...MOSFET_INITIAL, type, UDS }, C)
+          const spec = mosfetUI.chart('output', s, s.params as never, C, { log })
+          expect(off(spec, spec.series[2]), `${type} ${UDS} ${log}`).toBeLessThan(0.02)
+        }
     for (const type of ['npn', 'pnp'])
       for (const p of [{ UBE: 0.15 }, { UBE: 0.1, NB: 2e16, T: 256 }, { UBE: 0.655 }, { UBE: 0.655, UCE: 0.1 }, { NE: 1e18, NB: 3e15, NC: 1e17, T: 400, UBE: 0.9, UCE: 1 }]) {
         const name = JSON.stringify([type, p])

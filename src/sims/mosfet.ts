@@ -252,11 +252,15 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       let lo = 0
       let hi = 0
       const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
+      // Finer around the zero crossing; with the operating point, so that it lies on the curve.
+      const udss = Array.from({ length: 61 }, (_, i) => -1 + (6 * i) / 60)
+      for (let i = -17; i <= 17; i++) udss.push(i * 0.02)
+      udss.push(prm.UDS)
+      udss.sort((a, b) => a - b)
       for (const UGS of ugs) {
         const xs: number[] = []
         const ys: number[] = []
-        for (let i = 0; i <= 60; i++) {
-          const UDS = -1 + (6 * i) / 60
+        for (const UDS of udss) {
           const st = evaluateMosfet({ ...prm, UGS, UDS }, c, { quick: true })
           xs.push(UDS)
           if (!within('mosfet', { ...prm, UGS, UDS }, st, c)) {
