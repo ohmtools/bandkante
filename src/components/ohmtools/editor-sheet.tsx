@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function EditorSheet({
@@ -38,7 +38,7 @@ export function EditorSheet({
     );
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={dismissible("close", onOpenChange)}>
       <SheetContent
         side="right"
         showCloseButton={false}

@@ -216,6 +216,14 @@ export function frameAt(fr: Frame, field: Field, u: number): number {
   return a + (b - a) * t
 }
 
+/** Frames keep densities as logarithms, 0 as 10⁻³⁰⁰: insulator, metal, or less than the smallest number */
+export const hasCarriers = (density: number): boolean => density > 1e-299
+
+export function shownDensity(fr: Frame, field: 'n' | 'p', u: number): number {
+  const v = frameAt(fr, field, u)
+  return hasCarriers(v) ? v : 0
+}
+
 /** like `frameAt` for a frame that stays (start and end of a process), with cached logarithms */
 export function densityAt(fr: Frame, field: 'n' | 'p', u: number): number {
   const log = logOf(fr[field])
@@ -224,4 +232,11 @@ export function densityAt(fr: Frame, field: 'n' | 'p', u: number): number {
   const i = Math.min(N - 2, Math.floor(pos))
   const t = pos - i
   return Math.exp(log[i] * (1 - t) + log[i + 1] * t)
+}
+
+/** without current and light: one Fermi level for both carriers */
+export const oneFermiLevel = (f: Frame) => f.WFn.every((v, i) => Math.abs(v - f.WFp[i]) < 1e-3)
+
+export function fermiDistance(f: Frame, u: number): { q: string; v: number } {
+  return { q: oneFermiLevel(f) ? 'W_L\u00a0−\u00a0W_F' : 'W_L\u00a0−\u00a0W_Fn', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) }
 }

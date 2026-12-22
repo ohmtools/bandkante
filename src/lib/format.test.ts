@@ -27,8 +27,9 @@ describe('subscripts in texts', () => {
     expect(shown('W_F liegt zwischen W_V und W_L.')).toBe('W[F] liegt zwischen W[V] und W[L].')
     expect(shown('I_D hängt kaum von U_DS ab; n_p0')).toBe('I[D] hängt kaum von U[DS] ab; n[p0]')
   })
-  it('",0" belongs to the subscript, a comma in the sentence does not', () => {
+  it('",0" and ",diff" belong to the subscript, a comma in the sentence does not', () => {
     expect(shown('Gatestrom bei d_ox,0')).toBe('Gatestrom bei d[ox,0]')
+    expect(shown('j_n,diff = 1,2 A/cm²')).toBe('j[n,diff] = 1,2 A/cm²')
     expect(shown('U_th, dann')).toBe('U[th], dann')
   })
   it('leaves text without a subscript unchanged', () => {

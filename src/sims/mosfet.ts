@@ -251,12 +251,18 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const satY: number[] = []
       let lo = 0
       let hi = 0
-      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
+      let least = Infinity
+      // no 0 on a logarithmic axis: at U_DS = 0 the curve leaves the chart
+      const show = (v: number) => (log ? Math.abs(v) || Number.MIN_VALUE : v)
+      // Finer around the zero crossing; with the operating point, so that it lies on the curve.
+      const udss = Array.from({ length: 61 }, (_, i) => -1 + (6 * i) / 60)
+      for (let i = -17; i <= 17; i++) udss.push(i * 0.02)
+      udss.push(prm.UDS)
+      udss.sort((a, b) => a - b)
       for (const UGS of ugs) {
         const xs: number[] = []
         const ys: number[] = []
-        for (let i = 0; i <= 60; i++) {
-          const UDS = -1 + (6 * i) / 60
+        for (const UDS of udss) {
           const st = evaluateMosfet({ ...prm, UGS, UDS }, c, { quick: true })
           xs.push(UDS)
           if (!within('mosfet', { ...prm, UGS, UDS }, st, c)) {
@@ -266,6 +272,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           ys.push(show(st.ID))
           lo = Math.min(lo, st.ID)
           hi = Math.max(hi, st.ID)
+          if (UDS !== 0 && st.ID !== 0) least = Math.min(least, Math.abs(st.ID))
         }
         series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
       }
@@ -283,10 +290,10 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, min: -1, max: 5 },
         // The substrate diode may leave the picture, or it would flatten the curves.
         y: log
-          ? { label: `${m.axis.drainCurrent} |I_D| in A/µm`, log: true }
+          ? { label: `${m.axis.drainCurrent} |I_D| in A/µm`, log: true, min: Number.isFinite(least) ? least : undefined }
           : { label: `${m.axis.drainCurrent} ${sg > 0 ? 'I_D' : '−I_D'} in A/µm`, min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
         series,
-        point: { x: prm.UDS, y: show(s.ID) },
+        point: { x: prm.UDS, y: log ? Math.abs(s.ID) : s.ID },
         scaleToggle: true,
         description: m.chartDescription(name, `U_DS = ${fmtQ(sg * prm.UDS, 'UDS')}, I_D = ${fmtQ(sg * s.ID, 'ID')}`),
       }
@@ -295,7 +302,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const xs: number[] = []
       const ys: number[] = []
       const gm: number[] = []
-      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
+      // no 0 on a logarithmic axis: at U_DS = 0 there is no curve
+      const show = (v: number) => (log ? Math.abs(v) || NaN : v)
       for (let i = 0; i <= 90; i++) {
         const UGS = -3 + (6 * i) / 90
         const st = evaluateMosfet({ ...prm, UGS }, c, { quick: true })
@@ -315,7 +323,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
           ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m · 0,5 V' }]),
         ],
-        point: { x: MOS_UGS.toS(prm.UGS), y: show(s.ID) },
+        point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.ID) : s.ID },
         scaleToggle: true,
         note: m.vsBipolar(fmtQ(s.gm, 'gm'), fmtQ(gmb, 'gm')),
         description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000)} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),

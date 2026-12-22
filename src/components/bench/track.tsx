@@ -1,10 +1,10 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, type PointerEvent } from 'react'
 
+import { useSliderKeys } from '@/components/bench/slider-keys'
 import { Sub } from '@/components/sub'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { plainSub } from '@/lib/format'
 import { toast } from '@/lib/ohmtools/toast'
-import { stepFrom } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
 
 // `label` says what the button does, `name` only what begins there, for the toast.
@@ -21,11 +21,11 @@ export function Track({
   label,
   valueText,
   step = 0.01,
-  stepped = false,
   disabled = false,
   className,
   onCommit,
   noneBelow,
+  onlySteps = false,
 }: {
   pos: number
   onChange: (pos: number) => void
@@ -35,12 +35,12 @@ export function Track({
   label: string
   valueText: string
   step?: number
-  // From a value between the steps a key leads to the neighbouring step.
-  stepped?: boolean
   disabled?: boolean
   className?: string
   onCommit?: () => void
   noneBelow?: number
+  /** `onChange` rounds to the steps: a value between them is not one to come back to */
+  onlySteps?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   // The pointer that drags: a second finger or the palm on the track does not count.
@@ -70,42 +70,16 @@ export function Track({
     dragging.current = null
     onCommit?.()
   }
-  const key = (e: KeyboardEvent) => {
-    // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
-    if (e.altKey || e.ctrlKey || e.metaKey) return
-    const by = (n: number) => (stepped ? stepFrom(pos, step, n) : pos + n * step)
-    let next: number | null = null
-    switch (e.key) {
-      case 'ArrowRight':
-      case 'ArrowUp':
-        next = by(1)
-        break
-      case 'ArrowLeft':
-      case 'ArrowDown':
-        next = by(-1)
-        break
-      case 'PageUp':
-        next = by(10)
-        break
-      case 'PageDown':
-        next = by(-10)
-        break
-      case 'Home':
-        next = 0
-        break
-      case 'End':
-        next = 1
-        break
-    }
-    if (next === null) return
-    e.preventDefault()
-    if (noneBelow !== undefined && e.key !== 'Home' && e.key !== 'End') {
-      if (next > pos && pos < noneBelow) next = Math.max(next, noneBelow)
-      else if (next < pos && next < noneBelow) next = 0
-    }
-    onChange(Math.min(1, Math.max(0, next)))
-    onCommit?.()
-  }
+  const key = useSliderKeys({
+    pos,
+    step,
+    noneBelow,
+    onlySteps,
+    onKey: (p) => {
+      onChange(p)
+      onCommit?.()
+    },
+  })
   const a = Math.min(zero, pos)
   const b = Math.max(zero, pos)
   const pct = (p: number) => `calc(${HALF_THUMB}px + (100% - ${2 * HALF_THUMB}px) * ${p})`

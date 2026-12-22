@@ -4,8 +4,9 @@ import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
-import { frameAt, type Frame } from '@/lib/frame'
+import { fermiDistance, frameAt, shownDensity, type Frame } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
+import { emitterFormula } from '@/lib/formulas'
 import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, type BipolarState } from '@/lib/sims/bipolar'
@@ -71,6 +72,8 @@ export const bipolarUI: SimUI<BipolarState> = {
     jC: s.sign * s.j.C,
     jnE: s.sign * s.j.nE,
     jnC: s.sign * s.j.nC,
+    jpE: s.sign * s.j.pE,
+    jRLZ: s.sign * s.j.rek,
     B: s.B,
     gamma: s.gamma,
     alphaT: s.alphaT,
@@ -106,7 +109,7 @@ export const bipolarUI: SimUI<BipolarState> = {
     { key: 'UCE', at: 'right', label: () => m.srcCE },
   ],
   badges: [
-    { scalar: 'jE', quantity: 'jE', formula: 'jEsum', at: 'left', prefix: 'j_E' },
+    { scalar: 'jE', quantity: 'jE', formula: (_, s) => emitterFormula(s), at: 'left', prefix: 'j_E' },
     { scalar: 'jB', quantity: 'jB', formula: 'jBdiff', at: 'base', prefix: 'j_B' },
     // Without a B (row "–") only the node rule holds.
     { scalar: 'jC', quantity: 'jC', formula: (_, s) => (Number.isFinite(currentGain(s)) ? 'jCgain' : 'jCdiff'), at: 'right', prefix: 'j_C' },
@@ -182,10 +185,10 @@ export const bipolarUI: SimUI<BipolarState> = {
   },
   badgeAt: (f) => ({ u: (f.zones[2].u0 + f.zones[2].u1) / 2, bottom: false }),
   readout: (s, f, u) => [
-    { q: 'n', v: frameAt(f, 'n', u) },
-    { q: 'p', v: frameAt(f, 'p', u) },
+    { q: 'n', v: shownDensity(f, 'n', u) },
+    { q: 'p', v: shownDensity(f, 'p', u) },
     { q: 'E', v: frameAt(f, 'E', u) },
-    { q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) },
+    fermiDistance(f, u),
   ].slice(0, s ? 4 : 0),
   chart: (key, s, p, c, opts) => bipolarChart(key, s, P(p), c, opts.log),
   mapPairs: [

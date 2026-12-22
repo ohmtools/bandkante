@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronDown, RotateCcw } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
@@ -77,7 +77,7 @@ export function ConstantsSettings({
             </span>
           </div>
         ))}
-        <Button variant="outline" className="self-start" disabled={Object.keys(changes).length === 0} onClick={() => setAsk(true)}>
+        <Button variant="outline" className="self-start data-disabled:pointer-events-none data-disabled:opacity-50" disabled={Object.keys(changes).length === 0} focusableWhenDisabled onClick={() => setAsk(true)}>
           <RotateCcw data-icon="inline-start" />
           {m.constantsResetAll}
         </Button>
@@ -151,9 +151,11 @@ export function ConstantsSettings({
 function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; set: (k: string, v: number | null) => void; warning: string | null }) {
   const [text, setText] = useState(shown(d, value))
   const [error, setError] = useState<string | null>(null)
+  const row = useRef<HTMLDivElement>(null)
   const focused = useRef(false)
   const original = useRef(value)
   const [entry] = useState(liveEntry)
+  const [errorId, warningId] = [useId(), useId()]
   useEffect(() => {
     if (!focused.current) setText(shown(d, value))
   }, [d, value])
@@ -161,7 +163,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const source = d.source === 'lit' ? m.sourceLit : d.source === 'model' ? m.sourceModel : formatRef(d.source)
   const name = m.constNames[d.base] ?? d.base
   return (
-    <div id={`const-${d.key}`} role="group" aria-label={plainSub(name)} tabIndex={-1} className="flex flex-col gap-1 border-t py-2 outline-none focus-visible:bg-accent">
+    <div ref={row} id={`const-${d.key}`} role="group" aria-label={plainSub(name)} tabIndex={-1} className="flex flex-col gap-1 border-t py-2 outline-none focus-visible:bg-accent">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="w-16 shrink-0 text-sm">
           <Tex math={d.tex} />
@@ -176,6 +178,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
         <span className="ml-auto flex items-center gap-2">
           <input
             aria-label={plainSub(name)}
+            aria-invalid={error !== null}
+            // The keyboard lifts the page by it too (keepFieldsAboveKeyboard).
+            aria-describedby={[error && errorId, warning && warningId].filter(Boolean).join(' ') || undefined}
             inputMode="text"
             autoComplete="off"
             autoCapitalize="off"
@@ -213,7 +218,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             size="icon"
             aria-label={m.resetToDefault(shown(d, d.value))}
             className={cn(!isChanged && 'invisible')}
-            onClick={() => {
+            onClick={(e) => {
+              // The button goes, and its focus would go with it. The row, as above.
+              if (document.activeElement === e.currentTarget) row.current?.focus({ preventScroll: true })
               // Tapped by finger the field keeps the focus, so it does not follow the value by itself.
               original.current = d.value
               setText(shown(d, d.value))
@@ -225,9 +232,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
           </Button>
         </span>
       </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p id={errorId} className="text-xs text-destructive">{error}</p>}
       {warning && (
-        <p className="flex items-start gap-1 text-xs text-warning">
+        <p id={warningId} className="flex items-start gap-1 text-xs text-warning">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
           <span><Sub text={warning} /></span>
         </p>

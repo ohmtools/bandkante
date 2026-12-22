@@ -10,6 +10,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
+      orientation={orientation}
       className={cn("gap-2 group/tabs flex data-horizontal:flex-col", className)}
       {...props}
     />
@@ -32,15 +33,19 @@ const tabsListVariants = cva(
 );
 
 function TabsList({
+  ref: appRef,
   className,
   variant = "default",
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   const ref = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(appRef, () => ref.current!, []);
   const [active, setActive] = React.useState<{
     left: number;
+    top: number;
     width: number;
+    height?: number;
     picked: boolean;
   } | null>(null);
   React.useLayoutEffect(() => {
@@ -48,17 +53,31 @@ function TabsList({
     if (!list || variant !== "default") return;
     const measure = (picked: boolean) => {
       const tab = list.querySelector<HTMLElement>("[data-slot=tabs-trigger][data-active]");
+      if (!tab) return setActive(null);
+      const vertical = list.dataset.orientation === "vertical";
+      const left = tab.offsetLeft;
+      const top = vertical ? tab.offsetTop : 0;
+      const width = tab.offsetWidth;
+      const height = vertical ? tab.offsetHeight : undefined;
       setActive((shown) =>
-        !tab
-          ? null
-          : shown?.left === tab.offsetLeft && shown.width === tab.offsetWidth
-            ? shown
-            : { left: tab.offsetLeft, width: tab.offsetWidth, picked },
+        shown?.left === left &&
+        shown.top === top &&
+        shown.width === width &&
+        shown.height === height
+          ? shown
+          : { left, top, width, height, picked },
       );
     };
     measure(false);
-    const mutations = new MutationObserver(() => measure(true));
-    mutations.observe(list, { subtree: true, attributeFilter: ["data-active"] });
+    const mutations = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "attributes")) measure(true);
+      else flushSync(() => measure(false));
+    });
+    mutations.observe(list, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["data-active"],
+    });
     const sizes = new ResizeObserver(() => flushSync(() => measure(false)));
     sizes.observe(list);
     for (const tab of list.children) sizes.observe(tab);
@@ -81,11 +100,16 @@ function TabsList({
           aria-hidden
           data-slot="tabs-indicator"
           className={cn(
-            "absolute top-[3px] bottom-[4px] left-0 rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30",
+            "absolute left-0 rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30",
+            active.height === undefined ? "top-[3px] bottom-[4px]" : "top-0",
             active.picked &&
-              "transition-[translate,width] duration-560 ease-[cubic-bezier(0.2,0,0,1)]",
+              "transition-[translate,width,height] duration-560 ease-[cubic-bezier(0.2,0,0,1)]",
           )}
-          style={{ width: active.width, translate: `${active.left}px` }}
+          style={{
+            width: active.width,
+            height: active.height,
+            translate: `${active.left}px ${active.top}px`,
+          }}
         />
       )}
       {children}

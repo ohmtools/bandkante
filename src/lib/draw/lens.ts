@@ -1,5 +1,5 @@
 import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
-import type { Frame, FrameBlock } from '@/lib/frame'
+import { hasCarriers, oneFermiLevel, type Frame, type FrameBlock } from '@/lib/frame'
 import type { Dot } from '@/lib/particles'
 
 export type ShadowLine = { frame: Frame; color: string }
@@ -78,7 +78,8 @@ function axisParts(text: string): { t: string; sub: boolean }[] {
   return parts
 }
 
-function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0) {
+/** `later` takes the numbers, to be drawn over the curves */
+function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0, later?: { text: string; y: number }[]) {
   const span = hi - lo
   const raw = Math.max(span / 4, (TICK_GAP * span) / Math.abs(y(lo) - y(hi)))
   const mag = 10 ** Math.floor(Math.log10(raw))
@@ -98,7 +99,9 @@ function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: 
     ctx.moveTo(0, Math.round(yy) + 0.5)
     ctx.lineTo(W, Math.round(yy) + 0.5)
     ctx.stroke()
-    ctx.fillText(fmt(Math.abs(v) < step * 1e-6 ? 0 : v), W - 4, yy - 3)
+    const text = fmt(Math.abs(v) < step * 1e-6 ? 0 : v)
+    if (later) later.push({ text, y: yy })
+    else ctx.fillText(text, W - 4, yy - 3)
   }
   ctx.restore()
 }
@@ -175,7 +178,8 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   const X = xs(frame, W)
   const [lo, hi] = sc.fixed ?? range([frame.WL, frame.WV, frame.WFn, frame.WFp, ...sc.shadows.flatMap((sh) => [sh.frame.WL, sh.frame.WV])], 0.12)
   const y = (W_: number) => TOP + (1 - (W_ - lo) / (hi - lo)) * (H - TOP - BOTTOM)
-  if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0])
+  const numbers: { text: string; y: number }[] = []
+  if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0], numbers)
   frameEdges(ctx, pal, sc)
   const metalEnd = (f: Frame) => f.zones.reduce((e, z) => (z.kind === 'metal' ? Math.max(e, z.u1) : e), 0)
   const firstOutside = (f: Frame) => {
@@ -219,7 +223,7 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   ctx.strokeStyle = pal.fermi
   ctx.lineWidth = 2
   ctx.setLineDash([6, 4])
-  const same = frame.WFn.every((v, i) => Math.abs(v - frame.WFp[i]) < 1e-3)
+  const same = oneFermiLevel(frame)
   polyline(ctx, X, frame.WFn.map(y))
   ctx.stroke()
   if (!same) {
@@ -243,9 +247,33 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   drawSymbol(ctx, pal.mutedFg, 'W_V', lx, y(frame.WV[li]) + 18)
   const fx = sc.axes ? W - 40 : W - 6
   const fi = Math.round(((fx - 10) / W) * (N - 1))
+  const halo = alpha(pal.card, 0.85)
+  const bands = [y(frame.WL[fi]), y(frame.WV[fi])]
+  const [yn, yp] = [y(frame.WFn[fi]), y(frame.WFp[fi])]
+  const struck = (lines: readonly number[], base: number, own = base) => lines.some((l) => l > Math.min(base - 11, own) && l < Math.max(base + 5, own))
+  // On the other side of its own line where a band runs through the text, but never beyond a band: without room only the halo helps.
+  const side = (own: number, first: number, other: number, lines: readonly number[]) =>
+    struck(lines, own + first) && !struck(lines, own + other, own) && own + other + 5 < H - BOTTOM ? own + other : own + first
+  const apart = Math.abs(yn - yp) > 3
+  const bn = side(yn, -6, 16, apart ? [...bands, yp] : bands)
+  const bp = side(yp, 16, -6, apart ? [...bands, yn] : bands)
   // the violet of the line is too weak for text (contrast below 4.5 : 1)
-  drawSymbol(ctx, pal.mutedFg, same ? 'W_F' : 'W_Fn', fx, y(frame.WFn[fi]) - 6, 'right')
-  if (!same) drawSymbol(ctx, pal.mutedFg, 'W_Fp', fx, y(frame.WFp[fi]) + 16, 'right')
+  drawSymbol(ctx, pal.mutedFg, same ? 'W_F' : 'W_Fn', !same && Math.abs(bn - bp) < 16 ? fx - 32 : fx, bn, 'right', { halo })
+  if (!same) drawSymbol(ctx, pal.mutedFg, 'W_Fp', fx, bp, 'right', { halo })
+  ctx.save()
+  ctx.font = MONO
+  ctx.textAlign = 'right'
+  ctx.lineWidth = 3
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = halo
+  ctx.fillStyle = pal.hour
+  const roomBelow = numbers.length < 2 || Math.abs(numbers[0].y - numbers[1].y) >= 2 * TICK_GAP
+  for (const q of numbers) {
+    const base = roomBelow ? side(q.y, -3, 12, [y(frame.WL[N - 1]), y(frame.WV[N - 1])]) : q.y - 3
+    ctx.strokeText(q.text, W - 4, base)
+    ctx.fillText(q.text, W - 4, base)
+  }
+  ctx.restore()
   if (sc.axes?.y) axisText(ctx, pal, sc.axes.y, sc.labelX ?? 6, 14)
   if (sc.axes) axisText(ctx, pal, sc.axes.x, W - 6, H - 5, 'right')
 }
@@ -415,12 +443,14 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     if (l > hi) hi = l
     if (l < lo) lo = l
   }
-  hi = Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
+  const empty = !frame.n.some(hasCarriers) && !frame.p.some(hasCarriers)
+  hi = empty ? 20 : Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
   lo = Math.floor(Math.max(Math.min(lo, lg(sc.ni)) - 0.5, sc.min ?? hi - 22))
   // keeps n_i in view (GaN: 10⁻¹⁰ cm⁻³), over at most 30 decades
   if (sc.ni > 0 && lg(sc.ni) < lo + 0.5) lo = Math.max(Math.floor(lg(sc.ni) - 0.5), hi - 30)
   if (hi - lo < 4) lo = hi - 4
   const y = (v: number) => TOP + (1 - (lg(v) - lo) / (hi - lo)) * (H - TOP - BOTTOM)
+  const line = (v: number) => (hasCarriers(v) ? y(v) : NaN)
   frameEdges(ctx, pal, sc)
   ctx.font = MONO
   ctx.fillStyle = pal.hour
@@ -462,25 +492,36 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
     const SX = xs(sh.frame, W)
-    polyline(ctx, SX, sh.frame.n.map(y))
+    polyline(ctx, SX, sh.frame.n.map(line))
     ctx.stroke()
-    polyline(ctx, SX, sh.frame.p.map(y))
+    polyline(ctx, SX, sh.frame.p.map(line))
     ctx.stroke()
   }
   ctx.lineWidth = 2
   ctx.strokeStyle = pal.el
-  polyline(ctx, X, frame.n.map(y))
+  polyline(ctx, X, frame.n.map(line))
   ctx.stroke()
   ctx.strokeStyle = pal.ho
-  polyline(ctx, X, frame.p.map(y))
+  polyline(ctx, X, frame.p.map(line))
   ctx.stroke()
   ctx.restore()
-  const N = frame.u.length
   const inside = (yy: number) => Math.min(H - BOTTOM, Math.max(TOP + 12, yy))
-  // in the text colour for a contrast of 4.5 : 1
-  drawSymbol(ctx, pal.fg, 'n', 6, inside(y(frame.n[3]) - 6))
-  drawSymbol(ctx, pal.fg, 'p', 6, inside(y(frame.p[3]) + 16))
-  void N
+  // where a neutral region begins (not in the metal), the first one in which the line is in the picture
+  const place = (own: Float64Array) =>
+    frame.zones
+      .filter((z) => z.kind !== 'metal' && z.kind !== 'rlz')
+      .map((z) => frame.u.findIndex((u) => u >= z.u0) + 3)
+      .find((i) => X[i] < W - 60 && line(own[i]) <= H - BOTTOM)
+  // Far apart both names stand between the lines, else each on the outer side of its line.
+  for (const [name, own, other] of [['n', frame.n, frame.p], ['p', frame.p, frame.n]] as const) {
+    const i = place(own)
+    if (i === undefined) continue
+    const gap = y(other[i]) - y(own[i])
+    const upper = gap === 0 ? name === 'n' : gap > 0
+    const above = Math.abs(gap) > 34 ? !upper : upper
+    // in the text colour for a contrast of 4.5 : 1
+    drawSymbol(ctx, pal.fg, name, 6 + X[i] - X[3], inside(y(own[i]) + (above ? -6 : 16)))
+  }
   for (const l of sc.lengths ?? []) {
     const x0 = l.u * W
     const x1 = Math.max(4, Math.min(W - 4, x0 + l.dir * l.len * W))

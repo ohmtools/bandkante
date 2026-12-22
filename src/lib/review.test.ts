@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { fmtQ } from '@/components/bench/fields'
+import { ConstantsSettings } from '@/components/constants-settings'
 import { Chart } from '@/components/chart'
 import { guideSteps } from '@/components/guide'
-import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
+import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges, type Material } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame, type Frame } from '@/lib/frame'
 import { drawBands, fieldCurve } from '@/lib/draw/lens'
@@ -19,6 +20,7 @@ import { allowed, restrict, within } from '@/lib/limits'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import * as diffusion from '@/lib/physics/diffusion'
 import { gradedGrid, makeGrid } from '@/lib/physics/diffusion'
+import { MODELS } from '@/lib/models'
 import { reanchor } from '@/lib/particles'
 import { junctionPlan, mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
@@ -33,7 +35,7 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { axisCore, fillFromCoarse, labelSpots, mapOrder, stepAxis } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, labelSpots, mapOrder, NX, NY, stepAxis, type Dot, type LabelSpot } from '@/lib/mapgrid'
 import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -396,7 +398,7 @@ describe('pnp and pFET: mirrored symbols', () => {
   it('every formula with electron symbols has a mirrored version without them', () => {
     for (const [key, f] of Object.entries(FORMULAS)) {
       if (!carrier.test(f.tex)) continue
-      if (['UD', 'w', 'wS', 'EmaxReach', 'j', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
+      if (['UD', 'w', 'wS', 'EmaxReach', 'j', 'js', 'Dn', 'Ln', 'n0p', 'pMaj', 'nMaj', 'sigma', 'jCrystal', 'jEparts', 'ID', 'UDSsat', 'UDSsatP'].includes(key)) continue
       expect(f.mirror, key).toBeDefined()
       if (key !== 'Bshort') expect(carrier.test(f.mirror!.tex), key).toBe(false)
       else expect(f.mirror!.tex).not.toBe(f.tex)
@@ -535,6 +537,7 @@ describe('current lens in every operation', () => {
 /** a canvas that records texts and lines with their colour (px in the lens) */
 function recorder() {
   const texts: { t: string; x: number; y: number; color: string }[] = []
+  const halos: { t: string; x: number; y: number }[] = []
   const lines: { color: string; pts: [number, number][] }[] = []
   const props: Record<string, unknown> = {}
   let pts: [number, number][] = []
@@ -544,6 +547,7 @@ function recorder() {
     moveTo: (x: number, y: number) => pts.push([x, y]),
     lineTo: (x: number, y: number) => pts.push([x, y]),
     stroke: () => lines.push({ color: String(props.strokeStyle), pts }),
+    strokeText: (t: string, x: number, y: number) => halos.push({ t, x, y }),
     fillText: (t: string, x: number, y: number) => texts.push({ t, x, y, color: String(props.fillStyle) }),
   }
   const ctx = new Proxy(props, {
@@ -553,7 +557,7 @@ function recorder() {
       return true
     },
   }) as unknown as CanvasRenderingContext2D
-  return { ctx, texts, lines }
+  return { ctx, texts, lines, halos }
 }
 
 describe('lens: scales, peak values and shadows', () => {
@@ -702,6 +706,68 @@ describe('lens: scales, peak values and shadows', () => {
     expect([color(bands, 'Fn'), color(bands, 'Fp')]).toEqual(['mutedFg', 'mutedFg'])
     expect(bands.texts.some((x) => x.color === 'fermi')).toBe(false)
   })
+  it('bands: no band runs through W_Fn, W_Fp or a number, and where there is no room a halo keeps them readable', () => {
+    const states: [unknown, unknown, string][] = [
+      ...(['npn', 'pnp'] as const).flatMap((type) => [[0, 5], [0.65, 5], [0.65, 1], [0, 3]].map(([UBE, UCE]): [unknown, unknown, string] => [bipolarUI, evaluateBipolar({ ...BIPOLAR_INITIAL, type, UBE, UCE }, C), `${type} ${UBE} ${UCE}`])),
+      ...[0, 0.5, -1, -5].map((U): [unknown, unknown, string] => [junctionUI, evaluateJunction({ ...JUNCTION_INITIAL, U }, C), `pn ${U}`]),
+    ]
+    for (const [ui, s, name] of states)
+      for (const H of [170, 290, 500]) {
+        const r = lens(ui, s, 'bands', { H })
+        const bands = r.lines.filter((l) => l.color === 'fg' && l.pts.length > 5).map((l) => l.pts[l.pts.length - 1][1])
+        const symbols = r.texts.filter((q) => /^F[np]?$/.test(q.t) && q.y > 20).map((q) => ({ ...q, y: q.y - 4 }))
+        const numbers = r.texts.filter((q) => q.color === 'hour')
+        expect(symbols.length, name).toBeGreaterThan(0)
+        for (const q of symbols) expect(r.halos.some((h) => h.t === q.t && h.x === q.x && h.y === q.y + 4), `${name} ${H} ${q.t}`).toBe(true)
+        for (const q of numbers) expect(r.halos, `${name} ${H}`).toContainEqual({ t: q.t, x: q.x, y: q.y })
+        // the number of the lowest step has no room below its line
+        if (H > 170) for (const q of [...symbols, ...numbers.filter((v) => v.t.endsWith('5'))]) expect(bands.filter((b) => b > q.y - 9 && b < q.y + 3), `${name} ${H} ${q.t}`).toEqual([])
+        // side by side, never one on the other
+        const [a, b] = symbols
+        if (b && Math.abs(a.y - b.y) < 12) expect(Math.abs(a.x - b.x), `${name} ${H}`).toBeGreaterThan(20)
+      }
+  })
+  it('densities: n and p stand beside their own line, never on each other, and not in the metal', () => {
+    const states: [unknown, unknown, string][] = [
+      ...[300, 480, 500, 520, 540, 560, 600, 700].flatMap((T) => [{ ND: 0, NA: 1e15 }, { ND: 1e15, NA: 0 }, { ND: 0, NA: 0 }].map((d): [unknown, unknown, string] => [crystalUI, evaluateCrystal({ ...CRYSTAL_INITIAL, ...d, T }, C), `${T} K ${JSON.stringify(d)}`])),
+      ...[{}, { U: -8 }, { U: 0.6 }, { material: 'GaN' as const, U: -8 }, { metal: true, ND: 1e16, U: 0.25 }, { metal: true, U: -5 }].map((o): [unknown, unknown, string] => [junctionUI, evaluateJunction({ ...JUNCTION_INITIAL, ...o }, C), JSON.stringify(o)]),
+      ...(['npn', 'pnp'] as const).map((type): [unknown, unknown, string] => [bipolarUI, evaluateBipolar({ ...BIPOLAR_INITIAL, type }, C), type]),
+    ]
+    for (const [ui, s, name] of states)
+      for (const H of [130, 200, 290]) {
+        const r = lens(ui, s, 'densities', { H })
+        const label = (t: string) => r.texts.find((x) => x.t === t && x.x < 800)!
+        // the middle of the letter and the line above or below it
+        const at = (color: string, x: number) => r.lines.filter((l) => l.color === color && l.pts.length > 5).flatMap((l) => l.pts).reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), [Infinity, Infinity])[1]
+        const [n, p] = [label('n'), label('p')]
+        const where = `${name} ${H}`
+        if (n.x === p.x) expect(Math.abs(n.y - p.y), where).toBeGreaterThan(11)
+        for (const [q, own, other] of [[n, 'el', 'ho'], [p, 'ho', 'el']] as const) {
+          const [a, b] = [own, other].map((k) => Math.abs(at(k, q.x) - (q.y - 4)))
+          expect(a, where).toBeLessThan(15)
+          expect(a, where).toBeLessThan(b + 0.01)
+          if (name.includes('metal')) expect(q.x, where).toBeGreaterThan(0.42 * 900)
+        }
+      }
+  })
+  it('insulator and metal: no invented densities of 10⁻³⁰⁰ cm⁻³, neither read off nor on the axis nor as a line', () => {
+    const oxide = evaluateCrystal({ ...CRYSTAL_INITIAL, material: 'SiO2', ND: 0, NA: 0 }, C)
+    const values = (r: { q: string; v: number }[]) => Object.fromEntries(r.map((x) => [x.q, x.v]))
+    expect(values(crystalUI.readout(oxide, crystalUI.frame(oxide), 0.4, 'densities'))).toMatchObject({ n: 0, p: 0 })
+    const curves = (r: ReturnType<typeof lens>) => r.lines.filter((l) => (l.color === 'el' || l.color === 'ho') && l.pts.length > 0)
+    const empty = lens(crystalUI, oxide, 'densities')
+    expect(curves(empty)).toEqual([])
+    expect(empty.texts.filter((x) => /^10⁻?[²³]\S\S$/.test(x.t))).toEqual([])
+    const schottky = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, U: 0.25 }, C)
+    const f = junctionFrame(schottky)
+    const edge = f.zones[0].u1
+    for (const u of [0, 0.2, edge - 1e-3]) expect(values(junctionUI.readout(schottky, f, u, 'bands'))).toEqual({ E: 0 })
+    // the first values behind the metal are those of the depletion zone, not mixed with the metal
+    for (const u of [edge + 1e-4, edge + 5e-3]) expect(values(junctionUI.readout(schottky, f, u, 'bands')).n).toBeGreaterThan(1e12)
+    const xs = curves(lens(junctionUI, schottky, 'densities')).flatMap((l) => l.pts.map((q) => q[0]))
+    expect(xs.length).toBeGreaterThan(200)
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(edge * 900)
+  })
   it('semiconductor: where "Besetzung f" does not fit into the inset, only f stands there', () => {
     const s = evaluateCrystal(CRYSTAL_INITIAL, C)
     const titles = (W: number) => lens(crystalUI, s, 'bands', { W }).texts.map((x) => x.t)
@@ -830,6 +896,91 @@ describe('map: axes and order of the cells', () => {
   })
 })
 
+describe('map: the area under the point', () => {
+  const ui: SimUI<unknown>[] = [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]
+  const under = async (u: SimUI<unknown>, axes: [string, string], params: Record<string, unknown>) => {
+    let cells: string[] = []
+    await computeMap({ sim: u.sim, axes, params, constants: C }, (x) => (cells = x), () => false, 1000)
+    const [px, py] = axes.map((k, i) => {
+      const axis = axisCore(u.sim, k, axes[1 - i])
+      return axis.toPos(axis.get(params), C, params.material as Material)
+    })
+    const ix = Math.min(NX - 1, Math.floor(px * NX))
+    const iy = Math.min(NY - 1, Math.floor(py * NY))
+    return { cell: cells[iy * NX + ix], here: MODELS[u.sim].detect(MODELS[u.sim].evaluate(params, C), C).case }
+  }
+  it('without light and with the smallest light it has the name shown below the map', async () => {
+    for (const u of ui) {
+      for (const axes of u.mapPairs.filter((pair) => pair.includes('light'))) {
+        for (const light of [0, 0.01]) {
+          const { cell, here } = await under(u, [axes[0], axes[1]], { ...u.initial, light })
+          expect(cell, `${u.sim} ${axes.join()} light ${light}`).toBe(here)
+        }
+      }
+    }
+  }, 60_000)
+  it('at 0 V it has the name shown below the map, however narrow that area is', async () => {
+    const zero: Record<string, [[string, string], Record<string, unknown>][]> = {
+      crystal: [[['U', 'length'], { U: 0 }]],
+      junction: [[['U', 'ND'], { U: 0 }], [['U', 'T'], { U: 0, material: 'Ge', T: 260 }]],
+      bipolar: [[['UBE', 'UBC'], { UBE: 0, UCE: 0 }], [['UBE', 'UCE'], { UBE: 0, UCE: 0 }]],
+      mosfet: [[['UGS', 'UDS'], { UDS: 0 }], [['UGS', 'UDS'], { UGS: 0, NK: 1e18 }]],
+    }
+    for (const u of ui) {
+      for (const [axes, patch] of zero[u.sim]) {
+        const { cell, here } = await under(u, axes, { ...u.initial, ...patch })
+        expect(cell, `${u.sim} ${axes.join()} ${JSON.stringify(patch)}`).toBe(here)
+      }
+    }
+  }, 60_000)
+})
+
+describe('map: colours of the cases', () => {
+  const uis: SimUI<unknown>[] = [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]
+  const plain = (color: string | undefined) => color !== 'neutral' && color !== 'breakdown'
+  it('every case has its own fixed colour, so none is drawn in that of its neighbour', () => {
+    for (const { sim, initial } of uis) {
+      for (const e of EFFECTS[sim]) {
+        const key = MODELS[sim].detect(MODELS[sim].evaluate({ ...initial, ...(e.patch as object) }, C), C).case
+        expect(CASE_COLORS[sim][key], `${sim}.${key}`).toBeDefined()
+      }
+    }
+    const mosfet = Object.values(CASE_COLORS.mosfet).filter(plain)
+    expect(new Set(mosfet).size).toBe(mosfet.length)
+  })
+  it('areas that meet have different colours, whatever the axes', async () => {
+    const maps: [SimUI<unknown>, [string, string], Record<string, unknown>][] = [
+      [uis[0], ['T', 'NA'], {}],
+      [uis[0], ['light', 'hnu'], {}],
+      [uis[0], ['light', 'ND'], {}],
+      [uis[0], ['U', 'length'], { light: 0.3 }],
+      [uis[1], ['U', 'ND'], {}],
+      [uis[1], ['U', 'T'], { material: 'Ge' }],
+      [uis[1], ['U', 'light'], {}],
+      [uis[1], ['U', 'light'], { metal: true }],
+      [uis[1], ['ND', 'NA'], { U: 0.1 }],
+      [uis[2], ['UBE', 'UBC'], {}],
+      [uis[3], ['UGS', 'UDS'], {}],
+      [uis[3], ['UGS', 'NA'], {}],
+    ]
+    let met = 0
+    for (const [{ sim, initial }, axes, patch] of maps) {
+      let cells: string[] = []
+      await computeMap({ sim, axes, params: { ...initial, ...patch }, constants: C }, (x) => (cells = x), () => false, 1000)
+      cells.forEach((a, k) => {
+        if (a === FORBIDDEN) return
+        expect(CASE_COLORS[sim][a], `${sim}.${a}`).toBeDefined()
+        for (const b of [k % NX < NX - 1 ? cells[k + 1] : a, cells[k + NX] ?? a]) {
+          if (a === b || b === FORBIDDEN || !plain(CASE_COLORS[sim][a])) continue
+          met++
+          expect(CASE_COLORS[sim][b], `${sim} ${axes.join()}: ${a} beside ${b}`).not.toBe(CASE_COLORS[sim][a])
+        }
+      })
+    }
+    expect(met).toBeGreaterThan(100)
+  }, 60_000)
+})
+
 describe('map: names of the areas', () => {
   const nx = 20
   const ny = 10
@@ -846,6 +997,46 @@ describe('map: names of the areas', () => {
     const b = spots.find((s) => s.key === 'b')
     expect(b?.vertical).toBe(true)
     expect(labelSpots(cells, nx, ny, 10, 10, () => 500, 7)).toEqual([])
+  })
+  const one = grid(() => 'a')
+  const place = (cells: string[], tw: number, dot?: Dot, before?: LabelSpot[]) => labelSpots(cells, nx, ny, 10, 10, () => tw, 7, dot, before)
+  const covers = (dot: Dot, s: LabelSpot) => {
+    const [w, h] = s.vertical ? [7, s.tw / 2] : [s.tw / 2, 7]
+    return Math.hypot(Math.max(0, Math.abs(dot.x - s.x) - w), Math.max(0, Math.abs(dot.y - s.y) - h)) < dot.r
+  }
+  it('the point never covers a name while its area has other room', () => {
+    let before: LabelSpot[] = []
+    for (let y = 0; y <= 100; y += 5) {
+      for (let x = 0; x <= 200; x += 2) {
+        const dot = { x, y, r: 9 }
+        before = place(one, 60, dot, before)
+        expect(before).toHaveLength(1)
+        expect(covers(dot, before[0]), `${x}, ${y}`).toBe(false)
+      }
+    }
+  })
+  it('a name keeps its place until the point covers it, or it would jump about during a drag', () => {
+    const start = place(one, 60)
+    const pushed = place(one, 60, { x: start[0].x, y: start[0].y, r: 9 }, start)
+    expect(pushed[0]).not.toEqual(start[0])
+    const away = { x: 5, y: 5, r: 9 }
+    expect(place(one, 60, away, start)).toEqual(start)
+    expect(place(one, 60, away, pushed)).toEqual(pushed)
+    let before = start
+    let jumps = 0
+    for (let x = 0; x <= 200; x++) {
+      const next = place(one, 60, { x, y: start[0].y, r: 9 }, before)
+      if (next[0] !== before[0]) jumps++
+      before = next
+    }
+    expect(jumps).toBeGreaterThan(0)
+    expect(jumps).toBeLessThan(3)
+  })
+  it('without other room in its area a covered name stays where it is', () => {
+    const cells = grid((_, iy) => (iy >= 4 && iy <= 6 ? 'b' : ''))
+    const start = place(cells, 180)
+    expect(place(cells, 180, { x: 100, y: 55, r: 9 }, start)).toEqual(start)
+    expect(place(cells, 180, { x: 100, y: 55, r: 9 })).toEqual(start)
   })
 })
 
@@ -1062,6 +1253,13 @@ describe('charts and marks of junction and transistor', () => {
         const spec = bChart('output', { UCE }, log)
         expect(off(spec, spec.series[2]), `${UCE} ${log}`).toBeLessThan(0.02)
       }
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const log of [false, true])
+        for (const UDS of [0.01, 0.05, -0.05, 0.13, 1]) {
+          const s = evaluateMosfet({ ...MOSFET_INITIAL, type, UDS }, C)
+          const spec = mosfetUI.chart('output', s, s.params as never, C, { log })
+          expect(off(spec, spec.series[2]), `${type} ${UDS} ${log}`).toBeLessThan(0.02)
+        }
     for (const type of ['npn', 'pnp'])
       for (const p of [{ UBE: 0.15 }, { UBE: 0.1, NB: 2e16, T: 256 }, { UBE: 0.655 }, { UBE: 0.655, UCE: 0.1 }, { NE: 1e18, NB: 3e15, NC: 1e17, T: 400, UBE: 0.9, UCE: 1 }]) {
         const name = JSON.stringify([type, p])
@@ -1073,10 +1271,30 @@ describe('charts and marks of junction and transistor', () => {
         }
       }
   })
+  it('the operating point of the semiconductor lies on the curve of the majorities, which carry the current', () => {
+    for (const material of ['Si', 'Ge', 'GaAs'])
+      for (const U of [0, 1, -20])
+        for (const [p, major] of [[{ ND: 0, NA: 1e16 }, 'p'], [{ ND: 1e16, NA: 0 }, 'n'], [{ ND: 1e17, NA: 1e15 }, 'n'], [{ ND: 1e15, NA: 1e17 }, 'p'], [{ ND: 0, NA: 0 }, 'n']] as const) {
+          const s = evaluateCrystal({ ...CRYSTAL_INITIAL, material, U, ...p } as never, C)
+          const spec = (key: string) => crystalUI.chart(key, s, s.params as never, C, { log: true })
+          const name = JSON.stringify([material, U, p])
+          for (const key of ['drift', 'mobility']) expect(off(spec(key), spec(key).series[major === 'n' ? 0 : 1]), `${key} ${name}`).toBeLessThan(0.02)
+          expect(spec('drift').description, name).toContain(`v_${major} = `)
+          expect(spec('mobility').description, name).toMatch(new RegExp(`N = .*cm⁻³, μ_${major} = `))
+        }
+  })
   it('the extension in 1/C_s² starts at the straight line, even at U > U_D', () => {
     const spec = jChart('invC2', { U: 1 })
     expect(spec.series[1].x[0]).toBeLessThan(spec.series[1].x[1])
     expect(spec.series[1].y[0]).toBeGreaterThan(0)
+  })
+  it('in reverse bias C′_D leaves the chart: a line at its lower edge would look like a constant capacitance', () => {
+    const spec = jChart('caps', { U: -4 })
+    const J = (U: number) => evaluateJunction({ ...JUNCTION_INITIAL, U }, C)
+    const map = spec.x.map!
+    spec.series[1].y.forEach((y, i) => Number.isFinite(y) && expect(y).toBe(J(map.toU(spec.series[1].x[i])).CD))
+    expect(Math.max(...spec.series[1].y.slice(0, 30).filter(Number.isFinite))).toBeLessThan(spec.y.min!)
+    expect(renderToStaticMarkup(createElement(Chart, { spec }))).toContain('10⁻¹⁴')
   })
   it('capacitances end at the limits of the sliders', () => {
     const spec = jChart('caps', { material: 'Ge', ND: 1e18, Wn: 1e-4, Wp: 1e-4 })
@@ -1139,6 +1357,12 @@ describe('charts and marks of junction and transistor', () => {
     expect(sat.description).not.toContain('U_ea')
     expect(bChart('output', {}, false).description).toContain('U_ea')
     expect(bChart('output', { NB: 1e15, NC: 1e17, WB: 5e-4 }, false).guides).toHaveLength(1)
+    // shortly before punch-through the tangent meets the axis at a positive U_CE
+    for (const type of ['npn', 'pnp']) {
+      const steep = { type, NB: 2e16, WB: 0.4e-4, UCE: 5 }
+      expect(bChart('output', steep, false).description).not.toContain('U_ea')
+      expect(bipolarUI.values(B(steep), C)).toMatchObject({ Uea: NaN, rCE: NaN })
+    }
   })
 })
 
@@ -1210,6 +1434,16 @@ describe('MOSFET: marks, charts and formulas', () => {
     expect(hot.Uth).toBeLessThan(0)
     expect(detectMosfet(hot, C).hints).not.toContain('depletionType')
     expect(detectMosfet(at({ NK: 1e18, UGS: 0 }), C).hints).toContain('depletionType')
+  })
+  it('the hint "Verarmungstyp" does not blame a channel doping without which the channel conducts too', () => {
+    const doping = { NA: 1e15, NK: 1e15, UGS: 0 }
+    const undopedHot = at({ ...doping, NK: 0, T: 450 })
+    expect(undopedHot.Uth).toBeLessThan(0)
+    expect(detectMosfet(at({ ...doping, T: 450 }), C).hints).not.toContain('depletionType')
+    for (const p of [{ NK: 1e18, T: 450 }, { NK: 1e18, type: 'pfet' }, { NK: 1e18, UDS: -0.4 }] as const) {
+      expect(at({ ...p, NK: 0, UGS: 0 }).Uth, JSON.stringify(p)).toBeGreaterThan(0)
+      expect(detectMosfet(at({ ...p, UGS: 0 }), C).hints, JSON.stringify(p)).toContain('depletionType')
+    }
   })
 
   it('C_GB approaches C_ox in accumulation like C(V) and falls up to the threshold', () => {
@@ -1309,7 +1543,7 @@ describe('MOSFET: marks, charts and formulas', () => {
     for (const p of [{ UGS: -1, UDS: -0.55, T: 400 }, { UDS: 0, UBS: 0.5 }, {}]) {
       const s = at(p)
       expect(chart('transfer', p).point!.y).toBe(s.ID)
-      expect(chart('transfer', p, true).point!.y).toBe(Math.max(Math.abs(s.ID), 1e-20))
+      expect(chart('transfer', p, true).point!.y).toBe(Math.abs(s.ID))
       const { x, y } = chart('transfer', p).series[0]
       const i = x.findIndex((_, k) => Math.abs(-3 + (6 * k) / 90 - s.params.UGS) < 1e-9)
       expectRel(y[i], s.ID, 1e-6)
@@ -1318,6 +1552,35 @@ describe('MOSFET: marks, charts and formulas', () => {
     const gm = chart('transfer', { UDS: -0.4 }).series[1].y
     expectRel(gm[60] / 0.5, s.gm, 0.01)
     expect(s.gm).toBeLessThan(0)
+  })
+
+  it('transfer characteristic, logarithmic: currents below 10⁻²⁰ A/µm keep their value and leave the chart', () => {
+    const spec = chart('transfer', { T: 250, UGS: -2 }, true)
+    const i = spec.series[0].x.findIndex((_, k) => Math.abs(-3 + (6 * k) / 90 + 2) < 1e-9)
+    expect(at({ T: 250, UGS: -2 }).ID).toBeLessThan(1e-23)
+    expectRel(spec.series[0].y[i], at({ T: 250, UGS: -2 }).ID, 1e-6)
+    expect(spec.point!.y).toBe(at({ T: 250, UGS: -2 }).ID)
+    // U_DS = 0: no current at all, so no curve and an axis with sensible decades
+    const none = renderToStaticMarkup(createElement(Chart, { spec: chart('transfer', { UDS: 0 }, true) }))
+    expect(none).not.toContain('10⁻³⁰⁰')
+  })
+
+  it('output characteristics, logarithmic: small currents keep their value, the zero at U_DS = 0 leaves the chart without stretching the axis', () => {
+    const cold = { T: 250, UGS: -2 }
+    const spec = chart('output', cold, true)
+    const i = spec.series[2].x.findIndex((v) => Math.abs(v - 1) < 1e-9)
+    expect(at({ ...cold, UDS: 1 }).ID).toBeLessThan(1e-23)
+    expectRel(spec.series[2].y[i], at({ ...cold, UDS: 1 }).ID, 1e-6)
+    expect(spec.point!.y).toBe(at(cold).ID)
+    for (const UDS of [0, 1]) {
+      const { series, y, point } = chart('output', { UDS }, true)
+      expect(point!.y).toBe(at({ UDS }).ID)
+      expect(y.min).toBeGreaterThan(1e-9)
+      expect(series[2].y[series[2].x.indexOf(0)]).toBeLessThan(1e-300)
+      const drawn = renderToStaticMarkup(createElement(Chart, { spec: chart('output', { UDS }, true) }))
+      expect(drawn).toContain('10⁻⁶')
+      expect(drawn).not.toMatch(/10⁻[¹²³]/)
+    }
   })
 
   it('C(V): the operating point is exact and lies on the curve', () => {
@@ -1365,6 +1628,25 @@ describe('MOSFET: marks, charts and formulas', () => {
       expect(drawn).toContain(false)
     }
   })
+  it('shadows of another material or band gap stand at their own voltage, beyond the axis not at all', () => {
+    const spec = (key: string, p: Record<string, unknown>, c = C) => {
+      const s = evaluateJunction({ ...JUNCTION_INITIAL, ...p }, c)
+      return junctionUI.chart(key, s, s.params as never, c, { log: true })
+    }
+    const wide = withChanges({ Wg_Si: 1.5 })
+    for (const key of ['iv', 'caps']) {
+      const at = (U: number, shadow: ChartSpec) => {
+        const html = renderToStaticMarkup(createElement(Chart, { spec: spec(key, { U }), shadows: [{ spec: shadow, color: 'teal' }] }))
+        const cx = (fill: string) => Number(html.match(new RegExp(`<circle cx="([\\d.]+)"[^>]*fill="${fill}"`))?.[1] ?? NaN)
+        return [cx('teal'), cx('var\\(--accent-red\\)')]
+      }
+      for (const U of [0.5, -4]) for (const shadow of [spec(key, { material: 'GaAs', ND: 1e16, U }), spec(key, { U }, wide)]) {
+        const [sh, own] = at(U, shadow)
+        expect(sh, `${key} ${U}`).toBeCloseTo(own, 6)
+      }
+      expect(at(0.5, spec(key, { material: 'GaAs', ND: 1e16, U: 1.2 }))[0], key).toBeNaN()
+    }
+  })
   it('guide lines: only inside the area, what lies outside is named below it; their text lies above the curves', () => {
     const show = (p: Record<string, unknown>) => {
       const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)
@@ -1403,4 +1685,24 @@ describe('MOSFET: marks, charts and formulas', () => {
     expect(Uth({ T: 350 })).toBeGreaterThan(Uth({}))
     for (const key of ['cutoff', 'bodyEffect', 'substrate', 'shortChannel', 'tempCross']) for (const t of [effectsMirroredDe, effectsMirroredEn]) expect(t[`mosfet.${key}`], key).not.toContain('|U_th|')
   })
+})
+
+describe('settings of the constants', () => {
+  it('"Reset all" keeps the keyboard focus when there is nothing left to reset: greyed out, not disabled', () => {
+    const html = renderToStaticMarkup(createElement(ConstantsSettings, { constants: C, changes: {}, setChanges: () => {}, modelWarnings: [], focus: null }))
+    const button = html.match(/<button[^>]*data-slot="button"[^>]*>/)![0]
+    expect(button).toContain('aria-disabled="true"')
+    expect(button).not.toMatch(/ disabled=/)
+  })
+})
+
+it('cells of the map meet on whole device pixels, since overlaps and gaps would show as a mesh', () => {
+  for (const n of [NX, NY]) {
+    for (let pixels = 200; pixels <= 1200; pixels++) {
+      const edges = cellEdges(n, pixels)
+      expect(edges).toHaveLength(n + 1)
+      expect([edges[0], edges[n]]).toEqual([0, pixels])
+      expect(edges.every((e, i) => Number.isInteger(e) && (i === 0 || e > edges[i - 1]))).toBe(true)
+    }
+  }
 })

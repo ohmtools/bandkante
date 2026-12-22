@@ -5,10 +5,63 @@ import { signedPos, spec } from '@/lib/params'
 import { voltageMap } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
-export const NX = 48
-export const NY = 32
+/** Odd: the middle cell is computed at 0 V, where the point stands without a voltage */
+export const NX = 51
+export const NY = 33
 
 export const FORBIDDEN = '-'
+
+export type MapColor = 'neutral' | 'breakdown' | 'lime' | 'teal' | 'violet' | 'blue'
+
+/** Colours of cases that meet in a map must differ (tests); neutral ones may meet, their names and borders tell them apart */
+export const CASE_COLORS: Record<Sim, Record<string, MapColor>> = {
+  crystal: {
+    exhaustion: 'neutral',
+    ohm: 'neutral',
+    saturation: 'neutral',
+    photonWeak: 'lime',
+    compensation: 'lime',
+    insulator: 'lime',
+    weakInjection: 'teal',
+    intrinsic: 'teal',
+    strongInjection: 'violet',
+    fieldLight: 'blue',
+    freezeout: 'blue',
+  },
+  junction: {
+    equilibrium: 'neutral',
+    ideal: 'neutral',
+    zener: 'breakdown',
+    zenerAvalanche: 'breakdown',
+    avalanche: 'breakdown',
+    thermal: 'breakdown',
+    solar: 'lime',
+    vanish: 'lime',
+    reverse: 'teal',
+    photodiode: 'violet',
+    recombination: 'violet',
+    strong: 'blue',
+    schottky: 'blue',
+    tunnel: 'blue',
+  },
+  bipolar: {
+    active: 'neutral',
+    saturation: 'neutral',
+    equilibrium: 'neutral',
+    avalanche: 'breakdown',
+    punch: 'breakdown',
+    cutoff: 'violet',
+    inverse: 'lime',
+  },
+  mosfet: {
+    saturation: 'neutral',
+    subDiode: 'breakdown',
+    pinch: 'lime',
+    swapped: 'teal',
+    cutoff: 'violet',
+    triode: 'blue',
+  },
+}
 
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
 
@@ -24,6 +77,18 @@ export type AxisCore = {
   off?: number
 }
 
+/** Strip of "no light" at the start of the axis, so that the point at 0 lies in cells computed at 0 */
+const DARK_SHARE = 1 / 16
+const LIGHT_LOW = 0.01
+
+const LIGHT_AXIS: AxisCore = {
+  fromPos: (p) => (p < DARK_SHARE - 1e-9 ? 0 : LIGHT_LOW + ((1 - LIGHT_LOW) * (Math.min(1, p) - DARK_SHARE)) / (1 - DARK_SHARE)),
+  toPos: (v) => (v <= 0 ? 0 : DARK_SHARE + ((1 - DARK_SHARE) * Math.max(0, v - LIGHT_LOW)) / (1 - LIGHT_LOW)),
+  get: (p) => p.light as number,
+  set: (p, v) => ({ ...p, light: v }),
+  off: DARK_SHARE,
+}
+
 export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
   if (sim === 'bipolar' && key === 'UBC') {
     return {
@@ -33,6 +98,7 @@ export function axisCore(sim: Sim, key: string, other = ''): AxisCore {
       set: (p, v) => ({ ...p, UCE: settle((p.UBE as number) - v) }),
     }
   }
+  if (key === 'light') return LIGHT_AXIS
   const sp = spec(sim, key)
   return {
     fromPos: (p, c, mat) => sp.fromPos(p, c, mat),
@@ -55,10 +121,26 @@ export function stepAxis(axis: AxisCore, p: Params, d: number, c: Constants, mat
   return axis.set({ ...p }, axis.fromPos(Math.min(1, Math.max(0, next)), c, mat))
 }
 
+/** `n + 1` edges on whole device pixels: translucent cells must neither overlap nor leave a gap */
+export const cellEdges = (n: number, pixels: number): number[] => Array.from({ length: n + 1 }, (_, i) => Math.round((i * pixels) / n))
+
 export type LabelSpot = { key: string; x: number; y: number; vertical: boolean; tw: number }
 
-/** Cells count from the bottom left, `x` and `y` are px from there; the largest areas come first */
-export function labelSpots(cells: string[], nx: number, ny: number, cw: number, ch: number, width: (key: string) => number, halfH: number): LabelSpot[] {
+export type Dot = { x: number; y: number; r: number }
+
+function gapToDot(s: LabelSpot, halfH: number, dot: Dot): number {
+  const [w, h] = s.vertical ? [halfH, s.tw / 2] : [s.tw / 2, halfH]
+  return Math.hypot(Math.max(0, Math.abs(dot.x - s.x) - w), Math.max(0, Math.abs(dot.y - s.y) - h)) - dot.r
+}
+
+/** px a moved name keeps from the point where there is room, or dragging on would push it cell by cell */
+const DODGE = 24
+
+/**
+ * Cells count from the bottom left, `x` and `y` are px from there; the largest areas come first. A name keeps its place
+ * from `before` (same cells, same size) until `dot` covers it, and also then if its area has no other room.
+ */
+export function labelSpots(cells: string[], nx: number, ny: number, cw: number, ch: number, width: (key: string) => number, halfH: number, dot?: Dot, before: LabelSpot[] = []): LabelSpot[] {
   const comp = new Int32Array(nx * ny).fill(-1)
   const groups: number[][] = []
   for (let s = 0; s < cells.length; s++) {
@@ -96,8 +178,8 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
     const tw = width(key)
     const cx = g.reduce((a, k) => a + (k % nx), 0) / g.length
     const cy = g.reduce((a, k) => a + Math.floor(k / nx), 0) / g.length
-    let best: { k: number; vertical: boolean; score: number; d: number } | null = null
-    for (const vertical of [false, true]) {
+    const options = (vertical: boolean) => {
+      const found: { spot: LabelSpot; score: number; d: number }[] = []
       const across = Math.ceil(halfH / (vertical ? cw : ch) - 0.5)
       for (const k of g) {
         const ix = k % nx
@@ -115,13 +197,22 @@ export function labelSpots(cells: string[], nx: number, ny: number, cw: number, 
         const room = (along - 0.5) * (vertical ? ch : cw) - tw / 2 - 4
         const side = (half(k, vertical) - 0.5) * (vertical ? cw : ch) - halfH
         if (room < 0 || side < 0) continue
-        const score = Math.min(room, side)
-        const d = (ix - cx) ** 2 + (iy - cy) ** 2
-        if (!best || score > best.score + 1e-9 || (Math.abs(score - best.score) <= 1e-9 && d < best.d)) best = { k, vertical, score, d }
+        found.push({ spot: { key, x: (ix + 0.5) * cw, y: (iy + 0.5) * ch, vertical, tw }, score: Math.min(room, side), d: (ix - cx) ** 2 + (iy - cy) ** 2 })
       }
-      if (best) break
+      return found.sort((p, q) => (Math.abs(p.score - q.score) > 1e-9 ? q.score - p.score : p.d - q.d))
     }
-    if (best) out.push({ key, x: ((best.k % nx) + 0.5) * cw, y: (Math.floor(best.k / nx) + 0.5) * ch, vertical: best.vertical, tw })
+    const covered = (s: LabelSpot) => dot !== undefined && gapToDot(s, halfH, dot) < 0
+    const kept = before.find((s) => s.key === key && comp[Math.floor(s.y / ch) * nx + Math.floor(s.x / cw)] === comp[g[0]])
+    if (kept && !covered(kept)) {
+      out.push(kept)
+      continue
+    }
+    const all = [options(false), options(true)]
+    const best = kept ?? (all[0][0] ?? all[1][0])?.spot
+    if (!best) continue
+    const free = (gap: number) => (o: { spot: LabelSpot }) => dot !== undefined && gapToDot(o.spot, halfH, dot) >= gap
+    const moved = covered(best) ? all.map((o) => o.find(free(DODGE)) ?? o.find(free(0))).find((o) => o !== undefined) : undefined
+    out.push(moved?.spot ?? best)
   }
   return out
 }

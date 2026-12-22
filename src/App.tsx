@@ -32,6 +32,7 @@ import { fromHash, toHash, validParams } from '@/lib/url'
 import { restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { readShadows, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
+import { lastOnly } from '@/lib/last-only'
 import { headerRoom, PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
@@ -49,6 +50,8 @@ export const UIS: Record<Sim, SimUI<unknown>> = {
 
 const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Record<Sim, Params>
 
+const notifyLimit = lastOnly()
+
 const loadConstants = () => validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
 const loadShadows = () => {
   const st = load<Record<string, unknown>>('shadows', {}, isRecord)
@@ -58,12 +61,13 @@ const loadShadows = () => {
 type PanelKey = 'measure' | 'map' | 'guide'
 
 /** On a phone it does not grow with the font size, or the last buttons would stick out. */
-function HeaderButton({ label, onClick, pressed, children }: { label: string; onClick: () => void; pressed?: boolean; children: React.ReactNode }) {
+function HeaderButton({ label, onClick, pressed, ref, children }: { ref?: React.Ref<HTMLButtonElement>; label: string; onClick: () => void; pressed?: boolean; children: React.ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <Button
+            ref={ref}
             variant="ghost"
             size="icon"
             className={cn('size-[min(2.5rem,40px)] compact:size-9', pressed && 'bg-accent')}
@@ -211,10 +215,25 @@ export default function App() {
   })
   useEffect(() => save('panels', panels.open), [panels.open.join()]) // eslint-disable-line react-hooks/exhaustive-deps
   const isOpen = panels.isOpen
-  const togglePanel = panels.toggle
+  const [guideBehind, setGuideBehind] = useState(false)
+  const hidePanel = (key: PanelKey) => {
+    const back = key === 'measure' && guideBehind && !isOpen('guide')
+    setGuideBehind(false)
+    panels.hide(key, back ? { also: () => panels.show('guide', { motion: false }) } : undefined)
+  }
+  const togglePanel = (key: PanelKey) => {
+    if (isOpen(key)) return hidePanel(key)
+    setGuideBehind(false)
+    panels.show(key)
+  }
+  const measureButton = useRef<HTMLButtonElement>(null)
+  const showMeasurement = () => {
+    // The button pressed goes away with the guide.
+    measureButton.current?.focus()
+    setGuideBehind(true)
+    panels.show('measure')
+  }
   const settingsArea = useArea()
-  // Unless wide, the settings are a page: an open panel would lie over it as a sheet or share the screen with it.
-  const covered = settingsArea.open && step !== 'wide'
 
   // The limits move with the constants. The wish is kept, so it returns after passing values while a
   // constant is typed (5, 50, 5000).
@@ -230,7 +249,7 @@ export default function App() {
         // All of `wanted`: a choice (the material) can also move voltages.
         if (Object.keys(wanted).some((k) => next[k] !== wanted[k])) {
           const why = violatedLimits(sim, wanted, constants)[0]
-          if (why) queueMicrotask(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
+          if (why) notifyLimit(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
         }
         return { ...all, [sim]: next }
       })
@@ -378,6 +397,7 @@ export default function App() {
     index: guideStepBy[sim] ?? 0,
     setIndex: (i: number) => setGuideStepBy((all) => ({ ...all, [sim]: i })),
     edits,
+    showMeasurement: isOpen('measure') ? undefined : showMeasurement,
   }
 
   return (
@@ -400,7 +420,7 @@ export default function App() {
             )}
             {statusChip}
             <PresetMenu sim={sim} params={params} apply={applyPreset} />
-            <HeaderButton label={m.measurement} pressed={isOpen('measure')} onClick={() => togglePanel('measure')}>
+            <HeaderButton ref={measureButton} label={m.measurement} pressed={isOpen('measure')} onClick={() => togglePanel('measure')}>
               <ChartLine />
             </HeaderButton>
             <HeaderButton label={m.map} pressed={isOpen('map')} onClick={() => togglePanel('map')}>
@@ -459,12 +479,12 @@ export default function App() {
           applyShadow={applyShadow}
           guide={
             isOpen('guide') && step !== 'wide' ? (
-              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} compact onClose={() => panels.hide('guide')} />
+              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} compact onClose={() => hidePanel('guide')} />
             ) : null
           }
           panels={(runtime: SimRuntime) => (
             <>
-              <Panel open={isOpen('measure') && !covered} onClose={() => panels.hide('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('measure')} onClose={() => hidePanel('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MeasurementPanel
                   ui={ui}
                   state={runtime.state}
@@ -480,10 +500,10 @@ export default function App() {
                   transient={runtime.transient}
                 />
               </Panel>
-              <Panel open={isOpen('map') && !covered} onClose={() => panels.hide('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('map')} onClose={() => hidePanel('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
               </Panel>
-              <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('guide') && step === 'wide'} onClose={() => hidePanel('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} />
               </Panel>
             </>

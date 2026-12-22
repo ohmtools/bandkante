@@ -9,16 +9,18 @@ import {
   shownHints,
   type Effect,
 } from '@/lib/effects'
-import { violatedLimits } from '@/lib/limits'
+import { restrict, violatedLimits } from '@/lib/limits'
 import type { Params } from '@/lib/models'
 import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
+import { injectedExcess, mobility } from '@/lib/physics/semiconductor'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, detectJunction, evaluateJunction, neutralExcess, type JunctionParams } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, detectMosfet, evaluateMosfet, type MosfetParams } from '@/lib/sims/mosfet'
 import { PARAMS, type ParamSpec } from '@/lib/params'
 import { expectRel } from '@/lib/test-utils'
+import { bipolarFrame } from '@/lib/view'
 import { crystalUI } from '@/sims/crystal'
 
 describe('initial states (within 5 %)', () => {
@@ -61,6 +63,31 @@ describe('check values of the whole MOSFET', () => {
     const d = 1e-3
     const at = (UDS: number) => evaluateMosfet({ ...MOSFET_INITIAL, UDS }, C, { quick: true }).Ich
     expectRel((at(d) - at(0)) / d, (at(0) - at(-d)) / d, 0.01)
+  })
+  it('the oxide sees the same field when source and drain only swap their names', () => {
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const p of [{ dox: 2e-7, UGS: 2.4, UDS: -0.55, UBS: 0 }, { dox: 2.6e-7, UGS: 2, UDS: -1, UBS: -0.5 }, { dox: 2.6e-7, UGS: -1, UDS: -0.5, UBS: -0.2 }]) {
+        const [a, b] = [p, { ...p, UGS: p.UGS - p.UDS, UDS: -p.UDS, UBS: p.UBS - p.UDS }].map((q) => evaluateMosfet({ ...MOSFET_INITIAL, type, ...q }, C))
+        for (const key of ['Eox', 'jG', 'CGB'] as const) if (b[key] !== 0) expectRel(a[key], b[key], 1e-6)
+      }
+    expect(violatedLimits('mosfet', { ...MOSFET_INITIAL, dox: 2e-7, UGS: 2.4, UDS: -0.55 }, C)).toContain('oxide')
+  })
+  it('the surface at the conducting end is inverted exactly where the channel conducts, also with a threshold lowered by U_DS', () => {
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const L of [0.03e-4, 0.05e-4, 0.1e-4, 10e-4])
+        for (const UBS of [0, -1])
+          for (const UDS of [-0.5, 0, 1, 3, 5])
+            for (let UGS = -1; UGS <= 3; UGS += 0.1) {
+              const s = evaluateMosfet({ ...MOSFET_INITIAL, type, L, UGS, UDS, UBS, cut: UDS < 0 ? 1 : 0 }, C)
+              const name = JSON.stringify({ type, L, UGS, UDS, UBS, a: s.a })
+              // "threshold" reaches ±U_T around 2φ_b, below a = 0 that is about m·U_T
+              if (s.a > 0.01) expect(['threshold', 'strong'], name).toContain(s.cross!.state)
+              if (s.a < -0.06) expect(['threshold', 'strong'], name).not.toContain(s.cross!.state)
+              const end = UDS < 0 ? s.psix.length - 1 : 0
+              expect(s.psix[end], name).toBeCloseTo(s.cross!.psis, 6)
+              // the oxide carries the same voltage in the lens as in the shown E_ox
+              expect(s.cross!.Uox, name).toBeCloseTo(s.Eox * s.params.dox, 6)
+            }
   })
   it('matches level 1 in strong inversion', () => {
     const s = evaluateMosfet({ ...MOSFET_INITIAL, UGS: 2, UDS: 3 }, C)
@@ -152,6 +179,29 @@ describe('pn junction: characteristic', () => {
       expectRel(a.CD, (charge(b) - charge(a)) / d, 0.05)
     }
   })
+  it('in strong injection the stored charge, and with it C_D, grows only as e^(U/2U_T)', () => {
+    const p = { NA: 1e17, ND: 1e15, Wp: 20e-4, Wn: 20e-4 }
+    for (const U of [0.3, 0.55, 0.65, 0.8]) {
+      const s = at({ ...p, U })
+      const charge = (d: number) =>
+        (['p', 'n'] as const).reduce((acc, side) => {
+          const { x, ex } = neutralExcess(C, s, side, injectedExcess(s.mat.ni, s[side].N, s.Uj + d, s.mat.UT))
+          let sum = 0
+          for (let i = 1; i < x.length; i++) sum += 0.5 * (ex[i] + ex[i - 1]) * (x[i] - x[i - 1])
+          return acc + C.q * sum
+        }, 0)
+      expectRel(s.CD, (charge(1e-4) - charge(-1e-4)) / 2e-4, 0.05)
+    }
+  })
+  it('"short neutral region, more current" stays away from the Schottky diode, whose current the minorities do not carry', () => {
+    const p = { ND: 1e16, U: 0.25, Wn: 5e-4 }
+    const hints = (metal: boolean) => detectJunction(at({ ...p, metal }), C).hints
+    const short = at({ ...p, metal: true })
+    expectRel(short.js, at({ ...p, metal: true, Wn: 300e-4 }).js, 1e-3)
+    expect(short.j.diffN / short.j.total).toBeLessThan(1e-4)
+    expect(hints(true)).not.toContain('shortRegion')
+    expect(hints(false)).toContain('shortRegion')
+  })
   it('"C_D dominates" appears only where it is true', () => {
     const hints = (p: Partial<JunctionParams>) => detectJunction(at(p), C).hints
     expect(hints({ NA: 1e17, ND: 1e17, U: 0.2 })).not.toContain('capForward')
@@ -181,6 +231,19 @@ describe('bipolar transistor: hints and characteristics', () => {
       expect(last).toBeGreaterThan(0)
       expect(wrong, JSON.stringify(p)).toBe('')
     }
+  })
+  it('up to punch-through w_B is what the depletion zones leave of the base, not a lower limit of the calculation', () => {
+    const p = { NB: 1e16, WB: 5e-5 }
+    const { UCE: edge } = restrict('bipolar', { ...BIPOLAR_INITIAL, ...p, UCE: 1 }, { UCE: 20 }, C) as unknown as BipolarParams
+    for (const UCE of [1, edge, edge + 0.01]) {
+      const s = at({ ...p, UCE })
+      expect(s.punch).toBe(UCE > edge)
+      expect(s.wB).toBe(Math.max(0, p.WB - s.bBE - s.bBC))
+      const { n, p: holes, WL, E } = s.profiles!
+      const { L } = bipolarFrame(s).scalars
+      expect(allFinite([L, s.j.E, s.j.B, s.j.C, ...n, ...holes, ...WL, ...E]), `${UCE}`).toBe(true)
+    }
+    expect(at({ ...p, UCE: edge }).wB).toBeLessThan(1e-5 * p.WB)
   })
   it('j_C does not fall with U_CE, even if the depletion zone almost fills a thin collector', () => {
     for (const p of [{ NC: 1e15, WC: 0.3e-4 }, { NC: 1e15, WC: 0.3e-4, NB: 1e16 }, { type: 'pnp' as const, NC: 1e14, WC: 1e-4, NB: 1e16 }, { NC: 1e15, WC: 0.3e-4, UBE: 0.8 }]) {
@@ -516,12 +579,74 @@ describe('semiconductor with light and voltage', () => {
   })
 })
 
+describe('semiconductor: hint "who scatters"', () => {
+  const at = (o: Partial<CrystalParams>) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C)
+  it('follows the mobility of the carriers that carry the current, holes in a p semiconductor', () => {
+    const scatters = (o: Partial<CrystalParams>) => detectCrystal(at(o), C).hints.includes('scattering')
+    const rises = (o: { material: CrystalParams['material']; T: number }, k: 'n' | 'p', N: number) => mobility(C, o.material, k, N, o.T + 5) > mobility(C, o.material, k, N, o.T - 5)
+    const si = { material: 'Si' as const, T: 300 }
+    expect([rises(si, 'n', 1e18), rises(si, 'p', 1e18)]).toEqual([true, false])
+    expect(scatters({ ...si, ND: 0, NA: 1e18 })).toBe(false)
+    expect(scatters({ ...si, ND: 1e18, NA: 0 })).toBe(true)
+    const gan = { material: 'GaN' as const, T: 350 }
+    expect([rises(gan, 'n', 1e18), rises(gan, 'p', 1e18)]).toEqual([false, true])
+    expect(scatters({ ...gan, ND: 0, NA: 1e18 })).toBe(true)
+    expect(scatters({ ...gan, ND: 1e18, NA: 0 })).toBe(false)
+  })
+})
+
+describe('semiconductor: freeze-out with both dopings', () => {
+  const at = (o: Partial<CrystalParams>) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C)
+  const caseOf = (o: Partial<CrystalParams>) => detectCrystal(at(o), C).case
+  it('low-level injection only where the light raises the minorities well above their equilibrium', () => {
+    const weak = { light: 0.05, tau0: 1e-8 }
+    expect(caseOf(weak)).toBe('weakInjection')
+    expect(caseOf({ ...weak, material: 'Ge', ND: 1e13, T: 400 })).toBe('intrinsic')
+    expect(caseOf({ ...weak, material: 'Ge', ND: 0, light: 0.01 })).toBe('intrinsic')
+    expect(caseOf({ material: 'Ge', ND: 1e15, T: 500, light: 0.05, tau0: 1e-6 })).toBe('intrinsic')
+    let seen = 0
+    for (const material of ['Si', 'Ge', 'GaAs'] as const)
+      for (const ND of [0, 1e13, 1e15, 1e17])
+        for (const T of [250, 300, 400, 500, 700])
+          for (const light of [0.01, 0.05, 0.3]) {
+            const s = at({ material, ND, T, light, tau0: 1e-8 })
+            if (detectCrystal(s, C).case !== 'weakInjection') continue
+            seen++
+            expect(s.maxExcess / s.minority0, `${material} ${ND} ${T} ${light}`).toBeGreaterThanOrEqual(10)
+          }
+    expect(seen).toBeGreaterThan(10)
+  })
+  it('the carriers count, not the donors, some of which stay ionised through the acceptors at any temperature', () => {
+    for (const [ND, NA] of [[1e17, 8e16], [8e16, 1e17]]) {
+      const cold = at({ ND, NA, T: 70 })
+      expect(cold.ionized).toBeGreaterThan(0.8)
+      expect(Math.max(cold.eq.n, cold.eq.p)).toBeLessThan(0.4 * 2e16)
+      expect(caseOf({ ND, NA, T: 70 })).toBe('freezeout')
+      expect(caseOf({ ND, NA, T: 300 })).toBe('exhaustion')
+      const end = crystalUI.marks(cold, C, 'T').find((k) => k.key === 'freezeEnd')!.at
+      expect(caseOf({ ND, NA, T: end - 5 })).toBe('freezeout')
+      expect(caseOf({ ND, NA, T: end })).toBe('exhaustion')
+    }
+  })
+  it('full compensation stays compensation in the cold and has no end of freeze-out', () => {
+    for (const NA of [1e16, 0.999e16]) {
+      expect(caseOf({ ND: 1e16, NA, T: 50 })).toBe('compensation')
+      expect(crystalUI.marks(at({ ND: 1e16, NA }), C, 'T').map((k) => k.key)).not.toContain('freezeEnd')
+    }
+  })
+})
+
 describe('semiconductor: hint about the minorities', () => {
   const hints = (p: Partial<CrystalParams>) => runners.crystal.detect({ ...CRYSTAL_INITIAL, ...p }).hints
   it('appears only when they really are far below n_i', () => {
     expect(hints({ ND: 1e16, NA: 1e16 })).not.toContain('minorities')
     expect(hints({ material: 'Ge', ND: 1e18, NA: 1e18 })).not.toContain('minorities')
     expect(hints({ ND: 1e16, NA: 0.95e16 })).toContain('minorities')
+  })
+  it('does not appear under light, where n·p is far above n_i²', () => {
+    for (const light of [0.01, 0.5]) expect(hints({ light })).not.toContain('minorities')
+    // photons below the band gap change nothing
+    expect(hints({ light: 0.5, hnu: 1 })).toContain('minorities')
   })
 })
 

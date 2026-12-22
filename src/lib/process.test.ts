@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULTS as C } from '@/lib/constants'
+import { DEFAULTS as C, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame } from '@/lib/frame'
 import { home, layout, mostDots, reanchor, type Dot } from '@/lib/particles'
@@ -250,6 +250,26 @@ describe('a process starts from the picture shown, even if the equilibrium chang
     expect(other).not.toBe(start)
     expect(other!.uj).toBeCloseTo(at({ U: 0.5 }).Uj, 9)
   })
+  it.each([
+    [crystalUI, { U: 2, light: 0.5 }, { light: 0 }, { muMaxN_Si: 1120 }],
+    [crystalUI, { U: 2, light: 0.5 }, { light: 0 }, { muMaxP_Si: 384 }],
+    [junctionUI, { U: 0.5 }, { U: 0.6 }, { muMaxP_Si: 384 }],
+  ] as [SimUI<unknown>, Params, Params, Record<string, number>][])('also when the constants change with it, as by a shadow (%#)', (ui, before, change, changes) => {
+    const c = withChanges(changes)
+    const from = { ...ui.initial, ...before }
+    const to = { ...from, ...change }
+    const shown = ui.frame(ui.evaluate(from, C))
+    const still = makeProcess(shown, shown, 0)
+    const regions = ui.stored!.regions(ui.evaluate(to, c))
+    for (const waiting of [undefined, { start: undefined }]) {
+      const start = nextStart(still, 0, ui.stored!.regions(ui.evaluate(from, C)), regions, waiting, false)
+      const tr = computeStored({ sim: ui.sim, from, to, constants: c, start })!
+      const p = makeProcess(shown, ui.frame(ui.evaluate(to, c)), 1e-9, { transient: tr, regions })
+      expectRel(shownScalar(p, 'j', 0), shown.scalars.j, 1e-9)
+      const mid = Math.round(0.4 * shown.u.length)
+      expectRel(shownFrame(p, 0).p[mid], shown.p[mid], 0.05)
+    }
+  })
   it('no storage phase when coming out of reverse bias, even if it gets colder', () => {
     expect(run(junctionUI as SimUI<unknown>, { U: -5, T: 450 }, null, { U: -1, T: 300 }).tr.ts).toBeNaN()
   })
@@ -495,6 +515,8 @@ describe('temperature or lifetime change together with voltage or light', () => 
     ['GaAs, warmer, light on', { material: 'GaAs', ND: 1e16, U: 1 }, [{ T: 400, light: 0.3 }]],
     ['shorter lifetime, light on', { U: 0.4 }, [{ tau0: 1e-8, light: 0.3 }]],
     ['shorter lifetime, colder, light on', { U: 0.49, T: 400, tau0: 1e-4, NA: 1e15, ND: 1e16 }, [{ T: 250, tau0: 1e-6, light: 0.3 }]],
+    ['shorter lifetime, light on in reverse bias', { U: -10.8, Wn: 6.2e-4 }, [{ tau0: 1.1e-6, light: 0.59 }]],
+    ['shorter lifetime, colder, light on in reverse bias', { U: -10.8, Wn: 6.2e-4 }, [{ T: 290, tau0: 1.1e-6, light: 0.59 }]],
     ['still getting warmer, then light on', { U: 0.4 }, [{ T: 400 }, { light: 0.3 }], 0.03],
     ['still getting warmer with more light, then back', { U: 0.4 }, [{ T: 400, light: 0.3 }, { T: 300, light: 0 }], 0.05],
   ]
@@ -508,6 +530,12 @@ describe('temperature or lifetime change together with voltage or light', () => 
     expect(Math.abs(shownScalar(p, 'j', 0.001 * p.duration) - a)).toBeLessThan(0.4 * span)
     expect(Math.min(...j)).toBeGreaterThan(Math.min(a, b) - 0.2 * span)
     expect(Math.max(...j)).toBeLessThan(Math.max(a, b) + 0.2 * span)
+  })
+  it('light heads for the current of the shorter lifetime, as if the lifetime had been that short before', () => {
+    const lit = { tau0: 1.1e-6, light: 0.59 }
+    const [together, before] = [{}, { tau0: lit.tau0 }].map((o) => currents(chain(pn, { U: -10.8, ...o }, [lit])))
+    const span = Math.abs(before[400] - before[0])
+    together.forEach((j, i) => expect(Math.abs(j - before[i])).toBeLessThan(0.05 * span))
   })
   it('a voltage step has the peak it has without them', () => {
     const peak = (p: ReturnType<typeof chain>) => Math.max(...currents(p))
@@ -549,6 +577,21 @@ describe('temperature or lifetime change together with voltage or light', () => 
       const top = Math.max(...a.map(Math.abs))
       a.forEach((j, i) => expect(Math.abs(b[i] - j)).toBeLessThan(0.02 * top))
     }
+  })
+  it('an edge whose density vanished in the process before does not turn the solution into NaN', () => {
+    const at = (o: Partial<typeof JUNCTION_INITIAL>) => evaluateJunction({ ...JUNCTION_INITIAL, ...o }, C)
+    const { regions } = junctionUI.stored!
+    const states = [at({ U: -4.228 }), at({ U: 0.7, T: 335 }), at({ U: 0.68, T: 335 }), at({ U: 0.66, T: 335 })]
+    let process = makeProcess(junctionFrame(states[0]), junctionFrame(states[0]), 0)
+    states.slice(1).forEach((to, i) => {
+      const from = states[i]
+      const t = i === 0 ? 1 : 1e-6
+      const start = nextStart(process, t, regions(from), regions(to))
+      const tr = computeStored({ sim: 'junction', from: from.params, to: to.params, constants: C, start })!
+      expect(tr.j.every(Number.isFinite)).toBe(true)
+      expect(tr.snaps.n.every((snap) => snap.every(Number.isFinite))).toBe(true)
+      process = makeProcess(shownFrame(process, t), junctionFrame(to), Math.max(from.tauMain, to.tauMain), { transient: tr, regions: regions(to) })
+    })
   })
 })
 
@@ -600,6 +643,13 @@ describe('light', () => {
     const f = shownFrame(p, 0.05 * p.duration)
     const i = Math.round(0.9 * f.zones[0].u1 * (f.u.length - 1))
     expect(f.n[i] / p.to.n[i]).toBeGreaterThan(0.1)
+  })
+  it('semiconductor: the steep edge of the light cone stays straight when a process starts, without steps on the log scale', () => {
+    for (const [before, change] of [[{ ND: 0, NA: 1e16, U: -20, light: 0.5 }, { light: 0 }], [{ tau0: 1e-7, U: 10, light: 0.5 }, { light: 0.4 }]] as Params[][]) {
+      const p = chain(crystalUI as SimUI<unknown>, before, [change])
+      const first = shownFrame(p, 0)
+      for (const f of ['n', 'p'] as const) first[f].forEach((v, i) => expect(Math.abs(Math.log10(v / p.from[f][i])), `${f} at ${first.u[i]}`).toBeLessThan(0.1))
+    }
   })
   it('semiconductor: when it goes out while U is still rising, j never flows backwards', () => {
     const [a, b, c] = [{ U: 0, light: 1 }, { U: 10, light: 1 }, { U: 10, light: 0 }].map((p) => crystalUI.evaluate({ ...crystalUI.initial, ...p }, C))

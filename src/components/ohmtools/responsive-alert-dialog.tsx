@@ -10,8 +10,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
 export function ResponsiveAlertDialog({
   open,
@@ -39,8 +41,15 @@ export function ResponsiveAlertDialog({
   const narrow = useStep() === "narrow";
   const dismiss = () => onCancel?.();
   const variant = destructive ? "destructive" : "default";
-  usePopupBack(open, dismiss, onOpenChange);
+  const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, narrow);
+  const finalFocus = focusAfter(opening);
+  usePopupBack(open, dismiss, onOpenChange, opening);
+  const actOnce = () => {
+    if (open) onAction();
+  };
 
+  if (!inTurn) return null;
   if (narrow) {
     return (
       <PhoneDrawer
@@ -49,18 +58,18 @@ export function ResponsiveAlertDialog({
         dismiss={dismiss}
         title={title}
         description={description}
+        finalFocus={finalFocus}
         footer={
           <>
             <Button
               variant="ghost"
               onClick={() => {
-                onCancel?.();
-                onOpenChange(false);
+                if (open) leave(dismiss, onOpenChange);
               }}
             >
               {cancel}
             </Button>
-            <Button variant={variant} onClick={onAction}>
+            <Button variant={variant} onClick={actOnce}>
               {action}
             </Button>
           </>
@@ -72,7 +81,7 @@ export function ResponsiveAlertDialog({
   }
   return (
     <AlertDialog open={open} onOpenChange={dismissible(dismiss, onOpenChange)}>
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
@@ -80,7 +89,7 @@ export function ResponsiveAlertDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <Button variant={variant} onClick={onAction}>
+          <Button variant={variant} onClick={actOnce}>
             {action}
           </Button>
         </AlertDialogFooter>

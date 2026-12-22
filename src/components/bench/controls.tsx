@@ -48,6 +48,7 @@ export function ParamSlider({
   sign = 1,
   compact = false,
   title,
+  titleOnly = false,
   swatch,
   centered = false,
   className,
@@ -59,6 +60,7 @@ export function ParamSlider({
   constants: Constants
   label: string
   title?: ReactNode
+  titleOnly?: boolean
   swatch?: 'n' | 'p'
   centered?: boolean
   marks?: MarkSpec[]
@@ -86,39 +88,43 @@ export function ParamSlider({
       <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>
         {!compact && (
           <span className={cn('flex min-w-0 items-center gap-2', !title && !swatch && '@max-[9.5rem]:hidden')}>
-            {swatch && <Swatch kind={swatch} />}
+            {swatch && !titleOnly && <Swatch kind={swatch} />}
             {title ?? <Fit texts={[label]} className="font-medium" />}
           </span>
         )}
-        <span className="flex shrink-0 items-center gap-1.5 @max-[3rem]:gap-0.5">
-          <span className={cn('font-math text-sm @max-[3rem]:text-xs', swatch && '@max-[9.5rem]:hidden')}>
-            <Tex math={q.tex} />
+        {!titleOnly && (
+          <span className="flex shrink-0 items-center gap-1.5 @max-[3rem]:gap-0.5">
+            <span className={cn('font-math text-sm @max-[3rem]:text-xs', swatch && '@max-[9.5rem]:hidden')}>
+              <Tex math={q.tex} />
+            </span>
+            <ValueField
+              value={v}
+              display={paramText(sp, v, sign)}
+              label={label}
+              min={voltage ? Math.min(vmin, vmax) : vmin}
+              max={vmax}
+              allowZero={sp.kind === 'logOff'}
+              unit={fu.unit}
+              toInternal={(x) => (sign * x) * fu.factor}
+              fromInternal={(x) => (sign * x) / fu.factor}
+              onChange={(x) => setParams({ [k]: x }, { commit: true })}
+            />
           </span>
-          <ValueField
-            value={v}
-            display={paramText(sp, v, sign)}
-            label={label}
-            min={voltage ? Math.min(vmin, vmax) : vmin}
-            max={vmax}
-            allowZero={sp.kind === 'logOff'}
-            unit={fu.unit}
-            toInternal={(x) => (sign * x) * fu.factor}
-            fromInternal={(x) => (sign * x) / fu.factor}
-            onChange={(x) => setParams({ [k]: x }, { commit: true })}
-          />
-        </span>
+        )}
       </div>
-      <Track
-        pos={pos}
-        zero={voltage ? 0.5 : 0}
-        marks={trackMarks}
-        label={label}
-        valueText={paramText(sp, v, sign)}
-        step={sp.step}
-        noneBelow={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
-        onChange={(p) => setParams({ [k]: sp.fromPos(p, constants, mat) })}
-        onCommit={() => setParams({}, { commit: true })}
-      />
+      {!titleOnly && (
+        <Track
+          pos={pos}
+          zero={voltage ? 0.5 : 0}
+          marks={trackMarks}
+          label={label}
+          valueText={paramText(sp, v, sign)}
+          step={sp.step}
+          noneBelow={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
+          onChange={(p) => setParams({ [k]: sp.fromPos(p, constants, mat) })}
+          onCommit={() => setParams({}, { commit: true })}
+        />
+      )}
     </div>
   )
 }
@@ -129,12 +135,14 @@ export function Thermometer({
   setParams,
   marks,
   horizontal = false,
+  yields = {},
 }: {
   sim: Sim
   params: Params
   setParams: SetParam
   marks: MarkSpec[]
   horizontal?: boolean
+  yields?: { celsius?: string; bulb?: string }
 }) {
   const sp = spec(sim, 'T')
   const T = params.T as number
@@ -170,8 +178,8 @@ export function Thermometer({
     <div className="flex min-h-0 flex-1 flex-col items-center">
       <span className="h-6 text-xs leading-6 text-muted-foreground">{m.temperature}</span>
       {field}
-      <span className="mt-1">{celsius}</span>
-      <div className="relative mt-3 flex min-h-24 w-full flex-1 justify-center">
+      <span className={cn('mt-1', yields.celsius)}>{celsius}</span>
+      <div className="relative mt-3 flex min-h-[72px] w-full flex-1 justify-center">
         <div aria-hidden className="absolute top-0 bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-full border border-ring bg-muted" />
         <Track
           vertical
@@ -190,7 +198,7 @@ export function Thermometer({
           {formatTrim(sp.min)}
         </span>
       </div>
-      <div aria-hidden className="mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText]" />
+      <div aria-hidden className={cn('mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText]', yields.bulb)} />
     </div>
   )
 }
@@ -544,8 +552,8 @@ function SpeedPanel({
             pos={logPosBetweenSteps(slowSteps, tempo.slow)}
             label={m.slowMotion}
             valueText={tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`}
+            onlySteps
             step={1 / (slowSteps.length - 1)}
-            stepped
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
@@ -584,8 +592,8 @@ function SpeedPanel({
             pos={logPosBetweenSteps(STEP_SIZES, tempo.step)}
             label={m.stepSize}
             valueText={`${formatTrim(tempo.step)} s`}
+            onlySteps
             step={1 / (STEP_SIZES.length - 1)}
-            stepped
             onChange={(p) => setTempo({ step: STEP_SIZES[Math.round(p * (STEP_SIZES.length - 1))] })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
@@ -609,8 +617,8 @@ function SpeedPanel({
             pos={logPosBetweenSteps(PARTICLE_FACTORS, tempo.particles)}
             label={m.particlesAndCurrents}
             valueText={`${formatTrim(tempo.particles)}×`}
+            onlySteps
             step={1 / (PARTICLE_FACTORS.length - 1)}
-            stepped
             onChange={(p) => setTempo({ particles: PARTICLE_FACTORS[Math.round(p * (PARTICLE_FACTORS.length - 1))] })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">

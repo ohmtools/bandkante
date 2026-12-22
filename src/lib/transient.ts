@@ -1,4 +1,5 @@
 import { cv, type Constants } from '@/lib/constants'
+import { FRAME_POINTS } from '@/lib/frame'
 import { boundaryFlux, diffusionStep, gradedGrid, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
 import { clamp, interp } from '@/lib/physics/numeric'
 import { diffusionLength, effectiveLength } from '@/lib/physics/semiconductor'
@@ -7,6 +8,8 @@ import type { CrystalState } from '@/lib/sims/crystal'
 
 /** points of each stored profile, evenly over its region */
 export const SNAP_POINTS = 160
+/** the bar fills the picture: on the same grid, or the steep edge of the light cone gets steps on the log scale */
+export const BAR_POINTS = FRAME_POINTS
 
 export type Transient = {
   /** s of real time */
@@ -35,6 +38,8 @@ export const withExcess = (ex: number, minor: number, minor0: number) => (ex >= 
 export const excessOf = (density: number, minor: number, minor0: number) => (density >= minor ? density - minor : (density / minor - 1) * minor0)
 /** the same excess over another equilibrium */
 const rebase = (ex: number, minor: number, other: number) => (ex >= 0 ? ex : (ex / minor) * other)
+
+const logDensity = (d: number) => Math.log(Math.max(d, 1e-300))
 
 /** share of the way at time t, exactly 1 at the end */
 export function approach(t: number, tau: number, duration: number): number {
@@ -164,7 +169,7 @@ function switchJunction(from: JunctionState, to: JunctionState, c: Constants, st
   return { tr: { times, j: jArr, snaps, duration, ts, trr, jR, uj }, still }
 }
 
-/** Voltage and light act at once, at the temperature and lifetime shown at the start; what else changes glides over that solution as the
+/** Voltage, light and a shorter lifetime act at once, at the temperature shown at the start; what else changes glides over that solution as the
  * picture does, or the edge would already have the density of the new temperature while the bands are still at the old one. */
 export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants, shown?: TransientStart): Transient {
   const { tau0 } = from.params
@@ -181,8 +186,16 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const stored = (['p', 'n'] as const).some((key) => start?.snaps[key]?.some((ex) => ex > to[key].minor0))
   const dark = !stored && [old, mid].every((s) => !s.lightOn && s.params.U <= 0)
   const storage = to.params.U < 0 && (start?.uj ?? from.Uj) > 0
-  // only a storage phase has the new lifetime at once, or it would outlast the process
-  const lifetime = (key: 'p' | 'n') => (storage ? { tau: to[key].tau, L: diffusionLength(mid[key].D, to[key].tau) } : {})
+  // A shorter lifetime acts at once: a storage phase would outlast the process at the old one, and light would head for a current neither
+  // state has. Unless it would do so itself: the injected current rises while the voltage at the junction still glides
+  const beyond = (s: JunctionState) => {
+    const share = (key: 'p' | 'n') => effectiveLength(mid[key].wDiff, mid[key].L) / effectiveLength(mid[key].wDiff, s[key].L)
+    const v = mid.j.diffP * share('p') + mid.j.diffN * share('n') + s.j.photo
+    const [a, b] = [from.j, to.j].map((j) => j.diffP + j.diffN + j.photo)
+    return Math.abs(v - between(v, a, b))
+  }
+  const atOnce = storage || (to.params.tau0 < tau0 && beyond(evaluateJunction({ ...to.params, T }, c, { quick: true })) <= beyond(mid))
+  const lifetime = (key: 'p' | 'n') => (atOnce ? { tau: to[key].tau, L: diffusionLength(mid[key].D, to[key].tau) } : {})
   const side = (key: 'p' | 'n') => {
     const [at, end] = [mid[key], to[key]]
     const unit = dark ? Math.min(at.minor0, end.minor0) : at.minor0
@@ -229,15 +242,14 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const steady = neutralExcess(c, to, key)
     const end = resample(steady.x, steady.ex)
     const base = tr.snaps[key][last].map((ex) => withExcess(ex, minor0, unit))
-    const ln = base.map((d, i) => Math.log(Math.max(minor1 + end[i], 1e-300) / Math.max(d, 1e-300)))
+    const ln = base.map((d, i) => logDensity(minor1 + end[i]) - logDensity(d))
     snaps[key] = tr.snaps[key].map((ex, k) => {
       const minor = minor0 * (minor1 / minor0) ** way[k]
       return ex.map((v, i) => {
         const density = withExcess(v, minor0, unit)
-        const growth = Math.exp(ln[i] * way[k])
         // what is still missing for the steady state is a share of it, what is too much decays by itself
         const more = Math.max(0, density - base[i]) * (dark ? minor / minor0 : 1)
-        return excessOf(Math.min(density, base[i]) * growth + more, minor, minor1)
+        return excessOf(Math.exp(logDensity(Math.min(density, base[i])) + ln[i] * way[k]) + more, minor, minor1)
       })
     })
   }
@@ -271,7 +283,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
   const sigma = new Float64Array(steps + 1)
-  const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur)] }
+  const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur, BAR_POINTS)] }
   const mean = (y: Float64Array) => y.reduce((a, b) => a + b, 0) / y.length
   // The excess follows the solution; what else temperature and voltage change (velocity, mobility, current without excess) glides like the frame
   jArr[0] = start ? start.j : from.j
@@ -293,7 +305,7 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
     const ex = mean(cur)
     jArr[k] = glide(dark.j0, dark.j1) + ex * glide(v0, v1)
     sigma[k] = glide(dark.sigma0, dark.sigma1) + ex * glide(mu0, mu1)
-    snaps.bar.push(resample(x, cur))
+    snaps.bar.push(resample(x, cur, BAR_POINTS))
   }
   return { times, j: jArr, sigma, snaps, duration, ts: NaN, trr: NaN, jR: 0 }
 }

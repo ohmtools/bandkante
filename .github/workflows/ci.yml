@@ -15,9 +15,9 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          # On pull requests GITHUB_SHA is the merge commit under refs/pull/N/merge, which a plain
-          # clone does not bring along.
-          git fetch --no-tags origin "+${GITHUB_REF}:refs/remotes/origin/ci-ref"
+          # On pull requests GITHUB_SHA is a merge commit, which a plain clone does not bring along. By its
+          # hash: refs/pull/N/merge moves on with the next push.
+          git fetch --no-tags origin "$GITHUB_SHA"
           git checkout --detach "$GITHUB_SHA"
       - uses: actions/setup-node@v5
         with:
@@ -26,6 +26,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       # Pinned: a newer design changes the copies (`ohmtools-design add`)
-      - run: npx --yes github:ohmtools/design#34816c3 check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
+      - run: npx --yes github:ohmtools/design#b7585dd check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
       - run: npm test
       - run: npm run build

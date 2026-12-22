@@ -15,17 +15,20 @@ import {
 import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
-import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
+import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
+import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
 import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
-import { useStep } from "@/lib/ohmtools/steps";
-import { useBack } from "@/lib/ohmtools/use-back";
+import { SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
+import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
 
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  addPage: () => (closed: boolean) => void;
+  // The `Opening` of the page opened last, 0 without one.
+  lastPage: number;
+  addPage: (opening: Omit<Opening, "turned">) => (closed: boolean) => void;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -36,32 +39,42 @@ export function useShell(): Shell {
   return shell;
 }
 
-function useAddedPage(active: boolean, addPage: Shell["addPage"] | undefined) {
+function useAddedPage(
+  active: boolean,
+  addPage: Shell["addPage"] | undefined,
+  opening: Opening | undefined,
+) {
+  const own = useOpening(active);
+  const { order, focusBefore } = opening ?? own;
   const step = useStep();
   const stepBefore = useRef(step);
   const closed = useEffectEvent(() => step === stepBefore.current);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active || !addPage) return;
-    const remove = addPage();
+    const remove = addPage({ order, focusBefore });
     return () => remove(closed());
-  }, [active, addPage]);
+  }, [active, addPage, order, focusBefore]);
   // Runs after every cleanup of the same commit, `remove` above included.
   useEffect(() => {
     stepBefore.current = step;
   }, [step]);
 }
 
-export function usePage(active: boolean, onBack?: () => void) {
-  useAddedPage(active, useShell().addPage);
-  useBack(active && onBack !== undefined, "page", onBack);
+export function usePage(active: boolean, onBack?: () => void, opening?: Opening) {
+  useAddedPage(active, useShell().addPage, opening);
+  useBack(active && onBack !== undefined, "page", onBack, opening);
 }
 
 // `null` outside an `AppShell` (a popup on an error screen): the caller falls
 // back to another element.
-export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
+export function usePageSlot(
+  active: boolean,
+  onBack?: () => void,
+  opening?: Opening,
+): HTMLElement | null {
   const shell = useContext(ShellContext);
-  useAddedPage(active, shell?.addPage);
-  useBack(active, "dialog", onBack);
+  useAddedPage(active, shell?.addPage, opening);
+  useBack(active, "dialog", onBack, opening);
   return shell?.slots.page ?? null;
 }
 
@@ -82,8 +95,8 @@ export function AppShell({
 }) {
   const step = useStep();
   const [slots, setSlots] = useState<Shell["slots"]>({});
-  // An object: a page that closes while another opens is a change, too.
-  const [pages, setPages] = useState({ open: 0 });
+  // Not their number: a page that closes while another opens is a change, too.
+  const [pages, setPages] = useState<readonly { order: number }[]>([]);
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -99,40 +112,69 @@ export function AppShell({
       set(name, element);
       return () => set(name, undefined);
     };
+    // The views take their element along to the other row or the bottom bar: built anew, they would
+    // lose the focus.
+    let views: HTMLElement | undefined;
+    let focused: HTMLElement | null = null;
+    const viewsIn = (className: string) => (place: HTMLElement | null) => {
+      if (!place) return;
+      const element = (views ??= document.createElement("div"));
+      element.className = className;
+      place.append(element);
+      if (element.contains(focused)) focused?.focus({ preventScroll: true });
+      set("views", element);
+      return () => {
+        // The style sheet may have hidden the bar, and with it the focus, before this runs.
+        const active = document.activeElement as HTMLElement | null;
+        focused = active === document.body ? (focusTrail().at(-1) ?? null) : active;
+        set("views", undefined);
+      };
+    };
+    const viewsInBar = viewsIn("contents");
+    const bar = (element: HTMLElement | null) => {
+      if (!element) return;
+      const stop = bottomBar(element);
+      set("bar", element);
+      return () => {
+        stop?.();
+        set("bar", undefined);
+      };
+    };
     return {
-      views: ref("views"),
+      views: viewsIn("flex w-max shrink-0 items-center gap-4 empty:hidden"),
       sidebar: ref("sidebar"),
       page: ref("page"),
-      bar: (element: HTMLElement | null) => {
-        if (!element) return;
-        const stop = bottomBar(element);
-        set("bar", element);
+      bar,
+      barWithViews: (element: HTMLElement | null) => {
+        const [stopBar, stopViews] = [bar(element), viewsInBar(element)];
         return () => {
-          stop?.();
-          set("bar", undefined);
+          stopViews?.();
+          stopBar?.();
         };
       },
     };
   }, []);
   const focusBefore = useRef<readonly HTMLElement[] | null>(null);
-  const addPage = useCallback(() => {
-    const before = focusTrail();
+  const addPage = useCallback(({ order, focusBefore: before }: Omit<Opening, "turned">) => {
+    const page = { order };
     focusBefore.current = null;
-    setPages(({ open }) => ({ open: open + 1 }));
+    setPages((open) => [...open, page]);
     // Not closed: another step shows it as a sheet, a sidebar or a dialog.
     return (closed: boolean) => {
       if (closed) focusBefore.current = before;
-      setPages(({ open }) => ({ open: open - 1 }));
+      setPages((open) => open.filter((one) => one !== page));
     };
   }, []);
   const pageSlot = slots.page;
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
     const top = coverPages(pageSlot);
+    publishBarHeight();
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
-  const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
+  const lastPage = Math.max(0, ...pages.map((page) => page.order));
+  const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
   useEffect(followHistory, []);
   useEffect(followFocus, []);
 
@@ -146,29 +188,32 @@ export function AppShell({
     }
     return () => observer.disconnect();
   }, [step, viewsSlot]);
-  const fitsOneRow = () => {
+  const short = useMedia(SHORT_QUERY);
+  const oneRow = () => {
     const row = header.current;
     if (!row || step === "narrow") return true;
-    const views = viewsSlot?.offsetWidth ?? 0;
-    // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
-    // into the padding.
-    const need =
-      (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
     const style = getComputedStyle(row);
-    const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    return views === 0 || need <= room;
+    return fitsOneRow({
+      room: row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      brand: brandRef.current?.offsetWidth ?? 0,
+      views: viewsSlot?.offsetWidth ?? 0,
+      actions: actionsRef.current?.offsetWidth ?? 0,
+      short,
+    });
   };
   // Into two rows only in the commit after a resize, not in the observer or with the step: until
   // then the app is still shrinking its brand, views and actions for it, and one row may hold them.
-  useLayoutEffect(() => setWrap(!fitsOneRow()), [sizes, viewsSlot]);
+  useLayoutEffect(() => setWrap(!oneRow()), [sizes, viewsSlot, short]);
   useLayoutEffect(() => {
-    if (fitsOneRow()) setWrap(false);
+    if (oneRow()) setWrap(false);
   }, [step]);
+  useLayoutEffect(() => showPicked(viewsSlot), [sizes, viewsSlot, short, wrap]);
 
-  const inert = pages.open > 0;
-  const views = (
-    <div ref={refs.views} className="flex w-max shrink-0 items-center gap-4 empty:hidden" />
-  );
+  const inert = pages.length > 0;
+  // The padding leaves room for the focus ring, which the scroller would cut off.
+  const scrolling =
+    "-m-1 min-w-0 overflow-x-auto p-1 [scrollbar-width:none] has-[>div:empty]:hidden";
+  const views = <div ref={refs.views} className={short ? scrolling : "contents"} />;
 
   return (
     <ShellContext value={shell}>
@@ -190,7 +235,7 @@ export function AppShell({
                 <>
                   <div
                     aria-hidden
-                    className="h-6 w-px shrink-0 bg-border has-[+div:empty]:hidden"
+                    className="h-6 w-px shrink-0 bg-border has-[+div>div:empty]:hidden"
                   />
                   {views}
                 </>
@@ -221,8 +266,8 @@ export function AppShell({
           </div>
           <div
             inert={inert}
-            ref={refs.bar}
-            className="flex shrink-0 flex-col gap-3 border-t pt-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] empty:hidden compact:hidden"
+            ref={step === "narrow" ? refs.barWithViews : refs.bar}
+            className="flex shrink-0 flex-col gap-3 border-t pt-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] empty:hidden has-[>div:only-child:empty]:hidden compact:hidden"
           />
           <div
             ref={refs.page}

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
 import { allowed, restrict, sanitize, violatedLimits } from '@/lib/limits'
-import { axisCore, computeMap, FORBIDDEN, stepAxis } from '@/lib/mapgrid'
+import { axisCore, computeMap, FORBIDDEN, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { MODELS, type Params } from '@/lib/models'
 import { spec } from '@/lib/params'
 import { PRESETS } from '@/lib/presets'
@@ -189,10 +189,24 @@ describe('limits of the controls', () => {
         expect(q.UCE).toBe(0)
       }
     }
+    // at the limit the point stops: it does not run on along the edge, which would change the other axis
+    for (const type of ['npn', 'pnp']) {
+      const axis = axisCore('bipolar', 'UBE', 'UBC')
+      let q: Params = { ...BIPOLAR_INITIAL, type, UBE: 0.3, UCE: 0.116 }
+      const seen: Params[] = []
+      for (let i = 0; i < 40; i++) {
+        q = sanitize('bipolar', restrict('bipolar', q, stepAxis(axis, q, -0.02, C), C), C, BIPOLAR_INITIAL)
+        expect(Math.abs(axisCore('bipolar', 'UBC').get(q) - 0.184)).toBeLessThan(1e-7)
+        seen.push(q)
+      }
+      expect(Math.abs((q.UCE as number) + 2)).toBeLessThan(1e-6)
+      expect(Math.abs((seen[25].UBE as number) - (q.UBE as number))).toBeLessThan(1e-6)
+      expect(allowed('bipolar', q, C)).toBe(true)
+    }
     let cells: string[] = []
     await computeMap({ sim: 'bipolar', axes: ['UBE', 'UBC'], params: BIPOLAR_INITIAL, constants: C }, (x) => (cells = x), () => false, 1000)
     // top left: U_BE = −5 V, U_BC = 0.9 V; the four modes remain
-    expect(cells[31 * 48]).toBe(FORBIDDEN)
+    expect(cells[(NY - 1) * NX]).toBe(FORBIDDEN)
     for (const k of ['active', 'saturation', 'cutoff', 'inverse']) expect(cells).toContain(k)
   })
 })

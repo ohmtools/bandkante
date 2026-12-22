@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEF, DEFAULTS as C } from '@/lib/constants'
-import { differenceDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
+import { filledDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
 import { sanitize } from '@/lib/limits'
 import { spec } from '@/lib/params'
 import { QUANTITIES } from '@/lib/quantities'
@@ -70,16 +70,16 @@ function valueOf(f: Formula, v: Record<string, number>): number {
 }
 
 const cases: [SimUI<never>, Params[]][] = [
-  [crystalUI, [{}, { U: -2 }, { ND: 1e15, NA: 3e16, U: 1 }, { material: 'Ge', T: 500 }, { material: 'GaAs', light: 0.5, U: 3 }, { ND: 1.23e17, NA: 1.17e17, T: 120 }]],
+  [crystalUI, [{}, { U: -2 }, { ND: 1e15, NA: 3e16, U: 1 }, { material: 'Ge', T: 500 }, { material: 'GaAs', light: 0.5, U: 3 }, { ND: 1.23e17, NA: 1.17e17, T: 120 }, { ND: 1.17e17, NA: 1.23e17, T: 120 }, { T: 50 }, { material: 'AlN', ND: 1e16, NA: 1e17 }, { material: 'AlN', ND: 1e17, NA: 3.234567e16, T: 183.4567 }, { material: 'GaN', T: 100 }, { material: 'AlN', ND: 1e16, NA: 7.77e16, T: 92 }, { material: 'AlN', ND: 1.57e14, NA: 1.7e13, T: 87 }]],
   [
     junctionUI,
-    [{}, { U: 0.6 }, { U: -5, ND: 3e16 }, { U: -12, ND: 1e14, Wn: 1e-4 }, { material: 'Ge', T: 400 }, { material: 'GaAs', U: 1 }, { metal: true, U: 0.3 }, { metal: true, U: -8, ND: 1e15 }],
+    [{}, { U: 0.6 }, { U: -5, ND: 3e16 }, { U: -12, ND: 1e14, Wn: 1e-4 }, { material: 'Ge', T: 400 }, { material: 'GaAs', U: 1 }, { metal: true, U: 0.3 }, { metal: true, U: -8, ND: 1e15 }, { metal: true, material: 'GaN', U: 0.3, T: 258 }, { metal: true, light: 1, U: 0.1749 }, { material: 'GaAs', ND: 1e16, U: 1.3 }, { U: 0.9, T: 351 }, { material: 'Ge', NA: 1.58e14, ND: 3.39e14, T: 405.57, U: -15 }, { material: 'Ge', NA: 7.08e14, ND: 4.5e14, Wp: 3.06e-5, Wn: 1.45e-2, T: 416.37, U: 0, light: 0.32 }],
   ],
-  [bipolarUI, (['npn', 'pnp'] as const).flatMap((type) => [{ type }, { type, UBE: 0.65, UCE: 5 }, { type, UBE: -1 }])],
+  [bipolarUI, (['npn', 'pnp'] as const).flatMap((type) => [{ type }, { type, UBE: 0.65, UCE: 5 }, { type, UBE: -1 }, { type, NB: 1e16, WB: 5.5e-5, UCE: 4 }, { type, NE: 2.3e18, NB: 2.45e17, WB: 1.28e-4, NC: 4.9e17, WC: 0.001, UBE: -0.57, UCE: 7.05 }])],
   [
     mosfetUI,
     (['nfet', 'pfet'] as const).flatMap((type) =>
-      [{}, { UGS: 0.35 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }, { dox: 2e-7, UGS: 2 }, { dox: 4e-7, UGS: -2 }].map((p) => ({ type, ...p })),
+      [{}, { UGS: 0.35 }, { UGS: 0.36 }, { NK: 3.7e17, T: 364 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }, { dox: 2e-7, UGS: 2 }, { dox: 4e-7, UGS: -2 }, { UGS: -0.5, UDS: 0.12, T: 320 }, { UGS: -0.5, UDS: -0.12, T: 280 }, { NA: 1.09e15, NK: 4.08e16, dox: 1e-6, L: 2e-4, T: 346.42, UBS: -0.101 }, { NA: 1.68e15, NK: 2.97e16, dox: 7.1e-7, L: 5.26e-5, T: 325.5, UDS: -0.313, UBS: 0.086 }, { NA: 1.22e15, NK: 9.04e15, dox: 1.255e-6, L: 1e-3, T: 309.7, UDS: 2.2, UBS: 0.495 }, { NA: 1.096e17, NK: 1.797e15, dox: 1.83e-6, L: 1e-3, UGS: 1, UDS: -0.05737, UBS: -0.1852 }].map((p) => ({ type, ...p })),
     ),
   ],
 ] as never
@@ -113,7 +113,7 @@ describe('formula of a value', () => {
       expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} instead of ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
       seen.add(key)
     }
-    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'jG', 'lambda', 'jEsum', 'jBdiff', 'jCdiff', 'jCgain'])
+    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'nFermi', 'pFermi', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'UthMin', 'UthPMin', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'jG', 'lambda', 'jEsum', 'jEparts', 'jBdiff', 'jCdiff', 'jCgain'])
       expect([...seen], key).toContain(key)
   })
 
@@ -138,6 +138,20 @@ describe('formula of a value', () => {
     }
   })
 
+  it('even with rounded numbers every formula gives the value shown, also with an exponent or a difference of nearly equal numbers', () => {
+    const seen = new Map<string, number>()
+    for (const { key, name, f, v } of shown()) {
+      const want = key === 'Eox' ? Math.abs(v.Eox) : v[f.result]
+      if (f.sub.includes('\\approx') || !Number.isFinite(want)) continue
+      const digits = filledDigits(f, v, want)
+      const got = valueOf(f, { ...v, ...Object.fromEntries(f.vars.map((x) => [x.key, Number(v[x.key].toPrecision(digits))])) })
+      expect(Math.abs(got - want), `${name}: ${got} instead of ${want}`).toBeLessThanOrEqual(0.02 * Math.abs(want) + 1e-20)
+      seen.set(key, Math.max(digits, seen.get(key) ?? 0))
+    }
+    // the cases need more than three digits
+    for (const key of ['ni', 'nMaj', 'pMaj', 'UD', 'j', 'barrier', 'wB', 'Uth', 'UDSsat', 'jS', 'ID', 'IDP', 'IDrev', 'IDPrev']) expect(seen.get(key), key).toBeGreaterThan(3)
+  })
+
   it('even with rounded numbers the sum of the currents gives the current shown, also when two of them almost cancel', () => {
     for (const type of ['npn', 'pnp'] as const)
       for (const q of [{ UBE: 0 }, { UBE: 0.65, UCE: 5, WB: 0.5e-4 }, { UBE: 0.65, UCE: 0 }, { UBE: 0.5, UCE: 7, NC: 1e17 }, { UBE: -1 }, { UBE: 0.3 }]) {
@@ -146,7 +160,7 @@ describe('formula of a value', () => {
         const v = bipolarUI.values(s, C) as Record<string, number>
         for (const b of bipolarUI.badges) {
           const f = shownFormula(badgeFormula(b, p, s), type === 'pnp')!
-          const digits = f.difference ? differenceDigits(f.vars.map((x) => v[x.key]), v[f.result]) : 3
+          const digits = filledDigits(f, v, v[f.result])
           const got = valueOf(f, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number(x.toPrecision(digits))])))
           expectRel(got, v[f.result], 0.1)
         }

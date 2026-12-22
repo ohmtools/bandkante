@@ -6,6 +6,7 @@ import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlide
 import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
+import { useSliderKeys } from '@/components/bench/slider-keys'
 import { freeSpot, type Box } from '@/components/bench/free-spot'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
 import { pickTimeRow, type TimeRow } from '@/components/bench/time-row'
@@ -23,7 +24,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER, spread, timeWidths, type TimeLevel } from '@/lib/layout'
+import { draggedPos, GUTTER, spread, timeWidths, type TimeLevel } from '@/lib/layout'
 import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
 import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -32,7 +33,7 @@ import type { TransientStart } from '@/lib/transient'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import { glowStrength, type JunctionState } from '@/lib/sims/junction'
-import { autoSlow, type Tempo } from '@/lib/tempo'
+import { nextSlow, type Tempo } from '@/lib/tempo'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
@@ -111,7 +112,7 @@ export function SimRoot(props: Props) {
   const proc = useRef<Process>(makeProcess(target, target, 0))
   const prev = useRef<{ state: unknown; params: Params } | null>(null)
   const anchored = useRef<Anchored>(reanchor(null, plan, 0))
-  const settled = useRef<{ state: unknown; params: Params }>({ state, params })
+  const settled = useRef({ state, params, constants })
   const pendingJob = useRef(NO_JOB)
   const pendingStart = useRef<TransientStart | undefined>(undefined)
   const alive = useRef(true)
@@ -134,8 +135,8 @@ export function SimRoot(props: Props) {
     const tau = crossfade ? 0 : Math.max(tauMain, ui.tauMain(p.state))
     let slow = tempoRef.current.slow
     const tauAuto = crossfade ? tauMain : tau
-    if (tempoRef.current.auto && !running && tauAuto > 0) {
-      const next = autoSlow(slow, tauAuto)
+    if (tempoRef.current.auto && tauAuto > 0) {
+      const next = nextSlow(slow, tauAuto, running)
       if (next !== slow) {
         slow = next
         props.setTempo({ slow: next })
@@ -157,9 +158,9 @@ export function SimRoot(props: Props) {
       // p.state), the picture stands where that job was to begin.
       const waiting = pendingJob.current !== NO_JOB
       const regions = stored.regions(state)
-      const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined)
+      const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined, settled.current.constants === constants)
       pendingStart.current = start
-      const to = { state, params }
+      const to = { state, params, constants }
       const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start }, (tr) => {
         if (!alive.current || pendingJob.current !== id) return
         pendingJob.current = NO_JOB
@@ -174,7 +175,7 @@ export function SimRoot(props: Props) {
     } else {
       pendingJob.current = NO_JOB
       pendingStart.current = undefined
-      settled.current = { state, params }
+      settled.current = { state, params, constants }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
@@ -431,7 +432,6 @@ export function SimRoot(props: Props) {
         </div>
       )
     const contact = sim === 'junction' && h.key === 'NA'
-    if (contact && params.metal) return <ContactChoice key={i} params={params} setParams={setParams} />
     return (
       <ParamSlider
         key={i}
@@ -443,6 +443,8 @@ export function SimRoot(props: Props) {
         label={h.label()}
         swatch={h.swatch?.(params)}
         title={contact ? <ContactChoice params={params} setParams={setParams} /> : undefined}
+        // Stays the same slider, so that the menu in its title keeps the focus.
+        titleOnly={contact && (params.metal as boolean)}
       />
     )
   })
@@ -696,30 +698,31 @@ export function SimRoot(props: Props) {
   // On the phone the height of the bench decides what yields, not that of the window: the bar at the bottom
   // is higher for the MOSFET. First the dimensions, then with the guide's card the lens (landscape: the badges).
   const guideCard = narrow && !!props.guide
-  const lensYields = narrow && (guideCard ? '[@container(height<21.25rem)]:hidden' : '[@container(height<9rem)]:hidden')
+  const yields = benchYields(wideLayout ? 'wide' : onTop ? (props.guide ? 'compactGuide' : 'compact') : null)
+  const lensYields = narrow ? (guideCard ? '[@container(height<21.25rem)]:hidden' : '[@container(height<9rem)]:hidden') : yields.lens
 
   return (
     <BenchContext value={bench}>
       {wideLayout ? (
         <div className={cn('flex min-h-0 flex-1 gap-2 overflow-hidden pt-4 pb-3', GUTTER)}>
-          <aside aria-label={m.environment} className="flex w-[max(84px,5.125rem)] shrink-0 flex-col items-center gap-2">
-            <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} />
+          <aside aria-label={m.environment} className="flex w-[max(84px,5.125rem)] shrink-0 flex-col items-center gap-2 [container-type:size]">
+            <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} yields={yields} />
             <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
             <div className="mt-auto pt-2">{linkButtons}</div>
           </aside>
-          <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
+          <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2 [container-type:size]">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
             <div className={cn('grid h-18 shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
             <div className="relative min-h-[96px] flex-[200] px-4">{deviceBox}</div>
-            <div className="h-9 shrink-0 px-4">{dims}</div>
-            <div className="shrink-0 px-4">{lensTabs}</div>
-            <div className="min-h-[112px] flex-[250] px-4">{lensBox}</div>
-            <div className="shrink-0 px-4">{timeRow}</div>
+            <div className={cn('h-9 shrink-0 px-4', yields.dims)}>{dims}</div>
+            <div className={cn('shrink-0 px-4', lensYields)}>{lensTabs}</div>
+            <div className={cn('min-h-[112px] flex-[250] px-4', lensYields)}>{lensBox}</div>
+            <div className={cn('shrink-0 px-4', yields.badges)}>{timeRow}</div>
             <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
           </section>
         </div>
       ) : (
-        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER, (narrow || short) && '[container-type:size]')}>
+        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2 [container-type:size]', GUTTER)}>
           {topRow}
           {!narrow && !short && (
             <div ref={setTimeRowEl} className={cn('flex shrink-0 items-center gap-x-4 gap-y-2', timeRowFit.tight && 'flex-wrap')}>
@@ -736,7 +739,7 @@ export function SimRoot(props: Props) {
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
           {/* On the phone never below three lines of text: there the lens yields first. */}
-          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-[min(6rem,96px)] [@container(height<13.75rem)]:p-2' : 'min-h-18')}>{props.guide}</div>}
+          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-[min(6rem,96px)] [@container(height<13.75rem)]:p-2' : 'min-h-18', yields.guide)}>{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
@@ -767,12 +770,12 @@ export function SimRoot(props: Props) {
                           ? '[@container(height<9rem)]:hidden [@container(height<13.75rem)]:min-h-[min(2.5rem,40px)]'
                           : cn('[@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!'),
                       )
-                    : 'min-h-[min(4.5rem,72px)] flex-[200]',
+                    : cn('min-h-[min(4.5rem,72px)] flex-[200]', yields.device),
                 )}
               >
                 {deviceBox}
               </div>
-              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'))}>{dims}</div>
+              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'), yields.dims)}>{dims}</div>
               <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
               <div
                 className={cn(
@@ -796,7 +799,7 @@ export function SimRoot(props: Props) {
             />
           ) : (
             <>
-              <div className={cn('shrink-0', short && (props.guide ? '[@container(height<19rem)]:hidden' : '[@container(height<10.5rem)]:hidden'))}>{timeRow}</div>
+              <div className={cn('shrink-0', short && (props.guide ? '[@container(height<19rem)]:hidden' : '[@container(height<10.5rem)]:hidden'), yields.badges)}>{timeRow}</div>
               <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center', short && !!props.guide && '[@container(height<15rem)]:hidden')}>{sources}</div>
             </>
           )}
@@ -806,6 +809,37 @@ export function SimRoot(props: Props) {
       {props.panels(runtime)}
     </BenchContext>
   )
+}
+
+// The rows with text grow with the font, the pictures do not: the height all of it needs is a sum of rem and px, and with a
+// 16px font a window always has it (but the lowest ones with the guide's card).
+function benchYields(bench: 'wide' | 'compact' | 'compactGuide' | null): { dims?: string; badges?: string; lens?: string; device?: string; guide?: string; celsius?: string; bulb?: string } {
+  switch (bench) {
+    case 'wide':
+      return {
+        dims: '[@container(height<calc(18rem+208px))]:hidden',
+        badges: '[@container(height<calc(15.25rem+208px))]:hidden',
+        lens: '[@container(height<calc(13.25rem+208px))]:hidden',
+        celsius: '[@container(height<calc(19.75rem+96px))]:hidden',
+        bulb: '[@container(height<calc(18.25rem+72px))]:hidden',
+      }
+    case 'compact':
+      return {
+        dims: '[@container(height<calc(22rem+144px))]:hidden',
+        badges: '[@container(height<calc(19.5rem+144px))]:hidden',
+        lens: '[@container(height<calc(17.5rem+144px))]:hidden',
+      }
+    case 'compactGuide':
+      return {
+        dims: '[@container(height<calc(27rem+144px))]:hidden',
+        badges: '[@container(height<calc(24.5rem+144px))]:hidden',
+        lens: '[@container(height<calc(22.5rem+144px))]:hidden',
+        device: '[@container(height<calc(19.25rem+72px))]:min-h-[56px]',
+        guide: '[@container(height<calc(19.25rem+72px))]:min-h-[72px] [@container(height<calc(19.25rem+72px))]:p-2',
+      }
+    default:
+      return {}
+  }
 }
 
 // What flexes or gives way counts with the width it would have: with the one it has, the measurement would
@@ -841,7 +875,7 @@ function useTimeRow(row: HTMLElement | null): TimeRow {
 function readValue(q: string, v: number): string {
   if (q === 'n' || q === 'p') return `${formatNumber(v)} cm⁻³`
   if (q === 'E') return formatWithUnits(v, QUANTITIES.E.units)
-  if (q === 'WL−WF') return `${formatNumber(v)} eV`
+  if (q.startsWith('W_L')) return `${formatNumber(v)} eV`
   if (q === 'ϱ') return `${formatNumber(v)} A·s/cm³`
   if (q === 'ψ_s') return `${formatNumber(v)} V`
   if (q.startsWith('j_')) return formatWithUnits(v, QUANTITIES.j.units)
@@ -1173,14 +1207,16 @@ function DeviceOverlay({
   )
 }
 
-function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: SimUI<unknown>['handles'][number]; params: Params; setParams: SetParam; frame: Frame }) {
+export function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: SimUI<unknown>['handles'][number]; params: Params; setParams: SetParam; frame: Frame }) {
   const sp = spec(ui.sim, h.key)
   const z = frame.zones[h.zone]
   const u = ui.sim === 'mosfet' ? 1 - WELL : h.side === 'left' ? z?.u0 ?? 0 : z?.u1 ?? 1
   const start = useRef<{ id: number; x: number; pos: number; w: number } | null>(null)
   const own = (e: RPointerEvent) => start.current?.id === e.pointerId
   const v = params[h.key] as number
+  const pos = sp.toPos(v)
   const label = h.label()
+  const key = useSliderKeys({ pos, step: sp.step, onKey: (p) => setParams({ [h.key]: sp.fromPos(p) }, { commit: true }) })
   // At the screen's edge Safari would take the drag for a swipe through the history.
   const outerEnd = u < 0.01 ? 'left' : u > 0.99 ? 'right' : null
   return (
@@ -1189,12 +1225,13 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       role="slider"
       aria-label={m.drag(label)}
       aria-valuetext={fmtQ(v, sp.quantity)}
-      aria-valuenow={Math.round(sp.toPos(v) * 100)}
+      aria-valuenow={Math.round(pos * 100)}
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
         'absolute top-1/2 h-[min(2.75rem,44px)] w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
-        h.strong ? 'after:bg-foreground' : 'after:bg-ring',
+        // In a low device its bar begins below the name of the effect, which sits above the base.
+        h.strong ? 'after:top-[max(0px,2.125rem+min(1.375rem,22px)-50cqh)] after:bg-foreground' : 'after:bg-ring',
         // With forced colours the browser takes the background away, and the bar is nothing else.
         'forced-colors:after:bg-[CanvasText]',
         'pointer-coarse:w-[min(2.75rem,44px)] [@container(height<1.25rem)]:hidden',
@@ -1207,13 +1244,12 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
         if (start.current || (e.pointerType === 'mouse' && e.button !== 0)) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const w = (e.currentTarget.parentElement?.clientWidth ?? 600) * 0.6
-        start.current = { id: e.pointerId, x: e.clientX, pos: sp.toPos(v), w }
+        start.current = { id: e.pointerId, x: e.clientX, pos, w }
       }}
       onPointerMove={(e) => {
         const s = start.current
         if (!s || !own(e)) return
-        const pos = Math.min(1, Math.max(0, s.pos + (e.clientX - s.x) / s.w))
-        setParams({ [h.key]: sp.fromPos(pos) })
+        setParams({ [h.key]: sp.fromPos(draggedPos(s.pos, e.clientX - s.x, s.w, outerEnd)) })
       }}
       onPointerUp={(e) => {
         if (!own(e)) return
@@ -1226,32 +1262,25 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       onLostPointerCapture={(e) => {
         if (own(e)) start.current = null
       }}
-      onKeyDown={(e) => {
-        // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
-        if (e.altKey || e.ctrlKey || e.metaKey) return
-        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.02 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.02 : 0
-        if (!d) return
-        e.preventDefault()
-        setParams({ [h.key]: sp.fromPos(Math.min(1, Math.max(0, sp.toPos(v) + d))) }, { commit: true })
-      }}
+      onKeyDown={key}
     />
   )
 }
 
 function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObject<SVGSVGElement | null>; base: number }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number] } | null>(null)
+  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number]; under: number } | null>(null)
   useEffect(() => {
     const el = ref.current?.parentElement
     if (!el) return
     const measure = () => {
       const r = el.getBoundingClientRect()
       // The rows of the wide bench in SimRoot.
-      const [, , deviceRow, , , , , sourceRow] = Array.from<Element | undefined>(el.children)
+      const [, , deviceRow, dimsRow, , , , sourceRow] = Array.from<Element | undefined>(el.children)
       const dev = deviceRow?.getBoundingClientRect()
       const src = sourceRow?.getBoundingClientRect()
       if (!dev || !src) return
-      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top] })
+      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top], under: dimsRow?.clientHeight ? 12 : 6 })
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -1260,7 +1289,7 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   }, [])
   const paths: { d: string; flow: string }[] = []
   if (geo) {
-    const { W, dev, src } = geo
+    const { W, dev, src, under } = geo
     const yDev = (dev[0] + dev[1]) / 2
     const ySrc = (src[0] + src[1]) / 2
     const x0 = 6
@@ -1282,7 +1311,7 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
       paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: out })
       paths.push({ d: `M${node} ${ySrc}H${16 + sw}`, flow: into })
       paths.push({ d: `M${node} ${ySrc}H${W - 16 - sw}`, flow: main })
-      paths.push({ d: `M16 ${ySrc}H${x0 + 7}V${dev[1] + 12}H${bx}V${dev[1]}`, flow: into })
+      paths.push({ d: `M16 ${ySrc}H${x0 + 7}V${dev[1] + under}H${bx}V${dev[1]}`, flow: into })
       paths.push({ d: `M${W - 16} ${ySrc}H${x1}V${yDev}H${W - 16}`, flow: main })
       if (ui.sim === 'mosfet') paths.push({ d: `M${W / 2} ${dev[0] - 12}V${dev[0] + 24}`, flow: 'none' })
     }

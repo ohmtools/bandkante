@@ -153,12 +153,19 @@ export function restrict(sim: Sim, prev: Params, patch: Params, c: Constants): P
     return sp !== undefined && sp.kind !== 'choice' && typeof patch[k] === 'number' && patch[k] !== prev[k]
   })
   if (keys.length === 0) return prev
-  const from = Object.fromEntries(keys.map((k) => [k, posOf(sim, k, prev, c)]))
-  const to = Object.fromEntries(keys.map((k) => [k, posOf(sim, k, next, c)]))
+  // On the map along U_BE the voltage U_BC stays, and U_CE follows from both, also beyond the end of its slider
+  const UBC = (p: Params) => (p.UBE as number) - (p.UCE as number)
+  const holdsUBC = keys.includes('UBE') && keys.includes('UCE') && Math.abs(UBC(next) - UBC(prev)) < 1e-9
+  const moved = holdsUBC ? keys.filter((k) => k !== 'UCE') : keys
+  const follow = (q: Params): Params => (holdsUBC ? { ...q, UCE: (q.UBE as number) - UBC(prev) } : q)
+  const from = Object.fromEntries(moved.map((k) => [k, posOf(sim, k, prev, c)]))
+  const to = Object.fromEntries(moved.map((k) => [k, posOf(sim, k, next, c)]))
   const at = (t: number): Params => {
+    if (t === 0) return { ...next, ...Object.fromEntries(keys.map((k) => [k, prev[k]])) }
+    if (t === 1) return next
     const q: Params = { ...next }
-    for (const k of keys) q[k] = t === 1 ? next[k] : t === 0 ? prev[k] : atPos(sim, k, from[k] + t * (to[k] - from[k]), prev, c)
-    return q
+    for (const k of moved) q[k] = atPos(sim, k, from[k] + t * (to[k] - from[k]), prev, c)
+    return follow(q)
   }
   let lo = 0
   let hi = 1
@@ -169,10 +176,10 @@ export function restrict(sim: Sim, prev: Params, patch: Params, c: Constants): P
   }
   let stop = at(lo)
   // with the limit exactly at 0 V the search ends just beside it (−1.4·10⁻¹¹ V)
-  for (const k of keys) {
+  for (const k of moved) {
     const s = (t: number) => signedPos(from[k] + t * (to[k] - from[k]))
     if (specs.find((x) => x.key === k)?.kind !== 'voltage' || s(lo) * s(hi) > 0) continue
-    const zero = { ...stop, [k]: 0 }
+    const zero = follow({ ...stop, [k]: 0 })
     if (allowed(sim, zero, c)) stop = zero
   }
   return stop

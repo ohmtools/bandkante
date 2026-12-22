@@ -145,7 +145,16 @@ export function ShadowControl({
                       <span className="text-xs text-muted-foreground">{m.shadowName(i + 1)}</span>
                       <Differences sim={sim} shadow={s} params={params} constants={constants} />
                     </div>
-                    <Button variant="ghost" size="icon" aria-label={m.shadowApply} title={m.shadowApply} disabled={same} onClick={() => applyShadow(s)}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={m.shadowApply}
+                      title={m.shadowApply}
+                      disabled={same}
+                      focusableWhenDisabled
+                      className="data-disabled:pointer-events-none data-disabled:opacity-50"
+                      onClick={() => applyShadow(s)}
+                    >
                       <RotateCcw />
                     </Button>
                     <Button variant="ghost" size="icon" aria-label={m.shadowDelete} title={m.shadowDelete} onClick={() => remove(s.id)}>

@@ -261,7 +261,8 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
   else if (both && diff < cv(c, 'thCompRel') * (prm.ND + prm.NA) && prm.ND + prm.NA > cv(c, 'thCompNi') * ni)
     eqCase = 'compensation'
   else if (ni > cv(c, 'thIntrinsic') * diff) eqCase = 'intrinsic'
-  else if (s.ionized < cv(c, 'thFreeze')) eqCase = 'freezeout'
+  // n − p = N_D⁺ − N_A⁻ (neutrality): with both dopings the share of ionised donors never falls below N_A/N_D
+  else if (Math.abs(s.eq.n - s.eq.p) < cv(c, 'thFreeze') * diff) eqCase = 'freezeout'
   else eqCase = 'exhaustion'
 
   const hints: string[] = []
@@ -272,7 +273,10 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     if (lightAsked && !s.lightOn) key = 'photonWeak'
     else if (s.lightOn && voltage) key = 'fieldLight'
     else if (s.lightOn) {
-      key = s.maxExcess >= cv(c, 'thInjection') * s.majority0 ? 'strongInjection' : 'weakInjection'
+      const share = cv(c, 'thInjection')
+      if (s.maxExcess >= share * s.majority0) key = 'strongInjection'
+      // else the light changes not even the minorities much, as in the intrinsic range
+      else if (share * s.maxExcess >= s.minority0) key = 'weakInjection'
     } else {
       key = 'ohm'
       const muE = Math.abs(s.E) * Math.max(s.mun, s.mup)
@@ -286,14 +290,15 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     else if (w > cv(c, 'thLong') * s.L) hints.push('longSample')
     hints.push('lifetime')
   }
-  if (prm.material !== 'SiO2' && eqCase !== 'intrinsic' && s.minority0 < cv(c, 'thMinor') * ni) hints.push('minorities')
+  if (prm.material !== 'SiO2' && !s.lightOn && eqCase !== 'intrinsic' && s.minority0 < cv(c, 'thMinor') * ni) hints.push('minorities')
   if (prm.material !== 'SiO2') {
     const dT = 5
     const a = crystalAtT(prm, c, prm.T - dT)
     const b = crystalAtT(prm, c, prm.T + dT)
     hints.push(b.sigma < a.sigma ? 'ptc' : 'ntc')
     const N = prm.ND + prm.NA
-    if (mobility(c, prm.material, 'n', N, prm.T + dT) > mobility(c, prm.material, 'n', N, prm.T - dT)) hints.push('scattering')
+    const carrier = s.eq.p * s.mup > s.eq.n * s.mun ? 'p' : 'n'
+    if (mobility(c, prm.material, carrier, N, prm.T + dT) > mobility(c, prm.material, carrier, N, prm.T - dT)) hints.push('scattering')
     if (prm.T < cv(c, 'thFermiEdge')) hints.push('fermiEdge')
   }
   return { case: key, hints }

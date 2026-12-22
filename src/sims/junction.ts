@@ -5,7 +5,7 @@ import { cv, type Constants } from '@/lib/constants'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawField } from '@/lib/draw/lens'
-import { frameAt, xToU, type Frame } from '@/lib/frame'
+import { fermiDistance, frameAt, shownDensity, xToU, type Frame } from '@/lib/frame'
 import { formatTrim } from '@/lib/format'
 import { junctionPlan } from '@/lib/plans'
 import { effectiveLength } from '@/lib/physics/semiconductor'
@@ -210,15 +210,20 @@ export const junctionUI: SimUI<JunctionState> = {
   },
   drag: { key: 'lamp', zone: () => [0, 1] },
   badgeAt: (f) => ({ u: (f.zones[1].u0 + f.zones[1].u1) / 2, bottom: false }),
-  readout: (s, f, u, lens) => {
+  readout: (s, f, at, lens) => {
+    const N = f.u.length - 1
+    // The metal has no bands and no n and p like the semiconductor, and values between the last grid point in it and the
+    // first behind it would mix both.
+    const edge = s.params.metal ? f.zones[0].u1 : 0
+    if (at < edge) return [{ q: 'E', v: frameAt(f, 'E', 0) }, ...(lens === 'field' ? [{ q: 'ϱ', v: frameAt(f, 'rho', 0) }] : [])]
+    const u = Math.max(at, Math.ceil(edge * N) / N)
     const out: { q: string; v: number }[] = [
-      { q: 'n', v: frameAt(f, 'n', u) },
-      { q: 'p', v: frameAt(f, 'p', u) },
+      { q: 'n', v: shownDensity(f, 'n', u) },
+      { q: 'p', v: shownDensity(f, 'p', u) },
       { q: 'E', v: frameAt(f, 'E', u) },
     ]
-    if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
+    if (lens === 'bands') out.push(fermiDistance(f, u))
     if (lens === 'field') out.push({ q: 'ϱ', v: frameAt(f, 'rho', u) })
-    void s
     return out
   },
   chart: (key, s, p, c, opts) => junctionChart(key, s, P(p), c, opts.log),
@@ -260,7 +265,7 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
       }
       const here = { x: map.toS(prm.U), y: log ? Math.abs(s.j.total) : s.j.total }
       return {
-        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
+        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1, map },
         y: { label: `${m.axis.currentDensity} ${log ? '|j|' : 'j'} in A/cm²`, log },
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         point: here,
@@ -285,11 +290,11 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         const ok = within('junction', { ...prm, U }, st, c)
         xs.push(sPos)
         cs.push(ok ? st.Cs : NaN)
-        cd.push(ok ? Math.max(st.CD, 1e-15) : NaN)
+        cd.push(ok ? st.CD : NaN)
       }
       return {
-        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1 },
-        y: { label: `${m.axis.capacitance} C′ in F/cm²`, log: true },
+        x: { label: `${m.axis.voltage} U in V`, ticks, min: -1, max: 1, map },
+        y: { label: `${m.axis.capacitance} C′ in F/cm²`, log: true, min: 1e-15 },
         series: [
           { x: xs, y: cs, color: 'field', width: 2, label: "C'_s" },
           { x: xs, y: cd, color: 'fermi', width: 2, label: "C'_D" },

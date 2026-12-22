@@ -34,7 +34,8 @@ export function Expand({
           )}
         />
       </CollapsibleTrigger>
-      <CollapsibleContent className="animate-in pt-2 duration-560 ease-[cubic-bezier(0.2,0,0,1)] fade-in-0 slide-in-from-top-2">
+      {/* Base UI warns when the panel has a transition duration beside its animation, even the one reduced motion sets. */}
+      <CollapsibleContent className="data-open:animate-in pt-2 duration-560 [transition-duration:0s]! ease-[cubic-bezier(0.2,0,0,1)] fade-in-0 slide-in-from-top-2">
         {children}
       </CollapsibleContent>
     </Collapsible>

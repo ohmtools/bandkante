@@ -24,7 +24,7 @@ export function superscript(n: number | string): string {
 /** "j_C in A/cm²" → "j", subscript "C", " in A/cm²" */
 export function splitSub(text: string): { t: string; sub: boolean }[] {
   const out: { t: string; sub: boolean }[] = []
-  const re = /_([A-Za-z0-9\u0370-\u03FF]+(?:,\d+)?)/g
+  const re = /_([A-Za-z0-9\u0370-\u03FF]+(?:,[A-Za-z0-9]+)?)/g
   let last = 0
   for (let mt = re.exec(text); mt; mt = re.exec(text)) {
     if (mt.index > last) out.push({ t: text.slice(last, mt.index), sub: false })

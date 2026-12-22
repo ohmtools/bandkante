@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-select.tsx (copied by `ohmtools-design add`, do not edit)
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ export function ResponsiveSelect<Value extends string>({
 }) {
   const narrow = useStep() === "narrow";
   const [shown, setShown] = useOpenState();
+  const chosen = useRef<HTMLButtonElement>(null);
 
   return (
     <>
@@ -51,11 +52,16 @@ export function ResponsiveSelect<Value extends string>({
           if (open || !narrow) setShown(open);
         }}
       >
-        <SelectTrigger id={id} className={cn("w-full", className)}>
+        <SelectTrigger
+          id={id}
+          aria-label={id === undefined ? title : undefined}
+          {...(narrow && { "aria-haspopup": "dialog", "aria-expanded": shown })}
+          className={cn("w-full", className)}
+        >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         {!narrow && (
-          <SelectContent>
+          <SelectContent aria-label={title}>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -70,16 +76,19 @@ export function ResponsiveSelect<Value extends string>({
           onOpenChange={setShown}
           dismiss="close"
           title={title}
+          initialFocus={items.some((item) => item.value === value) ? chosen : undefined}
           className="gap-2"
         >
           <ul className="-mx-2 flex flex-col">
             {items.map((item) => (
               <li key={item.value}>
                 <Button
+                  ref={item.value === value ? chosen : undefined}
                   variant="ghost"
                   aria-current={item.value === value || undefined}
                   className="h-11 w-full justify-start px-2 font-normal"
                   onClick={() => {
+                    if (!shown) return;
                     onValueChange(item.value);
                     setShown(false);
                   }}

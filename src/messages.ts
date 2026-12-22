@@ -40,6 +40,8 @@ export const de = {
   environment: 'Umgebung und Material',
 
   language: 'Sprache',
+  languageKept: 'Sprache nicht gewechselt',
+  languageKeptText: 'Der Speicher des Browsers ist gesperrt oder voll.',
   about: 'Über',
   installTitle: 'Installieren',
   installApp: 'Als App installieren',
@@ -335,6 +337,7 @@ export const de = {
   guideLookDevice: 'das Bauelement',
   guideAtomDistance: 'Atomabstand',
   guideApply: 'Einstellen',
+  guideShowChart: 'Diagramm zeigen',
 
   constants: 'Konstanten',
   constantsHint:
@@ -409,6 +412,8 @@ export const en: Messages = {
   environment: 'Environment and material',
 
   language: 'Language',
+  languageKept: 'Language not changed',
+  languageKeptText: 'The browser’s storage is blocked or full.',
   about: 'About',
   installTitle: 'Install',
   installApp: 'Install as an app',
@@ -703,6 +708,7 @@ export const en: Messages = {
   guideLookDevice: 'the device',
   guideAtomDistance: 'Atomic distance',
   guideApply: 'Apply',
+  guideShowChart: 'Show chart',
 
   constants: 'Constants',
   constantsHint:

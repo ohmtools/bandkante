@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChartLine, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
 import { Sub } from '@/components/sub'
@@ -82,6 +82,7 @@ export function GuidePanel({
   edits,
   compact = false,
   onClose,
+  showMeasurement,
 }: {
   sim: Sim
   params: Params
@@ -94,6 +95,8 @@ export function GuidePanel({
   edits: RefObject<number>
   compact?: boolean
   onClose?: () => void
+  /** only while the measurement is not in view */
+  showMeasurement?: () => void
 }) {
   const steps = useMemo(() => guideSteps(sim), [sim])
   const dir = useRef<1 | -1>(1)
@@ -111,6 +114,7 @@ export function GuidePanel({
   }
   useEffect(() => cancel, [])
   const seen = useRef(0)
+  const target = useRef<Params | null>(null)
 
   const glide = (from: Params, to: Params, done?: () => void) => {
     const specs = PARAMS[sim]
@@ -155,18 +159,28 @@ export function GuidePanel({
     seen.current = edits.current
     dir.current = i >= index ? 1 : -1
     setIndex(Math.max(0, Math.min(steps.length - 1, i)))
-    const target = { ...initial, ...next.patch }
+    const end = { ...initial, ...next.patch }
+    target.current = end
     const before = next.before ? { ...initial, ...next.before } : null
     apply({}, next.lens, next.chart)
     if (next.key === 'thoughtExperiment') window.dispatchEvent(new Event('bandkante:intro'))
     if (before) {
       glide(current.current, before, () => {
         timeout.current = window.setTimeout(() => {
-          if (edits.current === seen.current) apply(target)
+          if (edits.current === seen.current) apply(end)
         }, 900)
       })
-    } else glide(current.current, target)
+    } else glide(current.current, end)
   }
+
+  // The measurement may take the place of the guide, which ends a glide halfway: so finish it first.
+  const openChart = () => {
+    cancel()
+    apply(edits.current === seen.current ? (target.current ?? {}) : {}, undefined, step.chart)
+    target.current = null
+    showMeasurement?.()
+  }
+  const chartButton = !!step.chart && !!showMeasurement
 
   useLayoutEffect(() => {
     if (textRef.current) slideIn(textRef.current, dir.current)
@@ -192,7 +206,10 @@ export function GuidePanel({
       {constantsChanged && <p className="text-xs text-warning short:hidden [@container(height<28.75rem)]:hidden">{m.constantsInGuide}</p>}
       <div className={cn('flex shrink-0 items-center justify-between gap-2', compact && '@container')}>
         {/* With a large font on a phone the buttons come first. */}
-        <span className={cn('font-mono text-xs text-muted-foreground', compact && '@max-[15.5rem]:hidden short:whitespace-nowrap short:@max-[30rem]:hidden')}>{m.guideStep(index + 1, steps.length)}</span>
+        <span className={cn('font-mono text-xs text-muted-foreground', compact && '@max-[15.5rem]:hidden short:whitespace-nowrap short:@max-[30rem]:hidden', compact && chartButton && '@max-[18rem]:hidden')}>
+          <span className={cn(compact && chartButton && '@max-[23.5rem]:hidden')}>{m.guideStep(index + 1, steps.length)}</span>
+          {compact && chartButton && <span className="hidden @max-[23.5rem]:inline">{`${index + 1}/${steps.length}`}</span>}
+        </span>
         {compact && (
           <span aria-hidden className="mr-auto hidden min-w-0 pl-2 font-semibold text-balance short:block short:leading-4">
             <Sub text={step.title} />
@@ -200,6 +217,11 @@ export function GuidePanel({
           </span>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {compact && chartButton && (
+            <Button variant="outline" size="icon" className={cn(ICON_BUTTON, '@max-[11.5rem]:hidden')} aria-label={m.guideShowChart} onClick={openChart}>
+              <ChartLine />
+            </Button>
+          )}
           {compact && (
             <Button variant="outline" size="sm" className="h-9 px-[min(0.625rem,10px)] short:h-8" onClick={() => go(index)}>
               {m.guideApply}
@@ -232,9 +254,17 @@ export function GuidePanel({
         {step.atoms && compact && <AtomBands small />}
       </div>
       {!compact && (
-        <Button variant="outline" className="self-start" onClick={() => go(index)}>
-          {m.guideApply}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => go(index)}>
+            {m.guideApply}
+          </Button>
+          {chartButton && (
+            <Button variant="outline" onClick={openChart}>
+              <ChartLine data-icon="inline-start" />
+              {m.guideShowChart}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   )

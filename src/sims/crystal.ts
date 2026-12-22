@@ -3,8 +3,9 @@ import { m } from '@/i18n'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
-import { frameAt } from '@/lib/frame'
+import { fermiDistance, frameAt, shownDensity } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
+import { majorityFormula } from '@/lib/formulas'
 import { crystalPlan } from '@/lib/plans'
 import { driftVelocity, materialAt, mobility } from '@/lib/physics/semiconductor'
 import { CRYSTAL_U } from '@/lib/sims/common'
@@ -43,6 +44,8 @@ export const crystalUI: SimUI<CrystalState> = {
     NVT: s.mat.NV,
     n: s.eq.n,
     p: s.eq.p,
+    WLF: s.mat.Wg - s.eq.eta,
+    WFV: s.eq.eta,
     NDp: s.eq.NDp,
     NAm: s.eq.NAm,
     dnMean: s.meanExcess,
@@ -129,8 +132,8 @@ export const crystalUI: SimUI<CrystalState> = {
   rows: (s) => [
     // In the insulator n·p = n_i² would give 0²/0, so both come from the neutrality. Under light the lens shows more than
     // these equilibrium densities.
-    { quantity: s.lightOn ? 'n0' : 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
-    { quantity: s.lightOn ? 'p0' : 'p', formula: s.eq.n >= s.eq.p && s.eq.n > 0 ? 'pMin' : 'pMaj', value: s.eq.p },
+    { quantity: s.lightOn ? 'n0' : 'n', formula: s.eq.n >= s.eq.p ? majorityFormula('n', s.eq, s.mat.ni) : 'nMin', value: s.eq.n },
+    { quantity: s.lightOn ? 'p0' : 'p', formula: s.eq.n >= s.eq.p && s.eq.n > 0 ? 'pMin' : majorityFormula('p', s.eq, s.mat.ni), value: s.eq.p },
     { quantity: 'ni', formula: 'ni', value: s.mat.ni },
   ],
   marks: (s, c, key) => {
@@ -142,7 +145,7 @@ export const crystalUI: SimUI<CrystalState> = {
     for (let T = 50; T <= 800; T += 5) {
       const st = evaluateCrystal({ ...prm, T, light: 0, U: 0 }, c, { quick: true })
       const det = detectCrystal(st, c)
-      if (Number.isNaN(freezeEnd) && st.ionized >= cv(c, 'thFreeze')) freezeEnd = T
+      if (Number.isNaN(freezeEnd) && det.case !== 'freezeout' && det.case !== 'intrinsic') freezeEnd = T
       if (Number.isNaN(intrinsic) && det.case === 'intrinsic') intrinsic = T
     }
     if (freezeEnd > 50) out.push({ key: 'freezeEnd', at: freezeEnd, label: m.marks.freezeEnd })
@@ -153,11 +156,11 @@ export const crystalUI: SimUI<CrystalState> = {
   badgeAt: () => ({ u: 0.5, bottom: false }),
   readout: (s, f, u, lens) => {
     const out: { q: string; v: number }[] = [
-      { q: 'n', v: frameAt(f, 'n', u) },
-      { q: 'p', v: frameAt(f, 'p', u) },
+      { q: 'n', v: shownDensity(f, 'n', u) },
+      { q: 'p', v: shownDensity(f, 'p', u) },
       { q: 'E', v: frameAt(f, 'E', u) },
     ]
-    if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
+    if (lens === 'bands') out.push(fermiDistance(f, u))
     if (lens === 'densities' && s.lightOn) {
       // j_n = q·D_n·dn/dx from the shown frame, between the neighbours of the nearest grid point.
       const N = f.u.length - 1
@@ -188,12 +191,12 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
   const name = m.charts[key]
   // Every curve is 0 in the insulator: fixed axes instead of made-up powers of ten, the point at the lower edge.
   const insulator = prm.material === 'SiO2'
+  // Only the majorities show freeze-out, exhaustion and intrinsic conduction, and they carry most of the current.
+  const major = prm.NA > prm.ND ? 'p' : 'n'
   switch (key) {
     case 'densityT':
     case 'sigmaT': {
       const xs: number[] = []
-      // Only the majorities show freeze-out, exhaustion and intrinsic conduction.
-      const major = prm.NA > prm.ND ? 'p' : 'n'
       const ys: number[] = []
       const ni: number[] = []
       const sg: number[] = []
@@ -253,8 +256,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: vn, color: 'el', width: 2, label: m.electrons },
           { x: xs, y: vp, color: 'ho', width: 2, label: m.holes },
         ],
-        point: { x: E, y: insulator ? 1e3 : Math.abs(driftVelocity(c, prm.material, 'n', mun, E)) },
-        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_n = ${formatNumber(s.vn)} cm/s`),
+        point: { x: E, y: insulator ? 1e3 : driftVelocity(c, prm.material, major, major === 'n' ? mun : mup, E) },
+        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_${major} = ${formatNumber(major === 'n' ? s.vn : s.vp)} cm/s`),
       }
     }
     case 'mobility': {
@@ -268,6 +271,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         up.push(mobility(c, prm.material, 'p', N, prm.T))
       }
       const N = Math.max(prm.ND + prm.NA, 1e13)
+      const values = [`μ_n = ${formatNumber(s.mun)}`, `μ_p = ${formatNumber(s.mup)}`]
+      if (major === 'p') values.reverse()
       return {
         x: { label: `${m.axis.doping} N in cm⁻³`, log: true },
         y: { label: `${m.axis.mobility} μ in cm²/(V·s)`, log: true, ...(insulator && { min: 1, max: 1e4 }) },
@@ -275,9 +280,9 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: un, color: 'el', width: 2, label: 'μ_n' },
           { x: xs, y: up, color: 'ho', width: 2, label: 'μ_p' },
         ],
-        point: { x: N, y: insulator ? 1 : mobility(c, prm.material, 'n', N, prm.T) },
+        point: { x: N, y: insulator ? 1 : mobility(c, prm.material, major, N, prm.T) },
         note: m.atT(fmtQ(prm.T, 'T')),
-        description: m.chartDescription(name, `μ_n = ${formatNumber(s.mun)}, μ_p = ${formatNumber(s.mup)} cm²/(V·s)`),
+        description: m.chartDescription(name, `N = ${fmtQ(prm.ND + prm.NA, 'NA')}, ${values.join(', ')} cm²/(V·s)`),
       }
     }
     default: {

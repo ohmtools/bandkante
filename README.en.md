@@ -53,7 +53,9 @@ npm run icons     # app icons (PNG) from public/logo.svg
 `npm install` sets up a Git hook that raises the patch version with every commit
 (`scripts/bump-version.mjs`); the version is shown in the settings under “About”. To skip it, use
 `SKIP_VERSION_BUMP=1` or `--no-verify`. A version changed by hand is kept.
-Automatic merge commits keep the version: git runs no `pre-commit` hook for them.
+Automatic merge commits keep the version: git runs no `pre-commit` hook for them. Nor does it for
+`git revert`, which takes the version back, too: afterwards raise the version in `package.json` and
+`package-lock.json` by hand above the last one used (`npm version <version> --no-git-tag-version`).
 
 `node scripts/og/card.mjs` draws the images for GitHub following the OhmTools design: the banner at
 the top of this file (`scripts/og/banner-dark.png` and `banner-light.png`, one per colour scheme) and
@@ -67,8 +69,9 @@ image.
 ## Deployment
 
 A release is started on GitHub: Actions → Release → “Run workflow”. `current` publishes the version
-in `package.json` or, if that one already has a release, the next patch version; `patch`, `minor`
-and `major` raise it first, and the workflow commits the new version to `main`. It runs the tests,
+in `package.json` or, if that one already has a release, the next patch version; after a
+pre-release the next one (`1.3.0-rc.1` → `1.3.0-rc.2`), only `patch` turns it into `1.3.0`. `patch`,
+`minor` and `major` raise it first, and the workflow commits the new version to `main`. It runs the tests,
 sets the tag `v<version>`, builds `bandkante-<tag>.zip` and the image `ghcr.io/ohmtools/bandkante`
 (`<tag>`, `1.2`, `latest`) and then links a draft release in the summary of the run: write the
 description there and press “Publish release”. The field `notes` stays empty there: it drops line

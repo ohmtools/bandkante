@@ -13,7 +13,7 @@ import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
 import { MOSFET_INITIAL, evaluateMosfet } from '@/lib/sims/mosfet'
 import { SIMS, type Sim } from '@/lib/sims'
-import { autoSlow, DEFAULT_TEMPO, PARTICLE_FACTORS, processScreenTime, SCREEN_MAX, SCREEN_MIN, SLOW_STEPS, stepFrom } from '@/lib/tempo'
+import { autoSlow, DEFAULT_TEMPO, keyPos, nextSlow, PARTICLE_FACTORS, processScreenTime, SCREEN_MAX, SCREEN_MIN, SLOW_STEPS, stepFrom } from '@/lib/tempo'
 import { fromHash, toHash } from '@/lib/url'
 
 const INITIALS = {
@@ -291,17 +291,51 @@ describe('voltage sliders', () => {
     for (const sim of SIMS) {
       for (const sp of PARAMS[sim]) {
         if (sp.kind !== 'voltage') continue
-        const go = (v: number, d: number) => sp.fromPos(Math.min(1, Math.max(0, sp.toPos(v) + d)))
-        let v = sp.fromPos(0)
-        for (let i = 0; i < 10; i++) v = go(v, sp.step * 10)
+        const go = (v: number, key: string) => sp.fromPos(keyPos(key, sp.toPos(v), sp.step)!)
+        let v = go(1, 'Home')
+        for (let i = 0; i < 10; i++) v = go(v, 'PageUp')
         expect(v, `${sim} ${sp.key} Page Up`).toBe(0)
         for (const n of [1, 7, 45, 67, 99]) {
-          for (const d of [sp.step, -sp.step]) {
-            for (let i = 0; i < n; i++) v = go(v, d)
-            for (let i = 0; i < n; i++) v = go(v, -d)
+          for (const [there, back] of [['ArrowRight', 'ArrowLeft'], ['ArrowDown', 'ArrowUp']]) {
+            for (let i = 0; i < n; i++) v = go(v, there)
+            for (let i = 0; i < n; i++) v = go(v, back)
             expect(v, `${sim} ${sp.key} ${n} steps`).toBe(0)
           }
         }
+      }
+    }
+  })
+  it('from a typed value an arrow key goes to the next step, so 0 V stays within reach', () => {
+    const U = spec('junction', 'U')
+    const press = (key: string, v: number) => U.fromPos(keyPos(key, U.toPos(v), U.step)!)
+    expect(press('ArrowLeft', 0.005)).toBe(0)
+    expect(press('ArrowRight', 0.005)).toBeCloseTo(0.01, 12)
+    expect(press('ArrowRight', -0.0001)).toBe(0)
+    expect(press('PageDown', 0.105)).toBeCloseTo(0.01, 12)
+  })
+  it('a typed value is a step of its own on the way back, and only there', () => {
+    const U = spec('junction', 'U')
+    const home = U.toPos(0.005)
+    const press = (key: string, v: number) => U.fromPos(keyPos(key, U.toPos(v), U.step, 0, home)!)
+    expect(press('ArrowRight', 0)).toBeCloseTo(0.005, 12)
+    expect(press('ArrowLeft', 0.01)).toBeCloseTo(0.005, 12)
+    expect(press('ArrowLeft', 0.005)).toBe(0)
+    expect(press('ArrowRight', 0.005)).toBeCloseTo(0.01, 12)
+    expect(press('ArrowRight', 0.01)).toBeCloseTo(0.02, 12)
+  })
+  it('every slider moves by exactly one step from each of its steps, and stops at its ends', () => {
+    for (const sim of SIMS) {
+      for (const sp of PARAMS[sim]) {
+        if (sp.kind === 'choice') continue
+        const none = sp.low === undefined ? undefined : sp.toPos(sp.low)
+        const n = Math.round(1 / sp.step)
+        const first = none === undefined ? 0 : Math.round(none / sp.step)
+        const to = (key: string, i: number) => sp.toPos(sp.fromPos(keyPos(key, sp.toPos(sp.fromPos(i * sp.step)), sp.step, none)!)) * n
+        for (let i = first; i <= n; i++) {
+          expect(to('ArrowRight', i), `${sim} ${sp.key} ${i}`).toBeCloseTo(Math.min(n, i + 1), 6)
+          expect(to('ArrowLeft', i), `${sim} ${sp.key} ${i}`).toBeCloseTo(i === first ? 0 : i - 1, 6)
+        }
+        if (first) expect(to('ArrowRight', 0)).toBeCloseTo(first, 6)
       }
     }
   })
@@ -346,6 +380,17 @@ describe('speed', () => {
       expect(s.tauMain * slow).toBeGreaterThanOrEqual(SCREEN_MIN)
       expect(s.tauMain * slow).toBeLessThanOrEqual(SCREEN_MAX)
     }
+  })
+  it('a change during a process speeds up one that would stand still for hours, but never slows down a short one', () => {
+    const active = evaluateBipolar(BIPOLAR_INITIAL, C, { quick: true })
+    const saturated = evaluateBipolar({ ...BIPOLAR_INITIAL, UCE: 0.04 }, C, { quick: true })
+    const slow = DEFAULT_TEMPO.bipolar.slow
+    expect(saturated.tauMain * slow).toBeGreaterThan(1000)
+    expect(nextSlow(slow, active.tauMain, true)).toBe(slow)
+    const fast = nextSlow(slow, saturated.tauMain, true)
+    expect(saturated.tauMain * fast).toBeLessThanOrEqual(SCREEN_MAX)
+    expect(nextSlow(fast, active.tauMain, true)).toBe(fast)
+    expect(nextSlow(fast, active.tauMain, false)).toBeGreaterThan(fast)
   })
   it('with the defaults a process takes one to two seconds', () => {
     const j = evaluateJunction(JUNCTION_INITIAL, C, { quick: true })

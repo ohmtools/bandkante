@@ -45,7 +45,9 @@ those files.
   button leaves out the real time of a process; below 1112px the tabs
   take the short names of the phone (as on phones sideways), also upright, so
   that they stay the same when an iPad is turned. It is one row in every frame,
-  also while a window is dragged narrower.
+  also while a window is dragged narrower; on a small phone sideways, or with a
+  large font there, the tabs that do not fit scroll in it, the picked one in
+  sight.
 - **The step buttons stay.** Where the time controls stand (header or bench)
   they give way by measurement, not at fixed widths (`timeWidths`,
   `pickTimeLevel` in `src/lib/layout.ts`): first the gauge and the chevron
@@ -104,7 +106,11 @@ those files.
   tapping one names it (the tooltip with a mouse, a toast with a finger, in the
   other half of the screen so that it covers neither slider nor value) and
   moves the slider there. An arrow key goes to the next step, also from a
-  typed value between two steps; with Alt, Ctrl or ⌘ it is not the slider's.
+  value between two steps; the last value not set by a key (preset, typed,
+  dragged) counts as a step itself, so that keys there and back return to it;
+  Page Up and Page Down go ten steps, Home and End to the ends; with Alt,
+  Ctrl or ⌘ a key is not the slider's. The handles in the device take the
+  same keys (`useSliderKeys`).
   A second finger on a track is ignored while the first drags.
 - In forced colours (Windows high contrast) the browser drops backgrounds:
   tracks get a border, and what is only a fill (filled part, the line of a
@@ -130,8 +136,10 @@ those files.
   Safari alone does not do this reliably on the iPad (the design's
   `keepFieldsAboveKeyboard`).
 - Handles at region edges (at least 44px tall) change the logarithmic value
-  and move the edge only by a hint; the transistor's base handle is
-  highlighted and moves the base visibly, so a long base looks long. With a
+  and move the edge only by a hint; at both ends of the device outwards widens
+  the region, inwards narrows it; the transistor's base handle is
+  highlighted and moves the base visibly, so a long base looks long; in a low
+  device its bar begins below the name of the effect, the area to grab stays. With a
   finger (`pointer-coarse:`) a handle is 44px wide; one at the outer end of
   the device lies wholly inside it, its line on the outer side.
 - **No swipe from the screen edge.** Safari and Chrome on phones and tablets
@@ -217,7 +225,8 @@ those files.
   depth, small log n and p below) and along the channel.
 - The read head (tap or drag in the device, arrow keys) is a red line with a
   dot that runs on through the lens; a small mono badge states what holds
-  there. In the MOSFET, where the cut is always on, the values always stand in
+  there (in the metal of a Schottky diode no n, p or W_L; in the insulator both
+  are 0 and have no line). In the MOSFET, where the cut is always on, the values always stand in
   a line under the lens, so they never cover the bands or the curves along the
   channel; each value stays on one line with its symbol; where the lens is
   low (under 120px with that line) the picture takes the line. With a mouse,
@@ -225,7 +234,11 @@ those files.
 - Shadows: "Shadow" freezes the current settings (parameters and changed
   constants) as a new shadow; its curves lie under lens and chart as thin
   lines (1.5px) in its colour, dashed where the chart's own curve is dashed
-  (U_DSsat, n_i), its operating point as a dot. Never two with
+  (U_DSsat, n_i), its operating point as a dot. Where the voltage axis depends
+  on the band gap, a shadow of another material stands at its real voltages; what
+  lies beyond the axis is left out. In the charts a shadow of the other type (npn/pnp,
+  nFET/pFET) stands mirrored on the axes of the current one, so that the magnitudes
+  compare (a pnp with U_CE = −5 V at +5 V); the lens shows it with its true signs. Never two with
   the same settings (the button is greyed out then and a tap says so), at most
   six. The chevron beside it opens the list: per shadow a colour dot (tap:
   the seven colours grey `ring`, teal, green, amber, violet, blue, orange from
@@ -243,7 +256,11 @@ those files.
   not the end of a padded scale), "Position x →" at the bottom. Numbers keep
   14px of height each: in a low lens the steps grow, "0" and the smallest value
   go first. Symbols in the lens (W_F, n, p) are text colours, only their lines
-  carry the data colour; the channel charge Q_K has the colour of its carriers.
+  carry the data colour; W_F, W_Fn, W_Fp and the numbers of the bands move to the other
+  side of their line where a band would run through them, and have an edge in the
+  card's colour for a low lens without room; n and p stand beside their own line where a neutral
+  region begins, between the lines or, with less than 34px there, outside; the
+  channel charge Q_K has the colour of its carriers.
   The map names both axis titles with their first and last value.
 
 ## Sidebars
@@ -268,11 +285,16 @@ page.
 - **Map of effects**: one menu "Axes" with the pairs of `mapPairs` ("N_B over
   U_CE", symbols only), the map (cases as light areas, each connected area
   labelled where it has most room around the name, horizontally if it fits,
-  else vertically, else not at all; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
-  with avalanche hatched, others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
-  `kind-s-border` 28 %), the red point draggable and keyboard operable, the x
+  else vertically, else not at all; a name the point covers moves aside
+  within its area and stays there until it is covered again; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
+  with avalanche hatched; every other case has one fixed colour of four,
+  `kind-wf-border` 24 %, `kind-tu-border` 26 %, `kind-s-border` 28 %,
+  `kind-ue-border` 28 %, chosen so that areas that meet differ), the red point draggable and keyboard operable, the x
   value as a red pill at the top, "You are here" below. The map uses the same
   detection as the badge, computed in chunks so the bench stays responsive.
+  The area under the point carries the name shown below, also at 0: an axis
+  that starts with "none" begins with a strip computed at 0, and the middle
+  cell of a voltage axis is computed at 0 V.
   Cells beyond the limits of the controls stay empty, hatched in
   `muted-foreground` 30 % and labelled "Not simulated here"; the point stops at
   their edge.
@@ -291,7 +313,11 @@ page.
   reloads) when the guide closes, gives way to another sidebar or the device is
   turned; so do the axes of the map and linear/log of each chart. Whoever
   changes something by hand while the sliders glide takes over: the guide
-  stops there.
+  stops there. While the measurement is not in view, a step with a chart has a
+  button that opens it there (an icon in the row of buttons on the card, where
+  the step is then "4/17" if there is no room; with its name in the sidebar);
+  closing the measurement leads back to the guide, unless another sidebar was
+  opened meanwhile.
 
 ## Formula for a value
 
@@ -301,6 +327,14 @@ parameter, constant or computed; a constant closes it and opens the settings
 there, with the focus on its row). Where the settings are a page (phone, iPad
 upright), the measurement it came from steps back and returns when they close.
 It stays open while sliders move, also by their marks, and updates.
+
+The numbers filled in have three digits like everywhere, and more where three
+would give another result: in an exponent and in differences of nearly equal
+numbers (`filledDigits`). Where a difference would need more than five, the
+popover shows another form of the same quantity if there is one: n and p from
+the Fermi level when donors and acceptors cancel in the cold
+(`majorityFormula`), j_E from its parts when j_C and j_B cancel
+(`emitterFormula`).
 
 The numbers break into one line per term or factor, so that no formula scrolls
 sideways, not even at 360px (328px of room); a root over several lines is
@@ -323,15 +357,20 @@ in I_D stands instead.
   biased. When the voltage rises, the density never runs ahead of the gliding
   bands, or the quasi-Fermi levels would plunge out of the picture. When
   temperature or lifetime change with voltage or light (a shadow, a preset),
-  voltage and light act at once at the temperature shown; densities and current
-  then glide to the new one with the bands. The map is computed in a worker too.
+  voltage and light act at once at the temperature shown, and so does a shorter
+  lifetime, unless the injected current alone would rise beyond both states (at
+  the longer one light would head for a photocurrent neither state has);
+  densities and current then glide to the new state with the bands. The map is
+  computed in a worker too.
 - The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on
   screen, shown as real time), particles and currents (0.25× … 4×) and
-  "Adjust automatically" (keeps the main time on screen between 0.15 and 2 s,
-  never during a running process). Per simulation, stored locally, not in the
-  link.
+  "Adjust automatically" (keeps the main time on screen between 0.15 and 2 s;
+  a running process nobody touches keeps its ratio, and a change that replaces
+  it speeds the new one up only when that would take too long, never slows it
+  down, so that the ratio does not jump back and forth while dragging). Per
+  simulation, stored locally, not in the link.
 - Pause stops everything that moves by itself; a slider in pause starts the
   process at 0 and stays there. Lens (also n_i, the occupancy and the
   diffusion lengths), read head, badges and the computed widths (w, w_B) show
@@ -405,6 +444,12 @@ in I_D stands instead.
   the lens goes under 9rem of bench on the phone upright; sideways the
   dimension row under 14rem, the badges under 10.5rem and, with the guide
   open, the sources under 15rem, so that device and lens stay in the picture.
+  In a low window from 600px on, the benches of the iPad and the desktop give
+  way too (`benchYields`), by the height their rows need (a sum of rem and px):
+  first the dimension row, then the badges, then the lens with its tabs, last
+  the padding of the guide card; the sources always stay in the picture. In
+  the environment column the °C go first, then the bulb of the thermometer; its
+  track shrinks down to 72px and never lies on the tiles.
 - No step ever scrolls the page or the bench: device, lens and the guide card
   shrink before anything overflows (checked down to 500px window height),
   and the bench clips as a last resort.

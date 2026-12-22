@@ -173,6 +173,8 @@ export const QUANTITIES = {
   NLT: q('N_L', 'N_L', DENS),
   NVT: q('N_V', 'N_V', DENS),
   kT: q('kT', 'kT', one('eV')),
+  WLF: q('W_L-W_F', 'W_L − W_F', one('eV')),
+  WFV: q('W_F-W_V', 'W_F − W_V', one('eV')),
   Nside: q('N', 'N', DENS),
   pn0: q('p_{n0}', 'p_n0', DENS),
   np0: q('n_{p0}', 'n_p0', DENS),

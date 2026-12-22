@@ -13,30 +13,37 @@ import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore, type LabelSpot, type MapColor } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params, SimUI } from '@/sims/types'
 
-type AxisDef = AxisCore & { key: string; label: string; short: string; sym: string; text: (v: number) => string }
+type AxisDef = AxisCore & { key: string; name: string; label: string; short: string; sym: string; text: (v: number) => string }
 
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   const core = axisCore(sim, key, other)
   if (sim === 'bipolar' && key === 'UBC') {
-    return { ...core, key, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', sym: 'U_BC', text: (v) => `${formatNumber(sign * v)} V` }
+    return { ...core, key, name: `${m.axis.voltage} U_BC`, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', sym: 'U_BC', text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
   const q = shownQuantity(sp.quantity, sign < 0)
-  const short = `${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
-  const label = `${m.quantityNames[q] ?? key} ${short}`
-  return { ...core, key, label, short, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
+  const name = `${m.quantityNames[q] ?? key} ${QUANTITIES[q].text}`
+  const unit = fieldUnit(sp).unit
+  return { ...core, key, name, label: `${name} in ${unit}`, short: `${QUANTITIES[q].text} in ${unit}`, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
-
-const NEUTRAL = new Set(['exhaustion', 'equilibrium', 'ideal', 'active', 'saturation', 'ohm'])
-const BREAKDOWN = new Set(['zener', 'zenerAvalanche', 'avalanche', 'thermal', 'punch', 'subDiode'])
+function blank(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D): { W: number; H: number; dpr: number } {
+  const dpr = window.devicePixelRatio || 1
+  // The border of the box makes the canvas lower than `size.H`; a scaled picture would blur the edges.
+  const W = cv.clientWidth
+  const H = cv.clientHeight
+  cv.width = Math.round(W * dpr)
+  cv.height = Math.round(H * dpr)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  return { W, H, dpr }
+}
 
 export function MapPanel({ ui, axes, setAxes, params, setParams, constants, detected }: { ui: SimUI<unknown>; axes: [string, string]; setAxes: (a: [string, string]) => void; params: Params; setParams: (p: Params, o?: { commit?: boolean }) => void; constants: Constants; detected: Detected }) {
   const sim = ui.sim
@@ -68,12 +75,13 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   }, [gridKey])
 
   const canvas = useRef<HTMLCanvasElement>(null)
+  const names = useRef<HTMLCanvasElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ W: 300, H: 260 })
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(() => setSize({ W: el.clientWidth, H: Math.max(220, Math.min(420, el.clientWidth * 0.85)) }))
+    const ro = new ResizeObserver(() => setSize({ W: el.clientWidth, H: Math.round(Math.max(220, Math.min(420, el.clientWidth * 0.85))) }))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -85,53 +93,52 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   }, [])
   const cells = useMemo(() => grid?.cells ?? [], [grid])
   const labelOf = useCallback((k: string) => (k === FORBIDDEN ? m.mapForbidden : (m.effects[`${sim}.${k}`]?.title ?? k)), [sim])
-  const keys = useMemo(() => Array.from(new Set(cells.filter(Boolean))), [cells])
   useEffect(() => {
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
-    const dpr = window.devicePixelRatio || 1
-    cv.width = size.W * dpr
-    cv.height = size.H * dpr
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const { W, H, dpr } = blank(cv, ctx)
     const pal = readPalette()
-    ctx.clearRect(0, 0, size.W, size.H)
-    const cw = size.W / NX
-    const ch = size.H / NY
-    const others = [alpha(pal.lime, 0.24), alpha(pal.field, 0.26), alpha(pal.fermi, 0.28)]
-    const plain = keys.filter((x) => !NEUTRAL.has(x) && !BREAKDOWN.has(x) && x !== FORBIDDEN)
-    const color = (k: string) => (NEUTRAL.has(k) ? alpha(pal.ring, 0.22) : BREAKDOWN.has(k) ? alpha(pal.ho, 0.3) : others[plain.indexOf(k) % 3])
+    const xs = cellEdges(NX, cv.width).map((x) => x / dpr)
+    const ys = cellEdges(NY, cv.height).map((y) => y / dpr)
+    const fills: Record<MapColor, string> = {
+      neutral: alpha(pal.ring, 0.22),
+      breakdown: alpha(pal.ho, 0.3),
+      lime: alpha(pal.lime, 0.24),
+      teal: alpha(pal.field, 0.26),
+      violet: alpha(pal.fermi, 0.28),
+      blue: alpha(pal.el, 0.28),
+    }
     for (let i = 0; i < cells.length; i++) {
       const k = cells[i]
       if (!k) continue
       const ix = i % NX
       const iy = Math.floor(i / NX)
+      const [x0, x1, y0, y1] = [xs[ix], xs[ix + 1], ys[NY - 1 - iy], ys[NY - iy]]
       if (k === FORBIDDEN) {
-        const x0 = ix * cw
-        const y0 = size.H - (iy + 1) * ch
         ctx.save()
         ctx.beginPath()
-        ctx.rect(x0, y0, cw + 0.5, ch + 0.5)
+        ctx.rect(x0, y0, x1 - x0, y1 - y0)
         ctx.clip()
         ctx.strokeStyle = alpha(pal.mutedFg, 0.3)
         ctx.lineWidth = 1
         ctx.beginPath()
-        for (let d = -size.H; d < size.W; d += 7) {
-          if (d + size.H < x0 - 1 || d > x0 + cw + 1 + size.H) continue
-          ctx.moveTo(d, size.H)
-          ctx.lineTo(d + size.H, 0)
+        for (let d = -H; d < W; d += 7) {
+          if (d + H < x0 - 1 || d > x1 + 1 + H) continue
+          ctx.moveTo(d, H)
+          ctx.lineTo(d + H, 0)
         }
         ctx.stroke()
         ctx.restore()
         continue
       }
-      ctx.fillStyle = color(k)
-      ctx.fillRect(ix * cw, size.H - (iy + 1) * ch, cw + 0.5, ch + 0.5)
+      ctx.fillStyle = fills[CASE_COLORS[sim][k]]
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
       if (k === 'avalanche') {
         ctx.strokeStyle = alpha(pal.ho, 0.5)
         ctx.beginPath()
-        ctx.moveTo(ix * cw, size.H - iy * ch)
-        ctx.lineTo((ix + 1) * cw, size.H - (iy + 1) * ch)
+        ctx.moveTo(x0, y1)
+        ctx.lineTo(x1, y0)
         ctx.stroke()
       }
     }
@@ -140,30 +147,41 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     for (let i = 0; i < cells.length; i++) {
       const ix = i % NX
       const iy = Math.floor(i / NX)
+      const [x0, x1, y0, y1] = [xs[ix], xs[ix + 1], ys[NY - 1 - iy], ys[NY - iy]]
       if (ix < NX - 1 && cells[i] !== cells[i + 1]) {
         ctx.beginPath()
-        ctx.moveTo((ix + 1) * cw, size.H - iy * ch)
-        ctx.lineTo((ix + 1) * cw, size.H - (iy + 1) * ch)
+        ctx.moveTo(x1, y1)
+        ctx.lineTo(x1, y0)
         ctx.stroke()
       }
       if (iy < NY - 1 && cells[i] !== cells[i + NX]) {
         ctx.beginPath()
-        ctx.moveTo(ix * cw, size.H - (iy + 1) * ch)
-        ctx.lineTo((ix + 1) * cw, size.H - (iy + 1) * ch)
+        ctx.moveTo(x0, y0)
+        ctx.lineTo(x1, y0)
         ctx.stroke()
       }
     }
+  }, [cells, size, sim, theme])
+
+  const px = ax.toPos(ax.get(params), constants, mat)
+  const py = ay.toPos(ay.get(params), constants, mat)
+  const placed = useRef<{ cells: string[]; W: number; H: number; spots: LabelSpot[] } | null>(null)
+  useEffect(() => {
+    const cv = names.current
+    const ctx = cv?.getContext('2d')
+    if (!cv || !ctx) return
+    const { W, H } = blank(cv, ctx)
+    const pal = readPalette()
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
-    for (const spot of labelSpots(cells, NX, NY, cw, ch, (k) => ctx.measureText(labelOf(k)).width, 7)) {
-      const half = spot.vertical ? { w: 7, h: spot.tw / 2 } : { w: spot.tw / 2, h: 7 }
-      const r = { x0: spot.x - half.w, y0: size.H - spot.y - half.h, x1: spot.x + half.w, y1: size.H - spot.y + half.h }
-      if (placed.some((q) => r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1)) continue
-      placed.push(r)
+    const last = placed.current
+    const before = last && last.cells === cells && last.W === W && last.H === H ? last.spots : []
+    const spots = labelSpots(cells, NX, NY, W / NX, H / NY, (k) => ctx.measureText(labelOf(k)).width, 7, { x: px * W, y: py * H, r: 9 }, before)
+    placed.current = { cells, W, H, spots }
+    for (const spot of spots) {
       ctx.save()
-      ctx.translate(spot.x, size.H - spot.y)
+      ctx.translate(spot.x, H - spot.y)
       if (spot.vertical) ctx.rotate(-Math.PI / 2)
       ctx.lineWidth = 3
       ctx.strokeStyle = pal.bg
@@ -172,10 +190,8 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       ctx.fillText(labelOf(spot.key), 0, 0)
       ctx.restore()
     }
-  }, [cells, keys, size, sim, theme, labelOf])
+  }, [cells, size, theme, labelOf, px, py])
 
-  const px = ax.toPos(ax.get(params), constants, mat)
-  const py = ay.toPos(ay.get(params), constants, mat)
   // The pointer that drags: a second finger must not.
   const dragging = useRef<number | null>(null)
   const setFrom = (e: PointerEvent) => {
@@ -264,11 +280,12 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
           onPointerCancel={drop}
           onLostPointerCapture={drop}
         />
+        <canvas ref={names} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         <div
           role="slider"
           tabIndex={0}
           aria-label={m.mapPoint}
-          aria-valuetext={plainSub(`${ax.label} ${ax.text(ax.get(params))}, ${ay.label} ${ay.text(ay.get(params))}`)}
+          aria-valuetext={plainSub(`${ax.name} ${ax.text(ax.get(params))}, ${ay.name} ${ay.text(ay.get(params))}`)}
           aria-valuenow={Math.round(px * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
