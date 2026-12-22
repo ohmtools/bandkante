@@ -218,9 +218,11 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   jArr[0] = start ? start.j : from.j
   sigma[0] = start?.sigma ?? from.sigma
   const first = mean(cur)
-  const v0 = q * (from.vn + from.vp)
+  // Mitten in einem anderen Vorgang sind Tempo und Beweglichkeit noch nicht die von `from`: das Tempo
+  // j/σ aus dem gezeigten Stand, und der Überschuss trägt nie mehr als alles (sonst flösse j rückwärts)
+  const mu0 = Math.min(q * (from.mun + from.mup), first > 0 ? sigma[0] / first : Infinity)
+  const v0 = start && sigma[0] > 0 ? (mu0 * jArr[0]) / sigma[0] : q * (from.vn + from.vp)
   const v1 = q * (to.vn + to.vp)
-  const mu0 = q * (from.mun + from.mup)
   const mu1 = q * (to.mun + to.mup)
   const dark = { j0: jArr[0] - first * v0, j1: to.jDriftN + to.jDriftP, sigma0: sigma[0] - first * mu0, sigma1: q * (to.eq.n * to.mun + to.eq.p * to.mup) }
   const tau = Math.max(from.tau, to.tau)

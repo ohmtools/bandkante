@@ -520,6 +520,28 @@ describe('Steigt die Spannung am Übergang', () => {
   })
 })
 
+describe('Licht', () => {
+  it('am pn-Übergang entsteht die Dichte im Lichtkegel, auch wenn der Photostrom U_j um einige mV hebt', () => {
+    const [a, b] = [{ U: 0 }, { U: 0, light: 1 }].map((p) => junctionUI.evaluate({ ...junctionUI.initial, ...p }, C))
+    expect(b.Uj).toBeGreaterThan(a.Uj + 1e-3)
+    const tr = computeStored({ sim: 'junction', from: a.params, to: b.params, constants: C })!
+    const p = makeProcess(junctionUI.frame(a), junctionUI.frame(b), junctionUI.tauMain(b), { transient: tr, regions: junctionUI.stored!.regions(b) })
+    const f = shownFrame(p, 0.05 * p.duration)
+    const i = Math.round(0.9 * f.zones[0].u1 * (f.u.length - 1))
+    expect(f.n[i] / p.to.n[i]).toBeGreaterThan(0.1)
+  })
+  it('Halbleiter: geht es aus, während U noch steigt, fließt j nie rückwärts', () => {
+    const [a, b, c] = [{ U: 0, light: 1 }, { U: 10, light: 1 }, { U: 10, light: 0 }].map((p) => crystalUI.evaluate({ ...crystalUI.initial, ...p }, C))
+    const p1 = makeProcess(crystalUI.frame(a), crystalUI.frame(b), crystalUI.tauMain(b))
+    const t = 0.05 * p1.duration
+    const regions = crystalUI.stored!.regions(c)
+    const start = nextStart(p1, t, crystalUI.stored!.regions(b), regions)
+    const tr = computeStored({ sim: 'crystal', from: b.params, to: c.params, constants: C, start })!
+    const p2 = makeProcess(shownFrame(p1, t), crystalUI.frame(c), crystalUI.tauMain(c), { transient: tr, regions })
+    for (let k = 0; k <= 50; k++) expect(shownScalar(p2, 'j', (k / 50) * p2.duration), String(k)).toBeGreaterThan(0)
+  })
+})
+
 describe('Wandert ein Rand, bleibt das Bild an ihm gerade', () => {
   it('neben der RLZ sind Bänder und Potential eben, wie Feld und Ladung', () => {
     const pn = (U: number) => junctionFrame(evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e16, ND: 1e16, U }, C))

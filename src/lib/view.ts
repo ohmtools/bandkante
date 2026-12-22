@@ -103,7 +103,7 @@ export function crystalFrame(s: CrystalState): Frame {
 }
 
 export function junctionFrame(s: JunctionState): Frame {
-  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, Uj: s.Uj, w: s.w, glow: glowStrength(s), lambda: s.lambda, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, Ln: s.p.L / s.p.wNeutral, Lp: s.n.L / s.n.wNeutral })
+  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, U: s.params.U, Uj: s.Uj, w: s.w, glow: glowStrength(s), lambda: s.lambda, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, Ln: s.p.L / s.p.wNeutral, Lp: s.n.L / s.n.wNeutral })
 }
 
 export function bipolarFrame(s: BipolarState): Frame {

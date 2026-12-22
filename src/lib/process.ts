@@ -72,9 +72,10 @@ const excessOf = (density: number, minor: number, minor0: number) => (density >=
 /**
  * Steigt die Spannung am Übergang, steht am Rand der RLZ in der gespeicherten Lösung von Anfang an die
  * neue Dichte, während die Bänder noch gleiten: W_Fp (W_Fn) stürzte um q·ΔU ab. Die gezeigte Dichte eilt
- * dem gleitenden Bild daher nie voraus.
+ * dem gleitenden Bild daher nie voraus. Nur, wenn die angelegte Spannung steigt: Licht hebt U_j über den
+ * Photostrom in R_V auch um einige mV, seine Dichte entsteht aber im Lichtkegel und breitet sich aus.
  */
-const opens = (p: Process) => p.to.scalars.Uj > p.from.scalars.Uj + 1e-3
+const opens = (p: Process) => p.to.scalars.U > p.from.scalars.U + 1e-3 && p.to.scalars.Uj > p.from.scalars.Uj + 1e-3
 
 /** Anteil am Ende eines Vorgangs, in dem die gespeicherte Lösung (logarithmisch) in den Endzustand übergeht */
 const BLEND = 0.15
