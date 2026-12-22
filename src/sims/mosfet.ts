@@ -251,7 +251,9 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const satY: number[] = []
       let lo = 0
       let hi = 0
-      const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
+      let least = Infinity
+      // no 0 on a logarithmic axis: at U_DS = 0 the curve leaves the chart
+      const show = (v: number) => (log ? Math.abs(v) || Number.MIN_VALUE : v)
       // Finer around the zero crossing; with the operating point, so that it lies on the curve.
       const udss = Array.from({ length: 61 }, (_, i) => -1 + (6 * i) / 60)
       for (let i = -17; i <= 17; i++) udss.push(i * 0.02)
@@ -270,6 +272,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           ys.push(show(st.ID))
           lo = Math.min(lo, st.ID)
           hi = Math.max(hi, st.ID)
+          if (UDS !== 0 && st.ID !== 0) least = Math.min(least, Math.abs(st.ID))
         }
         series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
       }
@@ -287,10 +290,10 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, min: -1, max: 5 },
         // The substrate diode may leave the picture, or it would flatten the curves.
         y: log
-          ? { label: `${m.axis.drainCurrent} |I_D| in A/µm`, log: true }
+          ? { label: `${m.axis.drainCurrent} |I_D| in A/µm`, log: true, min: Number.isFinite(least) ? least : undefined }
           : { label: `${m.axis.drainCurrent} ${sg > 0 ? 'I_D' : '−I_D'} in A/µm`, min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
         series,
-        point: { x: prm.UDS, y: show(s.ID) },
+        point: { x: prm.UDS, y: log ? Math.abs(s.ID) : s.ID },
         scaleToggle: true,
         description: m.chartDescription(name, `U_DS = ${fmtQ(sg * prm.UDS, 'UDS')}, I_D = ${fmtQ(sg * s.ID, 'ID')}`),
       }

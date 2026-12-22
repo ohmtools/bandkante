@@ -1427,6 +1427,24 @@ describe('MOSFET: marks, charts and formulas', () => {
     expect(none).not.toContain('10⁻³⁰⁰')
   })
 
+  it('output characteristics, logarithmic: small currents keep their value, the zero at U_DS = 0 leaves the chart without stretching the axis', () => {
+    const cold = { T: 250, UGS: -2 }
+    const spec = chart('output', cold, true)
+    const i = spec.series[2].x.findIndex((v) => Math.abs(v - 1) < 1e-9)
+    expect(at({ ...cold, UDS: 1 }).ID).toBeLessThan(1e-23)
+    expectRel(spec.series[2].y[i], at({ ...cold, UDS: 1 }).ID, 1e-6)
+    expect(spec.point!.y).toBe(at(cold).ID)
+    for (const UDS of [0, 1]) {
+      const { series, y, point } = chart('output', { UDS }, true)
+      expect(point!.y).toBe(at({ UDS }).ID)
+      expect(y.min).toBeGreaterThan(1e-9)
+      expect(series[2].y[series[2].x.indexOf(0)]).toBeLessThan(1e-300)
+      const drawn = renderToStaticMarkup(createElement(Chart, { spec: chart('output', { UDS }, true) }))
+      expect(drawn).toContain('10⁻⁶')
+      expect(drawn).not.toMatch(/10⁻[¹²³]/)
+    }
+  })
+
   it('C(V): the operating point is exact and lies on the curve', () => {
     for (const p of [{ UGS: 0.419 }, { NA: 1e15, T: 250, UGS: 0.354 }, { type: 'pfet' as const, UGS: 0.419, UBS: 0.2 }]) {
       const spec = chart('cv', p)

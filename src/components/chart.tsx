@@ -86,7 +86,7 @@ export function Chart({ spec, shadows: ownShadows = [], height = 190, className 
   let x1 = spec.x.max ?? (xs.length ? Math.max(...xs) : 1)
   let y0 = spec.y.min ?? (ys.length ? Math.min(...ys) : 0)
   let y1 = spec.y.max ?? (ys.length ? Math.max(...ys) : 1)
-  if (spec.point) {
+  if (spec.point && !(yLog && spec.point.y <= 0)) {
     y0 = Math.min(y0, spec.point.y)
     y1 = Math.max(y1, spec.point.y)
   }
