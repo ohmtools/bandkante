@@ -1,5 +1,3 @@
-// Web Worker für die schweren Rechnungen: gespeicherte Lösungen der Vorgänge (bis ~0,4 s) und die
-// Landkarte (1536 Zellen). So bleiben Regler, Bild und Teilchen flüssig, während gerechnet wird.
 import { computeMap, type MapJob } from '@/lib/mapgrid'
 import { computeStored, transferables, type StoredJob } from '@/lib/stored'
 
@@ -10,7 +8,6 @@ export type WorkerOut =
 
 const ctx = self as unknown as { postMessage: (m: WorkerOut, t?: Transferable[]) => void; onmessage: ((e: MessageEvent<WorkerIn>) => void) | null }
 
-// Nur die jüngste Karte zählt: ein neuer Auftrag bricht die laufende ab
 let mapId = -1
 
 ctx.onmessage = (e) => {

@@ -48,7 +48,6 @@ export const UIS: Record<Sim, SimUI<unknown>> = {
 
 const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Record<Sim, Params>
 
-// Was auf dem Gerät gemerkt ist: beim Start gelesen und wenn ein anderer Tab es ändert
 const loadConstants = () => validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
 const loadShadows = () => {
   const st = load<Record<string, unknown>>('shadows', {}, isRecord)
@@ -57,7 +56,7 @@ const loadShadows = () => {
 
 type PanelKey = 'measure' | 'map' | 'guide'
 
-/** Knopf im Header; wächst auf dem Telefon nicht mit der Schrift, sonst ragten die letzten hinaus */
+/** On a phone it does not grow with the font size, or the last buttons would stick out. */
 function HeaderButton({ label, onClick, pressed, children }: { label: string; onClick: () => void; pressed?: boolean; children: React.ReactNode }) {
   return (
     <Tooltip>
@@ -94,18 +93,11 @@ const SIM_SHORT: Record<Sim, () => string> = {
   mosfet: () => m.simMosfet,
 }
 
-// Gemerktes Tempo nur in den Bereichen der Regler: eine Zeitlupe von 0 teilte die Uhr durch 0
+// A stored slow motion of 0 would make the clock divide by 0.
 const inRange = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi
 const isTempo = (v: unknown): v is Tempo =>
   isRecord(v) && inRange(v.slow, 1, 1e13) && inRange(v.step, 0.01, 1) && inRange(v.particles, 0.25, 4) && typeof v.auto === 'boolean'
 
-/**
- * Wie knapp die Zeitsteuerung im Header steht (`TimeLevel`): alles, die Geschwindigkeit nur mit dem
- * Verhältnis, ohne Schritte (dann im Popover), gemessen an dem, was die eine Zeile neben Logo, Tabs und
- * Knöpfen übrig lässt. Quer (niedrig) weicht zuerst der Name neben dem Logo (BrandName); hält die Zeile
- * sie dann nicht samt ihren Schritten (ein iPhone Pro quer), steht sie oben in der Werkbank neben dem
- * Aufbau (3), wo sie mehr Platz hat.
- */
 function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: boolean): TimeLevel {
   const [level, setLevel] = useState<TimeLevel>(0)
   useLayoutEffect(() => {
@@ -120,14 +112,14 @@ function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: bo
       const gap = parseFloat(st.columnGap) || 0
       const inner = parseFloat(getComputedStyle(actions).columnGap) || 0
       const content = row.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)
-      // Quer gibt der Name nach, sonst behält die Marke ihre Breite (die Shell bricht dort die Tabs um)
+      // Sideways the name gives way (BrandName), so only the logo counts.
       const brandWidth = short ? (brand.firstElementChild?.getBoundingClientRect().width ?? 0) : brand.offsetWidth
-      // die Tabs mit dem Strich davor, auch wenn die Shell sie gerade in eine zweite Zeile gesetzt hat
-      // (`offsetWidth`: in `scrollWidth` zählte der gleitende Balken der Auswahl, siehe index.css)
+      // Their own width: the shell may just have moved them to a second row. Not `scrollWidth`, which
+      // counts the sliding indicator (index.css).
       const tabs = row.parentElement?.querySelector<HTMLElement>('[role=tablist]')
       const views = tabs ? tabs.offsetWidth + 1 + 2 * gap : 0
-      // die Zeitsteuerung und der Strich danach (1 px, mx-1), je mit dem Abstand der Knöpfe
-      const own = 9 + 2 * inner
+      const dividerWithMargins = 9
+      const own = dividerWithMargins + 2 * inner
       const shown = slot.childElementCount > 0
       const others = actions.getBoundingClientRect().width - (shown ? slot.getBoundingClientRect().width + own : 0)
       const hang = -parseFloat(getComputedStyle(actions).marginRight)
@@ -147,19 +139,14 @@ export default function App() {
   const installPrompt = useInstallPrompt()
   const step = useStep()
 
-  // Start: aus dem Link oder dem Ausgangszustand
   const [boot] = useState(() => {
     const link = fromHash(window.location.hash, INITIALS)
     const stored = loadConstants()
-    // Die Adresse trägt immer alle Parameter: nach dem Neuladen (auch beim Sprachwechsel) ist es der
-    // eigene Link mit den gemerkten Konstanten. Nur ein Link mit anderen Konstanten ist fremd.
     const foreign = link !== null && link.hasParams && !sameChanges(link.constants, stored)
     return { link, stored, foreign }
   })
   const [sim, setSim] = useState<Sim>(boot.link?.sim ?? load('sim', 'junction', (v): v is Sim => SIMS.includes(v as Sim)))
-  // Die gewünschten Einstellungen; was davon gilt, leitet `params` unten ab. Die Adresse trägt nur die
-  // sichtbare Simulation: die anderen drei merkt sich der Tab, damit ein Neuladen (Sprache, neue
-  // Fassung, eingefügter Link) sie nicht zurücksetzt. Ohne Link beginnt alles beim Ausgangszustand.
+  // The address holds only the simulation shown; the tab remembers the other three, or a reload would reset them.
   const [paramsBy, setParamsBy] = useState<Record<Sim, Params>>(() => {
     const link = boot.link
     if (!link) return INITIALS
@@ -168,7 +155,6 @@ export default function App() {
     const others = SIMS.map((s) => [s, validParams(s, isRecord(kept[s]) ? kept[s] : {}, c, INITIALS[s])])
     return { ...Object.fromEntries(others), [link.sim]: link.params }
   })
-  // Hat ein Link Parameter, gelten genau seine Konstanten; die lokal gemerkten bleiben unberührt
   const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.foreign && boot.link ? boot.link.constants : null)
   const [storedConstants, setStoredConstants] = useState<Record<string, number>>(boot.stored)
   const constantChanges = linkConstants ?? storedConstants
@@ -198,19 +184,17 @@ export default function App() {
     const st = load<Record<string, unknown>>('tempo', {}, (v): v is Record<string, unknown> => isRecord(v))
     return Object.fromEntries(SIMS.map((s) => [s, isTempo(st[s]) ? st[s] : DEFAULT_TEMPO[s]])) as Record<Sim, Tempo>
   })
-  // Schatten je Simulation, lokal gemerkt
   const [shadowsBy, setShadowsBy] = useState<Record<Sim, Shadow[]>>(loadShadows)
   const setShadows = (list: Shadow[]) => {
     const next = { ...shadowsBy, [sim]: list }
     setShadowsBy(next)
     save('shadows', next)
   }
-  // Schatten und Konstanten folgen den anderen Tabs: jeder schreibt sie ganz und löschte sonst, was ein
-  // anderer inzwischen geändert hat. Gespeichert wird darum nur beim Ändern, nie nach dem Lesen.
+  // Each tab writes shadows and constants whole: they follow the other tabs and are saved only on a
+  // change, never in an effect, or a tab would delete what another one has just added.
   useEffect(() => onOtherTab(['shadows'], () => setShadowsBy(loadShadows())), [])
   useEffect(() => onOtherTab(['constants'], () => setStoredConstants(loadConstants())), [])
-  // Nur für diese Sitzung: Achsen der Landkarte, linear/log je Diagramm und der Schritt der Anleitung;
-  // die Seitenleisten bauen sich beim Schließen, Ersetzen und Drehen ab
+  // Kept here: the panels unmount when they close, are replaced or the device is turned.
   const [axesBy, setAxesBy] = useState<Partial<Record<Sim, [string, string]>>>({})
   const [logBy, setLogBy] = useState<Partial<Record<Sim, Record<string, boolean>>>>({})
   const [guideStepBy, setGuideStepBy] = useState<Partial<Record<Sim, number>>>({})
@@ -219,8 +203,6 @@ export default function App() {
   useEffect(() => save('tempo', tempoBy), [tempoBy])
   useEffect(() => save('sim', sim), [sim])
 
-  // Seitenleisten: ab 1600 px zwei nebeneinander, sonst eine (usePanels); beim ersten Start die Messung
-  // (auf dem Telefon und hochkant wäre sie eine Seite oder ein Blatt über der Werkbank: dort zu)
   const panels = usePanels<PanelKey>({
     initial: load<PanelKey[]>('panels', step === 'wide' ? ['measure'] : [], (v): v is PanelKey[] => Array.isArray(v) && v.every((k) => k === 'measure' || k === 'map' || k === 'guide')),
     max: 2,
@@ -229,16 +211,13 @@ export default function App() {
   const isOpen = panels.isOpen
   const togglePanel = panels.toggle
   const settingsArea = useArea()
-  // Schmal und hochkant sind die Einstellungen eine Seite: eine Seitenleiste darunter (aus deren Formel
-  // man eine Konstante angetippt hat) stünde als Blatt davor oder teilte sich den Bildschirm mit ihr. Sie
-  // tritt zurück, bis die Einstellungen zu sind.
+  // Unless wide, the settings are a page: an open panel would lie over it as a sheet or share the screen with it.
   const covered = settingsArea.open && step !== 'wide'
 
-  // Was gilt: die gewünschte Einstellung innerhalb der Grenzen, die mit den Konstanten wandern. Gemerkt
-  // bleibt der Wunsch: beim Tippen einer Konstante (5000 über 5 und 50) kommt er mit ihr zurück.
+  // The limits move with the constants. The wish is kept, so it returns after passing values while a
+  // constant is typed (5, 50, 5000).
   const params = useMemo(() => sanitize(sim, paramsBy[sim], constants, INITIALS[sim]), [sim, paramsBy, constants])
   const ui = UIS[sim]
-  // Jede Änderung höchstens bis an die Grenzen der Regler (src/lib/limits.ts); dort ein Hinweis, warum
   const setParams = useCallback(
     (patch: Params) => {
       if (Object.keys(patch).length === 0) return
@@ -246,7 +225,7 @@ export default function App() {
         const prev = sanitize(sim, all[sim], constants, INITIALS[sim])
         const next = restrict(sim, prev, patch, constants)
         const wanted = { ...prev, ...patch }
-        // auch Spannungen, die eine Auswahl (Material) mitzieht
+        // All of `wanted`: a choice (the material) can also move voltages.
         if (Object.keys(wanted).some((k) => next[k] !== wanted[k])) {
           const why = violatedLimits(sim, wanted, constants)[0]
           if (why) queueMicrotask(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
@@ -256,8 +235,7 @@ export default function App() {
     },
     [sim, constants],
   )
-  // Zählt, was von Hand geändert wird (Regler, Landkarte, Zurücksetzen, Voreinstellung, Schatten): die
-  // Anleitung bricht dann ihr Gleiten ab, statt es zu überschreiben
+  // Counts changes made by hand: the guide then stops its glide instead of overwriting them.
   const edits = useRef(0)
   const editParams = useCallback(
     (patch: Params) => {
@@ -268,10 +246,8 @@ export default function App() {
     [setParams],
   )
 
-  // Zustand in der Adresse, ohne neuen Eintrag im Verlauf. Gedrosselt: beim Ziehen änderte sie sich
-  // 60-mal je Sekunde, Safari wirft nach 100 Aufrufen in kurzer Zeit einen Fehler. Daneben für diesen
-  // Tab alle vier Simulationen. Steht dort schon ein anderer Link (eingefügt, Zurück), lädt die Seite
-  // gerade neu (main.tsx): ihn nicht mit dem alten Zustand überschreiben.
+  // Throttled: Safari throws after 100 calls in a short time. A hash that is not ours is another link
+  // just pasted: main.tsx is reloading for it, so leave it alone.
   const ownHash = useRef(window.location.hash)
   useEffect(() => {
     const hash = toHash(sim, params, lensBy[sim], constantChanges)
@@ -282,7 +258,7 @@ export default function App() {
           ownHash.current = window.location.hash
         }
       } catch {
-        /* zu viele Aufrufe: der nächste Stand schreibt sie */
+        // Too many calls: the next state writes the address.
       }
       save('params', Object.fromEntries(SIMS.map((s) => [s, sanitize(s, paramsBy[s], constants, INITIALS[s])])), tabStore)
     }, 250)
@@ -299,7 +275,6 @@ export default function App() {
     }
   }, [sim, params, lensBy, constantChanges])
 
-  // Eine Voreinstellung ersetzt alle Parameter der Simulation
   const applyPreset = useCallback(
     (p: Params) => {
       edits.current++
@@ -308,7 +283,6 @@ export default function App() {
     [sim],
   )
   const reset = useCallback(() => applyPreset(INITIALS[sim]), [applyPreset, sim])
-  // Ein Schatten bringt seine Konstanten mit: beides in einem Schritt, geprüft wird mit ihnen
   const applyShadow = useCallback(
     (s: Shadow) => {
       applyPreset(s.params)
@@ -317,7 +291,6 @@ export default function App() {
     [applyPreset, constantChanges, setConstantChanges],
   )
 
-  // Warnungen der Konstanten
   const changedKeys = changed(constants)
   const warnValues = valueWarnings(constants)
   const warnModel = useMemo(() => modelWarnings(sim, params, constants), [sim, params, constants])
@@ -365,22 +338,15 @@ export default function App() {
     ],
     [installPrompt, constants, constantChanges, setConstantChanges, warnModel, focusConstant, changedKeys.length, unreliable],
   )
-  // Kurze Namen auf dem Telefon (Tabs in der Leiste unten), quer (der Header legt dort weniger in jeden
-  // Teil) und sonst unter 1112 px: die eine Zeile des Headers hielte neben Zeitsteuerung, Status und
-  // Knöpfen die Tabs nicht (Englisch, mit „Constants changed“), auf dem iPad hochkant auch ohne. Beim
-  // Drehen bleiben die Namen dieselben
   const short = useMedia(SHORT_QUERY)
+  // Below this the one row of the header cannot hold the full names next to time, status and buttons (longest in English).
   const tight = useMedia('(width < 1112px)')
-  // breit, aber niedrig (iPad mini quer unter Safaris Leisten): Seitenleisten, die Werkbank aber wie
-  // auf dem Telefon quer. Die Zeitsteuerung steht breit und quer im Header (auf dem Telefon quer wie
-  // auf dem Desktop), hochkant oben rechts in der Werkbank.
   const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
   const timeInHeader = step === 'wide' || short
   const timeLevel = useHeaderTimeLevel(timeSlot, timeInHeader, short)
   const shortNames = step === 'narrow' || short || tight
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 
-  // Unter 1440 px nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
   const statusText = unreliable ? m.unreliable : m.constantsChanged
   const statusChip = changedKeys.length > 0 && (
     <Tooltip>
@@ -439,7 +405,6 @@ export default function App() {
               <MapIcon />
             </HeaderButton>
             {step === 'wide' ? (
-              // unter 1440 px nur das Symbol: der Name steht dann im Tooltip (DESIGN.md)
               <Tooltip>
                 <TooltipTrigger
                   render={
@@ -459,7 +424,7 @@ export default function App() {
             <HeaderButton
               label={m.settings}
               onClick={() => {
-                // über das Zahnrad ohne Ziel: sonst sprang der Abschnitt Konstanten zur zuletzt gezeigten
+                // Without a target, or the constants would jump to the one shown last.
                 setFocusConstant(null)
                 settingsArea.toggle()
               }}
@@ -486,7 +451,7 @@ export default function App() {
           onReset={reset}
           openConstant={(k) => openConstants(k)}
           timeSlot={timeInHeader && timeLevel < 3 ? timeSlot : null}
-          timeLevel={timeLevel < 3 ? (timeLevel as 0 | 1 | 2) : 0}
+          timeLevel={timeLevel < 3 ? (timeLevel as Exclude<TimeLevel, 3>) : 0}
           shadows={shadowsBy[sim]}
           setShadows={setShadows}
           applyShadow={applyShadow}
@@ -516,8 +481,6 @@ export default function App() {
               <Panel open={isOpen('map') && !covered} onClose={() => panels.hide('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
               </Panel>
-              {/* Breit steht die Anleitung in der Seitenleiste; sonst als Karte über dem Bauelement, damit
-                  die Werkbank sichtbar und bedienbar bleibt */}
               <Panel open={isOpen('guide') && step === 'wide'} onClose={() => panels.hide('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} />
               </Panel>

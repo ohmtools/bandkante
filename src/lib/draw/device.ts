@@ -1,6 +1,3 @@
-// Das Bauelement auf Canvas: Gebiete, Ionen, Licht, Leuchten, Teilchen, Lesekopf. Neutrale Gebiete
-// haben die Fläche ihrer Majorität (p orange, n blau) und zeigen die Ionen blass (30 %); in der RLZ
-// fehlt die Fläche, die Ionen stehen voll da.
 import { alpha, drawDot, drawDots, drawFlashes, drawIon, drawReadhead, drawSymbol, roundRect, symbolWidth, type Palette } from '@/lib/draw/common'
 import type { DrawnZone, Frame } from '@/lib/frame'
 import { home, type Dot, type Flash } from '@/lib/particles'
@@ -13,17 +10,13 @@ export type DeviceScene = {
   frame: Frame
   dots: Dot[]
   flashes: Flash[]
-  /** Ionen je Gebiet: welche Art an welcher Stelle (u des Übergangs für die RLZ) */
   ions: (zone: DrawnZone, u: number) => 'A' | 'D' | 'N' | null
-  /** Licht: Mitte und halbe Breite in u, Stärke 0…1 */
-  /** Lichtkegel: Lampe bei u, unten über [u − half, u + half] oder genau über [u0, u1] (dort entstehen die Paare) */
+  /** cone from the lamp at u down to [u − half, u + half], or exactly [u0, u1] where the pairs arise */
   light?: { u: number; half: number; strength: number; u0?: number; u1?: number }
-  /** Leuchten am Übergang: Farbe und Helligkeit; Wärme statt Licht */
   glow?: { u: number; color: string; strength: number; heat: boolean }
   readhead?: number | null
-  /** Überblenden beim Wechsel des Bauelements (0…1) */
   fade?: number
-  /** Maßpfeil L_n beim Transistor: Anfang und Länge in u, unterbrochen, mit Formelzeichen */
+  /** dimension arrow of the diffusion length; u and len on screen */
   arrow?: { u: number; len: number; broken: boolean; label: string }
 }
 
@@ -46,7 +39,6 @@ function zoneFill(pal: Palette, kind: DrawnZone['kind']): string | null {
   }
 }
 
-/** Stab (Halbleiter, pn, Transistor) */
 export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceScene) {
   const { W, H, frame } = sc
   ctx.clearRect(0, 0, W, H)
@@ -59,7 +51,6 @@ export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceS
     ctx.fillStyle = f
     ctx.fillRect(z.u0 * W, 0, (z.u1 - z.u0) * W + 0.5, H)
   }
-  // Ionen auf dem Raster 18 px
   const step = 18
   for (const z of frame.zones) {
     const x0 = z.u0 * W
@@ -76,7 +67,6 @@ export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceS
   }
   if (sc.light && sc.light.strength > 0) {
     const cx = sc.light.u * W
-    // neben der gedehnten RLZ liegt der Kegel unsymmetrisch um die Lampe
     const a = (sc.light.u0 ?? sc.light.u - sc.light.half) * W
     const b = (sc.light.u1 ?? sc.light.u + sc.light.half) * W
     const g = ctx.createLinearGradient(0, 0, 0, H)
@@ -158,7 +148,6 @@ function drawArrow(ctx: CanvasRenderingContext2D, pal: Palette, a: NonNullable<D
   ctx.lineTo(x1 - 5, y + 3)
   ctx.closePath()
   ctx.fill()
-  // Beschriftung klein und blass: hinter der Spitze, sonst über dem Anfang des Pfeils
   const size = 11
   const w = symbolWidth(ctx, a.label, size)
   const halo = alpha(pal.bg, 0.85)
@@ -172,22 +161,20 @@ export type MosScene = {
   dots: Dot[]
   flashes: Flash[]
   nfet: boolean
-  /** gezeichnete Dicke des Oxids in px */
+  /** px */
   oxide: number
-  /** Kanal: Dicke je Stelle u (0…1 über den Kanal) in px */
+  /** px at t, 0 to 1 along the channel */
   channel: (t: number) => number
-  /** Tiefe der Verarmung unter dem Gate an Source und Drain, Anteil der Höhe unter der Oberfläche */
+  /** depth of the depletion at source and drain, share of the height below the surface */
   depS: number
   depD: number
-  /** Ort des Abschnürpunkts (0…1 über den Kanal) oder null */
+  /** 0 to 1 along the channel */
   pinch: number | null
   cut: number
   fade?: number
-  /** Namen der Kontakte und des Substrats (Texte kommen aus der Oberfläche) */
   labels?: { source: string; gate: string; drain: string; substrate: string }
 }
 
-/** MOSFET im Querschnitt; die Oberfläche liegt bei einem Drittel der Höhe */
 export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScene) {
   const { W, H } = sc
   ctx.clearRect(0, 0, W, H)
@@ -197,10 +184,8 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   const ys = SURFACE * H
   const sub = sc.nfet ? pal.hoFill : pal.elFill
   const well = sc.nfet ? pal.elFill : pal.hoFill
-  // Substrat
   ctx.fillStyle = sub
   ctx.fillRect(0, ys, W, H - ys)
-  // Verarmung: um die Wannen und unter dem Gate, am Drain tiefer
   const gx0 = WELL * W
   const gx1 = (1 - WELL) * W
   const dep = H - ys
@@ -214,7 +199,6 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.lineTo(W, ys)
   ctx.closePath()
   ctx.fill()
-  // Ionen in Substrat und Verarmung
   const step = 18
   for (let x = step / 2; x < W; x += step) {
     for (let y = ys + step / 2; y < H - 4; y += step) {
@@ -226,7 +210,6 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
       drawIon(ctx, pal, kind, x, y, depleted ? 1 : 0.3)
     }
   }
-  // Wannen
   ctx.fillStyle = well
   ctx.beginPath()
   ctx.moveTo(0, ys)
@@ -240,7 +223,6 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.quadraticCurveTo(gx1 - 6, ys + dep * 0.58, W, ys + dep * 0.6)
   ctx.closePath()
   ctx.fill()
-  // Kanal: blauer Keil an der Oberfläche
   ctx.fillStyle = alpha(sc.nfet ? pal.el : pal.ho, 0.55)
   ctx.beginPath()
   ctx.moveTo(gx0 - 2, ys)
@@ -252,7 +234,6 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.lineTo(gx1 + 2, ys)
   ctx.closePath()
   ctx.fill()
-  // Oxid und Gate, Kontakte
   ctx.fillStyle = pal.card
   ctx.fillRect(gx0 - 4, ys - sc.oxide, gx1 - gx0 + 8, sc.oxide)
   ctx.strokeStyle = pal.ring
@@ -267,7 +248,7 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   drawFlashes(ctx, pal, sc.flashes, (u, v) => [u * W, v * H])
   drawDots(ctx, pal, sc.dots, (u, v) => [u * W, v * H])
   ctx.globalAlpha = 1
-  // Namen nach den Teilchen, die in Wannen und Substrat mit einem Rand in der Farbe ihres Gebiets
+  // after the particles, so the names stay readable over them
   if (sc.labels) {
     const lb = sc.labels
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
@@ -278,11 +259,10 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
     const sw = WELL * 0.6 * W
     if (fits(lb.source, sw)) ctx.fillText(lb.source, WELL * 0.45 * W, ys - 9)
     if (fits(lb.drain, sw)) ctx.fillText(lb.drain, W - WELL * 0.45 * W, ys - 9)
-    // „Gate“ links im Gate: die Mitte trägt die Plakette E_ox (etwa 130 px breit, oben mittig)
     ctx.textAlign = 'left'
-    if (gateH >= 14 && gx0 + 8 + ctx.measureText(lb.gate).width + 8 <= W / 2 - 66) ctx.fillText(lb.gate, gx0 + 8, ys - sc.oxide - gateH / 2)
+    const fieldBadgeLeft = W / 2 - 66
+    if (gateH >= 14 && gx0 + 8 + ctx.measureText(lb.gate).width + 8 <= fieldBadgeLeft) ctx.fillText(lb.gate, gx0 + 8, ys - sc.oxide - gateH / 2)
     ctx.textAlign = 'center'
-    // Wannen n⁺ (p⁺ beim pFET) und das Substrat unten rechts
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'left'
     const named = (t: string, x: number, y: number, halo: string) => {
@@ -311,17 +291,11 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   ctx.strokeStyle = pal.ring
   roundRect(ctx, PAD, PAD, W - 2 * PAD, H - 2 * PAD, 10)
   ctx.stroke()
-  // Schnitt
   const cx = gx0 + (gx1 - gx0) * sc.cut
   drawReadhead(ctx, pal, cx, ys - sc.oxide - 30, H)
 }
 
-/**
- * Gedankenexperiment (S. 99–103): p- und n-Gebiet schieben sich zusammen, Löcher und Elektronen
- * diffundieren über die Grenze und rekombinieren, zurück bleiben die Ionen: die RLZ entsteht.
- * t von 0 bis 1. `zone` ist die RLZ des Bildes danach: sie wächst so weit in jedes Gebiet, wie sie dort
- * wirklich reicht (bei N_A ≫ N_D fast nur ins n-Gebiet).
- */
+/** Thought experiment of p. 99–103: the regions meet, carriers cross and recombine, the ions stay; t from 0 to 1. `zone`: depletion zone of the frame after it */
 export function drawThought(ctx: CanvasRenderingContext2D, pal: Palette, W: number, H: number, t: number, junction: number, zone: { u0: number; u1: number }) {
   ctx.clearRect(0, 0, W, H)
   const push = Math.min(1, t / 0.45)
@@ -355,10 +329,9 @@ export function drawThought(ctx: CanvasRenderingContext2D, pal: Palette, W: numb
       drawIon(ctx, pal, inP ? 'A' : 'D', x, y, inRlz ? 1 : 0.3)
     }
   }
-  // Träger: nahe der Grenze laufen sie hinüber und verschwinden
   for (let k = 0; k < 26; k++) {
     const p = k % 2 === 0
-    // dieselbe Verteilung wie im Bild danach: ein festes Vielfaches je Achse gab schräge Reihen
+    // the places of the frame after it; a fixed multiple per axis gives slanted rows
     const { a, b } = home(p ? 1 : 2, k >> 1)
     const y = b * H
     const x0 = p ? a * (left - 10) + 5 : right + 5 + a * (W - right - 10)

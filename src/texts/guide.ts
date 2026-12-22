@@ -1,5 +1,3 @@
-// Die zusätzlichen Schritte der Anleitung (Abschnitt 13), jeweils am Anfang; die übrigen Schritte
-// sind die Effekte mit ihren Texten.
 export type GuideText = { title: string; text: string }
 
 export const guideDe: Record<string, GuideText> = {

@@ -1,13 +1,9 @@
-// Wie jedes Bauelement im Bild liegt: Gebiete mit festen Plätzen, die RLZ gedehnt (ihre gezeichnete
-// Breite wächst mit √(U_D − U), die echte steht in der Maßzeile), die Basis des Transistors mit
-// sichtbarer Weite. Daraus das Bild (`Frame`) eines Zustands.
 import { dilatedWidth, makeFrame, type DrawnZone, type Frame } from '@/lib/frame'
 import { bipolarEdges, type BipolarState } from '@/lib/sims/bipolar'
 import type { CrystalState } from '@/lib/sims/crystal'
 import { depletionEdges, glowStrength, type JunctionState } from '@/lib/sims/junction'
 import type { MosfetState } from '@/lib/sims/mosfet'
 
-/** Lage des Übergangs im Bild (pn): 42 % der Breite */
 export const JUNCTION_AT = 0.42
 
 export function crystalZones(s: CrystalState): DrawnZone[] {
@@ -30,7 +26,6 @@ export function junctionZones(s: JunctionState): DrawnZone[] {
   ]
 }
 
-/** Gezeichnete Weite der Basis aus W_B (logarithmisch, 0,05 bis 20 µm) */
 export function baseDrawnWidth(WB: number): number {
   const t = (Math.log10(WB) - Math.log10(0.05e-4)) / (Math.log10(20e-4) - Math.log10(0.05e-4))
   return 0.12 + 0.24 * Math.min(1, Math.max(0, t))
@@ -53,19 +48,13 @@ export function bipolarZones(s: BipolarState): DrawnZone[] {
   let b1 = j1 + w1 * f1
   let a2 = j2 - w2 * f2
   const b2 = j2 + w2 * (1 - f2)
-  // Emitter und Kollektor behalten wie im Modell einen neutralen Rest (w_E, w_C): die RLZ reicht nie
-  // über die Kontakte hinaus, die Ränder bleiben aufsteigend
   const { eEdge, bE, bC, cEdge } = bipolarEdges(s)
   if (s.punch) {
-    // beide RLZ stoßen aneinander: die Grenze im Bild teilt wie die echte (sonst läge die ganze RLZ
-    // auf einem Strich und die Bänder fielen dort um 10 eV)
     const share = cEdge > eEdge ? (bE - eEdge) / (cEdge - eEdge) : 0.5
     const mid = Math.min(Math.max(a1 + (b2 - a1) * share, a1 + 0.005), b2 - 0.005)
     b1 = mid
     a2 = mid
   } else {
-    // Die gedehnten RLZ dürfen eine Basis, die noch neutral ist, nicht verschlucken: sie bleibt
-    // sichtbar, mindestens 15 % ihres Platzes und halb so viel, wie sie wirklich einnimmt
     const minBase = (j2 - j1) * Math.max(0.15, (0.5 * s.wB) / prm.WB)
     const parts = w1 * f1 + w2 * f2
     const room = j2 - j1 - minBase
@@ -84,7 +73,6 @@ export function bipolarZones(s: BipolarState): DrawnZone[] {
   ]
 }
 
-/** MOSFET: die Wannen nehmen links und rechts je 20 % ein, der Kanal liegt dazwischen */
 export const WELL = 0.2
 
 export function mosfetZones(s: MosfetState): DrawnZone[] {
@@ -115,7 +103,7 @@ export function bipolarFrame(s: BipolarState): Frame {
     lnNi: s.mat.lnNi,
     L: s.LB / s.wB,
     wB: s.wB,
-    // die Anteile und die Spannungen an den Übergängen für die Linse „Ströme“ (Konvention des npn)
+    // shares and junction voltages for the currents lens, in the npn convention
     E: s.j.E,
     C: s.j.C,
     nE: s.j.nE,
@@ -131,13 +119,13 @@ export function bipolarFrame(s: BipolarState): Frame {
 
 export function mosfetFrame(s: MosfetState): Frame {
   return makeFrame(mosfetZones(s), s.profiles, {
-    // Ströme an den Klemmen (Knotenregel: IS = ID + IB): in den Drain, ins Substrat, aus der Source
+    // terminal currents: into the drain, into the substrate, out of the source (IS = ID + IB)
     ID: s.sign * s.ID,
     IB: s.sign * (s.IBS + s.IBD),
     IS: s.sign * (s.Ich + s.IBS),
     Eox: s.Eox,
     a: s.a,
-    // was von außen anliegt: daraus rechnen Querschnitt, Lesekopf und Abschnürung (`at` im Zustand)
+    // applied from outside: cross-section, reading head and pinch-off are computed from it (`at` in the state)
     T: s.params.T,
     UGS: s.params.UGS,
     UDS: s.params.UDS,

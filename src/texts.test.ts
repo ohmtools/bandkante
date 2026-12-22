@@ -18,12 +18,12 @@ function keysDeep(o: unknown, prefix = ''): string[] {
   return Object.entries(o).flatMap(([k, v]) => (typeof v === 'function' ? [`${prefix}.${k}`] : keysDeep(v, `${prefix}.${k}`)))
 }
 
-describe('Texte', () => {
-  it('en und de haben dieselben Schlüssel', () => {
+describe('Texts', () => {
+  it('en and de have the same keys', () => {
     expect(keysDeep(en).sort()).toEqual(keysDeep(de).sort())
   })
 
-  it('jede Voreinstellung hat Namen und Beschreibung, und keine mehr', () => {
+  it('every preset has a name and a description, and there are no others', () => {
     for (const sim of SIMS) {
       const ids = PRESETS[sim].map((p) => p.id).sort()
       for (const t of [de, en]) {
@@ -33,15 +33,14 @@ describe('Texte', () => {
     }
   })
 
-  it('jeder Effekt, Fall und Hinweis hat einen Text', () => {
+  it('every effect, case and hint has a text', () => {
     const keys = new Set<string>()
     for (const sim of SIMS) for (const e of EFFECTS[sim]) for (const k of [e.key, ...(e.also ?? [])]) keys.add(`${sim}.${k}`)
-    // Fälle und Hinweise, die die Erkennung liefern kann, über viele Zustände gesammelt
-    const sample = (sim: string, d: { case: string; hints: string[] }) => [d.case, ...d.hints].forEach((k) => keys.add(`${sim}.${k}`))
-    for (const U of [-16, -5, -0.5, 0, 0.1, 0.3, 0.6, 0.9]) sample('junction', detectJunction(evaluateJunction({ ...JUNCTION_INITIAL, U }, C, { quick: true }), C))
-    for (const T of [50, 100, 300, 600, 800]) sample('crystal', detectCrystal(evaluateCrystal({ ...CRYSTAL_INITIAL, T, U: T > 500 ? 5 : 0 }, C, { quick: true }), C))
-    for (const UCE of [-1, 0, 0.1, 5, 10]) sample('bipolar', detectBipolar(evaluateBipolar({ ...BIPOLAR_INITIAL, UCE }, C, { quick: true }), C))
-    for (const UGS of [-1, 0.3, 1, 2]) sample('mosfet', detectMosfet(evaluateMosfet({ ...MOSFET_INITIAL, UGS }, C), C))
+    const collectDetected = (sim: string, d: { case: string; hints: string[] }) => [d.case, ...d.hints].forEach((k) => keys.add(`${sim}.${k}`))
+    for (const U of [-16, -5, -0.5, 0, 0.1, 0.3, 0.6, 0.9]) collectDetected('junction', detectJunction(evaluateJunction({ ...JUNCTION_INITIAL, U }, C, { quick: true }), C))
+    for (const T of [50, 100, 300, 600, 800]) collectDetected('crystal', detectCrystal(evaluateCrystal({ ...CRYSTAL_INITIAL, T, U: T > 500 ? 5 : 0 }, C, { quick: true }), C))
+    for (const UCE of [-1, 0, 0.1, 5, 10]) collectDetected('bipolar', detectBipolar(evaluateBipolar({ ...BIPOLAR_INITIAL, UCE }, C, { quick: true }), C))
+    for (const UGS of [-1, 0.3, 1, 2]) collectDetected('mosfet', detectMosfet(evaluateMosfet({ ...MOSFET_INITIAL, UGS }, C), C))
     for (const k of keys) {
       expect(de.effects[k], k).toBeDefined()
       expect(en.effects[k], k).toBeDefined()
@@ -49,7 +48,7 @@ describe('Texte', () => {
     }
   })
 
-  it('jede Konstante hat einen Namen, jede Gruppe einen Titel', () => {
+  it('every constant has a name, every group a title', () => {
     for (const d of DEFS) {
       expect(de.constNames[d.base], d.base).toBeTruthy()
       expect(en.constNames[d.base], d.base).toBeTruthy()
@@ -57,7 +56,7 @@ describe('Texte', () => {
     }
   })
 
-  it('jede Größe hat einen Namen, jede Formel nennt bekannte Größen', () => {
+  it('every quantity has a name, every formula names known quantities', () => {
     for (const k of Object.keys(QUANTITIES)) {
       expect(de.quantityNames[k], k).toBeTruthy()
       expect(en.quantityNames[k], k).toBeTruthy()
@@ -70,13 +69,13 @@ describe('Texte', () => {
     }
   })
 
-  it('jeder Schritt der Anleitung hat einen Text', () => {
+  it('every step of the guide has a text', () => {
     for (const k of Object.keys(de.guideTexts)) expect(en.guideTexts[k], k).toBeDefined()
   })
 })
 
-describe('Berechnete Werte', () => {
-  it('keiner steht im Register', () => {
+describe('Computed values', () => {
+  it('none is in the register of constants', () => {
     const computed = Object.entries(QUANTITIES).filter(([, q]) => q.kind === 'computed').map(([k]) => k)
     for (const k of computed) expect(DEFS.some((d) => d.key === k), k).toBe(false)
   })

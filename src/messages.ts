@@ -13,11 +13,6 @@ import {
 } from '@/texts/names'
 import { guideDe, guideEn } from '@/texts/guide'
 
-/**
- * Alle Texte der Oberfläche auf Deutsch; `en` muss dieselben Schlüssel haben (Typ `Messages`). Die
- * langen Listen (Effekte, Namen der Konstanten und Größen, Anleitung) stehen in `src/texts/` und
- * werden hier eingebunden.
- */
 export const de = {
   appTitle: APP_NAME,
   footerNote: 'Rechnet vollständig im Browser, auch offline.',
@@ -56,7 +51,6 @@ export const de = {
   aboutText:
     'Vier Simulationen zu Halbleitern für die Vorlesung Elektronik 1. Seitenangaben wie „S. 115“ beziehen sich auf das Skript.',
 
-  // Kopf
   constantsChanged: 'Konstanten geändert',
   unreliable: 'Ergebnisse unzuverlässig',
   copyLink: 'Link kopieren',
@@ -113,7 +107,6 @@ export const de = {
     },
   } as Record<Sim, Record<string, readonly [string, string]>>,
 
-  // Werkbank
   temperature: 'Temperatur',
   material: 'Material',
   materialChoose: 'Material wählen',
@@ -270,7 +263,6 @@ export const de = {
     pinch: 'Abschnürung (U_DSsat)',
   } as Record<string, string>,
 
-  // Wert eintippen
   range: (a: string, b: string) => `Bereich ${a} bis ${b}`,
   rangeWithNone: (a: string, b: string) => `„ohne“ (0) oder ${a} bis ${b}`,
   notANumber: 'Keine lesbare Zahl. Ohne Einheit, zum Beispiel 4,5e14, 4,5·10^14, 300m oder 2,5k.',
@@ -278,7 +270,6 @@ export const de = {
   enterValue: (name: string, value: string) => `${name}: ${value}, Wert eingeben`,
   formulaFor: (name: string) => `Formel zu ${name}`,
 
-  // Formel zum Wert
   substituted: 'Eingesetzt',
   result: 'Ergebnis',
   legend: 'Legende',
@@ -292,7 +283,6 @@ export const de = {
   supplementGap: 'Zusatz Bandlücke',
   supplementMos: 'Zusatz MOS',
 
-  // Messung
   chartChoose: 'Diagramm wählen',
   linear: 'linear',
   log: 'log',
@@ -328,14 +318,12 @@ export const de = {
   noGainAvalanche: 'Keine Stromverstärkung: Die Lawine kehrt I_B um.',
   noGain: 'Hier gibt es keine Stromverstärkung.',
 
-  // Landkarte
   mapAxesTitle: 'Achsen',
   mapPair: (y: string, x: string) => `${y} über ${x}`,
   youAreHere: 'Du bist hier',
   mapPoint: 'Zustand auf der Landkarte',
   mapDescription: (x: string, y: string, here: string) => `Landkarte über ${x} und ${y}. Aktueller Zustand: ${here}.`,
 
-  // Anleitung
   guideStep: (i: number, n: number) => `Schritt ${i} von ${n}`,
   guidePrevious: 'Zurück',
   guideNext: 'Weiter',
@@ -346,7 +334,6 @@ export const de = {
   guideAtomDistance: 'Atomabstand',
   guideApply: 'Einstellen',
 
-  // Einstellungen: Konstanten
   constants: 'Konstanten',
   constantsHint:
     'Hintergrundwerte, mit denen alle vier Simulationen rechnen. Geänderte Werte gelten sofort überall und stehen im Link.',

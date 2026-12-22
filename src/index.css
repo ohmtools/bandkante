@@ -1,19 +1,11 @@
-/* The app's stylesheet. The design comes from ./styles/ohmtools.css
-   (github.com/ohmtools/design: `npx --yes github:ohmtools/design add
-   ohmtools`), copied unchanged; app-specific variants, colours and
-   utilities go below. */
 @import "./styles/ohmtools.css";
 
-/* faltung: variables and function names inline in the UI in KaTeX's math
-   font (bundled with KaTeX; Times until it has loaded). */
 @utility font-math {
   font-family: KaTeX_Math, "Times New Roman", serif;
   font-style: italic;
 }
 
-/* Bandkante: jede Stufe ist eine Ansicht hoch, die Seite selbst scrollt nie, auch nicht in Safari
-   (dort sonst mit dem Finger oder dem Trackpad, sobald etwas auch nur ein Pixel übersteht). Was
-   der Browser für einen Fokus trotzdem verschiebt, stellt `src/lib/no-scroll.ts` zurück. */
+/* Safari scrolls the page by finger or trackpad as soon as anything overhangs by a pixel. */
 @layer base {
   html,
   body,
@@ -23,9 +15,8 @@
   }
 }
 
-/* Header: der Balken der Auswahl gleitet in den Tabs. Werden sie schmaler (kurze Namen), steht er noch
-   einen Moment rechts davon; zählte er für die Shell als Überhang, bräche sie die Zeile um, und danach
-   misst niemand mehr nach. Der Fokusring der Tabs liegt innerhalb (p-[3px]). */
+/* When the tabs get narrower (short names), the sliding indicator sticks out for a moment. The shell would
+   count that as overhang, wrap the row and not measure again. */
 header [role='tablist'] {
   overflow: clip;
 }

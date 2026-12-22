@@ -1,6 +1,3 @@
-// Die Parameter jeder Simulation (Abschnitt 4): Bereich, Art des Reglers, Ort auf der Werkbank.
-// Ein Regler arbeitet mit einer Position von 0 bis 1; Spannungsregler gehen in beide Richtungen,
-// 0 V liegt genau in der Mitte. Die Bereiche sind fest und stehen nicht in den Einstellungen.
 import { cv, DEFAULTS, type Constants, type Material } from '@/lib/constants'
 import {
   BIPOLAR_UBE,
@@ -34,18 +31,16 @@ export type ParamSpec = {
   place: Place
   min: number
   max: number
-  /** „ohne“, dann logarithmisch: der kleinste Wert außer 0 */
+  /** 'logOff': the smallest value besides 0 */
   low?: number
   choices?: readonly string[]
-  /** Position 0…1 zum Wert; bei Spannungen hängt der Bereich vom Material ab (U_max) */
+  /** pos from 0 to 1; the range of a voltage depends on the material */
   fromPos: (pos: number, c?: Constants, material?: Material) => number
   toPos: (v: number, c?: Constants, material?: Material) => number
-  /** Schrittweite der Pfeiltasten als Anteil der Bahn */
   step: number
 }
 
-/** „ohne“ liegt auf den ersten 4 % der Bahn */
-const OFF = 0.04
+const OFF_SHARE = 0.04
 
 function lin(key: string, quantity: QuantityKey, place: Place, min: number, max: number, step = 0.01): ParamSpec {
   return {
@@ -77,7 +72,6 @@ function log(key: string, quantity: QuantityKey, place: Place, min: number, max:
   }
 }
 
-/** „ohne“, dann logarithmisch */
 function logOff(key: string, quantity: QuantityKey, place: Place, min: number, max: number): ParamSpec {
   const a = Math.log10(min)
   const b = Math.log10(max)
@@ -90,15 +84,12 @@ function logOff(key: string, quantity: QuantityKey, place: Place, min: number, m
     max,
     low: min,
     step: 0.01,
-    fromPos: (p) => (p < OFF ? 0 : 10 ** (a + ((b - a) * (clamp01(p) - OFF)) / (1 - OFF))),
-    toPos: (v) => (v <= 0 ? 0 : OFF + (1 - OFF) * clamp01((Math.log10(v) - a) / (b - a))),
+    fromPos: (p) => (p < OFF_SHARE ? 0 : 10 ** (a + ((b - a) * (clamp01(p) - OFF_SHARE)) / (1 - OFF_SHARE))),
+    toPos: (v) => (v <= 0 ? 0 : OFF_SHARE + (1 - OFF_SHARE) * clamp01((Math.log10(v) - a) / (b - a))),
   }
 }
 
-/**
- * Position 0…1 zur Stelle −1…1 um die 0 V in der Mitte. Pfeilschritte treffen die Mitte nur bis auf
- * Rundung (0,49999999999999994); ohne das Einrasten stünde dort −7,89·10⁻²⁵ µV statt 0 V.
- */
+/** −1…1 with 0 V in the middle, which arrow steps reach only up to rounding (0.49999999999999994, shown as −7.89·10⁻²⁵ µV) */
 export function signedPos(p: number): number {
   const s = 2 * clamp01(p) - 1
   return Math.abs(s) < 1e-9 ? 0 : s
@@ -134,15 +125,12 @@ function choice(key: string, quantity: QuantityKey, place: Place, choices: reado
   }
 }
 
-/** Auch der Anfang rastet ein: zehn Pfeilschritte ab 10 % Licht endeten sonst bei 10⁻¹⁷, die Lampe bliebe an */
+/** Arrow steps reach 0, too, only up to rounding (10⁻¹⁷) */
 function clamp01(p: number): number {
   return p < 1e-9 ? 0 : p > 1 ? 1 : p
 }
 
-/**
- * Derselbe Wert einer Einstellung? Zahlen bis auf den Rundungsrest der Regler: ein Pfeilschritt hin und
- * zurück macht aus 0,65 V 0,6500000000000001 V. Der feste Anteil gilt um 0 V.
- */
+/** Up to rounding: an arrow step there and back turns 0.65 V into 0.6500000000000001 V. The absolute part is for values around 0 V */
 export function sameValue(a: unknown, b: unknown): boolean {
   if (typeof a !== 'number' || typeof b !== 'number') return a === b
   return Math.abs(a - b) <= Math.max(1e-9 * Math.max(Math.abs(a), Math.abs(b)), 1e-14)
@@ -182,7 +170,7 @@ export const PARAMS: { [K in Sim]: readonly ParamSpec[] } = {
     choice('type', 'NB', 'tile', ['npn', 'pnp']),
     log('NE', 'NE', 'head', 1e17, 1e20),
     log('WE', 'WE', 'handle', 0.1e-4, 300e-4),
-    // eine Basis über 10¹⁸ cm⁻³ wäre entartet (N_V ≈ 10¹⁹ cm⁻³, S. 38), kein Transistor des Skripts
+    // more would make the base degenerate (N_V ≈ 10¹⁹ cm⁻³, p. 38)
     log('NB', 'NB', 'head', 1e15, 1e18),
     log('WB', 'WB', 'handle', 0.05e-4, 20e-4),
     log('NC', 'NC', 'head', 1e14, 1e18),
@@ -207,16 +195,15 @@ export const PARAMS: { [K in Sim]: readonly ParamSpec[] } = {
 
 export function spec(sim: Sim, key: string): ParamSpec {
   const s = PARAMS[sim].find((p) => p.key === key)
-  if (!s) throw new Error(`Parameter ${key} fehlt in ${sim}`)
+  if (!s) throw new Error(`Parameter ${key} is missing in ${sim}`)
   return s
 }
 
-/** Liegt der Wert im Bereich des Reglers? Eine Marke darüber hinaus stünde an seinem Ende, also falsch. */
+/** `toPos` clamps, so a mark beyond the range would stand at the end of the track, at a wrong value */
 export function onTrack(sp: ParamSpec, v: number, c?: Constants, material?: Material): boolean {
   return v >= sp.fromPos(0, c, material) - 1e-9 && v <= sp.fromPos(1, c, material) + 1e-9
 }
 
-/** Einheit eines Parameters im Eingabefeld und im Titel einer Achse der Landkarte */
 export function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
   if (sp.key === 'light') return { unit: '%', factor: 0.01 }
   const units = QUANTITIES[sp.quantity].units

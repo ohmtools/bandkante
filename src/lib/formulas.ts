@@ -1,48 +1,34 @@
-// Formel zum Wert (Abschnitt 7): je berechnetem Wert die Formel aus der Umsetzungsanweisung (KaTeX),
-// eine Vorlage, in die die aktuellen Zahlen eingesetzt werden, die Seite im Skript und die Größen
-// der Legende. Werte kommen aus `values` der jeweiligen Simulation (Schlüssel wie in
-// `src/lib/quantities.ts` oder Konstanten aus dem Register).
 import type { MosfetState } from '@/lib/sims/mosfet'
 
 export type FormulaVar = { key: string; kind: 'param' | 'const' | 'computed' }
 
 export type Formula = {
-  /** Schlüssel der Größe, die herauskommt */
+  /** key of the quantity it gives */
   result: string
   tex: string
-  /** Vorlage mit {schlüssel} für eingesetzte Zahlen (TeX) */
+  /** TeX with {key} for the numbers to fill in */
   sub: string
   ref: string
   vars: FormulaVar[]
-  /** Summe, deren Glieder sich fast aufheben können: dann mit mehr Stellen eingesetzt (differenceDigits) */
+  /** a sum whose terms may nearly cancel, filled in with more digits (`differenceDigits`) */
   difference?: true
-  /**
-   * pnp und pFET: dieselbe Formel mit den Zeichen der Löcher (bzw. des n-Substrats), wo die Zeichen
-   * im Text stehen; die Größen der Legende spiegelt MIRROR in quantities.ts.
-   */
+  /** pnp and pFET: where symbols stand in the text itself; the legend is mirrored by MIRROR */
   mirror?: { tex: string; sub?: string }
 }
 
-/** Die Formel, wie sie gezeigt wird: beim pnp und pFET mit den gespiegelten Zeichen */
 export function shownFormula(key: string, mirrored: boolean): Formula | undefined {
   const f = FORMULAS[key]
   if (!f || !mirrored || !f.mirror) return f
   return { ...f, tex: f.mirror.tex, sub: f.mirror.sub ?? f.sub }
 }
 
-/**
- * Stellen für eine Summe, deren Glieder sich fast aufheben: gerundet auf drei bliebe 0 oder ein
- * Vielfaches des gezeigten Werts
- */
+/** Digits for a sum whose terms nearly cancel: rounded to three, 0 or a multiple of the shown value would remain */
 export function differenceDigits(terms: readonly number[], result: number): number {
   const lost = Math.log10(Math.max(...terms.map(Math.abs)) / Math.abs(result))
   return lost > 1 && Number.isFinite(lost) ? Math.min(9, 3 + Math.ceil(lost)) : 3
 }
 
-/**
- * Die Vorlage mit Zahlen: nur die Größen der Legende werden eingesetzt; andere Gruppen wie das
- * {th} in U_{th} bleiben, wie sie sind. `number` gibt TeX für die Zahl oder null (unbekannt).
- */
+/** Fills in only the quantities of the legend, so the {th} of U_{th} stays; `number` returns TeX or null */
 export function fillFormula(f: Formula, number: (key: string) => string | null): string {
   const keys = new Set(f.vars.map((v) => v.key))
   return f.sub.replace(/\{([A-Za-z0-9_]+)\}/g, (whole, key: string) => (keys.has(key) ? (number(key) ?? key) : whole))
@@ -52,19 +38,11 @@ const p = (key: string): FormulaVar => ({ key, kind: 'param' })
 const k = (key: string): FormulaVar => ({ key, kind: 'const' })
 const c = (key: string): FormulaVar => ({ key, kind: 'computed' })
 
-/**
- * Eine Gleichung auf mehreren Zeilen, umbrochen vor einem Rechenzeichen: mit langen Zahlen passt sie so
- * ganz ins Popover, auch auf dem Telefon (328 px), statt waagrecht zu scrollen. `rel` steht vor der ersten
- * Zeile. Eine Wurzel über mehrere Zeilen steht als [ … ]^{1/2}.
- */
+/** One equation over several lines, broken before an operator, so it fits the popup on a phone (328 px) with long numbers. A root over several lines is written [ … ]^{1/2} */
 const lines = (left: string, rel: string, first: string, ...rest: string[]) =>
   `\\begin{aligned}${left} &${rel} ${first}${rest.map((t) => ` \\\\ &\\quad ${t}`).join('')}\\end{aligned}`
 
-/**
- * I_D des MOSFET: Kanalstrom (je Typ und Richtung) ohne den Strom I_BD der Substratdiode am Drain,
- * darunter F, das den Übergang in die Unterschwelle glättet. Umbrochen, damit es in das Popover passt.
- * `a` ist die Größe der Übersteuerung, `where` ihre Definition, wenn sie in der Formel nur a heißt.
- */
+/** Channel current minus the current I_BD of the substrate diode at the drain; F smooths the transition into subthreshold. `a`: key of the overdrive, `where`: its definition if the formula only calls it a */
 function drainCurrentFormula(o: { tex: [string, string, string]; sub: [string, string, string]; a: string; where?: string }): Formula {
   const lines = (first: string, rest: string[]) => `\\begin{aligned}I_D ={}& ${first}${rest.map((r) => ` \\\\ ${r}`).join('')}\\end{aligned}`
   return {
@@ -87,10 +65,7 @@ function drainCurrentFormula(o: { tex: [string, string, string]; sub: [string, s
   }
 }
 
-/**
- * g_m des MOSFET als Ableitung von I_D nach U_GS, mit demselben F wie dort: sie gilt überall und steht,
- * wo die Näherungen der Bereiche danebenliegen. `where` und `whereP` definieren a beim nFET und pFET.
- */
+/** g_m as the derivative of I_D with the same F: holds everywhere, shown where the approximations of the regions are off. `where` and `whereP` define a for nFET and pFET */
 function gmNearFormula(sign: '' | '-', a: string, where: string, whereP: string): Formula {
   const tex = (w: string) =>
     `\\begin{aligned}g_m &= ${sign}K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= ${w} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}`
@@ -116,7 +91,6 @@ export const FORMULAS: Record<string, Formula> = {
   },
   p0n: { result: 'p0', tex: 'p = \\frac{n_i^2}{N_D}', sub: 'p = \\frac{({ni})^2}{{ND}}', ref: 'S. 49–53', vars: [c('ni'), p('ND')] },
   n0p: { result: 'n0', tex: 'n = \\frac{n_i^2}{N_A}', sub: 'n = \\frac{({ni})^2}{{NA}}', ref: 'S. 49–53', vars: [c('ni'), p('NA')] },
-  // Mit Licht kommt der mittlere Überschuss Δn̄ = Δp̄ zu beiden Dichten
   sigma: {
     result: 'sigma',
     tex: '\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)',
@@ -131,7 +105,6 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 73, 84',
     vars: [k('q'), c('n'), c('dnMean'), c('vn'), c('p'), c('vp')],
   },
-  // Neutralität mit den ionisierten Störstellen und n·p = n_i²
   nMaj: {
     result: 'n',
     tex: 'n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}',
@@ -154,8 +127,6 @@ export const FORMULAS: Record<string, Formula> = {
   Ln: { result: 'Ln', tex: 'L_n = \\sqrt{D_n\\,\\tau_n}', sub: 'L_n = \\sqrt{{Dn} \\cdot {taun}}', ref: 'S. 92', vars: [c('Dn'), c('taun')] },
   Ldiff: { result: 'Ldiff', tex: 'L = \\sqrt{D\\,\\tau}', sub: 'L = \\sqrt{{Da} \\cdot {tau}}', ref: 'S. 92', vars: [c('Da'), c('tau')] },
   taup: { result: 'taup', tex: '\\tau = \\frac{\\tau_0}{1+N/N_\\tau}', sub: '\\tau = \\frac{{tau0}}{1+{Nside}/{Ntau}}', ref: 'S. 84–92', vars: [p('tau0'), c('Nside'), k('Ntau')] },
-  // Mit den Majoritäten wie gerechnet: bei Eigenleitung (Ge, heiß) ist p_p0 > N_A und U_D bleibt
-  // positiv, wo U_T·ln(N_A N_D/n_i²) negativ würde
   UD: {
     result: 'UD',
     tex: 'U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}',
@@ -163,7 +134,6 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 116–119',
     vars: [c('UT'), c('pp0'), c('nn0'), c('ni')],
   },
-  // Schottky: ebenso mit n_n0 statt N_D
   UDs: {
     result: 'UD',
     tex: 'U_D = \\Phi_B-\\frac{W_L-W_F}{q}',
@@ -171,8 +141,6 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 175–178',
     vars: [k('PhiB'), c('UT'), c('NLT'), c('nn0')],
   },
-  // Weiter als bis U_j = U_D trägt die Formel nicht (starke Injektion): nach unten auf 1 mV begrenzt,
-  // wie gerechnet
   barrier: {
     result: 'barrier',
     tex: '\\max(U_D - U,\\ 1\\,\\mathrm{mV})',
@@ -187,9 +155,7 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 118–122',
     vars: [k('eps0'), k('epsr'), k('q'), c('barrier'), p('ND'), p('NA')],
   },
-  // Durchgriff: die RLZ reicht bis an einen Kontakt, w ist die Summe der (dort begrenzten) Anteile
   wReach: { result: 'w', tex: 'w = w_p + w_n', sub: 'w = {wp} + {wn}', ref: 'derived: S. 118–122', vars: [c('wp'), c('wn')] },
-  // Schottky-Diode: die RLZ liegt nur im n-Gebiet
   wS: {
     result: 'w',
     tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}',
@@ -204,7 +170,6 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 110–112',
     vars: [k('q'), p('ND'), c('wn'), k('eps0'), k('epsr')],
   },
-  // Durchgriff: zum Dreieck kommt das gleichförmige Feld bis an den Kontakt; aus U_D − U = ∫|E| dx
   EmaxReach: {
     result: 'Emax',
     tex: '|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,(N_A w_p^2 + N_D w_n^2)}{2\\varepsilon_0\\varepsilon_r\\,w}',
@@ -213,9 +178,8 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('barrier'), c('w'), k('q'), p('NA'), c('wp'), p('ND'), c('wn'), k('eps0'), k('epsr')],
   },
   Cs: { result: 'Cs', tex: "C'_s = \\frac{\\varepsilon_0\\varepsilon_r}{w}", sub: "C'_s = \\frac{{eps0} \\cdot {epsr}}{{w}}", ref: 'S. 154–161', vars: [k('eps0'), k('epsr'), c('w')] },
-  // Eingesetzt werden die Überschüsse am Rand der RLZ, wie gerechnet; j_s·(e^(U/U_T) − 1) gilt nur bei
-  // schwacher Injektion. Die übrigen Anteile stehen mit ihren Werten da, auch mit 0: in Sperr, mit Licht
-  // und im Durchbruch trägt einer von ihnen den Strom
+  // Filled in with the excess at the edges as computed; j_s·(e^(U/U_T) − 1) only holds for low injection. The other parts are
+  // listed even if 0: in reverse, with light and in breakdown one of them carries the current
   j: {
     result: 'j',
     tex: "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
@@ -223,11 +187,10 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 120–140, 189',
     vars: [k('q'), c('Dp'), c('pEdge'), c('LpEff'), c('Dn'), c('nEdge'), c('LnEff'), c('jRLZ'), c('jBR'), c('jT'), c('jph')],
   },
-  // Schottky: thermische Emission (Richardson), dazu die kleinen Anteile der Löcher und der RLZ
   jS: {
     result: 'j',
     tex: '\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}',
-    // mit der Temperatur des Übergangs, wie gerechnet (Eigenerwärmung)
+    // with the temperature of the junction (self-heating)
     sub: '\\begin{aligned} j &= {Astar} \\cdot ({Tj})^2 \\\\ &\\quad \\cdot e^{-{PhiB}/{UT}} \\cdot \\left(e^{{Uj}/{UT}}-1\\right) \\\\ &\\quad + ({jpS}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jph}) \\end{aligned}',
     ref: 'S. 175–178',
     vars: [k('Astar'), c('Tj'), k('PhiB'), c('UT'), c('Uj'), c('jpS'), c('jRLZ'), c('jBR'), c('jph')],
@@ -248,7 +211,6 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [k('UBR0'), k('Wg'), k('WgBR'), k('expBRg'), c('Neff'), k('NBR'), k('expBRN')],
   },
   lambda: { result: 'lambda', tex: '\\lambda = \\frac{h\\,c}{W_g}', sub: '\\lambda = \\frac{{h} \\cdot {c}}{{Wg} \\cdot {q}}', ref: 'S. 86, 180', vars: [k('h'), k('c'), k('Wg'), k('q')] },
-  // Bipolartransistor
   wB: {
     result: 'wB',
     tex: 'w_B = W_B - w_{BE,B} - w_{BC,B}',
@@ -256,7 +218,6 @@ export const FORMULAS: Record<string, Formula> = {
     ref: 'S. 201–202',
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
-  // Die Ströme an den Klemmen: Knotenregel und Stromverstärkung
   jEsum: { result: 'jE', difference: true, tex: 'j_E = j_C + j_B', sub: lines('j_E', '=', '{jC}', '+ ({jB})'), ref: 'S. 190', vars: [c('jC'), c('jB')] },
   jBdiff: { result: 'jB', difference: true, tex: 'j_B = j_E - j_C', sub: lines('j_B', '=', '{jE}', '- ({jC})'), ref: 'S. 190', vars: [c('jE'), c('jC')] },
   jCdiff: { result: 'jC', difference: true, tex: 'j_C = j_E - j_B', sub: lines('j_C', '=', '{jE}', '- ({jB})'), ref: 'S. 190', vars: [c('jE'), c('jB')] },
@@ -271,7 +232,6 @@ export const FORMULAS: Record<string, Formula> = {
     mirror: { tex: '\\frac1B \\approx \\frac{D_n\\,w_B\\,N_D^B}{D_p\\,L_n\\,N_A^E}+\\frac{w_B^2}{2L_{pB}^2}' },
   },
   gamma: { result: 'gamma', tex: '\\gamma = \\frac{j_{nE}}{j_E}', sub: '\\gamma = \\frac{{jnE}}{{jE}}', ref: 'S. 190', vars: [c('jnE'), c('jE')], mirror: { tex: '\\gamma = \\frac{j_{pE}}{j_E}' } },
-  // Eingesetzt wird das Verhältnis der Ströme, wie gerechnet; 1/cosh gilt nur aktiv-normal
   alphaT: {
     result: 'alphaT',
     tex: '\\alpha_T = \\frac{j_{nC}}{j_{nE}} \\approx \\frac{1}{\\cosh(w_B/L_n)}',
@@ -280,7 +240,6 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('jnC'), c('jnE')],
     mirror: { tex: '\\alpha_T = \\frac{j_{pC}}{j_{pE}} \\approx \\frac{1}{\\cosh(w_B/L_p)}' },
   },
-  // Beträge: beim pnp sind j_C und j_B negativ, g_m und r_BE nicht
   gm: { result: 'gm', tex: 'g_m = \\frac{dI_C}{dU_{BE}} \\approx \\frac{|I_C|}{U_T}', sub: 'g_m \\approx \\frac{|{jC}|}{{UT}}', ref: 'S. 213–216', vars: [c('jC'), c('UT')] },
   rBE: { result: 'rBE', tex: 'r_{BE} = \\frac{U_T}{|I_B|}', sub: 'r_{BE} = \\frac{{UT}}{|{jB}|}', ref: 'S. 216', vars: [c('UT'), c('jB')] },
   rCE: { result: 'rCE', tex: 'r_{CE} \\approx \\frac{U_{ea}}{|I_C|}', sub: 'r_{CE} \\approx \\frac{{Uea}}{|{jC}|}', ref: 'S. 201–202', vars: [c('Uea'), c('jC')] },
@@ -293,12 +252,11 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [c('DB'), c('tauBase')],
     mirror: { tex: 'L_p = \\sqrt{D_p\\,\\tau_p}', sub: 'L_p = \\sqrt{{DB} \\cdot {tauBase}}' },
   },
-  // MOSFET
   Cox: { result: 'Cox', tex: "C'_{ox} = \\frac{\\varepsilon_0\\varepsilon_{ox}}{d_{ox}}", sub: "C'_{ox} = \\frac{{eps0} \\cdot {epsox}}{{dox}}", ref: 'S. 264', vars: [k('eps0'), k('epsox'), p('dox')] },
   CoxTotal: { result: 'CoxTotal', tex: "C_{ox} = C'_{ox}\\,W L", sub: "C_{ox} = {Cox} \\cdot {W} \\cdot {L}", ref: 'S. 264, 282', vars: [c('Cox'), c('W'), p('L')] },
   Uth: {
     result: 'Uth',
-    // φ_b bei 300 K: die Temperatur steckt im letzten Glied c_T·(T − 300 K)
+    // φ_b at 300 K: the temperature is in the last term c_T·(T − 300 K)
     tex: lines('U_{th}', '=', 'U_{t0}', '+\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)', '-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)'),
     sub: lines('U_{th}', '=', '{Ut0}', '+ {gammaBody}', '\\cdot \\bigl[\\sqrt{2 \\cdot {phib300} - ({UBS})}', '- \\sqrt{2 \\cdot {phib300}}\\bigr]', '- {sigmaD} \\cdot {UDS}', '+ ({cT}) \\cdot ({T} - 300\\,\\mathrm K)'),
     ref: 'S. 301–304, 321',
@@ -333,9 +291,8 @@ export const FORMULAS: Record<string, Formula> = {
     mirror: { tex: "K = \\mu_p\\,C'_{ox}\\,\\frac WL" },
   },
   UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: 'U_{DSsat} = \\max({UGS} - ({Uth}),\\,0)', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
-  // Steilheit je Arbeitsbereich: unter der Schwelle, im Widerstandsbereich, in der Sättigung. Unter der
-  // Schwelle kann die Substratdiode den größten Teil von I_D tragen, das Gate steuert nur den Kanalstrom.
-  // Zwischen den Bereichen, vor allem um die Schwelle, stimmt keine der drei (dort die Ableitung selbst: gmNear)
+  // Below the threshold the substrate diode may carry most of I_D, while the gate only controls the channel current.
+  // Between the regions, above all around the threshold, none of the three holds: gmNear
   gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}', sub: 'g_m \\approx \\frac{|{Ich}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('Ich'), c('m'), c('UT')] },
   gmTri: {
     result: 'gm',
@@ -357,8 +314,6 @@ export const FORMULAS: Record<string, Formula> = {
   S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
 }
 
-// pFET: dieselben Gleichungen mit gespiegelten Spannungen (U → −U), eingesetzt werden die echten,
-// negativen Werte wie auf der Werkbank
 FORMULAS.UthP = {
   ...FORMULAS.Uth,
   tex: lines('U_{th}', '=', 'U_{t0}', '-\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)', '-\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)'),
@@ -374,8 +329,7 @@ FORMULAS.IDP = drainCurrentFormula({
   sub: ['{-}\\frac{{K}}{2} \\cdot \\bigl[F({a})^2', '- F({a} + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
   a: 'a',
 })
-// U_DS gegen die Richtung des Kanals (nFET mit U_DS < 0, pFET mit U_DS > 0): Source und Drain tauschen,
-// die Übersteuerung a zählt vom Drain aus
+// source and drain swapped (nFET with U_DS < 0, pFET with U_DS > 0): the overdrive a counts from the drain
 FORMULAS.IDrev = drainCurrentFormula({
   tex: ['{-}\\frac K2\\bigl[F(a)^2', '-F(a+U_{DS})^2\\bigr]', '(1-\\lambda U_{DS})'],
   sub: ['{-}\\frac{{K}}{2} \\cdot \\bigl[F({aRev})^2', '- F({aRev} + ({UDS}))^2\\bigr]', '(1 - {lambdaM} \\cdot ({UDS}))'],
@@ -388,19 +342,18 @@ FORMULAS.IDPrev = drainCurrentFormula({
   a: 'aRev',
   where: 'U_{th}(U_{BD},U_{SD})-U_{GD}',
 })
-// Mit vertauschten Anschlüssen gilt die gezeigte Schwelle für U_DS = 0 (ohne den Durchgriff σ·U_DS)
+// with source and drain swapped the shown threshold is the one at U_DS = 0
 for (const key of ['Uth', 'UthP']) {
   const f = FORMULAS[key]
   FORMULAS[`${key}0`] = { ...f, sub: f.sub.replace('({UDS})', '0').replace('{UDS}', '0'), vars: f.vars.filter((v) => v.key !== 'UDS') }
 }
-// …und mit vertauschten Anschlüssen fließt der Strom rückwärts: die Steilheit wechselt ihr Vorzeichen,
-// die Sättigung liegt bei der Übersteuerung a des getauschten Kanals
+// swapped, the current flows backwards and g_m changes its sign
 for (const key of ['gmSub', 'gmTri']) {
   const f = FORMULAS[key]
   const neg = (t: string) => t.replace(/\\approx /, '\\approx -')
   FORMULAS[`${key}Rev`] = { ...f, tex: neg(f.tex), sub: neg(f.sub), mirror: f.mirror && { tex: neg(f.mirror.tex), sub: f.mirror.sub && neg(f.mirror.sub) } }
 }
-// a ist dort nicht U_GS − U_th: die Formel nennt a, beim nFET wie beim pFET
+// a is not U_GS − U_th there, so the formula names a, for nFET and pFET alike
 FORMULAS.gmSatRev = {
   ...FORMULAS.gmSat,
   tex: '\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}',
@@ -412,16 +365,11 @@ FORMULAS.gmNearRev = gmNearFormula('-', 'aRev', 'U_{GD}-U_{th}(U_{BD},U_{SD})', 
 FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({aRev},\\,0)', vars: [c('aRev')] }
 FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({aRev},\\,0)', vars: [c('aRev')] }
 
-/** Die Formel des Drainstroms nach Typ und Richtung */
 export function drainCurrentKey(pfet: boolean, swapped: boolean): string {
   return `ID${pfet ? 'P' : ''}${swapped ? 'rev' : ''}`
 }
 
-/**
- * Formeln des MOSFET passend zu Typ, Richtung und Arbeitsbereich. Liegt die Näherung für g_m um mehr als
- * ein Zehntel neben dem gezeigten Wert, steht statt ihr die Ableitung: genau an der Schwelle (dorthin führt
- * die Marke am Regler) gäbe K·(U_GS − U_th) sonst 0.
- */
+/** Where the approximation for g_m is off by more than a tenth, the derivative is shown instead: right at the threshold K·(U_GS − U_th) would give 0 */
 export function mosfetFormulas(s: Pick<MosfetState, 'params' | 'a' | 'swapped' | 'K' | 'lambda' | 'm' | 'mat' | 'Ich' | 'gm'>): { Uth: string; UDSsat: string; gm: string; ID: string } {
   const pfet = s.params.type === 'pfet'
   const rev = s.swapped

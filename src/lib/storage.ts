@@ -1,12 +1,8 @@
-// Lokal gemerkt (Abschnitt 7): offene Seitenleisten, gewählte Linse und Diagramm, geänderte
-// Konstanten, die Schatten und die Geschwindigkeiten je Simulation. Nur für diesen Tab
-// (`tabStore`, bis er schließt) die Parameter aller Simulationen: in der Adresse steht nur die
-// sichtbare. Ohne Speicher (privater Modus) bleibt alles beim Standard.
 import { APP_SLUG } from '@/lib/app'
 
 const PREFIX = `${APP_SLUG}:`
 
-// Als Funktion: schon der Zugriff kann werfen (Speicher gesperrt)
+// functions, because the mere access throws while storage is blocked
 type Store = () => Storage
 const deviceStore: Store = () => localStorage
 export const tabStore: Store = () => sessionStorage
@@ -26,15 +22,13 @@ export function save(key: string, value: unknown, store = deviceStore) {
   try {
     store().setItem(PREFIX + key, JSON.stringify(value))
   } catch {
-    /* Speicher nicht verfügbar */
+    /* no storage, e.g. private mode */
   }
 }
 
 /**
- * Meldet, wenn ein anderer Tab einen dieser Werte ändert (oder den Speicher leert). Eine Seite aus dem
- * Verlauf (Zurück) lief inzwischen nicht und bekam die Meldungen nicht unbedingt (WebKit): dann auch,
- * sonst überschriebe ihre nächste Änderung, was der andere Tab gespeichert hat. Das Gelesene nie
- * zurückschreiben: zwei Tabs mit verschiedenen Fassungen antworteten einander sonst endlos.
+ * WebKit may drop the storage events of a page kept in the history, so its return counts as a change, too.
+ * Never write back what was read: two tabs with different versions of the app would answer each other forever.
  */
 export function onOtherTab(keys: readonly string[], changed: () => void): () => void {
   const listen = (e: StorageEvent) => {

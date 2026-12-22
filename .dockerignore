@@ -1,4 +1,3 @@
-# Wird von podman und docker beim Image-Bau gelesen
 .git
 node_modules
 dist

@@ -1,4 +1,3 @@
-// MOSFET auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
@@ -26,7 +25,7 @@ import { lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as MosfetParams
-/** Der Zustand zum gezeigten Bild: während eines Vorgangs gleiten Spannungen und Temperatur */
+// From the shown frame, so that voltages and temperature glide with the clock.
 const shownState = (s: MosfetState, f: Frame) => s.at(f.scalars as Operating)
 
 export const mosfetUI: SimUI<MosfetState> = {
@@ -39,7 +38,6 @@ export const mosfetUI: SimUI<MosfetState> = {
   tauMain: (s) => s.tauMain,
   values: (s, c) => {
     const prm = s.params
-    // Spannungen wie auf der Werkbank: beim pFET gespiegelt (die Formeln dazu in mosfetFormulas)
     const sg = s.sign
     return {
       T: prm.T,
@@ -91,7 +89,7 @@ export const mosfetUI: SimUI<MosfetState> = {
     { kind: 'toggle', key: 'type', label: () => m.type, text: (v) => (v === 'nfet' ? 'nFET' : 'pFET') },
     { kind: 'channel' },
   ],
-  handles: [{ key: 'L', edge: 2, side: 'left', label: () => m.quantityNames.L }],
+  handles: [{ key: 'L', zone: 2, side: 'left', label: () => m.quantityNames.L }],
   sources: [
     { key: 'UBS', at: 'left', label: () => m.srcBS },
     { key: 'UDS', at: 'right', label: () => m.srcDS },
@@ -103,7 +101,7 @@ export const mosfetUI: SimUI<MosfetState> = {
     const prm = s.params
     const H = d.H
     const qRef = s.Cox * 1.5
-    // aus dem gezeigten Bild, damit der Kanal mit der Uhr gleitet: Q_K steht in n, ψ_s in W_L
+    // From the shown frame, not the state, so the channel glides with the clock.
     const fr = d.frame
     const now = shownState(s, fr)
     const UDS = now.params.UDS
@@ -117,10 +115,9 @@ export const mosfetUI: SimUI<MosfetState> = {
       flashes: d.flashes,
       nfet: prm.type === 'nfet',
       oxide: 4 + ((prm.dox - 2e-7) / 18e-7) * 10,
-      // Q_K aus ϱ = −Q_K (linear überblendet; n wird logarithmisch überblendet, der Kanal käme spät)
+      // ϱ = −Q_K fades linearly; n fades logarithmically and would bring the channel late.
       channel: (t) => Math.min(14, Math.max(0, (-frameAt(fr, 'rho', along(t)) / qRef) * 14)),
-      // w_d ~ √ψ_s: ohne Bandverbiegung und in Akkumulation keine RLZ unter dem Gate, auch nicht der
-      // Zuschlag am Drain
+      // w_d ~ √ψ_s: no depletion zone under the gate at flat bands and in accumulation, nor the extra width at the drain.
       depS: 0.42 * wd(psiAt(0)),
       depD: 0.42 * wd(psiAt(1)) + (UDS > 0 ? 0.08 * Math.sqrt(UDS) * Math.min(1, wd(psiAt(1))) : 0),
       pinch: UDS > now.UDSsat && now.a > 0 ? 1 - now.dL / prm.L : null,
@@ -131,11 +128,9 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   drawLens: (l, s) => {
     const prm = s.params
-    // Auch der Querschnitt folgt dem gezeigten Bild; der Schnitt selbst ist ein Parameter und gilt sofort
+    // The cross section follows the shown frame too; the cut itself is a parameter and counts at once.
     const cross = l.lens === 'cross' ? shownState(s, l.frame).cross : null
     if (cross) {
-      // Das Modell rechnet in der Konvention des nFET: beim pFET Energien und Spannungen spiegeln
-      // (W_L = −W_V′, W_V = −W_L′) und Elektronen und Löcher tauschen, jeder Schatten nach seinem Typ
       const cr = mirrorCross(cross, s.sign)
       drawCross(l.ctx, l.pal, {
         W: l.W,
@@ -158,8 +153,7 @@ export const mosfetUI: SimUI<MosfetState> = {
         axes: lensAxes({ x: m.axis.depth, y: m.axis.energySubstrate, y2: m.axis.densitiesLog }),
       })
     } else {
-      // längs des Kanals aus dem gezeigten Bild (gleitet mit der Uhr): U in φ, Q_K = −ϱ (linear). Beim
-      // pFET gespiegelt: U negativ, statt W_L das Valenzband W_V = −W_L′, das die Löcher führt
+      // In this frame φ holds U and ϱ holds −Q_K.
       const N = Math.max(2, s.Ux.length)
       const sample = (field: 'phi' | 'rho' | 'WL', k = 1) => Float64Array.from({ length: N }, (_, i) => k * frameAt(l.frame, field, WELL + ((1 - 2 * WELL) * i) / (N - 1)))
       const sg = s.sign
@@ -197,7 +191,7 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   marks: (s, c, key) => {
     void c
-    // wo der Kanal öffnet (a = 0): vorwärts U_th, vertauscht die Schwelle vom Drain aus
+    // Where the channel opens (a = 0): forward U_th, swapped the threshold seen from the drain.
     if (key === 'UGS') return [{ key: 'threshold', at: s.params.UGS - s.a, label: m.marks.threshold }]
     const pinch = pinchOff(s, s.params.UGS)
     if (key === 'UDS' && pinch > 0) return [{ key: 'pinch', at: pinch, label: m.marks.pinch }]
@@ -217,10 +211,9 @@ export const mosfetUI: SimUI<MosfetState> = {
   },
   chart: (key, s, p, c, opts) => mosfetChart(key, s, P(p), c, opts.log),
   mapPairs: [
-    // Sperrbereich, Triode, Abschnürung, Sättigung (S. 266–269, 299–300)
+    // p. 266–269, 299–300
     ['UGS', 'UDS'],
-    // die Schwellspannung über Substratsteuerung, Dotierung, Oxid, Kanaldotierung und Temperatur
-    // (S. 260, 280–283, 301–303, 321)
+    // p. 260, 280–283, 301–303, 321
     ['UGS', 'UBS'],
     ['UGS', 'NA'],
     ['UGS', 'dox'],
@@ -231,18 +224,15 @@ export const mosfetUI: SimUI<MosfetState> = {
   mapDefault: ['UGS', 'UDS'],
 }
 
-/**
- * U_DS der Abschnürung (vorwärts) bei U_GS; 0: keine. U_th sinkt mit U_DS (DIBL), wo der Kanal
- * abschnürt gilt also U_DS = U_GS − U_th(0) + σ·U_DS.
- */
+// U_DS where the channel pinches off at U_GS, 0: nowhere. U_th falls with U_DS (DIBL), so
+// U_DS = U_GS − U_th(0) + σ·U_DS.
 function pinchOff(s: MosfetState, UGS: number): number {
   if (s.sigma >= 1) return 0
-  // vertauscht ist U_th schon die Schwelle bei U_DS = 0
+  // Swapped, U_th already is the threshold at U_DS = 0.
   const Uth0 = s.Uth + s.sigma * Math.max(s.params.UDS, 0)
   return Math.max(0, UGS - Uth0) / (1 - s.sigma)
 }
 
-/** Querschnitt beim pFET gespiegelt: Energien und Spannungen mit −1, Elektronen und Löcher getauscht */
 function mirrorCross(cr: NonNullable<MosfetState['cross']>, sign: number): NonNullable<MosfetState['cross']> {
   if (sign > 0) return cr
   const neg = (a: Float64Array) => a.map((v) => -v)
@@ -260,7 +250,6 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const satY: number[] = []
       let lo = 0
       let hi = 0
-      // logarithmisch zeigt die Unterschwelle (und den Leckstrom) über viele Dekaden
       const show = (v: number) => (log ? Math.max(Math.abs(v), 1e-20) : v)
       for (const UGS of ugs) {
         const xs: number[] = []
@@ -269,7 +258,6 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           const UDS = -1 + (6 * i) / 60
           const st = evaluateMosfet({ ...prm, UGS, UDS }, c, { quick: true })
           xs.push(UDS)
-          // jenseits der Grenzen der Regler (Substratdiode, Oxid, Strom) endet die Kennlinie
           if (!within('mosfet', { ...prm, UGS, UDS }, st, c)) {
             ys.push(NaN)
             continue
@@ -280,8 +268,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         }
         series.push({ x: xs, y: ys, color: UGS === prm.UGS ? 'fg' : 'ring', width: UGS === prm.UGS ? 2 : 1 })
       }
-      // U_DSsat dichter als die Kennlinien: beim kurzen Kanal liegen von fünf Punkten zu wenige innerhalb
-      // der Grenzen
+      // Denser than the characteristics: with a short channel too few of five points lie within the limits.
       for (let i = 0; i <= 40; i++) {
         const UGS = prm.UGS - 0.4 + (0.8 * i) / 40
         const sat = { ...prm, UGS, UDS: pinchOff(s, UGS) }
@@ -293,7 +280,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       series.push({ x: satX, y: satY, color: 'fermi', dashed: true, label: 'U_DSsat' })
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_DS' : '−U_DS'} in V`, min: -1, max: 5 },
-        // die Substratdiode fällt nach unten aus dem Bild; die Kennlinien bleiben lesbar
+        // The substrate diode may leave the picture, or it would flatten the curves.
         y: log
           ? { label: `${m.axis.drainCurrent} |I_D| in A/µm`, log: true }
           : { label: `${m.axis.drainCurrent} ${sg > 0 ? 'I_D' : '−I_D'} in A/µm`, min: Math.max(lo * 1.1, -1.5 * hi), max: hi * 1.1 },
@@ -315,17 +302,16 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         const ok = within('mosfet', { ...prm, UGS }, st, c)
         xs.push(MOS_UGS.toS(UGS))
         ys.push(ok ? show(st.ID) : NaN)
-        // aus dem Kanalstrom: der Strom der Substratdiode hängt nicht von U_GS ab
+        // From the channel current: the substrate diode does not depend on U_GS.
         gm.push(ok ? (st2.Ich - st.Ich) / 1e-3 : NaN)
       }
-      // beide am Kanalstrom, sonst verglichen sich im Sperrbereich g_m und der Strom der Substratdiode
+      // Both at the channel current, or in cut-off g_m would be compared with the substrate diode.
       const gmb = Math.abs(s.Ich) / s.mat.UT
       return {
         x: { label: `${m.axis.voltage} ${sg > 0 ? 'U_GS' : '−U_GS'} in V`, ticks: voltageTicks(MOS_UGS, [-3, -1, 0, 1, 3]), min: -1, max: 1 },
         y: { label: `${m.axis.drainCurrent} ${log ? '|I_D|' : sg > 0 ? 'I_D' : '−I_D'} in A/µm`, log },
         series: [
           { x: xs, y: ys, color: 'fg', width: 2, label: 'I_D' },
-          // g_m auf der Achse von I_D: mit 0,5 V malgenommen, damit Größe und Einheit stimmen (A/µm)
           ...(log ? [] : [{ x: xs, y: gm.map((g) => g * 0.5), color: 'fermi' as const, width: 1.5, dashed: true, label: 'g_m · 0,5 V' }]),
         ],
         point: { x: MOS_UGS.toS(prm.UGS), y: show(s.ID) },
@@ -336,7 +322,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
     }
     case 'cv': {
       const cvr = capacitanceCurve(prm, c, 320)
-      // der Arbeitspunkt genau gerechnet und als Stützstelle: die Kurve ist an der Schwelle steil
+      // With the exact operating point: the curve is steep at the threshold.
       const UGB = prm.UGS - prm.UBS
       const at = capacitanceCurve(prm, c, 2, UGB, UGB + 1e-3).points[0]
       const points = [...cvr.points, at].sort((a, b) => a.U - b.U)
@@ -353,7 +339,6 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
       const gs: number[] = []
       const gd: number[] = []
       const gb: number[] = []
-      // über den ganzen Bereich des Reglers, auch U_DS < 0 (Source und Drain vertauscht)
       for (let i = 0; i <= 72; i++) {
         const UDS = MOS_UDS.min + ((MOS_UDS.max - MOS_UDS.min) * i) / 72
         const st = evaluateMosfet({ ...prm, UDS }, c, { quick: true })

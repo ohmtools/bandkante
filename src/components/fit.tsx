@@ -2,13 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-/**
- * Text, der ganz dasteht oder gar nicht: die erste Fassung aus `texts`, die ganz in den Platz passt,
- * sonst keine (abgeschnittene Namen „Emi…“ sagen nichts). Alle Fassungen liegen übereinander in einer
- * Zelle, unsichtbar bis auf die gewählte; gemessen wird ihre natürliche Breite gegen den Platz, den
- * die Zeile lässt. Die Fassung, die nichts zeigt, behält nur `label` für Screenreader, wenn das
- * Element daneben ihn nicht schon trägt.
- */
+// All versions lie invisibly on top of each other, so each can be measured at its natural width.
 export function Fit({ texts, label, className }: { texts: ReactNode[]; label?: string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null)
   const [shown, setShown] = useState(0)

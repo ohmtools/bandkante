@@ -1,30 +1,22 @@
-# Konfiguration von static-web-server im Container (https://static-web-server.net)
-# Das Image bringt alle Header mit, die die App braucht; der Reverse Proxy davor
-# übernimmt TLS und was dazugehört (HSTS) und komprimiert (Caddy: encode).
-
 [general]
-# Alle Adressen, IPv6 und IPv4: in einem reinen IPv6-Containernetz wäre der
-# Server mit "0.0.0.0" (nur IPv4) nicht erreichbar
+# IPv6 and IPv4: with "0.0.0.0" an IPv6-only container network could not reach it.
 host = "::"
 port = 8080
 root = "/public"
 log-level = "warn"
-# Komprimieren übernimmt der Reverse Proxy
+# The reverse proxy compresses.
 compression = false
 directory-listing = false
-# Eigene Cache-Regeln statt der eingebauten (die würden auch sw.js lange cachen)
+# The built-in rules would cache sw.js for long, too.
 cache-control-headers = false
-# Ein Worker-Thread pro CPU plus höchstens so viele für Dateizugriffe: bleibt
-# auf Hosts mit bis zu ~20 CPUs unter TasksMax=32 aus dem Quadlet
+# On top of one worker thread per CPU: stays below the quadlet's TasksMax=32 on hosts with up
+# to about 20 CPUs.
 max-blocking-threads = 8
 
 [advanced]
 
-# Jede Antwort: bei jedem Aufruf per Last-Modified prüfen (index.html, sw.js,
-# Manifest, Icons) und die Seite abschotten. Kein Server, keine Drittanbieter:
-# alles kommt vom eigenen Ursprung. 'unsafe-inline' bei Styles für die
-# style-Attribute von KaTeX; data: bei Schriften, weil Vite kleine
-# KaTeX-Schriften ins CSS einbettet. Inline-Scripts bleiben verboten (public/dark.js).
+# style-src 'unsafe-inline' for KaTeX's style attributes, font-src data: because Vite inlines
+# small KaTeX fonts into the CSS.
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
@@ -39,7 +31,6 @@ X-Content-Type-Options = "nosniff"
 X-Frame-Options = "DENY"
 X-Permitted-Cross-Domain-Policies = "none"
 
-# Die gehashten Build-Dateien ändern sich nie
 [[advanced.headers]]
 source = "/assets/**"
 [advanced.headers.headers]

@@ -1,15 +1,10 @@
-// Was Bauelement und Linse zeigen, als Bild über der Bildschirm-Position u (0 links, 1 rechts):
-// die Profile eines Zustands, abgetastet über u. Die Gebiete haben feste Plätze, die RLZ ist
-// gedehnt; die Abbildung von x auf u ist stückweise linear. Ein Vorgang interpoliert zwischen zwei
-// Bildern; Dichten im Logarithmus.
+// u is the position on screen from 0 (left) to 1 (right), x the real position in cm.
 import type { Profiles } from '@/lib/sims/common'
 
 export type DrawnZone = {
   kind: 'p' | 'n' | 'rlz' | 'metal' | 'i' | 'oxide'
-  /** echte Lage in cm */
   x0: number
   x1: number
-  /** Platz im Bild */
   u0: number
   u1: number
 }
@@ -30,16 +25,12 @@ export type Frame = {
   E: Float64Array
   phi: Float64Array
   rho: Float64Array
-  /**
-   * Raumladung der Übergänge als Kästen mit geradem Feld (`Profiles.blocks`), über u: das Raster
-   * trifft die schmale Seite der RLZ nicht und schneidet die Spitze von E ab
-   */
+  /** space charge as blocks with a linear field, over u: the grid misses the narrow side of the depletion zone and cuts off the peak of E */
   blocks?: FrameBlock[]
-  /** Werte, die mit der Zeit gleiten: Ströme, Grenzen … */
+  /** values that glide with the process: currents, edges */
   scalars: Record<string, number>
 }
 
-/** x → u über die Gebiete */
 export function xToU(zones: DrawnZone[], x: number): number {
   if (zones.length === 0) return 0
   if (x <= zones[0].x0) return zones[0].u0
@@ -52,7 +43,6 @@ export function xToU(zones: DrawnZone[], x: number): number {
   return zones[zones.length - 1].u1
 }
 
-/** u → x über die Gebiete */
 export function uToX(zones: DrawnZone[], u: number): number {
   if (zones.length === 0) return 0
   if (u <= zones[0].u0) return zones[0].x0
@@ -85,7 +75,6 @@ const FIELDS = ['n', 'p', 'WL', 'WV', 'WFn', 'WFp', 'E', 'phi', 'rho'] as const
 type Field = (typeof FIELDS)[number]
 const LOG: ReadonlySet<Field> = new Set(['n', 'p'])
 
-/** Profile über x auf das feste Raster über u legen */
 export function makeFrame(zones: DrawnZone[], pr: Profiles | null, scalars: Record<string, number> = {}): Frame {
   const N = FRAME_POINTS
   const u = new Float64Array(N)
@@ -104,7 +93,7 @@ export function makeFrame(zones: DrawnZone[], pr: Profiles | null, scalars: Reco
 }
 
 const logCache = new WeakMap<Float64Array, Float64Array>()
-/** Der Logarithmus einer Dichte, einmal gerechnet: ein Vorgang braucht ihn in jedem Bild */
+/** cached: a process needs it in every frame */
 function logOf(a: Float64Array): Float64Array {
   let l = logCache.get(a)
   if (!l) {
@@ -114,15 +103,13 @@ function logOf(a: Float64Array): Float64Array {
   return l
 }
 
-/** Zwischen zwei Bildern: k = 0 ist a, k = 1 ist b */
 export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
   if (k <= 0) return a
   if (k >= 1) return b
   const N = a.u.length
   const zones = lerpZones(a.zones, b.zones, k)
   const out = { zones, u: b.u, scalars: {} as Record<string, number> } as Frame
-  // Wandert ein Rand, zählt die Lage im Gebiet, nicht die im Bild: sonst krümmten sich Bänder und
-  // Potential neben dem Rand, an dem Feld und Ladung gerade enden
+  // While an edge moves, the place in the region counts, not on screen: otherwise bands and potential bend beside the edge where field and charge end
   const moves = zones !== b.zones && a.zones.some((z, i) => z.u0 !== b.zones[i].u0 || z.u1 !== b.zones[i].u1)
   const pa = moves ? stencil(samePlaces(a.zones, zones, b.u)) : null
   const pb = moves ? stencil(samePlaces(b.zones, zones, b.u)) : null
@@ -148,7 +135,7 @@ export function lerpFrame(a: Frame, b: Frame, k: number): Frame {
   return out
 }
 
-/** Stützstelle davor und Anteil bis zur nächsten, für alle Felder nur einmal gerechnet */
+/** grid point before and share of the way to the next */
 type Stencil = { at: Int32Array; part: Float64Array }
 
 function stencil(us: Float64Array): Stencil {
@@ -168,11 +155,8 @@ function between(a: Float64Array, s: Stencil, i: number): number {
   return a[k] + (a[k + 1] - a[k]) * s.part[i]
 }
 
-/**
- * Welche Stellen eines Bilds mit den Gebieten `zones` den Stellen `us` (aufsteigend) im gezeigten Bild
- * entsprechen: dieselbe Lage im selben Gebiet. Neben einer RLZ zählen nur Stützstellen im Gebiet selbst
- * (dazwischen mischte sich die Dichte der RLZ hinein, die um Dutzende Dekaden abfällt).
- */
+/** The places of a frame with the regions `zones` that match the places `us` (ascending) of the shown frame: same place in the same region.
+ * Beside a depletion zone only grid points inside the region count, or its density, decades lower, mixes in. */
 export function samePlaces(zones: readonly DrawnZone[], shown: readonly DrawnZone[], us: Float64Array): Float64Array {
   if (zones.length !== shown.length) return us
   const out = new Float64Array(us.length)
@@ -203,7 +187,7 @@ function lerpZones(a: DrawnZone[], b: DrawnZone[], k: number): DrawnZone[] {
   }))
 }
 
-/** Kästen gleiten einzeln; sind es verschieden viele (Metall, Durchgriff), gelten die neuen */
+/** if the number differs (metal, punch-through) the new ones hold */
 function lerpBlocks(a: FrameBlock[] | undefined, b: FrameBlock[] | undefined, k: number): FrameBlock[] | undefined {
   if (!a || !b || a.length !== b.length) return b
   const mix = (p: number, q: number) => p + (q - p) * k
@@ -216,12 +200,11 @@ function lerpBlocks(a: FrameBlock[] | undefined, b: FrameBlock[] | undefined, k:
   }))
 }
 
-/** Gedehnte RLZ: die gezeichnete Breite wächst mit √(U_D − U) */
+/** drawn width of the depletion zone, ~ √(U_D − U) */
 export function dilatedWidth(barrier: number, base = 0.11, ref = 0.75): number {
   return Math.min(0.34, Math.max(0.012, base * Math.sqrt(Math.max(barrier, 0) / ref)))
 }
 
-/** Wert eines Feldes an der Stelle u */
 export function frameAt(fr: Frame, field: Field, u: number): number {
   const N = fr.u.length
   const pos = Math.min(N - 1, Math.max(0, u * (N - 1)))
@@ -233,7 +216,7 @@ export function frameAt(fr: Frame, field: Field, u: number): number {
   return a + (b - a) * t
 }
 
-/** Wie `frameAt` für eine Dichte eines Bilds, das bleibt (Anfang und Ende eines Vorgangs): die Logarithmen sind gemerkt */
+/** like `frameAt` for a frame that stays (start and end of a process), with cached logarithms */
 export function densityAt(fr: Frame, field: 'n' | 'p', u: number): number {
   const log = logOf(fr[field])
   const N = log.length

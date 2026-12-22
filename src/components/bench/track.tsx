@@ -7,14 +7,11 @@ import { toast } from '@/lib/ohmtools/toast'
 import { stepFrom } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
 
-/** `label` sagt, was der Knopf tut („…: Regler dorthin setzen“), `name` nur, was dort beginnt */
+// `label` says what the button does, `name` only what begins there, for the toast.
 export type Mark = { pos: number; name: string; label: string; onSelect: () => void }
 
-/**
- * Bahn eines Reglers (Abschnitt 5): von links bis zum Daumen gefüllt, bei Spannungen von der 0 in der
- * Mitte bis zum Daumen. Marken über der Bahn zeigen, wo ein Effekt beginnt. Pfeiltasten, Bild auf/ab,
- * Pos1 und Ende; Ziehen mit Maus, Stift und Finger.
- */
+const HALF_THUMB = 8
+
 export function Track({
   pos,
   onChange,
@@ -28,7 +25,7 @@ export function Track({
   disabled = false,
   className,
   onCommit,
-  offEnd,
+  noneBelow,
 }: {
   pos: number
   onChange: (pos: number) => void
@@ -38,27 +35,24 @@ export function Track({
   label: string
   valueText: string
   step?: number
-  /** Bahn mit Stufen: von einem Wert dazwischen führt eine Taste zur Nachbarstufe */
+  // From a value between the steps a key leads to the neighbouring step.
   stepped?: boolean
   disabled?: boolean
   className?: string
-  /** Ende einer Geste (Loslassen, Taste) */
   onCommit?: () => void
-  /** Regler mit „ohne“ am Anfang: darunter heißt es „ohne“; ein Pfeilschritt springt darüber */
-  offEnd?: number
+  noneBelow?: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  // Der Zeiger, der zieht: ein zweiter Finger oder der Handballen auf der Bahn redet nicht mit
+  // The pointer that drags: a second finger or the palm on the track does not count.
   const dragging = useRef<number | null>(null)
-  // Ein Finger öffnet keinen Tooltip: der Name einer Marke kommt dann als Meldung. Gemerkt beim
-  // Aufsetzen, weil ältere Safaris den Zeiger beim Klick nicht nennen
+  // A finger opens no tooltip, so the name of a mark comes as a toast. Noted when it touches down, as
+  // older Safaris do not name the pointer of a click.
   const touched = useRef(false)
   const fromEvent = (e: PointerEvent) => {
     const el = ref.current
     if (!el) return pos
     const r = el.getBoundingClientRect()
-    // 8 px Rand für den halben Daumen
-    const p = vertical ? 1 - (e.clientY - r.top - 8) / (r.height - 16) : (e.clientX - r.left - 8) / (r.width - 16)
+    const p = vertical ? 1 - (e.clientY - r.top - HALF_THUMB) / (r.height - 2 * HALF_THUMB) : (e.clientX - r.left - HALF_THUMB) / (r.width - 2 * HALF_THUMB)
     return Math.min(1, Math.max(0, p))
   }
   const down = (e: PointerEvent) => {
@@ -77,7 +71,7 @@ export function Track({
     onCommit?.()
   }
   const key = (e: KeyboardEvent) => {
-    // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Tasten dem Browser
+    // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const by = (n: number) => (stepped ? stepFrom(pos, step, n) : pos + n * step)
     let next: number | null = null
@@ -105,19 +99,18 @@ export function Track({
     }
     if (next === null) return
     e.preventDefault()
-    if (offEnd !== undefined && e.key !== 'Home' && e.key !== 'End') {
-      if (next > pos && pos < offEnd) next = Math.max(next, offEnd)
-      else if (next < pos && next < offEnd) next = 0
+    if (noneBelow !== undefined && e.key !== 'Home' && e.key !== 'End') {
+      if (next > pos && pos < noneBelow) next = Math.max(next, noneBelow)
+      else if (next < pos && next < noneBelow) next = 0
     }
     onChange(Math.min(1, Math.max(0, next)))
     onCommit?.()
   }
   const a = Math.min(zero, pos)
   const b = Math.max(zero, pos)
-  const pct = (p: number) => `calc(8px + (100% - 16px) * ${p})`
-  // Die Marken liegen neben dem Regler, nicht darin: Knöpfe in einem role="slider" sind verschachtelt
-  // bedienbar, und die Pfeiltasten auf einer Marke bewegten den Regler. Waagrecht liegen sie zwischen
-  // Wertfeld und Daumen, ohne einem die Fläche zu nehmen; mit dem Finger reichen sie nur weiter zur Seite
+  const pct = (p: number) => `calc(${HALF_THUMB}px + (100% - ${2 * HALF_THUMB}px) * ${p})`
+  // Marks beside the slider, not in it: a button nested in role="slider" would also move it by arrow key.
+  // Horizontal ones lie between value field and thumb, and for a finger reach further only sideways.
   return (
     <div className={cn('relative', vertical ? 'h-full w-7' : 'h-7 w-full', disabled && 'pointer-events-none opacity-50', className)}>
       <div
@@ -161,7 +154,7 @@ export function Track({
             render={
               <button
                 type="button"
-                // gehört zum Regler: eine offene Formel bleibt offen (Computed)
+                // Part of the slider: an open formula stays open (Computed).
                 data-mark
                 aria-label={plainSub(m.label)}
                 onPointerDown={(e) => {
@@ -172,7 +165,7 @@ export function Track({
                   e.stopPropagation()
                   m.onSelect()
                   if (touched.current) {
-                    // in der anderen Hälfte des Bildschirms: unten rechts verdeckte sie U_CE und U_DS
+                    // In the other half of the screen: at the bottom right it would cover U_CE and U_DS.
                     const r = e.currentTarget.getBoundingClientRect()
                     const low = r.top + r.bottom > window.innerHeight
                     toast(<Sub text={m.name} />, { id: 'mark', position: low ? 'top-center' : 'bottom-center', style: { marginTop: 'env(safe-area-inset-top)' } })
@@ -189,7 +182,7 @@ export function Track({
           >
             <span aria-hidden className={cn('block rounded-[1px] bg-foreground forced-colors:bg-[CanvasText]', vertical ? 'h-0.5 w-[7px]' : 'h-[7px] w-0.5')} />
           </TooltipTrigger>
-          {/* er schiebt sich beim Erscheinen kurz über die Marke: ein schneller Klick ginge an ihn */}
+          {/* While appearing it slides over the mark and would take a quick click. */}
           <TooltipContent className="pointer-events-none"><Sub text={m.label} /></TooltipContent>
         </Tooltip>
       ))}

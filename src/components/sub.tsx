@@ -1,9 +1,6 @@
 import { splitSub } from '@/lib/format'
 
-/**
- * Text mit tiefgestellten Indizes: „W_F liegt …“ zeigt W mit tiefgestelltem F. Ein Element für alle
- * Teile: in einer Flexzeile mit Abstand (Titel, Menü, Legende) fiel der Index sonst vom Zeichen ab.
- */
+// One element around the parts: in a flex row with a gap the index would drift away from its symbol.
 export function Sub({ text }: { text: string }) {
   return (
     <span>

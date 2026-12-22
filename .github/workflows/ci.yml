@@ -9,15 +9,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      # Das Repository nutzt SHA-256 für Git-Objekte; actions/checkout kann das nicht holen,
-      # git selbst erkennt das Format beim Klonen.
+      # actions/checkout cannot fetch a SHA-256 repository; git clone detects the object format.
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
         run: |
           git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          # Bei Pull Requests ist GITHUB_SHA der Merge-Commit unter refs/pull/N/merge, den ein
-          # einfacher Klon nicht mitbringt
+          # On pull requests GITHUB_SHA is the merge commit under refs/pull/N/merge, which a plain
+          # clone does not bring along.
           git fetch --no-tags origin "+${GITHUB_REF}:refs/remotes/origin/ci-ref"
           git checkout --detach "$GITHUB_SHA"
       - uses: actions/setup-node@v5
@@ -26,8 +25,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      # Folgt die App dem OhmTools-Design (Theme, shadcn-Stil, keine Großbuchstaben, die Kopien aus
-      # dem Design-Repo unverändert)?
       - run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
       - run: npm test
       - run: npm run build

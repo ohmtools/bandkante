@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { Track } from '@/components/bench/track'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
-describe('Bahn eines Reglers', () => {
-  it('alles Bedienbare gehört erkennbar zum Regler: sonst schlösse ein Druck darauf die offene Formel', () => {
+describe('Track of a slider', () => {
+  it('marks every button on it as part of the slider: a press on any other place closes the open formula', () => {
     const mark = { pos: 0.5, name: 'U_th', label: 'U_th: Regler dorthin setzen', onSelect: () => {} }
     const html = renderToStaticMarkup(
       <TooltipProvider>

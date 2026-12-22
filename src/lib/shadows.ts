@@ -1,6 +1,3 @@
-// Schatten: eingefrorene Einstellungen einer Simulation, dünn unter Linse und Messung gezeichnet.
-// Ein Schatten ist durch seine Parameter und die geänderten Konstanten bestimmt; zwei mit denselben
-// Einstellungen gibt es nicht. Gemerkt wird nur das, das Bild rechnet die Simulation neu.
 import { changed, sameChanges, validChanges, withChanges, type Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { sanitize } from '@/lib/limits'
@@ -8,13 +5,12 @@ import { sameValue } from '@/lib/params'
 import type { Sim } from '@/lib/sims'
 import { validParams } from '@/lib/url'
 
-/** Farben in der Reihenfolge, in der neue Schatten sie bekommen */
 export const SHADOW_COLORS = ['grey', 'teal', 'lime', 'amber', 'violet', 'blue', 'orange'] as const
 export type ShadowColor = (typeof SHADOW_COLORS)[number]
 
 export const MAX_SHADOWS = 6
 
-/** CSS-Variable der Farbe (Tokens des Designs) */
+/** CSS variable (design token) */
 export const SHADOW_VAR: Record<ShadowColor, string> = {
   grey: 'ring',
   teal: 'kind-tu-border',
@@ -34,12 +30,11 @@ export type Params = Record<string, unknown>
 export type Shadow = {
   id: string
   params: Params
-  /** nur die vom Standard abweichenden Konstanten */
+  /** only those that differ from the defaults */
   constants: Record<string, number>
   color: ShadowColor
 }
 
-/** Geänderte Konstanten als kleines Objekt */
 export function constantChanges(c: Constants): Record<string, number> {
   return Object.fromEntries(changed(c).map((k) => [k, c[k]]))
 }
@@ -48,19 +43,16 @@ export function shadowConstants(s: Shadow): Constants {
   return withChanges(s.constants)
 }
 
-/** Der Schatten mit denselben Einstellungen: gleiche Parameter (`sameValue`) und gleiche Konstanten */
 export function findShadow(list: readonly Shadow[], params: Params, constants: Constants): Shadow | undefined {
   return list.find((s) => differingParams(s, params).length === 0 && sameChanges(s.constants, constants))
 }
 
-/** Die erste Farbe, die noch kein Schatten hat (sonst die des ältesten) */
 export function nextColor(list: readonly Shadow[]): ShadowColor {
   return SHADOW_COLORS.find((c) => !list.some((s) => s.color === c)) ?? list[0]?.color ?? 'grey'
 }
 
 export type AddResult = { list: Shadow[]; added: Shadow | null; reason: 'duplicate' | 'full' | null }
 
-/** Neuer Schatten der aktuellen Einstellungen; nie ein zweiter mit denselben, höchstens MAX_SHADOWS */
 export function addShadow(list: readonly Shadow[], params: Params, constants: Constants, id: string): AddResult {
   if (findShadow(list, params, constants)) return { list: [...list], added: null, reason: 'duplicate' }
   if (list.length >= MAX_SHADOWS) return { list: [...list], added: null, reason: 'full' }
@@ -68,7 +60,6 @@ export function addShadow(list: readonly Shadow[], params: Params, constants: Co
   return { list: [...list, added], added, reason: null }
 }
 
-/** Parameter, in denen sich ein Schatten von den aktuellen Einstellungen unterscheidet */
 export function differingParams(s: Shadow, params: Params): string[] {
   const keys = new Set([...Object.keys(s.params), ...Object.keys(params)])
   return [...keys].filter((k) => !sameValue(s.params[k], params[k]))
@@ -88,10 +79,7 @@ export function isShadow(v: unknown): v is Shadow {
   )
 }
 
-/**
- * Die gespeicherten Schatten einer Simulation, geprüft wie ein Link (beschädigter Speicher, andere
- * Fassung): sonst bliebe die App bei jedem Start leer, weil das Bild eines Schattens nicht rechnet.
- */
+/** Checked like a link: one stored shadow that cannot be computed would leave the app blank at every start */
 export function readShadows(sim: Sim, stored: unknown, initial: Params): Shadow[] {
   const out: Shadow[] = []
   for (const s of Array.isArray(stored) ? stored.filter(isShadow) : []) {

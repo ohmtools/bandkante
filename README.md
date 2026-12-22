@@ -3,6 +3,8 @@
   <img src="scripts/og/banner-light.png" alt="Bandkante: Halbleiter interaktiv simuliert, vom Kristall bis zum MOSFET">
 </picture>
 
+English version: [README.en.md](README.en.md)
+
 # Bandkante
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und
@@ -48,7 +50,6 @@ npm test          # Vitest
 npm run lint      # oxlint
 npm run build     # nach dist/ (Unterverzeichnis: BASE_PATH=/bandkante/ npm run build)
 npm run icons     # App-Symbole (PNG) aus public/logo.svg
-npm run release   # aktuelle Version taggen und den Tag pushen
 ```
 
 `npm install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
@@ -67,11 +68,19 @@ dasselbe Bild.
 
 ## Deployment
 
-`npm run release` pusht den Tag `v<version>` aus `package.json`; der Workflow baut
-`bandkante-<tag>.zip` und das Image `ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und
-veröffentlicht dann das Release (Releases sind unveränderlich, also nie von Hand auf GitHub
-anlegen). Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen; das Image liefert
-weiterhin unter `/` aus, der Proxy muss das Präfix also entfernen (Caddy: `handle_path`).
+Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht die
+Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
+`patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
+Er testet, setzt den Tag `v<version>`, baut `bandkante-<tag>.zip` und das Image
+`ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
+Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Mit
+`notes` (Markdown) veröffentlicht der Workflow das Release selbst, mit diesem Text als Beschreibung;
+das Feld auf GitHub fasst nur eine Zeile, ein längerer Text kommt aus einer Datei:
+`gh workflow run release.yml -f version=minor -F notes=@notes.md` (im Absatz keine Zeilenumbrüche,
+GitHub zeigt sie an). Nie mit „Draft a new release“ auf der Releases-Seite anfangen: Releases sind
+unveränderlich, das ZIP ließe sich nicht mehr anhängen. Das Image ist schon vor dem Veröffentlichen
+da. Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen; das Image liefert weiterhin
+unter `/` aus, der Proxy muss das Präfix also entfernen (Caddy: `handle_path`).
 
 Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) auf Port
 8080, läuft als `nobody` und sendet alle Header selbst (CSP, COOP/COEP/CORP,

@@ -3,11 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { currentStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 
-/**
- * Das Logo der App (`public/logo.svg`, hier gezeichnet, damit es ohne Abruf da ist): das Zeichen
- * ohne Hintergrund, auf es beschnitten. Die Tinte ist die Textfarbe mit Licht von oben auf beiden
- * Gründen (das hellere Ende ist oben), der Schatten ist auf dem hellen schwächer.
- */
+// A copy of public/logo.svg, drawn here so it needs no request.
 export function Logo({ className }: { className?: string }) {
   const id = useId()
   return (
@@ -52,10 +48,6 @@ export function Logo({ className }: { className?: string }) {
   )
 }
 
-/**
- * Logo, Name und Version, unter „Über“ in den Einstellungen. Die Version zeigt, welchen Stand ein
- * Browser ausliefert.
- */
 export function Brand({ name, className }: { name: string; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2 font-heading font-semibold', className)}>
@@ -66,12 +58,6 @@ export function Brand({ name, className }: { name: string; className?: string })
   )
 }
 
-/**
- * Der Name neben dem Logo. Auf dem Telefon (und in einem schmalen Fenster) weicht der linke Teil des
- * Headers den Knöpfen (ohmtools/design, „App shell“): reicht der Platz nicht für den ganzen Namen, steht nur das Logo da
- * statt eines abgeschnittenen „Bandk…“, das sich mit dem ersten Knopf berührt. Der Name bleibt für
- * Bildschirmleser im `<h1>` der Shell.
- */
 export function BrandName({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [fits, setFits] = useState(true)
@@ -84,15 +70,12 @@ export function BrandName({ text }: { text: string }) {
     const measure = () => {
       const gap = parseFloat(getComputedStyle(brand).columnGap) || 0
       const rowGap = parseFloat(getComputedStyle(row).columnGap) || 0
-      // alles im linken Teil außer dem Namen (das Logo)
-      const before = Array.from(brand.children)
+      const logoWidth = Array.from(brand.children)
         .filter((c) => c !== name)
         .reduce((w, c) => w + c.getBoundingClientRect().width + gap, 0)
-      // quer (niedrig) auch, was zwischen ihm und den Knöpfen steht (die Tabs der Simulationen mit dem
-      // Strich davor), mit der Breite seines Inhalts: zu eng geworden, schrumpfte es und läge unter den
-      // Knöpfen. Hochkant dasselbe, bevor AppShell die Tabs in eine zweite Zeile setzt (auch wenn sie dort
-      // gerade stehen), nach deren Rechnung: ohne den Überstand der Knöpfe (-mr-2), gerundet. Breit steht
-      // die Zeitsteuerung im Header; dort weicht sie statt des Namens.
+      // Sideways the shell keeps the tabs in this row. Their content counts: squeezed, they would slide
+      // under the buttons. Compact it moves them to a second row by its own sum, which has to match here:
+      // without the overhang of the buttons (-mr-2) and rounded.
       const tabs = currentStep() === 'compact' ? row.parentElement?.querySelector<HTMLElement>('[role=tablist]') : null
       const between = matchMedia(SHORT_QUERY).matches
         ? Array.from(row.children)
@@ -101,7 +84,7 @@ export function BrandName({ text }: { text: string }) {
         : tabs
           ? tabs.offsetWidth + 1 + 2 * rowGap - parseFloat(getComputedStyle(actions).marginRight) + 2
           : 0
-      const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - before - between
+      const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - logoWidth - between
       setFits(name.scrollWidth <= room + 0.5)
     }
     const ro = new ResizeObserver(measure)

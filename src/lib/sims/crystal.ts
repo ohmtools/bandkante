@@ -1,6 +1,3 @@
-// Simulation 1: Halbleiter (Abschnitt 9). Ein Stab mit zwei Kontakten: ohne Spannung und Licht der
-// Kristall im Gleichgewicht, mit Spannung oder Licht der Transport. W_F aus der Neutralität, Strom mit
-// Sättigung der Driftgeschwindigkeit, der Überschuss unter Licht ambipolar auf dem Gitter.
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { diffusionSteady, makeGrid } from '@/lib/physics/diffusion'
 import { interp } from '@/lib/physics/numeric'
@@ -19,17 +16,17 @@ import { emptyProfiles, type Profiles, type Zone } from '@/lib/sims/common'
 
 export type CrystalParams = {
   material: Material
-  /** Dotierungen; 0 heißt „ohne“ */
+  /** cm⁻³; 0: none */
   ND: number
   NA: number
-  /** Länge des Stabs in cm */
+  /** cm */
   length: number
   tau0: number
   T: number
   U: number
   light: number
   hnu: number
-  /** Mitte des Lichtkegels als Anteil der Länge */
+  /** centre of the light cone, share of the length */
   lamp: number
 }
 
@@ -50,43 +47,36 @@ export type CrystalState = {
   params: CrystalParams
   mat: MaterialState
   eq: Neutral
-  /** Anteil der ionisierten überwiegenden Störstellen */
+  /** share of the prevailing impurities */
   ionized: number
   mun: number
   mup: number
   Dn: number
   Dp: number
   tau: number
-  /** Diffusionslänge der Minoritäten (ambipolar) */
+  /** ambipolar diffusion length */
   L: number
   E: number
   vn: number
   vp: number
-  /** Leitfähigkeit im Gleichgewicht und mit dem mittleren Überschuss */
   sigma: number
-  /** Feldstrom je Trägerart (über den ganzen Stab gleich) und mittlerer Strom */
   jDriftN: number
   jDriftP: number
   j: number
-  /** Licht wirkt */
   lightOn: boolean
-  /** halbe Breite des Lichtkegels als Anteil der Länge (b_Licht/2) */
+  /** share of the length */
   coneHalf: number
   g0: number
-  /** Überschuss n′ = p′ auf dem Gitter */
+  /** n′ = p′ on the grid */
   grid: Float64Array | null
   excess: Float64Array | null
   maxExcess: number
-  /** mittlerer Überschuss über den Stab (Licht) */
   meanExcess: number
-  /** ambipolare Beweglichkeit beim Überschuss mit Licht und beim Feld E (für den Vorgang) */
+  /** ambipolar mobility at the excess under light and at the field E */
   muAmbi: number
-  /** Elementarladung aus den Konstanten (für Ströme aus dem Profil) */
   q: number
-  /** Dichten der Majoritäten und Minoritäten im Gleichgewicht */
   majority0: number
   minority0: number
-  /** Hauptzeit τ */
   tauMain: number
   zones: Zone[]
   profiles: Profiles | null
@@ -118,11 +108,9 @@ export function evaluateCrystal(
   const jDriftP = q * p0 * vp
   const lightOn = !insulator && prm.light > 0 && prm.hnu >= mat.Wg
   const g0 = lightOn ? cv(c, 'gmaxCrystal') * prm.light : 0
-  // Drift mit Sättigung auch für den Überschuss: μ = v/E beim herrschenden Feld, sonst liefe er
-  // schneller weg, als v_n und v_p daneben zeigen
+  // saturation holds for the excess too: μ = v/E at this field, else it would outrun the v_n and v_p shown beside it
   const mnE = E !== 0 ? Math.abs(vn / E) : mun
   const mpE = E !== 0 ? Math.abs(vp / E) : mup
-  // ambipolar (n′ = p′); bei schwacher Injektion die Werte der Minoritäten
   const ambi = (ex: number) => {
     const n = n0 + ex
     const p = p0 + ex
@@ -138,8 +126,8 @@ export function evaluateCrystal(
   if (lightOn) {
     const half = (cv(c, 'coneCrystal') * prm.length) / 2
     const center = prm.lamp * prm.length
-    // D und μ hängen vom größten Überschuss ab: wiederholen, bis er sich um weniger als 1 % ändert.
-    // Mit Drift in schwach dotiertem Material nähert er sich langsam (meist 2 bis 4, selten 100 Mal)
+    // D and μ depend on the largest excess: repeat until it settles within 1 % (mostly 2 to 4 rounds, up to 100 with
+    // drift in lightly doped material)
     const settle = (ex0: number, gridFor: () => Float64Array) => {
       let x: Float64Array
       let ex: Float64Array
@@ -155,8 +143,8 @@ export function evaluateCrystal(
         if (done || it >= 100) return { x, ex, max: ex0 }
       }
     }
-    // Erst auf einem groben Gitter: das genügt der Landkarte und den Grenzen der Regler (`quick`), und
-    // die Werkbank braucht auf dem feinen danach nur noch ein, zwei Schritte
+    // first on a coarse grid: enough for the map and the slider limits (`quick`), and the fine one then needs only a
+    // round or two
     const coarse = Float64Array.from({ length: 241 }, (_, i) => (prm.length * i) / 240)
     let sol = settle(g0 * tau, () => coarse)
     if (!opts.quick) {
@@ -223,16 +211,13 @@ function crystalProfiles(s: CrystalState): Profiles {
   const pr = emptyProfiles(npts)
   const UT = s.mat.UT
   const Wg = s.mat.Wg
-  // W_V = 0 am linken Kontakt; mit Spannung neigen sich die Bänder, nicht maßstäblich: höchstens um
-  // 0,6·W_g, damit die Bandlücke sichtbar bleibt (bis zu 20 V über dem Stab wären 20 eV)
+  // W_V = 0 at the left contact
   for (let i = 0; i < npts; i++) {
-    // der letzte Punkt genau am Kontakt, wo der Überschuss 0 ist
+    // the last point exactly at the contact, where the excess is 0
     const x = i === npts - 1 ? prm.length : (prm.length * i) / (npts - 1)
     const ex = s.excess && s.grid ? Math.max(0, interp(s.grid, s.excess, x)) : 0
     const n = s.eq.n + ex
     const p = s.eq.p + ex
-    // U > 0: der linke Kontakt ist +, das Feld E = U/l zeigt nach rechts, die Energie der Elektronen
-    // steigt nach rechts; sie driften bergab nach links
     const tilt = 0.6 * Wg * Math.tanh(prm.U / 5) * (x / prm.length)
     pr.x[i] = x
     pr.n[i] = n
@@ -257,7 +242,6 @@ function crystalProfiles(s: CrystalState): Profiles {
   return pr
 }
 
-/** Dichte über T (für das Diagramm und die Landkarte): n, p, n_i und σ */
 export function crystalAtT(prm: CrystalParams, c: Constants, T: number) {
   const mat = materialAt(c, prm.material, T)
   const eq = neutrality(c, mat, prm.ND, prm.NA)
@@ -267,7 +251,6 @@ export function crystalAtT(prm: CrystalParams, c: Constants, T: number) {
   return { T, n: eq.n, p: eq.p, ni: mat.ni, sigma, lnN: eq.lnN, lnP: eq.lnP, lnNi: mat.lnNi }
 }
 
-/** Fälle (Abschnitt 9, „Fälle“) und Hinweise */
 export function detectCrystal(s: CrystalState, c: Constants): { case: string; hints: string[] } {
   const prm = s.params
   const ni = s.mat.ni
@@ -304,7 +287,6 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     hints.push('lifetime')
   }
   if (prm.material !== 'SiO2' && eqCase !== 'intrinsic' && s.minority0 < cv(c, 'thMinor') * ni) hints.push('minorities')
-  // Vorzeichen von dσ/dT und dμ/dT
   if (prm.material !== 'SiO2') {
     const dT = 5
     const a = crystalAtT(prm, c, prm.T - dT)

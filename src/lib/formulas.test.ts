@@ -10,17 +10,17 @@ import { junctionUI } from '@/sims/junction'
 import { mosfetUI } from '@/sims/mosfet'
 import { badgeFormula, type Params, type SimUI } from '@/sims/types'
 
-/** Die Gruppe {…}, die bei i beginnt: Inhalt und die Stelle dahinter */
+/** The group {…} that starts at i: its content and the index behind it */
 function group(t: string, i: number): [string, number] {
   let depth = 0
   for (let k = i; k < t.length; k++) {
     if (t[k] === '{') depth++
     if (t[k] === '}' && --depth === 0) return [t.slice(i + 1, k), k + 1]
   }
-  throw new Error(`Klammer offen: ${t}`)
+  throw new Error(`Unclosed brace: ${t}`)
 }
 
-/** Ein Befehl mit `n` Gruppen dahinter (\frac, \sqrt, e^) wird zu dem, was `to` daraus macht */
+/** Turns a command and the `n` groups behind it (\frac, \sqrt, e^) into what `to` makes of them */
 function command(t: string, name: string, n: number, to: (...args: string[]) => string): string {
   for (let i = t.indexOf(`${name}{`); i >= 0; i = t.indexOf(`${name}{`)) {
     const args: string[] = []
@@ -35,7 +35,7 @@ function command(t: string, name: string, n: number, to: (...args: string[]) => 
   return t
 }
 
-/** Der Wert der eingesetzten Formel, gelesen wie auf dem Schirm */
+/** The value of the formula with its numbers, read as on the screen */
 function valueOf(f: Formula, v: Record<string, number>): number {
   let t = fillFormula(f, (k) => `(${v[k]})`)
     .replaceAll('\\frac1{', '\\frac{1}{')
@@ -81,7 +81,7 @@ const cases: [SimUI<never>, Params[]][] = [
   ],
 ] as never
 
-/** Jede Formel, die in einem dieser Zustände offen stehen kann, mit Werten und gezeigtem Ergebnis */
+/** Every formula that can be open in one of these states, with its values and the result shown */
 function* shown(): Generator<{ key: string; name: string; f: Formula; v: Record<string, number> }> {
   for (const [ui, list] of cases)
     for (const patch of list) {
@@ -98,23 +98,23 @@ function* shown(): Generator<{ key: string; name: string; f: Formula; v: Record<
     }
 }
 
-describe('Formel zum Wert', () => {
-  it('die eingesetzten Zahlen geben in jeder Simulation den gezeigten Wert', () => {
+describe('formula of a value', () => {
+  it('the numbers filled in give the value shown, in every simulation', () => {
     const seen = new Set<string>()
     for (const { key, name, f, v } of shown()) {
       const want = v[f.result]
       if (!Number.isFinite(want)) continue
       const got = valueOf(f, v)
-      // ≈ ist eine Näherung: höchstens ein Zehntel daneben
+      // ≈ marks an approximation, which may be a tenth off
       const tol = f.sub.includes('\\approx') ? 0.101 : 1e-3
-      expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} statt ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
+      expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} instead of ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
       seen.add(key)
     }
     for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda', 'jEsum', 'jBdiff', 'jCdiff', 'jCgain'])
       expect([...seen], key).toContain(key)
   })
 
-  it('auch gerundet: die Knotenregel gibt den gezeigten Strom, auch wenn sich zwei Ströme fast aufheben', () => {
+  it('even with rounded numbers the sum of the currents gives the current shown, also when two of them almost cancel', () => {
     for (const type of ['npn', 'pnp'] as const)
       for (const q of [{ UBE: 0 }, { UBE: 0.65, UCE: 5, WB: 0.5e-4 }, { UBE: 0.65, UCE: 0 }, { UBE: 0.5, UCE: 7, NC: 1e17 }, { UBE: -1 }, { UBE: 0.3 }]) {
         const p = { ...bipolarUI.initial, type, ...q }
@@ -129,11 +129,11 @@ describe('Formel zum Wert', () => {
       }
   })
 
-  // Gemessen: drei Zahlen mit Einheit und Zehnerpotenz sind das meiste, was bei 360 px (328 px im Popover)
-  // in eine Zeile passt; ein Bruch zählt mit seiner breiteren Hälfte
-  it('keine Zeile mit mehr als drei Zahlen: die Formel passt ohne Scrollen aufs Telefon', () => {
+  // Measured: three numbers with unit and power of ten are the most that fits into a line at 360 px (328 px in the popover);
+  // a fraction counts with its wider half
+  it('no line has more than three numbers, so the formula fits on a phone without scrolling', () => {
     const count = (t: string): number => {
-      // im Exponenten ist die Schrift halb so breit
+      // the type of an exponent is half as wide
       t = command(t, 'e^', 1, (x) => '#'.repeat(Math.ceil(count(x) / 2)))
       t = command(t.replaceAll('\\frac1{', '\\frac{1}{'), '\\frac', 2, (a, b) => '#'.repeat(Math.max(count(a), count(b))))
       return t.split('#').length - 1
@@ -141,26 +141,25 @@ describe('Formel zum Wert', () => {
     for (const { name, f } of shown()) {
       const rows = fillFormula(f, () => '#').split('\\\\')
       for (const row of rows) expect(count(row), `${name}: ${row}`).toBeLessThanOrEqual(3)
-      // mit den Zeichen statt der Zahlen: U_th war in einer Zeile auch am Rechner zu lang (507 px)
+      // with symbols instead of numbers: U_th on a single line is too long even for a desktop (507 px)
       for (const row of f.tex.split('\\\\')) expect(row.replaceAll(/\\[a-zA-Z]+|[{}_^&\\,]/g, '').length, `${name}: ${row}`).toBeLessThanOrEqual(45)
     }
   })
 
-  it('kein Vorzeichen folgt auf ein Rechenzeichen, auch nicht bei c_T = −2 mV/K', () => {
+  it('no sign follows an operator, not even with c_T = −2 mV/K, and the 300 K carry their unit as T does', () => {
     for (const key of ['Uth', 'Uth0', 'UthP', 'UthP0']) {
       const sub = fillFormula(FORMULAS[key], (k) => (k === 'cT' ? '-2' : '1'))
       expect(sub, key).not.toMatch(/([+-]|\\cdot)\s*-/)
-      // die 300 K tragen ihre Einheit wie T
       expect(sub, key).toContain('300\\,\\mathrm K')
     }
   })
 
-  it('g_m um die Schwelle: keine Näherung, die um mehr als ein Zehntel danebenliegt', () => {
+  it('g_m around the threshold: no approximation is more than a tenth off', () => {
     const regions = new Set<string>()
     for (const type of ['nfet', 'pfet'] as const)
       for (const q of [{}, { UDS: 0.05 }, { UDS: -0.5 }, { NA: 1.427e17, NK: 5.811e17, L: 7.386e-6 }]) {
         const at = (UGS: number) => evaluateMosfet({ ...MOSFET_INITIAL, type, ...q, UGS }, C, { quick: true })
-        // genau an der Marke „Schwelle“ (a = 0) und in Schritten darum herum
+        // exactly at the threshold mark (a = 0) and in steps around it
         const threshold = at(0).params.UGS - at(0).a
         for (let d = -0.3; d < 1.5; d = Number((d + 0.02).toFixed(2))) {
           const s = at(threshold + d)

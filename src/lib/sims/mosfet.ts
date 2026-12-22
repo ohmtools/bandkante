@@ -1,7 +1,5 @@
-// Simulation 4: MOSFET (Abschnitt 12), nFET oder pFET in Silizium, Anreicherung oder Verarmung je
-// nach Kanaldotierung. Gerechnet wird in der Konvention des nFET mit p-Substrat; beim pFET gilt die
-// Löcherbeweglichkeit, das Substrat ist n-dotiert und alle Spannungen, Ströme und Energien sind
-// gespiegelt. Die Parameter U_GS, U_DS, U_BS stehen wie beim nFET. Ströme je µm Kanalweite.
+// Computed as an nFET on a p substrate; for the pFET the carriers swap and `sign` mirrors voltages, currents and
+// energies. U_GS, U_DS and U_BS are those of the nFET. Currents are per µm of width.
 import { cv, type Constants } from '@/lib/constants'
 import { drainCurrentSmooth, oxideCapacitance, softF } from '@/lib/physics/devices'
 import { bisect } from '@/lib/physics/numeric'
@@ -15,14 +13,12 @@ import {
 } from '@/lib/physics/semiconductor'
 import { emptyProfiles, MOS_UBS, MOS_UGS, type Profiles, type Zone } from '@/lib/sims/common'
 
-/** Kanalweite, auf die sich alle Ströme und Kapazitäten beziehen: 1 µm */
 export const WIDTH = 1e-4
 
 export type MosfetParams = {
   type: 'nfet' | 'pfet'
-  /** Substratdotierung */
   NA: number
-  /** Kanaldotierung; 0 heißt „ohne“ (Anreicherungstyp) */
+  /** channel doping; 0: none */
   NK: number
   dox: number
   L: number
@@ -30,7 +26,7 @@ export type MosfetParams = {
   UGS: number
   UDS: number
   UBS: number
-  /** Ort des senkrechten Schnitts, Anteil der Kanallänge */
+  /** place of the cut, share of the channel length */
   cut: number
 }
 
@@ -67,8 +63,8 @@ function base(prm: MosfetParams, c: Constants): Base {
   const m300 = materialAt(c, 'Si', 300)
   const q = cv(c, 'q')
   const Cox = oxideCapacitance(c, prm.dox)
-  // mit den Majoritäten bei vollständiger Ionisation wie U_D (builtIn): bei Eigenleitung (geänderte
-  // Konstanten) geht φ_b gegen 0, statt negativ zu werden, √(2φ_b) bliebe sonst ohne Ergebnis
+  // with the majorities of full ionisation like U_D (builtIn): in intrinsic silicon (changed constants) φ_b goes to 0
+  // instead of below, where √(2φ_b) has no value
   const phiOf = (at: MaterialState) => at.UT * (Math.log(fullIonization(at.ni, 0, prm.NA).p) - at.lnNi)
   const phib = phiOf(mat)
   const phib300 = phiOf(m300)
@@ -82,7 +78,7 @@ function base(prm: MosfetParams, c: Constants): Base {
   return { mat, UT: mat.UT, Cox, phib, phib300, gamma, Ut0, K, muCh, lambda, sigma, Umin: cv(c, 'Umin') }
 }
 
-/** Schwellspannung (S. 301–304, 321) */
+/** p. 301–304, 321 */
 export function thresholdOf(b: Base, c: Constants, T: number, UBS: number, UDS: number): number {
   const s = Math.sqrt(Math.max(2 * b.phib300 - UBS, b.Umin))
   return b.Ut0 + b.gamma * (s - Math.sqrt(2 * b.phib300)) - b.sigma * UDS + cv(c, 'cT') * (T - 300)
@@ -94,7 +90,6 @@ function slopeFactor(b: Base, c: Constants, UBS: number): number {
 
 type Channel = { ID: number; Uth: number; a: number; m: number; UDSsat: number; swapped: boolean }
 
-/** Kanalstrom in Durchlassrichtung (U_DS ≥ 0) oder mit vertauschten Anschlüssen */
 function channel(b: Base, c: Constants, T: number, UGS: number, UDS: number, UBS: number): Channel {
   if (UDS < 0) {
     const r = channel(b, c, T, UGS - UDS, -UDS, UBS - UDS)
@@ -107,7 +102,7 @@ function channel(b: Base, c: Constants, T: number, UGS: number, UDS: number, UBS
   return { ID, Uth, a, m, UDSsat: Math.max(a, 0), swapped: false }
 }
 
-/** Strom einer Substratdiode mit Bahnwiderstand: I = I_S·(e^((U − I·R_B)/U_T) − 1) */
+/** I = I_S·(e^((U − I·R_B)/U_T) − 1) */
 function substrateDiode(c: Constants, b: Base, prm: MosfetParams, U: number): number {
   const q = cv(c, 'q')
   const minority: Carrier = prm.type === 'nfet' ? 'n' : 'p'
@@ -116,14 +111,12 @@ function substrateDiode(c: Constants, b: Base, prm: MosfetParams, U: number): nu
   const IS = (q * cv(c, 'AD') * Dn * ni2) / (prm.NA * Math.sqrt(Dn * cv(c, 'tauB')))
   const RB = cv(c, 'RB')
   if (U <= 0) return IS * Math.expm1(U / b.UT)
-  // Bisektion über die Spannung am Übergang: eine feste Toleranz im Strom (I_S ≈ 10⁻²⁰ A) wäre
-  // viel zu grob. U_j + R_B·I(U_j) = U steigt monoton in U_j.
   const I = (Uj: number) => IS * Math.expm1(Math.min(700, Uj / b.UT))
   const Uj = bisect((x) => x + RB * I(x) - U, 0, U, 1e-12)
   return I(Uj)
 }
 
-/** Funktion H(ψ) der Oberflächenladung (Zusatz MOS), ohne Überlauf */
+/** H(ψ) of the surface charge ("Zusatz MOS" in the script) */
 export function hFunction(psi: number, UT: number, twoPhiV: number): number {
   const a = psi + UT * Math.expm1(-psi / UT)
   const ePsi = Math.exp(psi / UT - twoPhiV / UT) - Math.exp(-twoPhiV / UT)
@@ -131,7 +124,7 @@ export function hFunction(psi: number, UT: number, twoPhiV: number): number {
   return Math.max(0, a + bTerm)
 }
 
-/** Oberflächenpotential ψ_s aus U_GB − U_FB = ψ_s + sgn(ψ_s)·γ·√H(ψ_s), durch Bisektion */
+/** ψ_s from U_GB − U_FB = ψ_s + sgn(ψ_s)·γ·√H(ψ_s) */
 export function surfacePotential(UGBmFB: number, gamma: number, UT: number, twoPhiV: number): number {
   const f = (psi: number) => psi + Math.sign(psi) * gamma * Math.sqrt(hFunction(psi, UT, twoPhiV)) - UGBmFB
   return bisect(f, -5, Math.max(5, twoPhiV + 5), 1e-9)
@@ -142,13 +135,13 @@ export type CrossSection = {
   VCB: number
   state: 'accumulation' | 'flatband' | 'depletion' | 'weak' | 'threshold' | 'strong'
   wd: number
-  /** Tiefe y in cm, ψ(y), n(y), p(y), Ladung */
+  /** depth y in cm */
   y: Float64Array
   psi: Float64Array
   n: Float64Array
   p: Float64Array
   rho: Float64Array
-  /** Energien an der Stelle (W_Fp im Substrat = 0) */
+  /** eV, 0 at W_Fp in the substrate */
   WL: Float64Array
   WV: Float64Array
   WFn: number
@@ -156,7 +149,6 @@ export type CrossSection = {
   Uox: number
 }
 
-/** Was am Bauelement von außen anliegt */
 export type Operating = Pick<MosfetParams, 'T' | 'UGS' | 'UDS' | 'UBS'>
 
 export type MosfetState = {
@@ -166,7 +158,7 @@ export type MosfetState = {
   Cox: number
   CoxTotal: number
   phib: number
-  /** φ_b bei 300 K: damit rechnet die Schwelle, die Temperatur steckt in c_T */
+  /** the threshold uses it: its temperature dependence is in c_T */
   phib300: number
   gamma: number
   Ut0: number
@@ -179,7 +171,6 @@ export type MosfetState = {
   lambda: number
   sigma: number
   UDSsat: number
-  /** Kanalstrom, Substratdioden, Strom am Drain */
   Ich: number
   IBD: number
   IBS: number
@@ -188,11 +179,10 @@ export type MosfetState = {
   gm: number
   rDS: number
   UFB: number
-  /** Feld im Oxid an der Source, Gatestromdichte */
   Eox: number
   jG: number
   dL: number
-  /** Kapazitäten je µm Weite */
+  /** per µm of width */
   CGB: number
   CGS: number
   CGD: number
@@ -200,16 +190,13 @@ export type MosfetState = {
   Ciss: number
   Crss: number
   Coss: number
-  /** Kanal längs x: U(x), Q_K(x), ψ_s(x) */
+  /** along the channel */
   xs: Float64Array
   Ux: Float64Array
   Qx: Float64Array
   psix: Float64Array
   cross: CrossSection | null
-  /**
-   * Derselbe MOSFET mit anderen Spannungen und anderer Temperatur, ohne Profile: das gezeigte Bild eines
-   * Vorgangs liegt zwischen zwei Zuständen, Querschnitt und Abschnürung werden dafür neu gerechnet
-   */
+  /** the same MOSFET at other voltages and temperature, without profiles: a frame of a process lies between two states */
   at: (v: Operating) => MosfetState
   tauMain: number
   zones: Zone[]
@@ -233,11 +220,10 @@ export function evaluateMosfet(
   const gm = (channel(b, c, T, prm.UGS + d, prm.UDS, prm.UBS).ID - ch.ID) / d
   const gds = (channel(b, c, T, prm.UGS, prm.UDS + d, prm.UBS).ID - ch.ID) / d
   const UthFwd = thresholdOf(b, c, T, prm.UBS, Math.max(prm.UDS, 0))
-  // Flachbandspannung: ψ_s = 2φ_b genau bei U_th(U_BS = 0, U_DS = 0)
+  // flat band voltage: ψ_s = 2φ_b exactly at U_th(U_BS = 0, U_DS = 0)
   const Uth00 = thresholdOf(b, c, T, 0, 0)
   const UFB = Uth00 - 2 * b.phib - b.gamma * Math.sqrt(hFunction(2 * b.phib, b.UT, 2 * b.phib))
   const UGB = prm.UGS - prm.UBS
-  // Kanal längs x (für die Profile)
   const nx = opts.quick || opts.profiles === false ? 0 : 61
   const xs = new Float64Array(nx)
   const Ux = new Float64Array(nx)
@@ -255,7 +241,7 @@ export function evaluateMosfet(
       return sat + ((UDS - sat) * (xx - Le)) / dL
     }
     if (prm.UDS >= 0) return fwd(ch.a, prm.UDS, x)
-    // vertauscht: U(x) = U_DS + U′(L − x)
+    // source and drain swapped: U(x) = U_DS + U′(L − x)
     return prm.UDS + fwd(ch.a, -prm.UDS, prm.L - x)
   }
   const sat = aEff(ch.a)
@@ -269,7 +255,6 @@ export function evaluateMosfet(
     Qx[i] = b.Cox * Math.max(0, aEff(ch.a) - (U - ref))
     psix[i] = surfacePotential(UGB - UFB, b.gamma, b.UT, 2 * b.phib + U - prm.UBS)
   }
-  // Querschnitt am Schnitt
   let cross: CrossSection | null = null
   if (!opts.quick) {
     const x = prm.cut * prm.L
@@ -281,7 +266,7 @@ export function evaluateMosfet(
   const Eox = Uox / prm.dox
   const jG =
     cv(c, 'jG0') * (Uox / cv(c, 'UG0')) ** 2 * 10 ** (-(prm.dox - cv(c, 'dox0')) / cv(c, 'ddox'))
-  // Kapazitäten je µm Weite (S. 290–296)
+  // p. 290–296
   const CoxTotal = b.Cox * WIDTH * prm.L
   const Cov = cv(c, 'Cov')
   const aa = ch.a
@@ -290,9 +275,8 @@ export function evaluateMosfet(
   let CGSk = 0
   let CGDk = 0
   if (aa <= 0) {
-    // C_ox in Reihe mit der Kapazität des Substrats |dQ/dψ| aus den Löchern und der Verarmungszone:
-    // in der Akkumulation geht C_GB gegen C_ox. Ohne die Elektronen der Inversion: ihre Ladung kommt
-    // aus Source und Drain, nicht aus dem Substrat.
+    // C_ox in series with |dQ/dψ| of the holes and the depletion zone: in accumulation C_GB goes to C_ox. Without the
+    // electrons of the inversion, whose charge comes from source and drain, not from the substrate
     const x = psiSource / b.UT
     const slope = Math.abs(x) < 1e-3 ? Math.SQRT1_2 : Math.abs(Math.expm1(-x)) / (2 * Math.sqrt(x + Math.expm1(-x)))
     const Csub = ((b.gamma * CoxTotal) / Math.sqrt(b.UT)) * slope
@@ -310,8 +294,6 @@ export function evaluateMosfet(
   const UDw = b.UT * (Math.log(cv(c, 'Nwell')) + Math.log(prm.NA) - 2 * b.mat.lnNi)
   const wDrain = Math.sqrt((2 * eps * Math.max(UDw + prm.UDS - prm.UBS, b.Umin)) / (q * prm.NA))
   const CDB = (eps * cv(c, 'AD')) / wDrain
-  // Laufzeit durch den Kanal; unter der Schwelle mit einer kleinen Übersteuerung, damit Änderungen
-  // gleiten statt zu springen
   const tauMain = (prm.L * prm.L) / (b.muCh * Math.max(aa, 4 * b.UT))
   const s: MosfetState = {
     params: prm,
@@ -382,8 +364,8 @@ function crossSection(b: Base, c: Constants, prm: MosfetParams, UGB: number, UFB
   else if (psis < twoPhiV - UT) state = 'weak'
   else if (Math.abs(psis - twoPhiV) <= UT) state = 'threshold'
   else state = 'strong'
-  // Bei 2φ_b + U_CB < 0 (Source oder Drain in Durchlass) bliebe die Wurzel negativ; mit Tiefe 0 wären
-  // die Bänder flach, obwohl ψ_s > 0 ist: mindestens die Tiefe zu U_T
+  // With 2φ_b + U_CB < 0 (source or drain in forward) the root would be negative, and depth 0 would flatten the bands
+  // although ψ_s > 0: at least the depth of U_T
   const psiLim = Math.min(psis, Math.max(twoPhiV, UT))
   const wd = psis > 0 ? Math.sqrt((2 * eps * psiLim) / (q * prm.NA)) : 0
   const LD = Math.sqrt((eps * UT) / (q * prm.NA))
@@ -428,7 +410,6 @@ function crossSection(b: Base, c: Constants, prm: MosfetParams, UGB: number, UFB
   }
 }
 
-/** Profile entlang der Oberfläche (für Bauelement und Linse „Längs“) */
 function mosfetProfiles(s: MosfetState): Profiles {
   const n = s.xs.length
   const pr = emptyProfiles(n)
@@ -437,7 +418,7 @@ function mosfetProfiles(s: MosfetState): Profiles {
     pr.x[i] = s.xs[i]
     pr.WL[i] = -s.psix[i] + s.mat.Wg - UT * Math.log(s.mat.NV / s.params.NA)
     pr.WV[i] = pr.WL[i] - s.mat.Wg
-    // gegenüber dem Substrat (W_F = 0) liegt der Kanal um U(x) − U_BS, wie im Querschnitt
+    // W_F of the substrate is 0, the channel lies U(x) − U_BS above it
     pr.WFn[i] = -(s.Ux[i] - s.params.UBS)
     pr.WFp[i] = 0
     pr.phi[i] = s.Ux[i]
@@ -448,7 +429,6 @@ function mosfetProfiles(s: MosfetState): Profiles {
   return pr
 }
 
-/** Fälle (Abschnitt 12, „Fälle“) und Hinweise */
 export function detectMosfet(s: MosfetState, c: Constants): { case: string; hints: string[] } {
   const prm = s.params
   const a = s.a
@@ -460,14 +440,13 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
   else if (prm.UDS < a) key = 'triode'
   else key = 'saturation'
   const hints: string[] = []
-  // U_th < 0 gibt es auch heiß und schwach dotiert; der Text meint die Kanaldotierung
+  // U_th < 0 also happens hot and lightly doped, but the text means the channel doping
   if (prm.NK > 0 && s.Uth < 0) hints.push('depletionType')
   if (s.sigma * Math.abs(prm.UDS) > cv(c, 'thDibl')) hints.push('shortChannel')
   if (prm.UBS !== 0) hints.push('bodyEffect')
   if (Math.abs(s.Eox) > cv(c, 'thEox')) hints.push('oxide')
   if (prm.type === 'pfet') hints.push('pfet')
   if (key === 'triode' || key === 'saturation' || key === 'pinch') {
-    // Temperatur-Kreuzungspunkt: I_D ändert sich kaum mit T
     const d = 5
     const up = evaluateMosfet({ ...prm, T: prm.T + d }, c, { quick: true }).Ich
     const dn = evaluateMosfet({ ...prm, T: prm.T - d }, c, { quick: true }).Ich
@@ -480,10 +459,7 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
   return { case: key, hints }
 }
 
-/**
- * C(V): Kapazität über U_GB bei U_CB = 0, je Fläche (S. 290). Der Bereich deckt alle Regler ab
- * (U_GS −3…3 V, U_BS −3…0,5 V: U_GB −3,5…6 V).
- */
+/** Per area over U_GB at U_CB = 0 (p. 290); the default range covers all sliders */
 export function capacitanceCurve(prm: MosfetParams, c: Constants, n = 160, Umin = MOS_UGS.min - MOS_UBS.max, Umax = MOS_UGS.max - MOS_UBS.min) {
   const b = base(prm, c)
   const UT = b.UT

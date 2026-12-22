@@ -10,10 +10,6 @@ import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params } from '@/sims/types'
 
-/**
- * Knopf in der Kopfleiste (nur Symbol, Name im Tooltip): ein paar klassische Voreinstellungen der
- * Simulation als Menü, die erste ist der Ausgangszustand. Abgehakt ist die, die gerade eingestellt ist.
- */
 export function PresetMenu({ sim, params, apply }: { sim: Sim; params: Params; apply: (p: Params) => void }) {
   const current = presetOf(sim, params)
   const texts = m.presetList[sim]

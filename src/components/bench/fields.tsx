@@ -13,14 +13,12 @@ import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/qua
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 
-/** Was Felder und Formeln brauchen: Werte der Simulation, Konstanten, Material */
 export type BenchValues = {
   sim: Sim
   values: Record<string, number>
   constants: Constants
   material: string
   openConstant: (key: string) => void
-  /** pnp oder pFET: Formeln und Legenden mit den gespiegelten Zeichen (Löcher, n-Substrat) */
   mirrored: boolean
 }
 
@@ -28,17 +26,14 @@ export const BenchContext = createContext<BenchValues | null>(null)
 
 export function useBenchValues(): BenchValues {
   const v = useContext(BenchContext)
-  if (!v) throw new Error('BenchContext fehlt')
+  if (!v) throw new Error('BenchContext is missing')
   return v
 }
 
-
-/** Wert mit Einheit einer Größe */
 export function fmtQ(v: number, q: QuantityKey, digits = 3): string {
   return formatWithUnits(v, QUANTITIES[q].units, digits)
 }
 
-/** Seitenangabe wie im Skript, auf Englisch mit „p.“ */
 export function formatRef(ref: string): string {
   const r = parseRef(ref)
   const loc = (s: string) =>
@@ -51,14 +46,9 @@ export function formatRef(ref: string): string {
   return loc(r.text)
 }
 
-/**
- * Wo der Kasten mit Bereich und Fehler ganz zu sehen ist: im Fenster und in allem, was abschneidet
- * (Werkbank, ein Popover, das scrollt). Rechts bündig mit dem Feld, sonst links bündig, sonst so weit
- * verschoben wie nötig; darüber nur, wenn er unten nicht passt, oben aber doch.
- */
 function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right: number } {
-  // die Bildschirmtastatur hebt die ganze Seite (keepFieldsAboveKeyboard): das Fenster mitgerechnet,
-  // damit der Kasten beim Tippen nicht die Seite wechselt
+  // The on-screen keyboard lifts the whole page (keepFieldsAboveKeyboard): the window is moved along, or
+  // the box would change sides while typing.
   const lift = document.body.getBoundingClientRect().top
   const clip = { left: 0, right: window.innerWidth, top: lift, bottom: lift + window.innerHeight }
   for (let el = input.parentElement; el && el !== document.body; el = el.parentElement) {
@@ -81,14 +71,6 @@ function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right
   return { above: f.bottom + 4 + h > clip.bottom && f.top - 4 - h >= clip.top, right: f.right - w - x }
 }
 
-/**
- * Wert in einem kleinen Feld (24 px hoch, größere Tippfläche): Feld heißt änderbar. Tippen macht es
- * zur Eingabe, auch in der Form 4,5e14, 4,5·10^14 oder mit Dezimalpräfix (500n, 300m), nie mit
- * Einheit; gültige Zahlen wirken sofort, Enter schließt,
- * Esc stellt den alten Wert her. Darunter steht der Bereich; Unlesbares und Werte außerhalb werden
- * dort erklärt und nicht übernommen, auch nicht ihr gültiger Anfang: dann gilt der alte Wert
- * (`liveEntry`).
- */
 export function ValueField({
   value,
   display,
@@ -110,12 +92,9 @@ export function ValueField({
   max: number
   allowZero?: boolean
   onChange: (v: number) => void
-  /**
-   * Zurück auf den Beginn (Esc, ungültig weitergetippt), wenn mehr zurückzustellen ist als der Wert;
-   * ohne gilt onChange(alter Wert)
-   */
+  // For Esc and for going on with something invalid, where more than the value has to go back.
   onCancel?: () => void
-  /** angezeigte Einheit → Rechnung (z. B. µm → cm) */
+  // From the shown unit, e.g. µm, to the one calculated in, cm.
   toInternal?: (v: number) => number
   fromInternal?: (v: number) => number
   unit?: string
@@ -124,17 +103,14 @@ export function ValueField({
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
-  // Bereich und Fehler rechts bündig unter dem Feld, sonst dort, wo sie ganz zu sehen sind
   const [place, setPlace] = useState({ above: false, right: 0 })
   const original = useRef(value)
   const [entry] = useState(liveEntry)
-  // onCancel mit den Werten vom Beginn, nicht den getippten
+  // The onCancel of the beginning: a later one would restore what was typed.
   const cancel = useRef(onCancel)
   const input = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLSpanElement>(null)
   const button = useRef<HTMLButtonElement>(null)
-  // Nach Enter oder Esc zurück auf den Knopf (sonst landete der Fokus auf der Seite); nach dem
-  // Verlassen des Felds nicht
   const refocus = useRef(false)
   const boxId = useId()
   useEffect(() => {
@@ -144,7 +120,7 @@ export function ValueField({
       button.current?.focus()
     }
   }, [editing])
-  // Erst am Eingabefeld messen: es ist breiter als der Knopf, und ein Fehler macht den Kasten höher
+  // Measured at the input, which is wider than the button, and again with an error, which makes the box higher.
   useLayoutEffect(() => {
     if (editing && input.current && box.current) setPlace(boxPlace(input.current, box.current))
   }, [editing, error])
@@ -169,18 +145,16 @@ export function ValueField({
     setText(s)
     const shown = parseNumber(s, unit)
     if (!Number.isFinite(shown)) return reject(m.notANumber)
-    // auf 15 Stellen: 5 µs sind sonst 4,9999999999999996·10⁻⁶ s (im Link, und ein Schatten mit genau
-    // 5 µs gälte als anders)
+    // 5 µs would be 4.9999999999999996·10⁻⁶ s, and a shadow with 5 µs count as different.
     const v = Number(toInternal(shown).toPrecision(15))
-    // Spielraum für Rundung beim Umrechnen, auch bei negativen Grenzen (−16 V)
-    const tol = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
-    const ok = (allowZero && v === 0) || (v >= min - tol && v <= max + tol)
+    const roundingSlack = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
+    const ok = (allowZero && v === 0) || (v >= min - roundingSlack && v <= max + roundingSlack)
     if (!ok) return reject(m.outOfRange)
     setError(null)
     entry.typed(() => onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v))), restore)
   }
   const rangeText = () => {
-    // gespiegelt (pnp, pFET) vertauschen sich die Enden: das kleinere zuerst
+    // Mirrored (pnp, pFET) the ends swap.
     const ends = [fromInternal(min), fromInternal(max)].sort((x, y) => x - y)
     const a = formatNumber(ends[0])
     const b = formatNumber(ends[1])
@@ -192,7 +166,7 @@ export function ValueField({
       <span className={cn('relative inline-flex', className)}>
         <input
           ref={input}
-          // im selben Tippen fokussieren, sonst öffnet iOS die Tastatur erst beim zweiten
+          // Focused within the tap, or iOS opens the keyboard only at the second one.
           autoFocus
           aria-label={label}
           aria-invalid={error !== null}
@@ -207,8 +181,7 @@ export function ValueField({
           onBlur={() => setEditing(false)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              // ohne preventDefault ginge das keypress an den wieder fokussierten Knopf und öffnete
-              // das Feld sofort neu
+              // Or the keypress would reach the button that is focused again and reopen the field.
               e.preventDefault()
               refocus.current = true
               setEditing(false)
@@ -225,7 +198,7 @@ export function ValueField({
             error && 'border-destructive',
           )}
         />
-        {/* die Maßzeile, in der manche Felder stehen, bricht nicht um und ist in Mono */}
+        {/* The row of dimensions, where some fields stand, is in mono and does not wrap. */}
         <span ref={box} id={boxId} className={cn('absolute z-30 w-56 rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs whitespace-normal shadow-md', place.above ? 'bottom-7' : 'top-7')} style={{ right: place.right }}>
           <span className="block text-muted-foreground">{rangeText()}</span>
           {error && <span className="block text-destructive">{error}</span>}
@@ -237,7 +210,6 @@ export function ValueField({
     <button
       ref={button}
       type="button"
-      // der sichtbare Wert gehört zum Namen (sonst hört ein Bildschirmleser nur „Wert eingeben“)
       aria-label={m.enterValue(label, display)}
       onClick={start}
       className={cn(
@@ -250,25 +222,21 @@ export function ValueField({
   )
 }
 
-/** TeX für eine Zahl mit Einheit: 1{,}5 \cdot 10^{10}\,\mathrm{cm^{-3}} */
 export function texNumber(v: number, units?: readonly { label: string; factor: number }[], digits = 3): string {
   if (!Number.isFinite(v)) return '\\infty'
   const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
   const x = v / u.factor
-  // Dezimalkomma auch in der englischen Oberfläche ({,} ohne Abstand dahinter)
   const dec = '{,}'
   let s: string
   const a = Math.abs(x)
   if (x === 0) s = '0'
   else if (a >= 1e-3 && a < 1e5) {
-    // ab 1 000 mit schmalem Abstand zwischen den Tausendern, wie überall (1 350)
     const [int, frac] = String(Number(x.toPrecision(digits))).split('.')
     s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
   }
   else {
     let e = Math.floor(Math.log10(a))
     let mant = Number((x / 10 ** e).toPrecision(digits))
-    // 9,9996·10²⁰ rundet auf 10,0: eine Stelle weiter
     if (Math.abs(mant) >= 10) {
       mant = Number((mant / 10).toPrecision(digits))
       e += 1
@@ -280,7 +248,6 @@ export function texNumber(v: number, units?: readonly { label: string; factor: n
 
 const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'
 
-/** Einheit für TeX: µ, Ω, ·, % und Hochzahlen (cm⁻³s⁻¹, A/(cm²·K²)) überall ersetzt */
 function texUnit(label: string): string {
   return label
     .replaceAll('µ', '\\mu ')
@@ -290,7 +257,6 @@ function texUnit(label: string): string {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^{${[...run].map((c) => '0123456789-'[SUPER.indexOf(c)]).join('')}}`)
 }
 
-/** Größe einer Formel: Name, Zeichen, Einheiten, Wert */
 function varInfo(key: string, ctx: BenchValues) {
   const cdef = DEF[key] ?? DEF[`${key}_${ctx.material}`] ?? (key === 'epsox' ? DEF.epsr_SiO2 : undefined)
   if (cdef) {
@@ -302,7 +268,6 @@ function varInfo(key: string, ctx: BenchValues) {
       constKey: cdef.key,
     }
   }
-  // gezeigt wird das Gegenstück (D_p statt D_n …), der Wert steht unter dem ursprünglichen Schlüssel
   const shown = shownQuantity(key, ctx.mirrored)
   const q = (QUANTITIES as Record<string, (typeof QUANTITIES)[QuantityKey]>)[shown]
   return {
@@ -314,12 +279,6 @@ function varInfo(key: string, ctx: BenchValues) {
   }
 }
 
-/**
- * Berechneter Wert, punktiert unterstrichen; Tippen öffnet die Formel: Name und Seite, die Formel,
- * dieselbe mit den Zahlen eingesetzt, das Ergebnis und die Legende. Das Popover bleibt offen,
- * während man Regler bewegt (auch über ihre Marken), und rechnet mit; eine Konstante schließt es und
- * öffnet die Einstellungen.
- */
 export function Computed({
   formula,
   quantity,
@@ -331,16 +290,15 @@ export function Computed({
   formula: string
   quantity: QuantityKey
   value: number
-  /** Ergebnis der Formel, wo `value` während eines Vorgangs gleitet: die eingesetzten Werte sind die des Zustands danach */
+  // While `value` glides during a process: the values in the formula are those of the state after it.
   result?: number
   children?: ReactNode
   className?: string
 }) {
   const ctx = useBenchValues()
   const [open, setOpen] = useState(false)
-  // Ein Druck auf einen Regler (auch einen Griff oder eine Marke) gälte als Druck daneben und schlösse.
-  // Gemerkt bis zur nächsten Eingabe, denn mit der Maus schließt erst der Klick nach dem Loslassen; eine
-  // Taste löscht es, sonst hielte es nach einem Ziehen auch Esc auf
+  // A press on a slider would count as one outside and close the popover. Kept until the next input, as
+  // with the mouse only the click after the release closes; a key clears it, or it would hold up Esc too.
   const onSlider = useRef(false)
   useEffect(() => {
     if (!open) return
@@ -368,7 +326,6 @@ export function Computed({
     const info = varInfo(k, ctx)
     return info.value === undefined ? null : texNumber(info.value, info.units, digits)
   })
-  // Die Formeln stehen mit Dezimalkomma ({,}), in beiden Sprachen
   const tex = f.tex
   return (
     <Popup
@@ -385,7 +342,6 @@ export function Computed({
       trigger={
         <button
           type="button"
-          // mit sichtbarem Formelzeichen („w_B = 895 nm“) gehört es auch in den Namen
           aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >
@@ -433,7 +389,7 @@ export function Computed({
                       type="button"
                       title={m.openConstant}
                       onClick={() => {
-                        // sonst stünde die Formel vor den Einstellungen (auf dem Telefon verdeckt sie sie)
+                        // Or the formula would stand in front of the settings and cover them on the phone.
                         setOpen(false)
                         ctx.openConstant(info.constKey as string)
                       }}

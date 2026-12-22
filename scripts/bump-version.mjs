@@ -1,9 +1,3 @@
-// Pre-commit-Hook (`.githooks/pre-commit`): erhöht die Patch-Version in
-// `package.json` und `package-lock.json`, außer der Commit ändert sie schon.
-// Die Version steht in den Einstellungen unter „Über“, so lässt sich jeder Stand
-// unterscheiden (außer automatischen Merges: dafür ruft git den Hook nicht auf).
-// Index und Arbeitskopie werden getrennt angepasst: nichts, was nicht
-// gestaged war, wird gestaged.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,8 +29,7 @@ function versionOf(text) {
   }
 }
 
-// npm schreibt beide Dateien als `JSON.stringify(…, null, 2)` plus Zeilenumbruch,
-// das ändert also nur die Versionszeilen.
+// npm writes both files in this format, so only the version lines change.
 function withVersion(text, version) {
   const json = JSON.parse(text);
   json.version = version;
@@ -44,11 +37,8 @@ function withVersion(text, version) {
   return JSON.stringify(json, null, 2) + "\n";
 }
 
-// `git commit --amend` vergleicht mit dem Vorgänger des geänderten Commits, sonst
-// würde jedes Amend erneut erhöhen. Der Hook startet node per `exec`, der
-// Elternprozess ist also `git commit` selbst. Nach bestem Bemühen: `/proc` unter
-// Linux, sonst `ps`; geht beides nicht, wird kein Amend erkannt.
-function parentArgs() {
+// The hook starts node with `exec`, so the parent process is `git commit` itself.
+function gitCommitArgs() {
   try {
     return fs.readFileSync(`/proc/${process.ppid}/cmdline`, "utf8").split("\0");
   } catch {
@@ -61,9 +51,8 @@ function parentArgs() {
   }
 }
 
-// Die zu schreibenden Indizes. `git commit <pfade>` committet aus einem temporären
-// `next-index-*.lock` und übernimmt danach `index.lock` als echten Index: beide
-// brauchen die neue Version, sonst steht der Index eine Version hinter HEAD.
+// `git commit <paths>` commits from a temporary `next-index-*.lock` and then keeps `index.lock`
+// as the real index: without the new version in both, the index stays one version behind HEAD.
 function indexes() {
   const current = process.env.GIT_INDEX_FILE;
   if (!current || !path.basename(current).startsWith("next-index-")) return [undefined];
@@ -82,10 +71,11 @@ function setStaged(file, version, index) {
 
 if (process.env.SKIP_VERSION_BUMP) process.exit(0);
 
-const base = parentArgs().includes("--amend") ? "HEAD~1" : "HEAD";
+// Compared with HEAD, every amend would raise the version again.
+const base = gitCommitArgs().includes("--amend") ? "HEAD~1" : "HEAD";
 const before = tryGit(["show", `${base}:package.json`]);
-// Erster Commit (oder Amend darauf): nichts zum Vergleichen.
-if (before === null) process.exit(0);
+const isFirstCommit = before === null;
+if (isFirstCommit) process.exit(0);
 
 const old = versionOf(before);
 const staged = versionOf(git(["show", ":package.json"]));
@@ -99,14 +89,11 @@ if (staged === old) {
   target = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
 }
 
-// Eine nur in `package.json` von Hand gesetzte Version kommt trotzdem ins Lockfile.
 for (const file of FILES) {
   const was = versionOf(tryGit(["show", `:${file}`]) ?? "");
   if (was === null || was === target) continue;
   for (const index of indexes()) setStaged(file, target, index);
 
-  // Die Arbeitskopie folgt nur, wenn sie dieselbe Version wie der Index hatte; eine
-  // dort geänderte, nicht gestagte Version gehört dem Entwickler und bleibt.
   const work = fs.readFileSync(file, "utf8");
   if (versionOf(work) === was) fs.writeFileSync(file, withVersion(work, target));
   else console.warn(`bump-version: ${file} has an unstaged version change, left alone.`);

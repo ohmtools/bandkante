@@ -1,8 +1,6 @@
-// Was alle vier Modelle teilen: Profile über x für Bauelement und Linse, Gebiete für die Abbildung
-// aufs Bild, die Reglerabbildungen der Spannungen.
 import type { Constants } from '@/lib/constants'
 
-/** Profile über x, alle Felder gleich lang; x in cm vom linken Kontakt, Energien in eV */
+/** x in cm from the left contact, n and p in cm⁻³, energies in eV */
 export type Profiles = {
   x: Float64Array
   n: Float64Array
@@ -11,30 +9,25 @@ export type Profiles = {
   WV: Float64Array
   WFn: Float64Array
   WFp: Float64Array
-  /** Feld in V/cm, Potential in V, Raumladung in A·s/cm³ */
+  /** E in V/cm, phi in V, rho in A·s/cm³ */
   E: Float64Array
   phi: Float64Array
   rho: Float64Array
-  /**
-   * Raumladung der Übergänge, je Abschnitt der RLZ einer: ϱ gleichförmig, E gerade von E0 nach E1.
-   * Die Seite mit der höheren Dotierung ist oft tausendmal schmaler als die andere und fiele auf
-   * dem Raster des Bilds zwischen zwei Punkte.
-   */
+  /** Space charge per section of the depletion zones, ϱ uniform, E linear from E0 to E1: the highly doped side is often
+   * a thousand times narrower than the other and would fall between two points of x */
   blocks?: ChargeBlock[]
 }
 
 export type ChargeBlock = { x0: number; x1: number; rho: number; E0: number; E1: number }
 
-/** Ein Gebiet über x; `kind` sagt, wie es gezeichnet wird */
 export type Zone = {
   from: number
   to: number
   kind: 'p' | 'n' | 'rlz' | 'metal' | 'i'
-  /** Feste Breite des Gebiets im Bild, als Anteil (die Summe aller ist 1) */
+  /** width on screen; all shares add up to 1 */
   share: number
 }
 
-/** Ergebnis jeder Erkennung: genau ein Fall und bis zu einigen Hinweisen, als Schlüssel */
 export type Detected = { case: string; hints: string[] }
 
 export type Model<P, S> = {
@@ -43,17 +36,14 @@ export type Model<P, S> = {
   detect: (s: S, c: Constants) => Detected
 }
 
-/** Profile mit n Punkten anlegen */
 export function emptyProfiles(n: number): Profiles {
   const f = () => new Float64Array(n)
   return { x: f(), n: f(), p: f(), WL: f(), WV: f(), WFn: f(), WFp: f(), E: f(), phi: f(), rho: f() }
 }
 
-// --- Spannungsregler: s von −1 bis 1, 0 V genau in der Mitte (Abschnitt 4, „Bereiche“) ---------
-
 export type VoltageMap = { toU: (s: number) => number; toS: (U: number) => number; min: number; max: number }
 
-/** Zwei Äste: oben a·s^ka, unten −b·|s|^kb */
+/** Slider position s from −1 to 1, 0 V in the middle: a·s^ka above, −b·|s|^kb below */
 export function voltageMap(a: number, ka: number, b: number, kb: number): VoltageMap {
   return {
     toU: (s) => (s >= 0 ? a * s ** ka : -b * (-s) ** kb),
@@ -63,7 +53,6 @@ export function voltageMap(a: number, ka: number, b: number, kb: number): Voltag
   }
 }
 
-/** U_max des pn-Übergangs: 1 V bis W_g = 1,2 eV, darüber 1,05·W_g/q */
 export function junctionUmax(Wg: number): number {
   return Wg <= 1.2 ? 1 : 1.05 * Wg
 }

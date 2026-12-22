@@ -48,12 +48,6 @@ function sup(n: number): string {
   return String(n).split('').map((c) => map[c] ?? c).join('')
 }
 
-/**
- * Diagramm der Messung als SVG: Achsen mit Werten, Kurven, der Arbeitspunkt als roter Punkt mit
- * gestrichelter Linie zur Achse, Schatten in ihrer Farbe (gestrichelt, was auch sonst gestrichelt ist). Die Beschreibung mit den aktuellen Werten steht für
- * Screenreader daneben.
- */
-/** Ein Schatten im Diagramm: seine Kurven in seiner Farbe (CSS) */
 export type ChartShadow = { spec: ChartSpec; color: string }
 
 export function Chart({ spec, shadows = [], height = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
@@ -70,7 +64,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   }, [])
   let padL = 44
   const padR = 8
-  // Oben steht der Titel der y-Achse, unten unter den Zahlen der der x-Achse
   const padT = 22
   const padB = 38
   const H = height
@@ -107,8 +100,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
     if (spec.y.max === undefined) Y1 += pad
     if (Y0 > 0 && !yLog && spec.y.min === undefined) Y0 = Math.min(0, Y0)
   }
-  // Alles auf einem Wert: eine Spanne in dessen Größenordnung. Gemessen wird relativ, denn auch Ströme
-  // um 10⁻²⁰ A haben eine Kurve; logarithmisch ist es eine Dekade.
+  // Relative: currents around 10⁻²⁰ A have a curve, too.
   const flat = (a: number, b: number) => !(b - a > 1e-9 * Math.max(Math.abs(a), Math.abs(b)))
   if (flat(X0, X1)) X1 = X0 + (xLog ? 1 : Math.abs(X0) || 1)
   if (flat(Y0, Y1)) Y1 = Y0 + (yLog ? 1 : Math.abs(Y0) || 1)
@@ -125,8 +117,8 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
         continue
       }
       const X = px(vx)
-      // Weit außerhalb begrenzt (SVG verträgt keine beliebigen Zahlen), nie am Rand: dort liefe die Kurve
-      // als waagrechte Linie weiter. Was übersteht, schneidet clipPath ab
+      // SVG cannot take arbitrary numbers. Clamped far outside, not at the edge, where the curve would go
+      // on as a horizontal line.
       const Y = Math.min(9 * H, Math.max(-9 * H, py(vy)))
       d += `${pen ? 'L' : 'M'}${X.toFixed(1)} ${Y.toFixed(1)}`
       pen = true
@@ -135,17 +127,16 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   }
   const xTicks = spec.x.ticks ?? (xLog ? decadeTicks(X0, X1) : niceTicks(X0, X1).map((v) => ({ v, text: formatNumber(v) })))
   const yTicks = yLog ? decadeTicks(Y0, Y1) : niceTicks(Y0, Y1).map((v) => ({ v, text: formatNumber(v) }))
-  // „−2·10⁻²⁰“ ist breiter als der Rand: 6,6 px je Zeichen (mono, 11 px) und 4 px Abstand
+  // −2·10⁻²⁰ is wider than the margin: 6.6 px per character (mono, 11 px).
   if (!yLog) padL = Math.max(padL, ...yTicks.map((t) => 6.6 * t.text.length + 4))
   const zeroY = !yLog && Y0 < 0 && Y1 > 0 ? py(0) : null
   const zeroX = !xLog && X0 < 0 && X1 > 0 && !spec.bars ? px(0) : null
-  // Hilfslinien nur in der Fläche: links davon stehen die Zahlen der y-Achse. Was außerhalb liegt (f_T
-  // eines langsamen Transistors), steht als Text unter dem Diagramm
+  // Outside the axes (f_T of a slow transistor) a guide would cross the numbers: it becomes text below the chart.
   const allGuides = (spec.guides ?? []).filter((g) => Number.isFinite(g.x ?? g.y))
   const within = (g: { x?: number }) => g.x === undefined || (tx(g.x) >= X0 && tx(g.x) <= X1)
   const guides = allGuides.filter(within)
   const outside = allGuides.filter((g) => !within(g))
-  // Legende nur für Kurven, die man sieht (nicht ganz hinter den Grenzen, nicht ganz neben der Achse)
+  // Only the curves in view: one may end at the limits at once or lie outside the axis.
   const legend = spec.series.filter((s) => {
     const v = s.y.filter((y) => Number.isFinite(y) && !(yLog && y <= 0)).map(ty)
     return s.label && v.length > 1 && Math.min(...v) <= Y1 && Math.max(...v) >= Y0
@@ -153,7 +144,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
   return (
     <div ref={box} className={cn('relative w-full', className)}>
       <svg width={W} height={H} role="img" aria-label={plainSub(spec.description)} className="block overflow-visible">
-        {/* Gitter und Achsen */}
         {yTicks.map((t, i) => (
           <g key={`y${i}`}>
             <line x1={padL} x2={W - padR} y1={py(yLog ? 10 ** t.v : t.v)} y2={py(yLog ? 10 ** t.v : t.v)} stroke="var(--grid)" />
@@ -182,7 +172,6 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
         <text x={0} y={11} className="fill-[var(--muted-foreground)] text-[11px]">
           <SvgSub text={spec.y.label} />
         </text>
-        {/* Balken */}
         {spec.bars?.map((b, i) => {
           const bw = (W - padL - padR) / spec.bars!.length
           const X = padL + i * bw + bw * 0.2
@@ -196,18 +185,15 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             </g>
           )
         })}
-        {/* Hilfslinien */}
         {guides.map((g, i) => {
           const [x1, x2] = g.x === undefined ? [padL, W - padR] : [px(g.x), px(g.x)]
           const [y1, y2] = g.y === undefined ? [padT, H - padB] : [py(g.y), py(g.y)]
           return <line key={i} x1={x1} x2={x2} y1={y1} y2={y2} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
         })}
-        {/* Kurven nur in der Fläche des Diagramms */}
         <clipPath id={clipId}>
-          {/* 1,5 px mehr: eine Linie auf dem Rand behält ihre ganze Breite, die Zahlen der Achse bleiben frei */}
+          {/* 1.5 px more, so a line on the edge keeps its full width. */}
           <rect x={padL - 1.5} y={padT - 1.5} width={Math.max(0, W - padL - padR + 3)} height={Math.max(0, H - padT - padB + 3)} />
         </clipPath>
-        {/* Schatten */}
         <g clipPath={`url(#${clipId})`}>
           {shadows.map((sh, k) => (
             <g key={`s${k}`}>
@@ -217,7 +203,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             </g>
           ))}
         </g>
-        {/* Arbeitspunkte der Schatten: ganz oder, außerhalb der Achsen, gar nicht */}
+        {/* Not clipped: a point on the edge stays whole. */}
         {shadows.map(({ spec: { point }, color }, k) => {
           if (!point || (yLog && point.y <= 0)) return null
           const [cx, cy] = [px(point.x), py(point.y)]
@@ -228,20 +214,18 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
             <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
           ))}
         </g>
-        {/* Text der Hilfslinien über den Kurven, mit einem Rand in der Farbe der Karte */}
         {guides.map((g, i) => {
           const w = 6.6 * plainSub(g.text).length
           const X = g.x === undefined ? padL : px(g.x)
-          // links der Linie, wo er dort hinpasst (unten) oder rechts wenig Platz ist (oben)
           const end = g.x !== undefined && (g.bottom ? X - padL > w + 8 : X > W * 0.6)
-          // unten rechts der Linie, solange er nicht bis unter das Ende der fallenden Kurve reicht, sonst ganz
-          // links, über die Linie hinweg
+          // At the bottom it stands right of the line, or at the far left across it, if it would else reach
+          // under the end of the falling curve.
           const start = !g.bottom ? Math.min(X + 4, W - w) : X + 4 + w <= padL + 0.88 * (W - padL - padR) ? X + 4 : padL + 4
           return (
             <text
               key={i}
               x={end ? X - 4 : start}
-              // waagrechte Linie: links über ihr, wo die niedrigen Balken stehen; sonst je Text eine Zeile
+              // Horizontal lines have their text at the left, where the bars are low.
               y={g.y !== undefined ? py(g.y) - 4 : g.bottom ? H - padB - 10 - (guides.length - 1 - i) * 16 : padT + 10 + i * 16}
               textAnchor={end ? 'end' : 'start'}
               paintOrder="stroke"
@@ -254,10 +238,8 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
           )
         })}
         {spec.point && Number.isFinite(spec.point.x) && Number.isFinite(spec.point.y) && (() => {
-          // logarithmisch liegt 0 (j = 0 im Gleichgewicht) oder ein Wert unter der Achse am unteren Rand:
-          // der Arbeitspunkt bleibt sichtbar
-          const below = yLog && (spec.point.y <= 0 || ty(spec.point.y) < Y0)
-          const cy = below ? H - padB : py(spec.point.y)
+          const belowLogAxis = yLog && (spec.point.y <= 0 || ty(spec.point.y) < Y0)
+          const cy = belowLogAxis ? H - padB : py(spec.point.y)
           return (
             <g>
               <line x1={px(spec.point.x)} x2={px(spec.point.x)} y1={cy} y2={zeroY ?? H - padB} stroke="var(--accent-red)" strokeDasharray="2 3" />
@@ -275,7 +257,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {legend.map((s) => (
             <span key={s.label} className="inline-flex items-center gap-1">
-              {/* die Farbe sagt, welche Kurve: sie bleibt auch bei erzwungenen Farben */}
+              {/* Only the color tells the curves apart, so it stays in forced-colors mode. */}
               <span aria-hidden className="inline-block h-0.5 w-3 rounded-full forced-color-adjust-none" style={{ background: COLORS[s.color] }} />
               <Sub text={s.label ?? ''} />
             </span>

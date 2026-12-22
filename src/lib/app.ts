@@ -1,5 +1,4 @@
-// Der Name der App steht nur hier; Titel, Manifest, index.html, Dateinamen und Texte nehmen ihn
-// von hier.
+// Title, manifest, index.html, file names and texts all take the name from here.
 export const APP_NAME = 'Bandkante'
 export const APP_SLUG = 'bandkante'
 export const REPO_URL = 'https://github.com/ohmtools/bandkante'

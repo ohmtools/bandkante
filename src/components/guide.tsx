@@ -28,14 +28,13 @@ type Step = {
   atoms?: boolean
 }
 
-/** Die zusätzlichen Schritte je Simulation (Abschnitt 13); `at`: vor welchem Effekt */
-const INTRO: Record<Sim, { key: string; patch: Params; lens?: string; chart?: string; at?: string; atoms?: boolean }[]> = {
+const INTRO: Record<Sim, { key: string; patch: Params; lens?: string; chart?: string; beforeEffect?: string; atoms?: boolean }[]> = {
   crystal: [
     { key: 'bandsForm', patch: {}, lens: 'bands', atoms: true },
     { key: 'classes', patch: {}, chart: 'gaps' },
     { key: 'bond', patch: { material: 'Si', ND: 0, NA: 0, T: 400 }, lens: 'bands' },
     { key: 'dopants', patch: { material: 'Si', ND: 1e16, NA: 0 }, lens: 'bands' },
-    { key: 'diffusionBox', patch: { light: 0.3, U: 0, lamp: 0.5 }, lens: 'densities', at: 'K2.1' },
+    { key: 'diffusionBox', patch: { light: 0.3, U: 0, lamp: 0.5 }, lens: 'densities', beforeEffect: 'K2.1' },
   ],
   junction: [
     { key: 'thoughtExperiment', patch: { U: 0 }, lens: 'densities' },
@@ -59,20 +58,15 @@ export function guideSteps(sim: Sim): Step[] {
     const t = m.guideTexts[`${sim}.${i.key}`]
     steps.push({ key: i.key, title: t.title, text: t.text, patch: i.patch, lens: i.lens, chart: i.chart, atoms: i.atoms })
   }
-  for (const i of intro.filter((x) => !x.at)) pushIntro(i)
+  for (const i of intro.filter((x) => !x.beforeEffect)) pushIntro(i)
   for (const e of effects) {
-    for (const i of intro.filter((x) => x.at === e.id)) pushIntro(i)
+    for (const i of intro.filter((x) => x.beforeEffect === e.id)) pushIntro(i)
     const t = m.effects[`${sim}.${e.key}`]
     steps.push({ key: e.key, id: e.id, title: t?.title ?? e.key, text: t?.text ?? '', ref: e.ref, patch: e.patch as Params, before: e.before as Params | undefined, lens: e.lens, chart: e.chart })
   }
   return steps
 }
 
-/**
- * Anleitung: je Simulation eine Folge von Schritten, ein Schritt je Effekt. Beim Wechsel gleiten die
- * Regler in die neuen Werte und die passende Linse öffnet sich; der Text kommt von der Seite. Die
- * Werkbank bleibt sichtbar und bedienbar; Schließen lässt die Parameter stehen.
- */
 export function GuidePanel({
   sim,
   params,
@@ -87,17 +81,13 @@ export function GuidePanel({
   onClose,
 }: {
   sim: Sim
-  /** die aktuellen Parameter: von dort gleiten die Regler */
   params: Params
   apply: (p: Params, lens?: string, chart?: string) => void
   constantsChanged: boolean
-  /** für die Bereiche der Spannungsregler (hängen wie das Material an W_g) */
   constants: Constants
   initial: Params
-  /** der Schritt, je Simulation in App gemerkt: die Anleitung baut sich beim Schließen und Drehen ab */
   index: number
   setIndex: (i: number) => void
-  /** zählt die Änderungen von Hand (App): danach gleitet und setzt der Schritt nichts mehr */
   edits: RefObject<number>
   compact?: boolean
   onClose?: () => void
@@ -110,7 +100,6 @@ export function GuidePanel({
     current.current = params
   }, [params])
   const step = steps[Math.min(index, steps.length - 1)]
-  // Ein neuer Schritt bricht das Gleiten und das verzögerte Setzen des vorigen ab, ebenso das Schließen
   const raf = useRef(0)
   const timeout = useRef(0)
   const cancel = () => {
@@ -118,10 +107,8 @@ export function GuidePanel({
     window.clearTimeout(timeout.current)
   }
   useEffect(() => cancel, [])
-  // Stand von `edits`, als der Schritt begann
   const seen = useRef(0)
 
-  // Die Regler gleiten in die neuen Werte (Positionen der Regler), dann bleibt der Schritt stehen
   const glide = (from: Params, to: Params, done?: () => void) => {
     const specs = PARAMS[sim]
     if (reducedMotion()) {
@@ -139,8 +126,8 @@ export function GuidePanel({
         const a = from[sp.key]
         const b = to[sp.key]
         if (typeof a === 'number' && typeof b === 'number' && sp.kind !== 'choice') {
-          // Spannungen auf dem Regler des Materials (und der Konstanten); wechselt das Material
-          // unterwegs, gleitet der Wert selbst (sonst spränge er beim Wechsel der Skala)
+          // A material sets the scale of the voltage sliders: when it changes on the way, the value itself
+          // glides, or it would jump with the scale.
           const ma = from.material as Material | undefined
           const mb = to.material as Material | undefined
           if (sp.kind === 'voltage' && ma !== mb) p[sp.key] = k >= 1 ? b : a + (b - a) * k
@@ -185,10 +172,10 @@ export function GuidePanel({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      // Regler und Griffe lassen Alt+Pfeil liegen, dort gilt der Schritt auch
+      // Sliders and handles ignore Alt+arrow, so it works there, too.
       if (t?.closest('input, textarea')) return
       if (!e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
-      // Alt+← wäre sonst „Zurück“ im Browser
+      // Alt+Left is "back" in the browser.
       e.preventDefault()
       go(index + (e.key === 'ArrowRight' ? 1 : -1))
     }
@@ -198,11 +185,10 @@ export function GuidePanel({
 
   return (
     <div className={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden pb-4'}>
-      {/* in einer niedrigen Werkbank (Telefon hochkant) und quer braucht der Text die Zeilen; das Symbol im Header sagt es auch */}
+      {/* On a low bench the text needs these lines; the header shows the same warning. */}
       {constantsChanged && <p className="text-xs text-warning short:hidden [@container(height<28.75rem)]:hidden">{m.constantsInGuide}</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <span className={cn('font-mono text-xs text-muted-foreground', compact && 'short:whitespace-nowrap')}>{m.guideStep(index + 1, steps.length)}</span>
-        {/* quer auf dem Telefon steht der Titel in dieser Zeile: die zwei Zeilen darunter gehören dem Text */}
         {compact && (
           <span aria-hidden className="mr-auto hidden min-w-0 pl-2 font-semibold text-balance short:block short:leading-4">
             <Sub text={step.title} />
@@ -210,7 +196,6 @@ export function GuidePanel({
           </span>
         )}
         <div className="flex gap-1">
-          {/* Einstellen auch auf Telefon und Tablet: sonst gab es Schritt 1 nur über Weiter und Zurück */}
           {compact && (
             <Button variant="outline" size="sm" className="h-9 short:h-8" onClick={() => go(index)}>
               {m.guideApply}
@@ -251,13 +236,12 @@ export function GuidePanel({
   )
 }
 
-/** Schritt 1 des Halbleiters: 3s- und 3p-Niveaus spalten auf, wenn sich die Atome annähern (S. 24–25) */
+// p. 24–25
 function AtomBands({ small = false }: { small?: boolean }) {
-  const [d, setD] = useState(0.15)
+  const [distance, setDistance] = useState(0.15)
   const W = 260
   const H = small ? 90 : 150
-  // Abstand d: 1 weit weg (scharfe Niveaus), 0 Gitterabstand (Bänder mit Lücke)
-  const spread = (1 - d) ** 2
+  const spread = (1 - distance) ** 2
   const level = (y0: number, color: string, n: number, dir: number) =>
     Array.from({ length: n }, (_, i) => {
       const off = ((i / (n - 1) - 0.5) * 50 + dir * 18) * spread * (H / 150)
@@ -276,18 +260,18 @@ function AtomBands({ small = false }: { small?: boolean }) {
       <div className="flex h-6 items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">{m.guideAtomDistance}</span>
         <ValueField
-          value={d}
-          display={`${Math.round(d * 100)} %`}
+          value={distance}
+          display={`${Math.round(distance * 100)} %`}
           label={m.guideAtomDistance}
           min={0}
           max={1}
           unit="%"
           toInternal={(x) => x / 100}
           fromInternal={(x) => x * 100}
-          onChange={setD}
+          onChange={setDistance}
         />
       </div>
-      <Track pos={d} onChange={setD} label={m.guideAtomDistance} valueText={`${Math.round(d * 100)} %`} />
+      <Track pos={distance} onChange={setDistance} label={m.guideAtomDistance} valueText={`${Math.round(distance * 100)} %`} />
     </div>
   )
 }

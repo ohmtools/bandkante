@@ -1,50 +1,35 @@
-// Drift und Diffusion der Minoritäten (oder ambipolar) auf einem Gitter über x (Abschnitt 8,
-// „Zeitabhängige Diffusion“ und „Genauigkeit“):
-//
-//   ∂c/∂t = −∂F/∂x − c/τ + g(x),   F = v·c − D·∂c/∂x
-//
-// mit dem Fluss nach Scharfetter-Gummel zwischen zwei Punkten (sonst schwingt die Lösung mit Feld
-// und wird negativ), implizitem Euler-Verfahren in der Zeit und dem Tridiagonalsystem. Der stationäre
-// Zustand ist derselbe Schritt mit unendlichem Zeitschritt.
+// ∂c/∂t = −∂F/∂x − c/τ + g(x) with the Scharfetter-Gummel flux of F = v·c − D·∂c/∂x, implicit Euler in time.
+// The steady state is one step with dt = Infinity.
 import { bernoulli, clamp, solveTridiagonal } from '@/lib/physics/numeric'
 
 export type Boundary = { kind: 'value'; value: number } | { kind: 'flux'; flux: number }
 
 export type Transport = {
-  /** Diffusionskonstante in cm²/s */
+  /** cm²/s */
   D: number
-  /** Driftgeschwindigkeit in cm/s (positiv: in Richtung +x) */
+  /** drift in cm/s, positive towards +x */
   v: number
-  /** Lebensdauer in s */
+  /** s */
   tau: number
-  /** Erzeugung je Punkt in cm⁻³s⁻¹ (oder null) */
+  /** generation per point in cm⁻³s⁻¹ */
   g: Float64Array | null
 }
 
-/**
- * Gitter über [0, length] mit mindestens 1000 Punkten und höchstens 1/20 von `shortest`
- * Abstand; `shortest` ist die kürzeste Länge (ohne Feld L, mit Feld 1/(1/L + E/U_T)). Höchstens
- * 40 000 Punkte.
- */
+/** Even; `shortest`: the shortest length to resolve (L, with a field 1/(1/L + E/U_T)), with 20 points */
 export function makeGrid(length: number, shortest: number, minPoints = 1000): Float64Array {
   const n = clamp(Math.ceil((20 * length) / shortest), minPoints, 40000)
   const x = new Float64Array(n + 1)
   for (let i = 0; i <= n; i++) x[i] = (length * i) / n
-  // (length·n)/n ist nicht immer genau length: der letzte Punkt läge sonst jenseits des Kontakts
   x[n] = length
   return x
 }
 
-/**
- * Gitter über [0, length], fein am Anfang (x = 0, der Rand der RLZ) und nach außen gröber: der erste
- * Abstand ist 1/20 der kürzesten Länge, höchstens `maxPoints` Abstände. Reicht das gleichmäßig, ist
- * es gleichmäßig (wie `makeGrid`). Für die Vorgänge, die viele Zeitschritte rechnen.
- */
+/** Fine at x = 0 and coarser outwards, for processes with many time steps */
 export function gradedGrid(length: number, shortest: number, maxPoints = 1500): Float64Array {
   const h0 = shortest / 20
   if (length / h0 <= maxPoints) return makeGrid(length, shortest, 400)
   const n = maxPoints
-  // h_i = h0·rⁱ mit Σ h_i = length: r aus (rⁿ − 1)/(r − 1) = length/h0
+  // h_i = h0·rⁱ with Σ h_i = length gives r from (rⁿ − 1)/(r − 1) = length/h0
   const target = length / h0
   const sum = (r: number) => (r === 1 ? n : (r ** n - 1) / (r - 1))
   let lo = 1
@@ -88,10 +73,7 @@ function volume(x: Float64Array, i: number): number {
   return (x[i + 1] - x[i - 1]) / 2
 }
 
-/**
- * Ein Schritt um dt (Infinity: stationär) von `prev` aus. Randbedingungen links (x = 0) und rechts
- * (x = length): fester Wert oder Fluss in Richtung +x.
- */
+/** `prev`: the profile one dt before; dt = Infinity for the steady state */
 export function diffusionStep(
   x: Float64Array,
   t: Transport,
@@ -135,15 +117,11 @@ export function diffusionStep(
   return solveTridiagonal(a, b, c, d)
 }
 
-/** Stationäre Lösung */
 export function diffusionSteady(x: Float64Array, t: Transport, left: Boundary, right: Boundary): Float64Array {
   return diffusionStep(x, t, left, right, null, Infinity)
 }
 
-/**
- * Fluss in Richtung +x am linken oder rechten Rand, aus der Bilanz der halben Zelle am Rand; mit
- * `prev` und dt für einen Zeitschritt.
- */
+/** Towards +x, from the balance of the half cell at the edge; with `prev` and dt for one time step */
 export function boundaryFlux(
   x: Float64Array,
   t: Transport,
@@ -167,7 +145,6 @@ export function boundaryFlux(
   return F - V * (dcdt + sol[n - 1] / t.tau - (t.g ? t.g[n - 1] : 0))
 }
 
-/** Integral über das Gitter (Trapez) */
 export function integrate(x: Float64Array, y: ArrayLike<number>): number {
   let s = 0
   for (let i = 0; i < x.length - 1; i++) s += 0.5 * (y[i] + y[i + 1]) * (x[i + 1] - x[i])

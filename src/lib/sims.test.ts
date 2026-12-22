@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { SIMS } from '@/lib/sims'
 
-describe('Simulationen', () => {
-  it('sind vier, in der Reihenfolge der Tabs', () => {
+describe('simulations', () => {
+  it('are four, in the order of the tabs', () => {
     expect(SIMS).toEqual(['crystal', 'junction', 'bipolar', 'mosfet'])
   })
 })

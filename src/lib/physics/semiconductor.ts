@@ -1,12 +1,10 @@
-// Gemeinsame Gleichungen der vier Simulationen (Abschnitt 8). Jede Funktion bekommt die Konstanten
-// aus dem Register; keine physikalische Konstante steht hier als Zahl. Einheiten: cm, s, V, A, eV, K,
-// cm⁻³.
+// Units: cm, s, V, A, eV, K, cm⁻³.
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { bisect, logAdd } from '@/lib/physics/numeric'
 
 export type Carrier = 'n' | 'p'
 
-/** U_T = k·T/q in V (zugleich k·T in eV) */
+/** k·T/q in V, which is also k·T in eV */
 export function thermalVoltage(c: Constants, T: number): number {
   return (cv(c, 'k') * T) / cv(c, 'q')
 }
@@ -17,19 +15,18 @@ export type MaterialState = {
   UT: number
   Wg: number
   epsr: number
-  /** N_L und N_V bei T, mit Abgleichfaktor */
   NL: number
   NV: number
-  /** ln n_i, auch wenn n_i selbst unter die kleinste Zahl fällt */
+  /** finite even where n_i itself falls below the smallest number */
   lnNi: number
   ni: number
 }
 
-/** n_i, N_L, N_V und U_T eines Materials bei T (S. 34–44); SiO₂ hat n_i = 0. */
+/** p. 34–44 */
 export function materialAt(c: Constants, material: Material, T: number): MaterialState {
   const UT = thermalVoltage(c, T)
   const Wg = cv(c, 'Wg', material)
-  // ε_r von AlN braucht keine Rechnung (AlN gibt es nur als Stab ohne RLZ)
+  // no value in the script; AlN is only ever a bar without a depletion zone
   const epsr = material === 'AlN' ? NaN : cv(c, 'epsr', material)
   if (material === 'SiO2') {
     return { material, T, UT, Wg, epsr, NL: 0, NV: 0, lnNi: -Infinity, ni: 0 }
@@ -42,10 +39,7 @@ export function materialAt(c: Constants, material: Material, T: number): Materia
   return { material, T, UT, Wg, epsr, NL, NV, lnNi, ni: Math.exp(lnNi) }
 }
 
-/**
- * Dichten im Gleichgewicht bei vollständiger Ionisation (Simulation 2 bis 4): n·p = n_i², auch
- * wenn n_i die Dotierung erreicht.
- */
+/** Densities in equilibrium with n·p = n_i², every impurity ionised */
 export function fullIonization(ni: number, ND: number, NA: number): { n: number; p: number } {
   const half = (ND - NA) / 2
   const root = Math.sqrt(half * half + ni * ni)
@@ -64,15 +58,13 @@ export type Neutral = {
   p: number
   lnN: number
   lnP: number
-  /** ionisierte Donatoren und Akzeptoren */
   NDp: number
   NAm: number
-  /** Abstände der Niveaus zur Bandkante nach der Schrumpfung durch die Dotierung */
+  /** eV from the band edge, narrowed by the doping */
   dWD: number
   dWA: number
 }
 
-/** Abstand eines Störstellenniveaus, geschrumpft mit der Dotierung; 0: alles ionisiert */
 export function levelDepth(c: Constants, base: 'dWD' | 'dWA', material: Material, N: number): number {
   const d = cv(c, base, material)
   const Nion = cv(c, 'Nion')
@@ -80,10 +72,7 @@ export function levelDepth(c: Constants, base: 'dWD' | 'dWA', material: Material
   return d * (1 - Math.cbrt(N / Nion))
 }
 
-/**
- * Fermi-Niveau aus der Neutralität n + N_A⁻ = p + N_D⁺ (S. 49–53), durch Bisektion im
- * Logarithmus: liefert Ausfrieren, Erschöpfung, Eigenleitung und Kompensation.
- */
+/** Fermi level from n + N_A⁻ = p + N_D⁺ (p. 49–53) */
 export function neutrality(c: Constants, m: MaterialState, ND: number, NA: number): Neutral {
   if (m.material === 'SiO2') {
     return { eta: m.Wg / 2, n: 0, p: 0, lnN: -Infinity, lnP: -Infinity, NDp: 0, NAm: 0, dWD: 0, dWA: 0 }
@@ -91,27 +80,25 @@ export function neutrality(c: Constants, m: MaterialState, ND: number, NA: numbe
   const kT = m.UT
   const dWD = levelDepth(c, 'dWD', m.material, ND)
   const dWA = levelDepth(c, 'dWA', m.material, NA)
-  // Der gebundene Zustand verschwindet mit seinem Abstand: g schrumpft im selben Maß bis 0 bei N_ion.
-  // Sonst bliebe knapp darunter die Besetzung g·n/N_L, und n spränge dort (GaAs auf das Fünffache)
+  // The bound state fades with its depth: g shrinks along, to 0 at N_ion. Otherwise g·n/N_L would remain just below,
+  // and n would jump there (fivefold in GaAs)
   const gD = (cv(c, 'gD') * dWD) / cv(c, 'dWD', m.material)
   const gA = (cv(c, 'gA') * dWA) / cv(c, 'dWA', m.material)
   const lnNL = Math.log(m.NL)
   const lnNV = Math.log(m.NV)
   const lnND = ND > 0 ? Math.log(ND) : -Infinity
   const lnNA = NA > 0 ? Math.log(NA) : -Infinity
-  // ln N_D⁺ = ln N_D − ln(1 + g·e^((W_F − W_D)/kT)), W_D − W_V = W_g − ΔW_D
+  // N_D⁺ = N_D/(1 + g·e^((W_F − W_D)/kT)) with W_D − W_V = W_g − ΔW_D
   const yD = (eta: number) => Math.log(gD) + (eta - (m.Wg - dWD)) / kT
   const yA = (eta: number) => Math.log(gA) + (dWA - eta) / kT
   const lnNDp = (eta: number) => (dWD === 0 ? lnND : lnND - logAdd(0, yD(eta)))
   const lnNAm = (eta: number) => (dWA === 0 ? lnNA : lnNA - logAdd(0, yA(eta)))
   const lnn = (eta: number) => lnNL - (m.Wg - eta) / kT
   const lnp = (eta: number) => lnNV - eta / kT
-  // positive Seite minus negative Seite, im Logarithmus; fällt mit η
   let g = (eta: number) => logAdd(lnp(eta), lnNDp(eta)) - logAdd(lnn(eta), lnNAm(eta))
   if (ND > 0 && Math.abs(ND - NA) <= 1e-6 * (ND + NA)) {
-    // N_D ≈ N_A: n und p verschwinden neben den fast gleichen Ionen, g wäre über einen weiten Bereich
-    // genau 0. Dieselbe Neutralität ohne die Ionen, mit den neutralen Störstellen N⁰ = N − N^±:
-    // p + N_A⁰ + (N_D − N_A) = n + N_D⁰. Nur hier: beim Ausfrieren höbe sich dafür N⁰ gegen N auf
+    // N_D ≈ N_A: n and p vanish beside the ions, g would be exactly 0 over a wide range. The same with the neutral
+    // impurities N⁰ = N − N^±: p + N_A⁰ + (N_D − N_A) = n + N_D⁰. Only here: in freeze-out N⁰ would cancel against N
     const lnND0 = (eta: number) => (dWD === 0 ? -Infinity : lnND + yD(eta) - logAdd(0, yD(eta)))
     const lnNA0 = (eta: number) => (dWA === 0 ? -Infinity : lnNA + yA(eta) - logAdd(0, yA(eta)))
     const dD = Math.log(Math.max(ND - NA, 0))
@@ -135,10 +122,7 @@ export function neutrality(c: Constants, m: MaterialState, ND: number, NA: numbe
   }
 }
 
-/**
- * Beweglichkeit über Dotierung N = N_D + N_A und Temperatur (S. 60–66): Gitter- und
- * Störstellenstreuung addieren sich.
- */
+/** p. 60–66; N = N_D + N_A */
 export function mobility(c: Constants, material: Material, carrier: Carrier, N: number, T: number): number {
   if (material === 'SiO2') return 0
   const s = carrier === 'n' ? 'N' : 'P'
@@ -148,19 +132,17 @@ export function mobility(c: Constants, material: Material, carrier: Carrier, N: 
   const a = cv(c, `a${s}`, material)
   const mu300 = min + (max - min) / (1 + (N / ref) ** a)
   const t = T / 300
-  // μ_min über μ_max (geänderte Konstanten): die Störstellen streuen dann gar nicht, statt μ negativ zu
-  // machen
+  // μ_min above μ_max (changed constants): no impurity scattering instead of a negative μ
   const impurity = Math.max(0, 1 / mu300 - 1 / max)
   const inv = (1 / max) * t ** cv(c, 'expLattice') + impurity * t ** -cv(c, 'expImpurity')
   return 1 / inv
 }
 
-/** Beweglichkeit bei 300 K, ohne Temperaturgang */
 export function mobility300(c: Constants, material: Material, carrier: Carrier, N: number): number {
   return mobility(c, material, carrier, N, 300)
 }
 
-/** Driftgeschwindigkeit mit Sättigung (S. 72), b = 2 für Elektronen, 1 für Löcher */
+/** With saturation (p. 72) */
 export function driftVelocity(c: Constants, material: Material, carrier: Carrier, mu: number, E: number): number {
   if (material === 'SiO2') return 0
   const vsat = cv(c, 'vsat', material)
@@ -169,55 +151,42 @@ export function driftVelocity(c: Constants, material: Material, carrier: Carrier
   return (Math.sign(E) * v) / (1 + (v / vsat) ** b) ** (1 / b)
 }
 
-/** Lebensdauer im Gebiet aus τ₀ und der Dotierung (Modellwert, S. 84–92) */
+/** τ₀/(1 + N/N_τ), a model value (p. 84–92) */
 export function lifetime(c: Constants, tau0: number, N: number): number {
   return tau0 / (1 + N / cv(c, 'Ntau'))
 }
 
-/** Einstein-Beziehung D = U_T·μ (S. 79) */
+/** Einstein relation (p. 79) */
 export function diffusionConstant(UT: number, mu: number): number {
   return UT * mu
 }
 
-/** Diffusionslänge L = √(D·τ) */
 export function diffusionLength(D: number, tau: number): number {
   return Math.sqrt(D * tau)
 }
 
-/**
- * Diffusionsspannung U_D = U_T·ln(N_A·N_D/n_i²), mit den Majoritäten bei vollständiger Ionisation,
- * damit U_D bei Eigenleitung gegen 0 geht statt negativ zu werden (S. 117). `lnNi`, weil n_i selbst mit
- * geänderten Konstanten unter die kleinste Zahl fallen kann.
- */
+/** U_T·ln(p_p0·n_n0/n_i²) with the majorities of full ionisation (p. 117); `lnNi`, since n_i itself can fall below the
+ * smallest number */
 export function builtIn(UT: number, NA: number, ND: number, ni: number, lnNi = Math.log(ni)): number {
   const pp = fullIonization(ni, 0, NA).p
   const nn = fullIonization(ni, ND, 0).n
   return UT * (Math.log(pp) + Math.log(nn) - 2 * lnNi)
 }
 
-/** Die Formel des Skripts ohne Eigenleitungs-Korrektur, für die Prüfwerte */
+/** U_T·ln(N_A·N_D/n_i²) as in the script, for its check values */
 export function builtInSimple(UT: number, NA: number, ND: number, ni: number): number {
   return UT * Math.log((NA * ND) / (ni * ni))
 }
 
-/**
- * Weite der Raumladungszone (S. 105–122), U_D − U nach unten auf 1 mV begrenzt. `oneSided`:
- * nur die Seite mit N_D (Schottky).
- */
+/** p. 105–122; the barrier U_D − U is at least 1 mV. NA = 0: Schottky, only the side with ND */
 export function depletionWidth(c: Constants, epsr: number, UD: number, U: number, NA: number, ND: number): number {
   const barrier = Math.max(UD - U, 1e-3)
   const inv = (NA > 0 ? 1 / NA : 0) + (ND > 0 ? 1 / ND : 0)
   return Math.sqrt(((2 * cv(c, 'eps0') * epsr) / cv(c, 'q')) * barrier * inv)
 }
 
-/**
- * Raumladungszone eines Übergangs zwischen Seite a (Dotierung Na, Platz bis zum Kontakt Wa) und
- * Seite b (Nb, Wb). Reicht eine Seite bis an ihren Kontakt (Durchgriff), endet die RLZ dort; die
- * übrige Spannung trägt ein gleichförmiges Feld (Ea0, Eb0: Betrag des Felds am Kontakt, gehalten von
- * einer Flächenladung dort), und die andere Seite wächst mit, bis die Ladungen wieder gleich sind:
- * Na·wa + ε·Ea0/q = Nb·wb + ε·Eb0/q. U_D − U nach unten auf 1 mV begrenzt. Na = 0: Schottky, nur
- * Seite b. `Emax`: Betrag des Felds am Übergang, das größte.
- */
+/** Junction between side a (doping Na, room Wa up to the contact) and side b. A side that reaches its contact ends
+ * there: a uniform field (Ea0, Eb0) carries the rest of the voltage, held by a surface charge. Na = 0: Schottky. */
 export type Depletion = { w: number; wa: number; wb: number; Ea0: number; Eb0: number; Emax: number; reach: boolean }
 
 export function depletion(c: Constants, epsr: number, UD: number, U: number, Na: number, Nb: number, Wa = Infinity, Wb = Infinity): Depletion {
@@ -235,7 +204,7 @@ export function depletion(c: Constants, epsr: number, UD: number, U: number, Na:
   const wa0 = (w0 * Nb) / (Na + Nb)
   const wb0 = (w0 * Na) / (Na + Nb)
   if (wa0 <= Wa && wb0 <= Wb) return { w: w0, wa: wa0, wb: wb0, Ea0: 0, Eb0: 0, Emax: (q * Nb * wb0) / eps, reach: false }
-  // eine Seite am Kontakt: U_D − U = q/ε·(N·w²/2 + N·w·W − N′·W²/2) für die andere Weite w
+  // one side at its contact: U_D − U = q/ε·(N·w²/2 + N·w·W − N′·W²/2) gives the other width w
   if (wb0 > Wb) {
     const wa = -Wb + Math.sqrt(Wb * Wb + (Nb * Wb * Wb + k * b) / Na)
     if (wa <= Wa) {
@@ -249,27 +218,26 @@ export function depletion(c: Constants, epsr: number, UD: number, U: number, Na:
       return { w: Wa + wb, wa: Wa, wb, Ea0: Emax - (q * Na * Wa) / eps, Eb0: 0, Emax, reach: true }
     }
   }
-  // beide Seiten am Kontakt
   const Emax = (b + (q * (Na * Wa * Wa + Nb * Wb * Wb)) / (2 * eps)) / (Wa + Wb)
   return { w: Wa + Wb, wa: Wa, wb: Wb, Ea0: Emax - (q * Na * Wa) / eps, Eb0: Emax - (q * Nb * Wb) / eps, Emax, reach: true }
 }
 
-/** Sperrschichtkapazität je Fläche C_s = ε₀·ε_r/w */
+/** per area */
 export function junctionCapacitance(c: Constants, epsr: number, w: number): number {
   return (cv(c, 'eps0') * epsr) / w
 }
 
 export type Breakdown = {
-  /** U_BR bei 300 K und bei T, in V (Betrag) */
+  /** at 300 K and at T, V, absolute */
   U300: number
   U: number
-  /** Temperaturkoeffizient α in 1/K */
+  /** temperature coefficient in 1/K */
   alpha: number
-  /** Anteil der Lawine: 0 reiner Zener-Effekt, 1 reine Lawine */
+  /** 0: pure Zener effect, 1: pure avalanche */
   avalanche: number
 }
 
-/** Durchbruch nach Sze (Abschnitt 8, „Durchbruch“) */
+/** After Sze */
 export function breakdown(c: Constants, Wg: number, NA: number, ND: number, T: number): Breakdown {
   const Neff = (NA * ND) / (NA + ND)
   const U300 =
@@ -283,7 +251,7 @@ export function breakdown(c: Constants, Wg: number, NA: number, ND: number, T: n
   return { U300, U, alpha, avalanche }
 }
 
-/** Lawinen-Vervielfachung M = 1/(1 − (|U|/U_BR)^4), oben begrenzt */
+/** 1/(1 − (|U|/U_BR)^x_M) */
 export function multiplication(c: Constants, U: number, UBR: number, cap = 1e6): number {
   const x = Math.abs(U) / UBR
   if (x <= 0) return 1
@@ -291,12 +259,8 @@ export function multiplication(c: Constants, U: number, UBR: number, cap = 1e6):
   return d <= 1 / cap ? cap : 1 / d
 }
 
-/**
- * Profil des Überschusses in einem Gebiet beliebiger Länge (S. 95–96, 125, 189): c₁ am Anfang
- * (x = 0), c₂ am Ende (x = w). Für w/L > 20 mit e-Funktionen, sonst liefe sinh über.
- */
+/** Excess in a region of any length (p. 95–96, 125, 189): c1 at x = 0, c2 at x = w */
 export function sinhProfile(c1: number, c2: number, w: number, L: number, x: number): number {
-  // Rundung am Rand (x knapp jenseits von w) gäbe sonst ein falsches Vorzeichen
   x = Math.min(Math.max(x, 0), w)
   const r = w / L
   if (r > 20) return c1 * Math.exp(-x / L) + c2 * Math.exp(-(w - x) / L)
@@ -304,7 +268,7 @@ export function sinhProfile(c1: number, c2: number, w: number, L: number, x: num
   return (c1 * Math.sinh((w - x) / L) + c2 * Math.sinh(x / L)) / Math.sinh(r)
 }
 
-/** −dc/dx am Anfang (x = 0) der sinh-Lösung: Fluss in Richtung +x geteilt durch D */
+/** −dc/dx at x = 0: the flux towards +x over D */
 export function sinhOutflowStart(c1: number, c2: number, w: number, L: number): number {
   const r = w / L
   if (r > 20) return c1 / L
@@ -312,7 +276,7 @@ export function sinhOutflowStart(c1: number, c2: number, w: number, L: number): 
   return (c1 / Math.tanh(r) - c2 / Math.sinh(r)) / L
 }
 
-/** −dc/dx am Ende (x = w): Fluss in Richtung +x geteilt durch D */
+/** −dc/dx at x = w */
 export function sinhOutflowEnd(c1: number, c2: number, w: number, L: number): number {
   const r = w / L
   if (r > 20) return -c2 / L
@@ -320,39 +284,30 @@ export function sinhOutflowEnd(c1: number, c2: number, w: number, L: number): nu
   return (c1 / Math.sinh(r) - c2 / Math.tanh(r)) / L
 }
 
-/** L·tanh(w/L): an die Stelle von L tritt bei kurzen Gebieten die Weite (S. 189) */
+/** Takes the place of L in short regions (p. 189) */
 export function effectiveLength(w: number, L: number): number {
   return w / L > 20 ? L : L * Math.tanh(w / L)
 }
 
-/** Debye-Länge √(ε·U_T/(q·N)): schärfer ist der Rand einer RLZ nicht */
+/** √(ε·U_T/(q·N)): the edge of a depletion zone is no sharper */
 export function debyeLength(c: Constants, epsr: number, UT: number, N: number): number {
   return Math.sqrt((cv(c, 'eps0') * epsr * UT) / (cv(c, 'q') * N))
 }
 
-/**
- * Weite, über die die Minoritäten durch ein neutrales Gebiet diffundieren: die neutrale Weite w des
- * Gebiets mit der Weite W, aber nie unter zwei Debye-Längen LD, und die RLZ, die sie freigibt, behält
- * mindestens eine (`room`: die Weite ohne diese RLZ). Füllt die RLZ ein dünnes Gebiet fast aus, wüchse
- * der Diffusionsstrom sonst mit 1/w ins Hundertfache und fiele mit steigender Spannung wieder, weil
- * sich das Gebiet schneller öffnet, als e^(U/U_T) steigt.
- */
+/** Width the minorities diffuse across: w, but at least two Debye lengths, and the zone that frees it keeps one (`room`: W
+ * without that zone). With 1/w alone the current of a nearly depleted region would soar and then fall as U rises. */
 export function diffusionWidth(w: number, W: number, LD: number, room = W): number {
   return Math.max(Math.min(w, room - LD), Math.min(W, 2 * LD))
 }
 
-/**
- * Überschuss am Rand der RLZ bei beliebiger Injektion (S. 139): p·n = n_i²·e^(U/U_T) mit
- * n = N + p′. Geht bei kleiner Spannung in n_i²/N·(e^(U/U_T) − 1) über, bei großer in
- * n_i·e^(U/2U_T).
- */
+/** At the edge of the depletion zone for any injection (p. 139): p·n = n_i²·e^(U/U_T) with n = N + p′ */
 export function injectedExcess(ni: number, N: number, U: number, UT: number): number {
   const e = Math.exp(Math.min(700, U / UT))
   const s = (x: number) => Math.sqrt((N * N) / 4 + ni * ni * x)
   return (ni * ni * Math.expm1(Math.min(700, U / UT))) / (s(e) + s(1))
 }
 
-/** Wellenlänge zu einer Energie in eV, in cm: λ = h·c/(q·W) */
+/** cm; W in eV */
 export function wavelength(c: Constants, W: number): number {
   return (cv(c, 'h') * cv(c, 'c')) / (cv(c, 'q') * W)
 }

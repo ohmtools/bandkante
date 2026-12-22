@@ -3,13 +3,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { readPalette, type Palette } from '@/lib/draw/common'
 import { cn } from '@/lib/utils'
 
-/**
- * Ein Canvas, das seine Größe vom Layout nimmt und bei jeder Änderung (Größe, Farbschema, Schriften)
- * neu zeichnet. `draw` bekommt den Kontext in CSS-Pixeln.
- */
 export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: number, pal: Palette) => void) {
-  // Box und Canvas als Zustand: wechselt das Layout (breit, hochkant, Telefon quer), steht der Kasten an
-  // anderer Stelle im Baum und ist ein neues Element; das Messen hing sonst am alten, abgelösten
+  // State, not refs: another layout puts the box elsewhere in the tree as a new element, and the
+  // observer must follow.
   const [boxEl, setBoxEl] = useState<HTMLDivElement | null>(null)
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null)
   const canvas = useRef<HTMLCanvasElement | null>(null)
@@ -29,7 +25,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     if (!cv || !ctx || size.current.W === 0) return
     pal.current ??= readPalette()
     const { W, H, dpr } = size.current
-    // die ganze Fläche in Gerätepixeln: gerundet kann sie einen halben Pixel größer sein als W·dpr
+    // In device pixels: rounded, the canvas can be half a pixel larger than W·dpr.
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, cv.width, cv.height)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -37,10 +33,9 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
   })
   useLayoutEffect(() => {
     const b = boxEl
-    // dasselbe Element wie canvasEl, über die Ref (Zustand wird nicht verändert)
+    // The element of canvasEl, through the ref: state must not be mutated.
     const cv = canvas.current
     if (!b || !cv || !canvasEl) return
-    // ein neues Canvas hat noch keine Größe
     size.current = { W: 0, H: 0, dpr: 1 }
     const resize = () => {
       const W = b.clientWidth
@@ -55,7 +50,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     const ro = new ResizeObserver(resize)
     ro.observe(b)
     resize()
-    // Auf einen Bildschirm mit anderer Pixeldichte gezogen: gleiche Größe, neue Auflösung
+    // On a screen with another pixel density the size stays the same, so the ResizeObserver is silent.
     let mq: MediaQueryList | null = null
     const onDpr = () => {
       resize()

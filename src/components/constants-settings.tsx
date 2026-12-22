@@ -18,12 +18,6 @@ function shown(d: ConstDef, v: number): string {
   return formatTrim(v / d.scale, 6)
 }
 
-/**
- * Abschnitt „Konstanten“ der Einstellungen: jeder Hintergrundwert, mit dem die App rechnet, in Gruppen
- * zum Aufklappen. Ein geänderter Wert ist markiert und hat einen Knopf zurück; Werte außerhalb des
- * Vertrauensbereichs warnen, verbieten aber nichts. Erst die festen Grenzen weisen eine Eingabe ab: dann
- * gilt der Wert, der beim Betreten des Felds dastand, nicht ihr gültiger Anfang.
- */
 export function ConstantsSettings({
   constants,
   changes,
@@ -46,7 +40,7 @@ export function ConstantsSettings({
     if (!d) return
     if (d.material) setMaterial(d.material)
     setOpen((o) => ({ ...o, [d.group]: true }))
-    // der Fokus auf die Zeile, nicht ins Feld (das öffnete die Bildschirmtastatur): von dort führt Tab hinein
+    // The row, not the field, which would open the on-screen keyboard.
     const id = window.setTimeout(() => {
       const row = document.getElementById(`const-${focus}`)
       row?.scrollIntoView({ block: 'center' })
@@ -165,8 +159,6 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const name = m.constNames[d.base] ?? d.base
   return (
     <div id={`const-${d.key}`} role="group" aria-label={plainSub(name)} tabIndex={-1} className="flex flex-col gap-1 border-t py-2 outline-none focus-visible:bg-accent">
-      {/* Feld, Einheit und Knopf rücken rechts bündig in eine eigene Zeile, wenn dem Namen sonst weniger
-          als 10 rem blieben (auf dem Telefon liefe er sonst ins Feld) */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="w-16 shrink-0 text-sm">
           <Tex math={d.tex} />
@@ -199,7 +191,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             }}
             onChange={(e) => {
               setText(e.target.value)
-              // 50 nm · 10⁻⁷ wäre sonst 4,9999…·10⁻⁶ und nicht mehr der Standard
+              // 50 nm · 10⁻⁷ would be 4.9999…·10⁻⁶ and no longer the default.
               const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
               const why = !Number.isFinite(v) ? m.notANumber : !withinLimits(d.key, v) ? m.limitError(shown(d, d.min), shown(d, d.max)) : null
               setError(why)
@@ -212,7 +204,6 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
               isChanged && !warning && 'border-foreground/40',
             )}
           />
-          {/* mit eingetipptem Präfix nur die Grundeinheit: „20m“ neben „eV“ statt „meV“ (gilt als 20 meV) */}
           <span className="w-20 shrink-0 text-xs text-muted-foreground">{unitBesideInput(text, d.unit)}</span>
           <Button
             variant="ghost"
@@ -220,7 +211,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             aria-label={m.resetToDefault(shown(d, d.value))}
             className={cn(!isChanged && 'invisible')}
             onClick={() => {
-              // mit dem Finger behält das Feld dabei den Fokus: dann folgt es dem Wert nicht von selbst
+              // Tapped by finger the field keeps the focus, so it does not follow the value by itself.
               original.current = d.value
               setText(shown(d, d.value))
               setError(null)

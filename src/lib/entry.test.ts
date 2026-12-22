@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { liveEntry } from '@/lib/entry'
 import { parseNumber } from '@/lib/format'
 
-/** Ein Feld von 0 bis `max`, in das Zeichen für Zeichen getippt wird: der geltende Wert nach jedem Zeichen */
+/** A field from 0 to `max`; `keys` gives the value that applies after each character typed */
 function field(start: number, max: number) {
   const f = { value: start, sets: 0 }
   const entry = liveEntry()
@@ -29,12 +29,12 @@ function field(start: number, max: number) {
   return { f, entry, restore, keys: (text: string) => [...text].map((_, i) => type(text.slice(0, i + 1))), type }
 }
 
-describe('Tippen in ein Wertfeld', () => {
-  it('Gültiges gilt mit jedem Zeichen', () => {
+describe('typing into a value field', () => {
+  it('valid input applies with every character', () => {
     expect(field(2, 5).keys('1,5')).toEqual([1, 1, 1.5])
   })
 
-  it('von einer ungültigen Eingabe bleibt kein gültiger Anfang stehen', () => {
+  it('invalid input leaves no valid beginning behind, such as the 3 of 30', () => {
     expect(field(2, 5).keys('30')).toEqual([3, 2])
     expect(field(300, 450).keys('4500')).toEqual([4, 45, 450, 300])
     expect(field(0.5, 5).keys('0,4x').at(-1)).toBe(0.5)
@@ -43,26 +43,26 @@ describe('Tippen in ein Wertfeld', () => {
     expect(f.type('')).toBe(2)
   })
 
-  it('zurück zum Gültigen gilt die Eingabe wieder', () => {
+  it('the input applies again once it is valid again', () => {
     const f = field(2, 5)
     f.keys('30')
     expect(f.type('3')).toBe(3)
-    // über „30“ und „300“ (zu groß) bis „300m“
+    // through "30" and "300" (too large) to "300m"
     expect(field(2, 5).keys('300m')).toEqual([3, 2, 2, 0.3])
   })
 
-  it('zurückgestellt wird nur, was galt, und nur einmal: danach gehört der Wert wieder dem Regler', () => {
+  it('restores only what applied, and only once: then the value belongs to the slider again', () => {
     const f = field(2, 5)
     f.keys('300')
     expect(f.f.sets).toBe(2)
-    // ein Druck auf den Regler, während die Eingabe noch falsch dasteht
+    // a press on the slider while the input is still invalid
     f.f.value = 4
     f.type('3000')
     f.entry.cancel(f.restore)
     expect(f.f.value).toBe(4)
   })
 
-  it('Esc stellt Getipptes zurück', () => {
+  it('Esc restores the value from before typing', () => {
     const f = field(2, 5)
     f.keys('3')
     f.entry.cancel(f.restore)

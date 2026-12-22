@@ -21,7 +21,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER, pickTimeLevel, spread, timeWidths } from '@/lib/layout'
+import { GUTTER, pickTimeLevel, spread, timeWidths, type TimeLevel } from '@/lib/layout'
 import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
 import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -39,7 +39,6 @@ import { allowed } from '@/lib/limits'
 import type { Sim } from '@/lib/sims'
 import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI } from '@/sims/types'
 
-
 export type SimRuntime = {
   sim: Sim
   state: unknown
@@ -49,7 +48,6 @@ export type SimRuntime = {
   shadows: readonly ShownShadow[]
   processActive: boolean
   storage: boolean
-  /** Strom über der Zeit des laufenden Vorgangs (Umschalten, Licht) */
   transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }
 
@@ -67,38 +65,29 @@ type Props = {
   onCopyLink: () => void
   onReset: () => void
   openConstant: (key: string) => void
-  /** Platz im Header für die Zeitsteuerung (breit) */
   timeSlot?: HTMLElement | null
-  /** wie knapp sie dort steht (App misst den Header) */
-  timeLevel?: 0 | 1 | 2
+  timeLevel?: Exclude<TimeLevel, 3>
   shadows: readonly Shadow[]
   setShadows: (list: Shadow[]) => void
   applyShadow: (s: Shadow) => void
-  /** Anleitung als Karte über dem Bauelement (wo sie keine Seitenleiste ist) */
   guide?: ReactNode
-  /**
-   * Die Seitenleisten mit der Laufzeit dieses Renderns. Früher meldete ein Effekt sie an App zurück:
-   * jedes Ändern renderte zweimal, beim Gleiten der Anleitung bis zur Warnung „Maximum update depth“
-   */
+  // Called while rendering: reported up in an effect, every change would render twice, up to
+  // "Maximum update depth" while the guide glides.
   panels: (r: SimRuntime) => ReactNode
 }
 
-/** Enden der Skala einer Quelle mit Einheit, die 0 in der Mitte */
-const ends = (a: number, b: number) => [`−${formatTrim(a)} V`, '0', `+${formatTrim(b)} V`]
-/** Beim gespiegelten Regler (pnp, pFET) tauschen die Enden ihr Vorzeichen */
+const scaleEnds = (a: number, b: number) => [`−${formatTrim(a)} V`, '0', `+${formatTrim(b)} V`]
 const flipTicks = (t: string[], sign: number) => (sign < 0 ? t.map((s) => (s[0] === '−' ? `+${s.slice(1)}` : s[0] === '+' ? `−${s.slice(1)}` : s)) : t)
-/** Die Enden einer Quelle aus ihrem Regler: beim pn-Übergang nach Material und W_g */
 const sourceTicks = (sim: Sim, key: string, p: Params, c: Constants): string[] => {
   const sp = spec(sim, key)
   const mat = p.material as Material | undefined
-  return ends(-sp.fromPos(0, c, mat), sp.fromPos(1, c, mat))
+  return scaleEnds(-sp.fromPos(0, c, mat), sp.fromPos(1, c, mat))
 }
 
-/**
- * Zeigt die Messung den Strom über der Zeit? Bis 1,5 × Dauer; mit reduzierter Bewegung steht die Uhr am
- * Ende, dort nur, solange man durch den Vorgang schrittet
- */
-const transientShown = (p: Process, t: number, reduce: boolean) => p.transient !== null && t < p.duration * (reduce ? 1 : 1.5)
+const INTRO_DURATION = 3.6
+const NO_JOB = 0
+// With reduced motion the clock rests at the end: the current over time shows only while one steps.
+const showsTransient = (p: Process, t: number, reduce: boolean) => p.transient !== null && t < p.duration * (reduce ? 1 : 1.5)
 
 export function SimRoot(props: Props) {
   const { ui, params, setParams, constants, lens } = props
@@ -107,11 +96,8 @@ export function SimRoot(props: Props) {
   const step = useStep()
   const narrow = step === 'narrow'
   const short = useMedia(SHORT_QUERY)
-  // breit und nicht niedrig; unter 600 px Höhe (auch breit, mit Seitenleisten) Bauelement und Linse
-  // nebeneinander wie auf dem Telefon quer
   const wideLayout = step === 'wide' && !short
 
-  // Modell, Erkennung, Bild
   const state = useMemo(() => ui.evaluate(params, constants), [ui, params, constants])
   const detected = useMemo(() => ui.detect(state, constants), [ui, state, constants])
   const target = useMemo(() => ui.frame(state), [ui, state])
@@ -119,15 +105,12 @@ export function SimRoot(props: Props) {
   const values = useMemo(() => ui.values(state, constants), [ui, state, constants])
   const tauMain = ui.tauMain(state)
 
-  // Uhr und Vorgang
   const clock = useRef(new Clock()).current
   const proc = useRef<Process>(makeProcess(target, target, 0))
   const prev = useRef<{ state: unknown; params: Params } | null>(null)
   const anchored = useRef<Anchored>(reanchor(null, plan, 0))
   const settled = useRef<{ state: unknown; params: Params }>({ state, params })
-  // Nummer der gespeicherten Lösung, auf die gewartet wird (0: keine); ältere Antworten sind veraltet
-  const pendingJob = useRef(0)
-  // der gezeigte Stand des abgelösten Vorgangs, bei dem der wartende Auftrag beginnt
+  const pendingJob = useRef(NO_JOB)
   const pendingStart = useRef<TransientStart | undefined>(undefined)
   const alive = useRef(true)
   const [processActive, setProcessActive] = useState(false)
@@ -145,10 +128,8 @@ export function SimRoot(props: Props) {
     const running = clock.t < proc.current.duration
     const shown = shownFrame(proc.current, clock.t)
     const crossfade = ui.newDevice(p.params, params)
-    // Gleiten mit der längeren Hauptzeit von vorher und nachher: beim Abschalten des MOSFET (Hauptzeit
-    // 0 unter der Schwelle) sprang der Kanal sonst in einem Bild weg
+    // The longer main time of before and after, or a change into a state with a short one would jump.
     const tau = crossfade ? 0 : Math.max(tauMain, ui.tauMain(p.state))
-    // Automatisch anpassen: nie während eines laufenden Vorgangs; auch nach einem neuen Bauelement
     let slow = tempoRef.current.slow
     const tauAuto = crossfade ? tauMain : tau
     if (tempoRef.current.auto && !running && tauAuto > 0) {
@@ -158,11 +139,7 @@ export function SimRoot(props: Props) {
         props.setTempo({ slow: next })
       }
     }
-    // Vorgang mit gespeicherter Lösung (Speicherladung, Licht): sofort im Worker rechnen. Bis sie da
-    // ist (50 bis 400 ms), wartet das Bild: Dichten, Bänder und Zonen stehen, denn die Lösung bestimmt
-    // auch die Spannung am Übergang (in der Speicherphase bleibt er in Durchlass). Dann beginnt der
-    // Vorgang genau bei diesem Bild. Beim Ziehen ersetzt jeder neue Auftrag den wartenden, gerechnet
-    // wird von den Einstellungen vor der Geste aus.
+    // Until the worker answers the picture stands still: the solution also sets the junction voltage.
     const stored = crossfade ? undefined : ui.stored
     const needs = !!stored && stored.needed(settled.current.state, state)
     proc.current = crossfade
@@ -174,17 +151,16 @@ export function SimRoot(props: Props) {
     clock.restart()
     if (reduce || slow === 1) clock.finish(proc.current.duration)
     if (needs && stored) {
-      // Er beginnt genau beim gezeigten Bild, auch mitten in einem anderen Vorgang (sonst sprängen
-      // Dichten und Bänder auf den stationären Zustand davor). Wartet schon ein Auftrag (für p.state),
-      // steht das Bild bei dem Stand, den jener mitbekam.
-      const waiting = pendingJob.current !== 0
+      // It begins at the picture shown, or densities and bands would jump. While a job is waiting (for
+      // p.state), the picture stands where that job was to begin.
+      const waiting = pendingJob.current !== NO_JOB
       const regions = stored.regions(state)
       const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined)
       pendingStart.current = start
       const to = { state, params }
       const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start }, (tr) => {
         if (!alive.current || pendingJob.current !== id) return
-        pendingJob.current = 0
+        pendingJob.current = NO_JOB
         pendingStart.current = undefined
         settled.current = to
         const now = shownFrame(proc.current, clock.t)
@@ -194,13 +170,12 @@ export function SimRoot(props: Props) {
       })
       pendingJob.current = id
     } else {
-      pendingJob.current = 0
+      pendingJob.current = NO_JOB
       pendingStart.current = undefined
       settled.current = { state, params }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
-  // Beim Wechsel der Simulation keine Antwort mehr für die alte
   useEffect(() => {
     alive.current = true
     return () => {
@@ -208,7 +183,6 @@ export function SimRoot(props: Props) {
     }
   }, [])
 
-  // Schatten: aus ihren Einstellungen neu gerechnet (mit den Konstanten von damals)
   const shadows = useMemo<ShownShadow[]>(
     () =>
       props.shadows.map((sh) => {
@@ -219,19 +193,15 @@ export function SimRoot(props: Props) {
     [props.shadows, ui],
   )
 
-  // Lesekopf (u im Bild); beim MOSFET ist der Schnitt der Lesekopf
   const [readhead, setReadhead] = useState<number | null>(null)
   const [hoverU, setHoverU] = useState<number | null>(null)
   const readU = sim === 'mosfet' ? WELL + (1 - 2 * WELL) * (params.cut as number) : readhead
   const showU = sim === 'mosfet' ? readU : (hoverU ?? readhead)
 
-  // Zeichnen
-  // Beim allerersten Öffnen des pn-Übergangs: das Gedankenexperiment (auch aus der Anleitung). Es zählt
-  // Bildschirmzeit in s, die nur ohne Pause läuft; mit Metall statt p-Gebiet gibt es keins.
-  const intro = useRef<number | null>(null)
+  const introSeconds = useRef<number | null>(null)
   useEffect(() => {
     if (sim !== 'junction' || reduce) return
-    const start = () => (intro.current = 0)
+    const start = () => (introSeconds.current = 0)
     if (!load('intro', false, (v): v is boolean => typeof v === 'boolean')) {
       start()
       save('intro', true)
@@ -240,16 +210,15 @@ export function SimRoot(props: Props) {
     return () => window.removeEventListener('bandkante:intro', start)
   }, [sim, reduce])
   const device = useCanvas((ctx, W, H, pal) => {
-    // Schritte zurück dürfen unter 0 gehen (gezeichnet wird ab 0): n zurück und n vor geben dasselbe Bild
-    if (intro.current !== null) {
-      const t = Math.max(0, intro.current) / 3.6
+    // Steps back may go below 0, so that n back and n forward give the same picture.
+    if (introSeconds.current !== null) {
+      const t = Math.max(0, introSeconds.current) / INTRO_DURATION
       if (t < 1 && !params.metal) {
         drawThought(ctx, pal, W, H, t, JUNCTION_AT, target.zones[1])
         return
       }
     }
     const fr = shownFrame(proc.current, clock.t)
-    // vor dem Beginn (Schritt zurück) steht die Uhr unter 0: nicht unter das Überblenden hinaus
     const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, Math.max(0, clock.t / proc.current.duration)) : 1
     const { dots, flashes } = layoutDots(anchored.current, clock.phase, fr.zones)
     ui.drawDevice({ ctx, pal, W, H, frame: fr, dots, flashes, readhead: sim === 'mosfet' ? null : readU, fade: 0.25 + 0.75 * k }, state, params)
@@ -262,23 +231,19 @@ export function SimRoot(props: Props) {
   })
   const wireRef = useRef<SVGSVGElement>(null)
 
-  // Schleife: läuft, solange sich etwas bewegt
   const [, setTick] = useState(0)
   useEffect(() => {
     let raf = 0
     let last = 0
     let lastUi = 0
-    // Punkte je Draht als reine Funktion der Teilchenzeit: Versatz = off0 + v·(Phase − phase0). Ein
-    // neuer Anker nur bei einem neuen Vorgang (dort stetig angesetzt), das Tempo aus dem Zielstrom; so
-    // geben Schritte vor und zurück dasselbe Bild (aufsummiert lag der Versatz danach daneben)
+    // Offsets as a function of the particle clock: summed up, they would drift when stepping back and
+    // forth. A new process sets a new anchor.
     const wires = new Map<string, { phase0: number; off0: number; v: number }>()
     let wireProc: Process | null = null
     let lastPhase = clock.phase
-    // Gezeichnet wird nur, wenn sich etwas bewegt hat (Pause, reduzierte Bewegung nach dem Ende)
     let shownT = NaN
     let shownProc: Process | null = null
     let moreBefore = false
-    // Der Vorgang, den die Oberfläche zuletzt zeigte, und ob er da schon vorbei war
     let uiProc: Process | null = null
     let uiDone = true
     let shownSvg: SVGSVGElement | null = null
@@ -287,23 +252,22 @@ export function SimRoot(props: Props) {
       last = ts
       const tp = tempoRef.current
       clock.advance(dt, tp.slow, tp.particles, reduce, proc.current.duration)
-      // vorbei ist es erst, wenn es ohne Pause zu Ende läuft (in der Pause bleibt es zurückschrittweise)
-      if (intro.current !== null && !clock.paused) {
-        intro.current += dt
-        if (intro.current > 3.6) intro.current = null
+      // In the pause it can still be stepped back.
+      if (introSeconds.current !== null && !clock.paused) {
+        introSeconds.current += dt
+        if (introSeconds.current > INTRO_DURATION) introSeconds.current = null
       }
       const tShown = Math.min(clock.t, proc.current.duration)
-      const moved = tShown !== shownT || clock.phase !== lastPhase || proc.current !== shownProc || intro.current !== null
+      const moved = tShown !== shownT || clock.phase !== lastPhase || proc.current !== shownProc || introSeconds.current !== null
       shownT = tShown
       shownProc = proc.current
       if (moved) {
         device.paint()
         lensCanvas.paint()
       }
-      // Punkte auf den Drähten: Tempo nach dem Logarithmus des Stroms
       const svg = wireRef.current
       lastPhase = clock.phase
-      // neu gezeichnete Drähte (Fenster anders breit) auch, wenn sonst alles steht
+      // Another window width draws the wires anew, also when nothing moves.
       if (svg && (moved || svg !== shownSvg)) {
         shownSvg = svg
         const p = proc.current
@@ -329,16 +293,13 @@ export function SimRoot(props: Props) {
         }
       }
       const active = clock.t < proc.current.duration
-      // das Diagramm „Strom über der Zeit“ bleibt bis 1,5 × Dauer (`transientShown`): so lange weiter
-      // rendern, danach einmal, damit es verschwindet
-      // ebenso, bis die Zahl der Punkte steht: die Linse nennt, was einer bedeutet
-      const more = transientShown(proc.current, clock.t, reduce) || settling(anchored.current, clock.phase)
+      // Renders on until the number of dots settles too: the lens says what one stands for.
+      const more = showsTransient(proc.current, clock.t, reduce) || settling(anchored.current, clock.phase)
       if (ts - lastUi > 100) {
         lastUi = ts
         setProcessActive(active && !clock.paused)
-        // Ein neuer Vorgang und sein Ende rendern je einmal, auch in der Pause (die gespeicherte Lösung
-        // kommt aus dem Worker) und wenn er schon vorbei ist (reduzierte Bewegung, Echtzeit): sonst
-        // zeigten Plaketten und Maße den Stand davor. In der Pause rendern die Schritte selbst neu.
+        // A new process and its end render once each, also in the pause (the solution comes from the worker)
+        // and when it is over at once (reduced motion, real time), or the badges would show the state before.
         if (((active || more || moreBefore) && !clock.paused) || proc.current !== uiProc || active === uiDone) setTick((x) => x + 1)
         moreBefore = more
         uiProc = proc.current
@@ -355,14 +316,13 @@ export function SimRoot(props: Props) {
     lensCanvas.paint()
   })
 
-  // Tastatur: Leertaste Pause, Komma und Punkt Schritte (nicht in Eingabefeldern; auf Reglern schon,
-  // die nutzen nur Pfeile, Bild auf/ab, Pos1 und Ende, und dort steht die Tastatur meistens)
+  // Sliders are not left out: they only use arrows, Page Up and Down, Home and End, and mostly hold
+  // the focus.
   const stepBy = useCallback(
     (dir: 1 | -1) => {
       const tp = tempoRef.current
       clock.step(dir, tp.step, tp.slow, tp.particles, reduce)
-      // auch das Gedankenexperiment geht um einen Schritt weiter oder zurück
-      if (intro.current !== null) intro.current += dir * tp.step
+      if (introSeconds.current !== null) introSeconds.current += dir * tp.step
       setTick((x) => x + 1)
     },
     [clock, reduce],
@@ -376,10 +336,9 @@ export function SimRoot(props: Props) {
       const t = e.target as HTMLElement | null
       if (e.ctrlKey || e.metaKey || e.altKey || (t && t.closest('input, textarea, [contenteditable], [role="dialog"], [role="menu"]'))) return
       if (e.key === ' ') {
-        // ein Griff ist auch ein <button>, hat aber keinen Klick: dort pausiert sie wie auf jedem Regler
+        // A handle is a <button> too but has no click: the space bar pauses there as on every slider.
         if (t?.closest('button:not([role="slider"])')) return
         e.preventDefault()
-        // gehaltene Leertaste schaltet nicht im Takt der Wiederholung hin und her
         if (!e.repeat) togglePause()
       } else if (e.key === ',') stepBy(-1)
       else if (e.key === '.') stepBy(1)
@@ -388,13 +347,11 @@ export function SimRoot(props: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [stepBy, togglePause])
 
-  // Laufzeit an die Seitenleisten
   const frameNow = shownFrame(proc.current, clock.t)
-  // nur ein Vorgang mit Speicherzeit (Durchlass nach Sperr), nicht jeder Vorgang in Sperrrichtung
   const storage =
     sim === 'junction' && !params.metal && proc.current.transient !== null && Number.isFinite(proc.current.transient.ts) && clock.t < proc.current.duration && (params.U as number) < 0
   const tr = proc.current.transient
-  const trNow = tr && transientShown(proc.current, clock.t, reduce) ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
+  const trNow = tr && showsTransient(proc.current, clock.t, reduce) ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
   const runtime: SimRuntime = { sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow }
 
   const bench: BenchValues = {
@@ -412,7 +369,6 @@ export function SimRoot(props: Props) {
     for (const s of ui.sources) out[s.key] = ui.marks(state, constants, s.key)
     out.T = ui.marks(state, constants, 'T')
     out.UGS = ui.marks(state, constants, 'UGS')
-    // keine Marke jenseits der Grenzen der Regler: dorthin käme man nicht
     const now = (state as { params: Params }).params
     const mat = now.material as Material | undefined
     for (const k of Object.keys(out)) out[k] = out[k].filter((mk) => onTrack(spec(sim, k), mk.at, constants, mat) && allowed(sim, { ...now, [k]: mk.at }, constants))
@@ -426,7 +382,6 @@ export function SimRoot(props: Props) {
   const caseTitle = m.effects[`${sim}.${caseKey}`]?.title ?? caseKey
   const realTime = clock.t < proc.current.duration && clock.t >= 0 ? clock.t : null
 
-  // --- Teile der Werkbank -------------------------------------------------------------------
   const tiles = ui.tiles.map((t, i) => {
     switch (t.kind) {
       case 'material':
@@ -456,8 +411,6 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  // Auf dem Telefon steht das Gate bei den Quellen (unten), nicht im Aufbau: es ist die Spannung,
-  // die man am MOSFET am häufigsten stellt
   const phone = narrow || short
   const gateSource = phone && ui.head.some((h) => h.kind === 'gate')
   const head = ui.head.map((h, i) => {
@@ -491,11 +444,8 @@ export function SimRoot(props: Props) {
     )
   })
 
-  // Die Lampe braucht weniger Platz als die Regler der Gebiete links und rechts
   const headCols = ui.head[1]?.kind === 'lamp' ? 'grid-cols-[1fr_0.7fr_1fr]' : 'grid-cols-3'
 
-  // Hochkant steht das Gate zuerst über die ganze Breite, darunter die beiden anderen nebeneinander;
-  // quer in der Mitte zwischen ihnen, wie am Bauelement
   const gateItem = { key: 'UGS', label: () => m.gateVoltage }
   const sourceList: readonly { key: string; at?: 'left' | 'right' | 'center'; label: () => string }[] = !gateSource
     ? ui.sources
@@ -515,13 +465,11 @@ export function SimRoot(props: Props) {
       plusRight={s.at === 'right'}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
-      // auf dem Telefon (hochkant und quer) ohne Skala: Bauelement und Linse brauchen die Höhe
       ticks={phone ? [] : flipTicks(sourceTicks(sim, s.key, params, constants), sign)}
       className={cn(
         sourceList.length === 1 ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]',
         i === gateAt && 'mx-auto',
         phone && 'h-14',
-        // hochkant zu zweit nebeneinander, ein Gate über beiden; der Name weicht, wo er nicht passt
         narrow && 'max-w-none gap-x-1 px-2',
         narrow && i === gateAt && 'col-span-2',
       )}
@@ -569,8 +517,6 @@ export function SimRoot(props: Props) {
   )
   const lensTabs = (
     <LensRow
-      // Telefon (hochkant und quer) immer das Menü; sonst die Tabs, solange sie ganz in die Zeile passen.
-      // Nie eine Leiste, die scrollt: passt sie nicht (iPad quer mit offener Landkarte), das Menü.
       tabs={narrow || short ? null : lensTabList}
       measure={lensTabList}
       menu={lensMenu}
@@ -598,8 +544,7 @@ export function SimRoot(props: Props) {
   )
 
   const readout = showU !== null ? ui.readout(state, frameNow, showU, lens) : []
-  // Lupe: wie viele Träger je cm³ ein Punkt bedeutet
-  const scaleText = (() => {
+  const perDotText = (() => {
     if (lens !== 'densities') return []
     const best = (kind: 'e' | 'h') => {
       const most = mostDots(anchored.current, kind, clock.phase)
@@ -614,30 +559,28 @@ export function SimRoot(props: Props) {
     const h = best('h')
     return [e && m.perDot(m.electronsPer, formatNumber(e)), h && m.perDot(m.holesPer, formatNumber(h))].filter((t): t is string => !!t)
   })()
-  // MOSFET: der Schnitt ist der Lesekopf, sein Wert steht immer da. In der Linse gibt es keine Stelle,
-  // die immer frei wäre (die Bänder wandern mit U_GS, der pFET spiegelt sie): er steht darunter.
+  // MOSFET: the cut is the readhead, so its values always show. No place in the lens stays free for them
+  // (the bands move with U_GS, the pFET mirrors them): they stand below it.
   const cutReadout = sim === 'mosfet' && readout.length > 0
   const readoutTexts = readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`)
-  const scaleParts = scaleText.map((t) => (
+  const perDotParts = perDotText.map((t) => (
     <span key={t} className="whitespace-nowrap">
       {t}
     </span>
   ))
-  // Zeile unter der Linse; ist sie niedrig (Telefon mit der Karte der Anleitung), braucht das Bild sie selbst
   const below = 'shrink-0 font-mono text-xs leading-4 text-muted-foreground [@container(height<7.5rem)]:hidden'
   const lensBox = (
     <div className="flex h-full min-h-0 flex-col gap-1 [container-type:size]">
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="flex-1 rounded-lg border bg-card">
-      {/* in der Linse nur, wo beide Trägerarten in eine Zeile neben „Ort x →“ passen; zwei Zeilen lägen über L_n */}
-      {scaleText.length > 0 && (
+      {/* In the lens only where both fit into one line beside the axis title: two lines would cover L_n. */}
+      {perDotText.length > 0 && (
         <span className="pointer-events-none absolute bottom-1 left-2 hidden max-w-[calc(100%-4.25rem)] gap-x-3 rounded-sm bg-card/80 px-1 font-mono text-[11px] text-muted-foreground @min-[32.5rem]:flex">
-          {scaleParts}
+          {perDotParts}
         </span>
       )}
       {showU !== null && readout.length > 0 && !cutReadout && (
         <div
           className="pointer-events-none absolute top-7 w-max rounded-sm border bg-background px-2 py-0.5 font-mono text-xs"
-          // unter den Achsentiteln, auf der Seite des Lesekopfs mit mehr Platz; bricht um statt hinauszuragen
           style={
             showU > 0.5
               ? { right: `calc(${(1 - showU) * 100}% + 8px)`, maxWidth: `calc(${showU * 100}% - 16px)` }
@@ -650,7 +593,7 @@ export function SimRoot(props: Props) {
     </CanvasBox>
     {cutReadout && (
       <p className={below}>
-        {/* jeder Wert bleibt mit seinem Zeichen in einer Zeile (`inline-block` bricht nur, was breiter ist als sie) */}
+        {/* inline-block: a value stays in one line with its symbol unless it is wider than the line. */}
         {readoutTexts.map((t, i) => (
           <Fragment key={readout[i].q}>
             {i > 0 && ' '}
@@ -661,13 +604,11 @@ export function SimRoot(props: Props) {
         ))}
       </p>
     )}
-    {scaleText.length > 0 && <p className={cn(below, 'flex flex-wrap gap-x-3 @min-[32.5rem]:hidden')}>{scaleParts}</p>}
+    {perDotText.length > 0 && <p className={cn(below, 'flex flex-wrap gap-x-3 @min-[32.5rem]:hidden')}>{perDotParts}</p>}
     </div>
   )
 
   const manyBadges = ui.badges.length > 2
-  // Inhalt des Aufbaus aus diesem Rendern (über eine Ref lag er ein Rendern zurück). Quer (niedrig) in
-  // zwei Spalten, damit er unter den Knopf passt: links Umgebung, rechts die Regler der Gebiete
   const setupContent = short ? (
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col gap-4">
@@ -685,8 +626,6 @@ export function SimRoot(props: Props) {
       {linkButtons}
     </div>
   )
-  // Auf dem Telefon oben links über dem Bauelement, mit Namen: das Symbol der Einstellungen (Header)
-  // ist ein anderes, sonst hielt man beide für dasselbe
   const setupButton = (
     <Popup
       kind="popover"
@@ -705,18 +644,11 @@ export function SimRoot(props: Props) {
       {setupContent}
     </Popup>
   )
-  // Breit und quer (niedrig) steht die Zeitsteuerung im Header (Platz dort von App), sonst oben rechts
-  // in der Werkbank, gleich unter dem Header
   const inHeader = (wideLayout || short) && !!props.timeSlot
-  // iPad hochkant: oben rechts in der Zeile mit Thermometer und Kacheln
   const onTop = step === 'compact' && !short
-  // Quer auf einem sehr schmalen Telefon (iPhone SE), wo der Header sie nicht hält: ganz oben in der
-  // Werkbank, rechts neben dem Aufbau (wie hochkant), nie zwischen Linse und Quellen
   const besideSetup = short && !inHeader
-  // Neben dem Aufbau (Telefon hochkant, quer ohne Platz im Header) und neben Thermometer und Kacheln
-  // (iPad hochkant): so knapp wie nötig, gemessen
   const [timeRowEl, setTimeRowEl] = useState<HTMLDivElement | null>(null)
-  const rowLevel = useRowTimeLevel(timeRowEl)
+  const rowLevel = useTimeLevelBesideSetup(timeRowEl)
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -728,21 +660,17 @@ export function SimRoot(props: Props) {
       isDefault={props.tempoDefault}
       realTime={realTime}
       tauMain={tauMain}
-      // quer, wenn der Header sie nicht hält: knapp wie dort (nur Pause und Verhältnis), oben neben dem Aufbau
       place={inHeader || besideSetup ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
       level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup || onTop ? rowLevel : 0}
     />
   )
-  // Telefon hochkant: die erste Zeile der Werkbank, wie die obere Zeile auf dem iPad hochkant
-  // (Aufbau links, Zeit rechts)
   const topRow = narrow && (
     <div ref={setTimeRowEl} className="flex shrink-0 items-center justify-between gap-1">
       {setupButton}
       {timeBar}
     </div>
   )
-  // Plaketten auf den Drähten; die Zeitsteuerung nur hier, wenn sie weder im Header noch oben steht
-  // (ein breites Fenster, bevor App den Platz im Header gesetzt hat)
+  // A wide window, until App has set the slot in the header.
   const inBench = !inHeader && !onTop && !narrow && !short
   const timeRow = narrow ? (
     <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
@@ -758,18 +686,14 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  // Telefon hochkant, niedriges Fenster (iPhone SE unter Safaris Leisten): die Werkbank ist dort ein
-  // Größen-Container, nach ihrer Höhe weichen die Maßzeile, dann mit der Karte der Anleitung auch die
-  // Linse. Nicht nach der Fensterhöhe: die Leiste unten ist beim MOSFET höher (dort wird vorher schon das
-  // Bauelement niedriger). Quer ebenso: mit der Karte weichen die Maßzeile, dann die Plaketten.
+  // On the phone the height of the bench decides what yields, not that of the window: the bar at the bottom
+  // is higher for the MOSFET. First the dimensions, then with the guide's card the lens (landscape: the badges).
   const guideCard = narrow && !!props.guide
   const lensYields = guideCard && '[@container(height<21.25rem)]:hidden'
 
   return (
     <BenchContext value={bench}>
       {wideLayout ? (
-        // overflow-hidden: die letzte Sicherung, dass nie die Seite scrollt; die Höhen sind so gewählt,
-        // dass nichts abgeschnitten wird (geprüft bis 600 px Fensterhöhe)
         <div className={cn('flex min-h-0 flex-1 gap-2 overflow-hidden pt-4 pb-3', GUTTER)}>
           <aside aria-label={m.environment} className="flex w-[84px] shrink-0 flex-col items-center gap-2">
             <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} />
@@ -779,7 +703,6 @@ export function SimRoot(props: Props) {
           <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
             <div className={cn('grid h-[72px] shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
-            {/* unter 700 px Höhe (iPad quer mit Safaris Leisten) geringere Mindesthöhen: nichts läuft über */}
             <div className="relative min-h-[110px] flex-[200] px-4 [@media(height<700px)]:min-h-24">{deviceBox}</div>
             <div className="h-9 shrink-0 px-4">{dims}</div>
             <div className="shrink-0 px-4">{lensTabs}</div>
@@ -793,7 +716,7 @@ export function SimRoot(props: Props) {
           {topRow}
           {!narrow && !short && (
             <div ref={setTimeRowEl} className="flex shrink-0 items-center gap-4">
-              {/* darf unter seine 11,5rem nur, wenn auch die knappste Zeitsteuerung sonst nicht passt */}
+              {/* Below its 11.5rem only when even the shortest time controls would not fit otherwise. */}
               <div className="max-w-52 min-w-34 flex-[1_1_11.5rem]">
                 <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
               </div>
@@ -805,16 +728,12 @@ export function SimRoot(props: Props) {
             </div>
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
-          {/* Telefon quer: knapp, damit Bauelement und Linse bleiben */}
-          {/* darf schrumpfen (ihr Text scrollt dann in ihr), damit die Werkbank nie überläuft */}
-          {/* auf dem Telefon hochkant nie unter drei Zeilen Text: dort weicht vorher die Linse */}
+          {/* On the phone never below three lines of text: there the lens yields first. */}
           {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-24 [@container(height<13.75rem)]:p-2' : 'min-h-18')}>{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                {/* oben links wie auf dem Telefon hochkant, in einer Zeile mit dem Menü der Linse; die
-                    Zeitsteuerung rechts daneben, wenn sie nicht in den Header passt */}
                 <div ref={besideSetup ? setTimeRowEl : undefined} className={cn('flex shrink-0 items-center justify-between gap-1', besideSetup && 'h-9')}>
                   {setupButton}
                   {besideSetup && timeBar}
@@ -823,14 +742,13 @@ export function SimRoot(props: Props) {
                 <div className={cn('h-8 shrink-0', !!props.guide && '[@container(height<21rem)]:hidden')}>{dims}</div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                {/* so hoch wie die Zeile daneben: Bauelement und Linse beginnen auf einer Höhe */}
+                {/* As high as the row beside it, so that device and lens begin at the same height. */}
                 <div className={cn('flex shrink-0 items-center *:flex-1', besideSetup && 'h-9')}>{lensTabs}</div>
                 <div className="min-h-0 flex-1">{lensBox}</div>
               </div>
             </div>
           ) : (
             <>
-              {/* die Mindesthöhen gering: ein niedriges Fenster (unter 700 px) passt so ohne Scrollen */}
               <div className={cn('relative', narrow ? cn('shrink grow-0 basis-40 [@media(height<700px)]:basis-32', guideCard ? 'min-h-13 [@container(height<13.75rem)]:min-h-10' : cn('min-h-13 [@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!')) : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
               <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'))}>{dims}</div>
               <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
@@ -868,13 +786,10 @@ export function SimRoot(props: Props) {
   )
 }
 
-/**
- * Stufe der Zeitsteuerung in einer Zeile der Werkbank (`TimeLevel`, ohne 3): was alles andere darin samt
- * Abständen übrig lässt. Ein dehnbares Kind (das Thermometer) zählt mit seiner Grundbreite: mit der
- * gerade gezeigten hinge die Messung an ihrem eigenen Ergebnis.
- */
-function useRowTimeLevel(row: HTMLElement | null): 0 | 1 | 2 {
-  const [level, setLevel] = useState<0 | 1 | 2>(0)
+// A flexible child (the thermometer) counts with its flex basis: with the width it has, the measurement
+// would depend on its own result.
+function useTimeLevelBesideSetup(row: HTMLElement | null): Exclude<TimeLevel, 3> {
+  const [level, setLevel] = useState<Exclude<TimeLevel, 3>>(0)
   useLayoutEffect(() => {
     if (!row) return
     const measure = () => {
@@ -883,10 +798,10 @@ function useRowTimeLevel(row: HTMLElement | null): 0 | 1 | 2 {
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0
       const others = Array.from(row.children).filter((el) => !el.querySelector('[data-time-speed]'))
       const used = others.reduce((w, el) => w + (parseFloat(getComputedStyle(el).flexBasis) || el.getBoundingClientRect().width) + gap, 0)
-      setLevel(pickTimeLevel(widths, row.clientWidth - used, false) as 0 | 1 | 2)
+      setLevel(pickTimeLevel(widths, row.clientWidth - used, false) as Exclude<TimeLevel, 3>)
     }
     const ro = new ResizeObserver(measure)
-    // auch die Kinder: die Texte der Kacheln ändern ihre Breite, die der Zeile nicht
+    // The children too: another text in a tile changes its width, but not that of the row.
     for (const el of [row, ...Array.from(row.children)]) ro.observe(el)
     const speed = row.querySelector('[data-time-speed]')
     if (speed) ro.observe(speed)
@@ -940,9 +855,7 @@ function ContactChoice({ params, setParams }: { params: Params; setParams: SetPa
       title={m.contactChoose}
       checks
       trigger={
-        // einzeilig: bei 1024 px mit offener Messung brach „p-Gebiet“ um und lag über der Bahn
         <button type="button" className="-mx-1 flex h-6 min-w-0 items-center gap-1 rounded-md px-1 text-left font-medium whitespace-nowrap hover:bg-accent">
-          {/* ganz oder nur der Pfeil (der Knopf nennt die Wahl für Screenreader) */}
           <Fit texts={[metal ? m.metal : m.pRegion]} label={metal ? m.metal : m.pRegion} />
           <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
@@ -966,11 +879,7 @@ function PopupItemsContact({ metal, setParams }: { metal: boolean; setParams: Se
   )
 }
 
-/**
- * Zeile über der Linse: die Linsen als Tabs, wenn sie ganz hineinpassen, sonst als Menü; dazu der
- * Hinweis und der Schatten. Gemessen wird eine unsichtbare Kopie der Tabs in einem Kasten ohne Größe:
- * so scrollt nichts und nichts ragt hinaus.
- */
+// The tabs are measured as an invisible copy in a box without size, so nothing scrolls or sticks out.
 function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null; measure: ReactNode; menu: ReactNode; hint: string; shadow: ReactNode }) {
   const row = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
@@ -1010,12 +919,10 @@ function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null
   )
 }
 
-/** Maßzeile: echte Weiten unter den Gebieten, berechnete wie im gezeigten Bild */
 function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown>; state: unknown; frame: Frame; params: Params; setParams: SetParam }) {
   const z = frame.zones
   const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
   const len = (a: number) => formatWithUnits(a, QUANTITIES.w.units)
-  // Weiten, die ein Griff ändert, lassen sich auch eintippen (in µm, mit Präfix: 500n)
   const field = (k: string, tex?: string, texClass?: string) => {
     const sp = spec(ui.sim, k)
     const fu = fieldUnit(sp)
@@ -1031,7 +938,6 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
         toInternal={(x) => x * fu.factor}
         fromInternal={(x) => x / fu.factor}
         onChange={(x) => setParams({ [k]: x }, { commit: true })}
-        // ein Eingabefeld, kein abgeleiteter Wert: in der Textfarbe, nicht grau wie die Maßzeile
         className="text-foreground"
       />
     )
@@ -1059,10 +965,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
       strong: true,
       node: (
         <span className="flex items-center gap-2">
-          {/* schmales Bauelement (breit, aber niedrig, mit Seitenleiste): nur das Feld, das Zeichen
-              stieße an die Weite des Emitters */}
           {field('WB', 'W_B', '@max-[22rem]:hidden')}
-          {/* schmal (Telefon) reicht der Platz über der Basis nur für das Feld */}
           <span className="@max-lg:hidden">
             <Computed formula="wB" quantity="wB" value={frame.scalars.wB} result={s.wB}><Tex math="w_B" /> = {len(frame.scalars.wB)}</Computed>
           </span>
@@ -1075,8 +978,6 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
   } else {
     items.push({ u0: WELL, u1: 1 - WELL, node: field('L', 'L') })
   }
-  // Jeder Wert steht mittig unter seinem Gebiet; ist es schmaler als er, rückt er so weit, dass sich
-  // zwei Nachbarn nicht verdecken und keiner hinausragt (die Maßlinie bleibt am Gebiet)
   const row = useRef<HTMLDivElement>(null)
   const place = () => {
     const el = row.current
@@ -1084,7 +985,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
     const left = el.getBoundingClientRect().left
     const nodes = Array.from(el.children, (sp) => sp.firstElementChild as HTMLElement)
     const widths = nodes.map((n) => n.getBoundingClientRect().width)
-    // aus dem Gebiet gerechnet, nicht aus der schon verschobenen Lage: sonst wanderte der Wert
+    // From the region, not from where the value already stands, or it would creep.
     const home = Array.from(el.children, (sp, i) => {
       const r = sp.getBoundingClientRect()
       return r.left - left + (r.width - widths[i]) / 2
@@ -1094,7 +995,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
     })
   }
   useLayoutEffect(place)
-  // Weiten ändern sich auch ohne Rendern hier: Fenster, Schrift, ein geöffnetes Eingabefeld
+  // Widths also change without a render here: the window, the font, an opened field.
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
@@ -1111,7 +1012,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
           className={cn('pointer-events-none absolute top-1.5 flex justify-center border-t pt-1 whitespace-nowrap', it.strong ? 'border-foreground text-foreground' : 'border-ring')}
           style={{ left: `${it.u0 * 100}%`, width: `${(it.u1 - it.u0) * 100}%` }}
         >
-          {/* verschoben über `left`: ein `translate` legte den Hinweis unter dem Feld hinter die nächste Zeile */}
+          {/* Moved by `left`: a transform would put the box below the field behind the next row. */}
           <span className="pointer-events-auto relative flex shrink-0">{it.node}</span>
         </span>
       ))}
@@ -1119,7 +1020,6 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
   )
 }
 
-/** Über dem Bauelement: Griffe, Lampe, Lesekopf, Effekt-Plakette */
 function DeviceOverlay({
   ui,
   params,
@@ -1148,7 +1048,7 @@ function DeviceOverlay({
     if (!r) return 0
     return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
   }
-  // was gerade gezogen wird und von welchem Zeiger: ein zweiter Finger (der Handballen) zählt nicht
+  // With the pointer that drags: a second finger or the palm does not count.
   const dragging = useRef<null | { kind: 'read' | 'lamp' | 'cut'; id: number }>(null)
   const lampU = sim === 'junction' ? xToU(frame.zones, (params.lamp as number) * ((params.Wp as number) + (params.Wn as number))) : sim === 'crystal' ? (params.lamp as number) : null
   const setFromU = (kind: 'read' | 'lamp' | 'cut', u: number) => {
@@ -1169,8 +1069,7 @@ function DeviceOverlay({
   }
   const move = (e: RPointerEvent) => {
     if (dragging.current?.id === e.pointerId) setFromU(dragging.current.kind, uOf(e))
-    // mit der Maus: Darüberfahren zeigt die Werte an der Stelle, auch beim Ziehen (sonst blieben sie,
-    // wo man gedrückt hat)
+    // Also while dragging, or the values would stay where the button was pressed.
     if (e.pointerType === 'mouse') setHover(uOf(e))
   }
   const up = (e: RPointerEvent) => {
@@ -1189,20 +1088,19 @@ function DeviceOverlay({
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
-      // geht der Zeiger verloren, ohne loszulassen, nähme das Bauelement sonst keinen neuen mehr an
+      // A pointer lost without a release would otherwise block every later one.
       onLostPointerCapture={up}
       onPointerLeave={() => setHover(null)}
       role="group"
       tabIndex={0}
       aria-label={sim === 'mosfet' ? m.cutHint : lampU !== null && (params.light as number) > 0 ? `${m.readheadHint} ${m.lampHint}` : m.readheadHint}
       onKeyDown={(e) => {
-        // Pfeiltasten auf einem Griff oder Wert darin gehören diesem; Alt+Pfeil ist der Schritt der
-        // Anleitung, mit Strg oder ⌘ gehören sie dem Browser
+        // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
         if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return
         const d = e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0
         if (!d) return
         e.preventDefault()
-        // die ruhende Maus gibt die Anzeige ab: es gilt der Lesekopf, den die Taste bewegt
+        // The resting mouse gives way to the readhead, which the key moves.
         setHover(null)
         if (sim === 'mosfet') {
           setParams({ cut: Math.min(1, Math.max(0, (params.cut as number) + d)) }, { commit: true })
@@ -1215,7 +1113,7 @@ function DeviceOverlay({
       {extra}
       <span
         className={cn('pointer-events-none absolute flex h-6 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium whitespace-nowrap', badge.bottom ? 'bottom-2' : 'top-2')}
-        // mittig über der Stelle, aber ganz im Bauelement: % ist hier ihre eigene Breite, cqw die des Bauelements
+        // Centred on the place but wholly in the device: here % is the badge's own width, cqw the device's.
         style={{ left: `${badgeAt}%`, transform: `translateX(clamp(8px - ${badgeAt}cqw, -50%, ${100 - badgeAt}cqw - 100% - 8px))` }}
       >
         <span className="size-2 rounded-full bg-red" />
@@ -1229,7 +1127,7 @@ function DeviceOverlay({
           style={{ left: `${readhead * 100}%` }}
           onClick={() => {
             setReadhead(null)
-            // der Knopf verschwindet mit dem Lesekopf: der Fokus bleibt am Bauelement, nicht am Seitenanfang
+            // The button goes with the readhead: the focus stays at the device, not at the top of the page.
             box.current?.focus()
           }}
         />
@@ -1246,17 +1144,14 @@ function DeviceOverlay({
 
 function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: SimUI<unknown>['handles'][number]; params: Params; setParams: SetParam; frame: Frame }) {
   const sp = spec(ui.sim, h.key)
-  const z = frame.zones[h.edge]
+  const z = frame.zones[h.zone]
   const u = ui.sim === 'mosfet' ? 1 - WELL : h.side === 'left' ? z?.u0 ?? 0 : z?.u1 ?? 1
   const start = useRef<{ id: number; x: number; pos: number; w: number } | null>(null)
-  // nur der Zeiger, der den Griff gefasst hat, zieht ihn und lässt ihn los
   const own = (e: RPointerEvent) => start.current?.id === e.pointerId
   const v = params[h.key] as number
   const label = h.label()
-  // Ein Griff am Rand des Bauelements (Emitter, p-Gebiet, Kollektor, n-Gebiet, Länge des Kristalls):
-  // mit dem Finger eine breitere Fläche, ganz im Bauelement und vom Bildschirmrand weg, der Strich an
-  // ihrer äußeren Seite. Dort nahm Safari ein Ziehen sonst als Wisch zurück oder vor im Verlauf.
-  const outer = u < 0.01 ? 'left' : u > 0.99 ? 'right' : null
+  // At the screen's edge Safari would take the drag for a swipe through the history.
+  const outerEnd = u < 0.01 ? 'left' : u > 0.99 ? 'right' : null
   return (
     <button
       type="button"
@@ -1269,11 +1164,11 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       className={cn(
         'absolute top-1/2 h-11 w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
         h.strong ? 'after:bg-foreground' : 'after:bg-ring',
-        // Kontrastmodus: der Browser nimmt den Hintergrund weg, der Strich ist nur Hintergrund
+        // With forced colours the browser takes the background away, and the bar is nothing else.
         'forced-colors:after:bg-[CanvasText]',
         'pointer-coarse:w-11',
-        outer === 'left' && 'pointer-coarse:translate-x-1 pointer-coarse:after:left-1.5',
-        outer === 'right' && 'pointer-coarse:-translate-x-12 pointer-coarse:after:left-[calc(100%-0.375rem)]',
+        outerEnd === 'left' && 'pointer-coarse:translate-x-1 pointer-coarse:after:left-1.5',
+        outerEnd === 'right' && 'pointer-coarse:-translate-x-12 pointer-coarse:after:left-[calc(100%-0.375rem)]',
       )}
       style={{ left: `calc(${u * 100}% + ${u < 0.01 ? 4 : u > 0.99 ? -4 : 0}px)` }}
       onPointerDown={(e) => {
@@ -1301,7 +1196,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
         if (own(e)) start.current = null
       }}
       onKeyDown={(e) => {
-        // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Pfeile dem Browser
+        // Alt+arrow is the guide's step, Ctrl and Cmd+arrow belong to the browser.
         if (e.altKey || e.ctrlKey || e.metaKey) return
         const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.02 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.02 : 0
         if (!d) return
@@ -1312,7 +1207,6 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
   )
 }
 
-/** Drähte des Stromkreises mit Punkten in technischer Stromrichtung */
 function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObject<SVGSVGElement | null>; base: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number] } | null>(null)
@@ -1321,10 +1215,10 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
     if (!el) return
     const measure = () => {
       const r = el.getBoundingClientRect()
-      const kids = Array.from(el.children) as HTMLElement[]
-      // Zeilen: [Drähte, Kopf, Bauelement, Maße, Tabs, Linse, Zeit, Quellen]
-      const dev = kids[2]?.getBoundingClientRect()
-      const src = kids[7]?.getBoundingClientRect()
+      // The rows of the wide bench in SimRoot.
+      const [, , deviceRow, , , , , sourceRow] = Array.from<Element | undefined>(el.children)
+      const dev = deviceRow?.getBoundingClientRect()
+      const src = sourceRow?.getBoundingClientRect()
       if (!dev || !src) return
       setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top] })
     }
@@ -1346,10 +1240,8 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
       paths.push({ d: `M${sl} ${ySrc}H${x0}V${yDev}H16`, flow: 'main' })
       paths.push({ d: `M${W - 16} ${yDev}H${x1}V${ySrc}H${sl + sw}`, flow: 'main' })
     } else {
-      // Emitter (Source) links herunter zum Knoten zwischen den Quellen, Basis (Substrat) unten aus dem
-      // Bauelement nach links und parallel herunter zur linken Quelle, Kollektor (Drain) rechts zur
-      // rechten Quelle. Jeder Draht läuft so, wie sein Strom beim npn (nFET) fließt: in Basis und
-      // Kollektor hinein, aus dem Emitter heraus und am Knoten auf beide Quellen verteilt (j_E = j_B + j_C)
+      // Each wire runs the way its current flows in the npn (nFET): into base and collector, out of the
+      // emitter and split at the node between the two sources (j_E = j_B + j_C).
       const sw = Math.min(360, (W - 48) / 2)
       const below = src[1] + 6
       const node = W / 2
@@ -1367,8 +1259,7 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0">
       {geo && (
-        // Der Draht der Source (des Emitters) läuft unter den Quellen zum Knoten, also unterhalb der
-        // Fläche, im Abstand zum Rand der Werkbank: nicht abschneiden
+        // The wire of the source runs below the sources, outside the box.
         <svg ref={svgRef} width={geo.W} height={geo.H} className="absolute inset-0 overflow-visible">
           {paths.map((p, i) => (
             <g key={i}>
@@ -1382,12 +1273,11 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   )
 }
 
-/** Was im Bauelement zusätzlich steht: Wellenlänge des Leuchtens, Maßpfeil L_n, Feld im Oxid */
-function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state: unknown; frame: Frame; /** ein neues Bauelement blendet ein */ fading: boolean }) {
+function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state: unknown; frame: Frame; fading: boolean }) {
   if (ui.sim === 'junction') {
     const s = state as JunctionState
     const direct = s.params.material === 'GaAs' || s.params.material === 'GaN'
-    // solange das Leuchten zu sehen ist, wie im Bild; beim Überblenden gilt gleich das neue Bauelement
+    // As in the picture, but while a new device fades in, its own values at once.
     const glow = fading ? glowStrength(s) : frame.scalars.glow
     if (!direct || glow < 0.05 || s.params.metal) return null
     const nm = (fading ? s.lambda : frame.scalars.lambda) * 1e7
@@ -1405,7 +1295,7 @@ function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state:
     const z = frame.zones[2]
     return (
       <span className="group/ln absolute bottom-0 h-5" style={{ left: `${z.u0 * 100}%`, width: `${Math.max(4, (z.u1 - z.u0) * 100)}%` }}>
-        {/* unsichtbar statt ausgeblendet: so erreicht die Tastatur den Wert, beim Fokus erscheint er */}
+        {/* Transparent, not hidden: the keyboard must reach the value, which shows on focus. */}
         <span className="pointer-events-none absolute bottom-5 left-0 rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
           <Computed formula="LB" quantity="Ln" value={s.LB}>
             <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units)}
@@ -1416,7 +1306,7 @@ function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state:
   }
   if (ui.sim === 'mosfet') {
     return (
-      // in einem sehr niedrigen Bauelement (Telefon quer mit der Karte der Anleitung) läge sie auf der Effekt-Plakette
+      // In a very low device (phone in landscape with the guide's card) it would lie on the effect badge.
       <span className="absolute top-1 left-1/2 -translate-x-1/2 [@container(height<4rem)]:hidden rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap">
         <Tex math="E_{ox}" /> <Computed formula="Eox" quantity="Eox" value={Math.abs(frame.scalars.Eox)} result={Math.abs((state as { Eox: number }).Eox)} />
       </span>

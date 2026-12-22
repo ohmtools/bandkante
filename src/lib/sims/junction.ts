@@ -1,7 +1,5 @@
-// Simulation 2: pn-Übergang (Abschnitt 10). p-Gebiet links, n-Gebiet rechts, U > 0 heißt Durchlass.
-// Alle Ströme sind Stromdichten in A/cm². Analytisch nach dem Skript (Schottky-Näherung der RLZ,
-// Shockley mit beliebigen Weiten und starker Injektion, Rekombination in der RLZ, Durchbruch, Tunnel,
-// Schottky, Licht); numerisch nur Bahnwiderstand, Selbsterwärmung und die Profile unter Licht.
+// p on the left, n on the right, U > 0 is forward. Currents in A/cm². Depletion approximation and Shockley with
+// any widths and strong injection; only series resistance, self-heating and light are solved numerically.
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { diffusionSteady, makeGrid } from '@/lib/physics/diffusion'
 import { rlzCurrent, schottkySaturation, tunnelCurrent } from '@/lib/physics/devices'
@@ -29,26 +27,26 @@ import {
 } from '@/lib/physics/semiconductor'
 import { emptyProfiles, type Profiles, type Zone } from '@/lib/sims/common'
 
-/** Kleinster neutraler Rest eines Bahngebiets (Anteil seiner Weite), auch beim Durchgriff */
+/** share of a region's width that stays neutral even when punched through */
 const MIN_NEUTRAL = 0.01
 
 export type JunctionParams = {
   material: Material
   NA: number
   ND: number
-  /** eingestellte Weiten in cm */
+  /** cm */
   Wp: number
   Wn: number
   tau0: number
-  /** Metall statt p-Gebiet (Schottky) */
+  /** metal instead of the p region (Schottky) */
   metal: boolean
   T: number
   U: number
-  /** Lichtstärke 0…1 */
+  /** 0 to 1 */
   light: number
-  /** Photonenenergie in eV */
+  /** eV */
   hnu: number
-  /** Mitte des Lichtkegels als Anteil der ganzen Länge */
+  /** centre of the light cone, share of the whole length */
   lamp: number
 }
 
@@ -69,30 +67,27 @@ export const JUNCTION_INITIAL: JunctionParams = {
 
 export type Side = {
   N: number
-  /** Majorität und Minorität im Gleichgewicht */
   major0: number
   minor0: number
-  /** Beweglichkeiten der Minoritäten und Majoritäten, D, τ, L der Minoritäten */
   muMinor: number
   muMajor: number
   D: number
   tau: number
   L: number
-  /** neutrale Weite */
   wNeutral: number
-  /** Weite, über die die Minoritäten diffundieren: wNeutral, aber nie unter zwei Debye-Längen (diffusionWidth) */
+  /** width the minorities diffuse across (diffusionWidth) */
   wDiff: number
-  /** Überschuss der Minoritäten am Rand der RLZ */
+  /** minorities at the edge of the depletion zone */
   excess: number
-  /** Diffusionsstrom der Minoritäten dieser Seite (positiv in Durchlass) */
+  /** of the minorities, positive in forward */
   jDiff: number
 }
 
 export type JunctionCurrents = {
-  /** Diffusion der Minoritäten: Elektronen ins p-Gebiet, Löcher ins n-Gebiet */
+  /** electrons into the p region, holes into the n region */
   diffP: number
   diffN: number
-  /** Schottky: thermische Emission der Elektronen über die Barriere (Majoritäten), sonst 0 */
+  /** Schottky: thermionic emission of the electrons over the barrier, else 0 */
   therm: number
   rlz: number
   breakdown: number
@@ -104,29 +99,26 @@ export type JunctionCurrents = {
 export type JunctionState = {
   params: JunctionParams
   mat: MaterialState
-  /** n_i bei der Umgebungstemperatur (für „Übergang verschwindet“) */
+  /** n_i at the ambient temperature */
   niAmbient: number
-  /** Temperatur des Übergangs (Selbsterwärmung im Sperrbetrieb) */
+  /** junction temperature with self-heating */
   Tj: number
   runaway: boolean
   UD: number
-  /** Spannung am Übergang nach dem Bahnwiderstand */
+  /** at the junction, behind the series resistance */
   Uj: number
-  /** U_D − U_j, nach unten auf 1 mV begrenzt (darüber gilt Shockley nicht mehr: starke Injektion) */
+  /** U_D − U_j, at least 1 mV: Shockley no longer holds beyond */
   barrier: number
   w: number
   wp: number
   wn: number
   Emax: number
-  /**
-   * Durchgriff: die RLZ reicht bis an einen Kontakt; dort hält ein gleichförmiges Feld den Rest der
-   * Spannung (Betrag am p- und am n-seitigen Kontakt, sonst 0)
-   */
+  /** punch-through: the depletion zone reaches a contact, where a uniform field (Ep0, En0) carries the rest */
   reach: boolean
   Ep0: number
   En0: number
   Cs: number
-  /** Sättigungsstromdichte (Diffusion) */
+  /** saturation current density of the diffusion */
   js: number
   p: Side
   n: Side
@@ -135,25 +127,19 @@ export type JunctionState = {
   br: Breakdown
   Neff: number
   jP: number
-  /** Leitwert und Kapazitäten je Fläche */
+  /** per area */
   gd: number
   rd: number
   CD: number
-  /**
-   * Speicherzeit C′_D/g′_d, mit der beide über der Frequenz abfallen (lange Gebiete: die Lebensdauer):
-   * Mittel der Seiten, gewichtet mit ihrem Anteil am Diffusionsleitwert (die Seite, die den Strom
-   * trägt, bestimmt es)
-   */
+  /** storage time C′_D/g′_d that sets the frequency roll-off: mean of the sides, weighted by their diffusion conductance */
   tauD: number
-  /** Licht wirkt (Stärke > 0 und hν ≥ W_g) */
   lightOn: boolean
-  /** halbe Breite des Lichtkegels als Anteil der Länge (b_Licht/2) */
+  /** share of the length */
   coneHalf: number
-  /** Leerlaufspannung unter Licht (oder NaN) */
+  /** open circuit voltage under light, else NaN */
   Uoc: number
-  /** Wellenlänge zu W_g in cm */
+  /** cm */
   lambda: number
-  /** Hauptzeit: Lebensdauer der schwächer dotierten Seite */
   tauMain: number
   zones: Zone[]
   profiles: Profiles | null
@@ -166,7 +152,6 @@ type Env = {
   q: number
 }
 
-/** Erzeugungsrate g(x) im Lichtkegel */
 export function lightGeneration(c: Constants, prm: JunctionParams, Wg: number) {
   const len = prm.Wp + prm.Wn
   const half = (cv(c, 'coneJunction') * len) / 2
@@ -189,7 +174,7 @@ function sideAt(env: Env, kind: 'p' | 'n', Tm: number, w: number, Uj: number): S
   const tau = lifetime(c, prm.tau0, N)
   const L = diffusionLength(D, tau)
   const wNeutral = Math.max(width - w, MIN_NEUTRAL * width)
-  // Damit wächst der Strom auch bei starker Injektion (e^(U/2U_T)) immer mit der Spannung
+  // keeps the current growing with the voltage in strong injection too, where it only rises as e^(U/2U_T)
   const wDiff = diffusionWidth(wNeutral, width, debyeLength(c, mat.epsr, mat.UT, major0))
   const excess = injectedExcess(mat.ni, N, Uj, mat.UT)
   const jDiff = (env.q * D * excess) / effectiveLength(wDiff, L)
@@ -211,7 +196,7 @@ type Inner = {
   jP: number
 }
 
-/** Alle Anteile des Stroms bei der Spannung Uj am Übergang und der Temperatur Tm */
+/** Uj: voltage at the junction, Tm: its temperature */
 function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   const { c, prm, q } = env
   const mat = Tm === env.mat.T ? env.mat : materialAt(c, prm.material, Tm)
@@ -221,7 +206,6 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     const n0 = fullIonization(mat.ni, prm.ND, 0).n
     UD = Math.max(cv(c, 'PhiB', prm.material) - UT * Math.log(mat.NL / n0), 1e-3)
   } else UD = builtIn(UT, prm.NA, prm.ND, mat.ni, mat.lnNi)
-  // Die RLZ endet spätestens am neutralen Rest vor dem Kontakt (Durchgriff, siehe depletion)
   const room = 1 - MIN_NEUTRAL
   const dep = prm.metal ? depletion(c, mat.epsr, UD, Uj, 0, prm.ND, 0, room * prm.Wn) : depletion(c, mat.epsr, UD, Uj, prm.NA, prm.ND, room * prm.Wp, room * prm.Wn)
   const { w, wa: wp, wb: wn } = dep
@@ -229,13 +213,10 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   const p = sideAt(env2, 'p', Tm, wp, Uj)
   const n = sideAt(env2, 'n', Tm, wn, Uj)
   let diffP = 0
-  // Löcher ins n-Gebiet: beim pn-Übergang wie bei der Schottky-Diode (dort klein gegen die thermische
-  // Emission, aber da: am Rand stehen die Löcher im Gleichgewicht mit dem Metall)
   const diffN = n.jDiff
   let js = (q * n.D * n.minor0) / effectiveLength(n.wDiff, n.L)
   let therm = 0
   if (prm.metal) {
-    // Majoritäten: Elektronen über die Barriere ins Metall (Richardson), der Hauptstrom
     const jsS = schottkySaturation(cv(c, 'Astar', prm.material), Tm, cv(c, 'PhiB', prm.material), UT)
     therm = jsS * Math.expm1(Math.min(700, Uj / UT))
     js += jsS
@@ -243,7 +224,6 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     diffP = p.jDiff
     js += (q * p.D * p.minor0) / effectiveLength(p.wDiff, p.L)
   }
-  // Rekombination und Generation in der RLZ, auch unter dem Metall (die Löcher kommen von dort)
   const tauR = lifetime(c, prm.tau0, prm.metal ? prm.ND : Math.min(prm.NA, prm.ND))
   const rlz = rlzCurrent(q, mat.ni, w, tauR, Uj, UT)
   const NAe = prm.metal ? Infinity : prm.NA
@@ -254,12 +234,11 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
     const base = Math.abs(diffP + diffN + rlz + therm)
     const x = Math.abs(Uj) / br.U
     const d = 1 - x ** cv(c, 'expAval')
-    // Lawine: M − 1; an U_BR unbegrenzt, das begrenzt der Bahnwiderstand (solveJunction). Jenseits von
-    // U_BR zählt für die Bisektion nur das Vorzeichen; eine kleinere Schranke begrenzte bei GaAs und GaN
-    // (winziges n_i) selbst den Strom
+    // unbounded at U_BR: the series resistance limits the current. Beyond, the bisection only needs the sign; a smaller
+    // bound would itself limit the current in GaAs and GaN (tiny n_i)
     const M1 = d > 0 ? 1 / d - 1 : 1e200
     const aval = M1 * Math.max(base, 1e-30)
-    // Zener: ohne den Wert bei U = 0, sonst spränge der Strom dort
+    // minus the value at U = 0, else the current would jump there
     const Us = cv(c, 'UsZener')
     const zener = cv(c, 'jZener') * (expClamp((Math.abs(Uj) - br.U) / Us) - Math.exp(-br.U / Us))
     jbr = -(br.avalanche * aval + (1 - br.avalanche) * zener)
@@ -283,35 +262,26 @@ function currentsAt(env: Env, Uj: number, Tm: number): Inner {
   }
 }
 
-/**
- * Photostrom j_ph = −q·∫g·η dx (S. 140, 179): in der RLZ zählt jedes Paar, im Bahngebiet nur der
- * Anteil, der die RLZ erreicht.
- */
-/**
- * Ränder der RLZ von x = 0 (Kontakt links) aus: W_p − w_p und W_p + w_n, aber nie über die Kontakte
- * hinaus. Reicht die RLZ bis an einen Kontakt (Durchgriff), bleibt dort der kleinste neutrale Rest,
- * mit dem auch die Ströme rechnen.
- */
+/** From the left contact, never beyond the contacts */
 export function depletionEdges(prm: JunctionParams, p: Side, n: Side): [number, number] {
   return [p.wNeutral, prm.Wp + prm.Wn - n.wNeutral]
 }
 
+/** j_ph = −q·∫g·η dx (p. 140, 179): every pair in the depletion zone counts, elsewhere those that reach it */
 function photoCurrent(env: Env, p: Side, n: Side): number {
   const { c, prm, q } = env
   const lg = lightGeneration(c, prm, env.mat.Wg)
   if (lg.g0 === 0) return 0
   const [edgeP, edgeN] = depletionEdges(prm, p, n)
   const overlap = (a: number, b: number) => Math.max(0, Math.min(b, lg.to) - Math.max(a, lg.from))
-  // RLZ
   let collected = overlap(edgeP, edgeN)
-  // Bahngebiete: η(d) = sinh((W′ − d)/L)/sinh(W′/L) integriert über d
+  // η(d) = sinh((W′ − d)/L)/sinh(W′/L), integrated over d
   const etaInt = (d1: number, d2: number, Wn: number, L: number) => {
     if (d2 <= d1) return 0
     const r = Wn / L
     if (r > 20) return L * (Math.exp(-d1 / L) - Math.exp(-d2 / L))
     return (L * (Math.cosh((Wn - d1) / L) - Math.cosh((Wn - d2) / L))) / Math.sinh(r)
   }
-  // p-Seite: Abstand zur RLZ d = edgeP − x, x ∈ [max(0, from), min(edgeP, to)]
   if (!prm.metal) {
     const x1 = Math.max(edgeP - p.wNeutral, lg.from)
     const x2 = Math.min(edgeP, lg.to)
@@ -326,22 +296,19 @@ function photoCurrent(env: Env, p: Side, n: Side): number {
 function seriesResistance(env: Env, inner: Inner): number {
   const { prm, q } = env
   const res = (s: Side) => {
-    // starke Injektion: die injizierten Träger erhöhen die Leitfähigkeit; die Schottky-Diode leitet
-    // nur mit Majoritäten, dort injiziert nichts
-    const extra = prm.metal ? 0 : Math.max(0, s.excess) * Math.min(1, s.L / s.wNeutral) * 0.5
-    const sigma = q * ((s.major0 + extra) * s.muMajor + (s.minor0 + extra) * s.muMinor)
+    const injected = prm.metal ? 0 : Math.max(0, s.excess) * Math.min(1, s.L / s.wNeutral) * 0.5
+    const sigma = q * ((s.major0 + injected) * s.muMajor + (s.minor0 + injected) * s.muMinor)
     return s.wNeutral / sigma
   }
   return (prm.metal ? 0 : res(inner.p)) + res(inner.n)
 }
 
-/** Spannung am Übergang aus U = U_j + j·R, durch Bisektion */
+/** U = U_j + j·R */
 function solveJunction(env: Env, Tm: number): { Uj: number; inner: Inner; R: number } {
   const U = env.prm.U
   const at = (Uj: number) => currentsAt(env, Uj, Tm)
-  // Beim pn-Übergang der Bahnwiderstand an einem Bezugspunkt knapp unter U_D. Bei der Schottky-Diode
-  // injiziert nichts, er hängt nur an der neutralen Weite und gilt bei U_j: öffnet sich ein dünnes
-  // Gebiet, wüchse er sonst mit U schneller als der Strom, und die Kennlinie fiele
+  // pn: R at a reference point just below U_D. Schottky: nothing is injected, R only follows the neutral width at U_j;
+  // taken at U it would outgrow the current where a thin region opens, and the characteristic would fall
   const Rref = env.prm.metal ? NaN : seriesResistance(env, at(Math.min(U, 0.9 * builtIn(env.mat.UT, env.prm.NA, env.prm.ND, env.mat.ni, env.mat.lnNi))))
   const Rat = (i: Inner) => (env.prm.metal ? seriesResistance(env, i) : Rref)
   const span = Math.abs(U) + 1
@@ -352,8 +319,8 @@ function solveJunction(env: Env, Tm: number): { Uj: number; inner: Inner; R: num
   let Uj = bisect(f, -span, span, 1e-9)
   let inner = at(Uj)
   let R = Rat(inner)
-  // In der Lawine hängt der Strom so steil an U_j, dass er mit 1 nV Genauigkeit noch beliebig ist: dann
-  // U_j genauer, und der Strom folgt aus dem Spannungsabfall am Bahnwiderstand
+  // In avalanche the current is so steep in U_j that 1 nV leaves it arbitrary: refine U_j and take the current from
+  // the drop across the series resistance
   if (Uj < 0 && inner.br.avalanche > 0 && Math.abs(Uj + R * inner.j.total - U) > 1e-8) {
     Uj = bisect(f, Uj - 2e-9, Uj + 2e-9, 1e-12)
     inner = at(Uj)
@@ -365,7 +332,7 @@ function solveJunction(env: Env, Tm: number): { Uj: number; inner: Inner; R: num
   return { Uj, inner, R }
 }
 
-/** `quick`: nur Ströme und Fall (für die Landkarte), ohne Kleinsignal, Leerlaufspannung und Profile */
+/** `quick`: only currents and case (for the map) */
 export function evaluateJunction(
   prm: JunctionParams,
   c: Constants,
@@ -377,15 +344,14 @@ export function evaluateJunction(
   let runaway = false
   let sol = solveJunction(env, Tj)
   if (prm.U < 0) {
-    // Selbsterwärmung: T_j = T + R_th·|U·j|, nur Diffusions- und Generationsstrom
+    // T_j = T + R_th·|U·j|
     const Rth = cv(c, 'Rth')
     const dTmax = cv(c, 'dTmax')
     const heat = (Tm: number) => {
       const i = currentsAt(env, prm.U, Tm).j
       return prm.T + Rth * Math.abs(prm.U * (i.diffP + i.diffN + i.therm + i.rlz)) - Tm
     }
-    // die erste stabile Lösung: Vorzeichenwechsel von + nach − beim Aufwärmen. Meist erwärmt sich
-    // der Übergang kaum: dann reicht ein Schritt.
+    // the first change of sign while warming up is the stable solution
     let lo = prm.T
     const flo = heat(lo)
     let found = flo <= 1e-3
@@ -414,21 +380,17 @@ export function evaluateJunction(
   const q = env.q
   const Emax = inner.dep.Emax
   const Cs = junctionCapacitance(c, m2.epsr, inner.w)
-  // Kleinsignal: Steigung der Kennlinie mit Bahnwiderstand
   const dU = 1e-4
   const jAt = (U: number) => {
     const e2 = { ...env, prm: { ...prm, U } }
     return solveJunction(e2, Tj).inner.j.total
   }
   const j0 = inner.j.total
-  // mit Vorzeichen: im fallenden Ast der Tunneldiode ist der differentielle Widerstand negativ
   const gd = opts.quick ? NaN : (jAt(prm.U + dU) - j0) / dU
-  // Diffusionskapazität: τ·g_d je Seite (S. 154–157); ein kurzes Bahngebiet speichert nur das Dreieck
-  // bis zum Kontakt, statt τ gilt dann W′²/(2D) wie bei der Basis des Transistors
+  // C_D = τ·g_d per side (p. 154–157); a short region stores only the triangle up to the contact, W′²/(2D) instead of τ
   const UT = m2.UT
   const gDiff = (s: Side) => Math.max(0, (s.jDiff + q * s.D * s.minor0 / effectiveLength(s.wDiff, s.L)) / UT)
   const tauQ = (s: Side) => s.tau * Math.tanh(s.wDiff / s.L) * Math.tanh(s.wDiff / (2 * s.L))
-  // Schottky: nur die kleine Speicherladung der injizierten Löcher (die Elektronen speichern nichts)
   const CD = prm.metal ? tauQ(inner.n) * gDiff(inner.n) : tauQ(inner.p) * gDiff(inner.p) + tauQ(inner.n) * gDiff(inner.n)
   const gDiffSum = prm.metal ? gDiff(inner.n) : gDiff(inner.p) + gDiff(inner.n)
   const tauD = gDiffSum > 0 ? CD / gDiffSum : tauQ(inner.n)
@@ -489,7 +451,7 @@ export function junctionMaxU(Wg: number): number {
   return Wg <= 1.2 ? 1 : 1.05 * Wg
 }
 
-/** Überschuss der Minoritäten im Bahngebiet, stationär, mit Licht (Gitter mit ≥ 1000 Punkten) */
+/** Minorities, steady state, with light */
 export function neutralExcess(
   c: Constants,
   s: JunctionState,
@@ -502,8 +464,7 @@ export function neutralExcess(
   const lg = lightGeneration(c, prm, s.mat.Wg)
   const x = makeGrid(len, Math.min(sd.L, len))
   const edge = edgeValue ?? sd.excess
-  // lokale Koordinate: 0 am Rand der RLZ, len am Kontakt; die Ränder wie in depletionEdges (auch beim
-  // Durchgriff, wo die RLZ am neutralen Rest endet)
+  // local coordinate: 0 at the edge of the depletion zone, len at the contact
   const toReal = (xi: number) => (side === 'p' ? len - xi : prm.Wp + prm.Wn - len + xi)
   let ex: Float64Array
   if (lg.g0 > 0) {
@@ -515,7 +476,6 @@ export function neutralExcess(
   return { x, ex }
 }
 
-/** Profile über die ganze Länge für Bauelement und Linse */
 function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   const prm = s.params
   const per = 160
@@ -530,13 +490,11 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   const exN = neutralExcess(c, s, 'n')
   const NL = s.mat.NL
   const NV = s.mat.NV
-  // Bänder: W_F,p = 0 im neutralen p-Gebiet; die Bandverbiegung ist U_D − U_j
+  // W_F = 0 in the neutral p region
   const pp0 = prm.metal ? NV : s.p.major0
   const WVp = -UT * Math.log(NV / pp0)
   const WLp = WVp + s.mat.Wg
   const barrier = Math.max(s.barrier, 1e-3)
-  // Die Quasi-Fermi-Niveaus über den Logarithmus der Dichten: in der RLZ unter Sperrspannung sind die
-  // Dichten kleiner als die kleinste darstellbare Zahl, ihr Kehrwert wäre unendlich
   const lnNL = Math.log(NL)
   const lnNV = Math.log(NV)
   const sampleLn = (k: number, x: number, lnN: number, lnP: number, psi: number, E: number, rho: number) => {
@@ -553,14 +511,10 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
   }
   const sample = (k: number, x: number, n: number, p: number, psi: number, E: number, rho: number) =>
     sampleLn(k, x, Math.log(Math.max(n, 1e-300)), Math.log(Math.max(p, 1e-300)), psi, E, rho)
-  // Minoritäten unter Sperr: am Rand der RLZ minor0·e^(U_j/U_T), nach außen mehr. minor0 + Überschuss
-  // ergäbe dort 0 (Auslöschung), ihr Quasi-Fermi-Niveau läge Elektronenvolt daneben. ln minor0 über
-  // ln n_i: mit k oder q an ihren Grenzen ist n_i² selbst 0
+  // In reverse minor0·e^(U_j/U_T) at the edge, where minor0 + excess would cancel to 0; through ln n_i, since n_i²
+  // itself is 0 with k or q at their limits
   const lnMinor = (sd: Side, ex: number) =>
     Math.max(Math.log(Math.max(sd.minor0 + ex, 0)), 2 * s.mat.lnNi - Math.log(sd.major0) + Math.min(0, s.Uj) / UT)
-  // p-Seite (oder Metall): vom Kontakt bis zum Rand der RLZ
-  // Im Metall gibt es keine Halbleiterdichten; beide Niveaus sind sein Fermi-Niveau, um U_j unter dem
-  // des n-Gebiets
   const WFmetal = WLp - barrier - UT * Math.log(NL / s.n.major0) - s.Uj
   for (let i = 0; i < per; i++) {
     const x = (edgeP * i) / per
@@ -576,7 +530,6 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
       pr.WFp[i] = WFmetal
     }
   }
-  // Ränder der RLZ: Boltzmann aus den Rändern
   const nEdgeN = s.n.major0 + s.n.excess
   const pEdgeP = prm.metal ? 0 : s.p.major0 + s.p.excess
   for (let i = 0; i < nR; i++) {
@@ -585,7 +538,6 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
     let psi: number
     let E: number
     let rho: number
-    // beim Durchgriff kommt das gleichförmige Feld am Kontakt dazu (Ep0, En0; sonst 0)
     if (xr < 0) {
       const d = Math.max(0, xr + s.wp)
       psi = s.Ep0 * d + ((q * prm.NA) / (2 * eps)) * d * d
@@ -597,19 +549,16 @@ function junctionProfiles(s: JunctionState, c: Constants): Profiles {
       E = -(s.En0 + ((q * prm.ND) / eps) * d)
       rho = q * prm.ND
     }
-    // Boltzmann von den Rändern: n fällt zum p-Gebiet (Metall) hin, p steigt (n·p bleibt gleich)
     const lnN = Math.log(nEdgeN) - (barrier - psi) / UT
     const lnP = prm.metal ? lnMinor(s.n, s.n.excess) + (barrier - psi) / UT : Math.log(pEdgeP) - psi / UT
     sampleLn(per + i, x, lnN, lnP, psi, E, rho)
   }
-  // n-Seite: vom Rand der RLZ bis zum Kontakt
   for (let i = 0; i < per; i++) {
     const x = edgeN + (s.n.wNeutral * (i + 1)) / per
-    // am Kontakt genau 0, auch wo x − edgeN auf- oder abgerundet knapp davor liegt
+    // exactly 0 at the contact, even where rounding puts x − edgeN just before it
     const ex = i === per - 1 ? 0 : interpLocal(exN.x, exN.ex, x - edgeN)
     sampleLn(per + nR + i, x, Math.log(s.n.major0 + ex), lnMinor(s.n, ex), barrier, 0, 0)
   }
-  // dieselbe Raumladung als Kästen: am Übergang trifft das Feld beider Seiten auf |E|max
   pr.blocks = [
     ...(prm.metal ? [] : [{ x0: edgeP, x1: prm.Wp, rho: -q * prm.NA, E0: -s.Ep0, E1: -s.Emax }]),
     { x0: prm.Wp, x1: edgeN, rho: q * prm.ND, E0: -s.Emax, E1: -s.En0 },
@@ -627,16 +576,12 @@ function interpLocal(xs: Float64Array, ys: Float64Array, x: number): number {
   return ys[i] + t * (ys[i + 1] - ys[i])
 }
 
-/** Wie stark der Übergang leuchtet (direkt) oder warm wird, 0 bis 1 nach dem Logarithmus des Stroms, der rekombiniert */
+/** Light (direct gap) or heat of the junction, 0 to 1 by the logarithm of the recombining current */
 export function glowStrength(s: JunctionState): number {
   const rec = s.j.diffP + s.j.diffN + s.j.rlz
   return s.params.U > 0.08 && rec > 1e-6 ? Math.min(1, Math.log10(rec / 1e-6) / 6) : 0
 }
 
-/**
- * Fälle in der Reihenfolge der Tabelle (Abschnitt 10, „Fälle“); der erste Treffer gilt. Dazu die
- * Hinweise, die wichtigsten zuerst.
- */
 export function detectJunction(s: JunctionState, c: Constants): { case: string; hints: string[] } {
   const prm = s.params
   const U = prm.U
@@ -646,7 +591,7 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
   const forwardOther = s.j.diffP + s.j.diffN + s.j.rlz
   if (s.niAmbient > cv(c, 'thVanish') * minN) key = 'vanish'
   else if (s.runaway) key = 'thermal'
-  // etwas vor U_BR, damit die Marke am Regler (genau U_BR) schon im Durchbruch steht
+  // just before U_BR, so that the mark on the slider (exactly U_BR) already shows breakdown
   else if (U < -s.br.U * (1 - 1e-4)) key = s.br.avalanche === 0 ? 'zener' : s.br.avalanche === 1 ? 'avalanche' : 'zenerAvalanche'
   else if (s.lightOn && U <= 0) key = 'photodiode'
   else if (s.lightOn && U > 0 && s.j.total < 0) key = 'solar'
@@ -659,8 +604,6 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
   else key = 'ideal'
 
   const hints: string[] = []
-  // Generation gegen Diffusion der Minoritäten: bei der Schottky-Diode ist der Sperrstrom die thermische
-  // Emission aus dem Metall, keins von beiden
   if ((key === 'reverse' || key === 'photodiode') && !prm.metal) {
     hints.push(Math.abs(s.j.rlz) > Math.abs(s.j.diffP + s.j.diffN) ? 'reverseGen' : 'reverseDiff')
   }
@@ -669,9 +612,8 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
     const ratio = prm.NA / prm.ND
     if (ratio >= cv(c, 'thAsym') || 1 / ratio >= cv(c, 'thAsym')) hints.push('asymmetric')
   }
-  // in Durchlass überwiegt C_D erst, wenn der Strom groß genug ist
   if (Math.abs(U) > thEq && !prm.metal && (U < 0 || s.CD > s.Cs)) hints.push(U > 0 ? 'capForward' : 'capReverse')
-  // Bahngebiet kurz oder lang gegen L (die schwächer dotierte Seite trägt den Strom)
+  // the lower doped side carries the current
   const side = prm.metal || prm.ND <= prm.NA ? s.n : s.p
   if (side.wNeutral < cv(c, 'thShort') * side.L) hints.push('shortRegion')
   else if (side.wNeutral > cv(c, 'thLong') * side.L) hints.push('longRegion')

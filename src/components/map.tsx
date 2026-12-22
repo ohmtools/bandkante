@@ -20,7 +20,6 @@ import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params, SimUI } from '@/sims/types'
 
-/** Achse der Landkarte: was sie setzt (lib/mapgrid) und wie sie heißt */
 type AxisDef = AxisCore & { key: string; label: string; short: string; sym: string; text: (v: number) => string }
 
 function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
@@ -29,7 +28,6 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
     return { ...core, key, label: `${m.axis.voltage} U_BC in V`, short: 'U_BC in V', sym: 'U_BC', text: (v) => `${formatNumber(sign * v)} V` }
   }
   const sp: ParamSpec = spec(sim, key)
-  // Größe, Formelzeichen und Einheit wie an jeder Achse (beim pnp und pFET die gespiegelten Zeichen)
   const q = shownQuantity(sp.quantity, sign < 0)
   const short = `${QUANTITIES[q].text} in ${fieldUnit(sp).unit}`
   const label = `${m.quantityNames[q] ?? key} ${short}`
@@ -37,34 +35,25 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
 }
 
 
-/** Neutrale Normalfälle (grau) und Durchbrüche (orange) */
 const NEUTRAL = new Set(['exhaustion', 'equilibrium', 'ideal', 'active', 'saturation', 'ohm'])
 const BREAKDOWN = new Set(['zener', 'zenerAvalanche', 'avalanche', 'thermal', 'punch', 'subDiode'])
 
-/**
- * Landkarte der Effekte: jeder Fall ist ein Gebiet über zwei Parametern. Der rote Punkt ist der
- * aktuelle Zustand und lässt sich ziehen; die Karte verändert nur die zwei Parameter ihrer Achsen.
- * Die Grenzen werden aus den übrigen Parametern berechnet (dieselbe Erkennung wie die Plakette).
- */
 export function MapPanel({ ui, axes, setAxes, params, setParams, constants, detected }: { ui: SimUI<unknown>; axes: [string, string]; setAxes: (a: [string, string]) => void; params: Params; setParams: (p: Params, o?: { commit?: boolean }) => void; constants: Constants; detected: Detected }) {
   const sim = ui.sim
   const sign = (sim === 'bipolar' && params.type === 'pnp') || (sim === 'mosfet' && params.type === 'pfet') ? -1 : 1
   const ax = axisDef(sim, axes[0], sign, axes[1])
   const ay = axisDef(sim, axes[1], sign, axes[0])
   const mat = params.material as Material | undefined
-  // Der Rest der Parameter bestimmt die Grenzen
   const rest = useMemo(() => {
     const r = { ...params }
     delete r[axes[0]]
     delete r[axes[1]]
-    // U_BC als Achse setzt U_CE = U_BE − U_BC: dann bestimmt U_CE die Karte nicht. Mit U_BE allein
-    // als Achse bleibt U_CE fest und gehört zum Schlüssel.
+    // With U_BC as an axis, U_CE follows from it (U_CE = U_BE − U_BC) and does not set the map.
     if (sim === 'bipolar' && axes.includes('UBC')) delete r.UCE
     return JSON.stringify(r)
   }, [params, axes, sim])
   const [grid, setGrid] = useState<{ key: string; cells: string[] } | null>(null)
   const gridKey = `${sim}|${axes.join(',')}|${rest}|${JSON.stringify(constants)}`
-  // Gerechnet wird im Worker (grob zuerst); eine neue Karte bricht die laufende ab
   useEffect(() => {
     const job = { sim, axes, params: { ...params, ...(JSON.parse(rest) as Params) }, constants }
     const timer = window.setTimeout(() => {
@@ -88,7 +77,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  // Farben neu, sobald das Farbschema wechselt (die Klasse .dark am html-Element)
   const [theme, setTheme] = useState(0)
   useEffect(() => {
     const mo = new MutationObserver(() => setTheme((t) => t + 1))
@@ -118,7 +106,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       if (!k) continue
       const ix = i % NX
       const iy = Math.floor(i / NX)
-      // Hier nicht simulierbar (Grenzen der Regler): leer, nur schraffiert (über die Zellen hinweg durchgehende Linien)
       if (k === FORBIDDEN) {
         const x0 = ix * cw
         const y0 = size.H - (iy + 1) * ch
@@ -148,7 +135,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         ctx.stroke()
       }
     }
-    // Grenzen
     ctx.strokeStyle = alpha(pal.fg, 0.35)
     ctx.lineWidth = 1
     for (let i = 0; i < cells.length; i++) {
@@ -167,8 +153,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         ctx.stroke()
       }
     }
-    // Beschriftung je zusammenhängendem Gebiet (ein Fall kann mehrere haben), dort, wo am meisten
-    // Platz um den Text ist: waagrecht, wenn er hineinpasst, sonst senkrecht, sonst keine
     ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -192,7 +176,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
 
   const px = ax.toPos(ax.get(params), constants, mat)
   const py = ay.toPos(ay.get(params), constants, mat)
-  // der Zeiger, der zieht (ein zweiter Finger nicht)
+  // The pointer that drags: a second finger must not.
   const dragging = useRef<number | null>(null)
   const setFrom = (e: PointerEvent) => {
     const r = canvas.current?.getBoundingClientRect()
@@ -208,7 +192,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     if (dragging.current === e.pointerId) dragging.current = null
   }
   const key = (e: KeyboardEvent) => {
-    // Alt+Pfeil ist der Schritt der Anleitung, mit Strg oder ⌘ gehören die Tasten dem Browser
+    // Alt+arrow steps the guide; with Ctrl or ⌘ the keys belong to the browser.
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const d = 1 / 50
     let p: Params
@@ -222,11 +206,9 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   }
   const here = effectText(sim, detected.case, mirroredTexts(sim, params))
   const eff = effectOf(sim, detected.case)
-  // y über x, wie „I_C über U_CE“ im Skript
   const pairText = (x: string, y: string) => m.mapPair(axisDef(sim, y, sign).sym, axisDef(sim, x, sign).sym)
   return (
     <div className="flex flex-col gap-3 pb-4">
-      {/* ein Menü: jedes Paar, das sich lohnt (src/sims/*.ts, mapPairs) */}
       <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
         {m.mapAxesTitle}
         <Popup
@@ -242,21 +224,19 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         >
           {ui.mapPairs.map(([x, y]) => (
             <PopupItem key={`${x}|${y}`} checked={axes[0] === x && axes[1] === y} onSelect={() => setAxes([x, y])}>
-              {/* eine Zeile: der Knopf des Telefons legte die Teile sonst mit Abstand nebeneinander */}
+              {/* One element: the row on phones would space the parts apart. */}
               <span className="whitespace-nowrap"><Sub text={pairText(x, y)} /></span>
             </PopupItem>
           ))}
         </Popup>
       </label>
       <div className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-1 gap-y-1">
-      {/* y-Achse: Titel senkrecht, unten der kleinste, oben der größte Wert */}
       <div className="relative" aria-hidden>
         <div
           className="absolute top-0 left-0 flex origin-top-left items-center justify-between gap-2 font-mono text-[11px] leading-4 text-muted-foreground"
           style={{ width: size.H, transform: `translateY(${size.H}px) rotate(-90deg)` }}
         >
           <span className="shrink-0 whitespace-nowrap">{ay.text(ay.fromPos(0, constants, mat))}</span>
-          {/* ganz, sonst nur Zeichen und Einheit */}
           <Fit texts={[<><Sub text={ay.label} /> →</>, <><Sub text={ay.short} /> →</>]} className="font-sans" />
           <span className="shrink-0 whitespace-nowrap">{ay.text(ay.fromPos(1, constants, mat))}</span>
         </div>
@@ -268,7 +248,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
           role="img"
           aria-label={plainSub(m.mapDescription(ax.label, ay.label, here?.title ?? detected.case))}
           onPointerDown={(e) => {
-            // nur die Hauptmaustaste (ein Rechtsklick zog sonst den Punkt)
             if (e.pointerType === 'mouse' && e.button !== 0) return
             if (dragging.current !== null) return
             dragging.current = e.pointerId
@@ -281,8 +260,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
             dragging.current = null
             setParams({}, { commit: true })
           }}
-          // abgebrochen (System-Geste, verlorene Erfassung): nicht weiter ziehen, sonst zog später
-          // schon das Überfahren mit der Maus den Punkt
+          // After a cancelled gesture mere hovering would go on dragging the point.
           onPointerCancel={drop}
           onLostPointerCapture={drop}
         />
@@ -303,7 +281,6 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         </span>
         {(!grid || grid.key !== gridKey) && <span className="absolute inset-0 motion-safe:animate-pulse rounded-lg bg-muted/30" aria-hidden />}
       </div>
-      {/* x-Achse: links der kleinste, rechts der größte Wert, dazwischen der Titel */}
       <span aria-hidden />
       <div aria-hidden className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
         <span className="shrink-0 whitespace-nowrap">{ax.text(ax.fromPos(0, constants, mat))}</span>

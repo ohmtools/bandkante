@@ -17,10 +17,6 @@ import type { Detected } from '@/lib/sims/common'
 import { cn } from '@/lib/utils'
 import type { Params, ShownShadow, SimUI } from '@/sims/types'
 
-/**
- * Seitenleiste „Messung“: ein Diagramm (der Titel wählt es), die Karte „Effekt“ mit Erklärung, Seite
- * und bis zu zwei Hinweisen, darunter drei Werte; jeder Wert öffnet beim Tippen seine Formel.
- */
 export function MeasurementPanel({
   ui,
   state,
@@ -42,7 +38,6 @@ export function MeasurementPanel({
   detected: Detected
   chart: string
   setChart: (c: string) => void
-  /** linear (false) oder logarithmisch je Diagramm, soweit gewählt */
   logBy: Record<string, boolean>
   setLog: (chart: string, v: boolean) => void
   shadows: readonly ShownShadow[]
@@ -50,7 +45,6 @@ export function MeasurementPanel({
   transient: { times: Float64Array; j: Float64Array; t: number; ts: number } | null
 }) {
   const key = ui.charts.includes(chart) ? chart : ui.charts[0]
-  // Ausgangskennlinien beginnen linear, die anderen logarithmisch
   const log = logBy[key] ?? !(ui.linearCharts ?? []).includes(key)
   const spec = useMemo(() => ui.chart(key, state, params, constants, { log }), [ui, key, state, params, constants, log])
   const shadowSpecs = useMemo(
@@ -60,8 +54,6 @@ export function MeasurementPanel({
   return (
     <div className="flex flex-col gap-2 pb-4">
       <div className="flex flex-col gap-2 rounded-lg border bg-card px-3 pt-1 pb-3">
-        {/* Passen Titel und linear/log nicht nebeneinander (278 px), rückt der Umschalter rechts darunter,
-            statt die Seitenleiste waagrecht scrollen zu lassen */}
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <Popup
             kind="menu"
@@ -97,7 +89,6 @@ export function MeasurementPanel({
       <EffectCard ui={ui} state={state} detected={detected} storage={storage} />
       <div className="flex flex-col">
         {ui.rows(state).map((r, i) => (
-          // ein langer Name bricht um, statt abgeschnitten zu werden
           <div key={r.quantity} className={cn('flex min-h-10 items-center justify-between gap-2 py-1.5', i && 'border-t')}>
             <span className="min-w-0"><Sub text={r.label ?? m.quantityNames[r.quantity]} /></span>
             <Computed formula={r.formula} quantity={r.quantity} value={r.value} />
@@ -108,10 +99,8 @@ export function MeasurementPanel({
   )
 }
 
-/** Karte „Effekt“: roter Punkt, Name des Falls, Erklärung, Seite; darunter bis zu zwei Hinweise */
 export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown>; state: unknown; detected: Detected; storage: boolean }) {
   const key = storage ? 'storage' : detected.case
-  // pnp, pFET und p-Halbleiter: Texte mit Löchern statt Elektronen und gespiegelten Spannungen
   const mirrored = mirroredTexts(ui.sim, (state as { params: Params }).params)
   const t = effectText(ui.sim, key, mirrored)
   const eff = effectOf(ui.sim, key)
@@ -121,11 +110,10 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
     const s = state as BipolarState
     const r = shownRecombination(s.alphaT)
     const real = formatShare(r.real)
-    // nur wo Minoritäten durch die Basis laufen (α_T ist sonst kein Anteil); beim pnp sind es Löcher
     const carriers = s.params.type === 'pnp' ? m.holesWord : m.electronsWord
-    const flowing = (detected.case === 'active' || detected.case === 'saturation') && s.alphaT >= 0 && s.alphaT <= 1
-    if (flowing && r.exaggerated) extra = m.recombinedShown(m.oneIn('20'), real, carriers)
-    else if (flowing && r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real), carriers)
+    const minoritiesCrossBase = (detected.case === 'active' || detected.case === 'saturation') && s.alphaT >= 0 && s.alphaT <= 1
+    if (minoritiesCrossBase && r.exaggerated) extra = m.recombinedShown(m.oneIn('20'), real, carriers)
+    else if (minoritiesCrossBase && r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real), carriers)
   }
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">
@@ -152,7 +140,6 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
   )
 }
 
-/** Anteil als „3 von 10 000“ */
 export function formatShare(x: number): string {
   if (x <= 0) return '0'
   if (x >= 0.05) return `${Math.round(x * 100)} %`
@@ -161,12 +148,11 @@ export function formatShare(x: number): string {
   return m.nIn(String(k), formatNumber(denom))
 }
 
-/** Strom über der Zeit während eines Vorgangs (Speicherladung, Licht): blendet sich ein */
 export function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {
   const n = tr.times.length
   const xs: number[] = []
   const ys: number[] = []
-  // jede Stützstelle: die Speicherzeit kann kürzer sein als ein Hundertstel des Vorgangs
+  // Every sample: the storage time can be shorter than a hundredth of the process.
   for (let i = 0; i < n; i++) {
     if (tr.times[i] > tr.t) break
     xs.push(tr.times[i] * 1e6)

@@ -1,5 +1,3 @@
-// Schwere Rechnungen im Hintergrund: ein Worker für die gespeicherten Lösungen, einer für die
-// Landkarte (laufen parallel). Gibt es keine Worker (oder fällt einer aus), rechnet das Hauptprogramm.
 import { computeMap, type MapJob } from '@/lib/mapgrid'
 import { computeStored, type StoredJob } from '@/lib/stored'
 import type { Transient } from '@/lib/transient'
@@ -16,11 +14,6 @@ function spawn(): Worker | null {
 
 type StoredRequest = { id: number; job: StoredJob; done: (tr: Transient | null) => void }
 
-/**
- * Gespeicherte Lösungen: immer nur eine Rechnung zugleich; kommt währenddessen ein neuer Auftrag
- * (Ziehen eines Reglers), ersetzt er den wartenden. Veraltete Ergebnisse verwirft der Aufrufer an
- * der Nummer.
- */
 class StoredClient {
   private worker: Worker | null | undefined
   private running: StoredRequest | null = null
@@ -55,7 +48,6 @@ class StoredClient {
     if (next) this.run(next)
   }
 
-  /** Worker ausgefallen: ab jetzt im Hauptprogramm, der laufende Auftrag noch einmal */
   private fail() {
     this.worker?.terminate()
     this.worker = null
@@ -73,7 +65,6 @@ function safeStored(job: StoredJob): Transient | null {
   }
 }
 
-/** Landkarte: der jüngste Auftrag bricht den laufenden ab */
 class MapClient {
   private worker: Worker | null | undefined
   private seq = 0
@@ -92,8 +83,6 @@ class MapClient {
         const d = e.data
         if (d.kind === 'map' && d.id === this.current) this.onCells?.(d.cells, d.done)
       })
-      // Worker ausgefallen: ab jetzt im Hauptprogramm, die laufende Karte noch einmal (sonst bliebe
-      // sie leer, bis sich Achsen oder Parameter ändern)
       this.worker?.addEventListener('error', () => {
         this.worker?.terminate()
         this.worker = null

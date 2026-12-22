@@ -1,4 +1,3 @@
-// Halbleiter auf der Werkbank.
 import { fmtQ } from '@/components/bench/fields'
 import { m } from '@/i18n'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
@@ -72,7 +71,7 @@ export const crystalUI: SimUI<CrystalState> = {
     { kind: 'slider', key: 'NA', label: () => m.acceptors, swatch: () => 'p' },
   ],
   tiles: [{ kind: 'material' }, { kind: 'lifetime' }],
-  handles: [{ key: 'length', edge: 0, side: 'right', label: () => m.quantityNames.length }],
+  handles: [{ key: 'length', zone: 0, side: 'right', label: () => m.quantityNames.length }],
   sources: [{ key: 'U', at: 'center', label: () => m.voltage }],
   badges: [
     { scalar: 'sigma', quantity: 'sigma', formula: 'sigma', at: 'left', prefix: 'σ' },
@@ -95,7 +94,6 @@ export const crystalUI: SimUI<CrystalState> = {
         if (prm.material === 'SiO2' || (prm.ND === 0 && prm.NA === 0)) return null
         k++
         const kind: 'A' | 'D' = mixed ? (k % 2 ? 'D' : 'A') : prm.ND > 0 ? 'D' : 'A'
-        // ausgefroren: neutrale Störstellen mit gebundenem Träger
         if (frozen > 0.02 && ((k * 0.618) % 1) < frozen) return 'N'
         return kind
       },
@@ -107,7 +105,7 @@ export const crystalUI: SimUI<CrystalState> = {
   drawLens: (l, s) => {
     const base = { W: l.W, H: l.H, frame: l.frame, shadows: l.shadows, edges: [], readhead: l.readhead, axes: lensAxes({ y: m.axis.energyLeft }) }
     const prm = s.params
-    // Werte des gezeigten Bilds: sie gleiten mit der Uhr
+    // From the shown frame, not the state, so they glide with the clock.
     const v = l.frame.scalars
     if (l.lens === 'bands') {
       const levels = prm.material === 'SiO2' ? undefined : { donor: prm.ND > 0 ? s.eq.dWD || undefined : undefined, acceptor: prm.NA > 0 ? s.eq.dWA || undefined : undefined }
@@ -118,7 +116,6 @@ export const crystalUI: SimUI<CrystalState> = {
   },
   stored: {
     needed: (from, to) => {
-      // ohne Licht ändert der Ort der Lampe nichts
       const a = from.params
       const b = to.params
       if (b.material === 'SiO2') return false
@@ -130,8 +127,8 @@ export const crystalUI: SimUI<CrystalState> = {
     },
   },
   rows: (s) => [
-    // Majorität aus der Neutralität, Minorität aus n·p = n_i² (im Isolator wäre das 0²/0: beide aus der
-    // Neutralität). Mit Licht heißen sie „im Gleichgewicht“: die Linse zeigt dann mehr
+    // In the insulator n·p = n_i² would give 0²/0, so both come from the neutrality. Under light the lens shows more than
+    // these equilibrium densities.
     { quantity: s.lightOn ? 'n0' : 'n', formula: s.eq.n >= s.eq.p ? 'nMaj' : 'nMin', value: s.eq.n },
     { quantity: s.lightOn ? 'p0' : 'p', formula: s.eq.n >= s.eq.p && s.eq.n > 0 ? 'pMin' : 'pMaj', value: s.eq.p },
     { quantity: 'ni', formula: 'ni', value: s.mat.ni },
@@ -162,7 +159,7 @@ export const crystalUI: SimUI<CrystalState> = {
     ]
     if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })
     if (lens === 'densities' && s.lightOn) {
-      // j_n = q·D_n·dn/dx aus dem gezeigten Bild, zwischen den Nachbarn der nächsten Stützstelle
+      // j_n = q·D_n·dn/dx from the shown frame, between the neighbours of the nearest grid point.
       const N = f.u.length - 1
       const i = Math.round(u * N)
       const [a, b] = [Math.max(0, i - 1), Math.min(N, i + 1)]
@@ -172,13 +169,13 @@ export const crystalUI: SimUI<CrystalState> = {
   },
   chart: (key, s, p, c) => crystalChart(key, s, P(p), c),
   mapPairs: [
-    // Ausfrieren, Erschöpfung, Eigenleitung über der Temperatur (S. 49–50); Kompensation
+    // p. 49–50
     ['T', 'ND'],
     ['T', 'NA'],
     ['ND', 'NA'],
-    // Feld = U/l: Ohm oder Sättigung der Driftgeschwindigkeit (S. 60, 72)
+    // p. 60, 72
     ['U', 'length'],
-    // Photonenenergie gegen W_g, Injektion gegen Dotierung und Lebensdauer (S. 83–89)
+    // p. 83–89
     ['light', 'hnu'],
     ['light', 'ND'],
     ['light', 'NA'],
@@ -189,13 +186,13 @@ export const crystalUI: SimUI<CrystalState> = {
 
 function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Constants): ChartSpec {
   const name = m.charts[key]
-  // Im Isolator ist jede Kurve 0: feste Achsen statt erfundener Zehnerpotenzen, der Punkt am unteren Rand
+  // Every curve is 0 in the insulator: fixed axes instead of made-up powers of ten, the point at the lower edge.
   const insulator = prm.material === 'SiO2'
   switch (key) {
     case 'densityT':
     case 'sigmaT': {
       const xs: number[] = []
-      // die Majoritäten: nur sie zeigen Ausfrieren, Plateau und Eigenleitung
+      // Only the majorities show freeze-out, exhaustion and intrinsic conduction.
       const major = prm.NA > prm.ND ? 'p' : 'n'
       const ys: number[] = []
       const ni: number[] = []
@@ -209,13 +206,13 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
       }
       const here = crystalAtT(prm, c, prm.T)
       const ticks = [300, 100, 50].map((T) => ({ v: 1000 / T, text: `${T} K` }))
-      // Kurven und Punkt gelten im Gleichgewicht, der Überschuss durch das Licht kommt nicht dazu
+      // Curves and point hold in equilibrium, without the excess of the light.
       const note = s.lightOn ? m.withoutLight : undefined
       const dark = note ? ` (${note})` : ''
       if (key === 'densityT') {
         return {
           x: { label: m.axis.temperatureInv, ticks },
-          // jeder Schatten zeigt seine eigenen Majoritäten: die Achse gilt für n und p
+          // Each shadow shows its own majorities, so the axis stands for n and p.
           y: { label: m.axis.majorities, log: true, min: 1e6, max: insulator ? 1e20 : undefined },
           series: [
             { x: xs, y: ys, color: major === 'n' ? 'el' : 'ho', width: 2, label: major },
