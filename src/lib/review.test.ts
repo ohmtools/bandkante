@@ -703,6 +703,24 @@ describe('lens: scales, peak values and shadows', () => {
     expect([color(bands, 'Fn'), color(bands, 'Fp')]).toEqual(['mutedFg', 'mutedFg'])
     expect(bands.texts.some((x) => x.color === 'fermi')).toBe(false)
   })
+  it('insulator and metal: no invented densities of 10⁻³⁰⁰ cm⁻³, neither read off nor on the axis nor as a line', () => {
+    const oxide = evaluateCrystal({ ...CRYSTAL_INITIAL, material: 'SiO2', ND: 0, NA: 0 }, C)
+    const values = (r: { q: string; v: number }[]) => Object.fromEntries(r.map((x) => [x.q, x.v]))
+    expect(values(crystalUI.readout(oxide, crystalUI.frame(oxide), 0.4, 'densities'))).toMatchObject({ n: 0, p: 0 })
+    const curves = (r: ReturnType<typeof lens>) => r.lines.filter((l) => (l.color === 'el' || l.color === 'ho') && l.pts.length > 0)
+    const empty = lens(crystalUI, oxide, 'densities')
+    expect(curves(empty)).toEqual([])
+    expect(empty.texts.filter((x) => /^10⁻?[²³]\S\S$/.test(x.t))).toEqual([])
+    const schottky = evaluateJunction({ ...JUNCTION_INITIAL, metal: true, ND: 1e16, U: 0.25 }, C)
+    const f = junctionFrame(schottky)
+    const edge = f.zones[0].u1
+    for (const u of [0, 0.2, edge - 1e-3]) expect(values(junctionUI.readout(schottky, f, u, 'bands'))).toEqual({ E: 0 })
+    // the first values behind the metal are those of the depletion zone, not mixed with the metal
+    for (const u of [edge + 1e-4, edge + 5e-3]) expect(values(junctionUI.readout(schottky, f, u, 'bands')).n).toBeGreaterThan(1e12)
+    const xs = curves(lens(junctionUI, schottky, 'densities')).flatMap((l) => l.pts.map((q) => q[0]))
+    expect(xs.length).toBeGreaterThan(200)
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(edge * 900)
+  })
   it('semiconductor: where "Besetzung f" does not fit into the inset, only f stands there', () => {
     const s = evaluateCrystal(CRYSTAL_INITIAL, C)
     const titles = (W: number) => lens(crystalUI, s, 'bands', { W }).texts.map((x) => x.t)

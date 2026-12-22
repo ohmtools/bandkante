@@ -3,7 +3,7 @@ import { m } from '@/i18n'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
-import { frameAt } from '@/lib/frame'
+import { frameAt, shownDensity } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
 import { crystalPlan } from '@/lib/plans'
 import { driftVelocity, materialAt, mobility } from '@/lib/physics/semiconductor'
@@ -153,8 +153,8 @@ export const crystalUI: SimUI<CrystalState> = {
   badgeAt: () => ({ u: 0.5, bottom: false }),
   readout: (s, f, u, lens) => {
     const out: { q: string; v: number }[] = [
-      { q: 'n', v: frameAt(f, 'n', u) },
-      { q: 'p', v: frameAt(f, 'p', u) },
+      { q: 'n', v: shownDensity(f, 'n', u) },
+      { q: 'p', v: shownDensity(f, 'p', u) },
       { q: 'E', v: frameAt(f, 'E', u) },
     ]
     if (lens === 'bands') out.push({ q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) })

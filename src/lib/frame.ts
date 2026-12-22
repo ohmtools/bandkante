@@ -216,6 +216,14 @@ export function frameAt(fr: Frame, field: Field, u: number): number {
   return a + (b - a) * t
 }
 
+/** Frames keep densities as logarithms, 0 as 10⁻³⁰⁰: insulator, metal, or less than the smallest number */
+export const hasCarriers = (density: number): boolean => density > 1e-299
+
+export function shownDensity(fr: Frame, field: 'n' | 'p', u: number): number {
+  const v = frameAt(fr, field, u)
+  return hasCarriers(v) ? v : 0
+}
+
 /** like `frameAt` for a frame that stays (start and end of a process), with cached logarithms */
 export function densityAt(fr: Frame, field: 'n' | 'p', u: number): number {
   const log = logOf(fr[field])

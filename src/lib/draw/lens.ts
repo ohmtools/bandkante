@@ -1,5 +1,5 @@
 import { alpha, dashedV, drawDot, drawSymbol, MONO, polyline, type Palette } from '@/lib/draw/common'
-import type { Frame, FrameBlock } from '@/lib/frame'
+import { hasCarriers, type Frame, type FrameBlock } from '@/lib/frame'
 import type { Dot } from '@/lib/particles'
 
 export type ShadowLine = { frame: Frame; color: string }
@@ -415,12 +415,14 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     if (l > hi) hi = l
     if (l < lo) lo = l
   }
-  hi = Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
+  const empty = !frame.n.some(hasCarriers) && !frame.p.some(hasCarriers)
+  hi = empty ? 20 : Math.ceil(Math.max(hi, lg(sc.ni)) + 0.5)
   lo = Math.floor(Math.max(Math.min(lo, lg(sc.ni)) - 0.5, sc.min ?? hi - 22))
   // keeps n_i in view (GaN: 10⁻¹⁰ cm⁻³), over at most 30 decades
   if (sc.ni > 0 && lg(sc.ni) < lo + 0.5) lo = Math.max(Math.floor(lg(sc.ni) - 0.5), hi - 30)
   if (hi - lo < 4) lo = hi - 4
   const y = (v: number) => TOP + (1 - (lg(v) - lo) / (hi - lo)) * (H - TOP - BOTTOM)
+  const line = (v: number) => (hasCarriers(v) ? y(v) : NaN)
   frameEdges(ctx, pal, sc)
   ctx.font = MONO
   ctx.fillStyle = pal.hour
@@ -462,17 +464,17 @@ export function drawDensities(ctx: CanvasRenderingContext2D, pal: Palette, sc: D
     ctx.strokeStyle = sh.color
     ctx.lineWidth = 1.5
     const SX = xs(sh.frame, W)
-    polyline(ctx, SX, sh.frame.n.map(y))
+    polyline(ctx, SX, sh.frame.n.map(line))
     ctx.stroke()
-    polyline(ctx, SX, sh.frame.p.map(y))
+    polyline(ctx, SX, sh.frame.p.map(line))
     ctx.stroke()
   }
   ctx.lineWidth = 2
   ctx.strokeStyle = pal.el
-  polyline(ctx, X, frame.n.map(y))
+  polyline(ctx, X, frame.n.map(line))
   ctx.stroke()
   ctx.strokeStyle = pal.ho
-  polyline(ctx, X, frame.p.map(y))
+  polyline(ctx, X, frame.p.map(line))
   ctx.stroke()
   ctx.restore()
   const N = frame.u.length

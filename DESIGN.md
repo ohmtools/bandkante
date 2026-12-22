@@ -218,7 +218,8 @@ those files.
   depth, small log n and p below) and along the channel.
 - The read head (tap or drag in the device, arrow keys) is a red line with a
   dot that runs on through the lens; a small mono badge states what holds
-  there. In the MOSFET, where the cut is always on, the values always stand in
+  there (in the metal of a Schottky diode no n, p or W_L; in the insulator both
+  are 0 and have no line). In the MOSFET, where the cut is always on, the values always stand in
   a line under the lens, so they never cover the bands or the curves along the
   channel; each value stays on one line with its symbol; where the lens is
   low (under 120px with that line) the picture takes the line. With a mouse,

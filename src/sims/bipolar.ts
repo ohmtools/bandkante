@@ -4,7 +4,7 @@ import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
-import { frameAt, type Frame } from '@/lib/frame'
+import { frameAt, shownDensity, type Frame } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
 import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
@@ -182,8 +182,8 @@ export const bipolarUI: SimUI<BipolarState> = {
   },
   badgeAt: (f) => ({ u: (f.zones[2].u0 + f.zones[2].u1) / 2, bottom: false }),
   readout: (s, f, u) => [
-    { q: 'n', v: frameAt(f, 'n', u) },
-    { q: 'p', v: frameAt(f, 'p', u) },
+    { q: 'n', v: shownDensity(f, 'n', u) },
+    { q: 'p', v: shownDensity(f, 'p', u) },
     { q: 'E', v: frameAt(f, 'E', u) },
     { q: 'WL−WF', v: frameAt(f, 'WL', u) - frameAt(f, 'WFn', u) },
   ].slice(0, s ? 4 : 0),
