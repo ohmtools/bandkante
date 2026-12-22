@@ -567,6 +567,24 @@ describe('semiconductor: hint "who scatters"', () => {
 describe('semiconductor: freeze-out with both dopings', () => {
   const at = (o: Partial<CrystalParams>) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C)
   const caseOf = (o: Partial<CrystalParams>) => detectCrystal(at(o), C).case
+  it('low-level injection only where the light raises the minorities well above their equilibrium', () => {
+    const weak = { light: 0.05, tau0: 1e-8 }
+    expect(caseOf(weak)).toBe('weakInjection')
+    expect(caseOf({ ...weak, material: 'Ge', ND: 1e13, T: 400 })).toBe('intrinsic')
+    expect(caseOf({ ...weak, material: 'Ge', ND: 0, light: 0.01 })).toBe('intrinsic')
+    expect(caseOf({ material: 'Ge', ND: 1e15, T: 500, light: 0.05, tau0: 1e-6 })).toBe('intrinsic')
+    let seen = 0
+    for (const material of ['Si', 'Ge', 'GaAs'] as const)
+      for (const ND of [0, 1e13, 1e15, 1e17])
+        for (const T of [250, 300, 400, 500, 700])
+          for (const light of [0.01, 0.05, 0.3]) {
+            const s = at({ material, ND, T, light, tau0: 1e-8 })
+            if (detectCrystal(s, C).case !== 'weakInjection') continue
+            seen++
+            expect(s.maxExcess / s.minority0, `${material} ${ND} ${T} ${light}`).toBeGreaterThanOrEqual(10)
+          }
+    expect(seen).toBeGreaterThan(10)
+  })
   it('the carriers count, not the donors, some of which stay ionised through the acceptors at any temperature', () => {
     for (const [ND, NA] of [[1e17, 8e16], [8e16, 1e17]]) {
       const cold = at({ ND, NA, T: 70 })

@@ -273,7 +273,10 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     if (lightAsked && !s.lightOn) key = 'photonWeak'
     else if (s.lightOn && voltage) key = 'fieldLight'
     else if (s.lightOn) {
-      key = s.maxExcess >= cv(c, 'thInjection') * s.majority0 ? 'strongInjection' : 'weakInjection'
+      const share = cv(c, 'thInjection')
+      if (s.maxExcess >= share * s.majority0) key = 'strongInjection'
+      // else the light changes not even the minorities much, as in the intrinsic range
+      else if (share * s.maxExcess >= s.minority0) key = 'weakInjection'
     } else {
       key = 'ohm'
       const muE = Math.abs(s.E) * Math.max(s.mun, s.mup)
