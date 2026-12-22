@@ -318,8 +318,13 @@ in I_D stands instead.
   link.
 - Pause stops everything that moves by itself; a slider in pause starts the
   process at 0 and stays there. Lens (also n_i, the occupancy and the
-  diffusion lengths), read head and badges show the same moment as the device;
-  the formula of a badge gives the result of the settings, with the numbers put
+  diffusion lengths), read head, badges and the computed widths (w, w_B) show
+  the same moment as the device, and so do its glow with the wavelength: they
+  follow from the current. The light of the lamp is a cause, like a slider: it is
+  there at once. The particles of a region stay between its shown edges; their
+  number glides in two seconds of particle time, and the densities lens states
+  the scale of the dots that stand there.
+  The formula of a badge gives the result of the settings, with the numbers put
   in. While an edge of a depletion zone moves, bands and potential bend only up
   to it, like field and charge. Space pauses, comma and period step.
 - With `prefers-reduced-motion` nothing moves: processes jump to their end,

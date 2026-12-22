@@ -22,6 +22,8 @@ export type Population = {
   u1: number
   v0: number
   v1: number
+  /** Nummer des Gebiets im Bild: die Menge bleibt zwischen seinen gezeigten Rändern (`layout`) */
+  zone?: number
   /** gezeigte Zahl, gebrochene Werte für den Übergang */
   count: number
   /** Drift in Breiten je Sekunde Teilchenzeit (Vorzeichen: Richtung) */
@@ -278,8 +280,28 @@ function epochAt(a: Anchor | undefined, pos: number): Epoch | undefined {
   return found
 }
 
-/** Alle Teilchen zur Teilchenzeit `phase` */
-export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
+/** Die Menge mit den meisten Punkten einer Art, wie sie zur Teilchenzeit `phase` dasteht */
+export function mostDots(an: Anchored, kind: Kind, phase: number): { pop: Population; count: number } | null {
+  let best: { pop: Population; count: number } | null = null
+  for (const pop of an.plan.pops) {
+    if (pop.kind !== kind) continue
+    const count = popCount(an.pops[pop.id], pop.count, phase)
+    if (count > (best?.count ?? 0)) best = { pop, count }
+  }
+  return best
+}
+
+/** Gleitet noch eine Zahl von Punkten? */
+export function settling(an: Anchored, phase: number): boolean {
+  return an.plan.pops.some((p) => an.pops[p.id].from !== p.count && phase - an.pops[p.id].phase < RAMP)
+}
+
+/**
+ * Alle Teilchen zur Teilchenzeit `phase`. Mit den Gebieten des gezeigten Bildes (`zones`) folgen die
+ * Mengen deren Rändern: sonst ständen Majoritäten in einer RLZ, die schon breiter ist, oder gingen,
+ * solange sie noch schmal ist (Speicherladung).
+ */
+export function layout(an: Anchored, phase: number, zones?: readonly { u0: number; u1: number }[], jitterAmp = 0.006) {
   const { plan, anchors } = an
   const dots: Dot[] = []
   const flashes: Flash[] = []
@@ -290,7 +312,13 @@ export function layout(an: Anchored, phase: number, jitterAmp = 0.006) {
     const count = o ? popCount(o, p.count, phase) : p.count
     const n = Math.ceil(count)
     const shift = o ? o.pos + o.rate * (phase - o.phase) : p.drift * phase
-    const geo = o ? popGeometry(o, p, phase) : p
+    const geo = o ? popGeometry(o, p, phase) : { ...p }
+    const zone = p.zone !== undefined ? zones?.[p.zone] : undefined
+    if (zone) {
+      // an den Kontakten mit dem Abstand des Plans
+      geo.u0 = Math.max(0.01, zone.u0)
+      geo.u1 = Math.min(0.99, zone.u1)
+    }
     const span = geo.u1 - geo.u0
     // Gleiten von den Plätzen des vorigen Samens
     const sr = o?.seedFrom !== undefined && o.seedPhase !== undefined ? Math.min(1, Math.max(0, (phase - o.seedPhase) / RAMP)) : 1

@@ -4,7 +4,7 @@
 import { dilatedWidth, makeFrame, type DrawnZone, type Frame } from '@/lib/frame'
 import { bipolarEdges, type BipolarState } from '@/lib/sims/bipolar'
 import type { CrystalState } from '@/lib/sims/crystal'
-import { depletionEdges, type JunctionState } from '@/lib/sims/junction'
+import { depletionEdges, glowStrength, type JunctionState } from '@/lib/sims/junction'
 import type { MosfetState } from '@/lib/sims/mosfet'
 
 /** Lage des Übergangs im Bild (pn): 42 % der Breite */
@@ -103,7 +103,7 @@ export function crystalFrame(s: CrystalState): Frame {
 }
 
 export function junctionFrame(s: JunctionState): Frame {
-  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, Uj: s.Uj, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, Ln: s.p.L / s.p.wNeutral, Lp: s.n.L / s.n.wNeutral })
+  return makeFrame(junctionZones(s), s.profiles, { j: s.j.total, Tj: s.Tj, barrier: s.barrier, Uj: s.Uj, w: s.w, glow: glowStrength(s), lambda: s.lambda, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, Ln: s.p.L / s.p.wNeutral, Lp: s.n.L / s.n.wNeutral })
 }
 
 export function bipolarFrame(s: BipolarState): Frame {
@@ -114,6 +114,7 @@ export function bipolarFrame(s: BipolarState): Frame {
     alphaT: s.alphaT,
     lnNi: s.mat.lnNi,
     L: s.LB / s.wB,
+    wB: s.wB,
     // die Anteile und die Spannungen an den Übergängen für die Linse „Ströme“ (Konvention des npn)
     E: s.j.E,
     C: s.j.C,

@@ -627,6 +627,12 @@ function interpLocal(xs: Float64Array, ys: Float64Array, x: number): number {
   return ys[i] + t * (ys[i + 1] - ys[i])
 }
 
+/** Wie stark der Übergang leuchtet (direkt) oder warm wird, 0 bis 1 nach dem Logarithmus des Stroms, der rekombiniert */
+export function glowStrength(s: JunctionState): number {
+  const rec = s.j.diffP + s.j.diffN + s.j.rlz
+  return s.params.U > 0.08 && rec > 1e-6 ? Math.min(1, Math.log10(rec / 1e-6) / 6) : 0
+}
+
 /**
  * Fälle in der Reihenfolge der Tabelle (Abschnitt 10, „Fälle“); der erste Treffer gilt. Dazu die
  * Hinweise, die wichtigsten zuerst.

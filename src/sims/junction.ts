@@ -11,7 +11,7 @@ import { formatTrim } from '@/lib/format'
 import { junctionPlan } from '@/lib/plans'
 import { effectiveLength } from '@/lib/physics/semiconductor'
 import { junctionU } from '@/lib/sims/common'
-import { detectJunction, evaluateJunction, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
+import { detectJunction, evaluateJunction, glowStrength, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
 import { junctionFrame, JUNCTION_AT } from '@/lib/view'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
 import type { ChartSpec, Params, SimUI } from '@/sims/types'
@@ -137,8 +137,9 @@ export const junctionUI: SimUI<JunctionState> = {
     const u0 = xToU(f.zones, prm.lamp * len - half)
     const u1 = xToU(f.zones, prm.lamp * len + half)
     const direct = prm.material === 'GaAs' || prm.material === 'GaN'
-    const rec = Math.max(0, s.j.diffP + s.j.diffN + s.j.rlz)
-    const glowStrength = prm.U > 0.08 && rec > 1e-6 ? Math.min(1, Math.log10(rec / 1e-6) / 6) : 0
+    // Das Leuchten ist eine Folge des Stroms und gleitet mit dem Bild; beim Überblenden gilt gleich das
+    // neue Bauelement (GaN leuchtete sonst kurz mit dem Strom von GaAs)
+    const glow = d.fade < 1 ? glowStrength(s) : f.scalars.glow
     // Farbe von W_g aus den Tokens (blauviolett für GaN, rot für GaAs): feste Farben verschwanden im
     // Dunkelmodus
     const glowColor = prm.material === 'GaN' ? d.pal.fermi : prm.material === 'GaAs' ? d.pal.red : d.pal.warn
@@ -150,7 +151,7 @@ export const junctionUI: SimUI<JunctionState> = {
       flashes: d.flashes,
       ions: (z, u) => (z.kind === 'p' ? 'A' : z.kind === 'n' ? 'D' : z.kind === 'rlz' ? (u < JUNCTION_AT ? 'A' : 'D') : null),
       light: prm.light > 0 ? { u: lampU, half: Math.max(0.02, (u1 - u0) / 2), u0: Math.min(u0, lampU - 0.01), u1: Math.max(u1, lampU + 0.01), strength: s.lightOn ? prm.light : prm.light * 0.3 } : undefined,
-      glow: glowStrength > 0 ? { u: JUNCTION_AT, color: glowColor, strength: glowStrength, heat: !direct } : undefined,
+      glow: glow > 0 ? { u: JUNCTION_AT, color: glowColor, strength: glow, heat: !direct } : undefined,
       readhead: d.readhead,
       fade: d.fade,
     })

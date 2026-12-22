@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame } from '@/lib/frame'
-import { home, layout, reanchor, type Dot } from '@/lib/particles'
+import { home, layout, mostDots, reanchor, type Dot } from '@/lib/particles'
 import { bipolarPlan, crystalPlan, injection, junctionPlan, mosfetPlan } from '@/lib/plans'
 import { Clock, makeProcess, nextStart, shownFrame, shownScalar, transientStart } from '@/lib/process'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
@@ -545,6 +545,8 @@ describe('Bauelement und Linse zeigen denselben Augenblick', () => {
     [crystalUI as SimUI<unknown>, { T: 300 }, { T: 60 }],
     [junctionUI as SimUI<unknown>, { U: 0.5 }, { T: 400 }],
     [junctionUI as SimUI<unknown>, { U: 0.5 }, { tau0: 1e-8 }],
+    [junctionUI as SimUI<unknown>, { U: 0 }, { U: 0.6 }],
+    [junctionUI as SimUI<unknown>, { material: 'GaAs', ND: 1e16, U: 1.3 }, { U: -5 }],
     [bipolarUI as SimUI<unknown>, {}, { T: 400 }],
     [bipolarUI as SimUI<unknown>, { WB: 1e-4 }, { WB: 10e-4 }],
     [bipolarUI as SimUI<unknown>, { type: 'pnp' }, { tau0: 1e-8 }],
@@ -563,6 +565,43 @@ describe('Bauelement und Linse zeigen denselben Augenblick', () => {
         expect(ui.readout(to, frame, 0.3, lens), lens).toEqual(ui.readout(from, frame, 0.3, lens))
       }
     })
+  it('Leuchten: beim Überblenden gleich das des neuen Bauelements, sonst wie im Bild', () => {
+    const of = (o: Partial<Params>) => evaluateJunction({ ...JUNCTION_INITIAL, ND: 1e16, U: 1.2, ...o } as typeof JUNCTION_INITIAL, C)
+    const [from, to] = [of({ material: 'GaAs' }), of({ material: 'GaN' })]
+    const p = makeProcess(junctionFrame(from), junctionFrame(to), 0, { crossfade: true })
+    p.duration = 1
+    const glows = (frame: ReturnType<typeof junctionFrame>, s: typeof to, fade: number) =>
+      record((ctx) => junctionUI.drawDevice({ ctx, pal, W, H, frame, dots: [], flashes: [], readhead: null, fade }, s, {})).some((c) => c.startsWith('createRadialGradient'))
+    expect(glows(junctionFrame(from), from, 1)).toBe(true)
+    expect(glows(shownFrame(p, 0.3), to, 0.5)).toBe(false)
+  })
+
+  it('Teilchen: Majoritäten bleiben im Gebiet des gezeigten Bildes, auch während der Speicherladung', () => {
+    const [on, off] = [evaluateJunction({ ...JUNCTION_INITIAL, U: 0.6 }, C), evaluateJunction({ ...JUNCTION_INITIAL, U: -5 }, C)]
+    const [from, to] = [junctionFrame(on), junctionFrame(off)]
+    const an = reanchor(reanchor(null, junctionPlan(on, from), 0), junctionPlan(off, to), 5)
+    for (const k of [0, 0.5, 1]) {
+      const { zones } = lerpFrame(from, to, k)
+      for (const phase of [5, 5.5, 8])
+        for (const d of layout(an, phase, zones).dots) {
+          if (d.id.startsWith('nE') && !d.edge) expect(d.u, `${d.id} bei ${k}, ${phase}`).toBeGreaterThan(zones[2].u0 - 0.01)
+          if (d.id.startsWith('pH') && !d.edge) expect(d.u, `${d.id} bei ${k}, ${phase}`).toBeLessThan(zones[0].u1 + 0.01)
+        }
+    }
+  })
+
+  it('was ein Punkt bedeutet, gilt für die Punkte, die dastehen', () => {
+    const at = (T: number) => {
+      const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ND: 1e14, T }, C)
+      return crystalPlan(s, crystalFrame(s))
+    }
+    const an = reanchor(reanchor(null, at(300), 0), at(700), 5)
+    const holes = (phase: number) => layout(an, phase).dots.filter((d) => d.id.startsWith('h:')).length
+    // in der Pause stehen noch die Punkte von 300 K, später die von 700 K
+    for (const phase of [5, 8]) expect(Math.ceil(mostDots(an, 'h', phase)!.count)).toBe(holes(phase))
+    expect(holes(8)).toBeGreaterThan(holes(5))
+  })
+
   it('der Titel einer Zeile liegt unter ihrer Kurve: auf dem Telefon verdeckte er die Spitze am Emitter', () => {
     const s = evaluateBipolar(BIPOLAR_INITIAL, C)
     const calls = record((ctx) => bipolarUI.drawLens({ ctx, pal, W: 334, H: 176, lens: 'field', frame: bipolarFrame(s), shadows: [], dots: [], readhead: null }, s))

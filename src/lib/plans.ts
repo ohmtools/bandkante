@@ -136,11 +136,11 @@ export function junctionPlan(s: JunctionState, fr: Frame): Plan {
   const contactL: Pt = { u: prm.metal ? a : 0, v: 0.5 }
   const contactR: Pt = { u: 1, v: 0.5 }
   if (!prm.metal) {
-    pops.push({ id: 'pH', kind: 'h', u0: 0.01, u1: a, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'p', zp.u0, zp.u1), zp.u1 - zp.u0 + 0.3), drift: 0, enter: 'left' })
-    pops.push({ id: 'pE', kind: 'e', u0: 0.01, u1: a, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'n', zp.u0, zp.u1), 0.6, 1), drift: 0, enter: 'right', from: contactR })
+    pops.push({ id: 'pH', zone: 0, kind: 'h', u0: 0.01, u1: a, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'p', zp.u0, zp.u1), zp.u1 - zp.u0 + 0.3), drift: 0, enter: 'left' })
+    pops.push({ id: 'pE', zone: 0, kind: 'e', u0: 0.01, u1: a, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'n', zp.u0, zp.u1), 0.6, 1), drift: 0, enter: 'right', from: contactR })
   }
-  pops.push({ id: 'nE', kind: 'e', u0: b, u1: 0.99, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'n', zn.u0, zn.u1), zn.u1 - zn.u0 + 0.3), drift: 0, enter: 'right' })
-  pops.push({ id: 'nH', kind: 'h', u0: b, u1: 0.99, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'p', zn.u0, zn.u1), 0.6, 1), drift: 0, enter: 'left', from: contactL })
+  pops.push({ id: 'nE', zone: 2, kind: 'e', u0: b, u1: 0.99, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'n', zn.u0, zn.u1), zn.u1 - zn.u0 + 0.3), drift: 0, enter: 'right' })
+  pops.push({ id: 'nH', zone: 2, kind: 'h', u0: b, u1: 0.99, v0: V0, v1: V1, count: dotsFor(meanOver(fr, 'p', zn.u0, zn.u1), 0.6, 1), drift: 0, enter: 'left', from: contactL })
   const streams: Stream[] = []
   const js = fr.scalars
   void js
@@ -260,11 +260,11 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
   const fieldMaj = npn ? 'n' : 'p'
   const fieldMin = npn ? 'p' : 'n'
   const pops: Population[] = [
-    { id: 'E', kind: maj, u0: 0.01, u1: ze.u1, v0: V0, v1: V1, count: dotsFor(meanOver(fr, fieldMaj, ze.u0, ze.u1), 0.6), drift: 0, enter: 'left' },
-    { id: 'Em', kind: min, u0: 0.01, u1: ze.u1, v0: V0, v1: V1, count: 1, drift: 0, enter: 'pair' },
-    { id: 'B', kind: min, u0: zb.u0, u1: Math.max(zb.u0 + 0.002, zb.u1), v0: V0, v1: 0.8, count: zb.u1 - zb.u0 > 0.005 ? dotsFor(meanOver(fr, fieldMin, zb.u0, zb.u1), 0.5) : 0, drift: 0, enter: 'left', from: baseContact },
-    { id: 'C', kind: maj, u0: zc.u0, u1: 0.99, v0: V0, v1: V1, count: dotsFor(meanOver(fr, fieldMaj, zc.u0, zc.u1), 0.5), drift: 0, enter: 'right' },
-    { id: 'Cm', kind: min, u0: zc.u0, u1: 0.99, v0: V0, v1: V1, count: 1, drift: 0, enter: 'pair' },
+    { id: 'E', zone: 0, kind: maj, u0: 0.01, u1: ze.u1, v0: V0, v1: V1, count: dotsFor(meanOver(fr, fieldMaj, ze.u0, ze.u1), 0.6), drift: 0, enter: 'left' },
+    { id: 'Em', zone: 0, kind: min, u0: 0.01, u1: ze.u1, v0: V0, v1: V1, count: 1, drift: 0, enter: 'pair' },
+    { id: 'B', zone: 2, kind: min, u0: zb.u0, u1: Math.max(zb.u0 + 0.002, zb.u1), v0: V0, v1: 0.8, count: zb.u1 - zb.u0 > 0.005 ? dotsFor(meanOver(fr, fieldMin, zb.u0, zb.u1), 0.5) : 0, drift: 0, enter: 'left', from: baseContact },
+    { id: 'C', zone: 4, kind: maj, u0: zc.u0, u1: 0.99, v0: V0, v1: V1, count: dotsFor(meanOver(fr, fieldMaj, zc.u0, zc.u1), 0.5), drift: 0, enter: 'right' },
+    { id: 'Cm', zone: 4, kind: min, u0: zc.u0, u1: 0.99, v0: V0, v1: V1, count: 1, drift: 0, enter: 'pair' },
   ]
   const streams: Stream[] = []
   const left: Pt = { u: 0, v: 0.45 }

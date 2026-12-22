@@ -22,13 +22,14 @@ import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
 import { GUTTER, pickTimeLevel, spread, timeWidths } from '@/lib/layout'
-import { reanchor, layout as layoutDots, type Anchored } from '@/lib/particles'
+import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
 import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
 import { Clock, makeProcess, shownFrame, shownScalar, nextStart, type Process } from '@/lib/process'
 import type { TransientStart } from '@/lib/transient'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
+import { glowStrength, type JunctionState } from '@/lib/sims/junction'
 import { autoSlow, type Tempo } from '@/lib/tempo'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
@@ -250,7 +251,7 @@ export function SimRoot(props: Props) {
     const fr = shownFrame(proc.current, clock.t)
     // vor dem Beginn (Schritt zurück) steht die Uhr unter 0: nicht unter das Überblenden hinaus
     const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, Math.max(0, clock.t / proc.current.duration)) : 1
-    const { dots, flashes } = layoutDots(anchored.current, clock.phase)
+    const { dots, flashes } = layoutDots(anchored.current, clock.phase, fr.zones)
     ui.drawDevice({ ctx, pal, W, H, frame: fr, dots, flashes, readhead: sim === 'mosfet' ? null : readU, fade: 0.25 + 0.75 * k }, state, params)
     lastDots.current = dots
   })
@@ -276,7 +277,7 @@ export function SimRoot(props: Props) {
     // Gezeichnet wird nur, wenn sich etwas bewegt hat (Pause, reduzierte Bewegung nach dem Ende)
     let shownT = NaN
     let shownProc: Process | null = null
-    let trWasShown = false
+    let moreBefore = false
     // Der Vorgang, den die Oberfläche zuletzt zeigte, und ob er da schon vorbei war
     let uiProc: Process | null = null
     let uiDone = true
@@ -330,15 +331,16 @@ export function SimRoot(props: Props) {
       const active = clock.t < proc.current.duration
       // das Diagramm „Strom über der Zeit“ bleibt bis 1,5 × Dauer (`transientShown`): so lange weiter
       // rendern, danach einmal, damit es verschwindet
-      const trShown = transientShown(proc.current, clock.t, reduce)
+      // ebenso, bis die Zahl der Punkte steht: die Linse nennt, was einer bedeutet
+      const more = transientShown(proc.current, clock.t, reduce) || settling(anchored.current, clock.phase)
       if (ts - lastUi > 100) {
         lastUi = ts
         setProcessActive(active && !clock.paused)
         // Ein neuer Vorgang und sein Ende rendern je einmal, auch in der Pause (die gespeicherte Lösung
         // kommt aus dem Worker) und wenn er schon vorbei ist (reduzierte Bewegung, Echtzeit): sonst
         // zeigten Plaketten und Maße den Stand davor. In der Pause rendern die Schritte selbst neu.
-        if (((active || trShown || trWasShown) && !clock.paused) || proc.current !== uiProc || active === uiDone) setTick((x) => x + 1)
-        trWasShown = trShown
+        if (((active || more || moreBefore) && !clock.paused) || proc.current !== uiProc || active === uiDone) setTick((x) => x + 1)
+        moreBefore = more
         uiProc = proc.current
         uiDone = !active
       }
@@ -590,7 +592,7 @@ export function SimRoot(props: Props) {
         setReadhead={setReadhead}
         setHover={setHoverU}
         caseTitle={caseTitle}
-        extra={<DeviceExtras ui={ui} state={state} frame={frameNow} />}
+        extra={<DeviceExtras ui={ui} state={state} frame={frameNow} fading={proc.current.crossfade && clock.t < proc.current.duration} />}
       />
     </CanvasBox>
   )
@@ -600,13 +602,13 @@ export function SimRoot(props: Props) {
   const scaleText = (() => {
     if (lens !== 'densities') return []
     const best = (kind: 'e' | 'h') => {
-      const pops = plan.pops.filter((p) => p.kind === kind && p.count > 0)
-      if (!pops.length) return null
-      const pop = pops.reduce((a, b) => (b.count > a.count ? b : a))
+      const most = mostDots(anchored.current, kind, clock.phase)
+      if (!most) return null
+      const { pop, count } = most
       const mid = (pop.u0 + pop.u1) / 2
       const field = kind === 'e' ? 'n' : 'p'
       const i = Math.round(mid * (frameNow.u.length - 1))
-      return frameNow[field][i] / pop.count
+      return frameNow[field][i] / count
     }
     const e = best('e')
     const h = best('h')
@@ -1008,7 +1010,7 @@ function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null
   )
 }
 
-/** Maßzeile: echte Weiten unter den Gebieten */
+/** Maßzeile: echte Weiten unter den Gebieten, berechnete wie im gezeigten Bild */
 function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown>; state: unknown; frame: Frame; params: Params; setParams: SetParam }) {
   const z = frame.zones
   const items: { u0: number; u1: number; node: ReactNode; strong?: boolean }[] = []
@@ -1046,7 +1048,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
   if (ui.sim === 'junction') {
     const s = state as { w: number; reach: boolean; params: { metal: boolean } }
     if (!s.params.metal) items.push({ u0: z[0].u0, u1: z[0].u1, node: field('Wp') })
-    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula={s.reach ? 'wReach' : s.params.metal ? 'wS' : 'w'} quantity="w" value={s.w}><Tex math="w" /> = {len(s.w)}</Computed> })
+    items.push({ u0: z[1].u0, u1: z[1].u1, strong: true, node: <Computed formula={s.reach ? 'wReach' : s.params.metal ? 'wS' : 'w'} quantity="w" value={frame.scalars.w} result={s.w}><Tex math="w" /> = {len(frame.scalars.w)}</Computed> })
     items.push({ u0: z[2].u0, u1: z[2].u1, node: field('Wn') })
   } else if (ui.sim === 'bipolar') {
     const s = state as { wB: number }
@@ -1062,7 +1064,7 @@ function Dimensions({ ui, state, frame, params, setParams }: { ui: SimUI<unknown
           {field('WB', 'W_B', '@max-[22rem]:hidden')}
           {/* schmal (Telefon) reicht der Platz über der Basis nur für das Feld */}
           <span className="@max-lg:hidden">
-            <Computed formula="wB" quantity="wB" value={s.wB}><Tex math="w_B" /> = {len(s.wB)}</Computed>
+            <Computed formula="wB" quantity="wB" value={frame.scalars.wB} result={s.wB}><Tex math="w_B" /> = {len(frame.scalars.wB)}</Computed>
           </span>
         </span>
       ),
@@ -1381,13 +1383,14 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
 }
 
 /** Was im Bauelement zusätzlich steht: Wellenlänge des Leuchtens, Maßpfeil L_n, Feld im Oxid */
-function DeviceExtras({ ui, state, frame }: { ui: SimUI<unknown>; state: unknown; frame: Frame }) {
+function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state: unknown; frame: Frame; /** ein neues Bauelement blendet ein */ fading: boolean }) {
   if (ui.sim === 'junction') {
-    const s = state as { params: { U: number; material: string; metal: boolean }; lambda: number; j: { diffP: number; diffN: number; rlz: number } }
+    const s = state as JunctionState
     const direct = s.params.material === 'GaAs' || s.params.material === 'GaN'
-    const rec = s.j.diffP + s.j.diffN + s.j.rlz
-    if (!direct || s.params.U <= 0.08 || rec < 1e-6 || s.params.metal) return null
-    const nm = s.lambda * 1e7
+    // solange das Leuchten zu sehen ist, wie im Bild; beim Überblenden gilt gleich das neue Bauelement
+    const glow = fading ? glowStrength(s) : frame.scalars.glow
+    if (!direct || glow < 0.05 || s.params.metal) return null
+    const nm = (fading ? s.lambda : frame.scalars.lambda) * 1e7
     const kind = nm > 780 ? 'ir' : nm < 380 ? 'uv' : 'visible'
     const u = (frame.zones[1].u0 + frame.zones[1].u1) / 2
     return (
