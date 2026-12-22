@@ -345,6 +345,8 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     ctx.moveTo(0, Math.round(y0) + 0.5)
     ctx.lineTo(W, Math.round(y0) + 0.5)
     ctx.stroke()
+    // der Titel wie bei ϱ unter den Kurven: auf dem Telefon deckte er das Feld des Emitters zu
+    rowTitle(row, row === rows[1] ? 1 : 2, sym)
     for (const sh of sc.shadows) {
       ctx.strokeStyle = sh.color
       ctx.lineWidth = 1.5
@@ -365,19 +367,21 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
     ctx.lineWidth = 2
     polyline(ctx, X, cur.v.map(y))
     ctx.stroke()
-    rowLabel(row, row === rows[1] ? 1 : 2, mag, sym)
+    rowNumbers(row, row === rows[1] ? 1 : 2, mag)
   }
   // Titel der Zeile oben links, Größtwert oben und unten rechts; in einer niedrigen Zeile nur, was
   // nicht in der Zahl darüber steht (die Nulllinie bleibt)
-  const rowLabel = (row: number, k: number, mag: number, sym: string) => {
+  const rowTitle = (row: number, k: number, sym: string) => {
+    if (sc.axes?.rows?.[k]) axisText(ctx, pal, sc.axes.rows[k], 6, row + 12)
+    else drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
+  }
+  const rowNumbers = (row: number, k: number, mag: number) => {
+    if (!sc.axes?.rows?.[k]) return
     const y0 = row + band / 2
     const f = sc.rowScale?.[k] ?? 1
-    if (sc.axes?.rows?.[k]) {
-      axisText(ctx, pal, sc.axes.rows[k], 6, row + 12)
-      tickText(ctx, pal, `+${sc.axes.fmt(mag * f)}`, W - 4, y0 - (band / 2 - 4) + 10)
-      if (band - 20 >= 12) tickText(ctx, pal, `−${sc.axes.fmt(mag * f)}`, W - 4, y0 + (band / 2 - 4) - 2)
-      if (band / 2 - 17 >= 12) tickText(ctx, pal, '0', W - 4, y0 - 3)
-    } else drawSymbol(ctx, pal.mutedFg, sym, 6, row + 14)
+    tickText(ctx, pal, `+${sc.axes.fmt(mag * f)}`, W - 4, y0 - (band / 2 - 4) + 10)
+    if (band - 20 >= 12) tickText(ctx, pal, `−${sc.axes.fmt(mag * f)}`, W - 4, y0 + (band / 2 - 4) - 2)
+    if (band / 2 - 17 >= 12) tickText(ctx, pal, '0', W - 4, y0 - 3)
   }
   // ϱ: positive Ladung orange, negative blau; die Schatten als Umriss über den deckenden Flächen,
   // sonst verschwände ein schmalerer oder niedrigerer Kasten
@@ -414,7 +418,8 @@ export function drawField(ctx: CanvasRenderingContext2D, pal: Palette, sc: Field
   ctx.stroke()
   // die Umrisse über dem Titel: beim Transistor steht die schmale Säule des Emitters auf dem Telefon
   // sonst unter ihm
-  rowLabel(rows[0], 0, mag, sc.labels.rho)
+  rowTitle(rows[0], 0, sc.labels.rho)
+  rowNumbers(rows[0], 0, mag)
   for (const sh of sc.shadows) outline(sh.frame.blocks ?? [], () => sh.color)
   outline(blocks, (rho) => (rho > 0 ? pal.ho : pal.el))
   draw(fieldCurve, rows[1], pal.field, alpha(pal.field, 0.15), sc.labels.E)
@@ -806,6 +811,9 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
     const half = 0.65 * Math.max(max - min, 0.05)
     const [lo, hi] = charge ? [0, 1.15 * Math.max(max, sc.Qmin)] : [mid - half, mid + half]
     const y = (v: number) => row(k) + 4 + (1 - (v - lo) / (hi - lo)) * (band - 8)
+    // der Titel unter den Kurven: auf dem Telefon deckte er die halbe Zeile zu
+    if (sc.axes?.rows?.[k]) axisText(ctx, pal, sc.axes.rows[k], 6, row(k) + 12)
+    else drawSymbol(ctx, pal.mutedFg, sym, 6, row(k) + 14)
     for (const sh of sc.shadowLines) {
       const a = pick(sh)
       const SX = Array.from({ length: a.length }, (_, i) => (sc.ch0 + ((sc.ch1 - sc.ch0) * i) / Math.max(1, a.length - 1)) * W)
@@ -828,16 +836,15 @@ export function drawAlong(ctx: CanvasRenderingContext2D, pal: Palette, sc: Along
     polyline(ctx, X, Array.from(arr, y))
     ctx.stroke()
     if (sc.axes?.rows?.[k]) {
-      // Titel der Zeile, kleinster und größter Wert rechts auf ihrer Höhe; der kleinste nur, wo er
-      // nicht im größten steht und anders lautet
+      // Kleinster und größter Wert rechts auf ihrer Höhe; der kleinste nur, wo er nicht im größten
+      // steht und anders lautet
       const f = sc.rowScale?.[k] ?? 1
-      axisText(ctx, pal, sc.axes.rows[k], 6, row(k) + 12)
       const at = (v: number) => Math.min(row(k + 1) - 6, Math.max(row(k) + 13, y(v) + 4))
       // Rundungsrest (U = 0 am vertauschten Source: 10⁻¹⁶ V) ist 0
       const text = (v: number) => sc.axes!.fmt(Math.abs(v) < 1e-9 * (hi - lo) ? 0 : v * f)
       tickText(ctx, pal, text(max), W - 4, at(max))
       if (at(min) - at(max) >= 12 && text(min) !== text(max)) tickText(ctx, pal, text(min), W - 4, at(min))
-    } else drawSymbol(ctx, pal.mutedFg, sym, 6, row(k) + 14)
+    }
   }
   plot(sc.U, 0, pal.fg, sc.labels.U, (l) => l.U)
   plot(sc.Q, 1, sc.carrier === 'e' ? pal.el : pal.ho, sc.labels.Q, (l) => l.Q, true)

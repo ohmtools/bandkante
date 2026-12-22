@@ -563,4 +563,17 @@ describe('Bauelement und Linse zeigen denselben Augenblick', () => {
         expect(ui.readout(to, frame, 0.3, lens), lens).toEqual(ui.readout(from, frame, 0.3, lens))
       }
     })
+  it('der Titel einer Zeile liegt unter ihrer Kurve: auf dem Telefon verdeckte er die Spitze am Emitter', () => {
+    const s = evaluateBipolar(BIPOLAR_INITIAL, C)
+    const calls = record((ctx) => bipolarUI.drawLens({ ctx, pal, W: 334, H: 176, lens: 'field', frame: bipolarFrame(s), shadows: [], dots: [], readhead: null }, s))
+    const title = calls.findLastIndex((q) => q.startsWith('fillText') && q.includes('E in'))
+    expect(title).toBeGreaterThan(0)
+    expect(calls.indexOf('strokeStyle=field')).toBeGreaterThan(title)
+    // ebenso die Kanalladung längs des Kanals
+    const mos = evaluateMosfet(MOSFET_INITIAL, C)
+    const along = record((ctx) => mosfetUI.drawLens({ ctx, pal, W: 334, H: 96, lens: 'along', frame: mosfetFrame(mos), shadows: [], dots: [], readhead: null }, mos))
+    const charge = along.findLastIndex((q) => q.startsWith('fillText') && q.includes(' in As/cm'))
+    expect(charge).toBeGreaterThan(0)
+    expect(along.indexOf('strokeStyle=el')).toBeGreaterThan(charge)
+  })
 })
