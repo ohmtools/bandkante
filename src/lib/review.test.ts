@@ -1274,6 +1274,16 @@ describe('MOSFET: marks, charts and formulas', () => {
     expect(detectMosfet(hot, C).hints).not.toContain('depletionType')
     expect(detectMosfet(at({ NK: 1e18, UGS: 0 }), C).hints).toContain('depletionType')
   })
+  it('the hint "Verarmungstyp" does not blame a channel doping without which the channel conducts too', () => {
+    const doping = { NA: 1e15, NK: 1e15, UGS: 0 }
+    const undopedHot = at({ ...doping, NK: 0, T: 450 })
+    expect(undopedHot.Uth).toBeLessThan(0)
+    expect(detectMosfet(at({ ...doping, T: 450 }), C).hints).not.toContain('depletionType')
+    for (const p of [{ NK: 1e18, T: 450 }, { NK: 1e18, type: 'pfet' }, { NK: 1e18, UDS: -0.4 }] as const) {
+      expect(at({ ...p, NK: 0, UGS: 0 }).Uth, JSON.stringify(p)).toBeGreaterThan(0)
+      expect(detectMosfet(at({ ...p, UGS: 0 }), C).hints, JSON.stringify(p)).toContain('depletionType')
+    }
+  })
 
   it('C_GB approaches C_ox in accumulation like C(V) and falls up to the threshold', () => {
     for (const UGS of [-3, -2, -1, -0.5, 0]) {

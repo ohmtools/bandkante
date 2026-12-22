@@ -58,6 +58,11 @@ type Base = {
   Umin: number
 }
 
+/** by how much the channel doping lowers U_th */
+function channelDopingShift(prm: MosfetParams, c: Constants, Cox: number): number {
+  return (cv(c, 'q') * prm.NK * cv(c, 'dK')) / Cox
+}
+
 function base(prm: MosfetParams, c: Constants): Base {
   const mat = materialAt(c, 'Si', prm.T)
   const m300 = materialAt(c, 'Si', 300)
@@ -69,7 +74,7 @@ function base(prm: MosfetParams, c: Constants): Base {
   const phib = phiOf(mat)
   const phib300 = phiOf(m300)
   const gamma = Math.sqrt(2 * q * cv(c, 'eps0') * mat.epsr * prm.NA) / Cox
-  const Ut0 = cv(c, 'PhiMH') + phib300 + gamma * Math.sqrt(2 * phib300) - (q * prm.NK * cv(c, 'dK')) / Cox
+  const Ut0 = cv(c, 'PhiMH') + phib300 + gamma * Math.sqrt(2 * phib300) - channelDopingShift(prm, c, Cox)
   const mu0 = prm.type === 'nfet' ? cv(c, 'muChN') : cv(c, 'muChP')
   const muCh = mu0 * (prm.T / 300) ** -cv(c, 'expCh')
   const K = (muCh * Cox * WIDTH) / prm.L
@@ -440,8 +445,9 @@ export function detectMosfet(s: MosfetState, c: Constants): { case: string; hint
   else if (prm.UDS < a) key = 'triode'
   else key = 'saturation'
   const hints: string[] = []
-  // U_th < 0 also happens hot and lightly doped, but the text means the channel doping
-  if (prm.NK > 0 && s.Uth < 0) hints.push('depletionType')
+  // hot and lightly doped, U_th < 0 even without the channel doping the text means
+  const UthUndoped = s.Uth + channelDopingShift(prm, c, s.Cox)
+  if (s.Uth < 0 && UthUndoped >= 0) hints.push('depletionType')
   if (s.sigma * Math.abs(prm.UDS) > cv(c, 'thDibl')) hints.push('shortChannel')
   if (prm.UBS !== 0) hints.push('bodyEffect')
   if (Math.abs(s.Eox) > cv(c, 'thEox')) hints.push('oxide')
