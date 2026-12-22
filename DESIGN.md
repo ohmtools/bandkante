@@ -350,8 +350,11 @@ in I_D stands instead.
   biased. When the voltage rises, the density never runs ahead of the gliding
   bands, or the quasi-Fermi levels would plunge out of the picture. When
   temperature or lifetime change with voltage or light (a shadow, a preset),
-  voltage and light act at once at the temperature shown; densities and current
-  then glide to the new one with the bands. The map is computed in a worker too.
+  voltage and light act at once at the temperature shown, and so does a shorter
+  lifetime, unless the injected current alone would rise beyond both states (at
+  the longer one light would head for a photocurrent neither state has);
+  densities and current then glide to the new state with the bands. The map is
+  computed in a worker too.
 - The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on

@@ -166,7 +166,7 @@ function switchJunction(from: JunctionState, to: JunctionState, c: Constants, st
   return { tr: { times, j: jArr, snaps, duration, ts, trr, jR, uj }, still }
 }
 
-/** Voltage and light act at once, at the temperature and lifetime shown at the start; what else changes glides over that solution as the
+/** Voltage, light and a shorter lifetime act at once, at the temperature shown at the start; what else changes glides over that solution as the
  * picture does, or the edge would already have the density of the new temperature while the bands are still at the old one. */
 export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants, shown?: TransientStart): Transient {
   const { tau0 } = from.params
@@ -183,8 +183,16 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const stored = (['p', 'n'] as const).some((key) => start?.snaps[key]?.some((ex) => ex > to[key].minor0))
   const dark = !stored && [old, mid].every((s) => !s.lightOn && s.params.U <= 0)
   const storage = to.params.U < 0 && (start?.uj ?? from.Uj) > 0
-  // only a storage phase has the new lifetime at once, or it would outlast the process
-  const lifetime = (key: 'p' | 'n') => (storage ? { tau: to[key].tau, L: diffusionLength(mid[key].D, to[key].tau) } : {})
+  // A shorter lifetime acts at once: a storage phase would outlast the process at the old one, and light would head for a current neither
+  // state has. Unless it would do so itself: the injected current rises while the voltage at the junction still glides
+  const beyond = (s: JunctionState) => {
+    const share = (key: 'p' | 'n') => effectiveLength(mid[key].wDiff, mid[key].L) / effectiveLength(mid[key].wDiff, s[key].L)
+    const v = mid.j.diffP * share('p') + mid.j.diffN * share('n') + s.j.photo
+    const [a, b] = [from.j, to.j].map((j) => j.diffP + j.diffN + j.photo)
+    return Math.abs(v - between(v, a, b))
+  }
+  const atOnce = storage || (to.params.tau0 < tau0 && beyond(evaluateJunction({ ...to.params, T }, c, { quick: true })) <= beyond(mid))
+  const lifetime = (key: 'p' | 'n') => (atOnce ? { tau: to[key].tau, L: diffusionLength(mid[key].D, to[key].tau) } : {})
   const side = (key: 'p' | 'n') => {
     const [at, end] = [mid[key], to[key]]
     const unit = dark ? Math.min(at.minor0, end.minor0) : at.minor0

@@ -515,6 +515,8 @@ describe('temperature or lifetime change together with voltage or light', () => 
     ['GaAs, warmer, light on', { material: 'GaAs', ND: 1e16, U: 1 }, [{ T: 400, light: 0.3 }]],
     ['shorter lifetime, light on', { U: 0.4 }, [{ tau0: 1e-8, light: 0.3 }]],
     ['shorter lifetime, colder, light on', { U: 0.49, T: 400, tau0: 1e-4, NA: 1e15, ND: 1e16 }, [{ T: 250, tau0: 1e-6, light: 0.3 }]],
+    ['shorter lifetime, light on in reverse bias', { U: -10.8, Wn: 6.2e-4 }, [{ tau0: 1.1e-6, light: 0.59 }]],
+    ['shorter lifetime, colder, light on in reverse bias', { U: -10.8, Wn: 6.2e-4 }, [{ T: 290, tau0: 1.1e-6, light: 0.59 }]],
     ['still getting warmer, then light on', { U: 0.4 }, [{ T: 400 }, { light: 0.3 }], 0.03],
     ['still getting warmer with more light, then back', { U: 0.4 }, [{ T: 400, light: 0.3 }, { T: 300, light: 0 }], 0.05],
   ]
@@ -528,6 +530,12 @@ describe('temperature or lifetime change together with voltage or light', () => 
     expect(Math.abs(shownScalar(p, 'j', 0.001 * p.duration) - a)).toBeLessThan(0.4 * span)
     expect(Math.min(...j)).toBeGreaterThan(Math.min(a, b) - 0.2 * span)
     expect(Math.max(...j)).toBeLessThan(Math.max(a, b) + 0.2 * span)
+  })
+  it('light heads for the current of the shorter lifetime, as if the lifetime had been that short before', () => {
+    const lit = { tau0: 1.1e-6, light: 0.59 }
+    const [together, before] = [{}, { tau0: lit.tau0 }].map((o) => currents(chain(pn, { U: -10.8, ...o }, [lit])))
+    const span = Math.abs(before[400] - before[0])
+    together.forEach((j, i) => expect(Math.abs(j - before[i])).toBeLessThan(0.05 * span))
   })
   it('a voltage step has the peak it has without them', () => {
     const peak = (p: ReturnType<typeof chain>) => Math.max(...currents(p))
