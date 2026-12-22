@@ -1196,6 +1196,12 @@ describe('charts and marks of junction and transistor', () => {
     expect(sat.description).not.toContain('U_ea')
     expect(bChart('output', {}, false).description).toContain('U_ea')
     expect(bChart('output', { NB: 1e15, NC: 1e17, WB: 5e-4 }, false).guides).toHaveLength(1)
+    // shortly before punch-through the tangent meets the axis at a positive U_CE
+    for (const type of ['npn', 'pnp']) {
+      const steep = { type, NB: 2e16, WB: 0.4e-4, UCE: 5 }
+      expect(bChart('output', steep, false).description).not.toContain('U_ea')
+      expect(bipolarUI.values(B(steep), C)).toMatchObject({ Uea: NaN, rCE: NaN })
+    }
   })
 })
 

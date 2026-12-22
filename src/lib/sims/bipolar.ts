@@ -320,7 +320,8 @@ export function evaluateBipolar(
     // U_ea only describes the narrowing base (p. 201–202): from the current through the base, without avalanche and
     // leakage of the collector
     const slope = (c2.j.nC - k.j.nC) / dv
-    if (prm.UBE > 0 && k.UBC < 0 && !k.punch && !c2.punch && slope > 0) Uea = k.j.nC / slope - prm.UCE
+    const cut = k.j.nC / slope - prm.UCE
+    if (prm.UBE > 0 && k.UBC < 0 && !k.punch && !c2.punch && slope > 0 && cut > 0) Uea = cut
   }
   const CSBE = eps / k.wBE
   const CSBC = eps / k.wBC
