@@ -8,7 +8,7 @@ import { guideSteps } from '@/components/guide'
 import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame, type Frame } from '@/lib/frame'
-import { drawBands } from '@/lib/draw/lens'
+import { drawBands, fieldCurve } from '@/lib/draw/lens'
 import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } from '@/lib/format'
 import { fillFormula, FORMULAS, mosfetFormulas, shownFormula } from '@/lib/formulas'
 import { MIRROR, shownQuantity } from '@/lib/quantities'
@@ -590,6 +590,29 @@ describe('lens: scales, peak values and shadows', () => {
       expect(Math.sign(bs[0].E1)).toBe(sg)
       expect(peak(bs.map((b) => b.E1))).toBeGreaterThan(peak(bipolarFrame(s).E))
     }
+  })
+  it('transistor: the line of E also shows j·R in the neutral collector, like the readout', () => {
+    for (const type of ['npn', 'pnp'] as const) {
+      const f = bipolarFrame(evaluateBipolar({ ...BIPOLAR_INITIAL, type, UBE: 0.6, UCE: -1 }, C))
+      const line = fieldCurve(f)
+      const i = Math.round(0.9 * (f.u.length - 1))
+      expect(Math.abs(f.E[i])).toBeGreaterThan(500)
+      expect(line.v[line.u.indexOf(f.u[i])]).toBe(f.E[i])
+      expect(monotonic(line.u)).toBe(true)
+    }
+  })
+  it('transistor: equal currents have equal widths, so at U_CE = 0 ④ balances ①', () => {
+    const s = evaluateBipolar({ ...BIPOLAR_INITIAL, UBE: 0.86, UCE: 0 }, C)
+    const { one, four } = currentParts(s).parts
+    expectRel(one, four, 0.1)
+    const H = 290
+    const ends: number[] = []
+    const ctx = new Proxy({} as CanvasRenderingContext2D, {
+      get: (_o, k) => (k === 'measureText' ? () => ({ width: 7 }) : (x: number, y: number) => void (k === 'lineTo' && x === 900 && ends.push(y))),
+      set: () => true,
+    })
+    bipolarUI.drawLens({ ctx, pal: names, W: 900, H, frame: bipolarFrame(s), dots: [], shadows: [], lens: 'currents', readhead: null } as never, s)
+    expectRel(ends[1] - ends[0], ends[2] - 0.8 * H, 0.1)
   })
   it('the blocks stay in ascending order, even when the base is punched through', () => {
     for (const p of [{ WB: 0.05e-4, NB: 1e15, UCE: 40 }, { WB: 0.05e-4, NB: 1e15, UBE: -2, UCE: 5 }, { WB: 0.3e-4, NB: 1e16, UCE: 40 }]) {

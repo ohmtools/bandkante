@@ -258,26 +258,29 @@ export type FieldScene = LensBase & {
 
 type Curve = { u: Float64Array; v: Float64Array }
 
-/** E as a polyline over the blocks of space charge: the peak at the junction is exactly |E|max */
-function fieldCurve(f: Frame): Curve {
+/** E as a polyline: over the blocks of space charge, where the peak at the junction is exactly |E|max, and in the neutral regions between them as on the grid (0 without j·R) */
+export function fieldCurve(f: Frame): Curve {
   if (!f.blocks) return { u: f.u, v: f.E }
-  const u = [0]
-  const v = [0]
+  const u: number[] = []
+  const v: number[] = []
   const put = (uu: number, vv: number) => {
     u.push(uu)
     v.push(vv)
   }
+  let end = 0
+  const neutral = (to: number) => {
+    const inside = Array.from(f.u.keys()).filter((i) => f.u[i] > end + 1e-9 && f.u[i] < to - 1e-9)
+    put(end, inside.length ? f.E[inside[0]] : 0)
+    for (const i of inside) put(f.u[i], f.E[i])
+    put(to, inside.length ? f.E[inside[inside.length - 1]] : 0)
+  }
   for (const b of f.blocks) {
-    // no field in the neutral region between two blocks
-    if (b.u0 > u[u.length - 1] + 1e-9) {
-      put(u[u.length - 1], 0)
-      put(b.u0, 0)
-    }
+    if (b.u0 > end + 1e-9) neutral(b.u0)
     put(b.u0, b.E0)
     put(b.u1, b.E1)
+    end = b.u1
   }
-  put(u[u.length - 1], 0)
-  put(1, 0)
+  if (end < 1 - 1e-9) neutral(1)
   return { u: Float64Array.from(u), v: Float64Array.from(v) }
 }
 
@@ -521,12 +524,13 @@ export function drawCurrents(ctx: CanvasRenderingContext2D, pal: Palette, sc: Cu
   ctx.clearRect(0, 0, W, H)
   frameEdges(ctx, pal, sc)
   const yMid = H * 0.42
-  const scale = (H * 0.5) / Math.max(1e-9, sc.parts.one + sc.parts.two + sc.parts.three, sc.parts.four)
   const roomBelow = H * 0.18
+  // one scale for all four, else equal currents would look unequal
+  const scale = Math.min((H * 0.5) / Math.max(1e-9, sc.parts.one + sc.parts.two + sc.parts.three), roomBelow / Math.max(1e-9, sc.parts.two, sc.parts.four))
   const t1 = Math.max(3, sc.parts.one * scale)
-  const t2 = Math.min(roomBelow, Math.max(3, sc.parts.two * scale))
+  const t2 = Math.max(3, sc.parts.two * scale)
   const t3 = Math.max(3, sc.parts.three * scale)
-  const t4 = Math.min(roomBelow, Math.max(3, sc.parts.four * scale))
+  const t4 = Math.max(3, sc.parts.four * scale)
   const rev = !!sc.reversed
   const [b0, b1] = (rev ? [1 - sc.base[1], 1 - sc.base[0]] : sc.base).map((u) => u * W)
   const bm = (b0 + b1) / 2

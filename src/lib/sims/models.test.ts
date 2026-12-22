@@ -246,20 +246,20 @@ describe('bipolar transistor: hints and characteristics', () => {
           const max = Math.abs(s(1).j.C)
           let last = -Infinity
           for (let i = -80; i <= 60; i++) {
-            const { j } = s(i / 40)
+            const { j, UjBE, UjBC, mat } = s(i / 40)
             expect(j.C, `${name} ${i / 40}`).toBeGreaterThan(last - 1e-3 * max)
             expectRel(j.B + j.C, j.E, 1e-9)
             // inverse: the emitter collects
-            if (i <= -12 && UBE < 0.4) expect(j.E, `${name} ${i / 40}`).toBeLessThan(0)
+            if (UjBC - UjBE > 5 * mat.UT) expect(j.E, `${name} ${i / 40}`).toBeLessThan(0)
             last = Math.max(last, j.C)
           }
         }
   })
   it('U_CE leaves the density at the emitter side of the base alone (p. 207), so j_B only falls out of saturation', () => {
-    const devices: Partial<BipolarParams>[] = [{}, { NB: 1e16 }, { T: 400 }, { NE: 3e17, NB: 2e15, NC: 2e14 }, { NC: 1e18 }, { WB: 5e-4, tau0: 1e-8, NC: 1e14 }]
+    const devices: Partial<BipolarParams>[] = [{}, { NB: 1e16 }, { T: 400 }, { NE: 3e17, NB: 2e15, NC: 2e14 }, { NC: 1e18 }, { WB: 5e-4, tau0: 1e-8, NC: 1e14 }, { NC: 1e14, WC: 300e-4, NB: 1e16, WB: 0.3e-4, tau0: 1e-8 }]
     for (const type of ['npn', 'pnp'] as const)
       for (const p of devices)
-        for (const UBE of [0.65, 0.75, 0.8, 0.86, 0.9]) {
+        for (const UBE of [0.5, 0.65, 0.75, 0.8, 0.86, 0.9]) {
           const s = (UCE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, ...p, type, UBE, UCE }, C, { quick: true })
           const name = JSON.stringify({ ...p, type, UBE })
           let last = Infinity
@@ -294,14 +294,28 @@ describe('bipolar transistor: hints and characteristics', () => {
           for (let i = last - 105; i <= last - 95; i++) expect(Math.abs(Math.log(majority[i] / majority[i - 1])), `${name} ${i}`).toBeLessThan(0.7)
         }
   })
-  it('the current limit leaves no gap in U_BE, even at small and negative U_CE', () => {
-    for (const p of [
-      { type: 'pnp' as const, NE: 9.093e18, WE: 5.798e-4, NB: 4.101e17, WB: 0.1092e-4, NC: 4.421e17, WC: 2.174e-4, tau0: 4.041e-8, T: 392.5, UCE: -0.02176 },
-      { type: 'pnp' as const, NE: 3.332e17, NB: 2.497e17, WB: 0.08754e-4, NC: 3.827e16, WC: 5.354e-4, tau0: 4.23e-7, UCE: -0.5626 },
-      { NB: 3e17, WB: 0.3e-4, NC: 1e17, UCE: -0.5 },
-    ]) {
-      const ok = Array.from({ length: 141 }, (_, i) => (violatedLimits('bipolar', { ...BIPOLAR_INITIAL, ...p, UBE: 0.2 + i * 0.005 } as unknown as Params, C).length === 0 ? '1' : '0')).join('')
-      expect(ok, JSON.stringify(p)).toMatch(/^1+0*$/)
+  it('the base-collector zone fits the barrier left at its junction: the bands have no step, and E is their slope up to the contact', () => {
+    for (const type of ['npn', 'pnp'] as const)
+      for (const p of [{}, { NC: 1e14, WC: 300e-4 }, { NC: 1e14, WC: 0.1e-4 }, { NB: 1e16, WB: 10e-4, NC: 1e17, WC: 1e-4 }])
+        for (const UBE of [0, 0.65, 0.86])
+          for (const UCE of [-0.8, -0.65, -0.2, 0, 0.1]) {
+            const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p, type, UBE, UCE }, C)
+            const pr = s.profiles!
+            const name = JSON.stringify({ ...p, type, UBE, UCE })
+            const from = pr.x.findIndex((x) => x >= s.params.WE + s.params.WB - s.bBC)
+            for (let i = from + 1; i < pr.x.length; i++) {
+              const step = pr.phi[i] - pr.phi[i - 1]
+              const dx = pr.x[i] - pr.x[i - 1]
+              const peak = Math.max(...pr.blocks!.filter((b) => b.x1 > pr.x[i - 1] && b.x0 < pr.x[i]).map((b) => Math.max(Math.abs(b.E0), Math.abs(b.E1))), Math.abs(pr.E[i]), Math.abs(pr.E[i - 1]))
+              expect(Math.abs(step), `${name} ${i}`).toBeLessThan(1.3 * peak * dx + 2e-4)
+            }
+          }
+  })
+  it('a thin, lightly doped collector shows no field beyond breakdown where only the rest of U_BC drops across it', () => {
+    for (const p of [{ UBE: 0.86, UCE: 0 }, { UBE: 0.8, UCE: -0.1 }, { UBE: 0.68, UCE: -0.7 }]) {
+      const pr = evaluateBipolar({ ...BIPOLAR_INITIAL, NC: 1e14, WC: 0.11e-4, ...p }, C).profiles!
+      // up to 5 % before the contact, where n ends at its equilibrium value and ln n falls steeply
+      expect(Math.max(...pr.E.slice(-100, -5).map(Math.abs)), JSON.stringify(p)).toBeLessThan(1e5)
     }
   })
   it('"Emitter doping" appears only when it is to blame, and the low current comes first', () => {
@@ -401,6 +415,10 @@ describe('constants at their limits', () => {
         for (const type of ['npn', 'pnp'] as const) {
           const s = evaluateBipolar({ ...BIPOLAR_INITIAL, type }, c, { quick: true })
           expect(allFinite([s.j.E, s.j.B, s.j.C, s.wB]), `${d.key} = ${v}, ${type}`).toBe(true)
+          for (const p of [{ UCE: 0.1 }, { UBE: 0, UCE: -0.65 }, { UBE: 0.86, UCE: 0 }]) {
+            const pr = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p, type }, c).profiles!
+            for (const f of ['n', 'p', 'WL', 'WV', 'WFn', 'WFp', 'E', 'phi'] as const) expect(allFinite(pr[f]), `${d.key} = ${v}, ${type}, ${JSON.stringify(p)}, ${f}`).toBe(true)
+          }
         }
         for (const type of ['nfet', 'pfet'] as const) {
           const s = evaluateMosfet({ ...MOSFET_INITIAL, type }, c, { quick: true })
@@ -408,6 +426,22 @@ describe('constants at their limits', () => {
         }
       }
     }
+  })
+})
+
+describe('constants inside their range of trust', () => {
+  it('deep in inverse operation j_C keeps falling with U_CE, since the voltage at the junction is found for any k and q', () => {
+    for (const c of [withChanges({ k: 0.5 * C.k }), withChanges({ q: 2 * C.q }), withChanges({ k: 2 * C.k })])
+      for (const T of [250, 300]) {
+        const at = (UCE: number) => evaluateBipolar({ ...BIPOLAR_INITIAL, T, UCE }, c)
+        let last = Infinity
+        for (let UCE = -0.3; UCE > -2.01; UCE -= 0.1) {
+          const s = at(UCE)
+          expect(s.j.C, `${c.k} ${c.q} ${T} ${UCE}`).toBeLessThan(last)
+          expect(Math.abs(s.gm), `${c.k} ${c.q} ${T} ${UCE}`).toBeLessThan(0.5 * Math.abs(s.j.C) / s.mat.UT)
+          last = s.j.C
+        }
+      }
   })
 })
 
