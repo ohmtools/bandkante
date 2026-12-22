@@ -142,7 +142,7 @@ export const crystalUI: SimUI<CrystalState> = {
     for (let T = 50; T <= 800; T += 5) {
       const st = evaluateCrystal({ ...prm, T, light: 0, U: 0 }, c, { quick: true })
       const det = detectCrystal(st, c)
-      if (Number.isNaN(freezeEnd) && st.ionized >= cv(c, 'thFreeze')) freezeEnd = T
+      if (Number.isNaN(freezeEnd) && det.case !== 'freezeout' && det.case !== 'intrinsic') freezeEnd = T
       if (Number.isNaN(intrinsic) && det.case === 'intrinsic') intrinsic = T
     }
     if (freezeEnd > 50) out.push({ key: 'freezeEnd', at: freezeEnd, label: m.marks.freezeEnd })

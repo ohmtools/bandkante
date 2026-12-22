@@ -261,7 +261,8 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
   else if (both && diff < cv(c, 'thCompRel') * (prm.ND + prm.NA) && prm.ND + prm.NA > cv(c, 'thCompNi') * ni)
     eqCase = 'compensation'
   else if (ni > cv(c, 'thIntrinsic') * diff) eqCase = 'intrinsic'
-  else if (s.ionized < cv(c, 'thFreeze')) eqCase = 'freezeout'
+  // n − p = N_D⁺ − N_A⁻ (neutrality): with both dopings the share of ionised donors never falls below N_A/N_D
+  else if (Math.abs(s.eq.n - s.eq.p) < cv(c, 'thFreeze') * diff) eqCase = 'freezeout'
   else eqCase = 'exhaustion'
 
   const hints: string[] = []

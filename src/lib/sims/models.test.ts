@@ -524,6 +524,29 @@ describe('semiconductor with light and voltage', () => {
   })
 })
 
+describe('semiconductor: freeze-out with both dopings', () => {
+  const at = (o: Partial<CrystalParams>) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C)
+  const caseOf = (o: Partial<CrystalParams>) => detectCrystal(at(o), C).case
+  it('the carriers count, not the donors, some of which stay ionised through the acceptors at any temperature', () => {
+    for (const [ND, NA] of [[1e17, 8e16], [8e16, 1e17]]) {
+      const cold = at({ ND, NA, T: 70 })
+      expect(cold.ionized).toBeGreaterThan(0.8)
+      expect(Math.max(cold.eq.n, cold.eq.p)).toBeLessThan(0.4 * 2e16)
+      expect(caseOf({ ND, NA, T: 70 })).toBe('freezeout')
+      expect(caseOf({ ND, NA, T: 300 })).toBe('exhaustion')
+      const end = crystalUI.marks(cold, C, 'T').find((k) => k.key === 'freezeEnd')!.at
+      expect(caseOf({ ND, NA, T: end - 5 })).toBe('freezeout')
+      expect(caseOf({ ND, NA, T: end })).toBe('exhaustion')
+    }
+  })
+  it('full compensation stays compensation in the cold and has no end of freeze-out', () => {
+    for (const NA of [1e16, 0.999e16]) {
+      expect(caseOf({ ND: 1e16, NA, T: 50 })).toBe('compensation')
+      expect(crystalUI.marks(at({ ND: 1e16, NA }), C, 'T').map((k) => k.key)).not.toContain('freezeEnd')
+    }
+  })
+})
+
 describe('semiconductor: hint about the minorities', () => {
   const hints = (p: Partial<CrystalParams>) => runners.crystal.detect({ ...CRYSTAL_INITIAL, ...p }).hints
   it('appears only when they really are far below n_i', () => {
