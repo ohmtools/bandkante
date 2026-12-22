@@ -1225,7 +1225,8 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       aria-valuemax={100}
       className={cn(
         'absolute top-1/2 h-[min(2.75rem,44px)] w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
-        h.strong ? 'after:bg-foreground' : 'after:bg-ring',
+        // In a low device its bar begins below the name of the effect, which sits above the base.
+        h.strong ? 'after:top-[max(0px,2.125rem+min(1.375rem,22px)-50cqh)] after:bg-foreground' : 'after:bg-ring',
         // With forced colours the browser takes the background away, and the bar is nothing else.
         'forced-colors:after:bg-[CanvasText]',
         'pointer-coarse:w-[min(2.75rem,44px)] [@container(height<1.25rem)]:hidden',

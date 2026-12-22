@@ -134,7 +134,8 @@ those files.
 - Handles at region edges (at least 44px tall) change the logarithmic value
   and move the edge only by a hint; at both ends of the device outwards widens
   the region, inwards narrows it; the transistor's base handle is
-  highlighted and moves the base visibly, so a long base looks long. With a
+  highlighted and moves the base visibly, so a long base looks long; in a low
+  device its bar begins below the name of the effect, the area to grab stays. With a
   finger (`pointer-coarse:`) a handle is 44px wide; one at the outer end of
   the device lies wholly inside it, its line on the outer side.
 - **No swipe from the screen edge.** Safari and Chrome on phones and tablets
