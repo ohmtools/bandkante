@@ -50,7 +50,7 @@ function sup(n: number): string {
 
 /**
  * Diagramm der Messung als SVG: Achsen mit Werten, Kurven, der Arbeitspunkt als roter Punkt mit
- * gestrichelter Linie zur Achse, Schatten grau. Die Beschreibung mit den aktuellen Werten steht für
+ * gestrichelter Linie zur Achse, Schatten in ihrer Farbe (gestrichelt, was auch sonst gestrichelt ist). Die Beschreibung mit den aktuellen Werten steht für
  * Screenreader daneben.
  */
 /** Ein Schatten im Diagramm: seine Kurven in seiner Farbe (CSS) */
@@ -212,7 +212,7 @@ export function Chart({ spec, shadows = [], height = 190, className }: { spec: C
           {shadows.map((sh, k) => (
             <g key={`s${k}`}>
               {sh.spec.series.map((s, i) => (
-                <path key={i} d={path(s)} fill="none" stroke={sh.color} strokeWidth={1.5} opacity={s.color === 'ring' ? 0.5 : 1} />
+                <path key={i} d={path(s)} fill="none" stroke={sh.color} strokeWidth={1.5} strokeDasharray={s.dashed ? '4 3' : undefined} opacity={s.color === 'ring' ? 0.5 : 1} />
               ))}
             </g>
           ))}

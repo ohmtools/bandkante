@@ -213,7 +213,8 @@ those files.
   hovering shows the same values. In the MOSFET the cut is the read head.
 - Shadows: "Shadow" freezes the current settings (parameters and changed
   constants) as a new shadow; its curves lie under lens and chart as thin
-  lines (1.5px) in its colour, its operating point as a dot. Never two with
+  lines (1.5px) in its colour, dashed where the chart's own curve is dashed
+  (U_DSsat, n_i), its operating point as a dot. Never two with
   the same settings (the button is greyed out then and a tap says so), at most
   six. The chevron beside it opens the list: per shadow a colour dot (tap:
   the seven colours grey `ring`, teal, green, amber, violet, blue, orange from

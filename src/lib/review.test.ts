@@ -1289,6 +1289,17 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
       Y.forEach((y, i) => expect(y >= top && y <= top + height, `${log} ${i} ${y}`).toBe(i === 0 || (!log && i > 2)))
     }
   })
+  it('Schatten: gestrichelt, was auch sonst gestrichelt ist (U_DSsat, n_i), sonst durchgezogen', () => {
+    const mos = at({ UGS: 0.8 })
+    const cr = evaluateCrystal({ ...CRYSTAL_INITIAL, ND: 1e14 }, C)
+    for (const spec of [mosfetUI.chart('output', mos, mos.params as never, C, { log: false }), crystalUI.chart('densityT', cr, cr.params as never, C, { log: true })]) {
+      const html = renderToStaticMarkup(createElement(Chart, { spec, shadows: [{ spec, color: 'teal' }] }))
+      const drawn = [...html.matchAll(/<path [^>]*stroke="teal"[^>]*>/g)].map((x) => x[0].includes('stroke-dasharray="4 3"'))
+      expect(drawn).toEqual(spec.series.map((x) => !!x.dashed))
+      expect(drawn).toContain(true)
+      expect(drawn).toContain(false)
+    }
+  })
   it('Hilfslinien: nur in der Fläche, was außerhalb liegt steht darunter; der Text liegt über den Kurven', () => {
     const show = (p: Record<string, unknown>) => {
       const s = evaluateBipolar({ ...BIPOLAR_INITIAL, ...p }, C)
