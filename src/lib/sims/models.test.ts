@@ -13,6 +13,7 @@ import { violatedLimits } from '@/lib/limits'
 import type { Params } from '@/lib/models'
 import { diffusionSteady } from '@/lib/physics/diffusion'
 import { allFinite } from '@/lib/physics/numeric'
+import { mobility } from '@/lib/physics/semiconductor'
 import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, detectCrystal, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, detectJunction, evaluateJunction, neutralExcess, type JunctionParams } from '@/lib/sims/junction'
@@ -521,6 +522,22 @@ describe('semiconductor with light and voltage', () => {
       expectRel(jn(u), jn(0.01), 0.01)
       expectRel(jn(1 - u), jn(0.99), 0.01)
     }
+  })
+})
+
+describe('semiconductor: hint "who scatters"', () => {
+  const at = (o: Partial<CrystalParams>) => evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C)
+  it('follows the mobility of the carriers that carry the current, holes in a p semiconductor', () => {
+    const scatters = (o: Partial<CrystalParams>) => detectCrystal(at(o), C).hints.includes('scattering')
+    const rises = (o: { material: CrystalParams['material']; T: number }, k: 'n' | 'p', N: number) => mobility(C, o.material, k, N, o.T + 5) > mobility(C, o.material, k, N, o.T - 5)
+    const si = { material: 'Si' as const, T: 300 }
+    expect([rises(si, 'n', 1e18), rises(si, 'p', 1e18)]).toEqual([true, false])
+    expect(scatters({ ...si, ND: 0, NA: 1e18 })).toBe(false)
+    expect(scatters({ ...si, ND: 1e18, NA: 0 })).toBe(true)
+    const gan = { material: 'GaN' as const, T: 350 }
+    expect([rises(gan, 'n', 1e18), rises(gan, 'p', 1e18)]).toEqual([false, true])
+    expect(scatters({ ...gan, ND: 0, NA: 1e18 })).toBe(true)
+    expect(scatters({ ...gan, ND: 1e18, NA: 0 })).toBe(false)
   })
 })
 

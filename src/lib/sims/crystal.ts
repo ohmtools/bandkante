@@ -294,7 +294,8 @@ export function detectCrystal(s: CrystalState, c: Constants): { case: string; hi
     const b = crystalAtT(prm, c, prm.T + dT)
     hints.push(b.sigma < a.sigma ? 'ptc' : 'ntc')
     const N = prm.ND + prm.NA
-    if (mobility(c, prm.material, 'n', N, prm.T + dT) > mobility(c, prm.material, 'n', N, prm.T - dT)) hints.push('scattering')
+    const carrier = s.eq.p * s.mup > s.eq.n * s.mun ? 'p' : 'n'
+    if (mobility(c, prm.material, carrier, N, prm.T + dT) > mobility(c, prm.material, carrier, N, prm.T - dT)) hints.push('scattering')
     if (prm.T < cv(c, 'thFermiEdge')) hints.push('fermiEdge')
   }
   return { case: key, hints }
