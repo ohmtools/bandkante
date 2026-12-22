@@ -1,6 +1,6 @@
 import { densityAt, frameAt as fieldAt, lerpFrame, samePlaces, type Frame } from '@/lib/frame'
 import { interp } from '@/lib/physics/numeric'
-import { SNAP_POINTS, approach, snapAt, solvedAt, type Transient, type TransientStart } from '@/lib/transient'
+import { SNAP_POINTS, approach, excessOf, snapAt, solvedAt, withExcess, type Transient, type TransientStart } from '@/lib/transient'
 
 export type Process = {
   from: Frame
@@ -48,11 +48,6 @@ function equilibriumAt(p: Process, r: Region, k: number): { minor: number; net: 
   const lnNi = p.from.scalars.lnNi * (1 - k) + p.to.scalars.lnNi * k
   return { minor: minorOf(net / 2 + Math.hypot(net / 2, Math.exp(lnNi)), lnNi), net }
 }
-
-// The stored solution holds the excess over the final equilibrium; it is shown over the gliding one: injection and light
-// as a density, a deficit (reverse bias) as a share, or it would exceed what is there and W_F would drop by many eV
-const withExcess = (ex: number, minor: number, minor0: number) => (ex >= 0 ? minor + ex : minor * Math.max(0, 1 + ex / Math.max(minor0, 1e-300)))
-const excessOf = (density: number, minor: number, minor0: number) => (density >= minor ? density - minor : (density / minor - 1) * minor0)
 
 // With rising applied voltage the stored solution has the new edge density at once while the bands still glide, so W_Fp would
 // drop by q·ΔU: the shown density never runs ahead of the frame. Not for light, whose photocurrent lifts U_j a little over R_V
@@ -218,7 +213,8 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
     }
     snaps[r.key] = out
   }
-  return { snaps, j: shownScalar(p, 'j', tt), sigma: shownScalar(p, 'sigma', tt), uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined }
+  const [j, sigma, perUT, lnNi] = ['j', 'sigma', 'perUT', 'lnNi'].map((key) => shownScalar(p, key, tt))
+  return { snaps, j, sigma, uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined, perUT, lnNi }
 }
 
 // s runs from the depletion edge (0) to the contact (1). Clamped to the grid points inside, or the density of the depletion zone mixes in;
@@ -238,7 +234,8 @@ function startFromFrame(fr: Frame, regions: readonly Region[], j: number, uj?: n
     const shown = minorityIn(fr, r)
     snaps[r.key] = Float64Array.from({ length: SNAP_POINTS }, (_, k) => excessOf(shown(k / (SNAP_POINTS - 1)), minor, r.minor0))
   }
-  return { snaps, j, sigma: fr.scalars.sigma, uj }
+  const { sigma, perUT, lnNi } = fr.scalars
+  return { snaps, j, sigma, uj, perUT, lnNi }
 }
 
 /** the tolerance covers some self-heating */

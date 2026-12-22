@@ -431,26 +431,27 @@ describe('semiconductor at the intrinsic threshold', () => {
   })
 })
 
-describe('quasi-Fermi levels during a process', () => {
-  // as in sim-root; `cut`: the share of the first process at which the second replaces it
-  const chain = (ui: SimUI<unknown>, before: Params, changes: Params[], cut = 1) => {
-    const evalAt = (p: Params) => ui.evaluate({ ...ui.initial, ...p }, C)
-    let prm = before
-    let state = evalAt(prm)
-    let p = makeProcess(ui.frame(state), ui.frame(state), 0)
-    for (const change of changes) {
-      const t = cut * p.duration
-      const next = { ...prm, ...change }
-      const to = evalAt(next)
-      const params = (s: unknown) => (s as { params: Params }).params
-      const regions = ui.stored!.regions(to)
-      const tr = ui.stored!.needed(state, to) ? computeStored({ sim: ui.sim, from: params(state), to: params(to), constants: C, start: nextStart(p, t, ui.stored!.regions(state), regions) }) : null
-      p = makeProcess(shownFrame(p, t), ui.frame(to), Math.max(ui.tauMain(state), ui.tauMain(to)), tr ? { transient: tr, regions } : {})
-      prm = next
-      state = to
-    }
-    return p
+// as in sim-root; `cut`: the share of the first process at which the second replaces it
+const chain = (ui: SimUI<unknown>, before: Params, changes: Params[], cut = 1) => {
+  const evalAt = (p: Params) => ui.evaluate({ ...ui.initial, ...p }, C)
+  let prm = before
+  let state = evalAt(prm)
+  let p = makeProcess(ui.frame(state), ui.frame(state), 0)
+  for (const change of changes) {
+    const t = cut * p.duration
+    const next = { ...prm, ...change }
+    const to = evalAt(next)
+    const params = (s: unknown) => (s as { params: Params }).params
+    const regions = ui.stored!.regions(to)
+    const tr = ui.stored!.needed(state, to) ? computeStored({ sim: ui.sim, from: params(state), to: params(to), constants: C, start: nextStart(p, t, ui.stored!.regions(state), regions) }) : null
+    p = makeProcess(shownFrame(p, t), ui.frame(to), Math.max(ui.tauMain(state), ui.tauMain(to)), tr ? { transient: tr, regions } : {})
+    prm = next
+    state = to
   }
+  return p
+}
+
+describe('quasi-Fermi levels during a process', () => {
   const pn = junctionUI as SimUI<unknown>
   const bar = crystalUI as SimUI<unknown>
   const cases: [string, SimUI<unknown>, Params, Params[], number?][] = [
@@ -479,6 +480,76 @@ describe('quasi-Fermi levels during a process', () => {
         }
       }
     })
+})
+
+describe('temperature or lifetime change together with voltage or light', () => {
+  const pn = junctionUI as SimUI<unknown>
+  const currents = (p: ReturnType<typeof chain>) => Array.from({ length: 401 }, (_, i) => shownScalar(p, 'j', (i / 400) ** 2 * p.duration))
+  const smooth: [string, Params, Params[], number?][] = [
+    ['warmer, light on', { U: 0.4 }, [{ T: 400, light: 0.3 }]],
+    ['colder, light on', { U: 0.4, T: 400 }, [{ T: 300, light: 0.3 }]],
+    ['warmer, light off', { U: 0.4, light: 0.3 }, [{ T: 400, light: 0 }]],
+    ['colder, light off', { U: 0.4, T: 400, light: 0.3 }, [{ T: 300, light: 0 }]],
+    ['warmer, 10 mV more', { U: 0.4 }, [{ T: 400, U: 0.41 }]],
+    ['colder, further into reverse bias', { U: -5, T: 450 }, [{ T: 300, U: -6 }]],
+    ['GaAs, warmer, light on', { material: 'GaAs', ND: 1e16, U: 1 }, [{ T: 400, light: 0.3 }]],
+    ['shorter lifetime, light on', { U: 0.4 }, [{ tau0: 1e-8, light: 0.3 }]],
+    ['shorter lifetime, colder, light on', { U: 0.49, T: 400, tau0: 1e-4, NA: 1e15, ND: 1e16 }, [{ T: 250, tau0: 1e-6, light: 0.3 }]],
+    ['still getting warmer, then light on', { U: 0.4 }, [{ T: 400 }, { light: 0.3 }], 0.03],
+    ['still getting warmer with more light, then back', { U: 0.4 }, [{ T: 400, light: 0.3 }, { T: 300, light: 0 }], 0.05],
+  ]
+  it.each(smooth)('the current glides from the one state to the other (%s)', (_, before, changes, cut) => {
+    const p = chain(pn, before, changes, cut)
+    expect(p.transient).not.toBeNull()
+    const j = currents(p)
+    const [a, b] = [p.from.scalars.j, p.to.scalars.j]
+    const span = Math.abs(b - a)
+    expectRel(j[0], a, 1e-9)
+    expect(Math.abs(shownScalar(p, 'j', 0.001 * p.duration) - a)).toBeLessThan(0.4 * span)
+    expect(Math.min(...j)).toBeGreaterThan(Math.min(a, b) - 0.2 * span)
+    expect(Math.max(...j)).toBeLessThan(Math.max(a, b) + 0.2 * span)
+  })
+  it('a voltage step has the peak it has without them', () => {
+    const peak = (p: ReturnType<typeof chain>) => Math.max(...currents(p))
+    expect(peak(chain(pn, { U: 0.4 }, [{ T: 400, U: 0.6 }]))).toBeLessThan(1.1 * peak(chain(pn, { U: 0.4 }, [{ U: 0.6 }])))
+  })
+  it.each([
+    ['warmer', { U: 0.6 }, [{ T: 400, U: -5 }]],
+    ['colder', { U: 0.6, T: 400 }, [{ T: 300, U: -5 }]],
+    ['GaAs, warmer', { material: 'GaAs', ND: 1e16, U: 1.3 }, [{ T: 400, U: -5 }]],
+    ['shorter lifetime, colder', { U: 0.6, T: 400 }, [{ T: 300, tau0: 1e-7, U: -5 }]],
+    ['colder in the middle of the storage phase', { U: 0.6, T: 400 }, [{ U: -5 }, { T: 300, U: -6 }], 0.03],
+    ['still getting warmer in forward bias', { U: -5 }, [{ T: 400, U: 0.6 }, { T: 300, U: -6 }], 0.3],
+  ] as [string, Params, Params[], number?][])('stored charge flows off with j_R, and only the time changes the temperature (%s)', (_, before, changes, cut) => {
+    const p = chain(pn, before, changes, cut)
+    const { ts, jR } = p.transient!
+    expect(ts).toBeGreaterThan(0)
+    expect(ts).toBeLessThan(0.5 * p.duration)
+    if (ts > 0.01 * p.duration) expectRel(shownScalar(p, 'j', 0.9 * ts), -jR, 1e-3)
+    const after = currents(p).filter((_, i) => (i / 400) ** 2 * p.duration > ts)
+    expect(Math.min(...after)).toBeGreaterThanOrEqual(-jR * (1 + 1e-6))
+    after.slice(1).forEach((j, i) => expect(j).toBeGreaterThan(after[i] - 1e-3 * jR))
+    const warmth = (t: number) => (shownScalar(p, 'perUT', t) - p.from.scalars.perUT) / (p.to.scalars.perUT - p.from.scalars.perUT)
+    expect(warmth(1.05 * ts)).toBeLessThan(0.3)
+  })
+  it.each([
+    [{ U: 0.4 }, { T: 400, light: 0.3 }],
+    [{ U: 0.4, T: 400 }, { T: 300, light: 0.3 }],
+    [{ U: 0.6 }, { T: 400, U: 0.59 }],
+    [{ U: 0.6, T: 400 }, { T: 300, U: 0.61 }],
+  ] as Params[][])('the density at the edge of the depletion zone does not run ahead of the bands (%j → %j)', (before, change) => {
+    const p = chain(pn, before, [change])
+    const shown = shownFrame(p, 0.001 * p.duration)
+    const i = Math.ceil(shown.zones[2].u0 * (shown.u.length - 1)) + 1
+    expect(Math.abs(Math.log(shown.p[i] / p.from.p[i]) / Math.log(p.to.p[i] / p.from.p[i]))).toBeLessThan(0.15)
+  })
+  it('a hundredth of a kelvin changes nothing', () => {
+    for (const [before, change] of [[{ U: 0.5 }, { U: 0.4 }], [{ U: 0.4 }, { light: 0.3 }], [{ U: 0.6 }, { U: -5 }], [{ U: 0 }, { U: 0.5 }]] as Params[][]) {
+      const [a, b] = [change, { ...change, T: 300.01 }].map((c) => currents(chain(pn, before, [c])))
+      const top = Math.max(...a.map(Math.abs))
+      a.forEach((j, i) => expect(Math.abs(b[i] - j)).toBeLessThan(0.02 * top))
+    }
+  })
 })
 
 describe('when the voltage at the junction rises', () => {

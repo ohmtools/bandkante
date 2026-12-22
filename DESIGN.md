@@ -311,8 +311,10 @@ in I_D stands instead.
   The solution also gives the junction voltage over time, and bands and the
   depletion zone follow it: during the storage time the junction stays forward
   biased. When the voltage rises, the density never runs ahead of the gliding
-  bands, or the quasi-Fermi levels would plunge out of the picture. The map is
-  computed in a worker too.
+  bands, or the quasi-Fermi levels would plunge out of the picture. When
+  temperature or lifetime change with voltage or light (a shadow, a preset),
+  voltage and light act at once at the temperature shown; densities and current
+  then glide to the new one with the bands. The map is computed in a worker too.
 - The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds
   slow motion (1 : 10¹³ … 1 : 1 in steps 1, 2, 5), step size (0.01 … 1 s on
