@@ -244,10 +244,12 @@ function sameEquilibrium(a: readonly Region[], b: readonly Region[]): boolean {
 }
 
 /** Start of the next stored solution, so that its first frame is the shown one; undefined: the steady state before. The exact excess only holds over the same
- * equilibrium, else it is read from the frame. `basis`: regions the exact start belongs to; `waiting`: a pending job, the picture stands where that one began. */
-export function nextStart(p: Process, t: number, basis: readonly Region[], regions: readonly Region[], waiting?: { start: TransientStart | undefined }): TransientStart | undefined {
+ * equilibrium, else it is read from the frame. `basis`: regions the exact start belongs to; `waiting`: a pending job, the picture stands where that one began;
+ * `sameConstants`: the constants have not changed since the steady state before, which the solution evaluates with the new ones. */
+export function nextStart(p: Process, t: number, basis: readonly Region[], regions: readonly Region[], waiting?: { start: TransientStart | undefined }, sameConstants = true): TransientStart | undefined {
   const running = !waiting && p.duration > 0 && t < p.duration
-  const same = sameEquilibrium(running && p.transient ? p.regions : basis, regions)
+  const solving = running && !!p.transient
+  const same = (solving || sameConstants) && sameEquilibrium(solving ? p.regions : basis, regions)
   if (same && waiting) return waiting.start
   if (same && !running) return undefined
   if (same && p.transient) return transientStart(p, t)

@@ -111,7 +111,7 @@ export function SimRoot(props: Props) {
   const proc = useRef<Process>(makeProcess(target, target, 0))
   const prev = useRef<{ state: unknown; params: Params } | null>(null)
   const anchored = useRef<Anchored>(reanchor(null, plan, 0))
-  const settled = useRef<{ state: unknown; params: Params }>({ state, params })
+  const settled = useRef({ state, params, constants })
   const pendingJob = useRef(NO_JOB)
   const pendingStart = useRef<TransientStart | undefined>(undefined)
   const alive = useRef(true)
@@ -157,9 +157,9 @@ export function SimRoot(props: Props) {
       // p.state), the picture stands where that job was to begin.
       const waiting = pendingJob.current !== NO_JOB
       const regions = stored.regions(state)
-      const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined)
+      const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined, settled.current.constants === constants)
       pendingStart.current = start
-      const to = { state, params }
+      const to = { state, params, constants }
       const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start }, (tr) => {
         if (!alive.current || pendingJob.current !== id) return
         pendingJob.current = NO_JOB
@@ -174,7 +174,7 @@ export function SimRoot(props: Props) {
     } else {
       pendingJob.current = NO_JOB
       pendingStart.current = undefined
-      settled.current = { state, params }
+      settled.current = { state, params, constants }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])

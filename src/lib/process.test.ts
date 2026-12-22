@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULTS as C } from '@/lib/constants'
+import { DEFAULTS as C, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame } from '@/lib/frame'
 import { home, layout, mostDots, reanchor, type Dot } from '@/lib/particles'
@@ -249,6 +249,26 @@ describe('a process starts from the picture shown, even if the equilibrium chang
     const other = nextStart(still, 0, regions({ U: 0.6 }), regions({ U: 0.7, T: 400 }), { start })
     expect(other).not.toBe(start)
     expect(other!.uj).toBeCloseTo(at({ U: 0.5 }).Uj, 9)
+  })
+  it.each([
+    [crystalUI, { U: 2, light: 0.5 }, { light: 0 }, { muMaxN_Si: 1120 }],
+    [crystalUI, { U: 2, light: 0.5 }, { light: 0 }, { muMaxP_Si: 384 }],
+    [junctionUI, { U: 0.5 }, { U: 0.6 }, { muMaxP_Si: 384 }],
+  ] as [SimUI<unknown>, Params, Params, Record<string, number>][])('also when the constants change with it, as by a shadow (%#)', (ui, before, change, changes) => {
+    const c = withChanges(changes)
+    const from = { ...ui.initial, ...before }
+    const to = { ...from, ...change }
+    const shown = ui.frame(ui.evaluate(from, C))
+    const still = makeProcess(shown, shown, 0)
+    const regions = ui.stored!.regions(ui.evaluate(to, c))
+    for (const waiting of [undefined, { start: undefined }]) {
+      const start = nextStart(still, 0, ui.stored!.regions(ui.evaluate(from, C)), regions, waiting, false)
+      const tr = computeStored({ sim: ui.sim, from, to, constants: c, start })!
+      const p = makeProcess(shown, ui.frame(ui.evaluate(to, c)), 1e-9, { transient: tr, regions })
+      expectRel(shownScalar(p, 'j', 0), shown.scalars.j, 1e-9)
+      const mid = Math.round(0.4 * shown.u.length)
+      expectRel(shownFrame(p, 0).p[mid], shown.p[mid], 0.05)
+    }
   })
   it('no storage phase when coming out of reverse bias, even if it gets colder', () => {
     expect(run(junctionUI as SimUI<unknown>, { U: -5, T: 450 }, null, { U: -1, T: 300 }).tr.ts).toBeNaN()
