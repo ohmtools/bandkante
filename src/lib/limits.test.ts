@@ -56,6 +56,20 @@ describe('limits of the controls', () => {
     expect(restrict('bipolar', prev, { UBE: 0.7 }, C).UBE).toBe(0.7)
   })
 
+  it('the oxide gets no thinner than j_max allows for the gate current, which the default constants never reach', () => {
+    const prev = { ...MOSFET_INITIAL, dox: 4e-7 }
+    const jG = (p: Params, k: typeof C) => evaluateMosfet(p as typeof MOSFET_INITIAL, k, { quick: true }).jG
+    const c = withChanges({ dox0: 3.6e-7 })
+    const got = restrict('mosfet', prev, { dox: 2e-7 }, c)
+    expect(violatedLimits('mosfet', { ...prev, dox: 2e-7 }, c)).toEqual(['current'])
+    expect(jG(got, c)).toBeLessThanOrEqual(c.jMax)
+    expect(jG(got, c)).toBeGreaterThan(0.9 * c.jMax)
+    for (let UGS = -3; UGS <= 3; UGS += 0.1) {
+      const p = { ...prev, dox: 2e-7, UGS }
+      if (allowed('mosfet', p, C)) expect(jG(p, C)).toBeLessThan(0.1 * C.jMax)
+    }
+  })
+
   it('with the limit exactly at 0 V the slider stops at 0 V, not just beside it', () => {
     for (const type of ['nfet', 'pfet']) {
       // U_BS − U_DS may reach 0.6 V

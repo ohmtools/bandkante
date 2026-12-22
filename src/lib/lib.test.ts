@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { modelWarnings, violated } from '@/lib/checks'
-import { DEFAULTS as C, DEFS, ORDERED, changed, trusted, valueWarnings, withChanges, withinLimits } from '@/lib/constants'
+import { DEF, DEFAULTS as C, DEFS, ORDERED, changed, trusted, valueWarnings, withChanges, withinLimits } from '@/lib/constants'
 import { formatTrim, parseNumber } from '@/lib/format'
 import { allFinite } from '@/lib/physics/numeric'
 import { headerRoom, pickTimeLevel, spread } from '@/lib/layout'
@@ -250,6 +250,14 @@ describe('constants', () => {
     expect(violated('junction', { ...JUNCTION_INITIAL, NA: Number.NaN }, C)).toContain('solver')
     const mw = modelWarnings('crystal', { ...CRYSTAL_INITIAL } as Record<string, unknown>, withChanges({ NL_Si: 1e15, q: 1.7e-19 }))
     expect(mw.find((x) => x.assumption === 'boltzmann')?.constants).toEqual(['NL_Si'])
+  })
+
+  it('an infinite gate current density, or one beyond j_max, warns like every other current density', () => {
+    const w = (p: object, ch: Record<string, number>) => modelWarnings('mosfet', { ...MOSFET_INITIAL, ...p }, withChanges(ch))
+    expect(evaluateMosfet(MOSFET_INITIAL, withChanges({ dox0: DEF.dox0.max }), { quick: true }).jG).toBe(Infinity)
+    expect(w({}, { dox0: DEF.dox0.max })).toEqual([{ assumption: 'solver', constants: ['dox0'] }])
+    // still inside its trusted range, 10¹¹⁵ A/cm²
+    expect(w({}, { dox0: DEF.dox0.trust[1] })).toEqual([{ assumption: 'limits', constants: ['dox0'] }])
   })
 
   it('constants within their trusted range that forbid even the initial state warn', () => {

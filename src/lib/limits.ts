@@ -66,7 +66,7 @@ export function limitsOfState(sim: Sim, params: Params, state: unknown, c: Const
           out.push('solver')
           break
         }
-        if (Math.abs(s.ID) > cv(c, 'IDmax') || Math.abs(s.IBD) > cv(c, 'IDmax')) out.push('current')
+        if (Math.abs(s.ID) > cv(c, 'IDmax') || Math.abs(s.IBD) > cv(c, 'IDmax') || s.jG > jMax) out.push('current')
         if (Math.abs(s.Eox) > cv(c, 'EoxBD')) out.push('oxide')
         // the script knows the substrate diodes only in reverse bias (p. 290–296)
         if (p.UBS - p.UDS > cv(c, 'thSubDiode') || p.UBS > cv(c, 'thSubDiode')) out.push('substrate')

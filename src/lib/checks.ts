@@ -59,7 +59,7 @@ export function violated(sim: Sim, params: Record<string, unknown>, c: Constants
       case 'mosfet': {
         const p = params as MosfetParams
         const s = evaluateMosfet(p, c, { quick: true })
-        if (!allFinite([s.ID, s.Uth, s.gm])) out.add('solver')
+        if (!allFinite([s.ID, s.Uth, s.gm, s.jG])) out.add('solver')
         if (s.mat.ni > 0.1 * p.NA) out.add('doping')
         if (p.NA > Math.exp(-3) * (p.type === 'pfet' ? s.mat.NL : s.mat.NV)) out.add('boltzmann')
         if (2 * s.phib < 4 * s.mat.UT) out.add('barrier')
