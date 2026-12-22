@@ -45,7 +45,9 @@ those files.
   button leaves out the real time of a process; below 1112px the tabs
   take the short names of the phone (as on phones sideways), also upright, so
   that they stay the same when an iPad is turned. It is one row in every frame,
-  also while a window is dragged narrower.
+  also while a window is dragged narrower; on a small phone sideways, or with a
+  large font there, the tabs that do not fit scroll in it, the picked one in
+  sight.
 - **The step buttons stay.** Where the time controls stand (header or bench)
   they give way by measurement, not at fixed widths (`timeWidths`,
   `pickTimeLevel` in `src/lib/layout.ts`): first the gauge and the chevron

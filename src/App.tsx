@@ -234,8 +234,6 @@ export default function App() {
     panels.show('measure')
   }
   const settingsArea = useArea()
-  // Unless wide, the settings are a page: an open panel would lie over it as a sheet or share the screen with it.
-  const covered = settingsArea.open && step !== 'wide'
 
   // The limits move with the constants. The wish is kept, so it returns after passing values while a
   // constant is typed (5, 50, 5000).
@@ -486,7 +484,7 @@ export default function App() {
           }
           panels={(runtime: SimRuntime) => (
             <>
-              <Panel open={isOpen('measure') && !covered} onClose={() => hidePanel('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('measure')} onClose={() => hidePanel('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MeasurementPanel
                   ui={ui}
                   state={runtime.state}
@@ -502,7 +500,7 @@ export default function App() {
                   transient={runtime.transient}
                 />
               </Panel>
-              <Panel open={isOpen('map') && !covered} onClose={() => hidePanel('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              <Panel open={isOpen('map')} onClose={() => hidePanel('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
               </Panel>
               <Panel open={isOpen('guide') && step === 'wide'} onClose={() => hidePanel('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>

@@ -27,11 +27,15 @@ function typing(): HTMLElement | null {
   return field ? a : null;
 }
 
-function fieldBox(): { top: number; bottom: number } | null {
+type Box = { top: number; bottom: number };
+
+// With its description, and alone for when the two do not fit together.
+function fieldBoxes(): Box[] {
   const field = typing();
   // A drawer stands above the keyboard on its own.
-  if (!field || field.closest('[data-slot="drawer-popup"]')) return null;
-  let { top, bottom } = field.getBoundingClientRect();
+  if (!field || field.closest('[data-slot="drawer-popup"]')) return [];
+  const alone = field.getBoundingClientRect();
+  let { top, bottom } = alone;
   for (const id of (field.getAttribute("aria-describedby") ?? "").split(/\s+/)) {
     const described = id ? document.getElementById(id) : null;
     if (!described) continue;
@@ -40,18 +44,22 @@ function fieldBox(): { top: number; bottom: number } | null {
     top = Math.min(top, r.top);
     bottom = Math.max(bottom, r.bottom);
   }
-  return { top: top + lift, bottom: bottom + lift };
+  return [{ top, bottom }, alone].map((box) => ({
+    top: box.top + lift,
+    bottom: box.bottom + lift,
+  }));
 }
 
 function update() {
   const viewport = window.visualViewport;
-  const box = fieldBox();
   let next = 0;
-  if (viewport && box && viewport.scale === 1) {
+  if (viewport && viewport.scale === 1) {
     const top = viewport.offsetTop + GAP;
     const bottom = viewport.offsetTop + viewport.height - GAP;
-    if (box.bottom > bottom && box.bottom - box.top <= bottom - top) {
-      next = Math.max(0, Math.min(box.bottom - bottom, box.top - top));
+    const covered = document.documentElement.clientHeight - viewport.offsetTop - viewport.height;
+    const box = fieldBoxes().find((one) => one.bottom - one.top <= bottom - top);
+    if (box && box.bottom > bottom) {
+      next = Math.max(0, Math.min(box.bottom - bottom, box.top - top, covered));
     }
   }
   next = Math.round(next);

@@ -1,6 +1,14 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-menu.tsx (copied by `ohmtools-design add`, do not edit)
-import { cloneElement, createContext, useContext, type ReactElement, type ReactNode } from "react";
+import {
+  cloneElement,
+  createContext,
+  useContext,
+  useId,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Check } from "lucide-react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,9 +23,14 @@ import {
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
-type MenuContext = { narrow: boolean; close: () => void; checks: boolean };
+type MenuContext = { narrow: boolean; open: boolean; close: () => void; checks: boolean };
 
-const Context = createContext<MenuContext>({ narrow: false, close: () => {}, checks: false });
+const Context = createContext<MenuContext>({
+  narrow: false,
+  open: false,
+  close: () => {},
+  checks: false,
+});
 
 export function ResponsiveMenu({
   trigger,
@@ -41,17 +54,25 @@ export function ResponsiveMenu({
   children: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  const id = useId();
   const [shown, setShown] = useOpenState(open, onOpenChange);
-  const context = { narrow, close: () => setShown(false), checks };
+  const context = { narrow, open: shown, close: () => setShown(false), checks };
 
   if (narrow) {
     return (
       <Context.Provider value={context}>
-        {cloneElement(trigger, {
-          "aria-haspopup": "dialog",
-          "aria-expanded": shown,
-          onClick: () => setShown(true),
-        })}
+        {cloneElement(
+          trigger,
+          mergeProps(
+            {
+              "data-trigger": id,
+              "aria-haspopup": "dialog",
+              "aria-expanded": shown,
+              onClick: () => setShown(true),
+            },
+            trigger.props,
+          ),
+        )}
         <PhoneDrawer
           open={shown}
           onOpenChange={setShown}
@@ -68,7 +89,7 @@ export function ResponsiveMenu({
   return (
     <Context.Provider value={context}>
       <DropdownMenu open={shown} onOpenChange={setShown}>
-        <DropdownMenuTrigger render={trigger} />
+        <DropdownMenuTrigger data-trigger={id} render={trigger} />
         <DropdownMenuContent align={align} aria-label={title} className={cn("w-auto", className)}>
           {children}
         </DropdownMenuContent>
@@ -92,7 +113,12 @@ export function ResponsiveMenuItem({
   icon?: ReactNode;
   children: ReactNode;
 }) {
-  const { narrow, close, checks } = useContext(Context);
+  const { narrow, open, close, checks } = useContext(Context);
+  const selectOnce = () => {
+    if (!open) return;
+    onSelect();
+    if (narrow) close();
+  };
   const lead = checks ? (
     checked ? (
       <Check data-icon="inline-start" />
@@ -114,10 +140,7 @@ export function ResponsiveMenuItem({
             "h-11 w-full justify-start px-2 font-normal",
             destructive && "text-destructive hover:text-destructive",
           )}
-          onClick={() => {
-            onSelect();
-            close();
-          }}
+          onClick={selectOnce}
         >
           {lead}
           {children}
@@ -130,7 +153,7 @@ export function ResponsiveMenuItem({
       variant={destructive ? "destructive" : "default"}
       disabled={disabled}
       aria-current={checked || undefined}
-      onClick={onSelect}
+      onClick={selectOnce}
     >
       {lead}
       {children}
@@ -152,11 +175,16 @@ export function ResponsiveMenuGroup({
   children: ReactNode;
 }) {
   const { narrow } = useContext(Context);
+  const labelId = useId();
   if (narrow) {
     return (
       <li>
-        <div className="px-2 pt-2 pb-1 text-xs text-muted-foreground">{label}</div>
-        <ul className="flex flex-col">{children}</ul>
+        <div id={labelId} className="px-2 pt-2 pb-1 text-xs text-muted-foreground">
+          {label}
+        </div>
+        <ul aria-labelledby={labelId} className="flex flex-col">
+          {children}
+        </ul>
       </li>
     );
   }

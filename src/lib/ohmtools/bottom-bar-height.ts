@@ -3,21 +3,22 @@
 const bars = new Set<HTMLElement>();
 let observer: ResizeObserver | undefined;
 
-function publish() {
+// Again whenever a page covers a bar or no longer does.
+export function publishBarHeight() {
   let height = 0;
-  for (const bar of bars) height += bar.offsetHeight;
+  for (const bar of bars) if (!bar.closest("[inert]")) height += bar.offsetHeight;
   document.documentElement.style.setProperty("--bottom-bar", `${height}px`);
 }
 
 export function bottomBar(element: HTMLElement | null) {
   if (!element) return;
-  observer ??= new ResizeObserver(publish);
+  observer ??= new ResizeObserver(publishBarHeight);
   bars.add(element);
   observer.observe(element, { box: "border-box" });
-  publish();
+  publishBarHeight();
   return () => {
     bars.delete(element);
     observer?.unobserve(element);
-    publish();
+    publishBarHeight();
   };
 }

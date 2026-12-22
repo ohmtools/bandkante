@@ -69,6 +69,8 @@ export function usePanels<Key extends string>({
 export type AreaState = {
   open: boolean;
   section: string | undefined;
+  // The person has gone to a section, or back to the list.
+  onSectionChange?: (key: string | undefined) => void;
   show: (how?: Change) => void;
   showSection: (key: string, how?: Change) => void;
   hide: (how?: Change) => void;
@@ -78,14 +80,17 @@ export type AreaState = {
 export function useArea(initial = false): AreaState {
   const [state, setState] = useState<{ open: boolean; section?: string }>({ open: initial });
   const set = (open: boolean, section: string | undefined, how?: Change) => {
-    const kind = open === state.open || currentStep() === "wide" ? null : open ? "forward" : "back";
+    const same = open === state.open && section === state.section;
+    const kind = same || currentStep() === "wide" ? null : open ? "forward" : "back";
     change(kind, () => setState({ open, section }), how);
   };
-  const show = (how?: Change) => set(true, undefined, how);
+  const keepsSection = state.open || currentStep() === "wide";
+  const show = (how?: Change) => set(true, keepsSection ? state.section : undefined, how);
   const hide = (how?: Change) => set(false, state.section, how);
   return {
     open: state.open,
     section: state.section,
+    onSectionChange: (section) => setState(({ open }) => ({ open, section })),
     show,
     showSection: (key, how) => set(true, key, how),
     hide,

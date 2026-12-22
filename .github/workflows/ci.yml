@@ -26,6 +26,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       # Pinned: a newer design changes the copies (`ohmtools-design add`)
-      - run: npx --yes github:ohmtools/design#34816c3 check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
+      - run: npx --yes github:ohmtools/design#b7585dd check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
       - run: npm test
       - run: npm run build

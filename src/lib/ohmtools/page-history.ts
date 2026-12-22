@@ -12,11 +12,12 @@ type Navigation = EventTarget & {
 
 // From the bottom up.
 const LAYERS = ["page", "sub", "dialog", "popup"] as const;
+const SUB = LAYERS.indexOf("sub");
 export type Layer = (typeof LAYERS)[number];
 
 type Back = (shownByBrowser: boolean) => boolean;
 
-type Level = { layer: Layer; back: Back; asked: boolean };
+type Level = { layer: Layer; back: Back; asked: boolean; opening: number };
 
 const STORAGE_KEY = "ohmtools.pages";
 
@@ -29,12 +30,23 @@ let queued = false;
 let waitingForInput = false;
 let leaving: "no" | "maybe" | "reloading" = "no";
 let travellingTo: string | null = null;
+let openings = 0;
 let last: { index: number; url: string; state: unknown } | undefined;
 const undoneAddresses: string[] = [];
 
-export function openLevel(layer: Layer, back: Back): () => void {
-  const level: Level = { layer, back, asked: false };
-  const above = levels.findIndex((one) => LAYERS.indexOf(one.layer) > LAYERS.indexOf(layer));
+export const nextOpening = () => ++openings;
+
+const liesOver = (one: Level, other: Level) => {
+  const [layer, otherLayer] = [one, other].map((level) => LAYERS.indexOf(level.layer));
+  const alike = layer === otherLayer || (layer <= SUB && otherLayer <= SUB);
+  if (alike && one.opening !== other.opening) return one.opening > other.opening;
+  return layer > otherLayer;
+};
+
+// `opening` is the page's for the page and its sub view alike.
+export function openLevel(layer: Layer, back: Back, opening = Infinity): () => void {
+  const level: Level = { layer, back, asked: false, opening };
+  const above = levels.findIndex((one) => liesOver(one, level));
   levels.splice(above === -1 ? levels.length : above, 0, level);
   later();
   return () => {
@@ -77,7 +89,7 @@ if (typeof window !== "undefined") {
 function later() {
   if (queued) return;
   queued = true;
-  queueMicrotask(() => {
+  setTimeout(() => {
     queued = false;
     sync();
   });
@@ -177,10 +189,15 @@ function onNavigateError() {
 function onPopState(event: PopStateEvent) {
   if (!navigation) return;
   const from = last?.index ?? here();
-  if (keepAddressAndState()) event.stopImmediatePropagation();
-  remember();
   const arrived = travellingTo !== null && navigation.currentEntry?.key === travellingTo;
   if (arrived) travellingTo = null;
+  const added = arrived ? addedMeanwhile() : undefined;
+  if (added || keepAddressAndState()) event.stopImmediatePropagation();
+  if (added && added.index !== here()) {
+    returnTo(navigation, added);
+    return;
+  }
+  remember();
   const before = heldKeys.length;
   const reached = entries()
     .slice(0, here() + 1)
@@ -189,6 +206,18 @@ function onPopState(event: PopStateEvent) {
   if (here() < from && !arrived)
     goBack(before - heldKeys.length, event.hasUAVisualTransition === true);
   sync(here() > from);
+}
+
+// `last` is where the app is: it hears nothing of the way there and back.
+function addedMeanwhile(): Entry | undefined {
+  const entry = last && entries()[last.index];
+  return isOwn(entry) ? undefined : entry;
+}
+
+function returnTo(by: Navigation, added: Entry) {
+  if (last && firesHashChange(last.url, location.href))
+    undoneAddresses.push(location.href, last.url);
+  travel(by, added.key);
 }
 
 function goBack(count: number, seen: boolean) {
@@ -212,9 +241,12 @@ function keepAddressAndState(): boolean {
   } catch {
     return false;
   }
-  if (new URL(gone).hash !== new URL(url).hash) undoneAddresses.push(gone);
+  if (firesHashChange(url, gone)) undoneAddresses.push(gone);
   return true;
 }
+
+const firesHashChange = (from: string, to: string) =>
+  from !== to && from.split("#")[0] === to.split("#")[0];
 
 function onHashChange(event: HashChangeEvent) {
   const at = undoneAddresses.indexOf(event.newURL);
