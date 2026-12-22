@@ -290,6 +290,10 @@ there, with the focus on its row). Where the settings are a page (phone, iPad
 upright), the measurement it came from steps back and returns when they close.
 It stays open while sliders move, also by their marks, and updates.
 
+The numbers break into one line per term or factor, so that no formula scrolls
+sideways, not even at 360px (328px of room); a root over several lines is
+written [ … ]^(1/2).
+
 ## Time
 
 - Every change glides into the new state with the simulation's main time

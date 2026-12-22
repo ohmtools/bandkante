@@ -1175,7 +1175,7 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
   const compute = (key: string, s: ReturnType<typeof at>): number => {
     const v = mosfetUI.values(s, C)
     const js = fillFormula(shownFormula(key, s.sign < 0)!, (k) => `(${v[k]})`)
-      .replaceAll(/\\begin\{aligned\}|\\end\{aligned\}|\{\}|&/g, '')
+      .replaceAll(/\\begin\{aligned\}|\\end\{aligned\}|\{\}|&|\\quad/g, '')
       .replaceAll('{-}', '-')
       .replaceAll(/\\frac\{(.*?)\}\{([^{}]*)\}/g, '(($1)/($2))')
       .replaceAll('\\bigl[', '(')

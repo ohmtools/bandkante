@@ -41,6 +41,14 @@ const k = (key: string): FormulaVar => ({ key, kind: 'const' })
 const c = (key: string): FormulaVar => ({ key, kind: 'computed' })
 
 /**
+ * Eine Gleichung auf mehreren Zeilen, umbrochen vor einem Rechenzeichen: mit langen Zahlen passt sie so
+ * ganz ins Popover, auch auf dem Telefon (328 px), statt waagrecht zu scrollen. `rel` steht vor der ersten
+ * Zeile. Eine Wurzel über mehrere Zeilen steht als [ … ]^{1/2}.
+ */
+const lines = (left: string, rel: string, first: string, ...rest: string[]) =>
+  `\\begin{aligned}${left} &${rel} ${first}${rest.map((t) => ` \\\\ &\\quad ${t}`).join('')}\\end{aligned}`
+
+/**
  * I_D des MOSFET: Kanalstrom (je Typ und Richtung) ohne den Strom I_BD der Substratdiode am Drain,
  * darunter F, das den Übergang in die Unterschwelle glättet. Umbrochen, damit es in das Popover passt.
  * `a` ist die Größe der Übersteuerung, `where` ihre Definition, wenn sie in der Formel nur a heißt.
@@ -72,7 +80,7 @@ export const FORMULAS: Record<string, Formula> = {
   ni: {
     result: 'ni',
     tex: 'n_i = \\sqrt{N_L N_V}\\;e^{-W_g/2kT}',
-    sub: 'n_i = \\sqrt{{NLT} \\cdot {NVT}}\\;e^{-{Wg}/(2 \\cdot {kT})}',
+    sub: lines('n_i', '=', '\\sqrt{{NLT} \\cdot {NVT}}', '\\cdot e^{-{Wg}/(2 \\cdot {kT})}'),
     ref: 'S. 34–44',
     vars: [c('NLT'), c('NVT'), k('Wg'), c('kT')],
   },
@@ -82,14 +90,14 @@ export const FORMULAS: Record<string, Formula> = {
   sigma: {
     result: 'sigma',
     tex: '\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)',
-    sub: '\\sigma = {q} \\cdot \\big(({n} + {dnMean}) \\cdot {mun} + ({p} + {dnMean}) \\cdot {mup}\\big)',
+    sub: lines('\\sigma', '=', '{q}', '\\cdot \\bigl[({n} + {dnMean})', '\\cdot {mun}', '+ ({p} + {dnMean})', '\\cdot {mup}\\bigr]'),
     ref: 'S. 73',
     vars: [k('q'), c('n'), c('dnMean'), c('mun'), c('p'), c('mup')],
   },
   jCrystal: {
     result: 'j',
     tex: 'j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)',
-    sub: 'j = {q} \\cdot \\big(({n} + {dnMean}) \\cdot ({vn}) + ({p} + {dnMean}) \\cdot ({vp})\\big)',
+    sub: lines('j', '=', '{q}', '\\cdot \\bigl[({n} + {dnMean})', '\\cdot ({vn})', '+ ({p} + {dnMean})', '\\cdot ({vp})\\bigr]'),
     ref: 'S. 73, 84',
     vars: [k('q'), c('n'), c('dnMean'), c('vn'), c('p'), c('vp')],
   },
@@ -97,14 +105,14 @@ export const FORMULAS: Record<string, Formula> = {
   nMaj: {
     result: 'n',
     tex: 'n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}',
-    sub: 'n = \\frac{{NDp}-{NAm}}{2}+\\sqrt{\\left(\\frac{{NDp}-{NAm}}{2}\\right)^2+({ni})^2}',
+    sub: lines('n', '=', '\\frac{{NDp} - {NAm}}{2}', '+ \\Bigl[\\frac{({NDp} - {NAm})^2}{4}', '+ ({ni})^2\\Bigr]^{1/2}'),
     ref: 'S. 49–53',
     vars: [c('NDp'), c('NAm'), c('ni')],
   },
   pMaj: {
     result: 'p',
     tex: 'p = \\frac{N_A^--N_D^+}{2}+\\sqrt{\\left(\\frac{N_A^--N_D^+}{2}\\right)^2+n_i^2}',
-    sub: 'p = \\frac{{NAm}-{NDp}}{2}+\\sqrt{\\left(\\frac{{NAm}-{NDp}}{2}\\right)^2+({ni})^2}',
+    sub: lines('p', '=', '\\frac{{NAm} - {NDp}}{2}', '+ \\Bigl[\\frac{({NAm} - {NDp})^2}{4}', '+ ({ni})^2\\Bigr]^{1/2}'),
     ref: 'S. 49–53',
     vars: [c('NAm'), c('NDp'), c('ni')],
   },
@@ -121,7 +129,7 @@ export const FORMULAS: Record<string, Formula> = {
   UD: {
     result: 'UD',
     tex: 'U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}',
-    sub: 'U_D = {UT} \\cdot \\ln\\frac{{pp0} \\cdot {nn0}}{({ni})^2}',
+    sub: lines('U_D', '=', '{UT}', '\\cdot \\ln\\frac{{pp0} \\cdot {nn0}}{({ni})^2}'),
     ref: 'S. 116–119',
     vars: [c('UT'), c('pp0'), c('nn0'), c('ni')],
   },
@@ -145,7 +153,7 @@ export const FORMULAS: Record<string, Formula> = {
   w: {
     result: 'w',
     tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q}\\,(U_D-U)\\left(\\frac1{N_D}+\\frac1{N_A}\\right)}',
-    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q}} \\cdot {barrier} \\cdot \\left(\\frac1{{ND}}+\\frac1{{NA}}\\right)}',
+    sub: lines('w', '=', '\\Bigl[\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q}}', '\\cdot {barrier}', '\\cdot \\Bigl(\\frac1{{ND}}', '+ \\frac1{{NA}}\\Bigr)\\Bigr]^{1/2}'),
     ref: 'S. 118–122',
     vars: [k('eps0'), k('epsr'), k('q'), c('barrier'), p('ND'), p('NA')],
   },
@@ -155,14 +163,14 @@ export const FORMULAS: Record<string, Formula> = {
   wS: {
     result: 'w',
     tex: 'w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}',
-    sub: 'w = \\sqrt{\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q} \\cdot {ND}} \\cdot {barrier}}',
+    sub: lines('w', '=', '\\Bigl[\\frac{2 \\cdot {eps0} \\cdot {epsr}}{{q} \\cdot {ND}}', '\\cdot {barrier}\\Bigr]^{1/2}'),
     ref: 'S. 175–178',
     vars: [k('eps0'), k('epsr'), k('q'), c('barrier'), p('ND')],
   },
   Emax: {
     result: 'Emax',
     tex: '|E|_{max} = \\frac{q N_D w_n}{\\varepsilon_0\\varepsilon_r}',
-    sub: '|E|_{max} = \\frac{{q} \\cdot {ND} \\cdot {wn}}{{eps0} \\cdot {epsr}}',
+    sub: lines('|E|_{max}', '=', '\\frac{{q} \\cdot {ND}}{{eps0} \\cdot {epsr}}', '\\cdot {wn}'),
     ref: 'S. 110–112',
     vars: [k('q'), p('ND'), c('wn'), k('eps0'), k('epsr')],
   },
@@ -170,18 +178,18 @@ export const FORMULAS: Record<string, Formula> = {
   EmaxReach: {
     result: 'Emax',
     tex: '|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,(N_A w_p^2 + N_D w_n^2)}{2\\varepsilon_0\\varepsilon_r\\,w}',
-    sub: '|E|_{max} = \\frac{{barrier}}{{w}} + \\frac{{q} \\cdot ({NA} \\cdot ({wp})^2 + {ND} \\cdot ({wn})^2)}{2 \\cdot {eps0} \\cdot {epsr} \\cdot {w}}',
+    sub: lines('|E|_{max}', '=', '\\frac{{barrier}}{{w}}', '+ \\frac{{q}}{{eps0} \\cdot {epsr}}', '\\cdot \\bigl[{NA} \\cdot ({wp})^2', '+ {ND} \\cdot ({wn})^2\\bigr]', '\\cdot \\frac{1}{2 \\cdot {w}}'),
     ref: 'derived: S. 110–112',
     vars: [c('barrier'), c('w'), k('q'), p('NA'), c('wp'), p('ND'), c('wn'), k('eps0'), k('epsr')],
   },
   Cs: { result: 'Cs', tex: "C'_s = \\frac{\\varepsilon_0\\varepsilon_r}{w}", sub: "C'_s = \\frac{{eps0} \\cdot {epsr}}{{w}}", ref: 'S. 154–161', vars: [k('eps0'), k('epsr'), c('w')] },
   // Eingesetzt werden die Überschüsse am Rand der RLZ, wie gerechnet; j_s·(e^(U/U_T) − 1) gilt nur bei
   // schwacher Injektion. Die übrigen Anteile stehen mit ihren Werten da, auch mit 0: in Sperr, mit Licht
-  // und im Durchbruch trägt einer von ihnen den Strom. Je Zeile einer, damit sie aufs Telefon passen
+  // und im Durchbruch trägt einer von ihnen den Strom
   j: {
     result: 'j',
     tex: "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
-    sub: '\\begin{aligned} j &= \\frac{{q} \\cdot {Dp} \\cdot ({pEdge})}{{LpEff}} \\\\ &\\quad + \\frac{{q} \\cdot {Dn} \\cdot ({nEdge})}{{LnEff}} \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jT}) \\\\ &\\quad + ({jph}) \\end{aligned}',
+    sub: '\\begin{aligned} j &= \\frac{{q} \\cdot {Dp}}{{LpEff}} \\\\ &\\quad \\cdot ({pEdge}) \\\\ &\\quad + \\frac{{q} \\cdot {Dn}}{{LnEff}} \\\\ &\\quad \\cdot ({nEdge}) \\\\ &\\quad + ({jRLZ}) \\\\ &\\quad + ({jBR}) \\\\ &\\quad + ({jT}) \\\\ &\\quad + ({jph}) \\end{aligned}',
     ref: 'S. 120–140, 189',
     vars: [k('q'), c('Dp'), c('pEdge'), c('LpEff'), c('Dn'), c('nEdge'), c('LnEff'), c('jRLZ'), c('jBR'), c('jT'), c('jph')],
   },
@@ -219,9 +227,9 @@ export const FORMULAS: Record<string, Formula> = {
     vars: [p('WB'), c('bBE'), c('bBC')],
   },
   // Die Ströme an den Klemmen: Knotenregel und Stromverstärkung
-  jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: 'j_E = {jC} + ({jB})', ref: 'S. 190', vars: [c('jC'), c('jB')] },
-  jBdiff: { result: 'jB', tex: 'j_B = j_E - j_C', sub: 'j_B = {jE} - ({jC})', ref: 'S. 190', vars: [c('jE'), c('jC')] },
-  jCdiff: { result: 'jC', tex: 'j_C = j_E - j_B', sub: 'j_C = {jE} - ({jB})', ref: 'S. 190', vars: [c('jE'), c('jB')] },
+  jEsum: { result: 'jE', tex: 'j_E = j_C + j_B', sub: lines('j_E', '=', '{jC}', '+ ({jB})'), ref: 'S. 190', vars: [c('jC'), c('jB')] },
+  jBdiff: { result: 'jB', tex: 'j_B = j_E - j_C', sub: lines('j_B', '=', '{jE}', '- ({jC})'), ref: 'S. 190', vars: [c('jE'), c('jC')] },
+  jCdiff: { result: 'jC', tex: 'j_C = j_E - j_B', sub: lines('j_C', '=', '{jE}', '- ({jB})'), ref: 'S. 190', vars: [c('jE'), c('jB')] },
   jCgain: { result: 'jC', tex: 'j_C = B\\,j_B', sub: 'j_C = {B} \\cdot ({jB})', ref: 'S. 198', vars: [c('B'), c('jB')] },
   B: { result: 'B', tex: 'B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}', sub: 'B = \\frac{{jC}}{{jB}}', ref: 'S. 198, 205', vars: [c('jC'), c('jB')] },
   Bshort: {
@@ -261,8 +269,8 @@ export const FORMULAS: Record<string, Formula> = {
   Uth: {
     result: 'Uth',
     // φ_b bei 300 K: die Temperatur steckt im letzten Glied c_T·(T − 300 K)
-    tex: 'U_{th} = U_{t0}+\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)',
-    sub: 'U_{th} = {Ut0} + {gammaBody} \\cdot \\left(\\sqrt{2 \\cdot {phib300} - ({UBS})}-\\sqrt{2 \\cdot {phib300}}\\right) - {sigmaD} \\cdot {UDS} + {cT} \\cdot ({T} - 300)',
+    tex: lines('U_{th}', '=', 'U_{t0}', '+\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)', '-\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)'),
+    sub: lines('U_{th}', '=', '{Ut0}', '+ {gammaBody}', '\\cdot \\bigl[\\sqrt{2 \\cdot {phib300} - ({UBS})}', '- \\sqrt{2 \\cdot {phib300}}\\bigr]', '- {sigmaD} \\cdot {UDS}', '+ ({cT}) \\cdot ({T} - 300\\,\\mathrm K)'),
     ref: 'S. 301–304, 321',
     vars: [c('Ut0'), c('gammaBody'), c('phib300'), p('UBS'), c('sigmaD'), p('UDS'), k('cT'), p('T')],
   },
@@ -301,14 +309,14 @@ export const FORMULAS: Record<string, Formula> = {
   gmTri: {
     result: 'gm',
     tex: 'g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)',
-    sub: 'g_m \\approx {K} \\cdot |{UDS}| \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
+    sub: lines('g_m', '\\approx', '{K} \\cdot |{UDS}|', '\\cdot (1 + {lambdaM} \\cdot |{UDS}|)'),
     ref: 'S. 278',
     vars: [c('K'), p('UDS'), c('lambdaM')],
   },
   gmSat: {
     result: 'gm',
     tex: '\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}',
-    sub: 'g_m \\approx {K} \\cdot {a} \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
+    sub: lines('g_m', '\\approx', '{K} \\cdot {a}', '\\cdot (1 + {lambdaM} \\cdot |{UDS}|)'),
     ref: 'S. 278',
     vars: [c('K'), c('a'), c('lambdaM'), p('UDS')],
     mirror: { tex: '\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}' },
@@ -321,8 +329,8 @@ export const FORMULAS: Record<string, Formula> = {
 // negativen Werte wie auf der Werkbank
 FORMULAS.UthP = {
   ...FORMULAS.Uth,
-  tex: 'U_{th} = U_{t0}-\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)-\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)',
-  sub: 'U_{th} = {Ut0} - {gammaBody} \\cdot \\left(\\sqrt{2 \\cdot {phib300} + ({UBS})}-\\sqrt{2 \\cdot {phib300}}\\right) - {sigmaD} \\cdot ({UDS}) - {cT} \\cdot ({T} - 300)',
+  tex: lines('U_{th}', '=', 'U_{t0}', '-\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right)', '-\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)'),
+  sub: lines('U_{th}', '=', '{Ut0}', '- {gammaBody}', '\\cdot \\bigl[\\sqrt{2 \\cdot {phib300} + ({UBS})}', '- \\sqrt{2 \\cdot {phib300}}\\bigr]', '- {sigmaD} \\cdot ({UDS})', '- ({cT}) \\cdot ({T} - 300\\,\\mathrm K)'),
 }
 FORMULAS.UDSsatP = {
   ...FORMULAS.UDSsat,
@@ -357,14 +365,14 @@ for (const key of ['Uth', 'UthP']) {
 // die Sättigung liegt bei der Übersteuerung a des getauschten Kanals
 for (const key of ['gmSub', 'gmTri']) {
   const f = FORMULAS[key]
-  const neg = (t: string) => t.replace('\\approx ', '\\approx -')
+  const neg = (t: string) => t.replace(/\\approx /, '\\approx -')
   FORMULAS[`${key}Rev`] = { ...f, tex: neg(f.tex), sub: neg(f.sub), mirror: f.mirror && { tex: neg(f.mirror.tex), sub: f.mirror.sub && neg(f.mirror.sub) } }
 }
 // a ist dort nicht U_GS − U_th: die Formel nennt a, beim nFET wie beim pFET
 FORMULAS.gmSatRev = {
   ...FORMULAS.gmSat,
   tex: '\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}',
-  sub: 'g_m \\approx -{K} \\cdot {aRev} \\cdot (1 + {lambdaM} \\cdot |{UDS}|)',
+  sub: lines('g_m', '\\approx', '-{K} \\cdot {aRev}', '\\cdot (1 + {lambdaM} \\cdot |{UDS}|)'),
   vars: [c('K'), c('aRev'), c('lambdaM'), p('UDS')],
   mirror: undefined,
 }
