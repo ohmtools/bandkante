@@ -48,6 +48,7 @@ export function ParamSlider({
   sign = 1,
   compact = false,
   title,
+  titleOnly = false,
   swatch,
   centered = false,
   className,
@@ -59,6 +60,7 @@ export function ParamSlider({
   constants: Constants
   label: string
   title?: ReactNode
+  titleOnly?: boolean
   swatch?: 'n' | 'p'
   centered?: boolean
   marks?: MarkSpec[]
@@ -86,39 +88,43 @@ export function ParamSlider({
       <div className={cn('flex h-6 items-center gap-2', centered ? 'justify-center' : 'justify-between')}>
         {!compact && (
           <span className={cn('flex min-w-0 items-center gap-2', !title && !swatch && '@max-[9.5rem]:hidden')}>
-            {swatch && <Swatch kind={swatch} />}
+            {swatch && !titleOnly && <Swatch kind={swatch} />}
             {title ?? <Fit texts={[label]} className="font-medium" />}
           </span>
         )}
-        <span className="flex shrink-0 items-center gap-1.5 @max-[3rem]:gap-0.5">
-          <span className={cn('font-math text-sm @max-[3rem]:text-xs', swatch && '@max-[9.5rem]:hidden')}>
-            <Tex math={q.tex} />
+        {!titleOnly && (
+          <span className="flex shrink-0 items-center gap-1.5 @max-[3rem]:gap-0.5">
+            <span className={cn('font-math text-sm @max-[3rem]:text-xs', swatch && '@max-[9.5rem]:hidden')}>
+              <Tex math={q.tex} />
+            </span>
+            <ValueField
+              value={v}
+              display={paramText(sp, v, sign)}
+              label={label}
+              min={voltage ? Math.min(vmin, vmax) : vmin}
+              max={vmax}
+              allowZero={sp.kind === 'logOff'}
+              unit={fu.unit}
+              toInternal={(x) => (sign * x) * fu.factor}
+              fromInternal={(x) => (sign * x) / fu.factor}
+              onChange={(x) => setParams({ [k]: x }, { commit: true })}
+            />
           </span>
-          <ValueField
-            value={v}
-            display={paramText(sp, v, sign)}
-            label={label}
-            min={voltage ? Math.min(vmin, vmax) : vmin}
-            max={vmax}
-            allowZero={sp.kind === 'logOff'}
-            unit={fu.unit}
-            toInternal={(x) => (sign * x) * fu.factor}
-            fromInternal={(x) => (sign * x) / fu.factor}
-            onChange={(x) => setParams({ [k]: x }, { commit: true })}
-          />
-        </span>
+        )}
       </div>
-      <Track
-        pos={pos}
-        zero={voltage ? 0.5 : 0}
-        marks={trackMarks}
-        label={label}
-        valueText={paramText(sp, v, sign)}
-        step={sp.step}
-        noneBelow={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
-        onChange={(p) => setParams({ [k]: sp.fromPos(p, constants, mat) })}
-        onCommit={() => setParams({}, { commit: true })}
-      />
+      {!titleOnly && (
+        <Track
+          pos={pos}
+          zero={voltage ? 0.5 : 0}
+          marks={trackMarks}
+          label={label}
+          valueText={paramText(sp, v, sign)}
+          step={sp.step}
+          noneBelow={sp.low !== undefined ? sp.toPos(sp.low) : undefined}
+          onChange={(p) => setParams({ [k]: sp.fromPos(p, constants, mat) })}
+          onCommit={() => setParams({}, { commit: true })}
+        />
+      )}
     </div>
   )
 }

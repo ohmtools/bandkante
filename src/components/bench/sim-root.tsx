@@ -431,7 +431,6 @@ export function SimRoot(props: Props) {
         </div>
       )
     const contact = sim === 'junction' && h.key === 'NA'
-    if (contact && params.metal) return <ContactChoice key={i} params={params} setParams={setParams} />
     return (
       <ParamSlider
         key={i}
@@ -443,6 +442,8 @@ export function SimRoot(props: Props) {
         label={h.label()}
         swatch={h.swatch?.(params)}
         title={contact ? <ContactChoice params={params} setParams={setParams} /> : undefined}
+        // Stays the same slider, so that the menu in its title keeps the focus.
+        titleOnly={contact && (params.metal as boolean)}
       />
     )
   })
