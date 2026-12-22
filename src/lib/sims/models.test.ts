@@ -175,6 +175,15 @@ describe('pn junction: characteristic', () => {
       expectRel(s.CD, (charge(1e-4) - charge(-1e-4)) / 2e-4, 0.05)
     }
   })
+  it('"short neutral region, more current" stays away from the Schottky diode, whose current the minorities do not carry', () => {
+    const p = { ND: 1e16, U: 0.25, Wn: 5e-4 }
+    const hints = (metal: boolean) => detectJunction(at({ ...p, metal }), C).hints
+    const short = at({ ...p, metal: true })
+    expectRel(short.js, at({ ...p, metal: true, Wn: 300e-4 }).js, 1e-3)
+    expect(short.j.diffN / short.j.total).toBeLessThan(1e-4)
+    expect(hints(true)).not.toContain('shortRegion')
+    expect(hints(false)).toContain('shortRegion')
+  })
   it('"C_D dominates" appears only where it is true', () => {
     const hints = (p: Partial<JunctionParams>) => detectJunction(at(p), C).hints
     expect(hints({ NA: 1e17, ND: 1e17, U: 0.2 })).not.toContain('capForward')

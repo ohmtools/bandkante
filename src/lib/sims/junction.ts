@@ -617,8 +617,10 @@ export function detectJunction(s: JunctionState, c: Constants): { case: string; 
   if (Math.abs(U) > thEq && !prm.metal && (U < 0 || s.CD > s.Cs)) hints.push(U > 0 ? 'capForward' : 'capReverse')
   // the lower doped side carries the current
   const side = prm.metal || prm.ND <= prm.NA ? s.n : s.p
-  if (side.wNeutral < cv(c, 'thShort') * side.L) hints.push('shortRegion')
-  else if (side.wNeutral > cv(c, 'thLong') * side.L) hints.push('longRegion')
+  if (side.wNeutral < cv(c, 'thShort') * side.L) {
+    // at the metal the majorities carry the current, whatever the width
+    if (!prm.metal) hints.push('shortRegion')
+  } else if (side.wNeutral > cv(c, 'thLong') * side.L) hints.push('longRegion')
   if (Math.abs(prm.T - 300) > cv(c, 'thTempDev') && key !== 'thermal') hints.push('temperature')
   return { case: key, hints }
 }
