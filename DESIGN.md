@@ -130,7 +130,8 @@ those files.
   Safari alone does not do this reliably on the iPad (the design's
   `keepFieldsAboveKeyboard`).
 - Handles at region edges (at least 44px tall) change the logarithmic value
-  and move the edge only by a hint; the transistor's base handle is
+  and move the edge only by a hint; at both ends of the device outwards widens
+  the region, inwards narrows it; the transistor's base handle is
   highlighted and moves the base visibly, so a long base looks long. With a
   finger (`pointer-coarse:`) a handle is 44px wide; one at the outer end of
   the device lies wholly inside it, its line on the outer side.

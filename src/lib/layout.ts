@@ -52,3 +52,8 @@ export function spread(home: readonly number[], widths: readonly number[], room:
   for (let i = x.length - 1; i >= 0; i--) x[i] = Math.min(x[i], (i < x.length - 1 ? x[i + 1] - gap : room) - widths[i])
   return x
 }
+
+/** Slider position after dragging the edge of a region by `dx`: at the outer left end the region lies on the right, so the way outwards is to the left */
+export function draggedPos(start: number, dx: number, width: number, outerEnd: 'left' | 'right' | null): number {
+  return Math.min(1, Math.max(0, start + ((outerEnd === 'left' ? -1 : 1) * dx) / width))
+}

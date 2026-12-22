@@ -23,7 +23,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER, spread, timeWidths, type TimeLevel } from '@/lib/layout'
+import { draggedPos, GUTTER, spread, timeWidths, type TimeLevel } from '@/lib/layout'
 import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
 import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -1242,8 +1242,7 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       onPointerMove={(e) => {
         const s = start.current
         if (!s || !own(e)) return
-        const pos = Math.min(1, Math.max(0, s.pos + (e.clientX - s.x) / s.w))
-        setParams({ [h.key]: sp.fromPos(pos) })
+        setParams({ [h.key]: sp.fromPos(draggedPos(s.pos, e.clientX - s.x, s.w, outerEnd)) })
       }}
       onPointerUp={(e) => {
         if (!own(e)) return
