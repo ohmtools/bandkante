@@ -90,7 +90,10 @@ export function ConstantsSettings({
           action={m.constantsResetAll}
           cancel={m.cancel}
           destructive
-          onAction={() => setChanges({})}
+          onAction={() => {
+            setChanges({})
+            setAsk(false)
+          }}
         />
       </section>
       {GROUPS.map((g) => {

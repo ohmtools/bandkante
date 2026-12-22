@@ -159,9 +159,11 @@ export function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Ar
     ys.push(tr.j[i])
   }
   const all = Array.from(tr.j)
+  // where charge was stored, the forward current at the start would flatten everything after it
+  const top = Number.isFinite(tr.ts) ? Math.max(3 * Math.abs(Math.min(...all)), all[n - 1]) : Infinity
   const spec = {
     x: { label: `${m.axis.time} t in µs`, min: 0, max: tr.times[n - 1] * 1e6 },
-    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, Math.abs(Math.min(...all)) * 3 || v))) * 1.05 },
+    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, top))) * 1.05 },
     series: [{ x: xs, y: ys, color: 'fg' as const, width: 2 }],
     guides: Number.isFinite(tr.ts) ? [{ x: tr.ts * 1e6, text: 't_s' }] : [],
     description: m.charts.current,

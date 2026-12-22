@@ -69,7 +69,7 @@ function edgeCurrent(s: JunctionState, c: Constants): number {
 
 /** Another voltage or light, all else equal. While charge is stored the reverse current stays at j_R = |U|/R_V (p. 165) and both edges follow the same U_j:
  * n′ = n_p0·(e^(U_j/U_T) − 1), p′ = p_n0·(e^(U_j/U_T) − 1). x is 0 at the depletion edge. */
-function switchJunction(from: JunctionState, to: JunctionState, c: Constants, start?: TransientStart, probe = 1): { tr: Transient; still: number } {
+function switchJunction(from: JunctionState, to: JunctionState, c: Constants, start?: TransientStart): { tr: Transient; still: number } {
   const q = cv(c, 'q')
   const sides = (to.params.metal ? ['n'] : ['p', 'n']) as ('p' | 'n')[]
   const tauMin = Math.min(to.tauMain, ...sides.map((s) => to[s].tau))
@@ -104,6 +104,8 @@ function switchJunction(from: JunctionState, to: JunctionState, c: Constants, st
   // only from forward bias: minorities left over from a higher temperature are no stored charge
   const uj0 = start?.uj ?? from.Uj
   let limited = jR > 0 && uj0 > 0 && setup.some((s) => s.c[0] > 0)
+  // a trial edge as small as n_p0 would vanish in the rounding of what is stored (GaAs, cold)
+  const probe = Math.max(1, ...setup.map((s) => s.c[0] / s.sd.minor0))
   const extra = edgeCurrent(to, c)
   const times = new Float64Array(steps + 1)
   const jArr = new Float64Array(steps + 1)
@@ -202,8 +204,6 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     { ...mid, p: sides.p.target, n: sides.n.target, j: j1, tauMain: to.tauMain },
     c,
     start && { ...start, snaps: Object.fromEntries(Object.entries(sides).flatMap(([key, s]) => (s.profile ? [[key, s.profile]] : []))) },
-    // a trial edge as small as n_p0 would vanish in the rounding of what is stored (GaAs, cold)
-    Math.max(1, sides.p.first / sides.p.unit, sides.n.first / sides.n.unit),
   )
 
   const last = tr.times.length - 1

@@ -877,6 +877,23 @@ describe('storage phase', () => {
     const [min, max] = [Math.min(...s.j) * 1.05, Math.max(...s.j) * 1.05]
     expect(lowest).toBeCloseTo(top + (1 - (Math.min(...s.j) - min) / (max - min)) * (bottom - top), 0)
   })
+  it('the chart "Strom über der Zeit" shows the whole curve where nothing was stored', () => {
+    for (const patch of [{ U: 0.5 }, { U: 0.4, light: 0.3, T: 400 }]) {
+      const s = computeStored({ sim: 'junction', from: { ...J0, U: 0.4 }, to: { ...J0, ...patch }, constants: C })!
+      const html = renderToStaticMarkup(createElement(TransientChart, { tr: { times: s.times, j: s.j, t: s.times[s.times.length - 1], ts: s.ts } }))
+      const d = [...html.matchAll(/ d="(M[^"]+)"/g)].map((r) => r[1]).sort((a, b) => b.length - a.length)[0]
+      const highest = Math.min(...[...d.matchAll(/[ML][\d.-]+ ([\d.-]+)/g)].map((r) => Number(r[1])))
+      expect(highest, JSON.stringify(patch)).toBeGreaterThanOrEqual(22)
+    }
+  })
+  it('charge is stored in GaAs too, though n_p0 is far below the rounding of what is stored', () => {
+    const at = (U: number) => evaluateJunction({ ...J0, material: 'GaAs', U }, C)
+    for (const U of [1.1, 1.3]) {
+      const tr = junctionTransient(at(U), at(-5), C)
+      expect(tr.ts / at(-5).tauMain, `${U}`).toBeGreaterThan(0.1)
+      expectRel(Math.min(...tr.j), -tr.jR, 1e-3)
+    }
+  })
   it('without a storage phase bands and zones glide with the main time (no jump in the first step)', () => {
     for (const [u0, u1] of [
       [0.3, 0.6],
