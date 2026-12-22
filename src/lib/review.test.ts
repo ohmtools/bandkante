@@ -1237,7 +1237,7 @@ describe('MOSFET: Marken, Diagramme und Formeln', () => {
       expectRel(Math.sqrt(2 * s.K * s.Ich * (1 + s.lambda * s.params.UDS)), s.gm, 0.01)
       expectRel(compute('gmSat', s), s.gm, 0.01)
     }
-    for (const mirrored of [false, true]) for (const key of ['gmSat', 'gmSatRev']) expect(shownFormula(key, mirrored)!.tex).toContain('\\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}')
+    for (const mirrored of [false, true]) for (const key of ['gmSat', 'gmSatRev']) expect(shownFormula(key, mirrored)!.tex).toMatch(/\\sqrt\{2K\|I_K\|\(1\+\\lambda \|U_\{DS\}\|\)\}.*I_K &= I_D\+I_\{BD\}/)
   })
 
   it('Übertragungskennlinie: I_D mit Substratdiode, g_m mit Vorzeichen', () => {

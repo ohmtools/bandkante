@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C } from '@/lib/constants'
-import { fillFormula, FORMULAS, shownFormula, type Formula } from '@/lib/formulas'
+import { fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
 import { sanitize } from '@/lib/limits'
+import { evaluateMosfet, MOSFET_INITIAL } from '@/lib/sims/mosfet'
+import { expectRel } from '@/lib/test-utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { junctionUI } from '@/sims/junction'
@@ -33,6 +35,37 @@ function command(t: string, name: string, n: number, to: (...args: string[]) => 
   return t
 }
 
+/** Der Wert der eingesetzten Formel, gelesen wie auf dem Schirm */
+function valueOf(f: Formula, v: Record<string, number>): number {
+  let t = fillFormula(f, (k) => `(${v[k]})`)
+    .replaceAll('\\frac1{', '\\frac{1}{')
+    .replaceAll('\\ 1\\,\\mathrm{mV}', '1e-3')
+    .replaceAll(/\\mathrm K|\\quad|\\,|\{\}|&/g, '')
+    .replaceAll(/\\(begin|end)\{aligned\}/g, '')
+    .replaceAll('{-}', '-')
+    .replaceAll(/\\([bB]ig[lr]?|left|right)(?=[[\]()])/g, '')
+    .split(/\\\\ F\(u\)/)[0]
+    .replaceAll('\\\\', '')
+    .replace(/^.*?(=|\\approx)/, '')
+    .replaceAll(']^{1/2}', ')**0.5')
+  t = command(t, '\\sqrt', 1, (x) => `Math.sqrt(${x})`)
+  t = command(t, 'e^', 1, (x) => `Math.exp(${x})`)
+  t = command(t, '\\frac', 2, (a, b) => `((${a})/(${b}))`)
+  t = t
+    .replaceAll(/\\ln\(\(/g, 'Math.log((')
+    .replaceAll(/\|(.*?)\|/g, 'Math.abs($1)')
+    .replaceAll(/\\(max|min)/g, 'Math.$1')
+    .replaceAll('\\cdot', '*')
+    .replaceAll('^2', '**2')
+    .replaceAll("F'", 'dF')
+    .replaceAll('[', '(')
+    .replaceAll(']', ')')
+  const s = 2 * v.m * v.UT
+  const F = (u: number) => s * Math.log1p(Math.exp(u / s))
+  const dF = (u: number) => 1 / (1 + Math.exp(-u / s))
+  return Function('F', 'dF', `return ${t}`)(F, dF) as number
+}
+
 const cases: [SimUI<never>, Params[]][] = [
   [crystalUI, [{}, { U: -2 }, { ND: 1e15, NA: 3e16, U: 1 }, { material: 'Ge', T: 500 }, { material: 'GaAs', light: 0.5, U: 3 }, { ND: 1.23e17, NA: 1.17e17, T: 120 }]],
   [
@@ -48,7 +81,7 @@ const cases: [SimUI<never>, Params[]][] = [
   ],
 ] as never
 
-/** Jede Formel, die in einem dieser Zustände offen stehen kann, mit ihren Werten */
+/** Jede Formel, die in einem dieser Zustände offen stehen kann, mit Werten und gezeigtem Ergebnis */
 function* shown(): Generator<{ key: string; name: string; f: Formula; v: Record<string, number> }> {
   for (const [ui, list] of cases)
     for (const patch of list) {
@@ -66,6 +99,21 @@ function* shown(): Generator<{ key: string; name: string; f: Formula; v: Record<
 }
 
 describe('Formel zum Wert', () => {
+  it('die eingesetzten Zahlen geben in jeder Simulation den gezeigten Wert', () => {
+    const seen = new Set<string>()
+    for (const { key, name, f, v } of shown()) {
+      const want = v[f.result]
+      if (!Number.isFinite(want)) continue
+      const got = valueOf(f, v)
+      // ≈ ist eine Näherung: höchstens ein Zehntel daneben
+      const tol = f.sub.includes('\\approx') ? 0.101 : 1e-3
+      expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} statt ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
+      seen.add(key)
+    }
+    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'lambda'])
+      expect([...seen], key).toContain(key)
+  })
+
   // Gemessen: drei Zahlen mit Einheit und Zehnerpotenz sind das meiste, was bei 360 px (328 px im Popover)
   // in eine Zeile passt; ein Bruch zählt mit seiner breiteren Hälfte
   it('keine Zeile mit mehr als drei Zahlen: die Formel passt ohne Scrollen aufs Telefon', () => {
@@ -90,5 +138,23 @@ describe('Formel zum Wert', () => {
       // die 300 K tragen ihre Einheit wie T
       expect(sub, key).toContain('300\\,\\mathrm K')
     }
+  })
+
+  it('g_m um die Schwelle: keine Näherung, die um mehr als ein Zehntel danebenliegt', () => {
+    const regions = new Set<string>()
+    for (const type of ['nfet', 'pfet'] as const)
+      for (const q of [{}, { UDS: 0.05 }, { UDS: -0.5 }, { NA: 1.427e17, NK: 5.811e17, L: 7.386e-6 }]) {
+        const at = (UGS: number) => evaluateMosfet({ ...MOSFET_INITIAL, type, ...q, UGS }, C, { quick: true })
+        // genau an der Marke „Schwelle“ (a = 0) und in Schritten darum herum
+        const threshold = at(0).params.UGS - at(0).a
+        for (let d = -0.3; d < 1.5; d = Number((d + 0.02).toFixed(2))) {
+          const s = at(threshold + d)
+          const key = mosfetFormulas(s).gm
+          regions.add(key)
+          expectRel(valueOf(shownFormula(key, type === 'pfet')!, mosfetUI.values(s, C)), s.gm, key.startsWith('gmNear') ? 0.005 : 0.101)
+          if (Math.abs(d) < 0.011) expect(key).toMatch(/^gmNear/)
+        }
+      }
+    expect([...regions].sort()).toEqual(['gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmSub', 'gmSubRev', 'gmTri', 'gmTriRev'])
   })
 })

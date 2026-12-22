@@ -292,7 +292,9 @@ It stays open while sliders move, also by their marks, and updates.
 
 The numbers break into one line per term or factor, so that no formula scrolls
 sideways, not even at 360px (328px of room); a root over several lines is
-written [ … ]^(1/2).
+written [ … ]^(1/2). Where the approximations of g_m miss the value shown by
+more than a tenth (around the threshold), its derivative with the same F(u) as
+in I_D stands instead.
 
 ## Time
 

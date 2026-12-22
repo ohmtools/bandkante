@@ -2,6 +2,7 @@
 // eine Vorlage, in die die aktuellen Zahlen eingesetzt werden, die Seite im Skript und die Größen
 // der Legende. Werte kommen aus `values` der jeweiligen Simulation (Schlüssel wie in
 // `src/lib/quantities.ts` oder Konstanten aus dem Register).
+import type { MosfetState } from '@/lib/sims/mosfet'
 
 export type FormulaVar = { key: string; kind: 'param' | 'const' | 'computed' }
 
@@ -72,6 +73,24 @@ function drainCurrentFormula(o: { tex: [string, string, string]; sub: [string, s
     ]),
     ref: 'S. 270–282, 320',
     vars: [c('K'), c(o.a), p('UDS'), c('lambdaM'), c('IBD'), c('m'), c('UT')],
+  }
+}
+
+/**
+ * g_m des MOSFET als Ableitung von I_D nach U_GS, mit demselben F wie dort: sie gilt überall und steht,
+ * wo die Näherungen der Bereiche danebenliegen. `where` und `whereP` definieren a beim nFET und pFET.
+ */
+function gmNearFormula(sign: '' | '-', a: string, where: string, whereP: string): Formula {
+  const tex = (w: string) =>
+    `\\begin{aligned}g_m &= ${sign}K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= ${w} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}`
+  const b = `{${a}} - |{UDS}|`
+  return {
+    result: 'gm',
+    tex: tex(where),
+    sub: `\\begin{aligned}g_m &= ${sign}{K} \\\\ &\\quad \\cdot \\bigl[F({${a}}) \\cdot F'({${a}}) \\\\ &\\quad - F(${b}) \\\\ &\\quad \\cdot F'(${b})\\bigr] \\\\ &\\quad \\cdot (1 + {lambdaM} \\cdot |{UDS}|) \\\\ F(u) &= 2 \\cdot {m} \\cdot {UT} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot {m} \\cdot {UT})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot {m} \\cdot {UT})}}\\end{aligned}`,
+    ref: 'derived: S. 278, 299',
+    vars: [c('K'), c(a), p('UDS'), c('lambdaM'), c('m'), c('UT')],
+    mirror: { tex: tex(whereP) },
   }
 }
 
@@ -304,7 +323,8 @@ export const FORMULAS: Record<string, Formula> = {
   },
   UDSsat: { result: 'UDSsat', tex: 'U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)', sub: 'U_{DSsat} = \\max({UGS} - ({Uth}),\\,0)', ref: 'S. 268', vars: [p('UGS'), c('Uth')] },
   // Steilheit je Arbeitsbereich: unter der Schwelle, im Widerstandsbereich, in der Sättigung. Unter der
-  // Schwelle kann die Substratdiode den größten Teil von I_D tragen, das Gate steuert nur den Kanalstrom
+  // Schwelle kann die Substratdiode den größten Teil von I_D tragen, das Gate steuert nur den Kanalstrom.
+  // Zwischen den Bereichen, vor allem um die Schwelle, stimmt keine der drei (dort die Ableitung selbst: gmNear)
   gmSub: { result: 'gm', tex: 'g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}', sub: 'g_m \\approx \\frac{|{Ich}|}{{m} \\cdot {UT}}', ref: 'S. 299', vars: [c('Ich'), c('m'), c('UT')] },
   gmTri: {
     result: 'gm',
@@ -315,12 +335,13 @@ export const FORMULAS: Record<string, Formula> = {
   },
   gmSat: {
     result: 'gm',
-    tex: '\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}',
+    tex: '\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}',
     sub: lines('g_m', '\\approx', '{K} \\cdot {a}', '\\cdot (1 + {lambdaM} \\cdot |{UDS}|)'),
     ref: 'S. 278',
     vars: [c('K'), c('a'), c('lambdaM'), p('UDS')],
-    mirror: { tex: '\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}' },
+    mirror: { tex: '\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}' },
   },
+  gmNear: gmNearFormula('', 'a', 'U_{GS}-U_{th}', 'U_{th}-U_{GS}'),
   Eox: { result: 'Eox', tex: '|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}', sub: '|E_{ox}| = \\frac{|{Uox}|}{{dox}}', ref: 'S. 282', vars: [c('Uox'), p('dox')] },
   S: { result: 'S', tex: 'S = m\\,U_T\\ln 10', sub: 'S = {m} \\cdot {UT} \\cdot \\ln 10', ref: 'S. 299, Zusatz MOS S. 72', vars: [c('m'), c('UT')] },
 }
@@ -371,11 +392,12 @@ for (const key of ['gmSub', 'gmTri']) {
 // a ist dort nicht U_GS − U_th: die Formel nennt a, beim nFET wie beim pFET
 FORMULAS.gmSatRev = {
   ...FORMULAS.gmSat,
-  tex: '\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_D|(1+\\lambda |U_{DS}|)}\\end{aligned}',
+  tex: '\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}',
   sub: lines('g_m', '\\approx', '-{K} \\cdot {aRev}', '\\cdot (1 + {lambdaM} \\cdot |{UDS}|)'),
   vars: [c('K'), c('aRev'), c('lambdaM'), p('UDS')],
   mirror: undefined,
 }
+FORMULAS.gmNearRev = gmNearFormula('-', 'aRev', 'U_{GD}-U_{th}(U_{BD},U_{SD})', 'U_{th}(U_{BD},U_{SD})-U_{GD}')
 FORMULAS.UDSsatRev = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = \\max(a,\\,0)', sub: 'U_{DSsat} = \\max({aRev},\\,0)', vars: [c('aRev')] }
 FORMULAS.UDSsatRevP = { ...FORMULAS.UDSsat, tex: 'U_{DSsat} = -\\max(a,\\,0)', sub: 'U_{DSsat} = -\\max({aRev},\\,0)', vars: [c('aRev')] }
 
@@ -384,15 +406,23 @@ export function drainCurrentKey(pfet: boolean, swapped: boolean): string {
   return `ID${pfet ? 'P' : ''}${swapped ? 'rev' : ''}`
 }
 
-/** Formeln des MOSFET passend zu Typ, Richtung und Arbeitsbereich */
-export function mosfetFormulas(s: { params: { type: string; UDS: number }; a: number; swapped: boolean }): { Uth: string; UDSsat: string; gm: string; ID: string } {
+/**
+ * Formeln des MOSFET passend zu Typ, Richtung und Arbeitsbereich. Liegt die Näherung für g_m um mehr als
+ * ein Zehntel neben dem gezeigten Wert, steht statt ihr die Ableitung: genau an der Schwelle (dorthin führt
+ * die Marke am Regler) gäbe K·(U_GS − U_th) sonst 0.
+ */
+export function mosfetFormulas(s: Pick<MosfetState, 'params' | 'a' | 'swapped' | 'K' | 'lambda' | 'm' | 'mat' | 'Ich' | 'gm'>): { Uth: string; UDSsat: string; gm: string; ID: string } {
   const pfet = s.params.type === 'pfet'
   const rev = s.swapped
-  const region = s.a <= 0 ? 'gmSub' : Math.abs(s.params.UDS) < s.a ? 'gmTri' : 'gmSat'
+  const UDS = Math.abs(s.params.UDS)
+  const [region, approx] =
+    s.a <= 0 ? ['gmSub', Math.abs(s.Ich) / (s.m * s.mat.UT)] : [UDS < s.a ? 'gmTri' : 'gmSat', s.K * Math.min(UDS, s.a) * (1 + s.lambda * UDS)]
+  const shown = Math.abs(s.gm)
+  const gm = Math.abs(approx - shown) > 0.1 * shown ? 'gmNear' : region
   return {
     Uth: `${pfet ? 'UthP' : 'Uth'}${rev ? '0' : ''}`,
     UDSsat: rev ? (pfet ? 'UDSsatRevP' : 'UDSsatRev') : pfet ? 'UDSsatP' : 'UDSsat',
-    gm: `${region}${rev ? 'Rev' : ''}`,
+    gm: `${gm}${rev ? 'Rev' : ''}`,
     ID: drainCurrentKey(pfet, rev),
   }
 }
