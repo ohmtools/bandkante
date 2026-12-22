@@ -481,6 +481,45 @@ describe('Quasi-Fermi-Niveaus während eines Vorgangs', () => {
     })
 })
 
+describe('Steigt die Spannung am Übergang', () => {
+  const step = (before: Params, after: Params) => {
+    const [a, b] = [before, after].map((p) => junctionUI.evaluate({ ...junctionUI.initial, ...p }, C))
+    const tr = computeStored({ sim: 'junction', from: a.params, to: b.params, constants: C })!
+    return makeProcess(junctionUI.frame(a), junctionUI.frame(b), junctionUI.tauMain(b), { transient: tr, regions: junctionUI.stored!.regions(b) })
+  }
+  it('stürzt kein Quasi-Fermi-Niveau aus dem Bereich beider Zustände', () => {
+    for (const [before, after] of [[{ U: 0 }, { U: 0.5 }], [{ U: -5 }, { U: 0.6 }], [{ material: 'GaAs', U: 0 }, { material: 'GaAs', U: 1 }], [{ material: 'GaN', U: 0 }, { material: 'GaN', U: 2.6 }]] as Params[][]) {
+      const p = step(before, after)
+      for (const f of ['WFn', 'WFp'] as const) {
+        const lo = Math.min(...p.from[f], ...p.to[f])
+        const hi = Math.max(...p.from[f], ...p.to[f])
+        for (const k of [0, 0.001, 0.01, 0.05, 0.15, 0.3, 0.5, 0.7, 0.9, 0.97]) {
+          const shown = shownFrame(p, k * p.duration)[f]
+          expect(Math.min(...shown), `${f} ${JSON.stringify(after)} bei ${k}`).toBeGreaterThan(lo - 0.1)
+          expect(Math.max(...shown), `${f} ${JSON.stringify(after)} bei ${k}`).toBeLessThan(hi + 0.1)
+        }
+      }
+    }
+  })
+  // hinunter zählt: hinauf hielte auch der neue Vorgang die Dichte am gleitenden Bild fest
+  it.each([0.6, 0.3, -1])('beginnt ein Vorgang, der ihn ablöst, bei der gezeigten Dichte (dann U = %d V)', (U) => {
+    const p1 = step({ U: 0 }, { U: 0.5 })
+    const t = 0.03 * p1.duration
+    const now = shownFrame(p1, t)
+    const mid = junctionUI.evaluate({ ...junctionUI.initial, U: 0.5 }, C)
+    const to = junctionUI.evaluate({ ...junctionUI.initial, U }, C)
+    const regions = junctionUI.stored!.regions(to)
+    const start = nextStart(p1, t, junctionUI.stored!.regions(mid), regions)
+    const tr = computeStored({ sim: 'junction', from: mid.params, to: to.params, constants: C, start })!
+    const first = shownFrame(makeProcess(now, junctionUI.frame(to), junctionUI.tauMain(to), { transient: tr, regions }), 0)
+    const edges = [now.zones[1].u0, now.zones[1].u1]
+    for (let i = 0; i < now.u.length; i++) {
+      if (edges.some((u) => Math.abs(u - now.u[i]) < 1 / (now.u.length - 1))) continue
+      for (const f of ['n', 'p'] as const) expect(Math.abs(Math.log10(first[f][i] / now[f][i])), `${f} bei ${now.u[i]}`).toBeLessThan(0.1)
+    }
+  })
+})
+
 describe('Wandert ein Rand, bleibt das Bild an ihm gerade', () => {
   it('neben der RLZ sind Bänder und Potential eben, wie Feld und Ladung', () => {
     const pn = (U: number) => junctionFrame(evaluateJunction({ ...JUNCTION_INITIAL, NA: 1e16, ND: 1e16, U }, C))

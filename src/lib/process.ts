@@ -69,6 +69,13 @@ function equilibriumAt(p: Process, r: Region, k: number): { minor: number; net: 
 const withExcess = (ex: number, minor: number, minor0: number) => (ex >= 0 ? minor + ex : minor * Math.max(0, 1 + ex / Math.max(minor0, 1e-300)))
 const excessOf = (density: number, minor: number, minor0: number) => (density >= minor ? density - minor : (density / minor - 1) * minor0)
 
+/**
+ * Steigt die Spannung am Übergang, steht am Rand der RLZ in der gespeicherten Lösung von Anfang an die
+ * neue Dichte, während die Bänder noch gleiten: W_Fp (W_Fn) stürzte um q·ΔU ab. Die gezeigte Dichte eilt
+ * dem gleitenden Bild daher nie voraus.
+ */
+const opens = (p: Process) => p.to.scalars.Uj > p.from.scalars.Uj + 1e-3
+
 /** Anteil am Ende eines Vorgangs, in dem die gespeicherte Lösung (logarithmisch) in den Endzustand übergeht */
 const BLEND = 0.15
 
@@ -144,6 +151,7 @@ function frameOf(p: Process, t: number): Frame {
   // dieselben Stellen der Gebiete in den Bildern davor und danach
   const inFrom = samePlaces(p.from.zones, fr.zones, fr.u)
   const inTo = samePlaces(p.to.zones, fr.zones, fr.u)
+  const held = opens(p)
   for (const r of p.regions) {
     const snap = snapAt(p.transient, r.key, Math.max(0, t))
     if (!snap) continue
@@ -165,7 +173,8 @@ function frameOf(p: Process, t: number): Frame {
       // Untergrenze: die kleinere der beiden stationären Dichten (dazwischen liegt die Lösung). Am
       // gesperrten Rand löscht sich die Summe zu 0 oder Rundungsrauschen aus
       const floor = Math.min(densityAt(p.from, r.minorField, a0), densityAt(p.to, r.minorField, b0))
-      const minorT = Math.max(withExcess(ex, eq.minor, r.minor0), floor)
+      const solved = Math.max(withExcess(ex, eq.minor, r.minor0), floor)
+      const minorT = held ? Math.min(solved, Math.max(base[r.minorField][i], floor)) : solved
       const majorT = eq.net + minorT
       const nT = r.minorField === 'n' ? minorT : majorT
       const pT = r.minorField === 'n' ? majorT : minorT
@@ -228,7 +237,8 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
   if (!tr || t >= p.duration) return undefined
   const tt = Math.max(0, t)
   const w = blendAt(p, tt)
-  const base = w > 0 ? lerpFrame(p.from, p.to, zoneProgress(p, tt)) : null
+  const held = opens(p)
+  const base = w > 0 || held ? lerpFrame(p.from, p.to, zoneProgress(p, tt)) : null
   const snaps: Record<string, Float64Array> = {}
   for (const r of p.regions) {
     const snap = snapAt(tr, r.key, tt)
@@ -237,13 +247,14 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
       snaps[r.key] = snap
       continue
     }
-    // Wie in shownFrame: gegen Ende im Logarithmus der Dichte zum gleitenden Bild hin
+    // Wie in shownFrame: nie vor dem gleitenden Bild, gegen Ende im Logarithmus der Dichte zu ihm hin
     const eq = equilibriumAt(p, r, zoneProgress(p, tt))
     const shown = minorityIn(base, r)
     const out = new Float64Array(snap.length)
     for (let k = 0; k < snap.length; k++) {
-      const a = Math.max(withExcess(snap[k], eq.minor, r.minor0), 1e-300)
       const b = Math.max(shown(k / (snap.length - 1)), 1e-300)
+      const solved = Math.max(withExcess(snap[k], eq.minor, r.minor0), 1e-300)
+      const a = held ? Math.min(solved, b) : solved
       out[k] = excessOf(Math.exp((1 - w) * Math.log(a) + w * Math.log(b)), eq.minor, r.minor0)
     }
     snaps[r.key] = out
