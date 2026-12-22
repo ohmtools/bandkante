@@ -1,11 +1,12 @@
 import { ChevronDown, Link2, RotateCcw, Wrench } from 'lucide-react'
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
 import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
+import { freeSpot, type Box } from '@/components/bench/free-spot'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
 import { Fit } from '@/components/fit'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
@@ -221,9 +222,10 @@ export function SimRoot(props: Props) {
     const fr = shownFrame(proc.current, clock.t)
     const k = proc.current.crossfade && clock.t < proc.current.duration ? Math.min(1, Math.max(0, clock.t / proc.current.duration)) : 1
     const { dots, flashes } = layoutDots(anchored.current, clock.phase, fr.zones)
-    ui.drawDevice({ ctx, pal, W, H, frame: fr, dots, flashes, readhead: sim === 'mosfet' ? null : readU, fade: 0.25 + 0.75 * k }, state, params)
+    ui.drawDevice({ ctx, pal, W, H, frame: fr, dots, flashes, readhead: sim === 'mosfet' ? null : readU, fade: 0.25 + 0.75 * k, nameBottom: effectName.current ? effectName.current.offsetTop + effectName.current.offsetHeight : 0 }, state, params)
     lastDots.current = dots
   })
+  const effectName = useRef<HTMLSpanElement>(null)
   const lastDots = useRef<ReturnType<typeof layoutDots>['dots']>([])
   const lensCanvas = useCanvas((ctx, W, H, pal) => {
     const fr = shownFrame(proc.current, clock.t)
@@ -538,6 +540,7 @@ export function SimRoot(props: Props) {
         setReadhead={setReadhead}
         setHover={setHoverU}
         caseTitle={caseTitle}
+        nameRef={effectName}
         extra={<DeviceExtras ui={ui} state={state} frame={frameNow} fading={proc.current.crossfade && clock.t < proc.current.duration} />}
       />
     </CanvasBox>
@@ -1029,6 +1032,7 @@ function DeviceOverlay({
   setReadhead,
   setHover,
   caseTitle,
+  nameRef,
   extra,
 }: {
   ui: SimUI<unknown>
@@ -1039,6 +1043,7 @@ function DeviceOverlay({
   setReadhead: (u: number | null) => void
   setHover: (u: number | null) => void
   caseTitle: string
+  nameRef: RefObject<HTMLSpanElement | null>
   extra?: ReactNode
 }) {
   const sim = ui.sim
@@ -1112,6 +1117,8 @@ function DeviceOverlay({
     >
       {extra}
       <span
+        ref={nameRef}
+        data-effect
         className={cn('pointer-events-none absolute flex h-6 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium whitespace-nowrap', badge.bottom ? 'bottom-2' : 'top-2')}
         // Centred on the place but wholly in the device: here % is the badge's own width, cqw the device's.
         style={{ left: `${badgeAt}%`, transform: `translateX(clamp(8px - ${badgeAt}cqw, -50%, ${100 - badgeAt}cqw - 100% - 8px))` }}
@@ -1273,6 +1280,43 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   )
 }
 
+// The value of the diffusion length shows over its arrow at the bottom of the base.
+function LengthValue({ zone, children }: { zone: { u0: number; u1: number }; children: ReactNode }) {
+  const strip = useRef<HTMLSpanElement>(null)
+  const label = useRef<HTMLSpanElement>(null)
+  const place = () => {
+    const el = strip.current
+    const box = el?.offsetParent
+    if (!el || !box || !label.current) return
+    const o = box.getBoundingClientRect()
+    const inBox = (e: Element): Box => {
+      const r = e.getBoundingClientRect()
+      return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top }
+    }
+    const s = inBox(el)
+    const spot = freeSpot(label.current.getBoundingClientRect(), s, inBox(box), Array.from(box.querySelectorAll('[role="slider"], [data-effect]'), inBox))
+    el.style.visibility = spot ? '' : 'hidden'
+    if (!spot) return
+    label.current.style.left = `${spot.left - s.left}px`
+    label.current.style.top = `${spot.top - s.top}px`
+  }
+  // The zones, handles and the name of the effect move with every render, the window without one.
+  useLayoutEffect(place)
+  useLayoutEffect(() => {
+    const ro = new ResizeObserver(place)
+    for (const el of [strip.current?.offsetParent, label.current]) if (el) ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <span ref={strip} className="group/ln absolute bottom-0 h-5" style={{ left: `${zone.u0 * 100}%`, width: `${Math.max(4, (zone.u1 - zone.u0) * 100)}%` }}>
+      {/* Transparent, not hidden: the keyboard must reach the value, which shows on focus. */}
+      <span ref={label} className="pointer-events-none absolute rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
+        {children}
+      </span>
+    </span>
+  )
+}
+
 function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state: unknown; frame: Frame; fading: boolean }) {
   if (ui.sim === 'junction') {
     const s = state as JunctionState
@@ -1292,16 +1336,12 @@ function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state:
   if (ui.sim === 'bipolar') {
     const s = state as { LB: number; wB: number; params: { type: string } }
     if (!(s.wB > 0)) return null
-    const z = frame.zones[2]
     return (
-      <span className="group/ln absolute bottom-0 h-5" style={{ left: `${z.u0 * 100}%`, width: `${Math.max(4, (z.u1 - z.u0) * 100)}%` }}>
-        {/* Transparent, not hidden: the keyboard must reach the value, which shows on focus. */}
-        <span className="pointer-events-none absolute bottom-5 left-0 rounded-sm border bg-background px-1.5 text-xs whitespace-nowrap opacity-0 group-focus-within/ln:pointer-events-auto group-focus-within/ln:opacity-100 group-hover/ln:pointer-events-auto group-hover/ln:opacity-100">
-          <Computed formula="LB" quantity="Ln" value={s.LB}>
-            <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units)}
-          </Computed>
-        </span>
-      </span>
+      <LengthValue zone={frame.zones[2]}>
+        <Computed formula="LB" quantity="Ln" value={s.LB}>
+          <Tex math={s.params.type === 'npn' ? 'L_n' : 'L_p'} /> = {formatWithUnits(s.LB, QUANTITIES.Ln.units)}
+        </Computed>
+      </LengthValue>
     )
   }
   if (ui.sim === 'mosfet') {

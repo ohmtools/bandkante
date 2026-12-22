@@ -66,6 +66,8 @@ export type DeviceCtx = {
   flashes: Flash[]
   readhead: number | null
   fade: number
+  // Lower edge of the effect's name over the picture, in px.
+  nameBottom?: number
 }
 
 export type SimUI<S = unknown> = {

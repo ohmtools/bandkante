@@ -116,6 +116,9 @@ export function drawBar(ctx: CanvasRenderingContext2D, pal: Palette, sc: DeviceS
   if (sc.readhead !== null && sc.readhead !== undefined) drawReadhead(ctx, pal, sc.readhead * W, 0, H)
 }
 
+/** px at the bottom that the arrow takes with its symbol */
+export const ARROW_HEIGHT = 16
+
 function drawArrow(ctx: CanvasRenderingContext2D, pal: Palette, a: NonNullable<DeviceScene['arrow']>, W: number, H: number) {
   const y = H - 10
   const x0 = a.u * W

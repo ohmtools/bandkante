@@ -191,13 +191,17 @@ those files.
   the depletion zone, above the base, bottom left in the MOSFET;
   always whole, at least 8px inside the device. In a device under 64px high
   (a phone sideways with the guide open) the MOSFET's E_ox badge and the
-  wavelength of a glowing junction give way to it.
+  wavelength of a glowing junction give way to it, and the arrow of the
+  diffusion length wherever it would run through the name.
 - A direct semiconductor in forward bias glows at the junction in the colour
   of W_g (dark red for GaAs, blue-violet for GaN) with the wavelength written
   beside it (it opens its formula); Si and Ge show heat instead.
 - The transistor's diffusion length is a quiet 1px arrow from the emitter
   side of the neutral base, broken with two strokes when much longer than the
-  base; its value shows on hover and opens the formula.
+  base; its value shows on hover and opens the formula. The value stands above
+  the start of the arrow, in a low device beside it or on it, never on a handle
+  or on the name of the effect: those are to grab and to read. Where no such
+  place is left, it does not show (`freeSpot`).
 
 ## The lens
 

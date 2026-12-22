@@ -2,7 +2,7 @@ import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
-import { drawBar } from '@/lib/draw/device'
+import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
 import { frameAt, type Frame } from '@/lib/frame'
 import { formatNumber } from '@/lib/format'
@@ -143,7 +143,7 @@ export const bipolarUI: SimUI<BipolarState> = {
       },
       readhead: d.readhead,
       fade: d.fade,
-      arrow: s.wB > 0 ? { u: z[2].u0, len: Math.min(lenU, baseDrawn * 1.25), broken: lenU > baseDrawn * 1.25, label: npn ? 'L_n' : 'L_p' } : undefined,
+      arrow: s.wB > 0 && d.H - ARROW_HEIGHT >= (d.nameBottom ?? 0) ? { u: z[2].u0, len: Math.min(lenU, baseDrawn * 1.25), broken: lenU > baseDrawn * 1.25, label: npn ? 'L_n' : 'L_p' } : undefined,
     })
   },
   drawLens: (l, s) => {

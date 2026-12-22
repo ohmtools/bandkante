@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fmtQ } from '@/components/bench/fields'
 import { cv, DEFAULTS as C, DEFS, withChanges, type Constants } from '@/lib/constants'
+import type { Palette } from '@/lib/draw/common'
 import { allowed } from '@/lib/limits'
 import { junctionU } from '@/lib/sims/common'
 import { bipolarUI } from '@/sims/bipolar'
@@ -36,6 +37,23 @@ describe('Constants', () => {
       const c = withChanges({ [d.key]: d.value * (d.value > 0 ? 1.3 : 0.7) })
       expect([values, charts].some((shown) => states.some((p) => shown(p, c) !== shown(p, C))), d.key).toBe(true)
     }
+  })
+})
+
+describe('Picture of the transistor', () => {
+  it('leaves the arrow of the diffusion length out where it would run under the name of the effect: it is whole or not there', () => {
+    const texts = (H: number) => {
+      const drawn: string[] = []
+      const ctx = new Proxy({} as Record<string, unknown>, {
+        get: (own, key: string) => own[key] ?? (key === 'measureText' ? () => ({ width: 7 }) : (t: unknown) => void (key === 'fillText' && drawn.push(String(t)))),
+      }) as unknown as CanvasRenderingContext2D
+      const s = bipolarUI.evaluate(bipolarUI.initial, C)
+      const pal = new Proxy({}, { get: () => '#000' }) as Palette
+      bipolarUI.drawDevice({ ctx, pal, W: 300, H, frame: bipolarUI.frame(s), dots: [], flashes: [], readhead: null, fade: 1, nameBottom: 32 }, s, bipolarUI.initial)
+      return drawn
+    }
+    expect(texts(48)).toEqual(['L', 'n'])
+    expect(texts(45)).toEqual([])
   })
 })
 
