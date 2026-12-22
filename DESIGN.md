@@ -42,7 +42,7 @@ those files.
   buttons (measurement, map, guide) pressed while open, the guide with its
   name; settings last. The header must stay one row: below 1440px the status
   and the guide show only their icon (name in the tooltip) and the speed
-  button leaves out the real time of a process; below 1100px the tabs
+  button leaves out the real time of a process; below 1112px the tabs
   take the short names of the phone (as on phones sideways), also upright, so
   that they stay the same when an iPad is turned.
 - **The step buttons stay.** Where the time controls stand (header or bench)

@@ -366,11 +366,11 @@ export default function App() {
     [installPrompt, constants, constantChanges, setConstantChanges, warnModel, focusConstant, changedKeys.length, unreliable],
   )
   // Kurze Namen auf dem Telefon (Tabs in der Leiste unten), quer (der Header legt dort weniger in jeden
-  // Teil) und sonst unter 1100 px: die eine Zeile des Headers hielte neben Zeitsteuerung, Status und
+  // Teil) und sonst unter 1112 px: die eine Zeile des Headers hielte neben Zeitsteuerung, Status und
   // Knöpfen die Tabs nicht (Englisch, mit „Constants changed“), auf dem iPad hochkant auch ohne. Beim
   // Drehen bleiben die Namen dieselben
   const short = useMedia(SHORT_QUERY)
-  const tight = useMedia('(width < 1100px)')
+  const tight = useMedia('(width < 1112px)')
   // breit, aber niedrig (iPad mini quer unter Safaris Leisten): Seitenleisten, die Werkbank aber wie
   // auf dem Telefon quer. Die Zeitsteuerung steht breit und quer im Header (auf dem Telefon quer wie
   // auf dem Desktop), hochkant oben rechts in der Werkbank.
