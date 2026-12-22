@@ -536,6 +536,7 @@ describe('current lens in every operation', () => {
 /** a canvas that records texts and lines with their colour (px in the lens) */
 function recorder() {
   const texts: { t: string; x: number; y: number; color: string }[] = []
+  const halos: { t: string; x: number; y: number }[] = []
   const lines: { color: string; pts: [number, number][] }[] = []
   const props: Record<string, unknown> = {}
   let pts: [number, number][] = []
@@ -545,6 +546,7 @@ function recorder() {
     moveTo: (x: number, y: number) => pts.push([x, y]),
     lineTo: (x: number, y: number) => pts.push([x, y]),
     stroke: () => lines.push({ color: String(props.strokeStyle), pts }),
+    strokeText: (t: string, x: number, y: number) => halos.push({ t, x, y }),
     fillText: (t: string, x: number, y: number) => texts.push({ t, x, y, color: String(props.fillStyle) }),
   }
   const ctx = new Proxy(props, {
@@ -554,7 +556,7 @@ function recorder() {
       return true
     },
   }) as unknown as CanvasRenderingContext2D
-  return { ctx, texts, lines }
+  return { ctx, texts, lines, halos }
 }
 
 describe('lens: scales, peak values and shadows', () => {
@@ -702,6 +704,27 @@ describe('lens: scales, peak values and shadows', () => {
     const bands = lens(junctionUI, s, 'bands')
     expect([color(bands, 'Fn'), color(bands, 'Fp')]).toEqual(['mutedFg', 'mutedFg'])
     expect(bands.texts.some((x) => x.color === 'fermi')).toBe(false)
+  })
+  it('bands: no band runs through W_Fn, W_Fp or a number, and where there is no room a halo keeps them readable', () => {
+    const states: [unknown, unknown, string][] = [
+      ...(['npn', 'pnp'] as const).flatMap((type) => [[0, 5], [0.65, 5], [0.65, 1], [0, 3]].map(([UBE, UCE]): [unknown, unknown, string] => [bipolarUI, evaluateBipolar({ ...BIPOLAR_INITIAL, type, UBE, UCE }, C), `${type} ${UBE} ${UCE}`])),
+      ...[0, 0.5, -1, -5].map((U): [unknown, unknown, string] => [junctionUI, evaluateJunction({ ...JUNCTION_INITIAL, U }, C), `pn ${U}`]),
+    ]
+    for (const [ui, s, name] of states)
+      for (const H of [170, 290, 500]) {
+        const r = lens(ui, s, 'bands', { H })
+        const bands = r.lines.filter((l) => l.color === 'fg' && l.pts.length > 5).map((l) => l.pts[l.pts.length - 1][1])
+        const symbols = r.texts.filter((q) => /^F[np]?$/.test(q.t) && q.y > 20).map((q) => ({ ...q, y: q.y - 4 }))
+        const numbers = r.texts.filter((q) => q.color === 'hour')
+        expect(symbols.length, name).toBeGreaterThan(0)
+        for (const q of symbols) expect(r.halos.some((h) => h.t === q.t && h.x === q.x && h.y === q.y + 4), `${name} ${H} ${q.t}`).toBe(true)
+        for (const q of numbers) expect(r.halos, `${name} ${H}`).toContainEqual({ t: q.t, x: q.x, y: q.y })
+        // the number of the lowest step has no room below its line
+        if (H > 170) for (const q of [...symbols, ...numbers.filter((v) => v.t.endsWith('5'))]) expect(bands.filter((b) => b > q.y - 9 && b < q.y + 3), `${name} ${H} ${q.t}`).toEqual([])
+        // side by side, never one on the other
+        const [a, b] = symbols
+        if (b && Math.abs(a.y - b.y) < 12) expect(Math.abs(a.x - b.x), `${name} ${H}`).toBeGreaterThan(20)
+      }
   })
   it('densities: n and p stand beside their own line, never on each other, and not in the metal', () => {
     const states: [unknown, unknown, string][] = [

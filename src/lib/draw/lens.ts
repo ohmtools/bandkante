@@ -78,7 +78,8 @@ function axisParts(text: string): { t: string; sub: boolean }[] {
   return parts
 }
 
-function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0) {
+/** `later` takes the numbers, to be drawn over the curves */
+function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: number, hi: number, y: (v: number) => number, fmt: (v: number) => string, ref = 0, later?: { text: string; y: number }[]) {
   const span = hi - lo
   const raw = Math.max(span / 4, (TICK_GAP * span) / Math.abs(y(lo) - y(hi)))
   const mag = 10 ** Math.floor(Math.log10(raw))
@@ -98,7 +99,9 @@ function rightTicks(ctx: CanvasRenderingContext2D, pal: Palette, W: number, lo: 
     ctx.moveTo(0, Math.round(yy) + 0.5)
     ctx.lineTo(W, Math.round(yy) + 0.5)
     ctx.stroke()
-    ctx.fillText(fmt(Math.abs(v) < step * 1e-6 ? 0 : v), W - 4, yy - 3)
+    const text = fmt(Math.abs(v) < step * 1e-6 ? 0 : v)
+    if (later) later.push({ text, y: yy })
+    else ctx.fillText(text, W - 4, yy - 3)
   }
   ctx.restore()
 }
@@ -175,7 +178,8 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   const X = xs(frame, W)
   const [lo, hi] = sc.fixed ?? range([frame.WL, frame.WV, frame.WFn, frame.WFp, ...sc.shadows.flatMap((sh) => [sh.frame.WL, sh.frame.WV])], 0.12)
   const y = (W_: number) => TOP + (1 - (W_ - lo) / (hi - lo)) * (H - TOP - BOTTOM)
-  if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0])
+  const numbers: { text: string; y: number }[] = []
+  if (sc.axes) rightTicks(ctx, pal, W, lo, hi, y, sc.axes.fmt, frame.WFn[0], numbers)
   frameEdges(ctx, pal, sc)
   const metalEnd = (f: Frame) => f.zones.reduce((e, z) => (z.kind === 'metal' ? Math.max(e, z.u1) : e), 0)
   const firstOutside = (f: Frame) => {
@@ -243,9 +247,33 @@ export function drawBands(ctx: CanvasRenderingContext2D, pal: Palette, sc: Bands
   drawSymbol(ctx, pal.mutedFg, 'W_V', lx, y(frame.WV[li]) + 18)
   const fx = sc.axes ? W - 40 : W - 6
   const fi = Math.round(((fx - 10) / W) * (N - 1))
+  const halo = alpha(pal.card, 0.85)
+  const bands = [y(frame.WL[fi]), y(frame.WV[fi])]
+  const [yn, yp] = [y(frame.WFn[fi]), y(frame.WFp[fi])]
+  const struck = (lines: readonly number[], base: number, own = base) => lines.some((l) => l > Math.min(base - 11, own) && l < Math.max(base + 5, own))
+  // On the other side of its own line where a band runs through the text, but never beyond a band: without room only the halo helps.
+  const side = (own: number, first: number, other: number, lines: readonly number[]) =>
+    struck(lines, own + first) && !struck(lines, own + other, own) && own + other + 5 < H - BOTTOM ? own + other : own + first
+  const apart = Math.abs(yn - yp) > 3
+  const bn = side(yn, -6, 16, apart ? [...bands, yp] : bands)
+  const bp = side(yp, 16, -6, apart ? [...bands, yn] : bands)
   // the violet of the line is too weak for text (contrast below 4.5 : 1)
-  drawSymbol(ctx, pal.mutedFg, same ? 'W_F' : 'W_Fn', fx, y(frame.WFn[fi]) - 6, 'right')
-  if (!same) drawSymbol(ctx, pal.mutedFg, 'W_Fp', fx, y(frame.WFp[fi]) + 16, 'right')
+  drawSymbol(ctx, pal.mutedFg, same ? 'W_F' : 'W_Fn', !same && Math.abs(bn - bp) < 16 ? fx - 32 : fx, bn, 'right', { halo })
+  if (!same) drawSymbol(ctx, pal.mutedFg, 'W_Fp', fx, bp, 'right', { halo })
+  ctx.save()
+  ctx.font = MONO
+  ctx.textAlign = 'right'
+  ctx.lineWidth = 3
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = halo
+  ctx.fillStyle = pal.hour
+  const roomBelow = numbers.length < 2 || Math.abs(numbers[0].y - numbers[1].y) >= 2 * TICK_GAP
+  for (const q of numbers) {
+    const base = roomBelow ? side(q.y, -3, 12, [y(frame.WL[N - 1]), y(frame.WV[N - 1])]) : q.y - 3
+    ctx.strokeText(q.text, W - 4, base)
+    ctx.fillText(q.text, W - 4, base)
+  }
+  ctx.restore()
   if (sc.axes?.y) axisText(ctx, pal, sc.axes.y, sc.labelX ?? 6, 14)
   if (sc.axes) axisText(ctx, pal, sc.axes.x, W - 6, H - 5, 'right')
 }
