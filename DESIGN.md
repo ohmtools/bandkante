@@ -108,8 +108,8 @@ those files.
 - In forced colours (Windows high contrast) the browser drops backgrounds:
   tracks get a border, and what is only a fill (filled part, the line of a
   handle, mark, thermometer bulb, knob of a switch) takes `CanvasText`. Where
-  the colour is the information (shadows, region swatches) it stays
-  (`forced-color-adjust-none`).
+  the colour is the information (shadows, region swatches, legend lines of the
+  charts) it stays (`forced-color-adjust-none`).
 - Voltage sliders are compressed so the interesting range has room (the maps
   in `src/lib/sims/common.ts`), and the voltage axes of the characteristic and
   the map use the same compression, labelled with real voltages.
