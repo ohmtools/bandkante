@@ -12,6 +12,7 @@ import { EFFECTS, type Effect } from '@/lib/effects'
 import { easeInOut, reducedMotion, slideIn } from '@/lib/ohmtools/motion'
 import { PARAMS } from '@/lib/params'
 import type { Sim } from '@/lib/sims'
+import { cn } from '@/lib/utils'
 import type { Params } from '@/sims/types'
 
 type Step = {
@@ -197,10 +198,17 @@ export function GuidePanel({
 
   return (
     <div className={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden pb-4'}>
-      {/* in einer niedrigen Werkbank (Telefon hochkant) braucht der Text die Zeilen; das Symbol im Header sagt es auch */}
-      {constantsChanged && <p className="text-xs text-warning [@container(height<28.75rem)]:hidden">{m.constantsInGuide}</p>}
+      {/* in einer niedrigen Werkbank (Telefon hochkant) und quer braucht der Text die Zeilen; das Symbol im Header sagt es auch */}
+      {constantsChanged && <p className="text-xs text-warning short:hidden [@container(height<28.75rem)]:hidden">{m.constantsInGuide}</p>}
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <span className="font-mono text-xs text-muted-foreground">{m.guideStep(index + 1, steps.length)}</span>
+        <span className={cn('font-mono text-xs text-muted-foreground', compact && 'short:whitespace-nowrap')}>{m.guideStep(index + 1, steps.length)}</span>
+        {/* quer auf dem Telefon steht der Titel in dieser Zeile: die zwei Zeilen darunter gehören dem Text */}
+        {compact && (
+          <span aria-hidden className="mr-auto hidden min-w-0 pl-2 font-semibold text-balance short:block short:leading-4">
+            <Sub text={step.title} />
+            {step.id && <span className="font-mono text-xs font-normal text-muted-foreground"> {step.id}</span>}
+          </span>
+        )}
         <div className="flex gap-1">
           {/* Einstellen auch auf Telefon und Tablet: sonst gab es Schritt 1 nur über Weiter und Zurück */}
           {compact && (
@@ -222,7 +230,7 @@ export function GuidePanel({
         </div>
       </div>
       <div ref={textRef} className={compact ? 'relative flex max-h-28 min-h-0 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10' : 'flex flex-col gap-2'} aria-live="polite">
-        <h3 className={compact ? 'flex items-baseline gap-2 font-semibold' : 'flex items-baseline gap-2 text-base font-semibold'}>
+        <h3 className={compact ? 'flex items-baseline gap-2 font-semibold short:sr-only' : 'flex items-baseline gap-2 text-base font-semibold'}>
           <Sub text={step.title} />
           {step.id && <span className="font-mono text-xs font-normal text-muted-foreground">{step.id}</span>}
         </h3>

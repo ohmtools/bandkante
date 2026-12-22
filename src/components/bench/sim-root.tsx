@@ -1,5 +1,5 @@
 import { ChevronDown, Link2, RotateCcw, Wrench } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 
 import { Sub } from '@/components/sub'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
@@ -615,14 +615,14 @@ export function SimRoot(props: Props) {
   // MOSFET: der Schnitt ist der Lesekopf, sein Wert steht immer da. In der Linse gibt es keine Stelle,
   // die immer frei wäre (die Bänder wandern mit U_GS, der pFET spiegelt sie): er steht darunter.
   const cutReadout = sim === 'mosfet' && readout.length > 0
-  const readoutText = <Sub text={readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`).join(' · ')} />
+  const readoutTexts = readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`)
   const scaleParts = scaleText.map((t) => (
     <span key={t} className="whitespace-nowrap">
       {t}
     </span>
   ))
   // Zeile unter der Linse; ist sie niedrig (Telefon mit der Karte der Anleitung), braucht das Bild sie selbst
-  const below = 'shrink-0 font-mono text-xs leading-4 text-muted-foreground [@container(height<5.75rem)]:hidden'
+  const below = 'shrink-0 font-mono text-xs leading-4 text-muted-foreground [@container(height<7.5rem)]:hidden'
   const lensBox = (
     <div className="flex h-full min-h-0 flex-col gap-1 [container-type:size]">
     <CanvasBox c={lensCanvas} label={`${m.lens}: ${lensName(lens)}`} className="flex-1 rounded-lg border bg-card">
@@ -642,11 +642,23 @@ export function SimRoot(props: Props) {
               : { left: `calc(${showU * 100}% + 8px)`, maxWidth: `calc(${(1 - showU) * 100}% - 16px)` }
           }
         >
-          {readoutText}
+          <Sub text={readoutTexts.join(' · ')} />
         </div>
       )}
     </CanvasBox>
-    {cutReadout && <p className={below}>{readoutText}</p>}
+    {cutReadout && (
+      <p className={below}>
+        {/* jeder Wert bleibt mit seinem Zeichen in einer Zeile (`inline-block` bricht nur, was breiter ist als sie) */}
+        {readoutTexts.map((t, i) => (
+          <Fragment key={readout[i].q}>
+            {i > 0 && ' '}
+            <span className="inline-block">
+              <Sub text={i < readoutTexts.length - 1 ? `${t}\u00a0·` : t} />
+            </span>
+          </Fragment>
+        ))}
+      </p>
+    )}
     {scaleText.length > 0 && <p className={cn(below, 'flex flex-wrap gap-x-3 @min-[32.5rem]:hidden')}>{scaleParts}</p>}
     </div>
   )
@@ -746,7 +758,8 @@ export function SimRoot(props: Props) {
 
   // Telefon hochkant, niedriges Fenster (iPhone SE unter Safaris Leisten): die Werkbank ist dort ein
   // Größen-Container, nach ihrer Höhe weichen die Maßzeile, dann mit der Karte der Anleitung auch die
-  // Linse. Nicht nach der Fensterhöhe: die Leiste unten ist beim MOSFET höher.
+  // Linse. Nicht nach der Fensterhöhe: die Leiste unten ist beim MOSFET höher (dort wird vorher schon das
+  // Bauelement niedriger). Quer ebenso: mit der Karte weichen die Maßzeile, dann die Plaketten.
   const guideCard = narrow && !!props.guide
   const lensYields = guideCard && '[@container(height<21.25rem)]:hidden'
 
@@ -774,7 +787,7 @@ export function SimRoot(props: Props) {
           </section>
         </div>
       ) : (
-        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER, narrow && '[container-type:size]')}>
+        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER, (narrow || short) && '[container-type:size]')}>
           {topRow}
           {!narrow && !short && (
             <div ref={setTimeRowEl} className="flex shrink-0 items-center gap-4">
@@ -805,7 +818,7 @@ export function SimRoot(props: Props) {
                   {besideSetup && timeBar}
                 </div>
                 <div className="relative min-h-0 flex-1">{deviceBox}</div>
-                <div className="h-8 shrink-0">{dims}</div>
+                <div className={cn('h-8 shrink-0', !!props.guide && '[@container(height<21rem)]:hidden')}>{dims}</div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {/* so hoch wie die Zeile daneben: Bauelement und Linse beginnen auf einer Höhe */}
@@ -816,7 +829,7 @@ export function SimRoot(props: Props) {
           ) : (
             <>
               {/* die Mindesthöhen gering: ein niedriges Fenster (unter 700 px) passt so ohne Scrollen */}
-              <div className={cn('relative', narrow ? cn('shrink grow-0 basis-40 [@media(height<700px)]:basis-32', guideCard ? 'min-h-13 [@container(height<13.75rem)]:min-h-10' : 'min-h-13 [@container(height<15.75rem)]:basis-14!') : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
+              <div className={cn('relative', narrow ? cn('shrink grow-0 basis-40 [@media(height<700px)]:basis-32', guideCard ? 'min-h-13 [@container(height<13.75rem)]:min-h-10' : cn('min-h-13 [@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!')) : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
               <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'))}>{dims}</div>
               <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
               <div
@@ -841,7 +854,7 @@ export function SimRoot(props: Props) {
             />
           ) : (
             <>
-              <div className="shrink-0">{timeRow}</div>
+              <div className={cn('shrink-0', short && !!props.guide && '[@container(height<19rem)]:hidden')}>{timeRow}</div>
               <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
             </>
           )}

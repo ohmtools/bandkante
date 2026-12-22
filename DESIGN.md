@@ -202,9 +202,9 @@ those files.
   dot that runs on through the lens; a small mono badge states what holds
   there. In the MOSFET, where the cut is always on, the values always stand in
   a line under the lens, so they never cover the bands or the curves along the
-  channel; where the lens is very low (under 92px with that line) the picture
-  takes the line. With a mouse, hovering shows the same values. In the MOSFET the cut
-  is the read head.
+  channel; each value stays on one line with its symbol; where the lens is
+  low (under 120px with that line) the picture takes the line. With a mouse,
+  hovering shows the same values. In the MOSFET the cut is the read head.
 - Shadows: "Shadow" freezes the current settings (parameters and changed
   constants) as a new shadow; its curves lie under lens and chart as thin
   lines (1.5px) in its colour, its operating point as a dot. Never two with
@@ -321,8 +321,9 @@ there). It stays open while sliders move and updates.
   right, the lens fills the rest. Low windows give way by the height of the
   bench, not of the window (its content, at a 16px font): under 292px the
   dimension row goes and the device shrinks before the lens (the handles
-  still set the widths). With the guide open, its card keeps the title and the
-  first lines of its text (at least 120px): the dimension row goes under
+  still set the widths); the MOSFET, whose third source takes a row more, has its
+  device at 96px already under 368px, for the lens. With the guide open, its
+  card keeps the title and the first lines of its text (at least 120px): the dimension row goes under
   460px, the lens with its menu under 340px, until the card is closed. Tabs at the bottom (short names), the
   badges and the sources above them in the bar (`ViewControls narrow`). The
   environment, the tiles and the head row are behind the setup button, but
@@ -340,7 +341,10 @@ there). It stays open while sliders move and updates.
   the lens and the sources: time belongs to the top of the screen. Device and lens side by side, both on their own x axis over the
   same device; above the device the setup button (a popover in two columns),
   in line with the lens menu; the shadow button only its icon. The sources
-  in one row without their scale, the gate between the other two.
+  in one row without their scale, the gate between the other two. With the
+  guide open, its card shows the title in the row of its buttons and two lines
+  of text; by the height of the bench (as upright) the dimension row goes under
+  336px, the badges under 304px, so that device and lens keep their height.
 - **Low and wide.** The design's wide step depends on the width alone
   (user decision 2026-12-17; it needed 700px of height, then 600px):
   sidebars from 1024px at any height. Under 700px height (an iPad in
