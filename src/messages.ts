@@ -160,6 +160,8 @@ export const de = {
   lensCurrents: 'Ströme',
   lensCross: 'Quer unter dem Gate',
   lensAlong: 'Längs des Kanals',
+  // Only where the whole name does not fit
+  lensShort: { field: 'Feld', cross: 'Quer', along: 'Längs' } as Record<string, string>,
   rlzStretched: 'RLZ gedehnt',
   notToScale: 'nicht maßstäblich',
   sideExaggerated: 'Nebenströme übertrieben',
@@ -527,6 +529,7 @@ export const en: Messages = {
   lensCurrents: 'Currents',
   lensCross: 'Across the gate',
   lensAlong: 'Along the channel',
+  lensShort: { field: 'Field', cross: 'Across', along: 'Along' },
   rlzStretched: 'Depletion zone stretched',
   notToScale: 'not to scale',
   sideExaggerated: 'Side currents exaggerated',

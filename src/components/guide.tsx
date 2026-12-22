@@ -67,6 +67,9 @@ export function guideSteps(sim: Sim): Step[] {
   return steps
 }
 
+// An icon is no text: in the low card it does not grow with the font.
+const ICON_BUTTON = 'size-[min(2.25rem,36px)] short:size-[min(2rem,32px)]'
+
 export function GuidePanel({
   sim,
   params,
@@ -187,29 +190,30 @@ export function GuidePanel({
     <div className={compact ? 'flex min-h-0 flex-1 flex-col gap-2' : 'flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden pb-4'}>
       {/* On a low bench the text needs these lines; the header shows the same warning. */}
       {constantsChanged && <p className="text-xs text-warning short:hidden [@container(height<28.75rem)]:hidden">{m.constantsInGuide}</p>}
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <span className={cn('font-mono text-xs text-muted-foreground', compact && 'short:whitespace-nowrap')}>{m.guideStep(index + 1, steps.length)}</span>
+      <div className={cn('flex shrink-0 items-center justify-between gap-2', compact && '@container')}>
+        {/* With a large font on a phone the buttons come first. */}
+        <span className={cn('font-mono text-xs text-muted-foreground', compact && '@max-[15.5rem]:hidden short:whitespace-nowrap short:@max-[30rem]:hidden')}>{m.guideStep(index + 1, steps.length)}</span>
         {compact && (
           <span aria-hidden className="mr-auto hidden min-w-0 pl-2 font-semibold text-balance short:block short:leading-4">
             <Sub text={step.title} />
             {step.id && <span className="font-mono text-xs font-normal text-muted-foreground"> {step.id}</span>}
           </span>
         )}
-        <div className="flex gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {compact && (
-            <Button variant="outline" size="sm" className="h-9 short:h-8" onClick={() => go(index)}>
+            <Button variant="outline" size="sm" className="h-9 px-[min(0.625rem,10px)] short:h-8" onClick={() => go(index)}>
               {m.guideApply}
             </Button>
           )}
           {onClose && (
-            <Button variant="ghost" size="icon" className="short:size-8" aria-label={m.close} onClick={onClose}>
+            <Button variant="ghost" size="icon" className={ICON_BUTTON} aria-label={m.close} onClick={onClose}>
               <X />
             </Button>
           )}
-          <Button variant="outline" size="icon" className="short:size-8" aria-label={m.guidePrevious} disabled={index === 0} onClick={() => go(index - 1)}>
+          <Button variant="outline" size="icon" className={ICON_BUTTON} aria-label={m.guidePrevious} disabled={index === 0} onClick={() => go(index - 1)}>
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="icon" className="short:size-8" aria-label={m.guideNext} disabled={index === steps.length - 1} onClick={() => go(index + 1)}>
+          <Button variant="outline" size="icon" className={ICON_BUTTON} aria-label={m.guideNext} disabled={index === steps.length - 1} onClick={() => go(index + 1)}>
             <ChevronRight />
           </Button>
         </div>

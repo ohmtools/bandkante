@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
 import { freeSpot, type Box } from '@/components/bench/free-spot'
 import { CanvasBox, useCanvas } from '@/components/bench/stage'
+import { pickTimeRow, type TimeRow } from '@/components/bench/time-row'
 import { Fit } from '@/components/fit'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { ViewControls } from '@/components/ohmtools/views'
@@ -22,7 +23,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { GUTTER, pickTimeLevel, spread, timeWidths, type TimeLevel } from '@/lib/layout'
+import { GUTTER, spread, timeWidths, type TimeLevel } from '@/lib/layout'
 import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
 import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -493,8 +494,8 @@ export function SimRoot(props: Props) {
       title={m.lens}
       checks
       trigger={
-        <Button variant="outline" size="sm" className="min-w-0 gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
-          <span className="truncate">{lensName(lens)}</span>
+        <Button variant="outline" size="sm" className="min-w-0 shrink gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
+          <Fit texts={[lensName(lens), m.lensShort[lens] ?? lensName(lens)]} />
           <ChevronDown className="text-muted-foreground" />
         </Button>
       }
@@ -629,6 +630,8 @@ export function SimRoot(props: Props) {
       {linkButtons}
     </div>
   )
+  const [timeRowEl, setTimeRowEl] = useState<HTMLDivElement | null>(null)
+  const timeRowFit = useTimeRow(timeRowEl)
   const setupButton = (
     <Popup
       kind="popover"
@@ -637,10 +640,13 @@ export function SimRoot(props: Props) {
       side="bottom"
       className={short ? 'w-[min(44rem,calc(100vw-2rem))]' : 'compact:w-[min(26rem,calc(100vw-2rem))]'}
       trigger={
-        <Button variant="outline" size="sm" className="shrink-0 gap-1.5 font-medium">
+        <Button variant="outline" size="sm" className="relative shrink-0 gap-1.5 font-medium" aria-label={m.setup}>
           <Wrench aria-hidden />
-          {m.setup}
-          <ChevronDown aria-hidden className="text-muted-foreground" />
+          {/* Out of the way it can still be measured. */}
+          <span data-setup-name className={cn('flex items-center gap-1.5', timeRowFit.tight && 'invisible absolute')}>
+            {m.setup}
+            <ChevronDown aria-hidden className="text-muted-foreground" />
+          </span>
         </Button>
       }
     >
@@ -650,8 +656,6 @@ export function SimRoot(props: Props) {
   const inHeader = (wideLayout || short) && !!props.timeSlot
   const onTop = step === 'compact' && !short
   const besideSetup = short && !inHeader
-  const [timeRowEl, setTimeRowEl] = useState<HTMLDivElement | null>(null)
-  const rowLevel = useTimeLevelBesideSetup(timeRowEl)
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -664,7 +668,7 @@ export function SimRoot(props: Props) {
       realTime={realTime}
       tauMain={tauMain}
       place={inHeader || besideSetup ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
-      level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup || onTop ? rowLevel : 0}
+      level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup || onTop ? timeRowFit.level : 0}
     />
   )
   const topRow = narrow && (
@@ -692,24 +696,24 @@ export function SimRoot(props: Props) {
   // On the phone the height of the bench decides what yields, not that of the window: the bar at the bottom
   // is higher for the MOSFET. First the dimensions, then with the guide's card the lens (landscape: the badges).
   const guideCard = narrow && !!props.guide
-  const lensYields = guideCard && '[@container(height<21.25rem)]:hidden'
+  const lensYields = narrow && (guideCard ? '[@container(height<21.25rem)]:hidden' : '[@container(height<9rem)]:hidden')
 
   return (
     <BenchContext value={bench}>
       {wideLayout ? (
         <div className={cn('flex min-h-0 flex-1 gap-2 overflow-hidden pt-4 pb-3', GUTTER)}>
-          <aside aria-label={m.environment} className="flex w-[84px] shrink-0 flex-col items-center gap-2">
+          <aside aria-label={m.environment} className="flex w-[max(84px,5.125rem)] shrink-0 flex-col items-center gap-2">
             <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} />
             <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
             <div className="mt-auto pt-2">{linkButtons}</div>
           </aside>
           <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2">
             <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
-            <div className={cn('grid h-[72px] shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
-            <div className="relative min-h-[110px] flex-[200] px-4 [@media(height<700px)]:min-h-24">{deviceBox}</div>
+            <div className={cn('grid h-18 shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
+            <div className="relative min-h-[96px] flex-[200] px-4">{deviceBox}</div>
             <div className="h-9 shrink-0 px-4">{dims}</div>
             <div className="shrink-0 px-4">{lensTabs}</div>
-            <div className="min-h-[140px] flex-[250] px-4 [@media(height<700px)]:min-h-28">{lensBox}</div>
+            <div className="min-h-[112px] flex-[250] px-4">{lensBox}</div>
             <div className="shrink-0 px-4">{timeRow}</div>
             <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
           </section>
@@ -718,21 +722,21 @@ export function SimRoot(props: Props) {
         <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2', GUTTER, (narrow || short) && '[container-type:size]')}>
           {topRow}
           {!narrow && !short && (
-            <div ref={setTimeRowEl} className="flex shrink-0 items-center gap-4">
+            <div ref={setTimeRowEl} className={cn('flex shrink-0 items-center gap-x-4 gap-y-2', timeRowFit.tight && 'flex-wrap')}>
               {/* Below its 11.5rem only when even the shortest time controls would not fit otherwise. */}
-              <div className="max-w-52 min-w-34 flex-[1_1_11.5rem]">
+              <div className={cn('max-w-52 min-w-34 grow', timeRowFit.tight ? 'basis-34' : 'basis-[11.5rem]')}>
                 <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {tiles}
                 {linkButtons}
               </div>
-              <div className="ml-auto">{timeBar}</div>
+              <div className={cn('ml-auto', timeRowFit.tight && 'flex basis-full justify-end')}>{timeBar}</div>
             </div>
           )}
           {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
           {/* On the phone never below three lines of text: there the lens yields first. */}
-          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-24 [@container(height<13.75rem)]:p-2' : 'min-h-18')}>{props.guide}</div>}
+          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-[min(6rem,96px)] [@container(height<13.75rem)]:p-2' : 'min-h-18')}>{props.guide}</div>}
 
           {short ? (
             <div className="flex min-h-0 flex-1 gap-3">
@@ -742,7 +746,7 @@ export function SimRoot(props: Props) {
                   {besideSetup && timeBar}
                 </div>
                 <div className="relative min-h-0 flex-1">{deviceBox}</div>
-                <div className={cn('h-8 shrink-0', !!props.guide && '[@container(height<21rem)]:hidden')}>{dims}</div>
+                <div className={cn('h-8 shrink-0', props.guide ? '[@container(height<21rem)]:hidden' : '[@container(height<14rem)]:hidden')}>{dims}</div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {/* As high as the row beside it, so that device and lens begin at the same height. */}
@@ -752,13 +756,28 @@ export function SimRoot(props: Props) {
             </div>
           ) : (
             <>
-              <div className={cn('relative', narrow ? cn('shrink grow-0 basis-40 [@media(height<700px)]:basis-32', guideCard ? 'min-h-13 [@container(height<13.75rem)]:min-h-10' : cn('min-h-13 [@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!')) : 'min-h-24 flex-[200] [@media(height<800px)]:min-h-18')}>{deviceBox}</div>
+              {/* The pictures hold no more with a larger font: their heights do not grow with it. */}
+              <div
+                className={cn(
+                  'relative',
+                  narrow
+                    ? cn(
+                        'min-h-[min(3.25rem,52px)] shrink grow-0 basis-[min(10rem,160px)] [@media(height<700px)]:basis-[min(8rem,128px)]',
+                        guideCard
+                          ? '[@container(height<9rem)]:hidden [@container(height<13.75rem)]:min-h-[min(2.5rem,40px)]'
+                          : cn('[@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!'),
+                      )
+                    : 'min-h-[min(4.5rem,72px)] flex-[200]',
+                )}
+              >
+                {deviceBox}
+              </div>
               <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'))}>{dims}</div>
               <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
               <div
                 className={cn(
-                  'min-h-20 flex-[250] compact:min-h-24 compact:[@media(height<800px)]:min-h-18',
-                  narrow && (guideCard ? '[@container(height<23.75rem)]:min-h-16' : '[@container(height<13.75rem)]:min-h-10'),
+                  'min-h-[min(5rem,80px)] flex-[250] compact:min-h-[min(4.5rem,72px)]',
+                  narrow && (guideCard ? '[@container(height<23.75rem)]:min-h-[min(4rem,64px)]' : '[@container(height<13.75rem)]:min-h-[min(2.5rem,40px)]'),
                   lensYields,
                 )}
               >
@@ -777,8 +796,8 @@ export function SimRoot(props: Props) {
             />
           ) : (
             <>
-              <div className={cn('shrink-0', short && !!props.guide && '[@container(height<19rem)]:hidden')}>{timeRow}</div>
-              <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
+              <div className={cn('shrink-0', short && (props.guide ? '[@container(height<19rem)]:hidden' : '[@container(height<10.5rem)]:hidden'))}>{timeRow}</div>
+              <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center', short && !!props.guide && '[@container(height<15rem)]:hidden')}>{sources}</div>
             </>
           )}
         </div>
@@ -789,19 +808,24 @@ export function SimRoot(props: Props) {
   )
 }
 
-// A flexible child (the thermometer) counts with its flex basis: with the width it has, the measurement
-// would depend on its own result.
-function useTimeLevelBesideSetup(row: HTMLElement | null): Exclude<TimeLevel, 3> {
-  const [level, setLevel] = useState<Exclude<TimeLevel, 3>>(0)
+// What flexes or gives way counts with the width it would have: with the one it has, the measurement would
+// depend on its own result.
+function useTimeRow(row: HTMLElement | null): TimeRow {
+  const [fit, setFit] = useState<TimeRow>({ level: 0, tight: false })
   useLayoutEffect(() => {
     if (!row) return
     const measure = () => {
       const widths = timeWidths()
       if (!widths) return
-      const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+      const px = (el: Element, size: 'columnGap' | 'flexBasis' | 'minWidth') => parseFloat(getComputedStyle(el)[size]) || 0
       const others = Array.from(row.children).filter((el) => !el.querySelector('[data-time-speed]'))
-      const used = others.reduce((w, el) => w + (parseFloat(getComputedStyle(el).flexBasis) || el.getBoundingClientRect().width) + gap, 0)
-      setLevel(pickTimeLevel(widths, row.clientWidth - used, false) as Exclude<TimeLevel, 3>)
+      const name = row.querySelector<HTMLElement>('[data-setup-name]')
+      const nameWidth = name ? name.offsetWidth + px(name.parentElement as Element, 'columnGap') : 0
+      const nameGone = name && getComputedStyle(name).position === 'absolute' ? nameWidth : 0
+      const left = (size: 'flexBasis' | 'minWidth') => others.reduce((w, el) => w - (px(el, size) || el.getBoundingClientRect().width) - px(row, 'columnGap'), row.clientWidth - nameGone)
+      const least = left('minWidth')
+      const next = pickTimeRow(widths, { beside: left('flexBasis'), least, alone: name ? least + nameWidth : row.clientWidth })
+      setFit((old) => (old.level === next.level && old.tight === next.tight ? old : next))
     }
     const ro = new ResizeObserver(measure)
     // The children too: another text in a tile changes its width, but not that of the row.
@@ -811,7 +835,7 @@ function useTimeLevelBesideSetup(row: HTMLElement | null): Exclude<TimeLevel, 3>
     measure()
     return () => ro.disconnect()
   }, [row])
-  return level
+  return fit
 }
 
 function readValue(q: string, v: number): string {
@@ -1169,13 +1193,13 @@ function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>; h: Si
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        'absolute top-1/2 h-11 w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
+        'absolute top-1/2 h-[min(2.75rem,44px)] w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-sm after:absolute after:inset-y-0 after:left-1/2 after:w-1.5 after:-translate-x-1/2 after:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50',
         h.strong ? 'after:bg-foreground' : 'after:bg-ring',
         // With forced colours the browser takes the background away, and the bar is nothing else.
         'forced-colors:after:bg-[CanvasText]',
-        'pointer-coarse:w-11',
-        outerEnd === 'left' && 'pointer-coarse:translate-x-1 pointer-coarse:after:left-1.5',
-        outerEnd === 'right' && 'pointer-coarse:-translate-x-12 pointer-coarse:after:left-[calc(100%-0.375rem)]',
+        'pointer-coarse:w-[min(2.75rem,44px)] [@container(height<1.25rem)]:hidden',
+        outerEnd === 'left' && 'pointer-coarse:translate-x-[4px] pointer-coarse:after:left-1.5',
+        outerEnd === 'right' && 'pointer-coarse:-translate-x-[calc(100%+4px)] pointer-coarse:after:left-[calc(100%-0.375rem)]',
       )}
       style={{ left: `calc(${u * 100}% + ${u < 0.01 ? 4 : u > 0.99 ? -4 : 0}px)` }}
       onPointerDown={(e) => {

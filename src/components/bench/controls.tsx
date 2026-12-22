@@ -90,8 +90,8 @@ export function ParamSlider({
             {title ?? <Fit texts={[label]} className="font-medium" />}
           </span>
         )}
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span className={cn('font-math text-sm', swatch && '@max-[9.5rem]:hidden')}>
+        <span className="flex shrink-0 items-center gap-1.5 @max-[3rem]:gap-0.5">
+          <span className={cn('font-math text-sm @max-[3rem]:text-xs', swatch && '@max-[9.5rem]:hidden')}>
             <Tex math={q.tex} />
           </span>
           <ValueField
@@ -202,7 +202,7 @@ export function Tile({ value, label, onClick, ...rest }: { value: ReactNode; lab
       type="button"
       onClick={onClick}
       {...rest}
-      className="flex h-14 w-full min-w-[84px] flex-col items-center justify-center rounded-md border px-1 hover:bg-accent"
+      className="flex h-14 w-full min-w-[max(84px,5.125rem)] flex-col items-center justify-center rounded-md border px-1 hover:bg-accent"
     >
       <span className="font-medium whitespace-nowrap">{value}</span>
       <span className="max-w-full text-xs whitespace-nowrap text-muted-foreground">{label}</span>
@@ -360,7 +360,7 @@ export function Source({
   const v = (params[k] as number) * sign
   const plusLeft = plusRight ? v < 0 : v >= 0
   return (
-    <div className={cn('grid h-[72px] grid-cols-[16px_1fr_16px] items-center gap-x-2 rounded-lg border border-ring bg-background px-3 py-1', className)}>
+    <div className={cn('grid h-18 grid-cols-[16px_1fr_16px] items-center gap-x-2 rounded-lg border border-ring bg-background px-3 py-1', className)}>
       <span aria-hidden className="text-center font-mono text-base font-semibold">{plusLeft ? '+' : '−'}</span>
       <div className="flex min-w-0 flex-col">
         <ParamSlider sim={sim} k={k} params={params} setParams={setParams} constants={constants} label={label} marks={marks} sign={sign} centered />
@@ -522,7 +522,7 @@ function SpeedPanel({
           </Button>
         )}
       </div>
-      <div className="grid gap-x-8 gap-y-4 compact:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-4 compact:grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))]">
         <div>
           <div className="mb-1 flex h-6 items-center justify-between">
             <span>{m.slowMotion}</span>

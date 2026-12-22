@@ -67,11 +67,11 @@ those files.
   dopings in the order of the regions, each named after its region with a
   swatch (n blue, p orange, flipping with npn/pnp and nFET/pFET; the pn
   junction's "p region" is the menu for metal), the lamp (narrower) or the
-  gate source in the middle), the device (flex 200, at least 110px), the dimension row (36px),
+  gate source in the middle), the device (flex 200, at least 96px), the dimension row (36px),
   the lens tabs (with a mono hint on the right and the shadow toggle; when
   the tabs do not fit whole, the lens menu of the phone instead, never a tab
   row that scrolls), the
-  lens (flex 250, at least 140px), the badges on the wires and the sources
+  lens (flex 250, at least 112px), the badges on the wires and the sources
   (72px).
 - Wires are 1.5px `ring` along the 16px margin of the stage; dots in
   `foreground` run on them in conventional current direction, at a speed that
@@ -384,12 +384,26 @@ in I_D stands instead.
   (user decision 2026-12-17; it needed 700px of height, then 600px):
   sidebars from 1024px at any height. Under 700px height (an iPad in
   landscape in Safari with its tab and favourites bars, about 1194 × 667)
-  the workbench of the wide step with lower minimum heights for device and
-  lens (96px, 112px). Under 600px (`short:`, an iPad mini there, about
+  the workbench of the wide step, device and lens as low as their minimum
+  heights (96px, 112px). Under 600px (`short:`, an iPad mini there, about
   1133 × 577, or a flat laptop window) the bench of the phone sideways
   (device and lens side by side, the time controls in the header, the setup
   button above the device, the guide in its sidebar) beside the sidebars; in the dimension row a narrow device
   keeps only the base's field.
+- **A larger browser font** (the browser's own setting, up to 24px instead
+  of 16px): text, fields and the rows that hold them grow with it. What holds
+  no text does not: pictures, handles and the icon buttons of the guide card
+  keep their size in px (`min(…rem, …px)`), or they would push the controls out
+  of the screen. In a row that no longer holds its controls, measured, not at
+  a fixed width: first the time controls give way as always (gauge and
+  chevron, then the step buttons), then the setup button loses its name and
+  keeps the wrench; on the iPad upright the time controls take a row of their
+  own, with their steps again. The lens menu falls back to a short name
+  ("Across" for "Across the gate"), the guide card leaves out its "Step 3 of
+  17", the speed popover becomes one column. In height, as with a low window:
+  the lens goes under 9rem of bench on the phone upright; sideways the
+  dimension row under 14rem, the badges under 10.5rem and, with the guide
+  open, the sources under 15rem, so that device and lens stay in the picture.
 - No step ever scrolls the page or the bench: device, lens and the guide card
   shrink before anything overflows (checked down to 500px window height),
   and the bench clips as a last resort.
