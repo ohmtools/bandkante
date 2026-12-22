@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { modelWarnings, violated } from '@/lib/checks'
 import { DEFAULTS as C, DEFS, ORDERED, changed, trusted, valueWarnings, withChanges, withinLimits } from '@/lib/constants'
 import { allFinite } from '@/lib/physics/numeric'
-import { spread } from '@/lib/layout'
+import { headerRoom, pickTimeLevel, spread } from '@/lib/layout'
 import { sanitize, violatedLimits } from '@/lib/limits'
 import { onTrack, PARAMS, spec } from '@/lib/params'
 import { axisCore } from '@/lib/mapgrid'
@@ -83,6 +83,24 @@ describe('Marken und Weiten bleiben im Rahmen', () => {
     expect(spread([-20, 41, 200], [66, 82, 66], 328, 4)).toEqual([0, 70, 200])
     // rechts hinaus: die Nachbarn weichen nach links
     expect(spread([10, 230, 290], [50, 60, 40], 300, 4)).toEqual([10, 196, 260])
+  })
+  it('hält der Header die Zeitsteuerung in seiner Zeile, bricht die Shell sie nicht um', () => {
+    const [views, others, gap, hang] = [422, 295.4, 16, 8]
+    const widths = [221.3, 179.3, 99.3]
+    const seen = new Set<number>()
+    for (let content = 880; content < 1140; content++) {
+      const at = { content, brand: 119, views: views + 1 + 2 * gap, gap, others, hang }
+      const level = pickTimeLevel(widths, headerRoom({ ...at, wraps: true }), false)
+      // wie AppShell (`need`): die Knöpfe gerundet und ohne ihren Überstand; nie knapper als nötig
+      const need = (i: number) => at.brand + views + Math.round(others + widths[i]) + 49
+      if (level < 2) expect(need(level), `${content} px, Stufe ${level}`).toBeLessThanOrEqual(content)
+      if (level > 0) expect(need(level - 1), `${content} px, Stufe ${level}`).toBeGreaterThan(content)
+      // quer bricht nichts um: dort zählt der Überstand als Platz
+      const low = pickTimeLevel(widths, headerRoom({ ...at, wraps: false }), true)
+      if (low < 3) expect(need(low) - hang).toBeLessThanOrEqual(content)
+      seen.add(level).add(low)
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2, 3])
   })
 })
 

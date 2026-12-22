@@ -50,6 +50,16 @@ export function timeWidths(): [number, number, number] | null {
 }
 
 /**
+ * Was die Zeile des Headers der Zeitsteuerung lässt. `content` ist ihr Inhalt, `others` die Knöpfe rechts
+ * samt Strich und Abständen der Zeitsteuerung, `hang` ihr Überstand in den Rand (-mr-2). Bricht die Shell
+ * um, statt zu schrumpfen (`wraps`, alles außer quer), gilt ihre Rechnung, die den Überstand nicht als
+ * Platz zählt: sonst hielte die Zeitsteuerung eine Stufe, mit der die Tabs in eine zweite Zeile fallen.
+ */
+export function headerRoom(w: { content: number; brand: number; views: number; gap: number; others: number; hang: number; wraps: boolean }): number {
+  return w.content - w.brand - w.views - w.gap - w.others + (w.wraps ? 0 : w.hang)
+}
+
+/**
  * Die erste Stufe, die in `room` passt. Darf die Zeitsteuerung woandershin (`canLeave`), steht sie
  * hier nur mit ihren Schritten (Stufe 0 oder 1), sonst 3; sonst zur Not ohne sie (2).
  */

@@ -31,7 +31,7 @@ import { fromHash, toHash, validParams } from '@/lib/url'
 import { restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { readShadows, type Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
-import { PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
+import { headerRoom, PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
 import { bipolarUI } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
@@ -111,7 +111,7 @@ function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: bo
   useLayoutEffect(() => {
     const actions = slot?.parentElement
     const row = actions?.parentElement
-    const brand = row?.firstElementChild
+    const brand = row?.firstElementChild as HTMLElement | null | undefined
     if (!active || !slot || !actions || !row || !brand) return
     const measure = () => {
       const widths = timeWidths()
@@ -121,16 +121,17 @@ function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: bo
       const inner = parseFloat(getComputedStyle(actions).columnGap) || 0
       const content = row.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)
       // Quer gibt der Name nach, sonst behält die Marke ihre Breite (die Shell bricht dort die Tabs um)
-      const brandWidth = short ? (brand.firstElementChild?.getBoundingClientRect().width ?? 0) : brand.getBoundingClientRect().width
+      const brandWidth = short ? (brand.firstElementChild?.getBoundingClientRect().width ?? 0) : brand.offsetWidth
       // die Tabs mit dem Strich davor, auch wenn die Shell sie gerade in eine zweite Zeile gesetzt hat
-      const tabs = row.parentElement?.querySelector('[role=tablist]')
-      const views = tabs ? tabs.scrollWidth + 1 + 2 * gap : 0
+      // (`offsetWidth`: in `scrollWidth` zählte der gleitende Balken der Auswahl, siehe index.css)
+      const tabs = row.parentElement?.querySelector<HTMLElement>('[role=tablist]')
+      const views = tabs ? tabs.offsetWidth + 1 + 2 * gap : 0
       // die Zeitsteuerung und der Strich danach (1 px, mx-1), je mit dem Abstand der Knöpfe
       const own = 9 + 2 * inner
       const shown = slot.childElementCount > 0
-      const others = actions.scrollWidth - (shown ? slot.offsetWidth + own : 0) + parseFloat(getComputedStyle(actions).marginRight)
-      const room = content - brandWidth - views - gap - others - own
-      setLevel(pickTimeLevel(widths, room, short))
+      const others = actions.getBoundingClientRect().width - (shown ? slot.getBoundingClientRect().width + own : 0)
+      const hang = -parseFloat(getComputedStyle(actions).marginRight)
+      setLevel(pickTimeLevel(widths, headerRoom({ content, brand: brandWidth, views, gap, others: others + own, hang, wraps: !short }), short))
     }
     const ro = new ResizeObserver(measure)
     for (const el of [row, actions, slot, ...Array.from(row.children)]) ro.observe(el)
@@ -361,21 +362,21 @@ export default function App() {
     [installPrompt, constants, constantChanges, setConstantChanges, warnModel, focusConstant, changedKeys.length, unreliable],
   )
   // Kurze Namen auf dem Telefon (Tabs in der Leiste unten), quer (der Header legt dort weniger in jeden
-  // Teil) und breit unter 1100 px: sonst hielte die eine Zeile des Headers neben Zeitsteuerung, Status
-  // und Knöpfen die Tabs nicht (Englisch, mit „Constants changed“)
+  // Teil) und sonst unter 1100 px: die eine Zeile des Headers hielte neben Zeitsteuerung, Status und
+  // Knöpfen die Tabs nicht (Englisch, mit „Constants changed“), auf dem iPad hochkant auch ohne. Beim
+  // Drehen bleiben die Namen dieselben
   const short = useMedia(SHORT_QUERY)
   const tight = useMedia('(width < 1100px)')
   // breit, aber niedrig (iPad mini quer unter Safaris Leisten): Seitenleisten, die Werkbank aber wie
   // auf dem Telefon quer. Die Zeitsteuerung steht breit und quer im Header (auf dem Telefon quer wie
   // auf dem Desktop), hochkant oben rechts in der Werkbank.
-  const benchWide = step === 'wide' && !short
   const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
   const timeInHeader = step === 'wide' || short
   const timeLevel = useHeaderTimeLevel(timeSlot, timeInHeader, short)
-  const shortNames = step === 'narrow' || short || (benchWide && tight)
+  const shortNames = step === 'narrow' || short || tight
   const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
 
-  // Breit und quer unter 1440 px und auf dem Telefon nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
+  // Unter 1440 px nur das Symbol (der Header bleibt einzeilig), Text im Tooltip
   const statusText = unreliable ? m.unreliable : m.constantsChanged
   const statusChip = changedKeys.length > 0 && (
     <Tooltip>
@@ -385,7 +386,7 @@ export default function App() {
         }
       >
         {unreliable ? <AlertTriangle data-icon="inline-start" /> : <Sigma data-icon="inline-start" />}
-        <span className={cn(step === 'narrow' ? 'sr-only' : timeInHeader ? 'hidden min-[1440px]:inline' : '')}>{statusText}</span>
+        <span className="hidden min-[1440px]:inline">{statusText}</span>
       </TooltipTrigger>
       <TooltipContent>{statusText}</TooltipContent>
     </Tooltip>

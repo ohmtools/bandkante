@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 
-import { SHORT_QUERY } from '@/lib/ohmtools/steps'
+import { currentStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 
 /**
@@ -67,8 +67,8 @@ export function Brand({ name, className }: { name: string; className?: string })
 }
 
 /**
- * Der Name neben dem Logo. Auf dem Telefon weicht der linke Teil des Headers den Knöpfen
- * (ohmtools/design, „App shell“): reicht der Platz nicht für den ganzen Namen, steht nur das Logo da
+ * Der Name neben dem Logo. Auf dem Telefon (und in einem schmalen Fenster) weicht der linke Teil des
+ * Headers den Knöpfen (ohmtools/design, „App shell“): reicht der Platz nicht für den ganzen Namen, steht nur das Logo da
  * statt eines abgeschnittenen „Bandk…“, das sich mit dem ersten Knopf berührt. Der Name bleibt für
  * Bildschirmleser im `<h1>` der Shell.
  */
@@ -90,10 +90,17 @@ export function BrandName({ text }: { text: string }) {
         .reduce((w, c) => w + c.getBoundingClientRect().width + gap, 0)
       // quer (niedrig) auch, was zwischen ihm und den Knöpfen steht (die Tabs der Simulationen mit dem
       // Strich davor), mit der Breite seines Inhalts: zu eng geworden, schrumpfte es und läge unter den
-      // Knöpfen. Hochkant rücken die Tabs stattdessen in eine zweite Zeile (AppShell).
-      const between = !matchMedia(SHORT_QUERY).matches ? 0 : Array.from(row.children)
-        .filter((c) => c !== brand && c !== actions && c.getClientRects().length > 0)
-        .reduce((w, c) => w + Math.max(c.getBoundingClientRect().width, c.scrollWidth) + rowGap, 0)
+      // Knöpfen. Hochkant dasselbe, bevor AppShell die Tabs in eine zweite Zeile setzt (auch wenn sie dort
+      // gerade stehen), nach deren Rechnung: ohne den Überstand der Knöpfe (-mr-2), gerundet. Breit steht
+      // die Zeitsteuerung im Header; dort weicht sie statt des Namens.
+      const tabs = currentStep() === 'compact' ? row.parentElement?.querySelector<HTMLElement>('[role=tablist]') : null
+      const between = matchMedia(SHORT_QUERY).matches
+        ? Array.from(row.children)
+            .filter((c) => c !== brand && c !== actions && c.getClientRects().length > 0)
+            .reduce((w, c) => w + Math.max(c.getBoundingClientRect().width, c.scrollWidth) + rowGap, 0)
+        : tabs
+          ? tabs.offsetWidth + 1 + 2 * rowGap - parseFloat(getComputedStyle(actions).marginRight) + 2
+          : 0
       const room = actions.getBoundingClientRect().left - rowGap - brand.getBoundingClientRect().left - before - between
       setFits(name.scrollWidth <= room + 0.5)
     }

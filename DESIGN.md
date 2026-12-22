@@ -43,7 +43,8 @@ those files.
   name; settings last. The header must stay one row: below 1440px the status
   and the guide show only their icon (name in the tooltip) and the speed
   button leaves out the real time of a process; below 1100px the tabs
-  take the short names of the phone (as on phones sideways).
+  take the short names of the phone (as on phones sideways), also upright, so
+  that they stay the same when an iPad is turned.
 - **The step buttons stay.** Where the time controls stand (header or bench)
   they give way by measurement, not at fixed widths (`timeWidths`,
   `pickTimeLevel` in `src/lib/layout.ts`): first the gauge and the chevron
@@ -56,8 +57,9 @@ those files.
   the first is the initial state, the one set now is ticked (the read head of
   the MOSFET and the place of a lamp that is off do not count). A preset sets
   all parameters of the simulation (constants, lens and chart stay).
-- On phones the name beside the logo gives way to the buttons: when it does
-  not fit whole, only the logo stays (never "Bandk…").
+- On phones, and in windows up to about 720px, the name beside the logo gives
+  way to the buttons and tabs: when it does not fit whole, only the logo stays
+  (never "Bandk…").
 - Below, with `GUTTER`: the environment column (84px: thermometer, two tiles,
   link and reset at the bottom), the stage (the rest, at most 1500px
   wide on very wide windows so charts stay readable) and the sidebar.

@@ -22,3 +22,10 @@
     overflow: hidden;
   }
 }
+
+/* Header: der Balken der Auswahl gleitet in den Tabs. Werden sie schmaler (kurze Namen), steht er noch
+   einen Moment rechts davon; zählte er für die Shell als Überhang, bräche sie die Zeile um, und danach
+   misst niemand mehr nach. Der Fokusring der Tabs liegt innerhalb (p-[3px]). */
+header [role='tablist'] {
+  overflow: clip;
+}
