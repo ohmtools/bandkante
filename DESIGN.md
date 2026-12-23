@@ -194,7 +194,8 @@ those files.
 - No particle comes out of nowhere: it enters through a contact, is created as
   a pair (flashing, both partners at the same place) or leaves an impurity;
   it ends at a contact, by recombination with a partner that visibly runs
-  towards it, or at an impurity. Only a new device (material, doping, widths,
+  towards it (the violet flash begins when the two meet and both are gone,
+  never before), or at an impurity. Only a new device (material, doping, widths,
   npn/pnp, nFET/pFET) cross-fades the whole picture once.
 - The effect badge (pill with a red dot) sits where the effect arises: above
   the depletion zone, above the base, bottom left in the MOSFET;

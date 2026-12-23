@@ -134,6 +134,60 @@ describe('no particle comes out of nowhere', () => {
   }
 })
 
+describe('the flash of a recombination', () => {
+  const crystal = (o: object) => { const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C); return crystalPlan(s, crystalFrame(s)) }
+  const junction = (o: object) => { const s = evaluateJunction({ ...JUNCTION_INITIAL, ...o }, C); return junctionPlan(s, junctionFrame(s)) }
+  const bipolar = () => { const s = evaluateBipolar(BIPOLAR_INITIAL, C); return bipolarPlan(s, bipolarFrame(s)) }
+  const mosfet = (o: object) => { const s = evaluateMosfet({ ...MOSFET_INITIAL, ...o }, C); return mosfetPlan(s, mosfetFrame(s)) }
+  const cases = [
+    { name: 'intrinsic semiconductor', plans: [crystal({ ND: 0, NA: 0, T: 400 })] },
+    { name: 'semiconductor with light and voltage', plans: [crystal({ light: 0.5, U: 5 })] },
+    { name: 'intrinsic semiconductor cooling down in several steps', plans: [700, 640, 560, 480, 400].map((T) => crystal({ ND: 0, NA: 0, T })) },
+    { name: 'doped semiconductor cooling down in the intrinsic range', plans: [800, 700, 600].map((T) => crystal({ ND: 1e14, T })), apart: 0.5 },
+    { name: 'pn junction in forward bias', plans: [junction({ U: 0.6 })] },
+    { name: 'bipolar transistor', plans: [bipolar()] },
+    { name: 'MOSFET with the drain in forward bias', plans: [mosfet({ T: 400, UGS: -1, UDS: -0.55 })] },
+  ]
+  // `apart`: doped, n and p fall at different rates, so one partner is there up to that many seconds before the other
+  for (const { name, plans, apart = 0 } of cases) {
+    it(`${name}: begins where and when both partners meet, and they are gone from then on`, () => {
+      const dt = 0.01
+      let an = reanchor(null, plans[0], 0)
+      let prev = layout(an, 0)
+      let begun = 0
+      let gone: (Dot & { at: number })[] = []
+      for (let i = 1; i <= 2000; i++) {
+        const next = i % 50 === 0 && i / 50 < plans.length ? plans[i / 50] : null
+        if (next) an = reanchor(an, next, i * dt)
+        const now = layout(an, i * dt)
+        const ids = new Set(now.dots.map((d) => d.id))
+        gone = [...gone.filter((d) => i - d.at <= apart / dt), ...prev.dots.filter((d) => !ids.has(d.id)).map((d) => ({ ...d, at: i }))]
+        for (const f of now.flashes) {
+          if (f.kind !== 'rec' || prev.flashes.some((q) => q.kind === 'rec' && q.u === f.u && q.v === f.v)) continue
+          begun++
+          expect(f.age).toBeLessThan(0.1)
+          const here = gone.filter((d) => Math.hypot(d.u - f.u, (d.v - f.v) * 0.3) < 0.02)
+          for (const kind of ['e', 'h']) expect(here.some((d) => d.kind === kind), `${kind} at ${f.u.toFixed(3)}, ${(i * dt).toFixed(2)} s`).toBe(true)
+          expect(here.some((d) => d.at === i), `the last partner at ${f.u.toFixed(3)}, ${(i * dt).toFixed(2)} s`).toBe(true)
+        }
+        for (const q of prev.flashes) if (q.kind === 'rec' && q.age < 0.8) expect(now.flashes.some((f) => f.kind === 'rec' && f.u === q.u && f.v === q.v), `cut off at ${(i * dt).toFixed(2)} s`).toBe(true)
+        prev = now
+      }
+      expect(begun).toBeGreaterThan(0)
+    })
+  }
+  it('a pair that comes flashes as generation, one that leaves never does', () => {
+    const [cold, hot] = [crystal({ ND: 0, NA: 0, T: 400 }), crystal({ ND: 0, NA: 0, T: 700 })]
+    const kinds = (from: typeof cold, to: typeof cold) => {
+      const pops = (p: typeof cold) => ({ ...p, streams: [] })
+      const an = reanchor(reanchor(null, pops(from), 0), pops(to), 5)
+      return new Set(Array.from({ length: 300 }, (_, i) => layout(an, 5 + i * 0.01).flashes.map((f) => f.kind)).flat())
+    }
+    expect([...kinds(cold, hot)]).toEqual(['gen'])
+    expect([...kinds(hot, cold)]).toEqual(['rec'])
+  })
+})
+
 describe('a process replaces a running one', () => {
   const c = evaluateJunction({ ...JUNCTION_INITIAL, U: -4 }, C)
   const regionsOf = (s: typeof b) => [
