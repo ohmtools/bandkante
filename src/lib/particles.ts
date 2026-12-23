@@ -34,7 +34,8 @@ export type Stream = {
   rate: number
   legs: (slot: number) => Leg[]
   genAt?: boolean
-  recAt?: boolean
+  /** as a function where only some passes end in recombination */
+  recAt?: boolean | ((slot: number) => boolean)
 }
 
 export type Plan = { pops: Population[]; streams: Stream[] }
@@ -115,8 +116,8 @@ export type Anchored = {
   anchors: Record<string, Anchor>
   /** streams that are gone: their running passes still finish */
   ghosts: Stream[]
-  /** pairs that met before the last change: their flashes still finish */
-  met: Meeting[]
+  /** pairs that came or left before the last change: their flashes still finish */
+  events: PairEvent[]
   /** state before the change, to glide from; `seedFrom` and `enterFrom` (since `seedPhase`): places and way of entering */
   pops: Record<
     string,
@@ -136,13 +137,11 @@ export type Anchored = {
   >
 }
 
-type Meeting = Pt & { phase: number }
+type PairEvent = Pt & { kind: Flash['kind']; phase: number }
 
 const RAMP = 2
-/** Share of a pass at which the partners meet; the flash fills the rest */
-const MEET = 0.9
-/** Flash of a leaving pair, in seconds of particle time */
-const MET_FLASH = 0.5
+/** Every flash lasts as long, in seconds of particle time */
+export const FLASH = 0.5
 
 function posOf(a: Anchor | undefined, rate: number, phase: number): number {
   const e = a?.epochs[a.epochs.length - 1]
@@ -209,8 +208,8 @@ export function reanchor(prev: Anchored | null, plan: Plan, phase: number, insta
     }
     pops[p.id] = { phase, pos, rate: p.drift, from, u0: g.u0, u1: g.u1, v0: g.v0, v1: g.v1, seedFrom, enterFrom, seedPhase }
   }
-  const met = prev && !instant ? meetings(prev).filter((x) => x.phase <= phase && phase - x.phase < MET_FLASH) : []
-  return { plan, anchors, ghosts, met, pops }
+  const events = prev && !instant ? pairEvents(prev).filter((x) => x.phase <= phase && phase - x.phase < FLASH) : []
+  return { plan, anchors, ghosts, events, pops }
 }
 
 function popCount(o: { phase: number; from: number }, count: number, phase: number): number {
@@ -219,30 +218,31 @@ function popCount(o: { phase: number; from: number }, count: number, phase: numb
   return o.from + (count - o.from) * e
 }
 
-/** When a falling number has taken particle `k` away, or null if it stays */
-function goneAt(o: { phase: number; from: number }, count: number, k: number): number | null {
-  if (k < count || k >= o.from) return null
-  const e = (o.from - k) / (o.from - count)
+/** When the changing number passes particle `k`, which then comes or is gone; null if it does not */
+function passedAt(o: { phase: number; from: number }, count: number, k: number): number | null {
+  if (k < Math.min(o.from, count) || k >= Math.max(o.from, count)) return null
+  const e = (k - o.from) / (count - o.from)
   return o.phase + RAMP * (0.5 - Math.sin(Math.asin(1 - 2 * e) / 3))
 }
 
-/** Where and when the pairs of the populations meet as their number falls */
-function meetings(an: Anchored): Meeting[] {
-  const out = [...an.met]
+/** Where and when the pairs of the populations are created or meet as their number changes */
+function pairEvents(an: Anchored): PairEvent[] {
+  const out = [...an.events]
   const pairs = an.plan.pops.filter((p) => p.enter === 'pair' && an.pops[p.id].seedFrom === undefined)
   for (const p of pairs) {
     const partner = pairs.find((q) => q.kind === 'h' && q.seed === p.seed)
     if (p.kind !== 'e' || p.seed === undefined || !partner) continue
     const o = an.pops[p.id]
-    for (let k = Math.ceil(p.count); k < o.from; k++) {
-      const own = goneAt(o, p.count, k)
-      const other = goneAt(an.pops[partner.id], partner.count, k)
+    const kind = p.count > o.from ? 'gen' : 'rec'
+    for (let k = Math.ceil(Math.min(o.from, p.count)); k < Math.max(o.from, p.count); k++) {
+      const own = passedAt(o, p.count, k)
+      const other = passedAt(an.pops[partner.id], partner.count, k)
       if (own === null || other === null) continue
-      const phase = Math.max(own, other)
+      const phase = kind === 'gen' ? Math.min(own, other) : Math.max(own, other)
       const h = home(p.seed, k)
       const g = popGeometry(o, p, phase)
       const a = h.a + o.pos + o.rate * (phase - o.phase)
-      out.push({ u: g.u0 + (g.u1 - g.u0) * (a - Math.floor(a)), v: g.v0 + (g.v1 - g.v0) * h.b, phase })
+      out.push({ u: g.u0 + (g.u1 - g.u0) * (a - Math.floor(a)), v: g.v0 + (g.v1 - g.v0) * h.b, kind, phase })
     }
   }
   return out
@@ -289,15 +289,14 @@ export function settling(an: Anchored, phase: number): boolean {
 export function layout(an: Anchored, phase: number, zones?: readonly { u0: number; u1: number }[], jitterAmp = 0.006) {
   const { plan, anchors } = an
   const dots: Dot[] = []
-  const flashes: Flash[] = meetings(an)
-    .map(({ u, v, phase: at }): Flash => ({ u, v, kind: 'rec', age: (phase - at) / MET_FLASH }))
+  const flashes: Flash[] = pairEvents(an)
+    .map(({ u, v, kind, phase: at }): Flash => ({ u, v, kind, age: (phase - at) / FLASH }))
     .filter((f) => f.age >= 0 && f.age < 1)
   for (const p of plan.pops) {
     const seed = p.seed ?? strHash(p.id)
     const o = an.pops[p.id]
     const count = o ? popCount(o, p.count, phase) : p.count
     const n = Math.ceil(count)
-    const rising = o !== undefined && o.from < p.count && count < p.count
     const shift = o ? o.pos + o.rate * (phase - o.phase) : p.drift * phase
     const geo = o ? popGeometry(o, p, phase) : { ...p }
     const zone = p.zone !== undefined ? zones?.[p.zone] : undefined
@@ -370,7 +369,6 @@ export function layout(an: Anchored, phase: number, zones?: readonly { u0: numbe
         const mid = Math.min(1, sr / 0.1, (1 - sr) / 0.1)
         alpha = (was.alpha + (alpha - was.alpha) * se) * (1 - mid * (1 - Math.min(1, pres / 0.25)))
       }
-      if (rising && p.enter === 'pair' && pres < 0.25 && p.kind === 'e' && !p.from) flashes.push({ u: hu, v: hv, kind: 'gen', age: pres / 0.25 })
       const inside = p.from && pres < 1
       dots.push({
         id: `${p.id}:${k}:${lap}`,
@@ -398,14 +396,18 @@ export function layout(an: Anchored, phase: number, zones?: readonly { u0: numbe
       const pres = Math.min(1, Math.max(0, count - m))
       if (pres <= 0) continue
       if (pres < 1 && hash(cycle * 31 + m) > pres) continue
-      const legs = stream.legs(m * 1000 + (((cycle % 1000) + 1000) % 1000))
-      const way = stream.recAt ? t / MEET : t
+      const slot = m * 1000 + (((cycle % 1000) + 1000) % 1000)
+      const legs = stream.legs(slot)
+      const recombines = typeof stream.recAt === 'function' ? stream.recAt(slot) : stream.recAt
+      const flash = FLASH * s.rate
+      // the partners meet early enough for the flash to end with the pass
+      const way = recombines ? t / (1 - flash) : t
       for (let li = 0; li < legs.length && way < 1; li++) {
         const leg = legs[li]
         const p = along(leg.path, way)
         const w = leg.wiggle ? jitter(strHash(s.id) + m * 17 + li, phase * 3, leg.wiggle) : { du: 0, dv: 0 }
         const edge: Dot['edge'] =
-          way < 0.04 ? (stream.genAt ? 'pair' : 'contact') : way > 0.96 ? (stream.recAt ? 'rec' : 'contact') : undefined
+          way < 0.04 ? (stream.genAt ? 'pair' : 'contact') : way > 0.96 ? (recombines ? 'rec' : 'contact') : undefined
         dots.push({
           id: `${s.id}:${m}:${cycle}:${li}`,
           kind: leg.kind,
@@ -416,8 +418,8 @@ export function layout(an: Anchored, phase: number, zones?: readonly { u0: numbe
         })
       }
       const first = legs[0]?.path
-      if (stream.genAt && first && t < 0.12) flashes.push({ ...first[0], kind: 'gen', age: t / 0.12 })
-      if (stream.recAt && first && way >= 1) flashes.push({ ...first[first.length - 1], kind: 'rec', age: (t - MEET) / (1 - MEET) })
+      if (stream.genAt && first && t < flash) flashes.push({ ...first[0], kind: 'gen', age: t / flash })
+      if (recombines && first && way >= 1) flashes.push({ ...first[first.length - 1], kind: 'rec', age: 1 - (1 - t) / flash })
     }
   }
   return { dots, flashes }

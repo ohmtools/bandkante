@@ -1,6 +1,6 @@
 import { alpha, drawDot, drawDots, drawFlashes, drawIon, drawReadhead, drawSymbol, roundRect, symbolWidth, type Palette } from '@/lib/draw/common'
 import type { DrawnZone, Frame } from '@/lib/frame'
-import { home, type Dot, type Flash } from '@/lib/particles'
+import { FLASH, home, type Dot, type Flash } from '@/lib/particles'
 import { SURFACE } from '@/lib/plans'
 import { WELL } from '@/lib/view'
 
@@ -298,6 +298,9 @@ export function drawMos(ctx: CanvasRenderingContext2D, pal: Palette, sc: MosScen
   drawReadhead(ctx, pal, cx, ys - sc.oxide - 30, H)
 }
 
+/** in seconds */
+export const THOUGHT_DURATION = 3.6
+
 /** Thought experiment of p. 99–103: the regions meet, carriers cross and recombine, the ions stay; t from 0 to 1. `zone`: depletion zone of the frame after it */
 export function drawThought(ctx: CanvasRenderingContext2D, pal: Palette, W: number, H: number, t: number, junction: number, zone: { u0: number; u1: number }) {
   ctx.clearRect(0, 0, W, H)
@@ -332,17 +335,29 @@ export function drawThought(ctx: CanvasRenderingContext2D, pal: Palette, W: numb
       drawIon(ctx, pal, inP ? 'A' : 'D', x, y, inRlz ? 1 : 0.3)
     }
   }
-  for (let k = 0; k < 26; k++) {
+  const met = Math.min(1, form * 1.4)
+  const carriers = Array.from({ length: 26 }, (_, k) => {
     const p = k % 2 === 0
     // the places of the frame after it; a fixed multiple per axis gives slanted rows
     const { a, b } = home(p ? 1 : 2, k >> 1)
-    const y = b * H
-    const x0 = p ? a * (left - 10) + 5 : right + 5 + a * (W - right - 10)
-    const near = Math.abs(x0 - jx) < W * 0.12 || (x0 > zone.u0 * W && x0 < zone.u1 * W)
-    const x = near && form > 0 ? x0 + (jx - x0) * Math.min(1, form * 1.4) : x0
-    if (near && form > 0.75) continue
-    drawDot(ctx, pal, p ? 'h' : 'e', x, y)
+    const x = p ? a * (left - 10) + 5 : right + 5 + a * (W - right - 10)
+    return { kind: p ? ('h' as const) : ('e' as const), x, y: b * H }
+  })
+  // one hole per electron: as many cross as the depletion zone takes on its richer side, at least three
+  const nearest = (kind: 'e' | 'h') => carriers.filter((c) => c.kind === kind).sort((c, d) => Math.abs(c.x - jx) - Math.abs(d.x - jx))
+  const [holes, electrons] = [nearest('h'), nearest('e')]
+  const inZone = (list: typeof carriers) => list.filter((c) => c.x > zone.u0 * W && c.x < zone.u1 * W).length
+  const n = Math.max(3, inZone(holes), inZone(electrons))
+  const byHeight = (list: typeof carriers) => list.slice(0, n).sort((c, d) => c.y - d.y)
+  const partners = byHeight(electrons)
+  const pairs = byHeight(holes).map((h, i) => ({ h, e: partners[i], y: (h.y + partners[i].y) / 2 }))
+  for (const c of carriers) {
+    const pair = pairs.find((q) => q.h === c || q.e === c)
+    if (!pair) drawDot(ctx, pal, c.kind, c.x, c.y)
+    else if (met < 1) drawDot(ctx, pal, c.kind, c.x + (jx - c.x) * met, c.y + (pair.y - c.y) * met)
   }
+  const age = ((t - 0.45 - 0.45 / 1.4) * THOUGHT_DURATION) / FLASH
+  if (age >= 0 && age < 1) drawFlashes(ctx, pal, pairs.map(({ y }) => ({ u: jx, v: y, kind: 'rec', age })), (u, v) => [u, v])
 }
 
 function easeOut(x: number): number {

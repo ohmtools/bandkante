@@ -195,7 +195,10 @@ those files.
   a pair (flashing, both partners at the same place) or leaves an impurity;
   it ends at a contact, by recombination with a partner that visibly runs
   towards it (the violet flash begins when the two meet and both are gone,
-  never before), or at an impurity. Only a new device (material, doping, widths,
+  never before), or at an impurity. Every flash is the same quiet ring of
+  half a second (1.25px, 80 % at its start, growing from 8 to 22px): amber where
+  a pair is created, violet where one recombines, in every simulation and in
+  the thought experiment (`FLASH`, `drawFlashes`). Only a new device (material, doping, widths,
   npn/pnp, nFET/pFET) cross-fades the whole picture once.
 - The effect badge (pill with a red dot) sits where the effect arises: above
   the depletion zone, above the base, bottom left in the MOSFET;

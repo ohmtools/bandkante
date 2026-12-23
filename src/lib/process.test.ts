@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULTS as C, withChanges } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame } from '@/lib/frame'
-import { home, layout, mostDots, reanchor, type Dot } from '@/lib/particles'
+import { drawThought, THOUGHT_DURATION } from '@/lib/draw/device'
+import { FLASH, home, layout, mostDots, reanchor, type Dot } from '@/lib/particles'
 import { bipolarPlan, crystalPlan, injection, junctionPlan, mosfetPlan } from '@/lib/plans'
 import { Clock, makeProcess, nextStart, shownFrame, shownScalar, transientStart } from '@/lib/process'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
@@ -165,17 +166,74 @@ describe('the flash of a recombination', () => {
         for (const f of now.flashes) {
           if (f.kind !== 'rec' || prev.flashes.some((q) => q.kind === 'rec' && q.u === f.u && q.v === f.v)) continue
           begun++
-          expect(f.age).toBeLessThan(0.1)
+          expect(f.age).toBeLessThanOrEqual(dt / FLASH + 1e-9)
           const here = gone.filter((d) => Math.hypot(d.u - f.u, (d.v - f.v) * 0.3) < 0.02)
           for (const kind of ['e', 'h']) expect(here.some((d) => d.kind === kind), `${kind} at ${f.u.toFixed(3)}, ${(i * dt).toFixed(2)} s`).toBe(true)
           expect(here.some((d) => d.at === i), `the last partner at ${f.u.toFixed(3)}, ${(i * dt).toFixed(2)} s`).toBe(true)
         }
+        for (const d of gone) if (d.at === i && d.edge === 'rec') expect(now.flashes.some((f) => f.kind === 'rec' && Math.hypot(d.u - f.u, (d.v - f.v) * 0.3) < 0.02), `${d.id} goes without a flash`).toBe(true)
         for (const q of prev.flashes) if (q.kind === 'rec' && q.age < 0.8) expect(now.flashes.some((f) => f.kind === 'rec' && f.u === q.u && f.v === q.v), `cut off at ${(i * dt).toFixed(2)} s`).toBe(true)
         prev = now
       }
       expect(begun).toBeGreaterThan(0)
     })
   }
+  it('lasts as long as every other one, of generation too, in all simulations', () => {
+    const dt = 0.01
+    for (const { name, plans } of cases) {
+      let an = reanchor(null, plans[0], 0)
+      const last = new Map<string, number>()
+      for (let i = 1; i <= 1500; i++) {
+        if (i % 50 === 0 && i / 50 < plans.length) an = reanchor(an, plans[i / 50], i * dt)
+        for (const f of layout(an, i * dt).flashes) {
+          const key = `${f.kind} ${f.u} ${f.v}`
+          const before = last.get(key)
+          if (before !== undefined && f.age > before) expect(f.age - before, `${name}, ${key}`).toBeCloseTo(dt / FLASH, 6)
+          last.set(key, f.age)
+        }
+      }
+      expect(last.size, name).toBeGreaterThan(0)
+    }
+  })
+  it('stands in the base of the transistor too, wherever a carrier on its way through it recombines', () => {
+    const s = evaluateBipolar(BIPOLAR_INITIAL, C)
+    const f = bipolarFrame(s)
+    const run = bipolarPlan(s, f).streams.filter((q) => q.id === 'run')
+    const an = reanchor(null, { pops: [], streams: run }, 0, true)
+    const flashes = Array.from({ length: 2000 }, (_, i) => layout(an, i * 0.02).flashes).flat()
+    expect(flashes.length).toBeGreaterThan(0)
+    for (const q of flashes) {
+      expect(q.kind).toBe('rec')
+      expect(q.u).toBeGreaterThanOrEqual(f.zones[2].u0)
+      expect(q.u).toBeLessThanOrEqual(f.zones[2].u1)
+    }
+  })
+  it('follows the meeting of electrons and holes in the thought experiment too', () => {
+    const [W, H] = [900, 240]
+    const arcs = (t: number) => {
+      const out: { x: number; y: number; color: string }[] = []
+      const ctx = new Proxy({} as Record<string, unknown>, {
+        get: (o, k: string) => k in o ? o[k] : (...args: number[]) => void (k === 'arc' && out.push({ x: args[0], y: args[1], color: '' }), (k === 'fill' || k === 'stroke') && out.length && (out[out.length - 1].color ||= String(o[k === 'fill' ? 'fillStyle' : 'strokeStyle']))),
+      }) as unknown as CanvasRenderingContext2D
+      const pal = { ...Object.fromEntries(['el', 'ho', 'elFill', 'hoFill', 'ring', 'bg', 'warn'].map((k) => [k, k])), fermi: '#0000ff' } as unknown as Palette
+      drawThought(ctx, pal, W, H, t, JUNCTION_AT, junctionFrame(a).zones[1])
+      return out
+    }
+    const flashColor = (c: string) => !['el', 'ho', 'ring'].includes(c)
+    const meet = 0.45 + 0.45 / 1.4
+    const before = arcs(meet - 1e-4)
+    const after = arcs(meet + 1e-4)
+    expect(before.some((q) => flashColor(q.color))).toBe(false)
+    const flashes = after.filter((q) => flashColor(q.color))
+    expect(flashes.length).toBeGreaterThan(0)
+    for (const q of flashes)
+      for (const kind of ['el', 'ho']) {
+        const here = new Set(before.filter((d) => d.color === kind && Math.hypot(d.x - q.x, d.y - q.y) < 1).map((d) => `${d.x} ${d.y}`))
+        expect(here.size, `one ${kind} runs there`).toBe(1)
+      }
+    expect(after.filter((q) => q.color === 'el').length).toBeLessThan(before.filter((q) => q.color === 'el').length)
+    expect(arcs(meet + FLASH / THOUGHT_DURATION + 1e-4).some((q) => flashColor(q.color))).toBe(false)
+  })
   it('a pair that comes flashes as generation, one that leaves never does', () => {
     const [cold, hot] = [crystal({ ND: 0, NA: 0, T: 400 }), crystal({ ND: 0, NA: 0, T: 700 })]
     const kinds = (from: typeof cold, to: typeof cold) => {

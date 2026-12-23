@@ -243,6 +243,7 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
   const runners = Math.min(35, Math.max(0, 4 * Math.log10(Math.max(Math.abs(injected), 1e-12) / 1e-9)))
   const rec = shownRecombination(alpha)
   const L = Math.max(1e-6, Math.min(4, s.LB / Math.max(s.wB, 1e-7)))
+  const recombines = (slot: number) => rnd(slot + 11) < rec.shown
   if (runners > 0 && !s.punch) {
     streams.push({
       id: 'run',
@@ -250,12 +251,11 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
       rate: 0.35,
       legs: (slot) => {
         const v = 0.2 + 0.55 * rnd(slot)
-        const recombines = rnd(slot + 11) < rec.shown
         const from = forward ? left : right
         const to = forward ? right : left
         const enterBase = forward ? zb.u0 : zb.u1
         const leaveBase = forward ? zb.u1 : zb.u0
-        if (recombines) {
+        if (recombines(slot)) {
           // place from the profile: in a long base close to the injecting junction
           const xi = rnd(slot + 13)
           const d = Math.min(1, -L * Math.log(1 - xi * (1 - Math.exp(-1 / L))))
@@ -267,7 +267,7 @@ export function bipolarPlan(s: BipolarState, fr: Frame): Plan {
         }
         return [{ kind: maj, path: [{ ...from, v }, { u: enterBase, v }, { u: leaveBase, v: v + 0.05 }, { ...to, v: v + 0.05 }], wiggle: 0.02 }]
       },
-      recAt: false,
+      recAt: recombines,
     })
     // ② holes from the base into the injecting region (exaggerated) and ④ pairs in the other depletion zone, only while that junction blocks
     const [from, edge, away] = forward ? [left, ze.u1, 0] : [right, zc.u0, 1]

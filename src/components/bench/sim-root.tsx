@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { drawThought } from '@/lib/draw/device'
+import { drawThought, THOUGHT_DURATION } from '@/lib/draw/device'
 import { load, save } from '@/lib/storage'
 import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
@@ -87,7 +87,6 @@ const sourceTicks = (sim: Sim, key: string, p: Params, c: Constants): string[] =
   return scaleEnds(-sp.fromPos(0, c, mat), sp.fromPos(1, c, mat))
 }
 
-const INTRO_DURATION = 3.6
 const NO_JOB = 0
 // With reduced motion the clock rests at the end: the current over time shows only while one steps.
 const showsTransient = (p: Process, t: number, reduce: boolean) => p.transient !== null && t < p.duration * (reduce ? 1 : 1.5)
@@ -215,7 +214,7 @@ export function SimRoot(props: Props) {
   const device = useCanvas((ctx, W, H, pal) => {
     // Steps back may go below 0, so that n back and n forward give the same picture.
     if (introSeconds.current !== null) {
-      const t = Math.max(0, introSeconds.current) / INTRO_DURATION
+      const t = Math.max(0, introSeconds.current) / THOUGHT_DURATION
       if (t < 1 && !params.metal) {
         drawThought(ctx, pal, W, H, t, JUNCTION_AT, target.zones[1])
         return
@@ -259,7 +258,7 @@ export function SimRoot(props: Props) {
       // In the pause it can still be stepped back.
       if (introSeconds.current !== null && !clock.paused) {
         introSeconds.current += dt
-        if (introSeconds.current > INTRO_DURATION) introSeconds.current = null
+        if (introSeconds.current > THOUGHT_DURATION) introSeconds.current = null
       }
       const tShown = Math.min(clock.t, proc.current.duration)
       const moved = tShown !== shownT || clock.phase !== lastPhase || proc.current !== shownProc || introSeconds.current !== null

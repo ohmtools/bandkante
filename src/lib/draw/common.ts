@@ -117,13 +117,14 @@ export function drawFlashes(ctx: CanvasRenderingContext2D, pal: Palette, flashes
   for (const f of flashes) {
     const [x, y] = map(f.u, f.v)
     const a = 1 - f.age
-    const r = 4 + 10 * f.age
-    ctx.strokeStyle = alpha(color ?? (f.kind === 'gen' ? pal.warn : pal.fermi), a * 0.9)
-    ctx.lineWidth = 1.5
+    const r = 4 + 7 * f.age
+    const c = color ?? (f.kind === 'gen' ? pal.warn : pal.fermi)
+    ctx.strokeStyle = alpha(c, a * 0.8)
+    ctx.lineWidth = 1.25
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)
     ctx.stroke()
-    ctx.fillStyle = alpha(color ?? (f.kind === 'gen' ? pal.warn : pal.fermi), a * 0.35)
+    ctx.fillStyle = alpha(c, a * 0.25)
     ctx.beginPath()
     ctx.arc(x, y, r * 0.6, 0, Math.PI * 2)
     ctx.fill()
