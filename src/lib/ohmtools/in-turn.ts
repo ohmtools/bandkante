@@ -1,12 +1,27 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/in-turn.ts (copied by `ohmtools-design add`, do not edit)
-type Waiting = { order: number; show: () => void };
+type Waiting = { order: number; show: (overAnother: boolean) => boolean };
+
+type Open = { order: number; comeAnew: () => void };
 
 let waiting: Waiting[] = [];
+let open: Open[] = [];
+
+export function whileOpen(order: number, comeAnew: () => void): () => void {
+  const one = { order, comeAnew };
+  open.push(one);
+  return () => {
+    open = open.filter((other) => other !== one);
+  };
+}
+
+// For a popup that appears under others without a turn: it hides them as if it lay on top.
+export function comeAnewAbove(order: number) {
+  for (const one of open) if (one.order > order) one.comeAnew();
+}
 
 // Base UI hides from screen readers what is there as a modal opens. Popups a turned phone
 // shows anew all at once would hide each other, so they come one by one, the lowest first.
-// In the same frame, but not in a microtask: one runs after each component's media query.
-export function showInTurn(order: number, show: () => void): () => void {
+export function showInTurn(order: number, show: Waiting["show"]): () => void {
   const one = { order, show };
   if (waiting.length === 0) requestAnimationFrame(showAll);
   waiting.push(one);
@@ -16,7 +31,10 @@ export function showInTurn(order: number, show: () => void): () => void {
 }
 
 function showAll() {
-  const all = waiting.sort((a, b) => a.order - b.order);
-  waiting = [];
-  for (const { show } of all) show();
+  let overAnother = false;
+  while (waiting.length > 0) {
+    const next = waiting.reduce((lowest, one) => (one.order < lowest.order ? one : lowest));
+    waiting = waiting.filter((one) => one !== next);
+    if (next.show(overAnother)) overAnother = true;
+  }
 }

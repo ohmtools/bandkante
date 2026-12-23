@@ -394,7 +394,7 @@ in I_D stands instead.
   (on narrow phones only the ratio). Device 160px high (128px under 700px height), dimensions, the lens
   as a menu (no tab may run out of the picture) with the shadow icon on the
   right, the lens fills the rest. Low windows give way by the height of the
-  bench, not of the window (its content, at a 16px font): under 292px the
+  bench, not of the window (its content, at a 16px font): under 288px the
   dimension row goes and the device shrinks before the lens (the handles
   still set the widths); the MOSFET, whose third source takes a row more, has its
   device at 96px already under 368px, for the lens. With the guide open, its

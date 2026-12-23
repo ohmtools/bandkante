@@ -775,7 +775,7 @@ export function SimRoot(props: Props) {
               >
                 {deviceBox}
               </div>
-              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18.25rem)]:hidden'), yields.dims)}>{dims}</div>
+              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18rem)]:hidden'), yields.dims)}>{dims}</div>
               <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
               <div
                 className={cn(

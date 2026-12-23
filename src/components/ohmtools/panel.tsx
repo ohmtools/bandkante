@@ -10,11 +10,12 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
-import { focusTrail, focusWentAway, returnFocus } from "@/lib/ohmtools/page-focus";
+import { focusTrail, focusWentAway, returnFocus, takeFocus } from "@/lib/ohmtools/page-focus";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
@@ -54,6 +55,9 @@ export function Panel({
   const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
+  // A page opened later lies over the panel: the sheet comes back as that closes.
+  const covered = step === "compact" && lastPage > opening.order;
+  useBack(open && step === "compact" && !covered, "popup", onClose, opening);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
@@ -62,82 +66,100 @@ export function Panel({
   const [drag, setDrag] = useState<number | null>(null);
   const asked = Math.max(range.min, drag ?? stored.width ?? initial);
 
-  const body = <PanelBody sub={onBack !== undefined}>{children}</PanelBody>;
-  if (step === "compact") {
-    if (!inTurn) return null;
-    return (
-      <PanelSheet
-        // A page opened later lies over the panel: the sheet comes back as that closes.
-        open={open && lastPage < opening.order}
-        label={title}
-        opening={opening}
-        initialFocus={initialFocus}
-        width={initial}
-        onClose={onClose}
-      >
-        <PanelHeader
-          title={title}
-          subtitle={subtitle}
-          actions={actions}
-          onBack={onBack}
-          backLabel={backLabel}
-          onClose={onClose}
-          closeLabel={closeLabel}
-        />
-        {body}
-      </PanelSheet>
-    );
-  }
+  const column = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (step === "wide" && opening.turned && column.current) takeFocus(column.current);
+  }, [opening.turned, step]);
+  const keep = useKept(open, covered);
+  const place = <KeptHere keep={keep} />;
   const target = slots[step === "wide" ? "sidebar" : "page"];
-  if (!open || !target) return null;
-  return createPortal(
-    step === "wide" ? (
-      <section
-        ref={(column) => () => {
-          if (currentStep() !== "wide" || !column?.contains(document.activeElement)) return;
-          queueMicrotask(() => returnFocus(opening.focusBefore));
-        }}
-        aria-label={title}
-        className="relative flex min-h-0 flex-col border-l"
-        style={{ width: asked, minWidth: range.min, maxWidth: range.max }}
-      >
-        <ResizeEdge
-          label={resizeLabel}
-          width={clamp(asked, range)}
-          range={range}
-          onDrag={setDrag}
-          onDone={(next) => {
-            setDrag(null);
-            // The initial width is not stored, so a later `initial` applies.
-            const keep = next === null || next === initial ? null : next;
-            setStored({ key: storageKey, width: keep });
-            writeWidth(storageKey, keep);
-          }}
-        />
-        <PanelHeader
-          title={title}
-          subtitle={subtitle}
-          actions={actions}
-          onBack={onBack}
-          backLabel={backLabel}
+  const sheet = step === "compact";
+  const container = sheet
+    ? inTurn && (
+        <PanelSheet
+          open={open && !covered}
+          label={title}
+          opening={opening}
+          initialFocus={initialFocus}
+          width={initial}
           onClose={onClose}
-          closeLabel={closeLabel}
-        />
-        {body}
-      </section>
-    ) : (
-      <Page
-        title={title}
-        subtitle={subtitle}
-        actions={actions}
-        onBack={onBack ?? onClose}
-        backLabel={backLabel}
-        opening={opening}
-      >
-        {body}
-      </Page>
-    ),
-    target,
+        >
+          <PanelHeader
+            title={title}
+            subtitle={subtitle}
+            actions={actions}
+            onBack={onBack}
+            backLabel={backLabel}
+            onClose={onClose}
+            closeLabel={closeLabel}
+          />
+          {place}
+        </PanelSheet>
+      )
+    : open &&
+      target &&
+      createPortal(
+        step === "wide" ? (
+          <section
+            ref={(element) => {
+              column.current = element;
+              return () => {
+                if (currentStep() !== "wide" || !element?.contains(document.activeElement)) return;
+                // A render alone comes here, too: only a sidebar that is gone gives it back.
+                queueMicrotask(() => {
+                  if (!element.isConnected) returnFocus(opening.focusBefore);
+                });
+              };
+            }}
+            aria-label={title}
+            className="relative flex min-h-0 flex-col border-l outline-none"
+            style={{ width: asked, minWidth: range.min, maxWidth: range.max }}
+          >
+            <ResizeEdge
+              label={resizeLabel}
+              width={clamp(asked, range)}
+              range={range}
+              onDrag={setDrag}
+              onDone={(next) => {
+                setDrag(null);
+                // The initial width is not stored, so a later `initial` applies.
+                const keep = next === null || next === initial ? null : next;
+                setStored({ key: storageKey, width: keep });
+                writeWidth(storageKey, keep);
+              }}
+            />
+            <PanelHeader
+              title={title}
+              subtitle={subtitle}
+              actions={actions}
+              onBack={onBack}
+              backLabel={backLabel}
+              onClose={onClose}
+              closeLabel={closeLabel}
+            />
+            {place}
+          </section>
+        ) : (
+          <Page
+            title={title}
+            subtitle={subtitle}
+            actions={actions}
+            onBack={onBack ?? onClose}
+            backLabel={backLabel}
+            opening={opening}
+          >
+            {place}
+          </Page>
+        ),
+        target,
+      );
+  return (
+    <>
+      {container}
+      <Kept keep={keep} frame={`${step} ${inTurn}`} scrim={sheet ? "dimmed" : undefined}>
+        <PanelBody sub={onBack !== undefined}>{children}</PanelBody>
+      </Kept>
+    </>
   );
 }
 

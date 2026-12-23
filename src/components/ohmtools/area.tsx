@@ -1,7 +1,13 @@
 // ohmtools/design: shadcn/src/components/ohmtools/area.tsx (copied by `ohmtools-design add`, do not edit)
 import { createPortal } from "react-dom";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
-import { SettingsDialog, SettingsPage, type SettingsSection } from "@/components/ohmtools/settings";
+import { Kept, useKept } from "@/components/ohmtools/kept";
+import {
+  SettingsDialog,
+  SettingsPage,
+  SettingsSectionBody,
+  type SettingsSection,
+} from "@/components/ohmtools/settings";
 import type { AreaState } from "@/lib/ohmtools/open-state";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
@@ -29,32 +35,45 @@ export function Area({
   const inTurn = useInTurn(open, opening, wide);
   usePage(open && !wide, onClose, opening);
 
-  if (wide) {
-    if (!inTurn) return null;
-    return (
-      <SettingsDialog
-        open={open}
-        onClose={onClose}
-        title={title}
-        sections={sections}
-        section={section}
-        onSectionChange={onSectionChange}
-        opening={opening}
-        closeLabel={closeLabel}
-      />
-    );
-  }
-  if (!open || !target) return null;
-  return createPortal(
-    <SettingsPage
-      onClose={onClose}
-      title={title}
-      sections={sections}
-      section={section}
-      onSectionChange={onSectionChange}
-      backLabel={backLabel}
-      opening={opening}
-    />,
-    target,
+  const keep = useKept(open);
+  const kept = sections.find((one) => one.key === keep.at);
+  const container = wide
+    ? inTurn && (
+        <SettingsDialog
+          keep={keep}
+          open={open}
+          onClose={onClose}
+          title={title}
+          sections={sections}
+          section={section}
+          onSectionChange={onSectionChange}
+          opening={opening}
+          closeLabel={closeLabel}
+        />
+      )
+    : open &&
+      target &&
+      createPortal(
+        <SettingsPage
+          keep={keep}
+          onClose={onClose}
+          title={title}
+          sections={sections}
+          section={section}
+          onSectionChange={onSectionChange}
+          backLabel={backLabel}
+          opening={opening}
+        />,
+        target,
+      );
+  return (
+    <>
+      {container}
+      <Kept keep={keep} frame={`${wide} ${inTurn}`} scrim={wide ? "dimmed" : undefined}>
+        <SettingsSectionBody key={keep.at} page={!wide}>
+          {kept?.content}
+        </SettingsSectionBody>
+      </Kept>
+    </>
   );
 }

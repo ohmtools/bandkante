@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
+import { useScrim } from "@/lib/ohmtools/scrim";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -23,11 +24,14 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 }
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+  const scrim = useScrim();
   return (
     <DialogPrimitive.Backdrop
+      forceRender={scrim !== undefined}
       data-slot="dialog-overlay"
       className={cn(
         "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/40 dark:bg-black/70 duration-400 compact:duration-200 data-closed:fill-mode-forwards fixed inset-0 isolate z-50",
+        scrim === "dimmed" && "bg-transparent dark:bg-transparent",
         className,
       )}
       {...props}
@@ -46,12 +50,12 @@ function DialogContent({
   closeLabel?: string;
 }) {
   return (
-    <DialogPortal>
+    <DialogPortal className="absolute inset-x-0 top-0 z-50">
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "popup-glass text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ring-foreground/30 grid gap-6 text-sm ring-1 duration-400 data-closed:fill-mode-forwards fixed z-50 outline-none",
+          "popup-glass text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ring-foreground/30 grid grid-cols-[minmax(0,1fr)] gap-6 text-sm ring-1 duration-400 transition-none data-closed:fill-mode-forwards fixed z-50 outline-none",
           "inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-[10px] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10",
           "compact:inset-x-auto compact:top-1/2 compact:bottom-auto compact:left-1/2 compact:w-full compact:max-w-[min(28rem,calc(100%-2rem))] compact:-translate-x-1/2 compact:-translate-y-1/2 compact:rounded-[10px] compact:p-6 compact:duration-200 compact:data-open:slide-in-from-bottom-0 compact:data-open:zoom-in-95 compact:data-closed:slide-out-to-bottom-0 compact:data-closed:zoom-out-95",
           className,
@@ -101,7 +105,10 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
+        <DialogPrimitive.Close
+          className="order-first compact:order-none"
+          render={<Button variant="outline" />}
+        >
           {closeLabel}
         </DialogPrimitive.Close>
       )}
@@ -113,7 +120,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("leading-none font-medium", className)}
+      className={cn("text-base leading-none font-medium", className)}
       {...props}
     />
   );

@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
+import { useScrim } from "@/lib/ohmtools/scrim";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -23,11 +24,14 @@ function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
 }
 
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+  const scrim = useScrim();
   return (
     <SheetPrimitive.Backdrop
+      forceRender={scrim !== undefined}
       data-slot="sheet-overlay"
       className={cn(
         "bg-black/40 dark:bg-black/70  fixed inset-0 z-50 transition-opacity duration-560 ease-[cubic-bezier(0.2,0,0,1)] data-ending-style:duration-400 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        scrim === "dimmed" && "bg-transparent dark:bg-transparent",
         className,
       )}
       {...props}
@@ -98,7 +102,7 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-foreground font-medium", className)}
+      className={cn("text-foreground text-base font-medium", className)}
       {...props}
     />
   );

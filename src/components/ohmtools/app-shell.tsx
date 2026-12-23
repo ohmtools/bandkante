@@ -17,7 +17,7 @@ import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
 import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
-import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
+import { coverPages, focusedOrHidden, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
 import { SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
@@ -125,8 +125,7 @@ export function AppShell({
       set("views", element);
       return () => {
         // The style sheet may have hidden the bar, and with it the focus, before this runs.
-        const active = document.activeElement as HTMLElement | null;
-        focused = active === document.body ? (focusTrail().at(-1) ?? null) : active;
+        focused = focusedOrHidden();
         set("views", undefined);
       };
     };
@@ -169,6 +168,8 @@ export function AppShell({
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
     const top = coverPages(pageSlot);
+    // Of two pages a turn builds anew the lower one may have taken the focus.
+    if (document.activeElement?.closest("[data-covered]")) top?.focus();
     publishBarHeight();
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;

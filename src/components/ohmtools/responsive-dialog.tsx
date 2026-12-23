@@ -1,21 +1,36 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-dialog.tsx (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-  Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Drawer } from "@/components/ui/drawer";
 import { usePageSlot } from "@/components/ohmtools/app-shell";
+import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawerContent,
+  dismissible,
+  leave,
+  usePopupBack,
+} from "@/components/ohmtools/phone-drawer";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 import { slideIn } from "@/lib/ohmtools/motion";
-import { focusAfter, focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
+import {
+  firstTabbable,
+  focusAfter,
+  focusInSight,
+  goesBack,
+  unlessFocused,
+} from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
@@ -42,7 +57,7 @@ export function ResponsiveDialog({
   page?: boolean;
   closeLabel?: string;
   backLabel?: string;
-  initialFocus?: React.ComponentProps<typeof DialogContent>["initialFocus"];
+  initialFocus?: InitialFocus;
   className?: string;
   children?: ReactNode;
 }) {
@@ -51,64 +66,121 @@ export function ResponsiveDialog({
   const dismiss = onCancel ?? "block";
   const cancel = onCancel && (() => leave(onCancel, onOpenChange));
   const opening = useOpening(open);
-  const inTurn = useInTurn(open, opening, narrow);
   const slot = usePageSlot(open && paged, cancel, opening);
+  const onPage = paged && slot !== null;
+  const inTurn = useInTurn(open && !onPage, opening, narrow);
   usePopupBack(open && !paged, dismiss, onOpenChange, opening);
   const popup = useRef<HTMLDivElement>(null);
+  const keep = useKept(open);
+  const place = <KeptHere keep={keep} />;
+  const kept = (
+    <Kept
+      keep={keep}
+      frame={`${narrow} ${inTurn}`}
+      scrim={onPage || (narrow && !page) ? undefined : "dimmed"}
+    >
+      {children}
+    </Kept>
+  );
 
-  if (paged && slot) {
-    if (!open) return null;
-    return createPortal(
-      <DialogPage
-        title={title}
-        description={description}
-        footer={footer}
-        onCancel={cancel}
-        backLabel={backLabel}
-        className={className}
-      >
-        {children}
-      </DialogPage>,
-      slot,
-    );
-  }
-  if (!inTurn) return null;
-  if (narrow) {
-    return (
-      <PhoneDrawer
-        open={open}
-        onOpenChange={onOpenChange}
-        dismiss={dismiss}
-        title={title}
-        description={description}
-        initialFocus={initialFocus}
-        footer={footer}
-        className={className}
-      >
-        {children}
-      </PhoneDrawer>
-    );
-  }
   return (
-    <Dialog open={open} onOpenChange={dismissible(dismiss, onOpenChange)}>
-      <DialogContent
-        showCloseButton={onCancel !== undefined}
-        ref={popup}
-        closeLabel={closeLabel}
-        initialFocus={initialFocus ?? ((openedBy) => focusInSight(popup.current, openedBy))}
-        finalFocus={focusAfter(opening)}
-        className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
+    <>
+      <Drawer
+        // Its popup goes with the turn: Base UI would never finish closing it.
+        key={String(onPage)}
+        open={open && !onPage}
+        onOpenChange={dismissible(dismiss, onOpenChange)}
+        showSwipeHandle={dismiss !== "block"}
       >
-        <DialogHeader className={cn(onCancel === undefined && "pr-0")}>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
-        {children}
-        {footer && <DialogFooter>{footer}</DialogFooter>}
-      </DialogContent>
-    </Dialog>
+        {!onPage &&
+          inTurn &&
+          (narrow ? (
+            <PhoneDrawerContent
+              title={title}
+              description={description}
+              initialFocus={initialFocus}
+              finalFocus={focusAfter(opening)}
+              footer={footer}
+              className={className}
+            >
+              {place}
+            </PhoneDrawerContent>
+          ) : (
+            <DialogContent
+              showCloseButton={false}
+              ref={popup}
+              initialFocus={unlessFocused(
+                popup,
+                initialFocus ??
+                  ((openedBy) => focusInSight(popup.current, opening.turned ? "touch" : openedBy)),
+              )}
+              finalFocus={focusAfter(opening)}
+              onScroll={({ target, currentTarget }) => {
+                if (target === currentTarget)
+                  currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollTop > 0);
+              }}
+              className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
+            >
+              <DialogHeader className={cn(onCancel === undefined && "pr-0")}>
+                <DialogTitle>{title}</DialogTitle>
+                {description && <DialogDescription>{description}</DialogDescription>}
+              </DialogHeader>
+              {place}
+              {footer && <DialogFooter>{footer}</DialogFooter>}
+              {onCancel && <CornerClose label={closeLabel} />}
+            </DialogContent>
+          ))}
+        {!page && kept}
+      </Drawer>
+      {open &&
+        onPage &&
+        createPortal(
+          <DialogPage
+            title={title}
+            description={description}
+            footer={footer}
+            onCancel={cancel}
+            backLabel={backLabel}
+            initialFocus={initialFocus}
+            className={className}
+          >
+            {place}
+          </DialogPage>,
+          slot,
+        )}
+      {/* On a page a drawer inside it would take the closed one above for one it lies on. */}
+      {page && kept}
+    </>
   );
 }
+
+// In the popup's corner whatever its layout and padding are, last for the Tab key, and there while
+// the popup scrolls: `sticky` stops at the padding, which each level hands on to go back by it.
+function CornerClose({ label }: { label: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-0 pt-[inherit]">
+      {/* The margin lets it leave the wrapper, which has no height. */}
+      <div className="sticky top-0 -mb-[99999px] h-0 pt-[inherit]">
+        <div className="absolute inset-x-0 bottom-full h-0 pt-[inherit]">
+          <DialogClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="pointer-events-auto absolute top-4 right-4 in-data-scrolled:backdrop-blur-md"
+              />
+            }
+          >
+            <X />
+            <span className="sr-only">{label}</span>
+          </DialogClose>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type InitialFocus = React.ComponentProps<typeof DialogContent>["initialFocus"];
 
 function DialogPage({
   title,
@@ -116,6 +188,7 @@ function DialogPage({
   footer,
   onCancel,
   backLabel,
+  initialFocus,
   className,
   children,
 }: {
@@ -124,6 +197,7 @@ function DialogPage({
   footer?: ReactNode;
   onCancel?: () => void;
   backLabel: string;
+  initialFocus?: InitialFocus;
   className?: string;
   children?: ReactNode;
 }) {
@@ -131,13 +205,26 @@ function DialogPage({
   const scroller = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  const focusFirst = useEffectEvent(() => {
+    if (!ref.current || !scroller.current) return;
+    const asked = unlessFocused(ref, initialFocus ?? scroller)("");
+    if (asked === false) return;
+    const first = asked === true ? firstTabbable(scroller.current) : asked;
+    if (!first || first === scroller.current) scroller.current.tabIndex = -1;
+    (first ?? scroller.current).focus({ preventScroll: true });
+  });
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    slideIn(element, 1, { distance: 48 });
-    if (!scroller.current) return;
-    scroller.current.tabIndex = -1;
-    scroller.current.focus({ preventScroll: true });
+    if (!ref.current) return;
+    slideIn(ref.current, 1, { distance: 48 });
+  }, []);
+  const focusBefore = useRef<Element | null>(null);
+  // In a layout effect: it runs again as `Suspense` shows a page hidden until its content came.
+  useLayoutEffect(() => {
+    const { activeElement, body } = document;
+    focusBefore.current ??= activeElement;
+    if (activeElement !== body && activeElement !== focusBefore.current) return;
+    // The content comes just after the page.
+    queueMicrotask(() => focusFirst());
   }, []);
   useEffect(() => {
     if (!onCancel) return;

@@ -1,12 +1,14 @@
 // ohmtools/design: shadcn/src/components/ohmtools/settings.tsx (copied by `ohmtools-design add`, do not edit)
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, X, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { KeptHere, type Keep } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { transition } from "@/lib/ohmtools/motion";
-import { focusAfter, onePopupPerEsc } from "@/lib/ohmtools/page-focus";
+import { focusAfter, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
 import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 export type SettingsSection = {
@@ -19,6 +21,9 @@ export type SettingsSection = {
 
 type Labels = { title: string; closeLabel?: string; backLabel?: string };
 
+// `Area` keeps the open section's content; without it the dialog and the page show it themselves.
+type Kept = { keep?: Keep };
+
 export function SettingsDialog({
   open,
   onClose,
@@ -26,16 +31,18 @@ export function SettingsDialog({
   section: at,
   onSectionChange,
   opening,
+  keep,
   title,
   closeLabel = "Close",
-}: Labels & {
-  open: boolean;
-  onClose: () => void;
-  sections: readonly SettingsSection[];
-  section?: string;
-  onSectionChange?: (key: string | undefined) => void;
-  opening?: Opening;
-}) {
+}: Labels &
+  Kept & {
+    open: boolean;
+    onClose: () => void;
+    sections: readonly SettingsSection[];
+    section?: string;
+    onSectionChange?: (key: string | undefined) => void;
+    opening?: Opening;
+  }) {
   const [key, setKey] = useState(at ?? sections[0]?.key);
   // While rendering, not in an effect: the right section from the first frame on.
   const [seen, setSeen] = useState({ open, at });
@@ -45,6 +52,7 @@ export function SettingsDialog({
   }
   const section = sections.find((one) => one.key === key) ?? sections[0];
   const current = useRef<HTMLButtonElement | null>(null);
+  const popup = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   useEffect(() => {
     if (open && wasOpen.current) current.current?.focus();
@@ -60,7 +68,8 @@ export function SettingsDialog({
     >
       <DialogContent
         showCloseButton={false}
-        initialFocus={current}
+        ref={popup}
+        initialFocus={unlessFocused(popup, current)}
         finalFocus={opening && focusAfter(opening)}
         className="flex h-[min(45rem,calc(100dvh-3rem))] gap-0 overflow-hidden p-0 short:h-[calc(100dvh-1.5rem)] compact:max-w-[min(62.5rem,calc(100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right)))] compact:p-0"
       >
@@ -95,12 +104,7 @@ export function SettingsDialog({
               <X />
             </DialogClose>
           </div>
-          <div
-            key={section?.key}
-            className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-6 short:px-5"
-          >
-            {section?.content}
-          </div>
+          {section && <SectionHere keep={keep} section={section} />}
         </div>
       </DialogContent>
     </Dialog>
@@ -115,13 +119,15 @@ export function SettingsPage({
   title,
   backLabel = "Back",
   opening,
-}: Labels & {
-  onClose: () => void;
-  sections: readonly SettingsSection[];
-  section?: string;
-  onSectionChange?: (key: string | undefined) => void;
-  opening?: Opening;
-}) {
+  keep,
+}: Labels &
+  Kept & {
+    onClose: () => void;
+    sections: readonly SettingsSection[];
+    section?: string;
+    onSectionChange?: (key: string | undefined) => void;
+    opening?: Opening;
+  }) {
   const [key, setKey] = useState<string | null>(at ?? null);
   const [last, setLast] = useState(key);
   const [seen, setSeen] = useState(at);
@@ -160,14 +166,14 @@ export function SettingsPage({
                 <button
                   ref={one === last ? lastRow : undefined}
                   type="button"
-                  className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-[0.9375rem] font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
+                  className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
                   onClick={() => go(one)}
                 >
                   <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                   <span className="flex h-full min-w-0 flex-1 items-center gap-2 border-b pr-4 group-last:border-b-0 compact:pr-6">
                     <span className="flex-1 truncate">{label}</span>
                     {value && (
-                      <span className="shrink-0 text-[0.8125rem] font-normal text-muted-foreground">
+                      <span className="shrink-0 text-xs font-normal text-muted-foreground">
                         {value}
                       </span>
                     )}
@@ -189,10 +195,40 @@ export function SettingsPage({
       backLabel={backLabel}
       opening={opening}
     >
-      <div className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] compact:px-6">
-        {section.content}
-      </div>
+      <SectionHere page keep={keep} section={section} />
     </Page>
+  );
+}
+
+function SectionHere({
+  keep,
+  page,
+  section: { key, content },
+}: Kept & { page?: boolean; section: SettingsSection }) {
+  if (keep) return <KeptHere keep={keep} name={key} />;
+  return (
+    <SettingsSectionBody key={key} page={page}>
+      {content}
+    </SettingsSectionBody>
+  );
+}
+
+export function SettingsSectionBody({
+  page = false,
+  children,
+}: {
+  page?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto",
+        page ? "px-4 pb-[env(safe-area-inset-bottom)] compact:px-6" : "px-6 short:px-5",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 

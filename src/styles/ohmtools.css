@@ -94,8 +94,8 @@
   --secondary: #e5e5e5;
   --secondary-foreground: #0a0a0a;
   --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
+  --muted-foreground: #6a6a6a;
+  --accent: #ebebeb;
   --accent-foreground: #0a0a0a;
   --destructive: #dc2626;
   --border: #e5e5e5;
@@ -216,7 +216,9 @@
   --border: color-mix(in oklab, var(--foreground) 12%, transparent);
   --input: color-mix(in oklab, var(--foreground) 15%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
-  --accent: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
+  --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;
 }
 
@@ -313,5 +315,13 @@ html[data-transition="view-previous"]::view-transition-new(view) {
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
   }
 }

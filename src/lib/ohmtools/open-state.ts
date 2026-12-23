@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/open-state.ts (copied by `ohmtools-design add`, do not edit)
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { change, type Change } from "@/lib/ohmtools/motion";
 import { currentStep, useMedia, useStep, TWO_PANELS_QUERY } from "@/lib/ohmtools/steps";
 
@@ -27,8 +27,16 @@ export function usePanels<Key extends string>({
   // Dropped, not only hidden: they stay closed when the window widens again.
   if (keys.length > room) setKeys(keys.slice(-room));
   const open = keys.slice(-room);
+  // The last state asked for: the one rendered lags behind it within a handler and until a view
+  // transition takes its shot.
+  const latest = useRef(keys);
+  useLayoutEffect(() => {
+    latest.current = latest.current.slice(-room);
+  }, [room]);
+  const asked = () => latest.current.slice(-room);
 
   const set = (next: readonly Key[], how?: Change) => {
+    const open = asked();
     const same = next.length === open.length && next.every((key, i) => key === open[i]);
     const now = currentStep();
     const kind = same
@@ -40,28 +48,22 @@ export function usePanels<Key extends string>({
             ? "forward"
             : "back"
           : null;
-    change(
-      kind,
-      () => {
-        if (!same) setKeys(next);
-      },
-      how,
-    );
+    if (!same) latest.current = next;
+    change(kind, () => !same && setKeys(latest.current), how);
   };
-  const isOpen = (key: Key) => open.includes(key);
   const show = (key: Key, how?: Change) =>
-    set(isOpen(key) ? open : [...open, key].slice(-room), how);
+    set(asked().includes(key) ? asked() : [...asked(), key].slice(-room), how);
   const hide = (key: Key, how?: Change) =>
     set(
-      open.filter((one) => one !== key),
+      asked().filter((one) => one !== key),
       how,
     );
   return {
     open,
-    isOpen,
+    isOpen: (key) => open.includes(key),
     show,
     hide,
-    toggle: (key, how) => (isOpen(key) ? hide(key, how) : show(key, how)),
+    toggle: (key, how) => (asked().includes(key) ? hide(key, how) : show(key, how)),
     hideAll: (how) => set([], how),
   };
 }
@@ -79,21 +81,28 @@ export type AreaState = {
 
 export function useArea(initial = false): AreaState {
   const [state, setState] = useState<{ open: boolean; section?: string }>({ open: initial });
+  const latest = useRef(state);
   const set = (open: boolean, section: string | undefined, how?: Change) => {
-    const same = open === state.open && section === state.section;
+    const same = open === latest.current.open && section === latest.current.section;
     const kind = same || currentStep() === "wide" ? null : open ? "forward" : "back";
-    change(kind, () => setState({ open, section }), how);
+    if (!same) latest.current = { open, section };
+    change(kind, () => !same && setState(latest.current), how);
   };
-  const keepsSection = state.open || currentStep() === "wide";
-  const show = (how?: Change) => set(true, keepsSection ? state.section : undefined, how);
-  const hide = (how?: Change) => set(false, state.section, how);
+  // Asked as it opens: the app does not render again when the phone is turned.
+  const keepsSection = () => latest.current.open || currentStep() === "wide";
+  const show = (how?: Change) =>
+    set(true, keepsSection() ? latest.current.section : undefined, how);
+  const hide = (how?: Change) => set(false, latest.current.section, how);
   return {
     open: state.open,
     section: state.section,
-    onSectionChange: (section) => setState(({ open }) => ({ open, section })),
+    onSectionChange: (section) => {
+      latest.current = { ...latest.current, section };
+      setState(latest.current);
+    },
     show,
     showSection: (key, how) => set(true, key, how),
     hide,
-    toggle: (how) => (state.open ? hide(how) : show(how)),
+    toggle: (how) => (latest.current.open ? hide(how) : show(how)),
   };
 }

@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-select.tsx (copied by `ohmtools-design add`, do not edit)
-import { useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawer,
+  useOpenState,
+  useTriggerInSight,
+  type PopupActions,
+} from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useInTurn } from "@/lib/ohmtools/use-back";
 
 export type ResponsiveSelectItem<Value extends string> = { value: Value; label: ReactNode };
 
@@ -35,12 +41,21 @@ export function ResponsiveSelect<Value extends string>({
   className?: string;
 }) {
   const narrow = useStep() === "narrow";
-  const [shown, setShown] = useOpenState();
+  const [shown, setShown, opening] = useOpenState();
+  const inTurn = useInTurn(shown, opening, narrow);
+  const actions = useRef<PopupActions>(null);
+  // Closed by a turn, which takes its list away, Base UI would never finish closing it.
+  useLayoutEffect(() => {
+    if (narrow) actions.current?.unmount();
+  }, [narrow]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useTriggerInSight(shown && !narrow && inTurn, opening, () => trigger.current);
   const chosen = useRef<HTMLButtonElement>(null);
 
   return (
     <>
       <Select
+        actionsRef={actions}
         value={value}
         onValueChange={(next) => {
           if (next !== null) onValueChange(next as Value);
@@ -53,6 +68,7 @@ export function ResponsiveSelect<Value extends string>({
         }}
       >
         <SelectTrigger
+          ref={trigger}
           id={id}
           aria-label={id === undefined ? title : undefined}
           {...(narrow && { "aria-haspopup": "dialog", "aria-expanded": shown })}
@@ -60,7 +76,7 @@ export function ResponsiveSelect<Value extends string>({
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        {!narrow && (
+        {!narrow && inTurn && (
           <SelectContent aria-label={title}>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
@@ -72,7 +88,7 @@ export function ResponsiveSelect<Value extends string>({
       </Select>
       {narrow && (
         <PhoneDrawer
-          open={shown}
+          open={shown && inTurn}
           onOpenChange={setShown}
           dismiss="close"
           title={title}
@@ -86,7 +102,7 @@ export function ResponsiveSelect<Value extends string>({
                   ref={item.value === value ? chosen : undefined}
                   variant="ghost"
                   aria-current={item.value === value || undefined}
-                  className="h-11 w-full justify-start px-2 font-normal"
+                  className="h-auto min-h-11 w-full justify-start px-2 py-2 text-left font-normal wrap-anywhere whitespace-normal"
                   onClick={() => {
                     if (!shown) return;
                     onValueChange(item.value);

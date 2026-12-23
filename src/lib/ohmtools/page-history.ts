@@ -17,6 +17,8 @@ export type Layer = (typeof LAYERS)[number];
 
 type Back = (shownByBrowser: boolean) => boolean;
 
+type Place = { index: number; url: string; state: unknown };
+
 type Level = { layer: Layer; back: Back; asked: boolean; opening: number };
 
 const STORAGE_KEY = "ohmtools.pages";
@@ -31,7 +33,9 @@ let waitingForInput = false;
 let leaving: "no" | "maybe" | "reloading" = "no";
 let travellingTo: string | null = null;
 let openings = 0;
-let last: { index: number; url: string; state: unknown } | undefined;
+let last: Place | undefined;
+// Where the way back to an entry of the app starts.
+let detour: Place | undefined;
 const undoneAddresses: string[] = [];
 
 export const nextOpening = () => ++openings;
@@ -145,24 +149,45 @@ function push(count: number) {
       .map((entry) => entry.key),
   );
   store();
+  waitingForInput = heldKeys.length < levelsWithEntry().length;
 }
 
 function travel(by: Navigation, key: string) {
   travellingTo = key;
   const { committed, finished } = by.traverseTo(key);
   committed.catch(() => {
-    if (travellingTo === key) travellingTo = null;
+    if (travellingTo !== key) return;
+    travellingTo = null;
+    detour = undefined;
     waitingForInput = true;
   });
   finished.catch(() => {});
 }
 
 function remember() {
-  last = { index: here(), url: location.href, state: history.state };
+  last = place();
 }
 
+const place = (): Place => ({ index: here(), url: location.href, state: history.state });
+
 function onEntryChange(event: Event) {
-  if ((event as Event & { navigationType: string }).navigationType !== "traverse") remember();
+  const { navigationType } = event as Event & { navigationType: string };
+  if (navigationType === "traverse") return;
+  const cut = navigationType === "push" ? last : detour;
+  if (detour && cut) addOnTopOf(cut);
+  remember();
+}
+
+// On the way back the app is not yet where it takes itself to be.
+function addOnTopOf({ url, state }: Place) {
+  const added = place();
+  if (detour && last && firesHashChange(last.url, detour.url))
+    undoneAddresses.splice(undoneAddresses.lastIndexOf(last.url), 1);
+  detour = undefined;
+  travellingTo = null;
+  history.replaceState(state, "", url);
+  history.pushState(added.state, "", added.url);
+  later();
 }
 
 type NavigateEvent = Event & {
@@ -188,6 +213,7 @@ function onNavigateError() {
 
 function onPopState(event: PopStateEvent) {
   if (!navigation) return;
+  detour = undefined;
   const from = last?.index ?? here();
   const arrived = travellingTo !== null && navigation.currentEntry?.key === travellingTo;
   if (arrived) travellingTo = null;
@@ -217,6 +243,7 @@ function addedMeanwhile(): Entry | undefined {
 function returnTo(by: Navigation, added: Entry) {
   if (last && firesHashChange(last.url, location.href))
     undoneAddresses.push(location.href, last.url);
+  detour = place();
   travel(by, added.key);
 }
 

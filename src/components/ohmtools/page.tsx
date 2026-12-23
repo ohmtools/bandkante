@@ -4,6 +4,10 @@ import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { goesBack } from "@/lib/ohmtools/page-focus";
 import type { Opening } from "@/lib/ohmtools/use-back";
 
+// What lies over the page, a page opened later too, keeps the focus when a turned phone shows the
+// page anew.
+const POPUP = "[role=dialog], [role=alertdialog]";
+
 export function Page({
   title,
   subtitle,
@@ -25,10 +29,15 @@ export function Page({
   children: ReactNode;
 }) {
   const page = useRef<HTMLElement>(null);
+  const { turned = false, order = 0 } = opening ?? {};
   useLayoutEffect(() => {
-    if (page.current?.contains(document.activeElement)) return;
+    const { activeElement } = document;
+    if (page.current?.contains(activeElement)) return;
+    const other = activeElement?.closest<HTMLElement>("[data-opening]");
+    const above = activeElement?.closest(POPUP) || Number(other?.dataset.opening) > order;
+    if (turned && above) return;
     (initialFocus?.current ?? page.current)?.focus();
-  }, [initialFocus]);
+  }, [initialFocus, turned, order]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!page.current || !goesBack(event, page.current)) return;

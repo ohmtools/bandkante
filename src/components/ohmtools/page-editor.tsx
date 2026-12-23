@@ -2,7 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EditorSheet } from "@/components/ohmtools/editor-sheet";
+import { KeptEditor } from "@/components/ohmtools/editor-sheet";
+import { KeptHere, useKept } from "@/components/ohmtools/kept";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function PageEditor({
@@ -22,19 +23,32 @@ export function PageEditor({
 }) {
   const step = useStep();
   const [open, setOpen] = useState(false);
-  if (fits ?? step === "wide") return children;
+  const inPage = fits ?? step === "wide";
+  if (inPage && open) setOpen(false);
+  const keep = useKept(true);
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">{summary}</div>
-        <Button variant="outline" className="h-10 compact:h-9" onClick={() => setOpen(true)}>
-          <Pencil data-icon="inline-start" />
-          {editLabel}
-        </Button>
-      </div>
-      <EditorSheet open={open} onOpenChange={setOpen} title={title} closeLabel={closeLabel}>
+      {inPage ? (
+        <KeptHere keep={keep} name="page" />
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">{summary}</div>
+          <Button variant="outline" className="h-10 compact:h-9" onClick={() => setOpen(true)}>
+            <Pencil data-icon="inline-start" />
+            {editLabel}
+          </Button>
+        </div>
+      )}
+      <KeptEditor
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        closeLabel={closeLabel}
+        keep={keep}
+        inPlace={inPage}
+      >
         {children}
-      </EditorSheet>
+      </KeptEditor>
     </>
   );
 }
