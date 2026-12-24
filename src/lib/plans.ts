@@ -57,8 +57,9 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
       v1: V1,
       count: dotsFor(n, 1, nType || intrinsic ? 1 : 1),
       drift: -driftSpeed(s.vn),
-      enter: intrinsic ? 'pair' : nType ? 'ion' : 'left',
+      enter: nType && !intrinsic ? 'ion' : 'pair',
       seed: seedE,
+      partner: 'h',
     },
     {
       id: 'h',
@@ -69,8 +70,9 @@ export function crystalPlan(s: CrystalState, fr: Frame): Plan {
       v1: V1,
       count: dotsFor(p, 1, 1),
       drift: driftSpeed(s.vp),
-      enter: intrinsic ? 'pair' : !nType ? 'ion' : 'left',
+      enter: !nType && !intrinsic ? 'ion' : 'pair',
       seed: seedH,
+      partner: 'e',
     },
   ]
   const streams: Stream[] = []

@@ -195,7 +195,13 @@ those files.
   a pair (flashing, both partners at the same place) or leaves an impurity;
   it ends at a contact, by recombination with a partner that visibly runs
   towards it (the violet flash begins when the two meet and both are gone,
-  never before), or at an impurity. Every flash is the same quiet ring of
+  never before), or at an impurity. Every pair has exactly one flash, also
+  while a voltage has pulled its partners apart, while a slider moves and in
+  the pause. The dots follow the logarithm, so in a doped semiconductor often
+  only the number of the minority changes: its partner then runs to the
+  contact, or comes from there, with its drift. Turned back halfway, those
+  already running towards each other still meet, then new pairs come in their
+  places, so the carriers at rest are always spread evenly. Every flash is the same quiet ring of
   half a second (1.25px, 80 % at its start, growing from 8 to 22px): amber where
   a pair is created, violet where one recombines, in every simulation and in
   the thought experiment (`FLASH`, `drawFlashes`). Only a new device (material, doping, widths,
