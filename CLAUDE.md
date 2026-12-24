@@ -63,4 +63,3 @@ User decisions, in Ultracode, too:
 - Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
   real doubt and what breaks a rule of the user.
-- Known, not to be solved now: browser checks take the most time, every agent scripts its own.
