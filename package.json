@@ -2,7 +2,7 @@
   "name": "bandkante",
   "private": true,
   "license": "BSD-3-Clause",
-  "version": "1.1.80",
+  "version": "1.1.81",
   "type": "module",
   "scripts": {
     "dev": "vite",
