@@ -6,65 +6,20 @@ import { ValueField } from '@/components/bench/fields'
 import { Track } from '@/components/bench/track'
 import { Button } from '@/components/ui/button'
 import { formatRef, lensName, m } from '@/i18n'
-import type { Constants, Material } from '@/lib/constants'
-import { EFFECTS, type Effect } from '@/lib/effects'
+import type { Constants } from '@/lib/constants'
+import { betweenParams, guidePlan, type GuideStep } from '@/lib/guide'
 import { easeInOut, reducedMotion, slideIn } from '@/lib/ohmtools/motion'
-import { PARAMS } from '@/lib/params'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 import type { Params } from '@/sims/types'
 
-type Step = {
-  key: string
-  title: string
-  text: string
-  ref?: string
-  id?: string
-  patch: Params
-  before?: Params
-  lens?: string
-  chart?: string
-  atoms?: boolean
-}
+type Step = GuideStep & { title: string; text: string }
 
-const INTRO: Record<Sim, { key: string; patch: Params; lens?: string; chart?: string; beforeEffect?: string; atoms?: boolean }[]> = {
-  crystal: [
-    { key: 'bandsForm', patch: {}, lens: 'bands', atoms: true },
-    { key: 'classes', patch: {}, chart: 'gaps' },
-    { key: 'bond', patch: { material: 'Si', ND: 0, NA: 0, T: 400 }, lens: 'bands' },
-    { key: 'dopants', patch: { material: 'Si', ND: 1e16, NA: 0 }, lens: 'bands' },
-    { key: 'diffusionBox', patch: { light: 0.3, U: 0, lamp: 0.5 }, lens: 'densities', beforeEffect: 'K2.1' },
-  ],
-  junction: [
-    { key: 'thoughtExperiment', patch: { U: 0 }, lens: 'densities' },
-    { key: 'driftDiffusion', patch: { U: 0 }, lens: 'bands' },
-  ],
-  bipolar: [
-    { key: 'structure', patch: {}, lens: 'bands' },
-    { key: 'parts', patch: {}, lens: 'currents' },
-  ],
-  mosfet: [
-    { key: 'structure', patch: {}, lens: 'cross' },
-    { key: 'capacitor', patch: { UGS: 1.5, UDS: 0.1 }, lens: 'along' },
-  ],
-}
-
-export function guideSteps(sim: Sim): Step[] {
-  const intro = INTRO[sim]
-  const effects = EFFECTS[sim] as Effect<Params>[]
-  const steps: Step[] = []
-  const pushIntro = (i: (typeof intro)[number]) => {
-    const t = m.guideTexts[`${sim}.${i.key}`]
-    steps.push({ key: i.key, title: t.title, text: t.text, patch: i.patch, lens: i.lens, chart: i.chart, atoms: i.atoms })
-  }
-  for (const i of intro.filter((x) => !x.beforeEffect)) pushIntro(i)
-  for (const e of effects) {
-    for (const i of intro.filter((x) => x.beforeEffect === e.id)) pushIntro(i)
-    const t = m.effects[`${sim}.${e.key}`]
-    steps.push({ key: e.key, id: e.id, title: t?.title ?? e.key, text: t?.text ?? '', ref: e.ref, patch: e.patch as Params, before: e.before as Params | undefined, lens: e.lens, chart: e.chart })
-  }
-  return steps
-}
+export const guideSteps = (sim: Sim): Step[] =>
+  guidePlan(sim).map((step) => {
+    const text = step.effect ? m.effects[`${sim}.${step.key}`] : m.guideTexts[`${sim}.${step.key}`]
+    return { ...step, title: text?.title ?? step.key, text: text?.text ?? '' }
+  })
 
 // An icon is no text: in the low card it does not grow with the font.
 const ICON_BUTTON = 'size-[min(2.25rem,36px)] short:size-[min(2rem,32px)]'
@@ -116,7 +71,6 @@ export function GuidePanel({
   const target = useRef<Params | null>(null)
 
   const glide = (from: Params, to: Params, done?: () => void) => {
-    const specs = PARAMS[sim]
     if (reducedMotion()) {
       apply(to)
       done?.()
@@ -127,25 +81,7 @@ export function GuidePanel({
     const frame = (now: number) => {
       if (edits.current !== seen.current) return
       const k = easeInOut(Math.min(1, (now - start) / dur))
-      const p: Params = {}
-      for (const sp of specs) {
-        const a = from[sp.key]
-        const b = to[sp.key]
-        if (typeof a === 'number' && typeof b === 'number' && sp.kind !== 'choice') {
-          // A material sets the scale of the voltage sliders: when it changes on the way, the value itself
-          // glides, or it would jump with the scale.
-          const ma = from.material as Material | undefined
-          const mb = to.material as Material | undefined
-          if (sp.kind === 'voltage' && ma !== mb) p[sp.key] = k >= 1 ? b : a + (b - a) * k
-          else {
-            const pa = sp.toPos(a, constants, mb)
-            const pb = sp.toPos(b, constants, mb)
-            p[sp.key] = k >= 1 ? b : sp.fromPos(pa + (pb - pa) * k, constants, mb)
-          }
-        } else p[sp.key] = k >= 0.5 ? b : a
-      }
-      for (const extra of ['lamp', 'cut']) if (extra in to) p[extra] = to[extra]
-      apply(p)
+      apply(betweenParams(sim, from, to, k, constants))
       if (k < 1) raf.current = requestAnimationFrame(frame)
       else done?.()
     }
@@ -212,7 +148,7 @@ export function GuidePanel({
         {compact && (
           <span aria-hidden className="mr-auto hidden min-w-0 pl-2 font-semibold text-balance short:block short:leading-4">
             <Sub text={step.title} />
-            {step.id && <span className="font-mono text-xs font-normal text-muted-foreground"> {step.id}</span>}
+            {step.effect && <span className="font-mono text-xs font-normal text-muted-foreground"> {step.effect.id}</span>}
           </span>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -242,10 +178,10 @@ export function GuidePanel({
       <div ref={textRef} className={compact ? 'relative flex max-h-28 min-h-0 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10 short:[@container(height<10.25rem)]:sr-only' : 'flex flex-col gap-2'} aria-live="polite">
         <h3 className={compact ? 'flex items-baseline gap-2 font-semibold short:sr-only' : 'flex items-baseline gap-2 text-base font-semibold'}>
           <Sub text={step.title} />
-          {step.id && <span className="font-mono text-xs font-normal text-muted-foreground">{step.id}</span>}
+          {step.effect && <span className="font-mono text-xs font-normal text-muted-foreground">{step.effect.id}</span>}
         </h3>
         <p><Sub text={step.text} /></p>
-        {step.ref && <p className="font-mono text-xs text-muted-foreground">{formatRef(step.ref)}</p>}
+        {step.effect && <p className="font-mono text-xs text-muted-foreground">{formatRef(step.effect.ref)}</p>}
         <p className="text-xs text-muted-foreground">
           {m.guideLook} <Sub text={step.chart ? m.guideLookChart(m.charts[step.chart]) : step.lens ? m.guideLookLens(lensName(step.lens)) : m.guideLookDevice} />
         </p>

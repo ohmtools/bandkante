@@ -17,7 +17,7 @@ describe('the button for the chart of a step', () => {
     for (const sim of SIMS)
       for (const compact of [false, true])
         guideSteps(sim).forEach((step, i) => expect(shown(sim, i, { compact, showMeasurement: () => {} }), `${sim}.${step.key}`).toBe(step.chart !== undefined))
-    expect(guideSteps('mosfet').find((s) => s.id === 'K5.2')?.chart).toBe('transfer')
+    expect(guideSteps('mosfet').find((s) => s.effect?.id === 'K5.2')?.chart).toBe('transfer')
   })
 
   it('is not there while the measurement is in view', () => {
