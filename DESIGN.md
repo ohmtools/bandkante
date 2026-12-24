@@ -411,6 +411,13 @@ in I_D stands instead.
 
 ## Other steps
 
+- **Turning only moves things.** An open popup stays open at its trigger, with what is typed in
+  it, and the focus stays on its control: a popup whose trigger goes behind the setup button
+  opens that with it, one whose trigger the new step does not show closes. Only a field one types
+  in closes where its control goes behind that button (the MOSFET's gate: to the sources) or comes
+  back from there; its value applies. A control that is gone hands the focus to what stands for it
+  (the lens menu to the tabs, a step button to the speed button, the setup to its button and back),
+  else to the device.
 - **Phone upright**: the first row of the bench is the time row, as on the
   iPad upright: the setup button left ("Setup" with a wrench and a chevron,
   a drawer), the three step buttons in the middle, the speed button right
@@ -468,7 +475,7 @@ in I_D stands instead.
   dimension row under 14rem, the badges under 10.5rem and, with the guide
   open, the sources under 15rem, so that device and lens stay in the picture.
   In a low window from 600px on, the benches of the iPad and the desktop give
-  way too (`benchYields`), by the height their rows need (a sum of rem and px):
+  way too (`YIELDS` in `arrangements.tsx`), by the height their rows need (a sum of rem and px):
   first the dimension row, then the badges, then the lens with its tabs, last
   the padding of the guide card; the sources always stay in the picture. In
   the environment column the °C go first, then the bulb of the thermometer; its

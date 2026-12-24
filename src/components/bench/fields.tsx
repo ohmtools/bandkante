@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
+import { useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
@@ -295,7 +296,7 @@ export function Computed({
   className?: string
 }) {
   const ctx = useBenchValues()
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, trigger } = useOpenWhileShown()
   // A press on a slider would count as one outside and close the popover. Kept until the next input, as
   // with the mouse only the click after the release closes; a key clears it, or it would hold up Esc too.
   const onSlider = useRef(false)
@@ -340,6 +341,7 @@ export function Computed({
       className="compact:w-[min(30rem,calc(100vw-2rem))]"
       trigger={
         <button
+          ref={trigger}
           type="button"
           aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { draggedPos, pickTimeLevel } from '@/lib/layout'
+import { benchLayout, draggedPos, pickTimeLevel } from '@/lib/layout'
 
 describe('room for the time controls', () => {
   const widths = [300, 250, 170]
@@ -9,6 +9,16 @@ describe('room for the time controls', () => {
   })
   it('the controls move to another place rather than lose their steps', () => {
     expect([300, 299, 249].map((room) => pickTimeLevel(widths, room, true))).toEqual([0, 1, 3])
+  })
+})
+
+describe('layout of the bench', () => {
+  it('a flat window has the bench of the phone sideways, however wide it is', () => {
+    expect([benchLayout('compact', true), benchLayout('wide', true)]).toEqual(['sideways', 'sideways'])
+    expect([benchLayout('compact', false), benchLayout('wide', false)]).toEqual(['compact', 'wide'])
+  })
+  it('a phone upright keeps its own', () => {
+    expect(benchLayout('narrow', false)).toBe('upright')
   })
 })
 

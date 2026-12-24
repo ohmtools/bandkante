@@ -13,11 +13,12 @@ Bauelement, Linsen, Diagramme) steht in `DESIGN.md` hier und wird hier entschied
 sichtbaren Änderung beide lesen.
 
 - `src/index.css` ist die Vorlage aus `shadcn/index.css` des Design-Repos: sie importiert
-  `src/styles/ohmtools.css` und fügt nur Eigenes an (`font-math`). `components.json`,
-  `src/styles/`, `src/components/ohmtools/`, `src/lib/ohmtools/` und `src/components/ui/` (bis auf
-  `slider`, aus faltung) sind Kopien aus dem Design-Repo (`npx --yes github:ohmtools/design add
-  <name>…`, erste Zeile nennt die Quelle); nie hier bearbeiten, eine Änderung kommt zuerst ins
-  Design, dann `add --force`. Die CI prüft sie mit `ohmtools-design check`, oxlint lässt sie aus.
+  `src/styles/ohmtools.css` und fügt nur Eigenes an (`font-math`, keine ungewollten Übergänge bei
+  `prefers-reduced-motion`). `components.json`, `src/styles/`, `src/components/ohmtools/`,
+  `src/lib/ohmtools/` und `src/components/ui/` (bis auf `slider`, aus faltung) sind Kopien aus dem
+  Design-Repo (`npx --yes github:ohmtools/design add <name>…`, erste Zeile nennt die Quelle); nie hier
+  bearbeiten, eine Änderung kommt zuerst ins Design, dann `add --force`. Die CI prüft sie mit
+  `ohmtools-design check`, oxlint lässt sie aus.
 - Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“): `AppShell`
   außen (Header mit Logo und Name, rechts breit und quer zuerst die Zeitsteuerung, die `SimRoot` per
   Portal in den Platz aus `App` setzt (quer nur, solange die Zeile sie samt Schritten hält: `useHeaderTimeLevel`, sonst oben in der Werkbank neben „Aufbau“; wie knapp sie steht, wird gemessen, nicht an festen Breiten; hochkant
@@ -71,8 +72,11 @@ sichtbaren Änderung beide lesen.
   eine Lösung da ist, wartet das Bild; Bänder und RLZ folgen dann der Spannung am Übergang aus der Lösung
   (`zoneProgress` in `process.ts`).
 - `src/sims/` verbindet je Simulation Modell und Werkbank (Werte, Marken, Diagramme, Zeichnen);
-  `src/components/bench/` ist die Werkbank, `measurement.tsx`, `map.tsx`, `guide.tsx` und
-  `constants-settings.tsx` die Seitenleisten und der Abschnitt der Einstellungen.
+  `src/components/bench/` ist die Werkbank: `SimRoot` rechnet und baut ihre Stücke, jedes genau einmal
+  (`usePieces`), `arrangements.tsx` ordnet dieselben Stücke je Stufe an. Ein Stück nie je Stufe neu bauen: beim
+  Drehen zieht sein Element um, und Offenes, Getipptes und der Fokus bleiben (den Rest regeln `setup.ts`,
+  `FocusRelay` und `bench-focus.ts`). `measurement.tsx`, `map.tsx`, `guide.tsx` und
+  `constants-settings.tsx` sind die Seitenleisten und der Abschnitt der Einstellungen.
 - Ein neuer Effekt: Erkennung im Modell, Eintrag in `effects.ts`, Text in `src/texts/effects.ts`
   (de und en); ein Hinweis, der fast überall gilt, kommt in `effects.ts` nach `GENERIC` (die Karte zeigt
   zwei, die besonderen zuerst: `shownHints`). Eine neue Konstante: Eintrag im Register, Name in `src/texts/names.ts`; der Test

@@ -2,7 +2,9 @@ import { ChevronDown, Gauge, Lamp, Pause, Play, RotateCcw, StepBack, StepForward
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { Computed, fmtQ, ValueField } from '@/components/bench/fields'
+import { FocusRelay } from '@/components/bench/focus-relay'
 import { Fit } from '@/components/fit'
+import type { PopupState } from '@/components/bench/setup'
 import { Track, type Mark } from '@/components/bench/track'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
@@ -135,54 +137,42 @@ export function Thermometer({
   setParams,
   marks,
   horizontal = false,
-  yields = {},
 }: {
   sim: Sim
   params: Params
   setParams: SetParam
   marks: MarkSpec[]
   horizontal?: boolean
-  yields?: { celsius?: string; bulb?: string }
 }) {
   const sp = spec(sim, 'T')
   const T = params.T as number
   const pos = sp.toPos(T)
   const trackMarks: Mark[] = marks.map((mk) => ({ pos: sp.toPos(mk.at), name: mk.label, label: m.markGoTo(mk.label), onSelect: () => setParams({ T: mk.at }, { commit: true }) }))
-  const field = (
-    <ValueField
-      value={T}
-      display={`${formatTrim(Math.round(T))} K`}
-      label={m.temperature}
-      min={sp.min}
-      max={sp.max}
-      unit="K"
-      onChange={(x) => setParams({ T: x }, { commit: true })}
-    />
-  )
-  const celsius = <span className="font-mono text-xs text-muted-foreground">{formatTrim(Math.round(T - 273.15))} °C</span>
-  if (horizontal) {
-    return (
-      <div className="@container flex min-w-0 flex-1 flex-col">
-        <div className="flex h-6 items-center justify-between gap-2">
-          <span className="font-medium">{m.temperature}</span>
-          <span className="flex items-center gap-2">
-            <span className="@max-[11rem]:hidden">{celsius}</span>
-            {field}
-          </span>
-        </div>
-        <Track pos={pos} marks={trackMarks} label={m.temperature} valueText={`${Math.round(T)} K`} step={sp.step} onChange={(p) => setParams({ T: sp.fromPos(p) })} onCommit={() => setParams({}, { commit: true })} />
-      </div>
-    )
-  }
+  // One tree for both: built anew by a turn, it would close the field one types in.
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center">
-      <span className="h-6 text-xs leading-6 text-muted-foreground">{m.temperature}</span>
-      {field}
-      <span className={cn('mt-1', yields.celsius)}>{celsius}</span>
-      <div className="relative mt-3 flex min-h-[72px] w-full flex-1 justify-center">
-        <div aria-hidden className="absolute top-0 bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-full border border-ring bg-muted" />
+    <div className={cn('flex flex-1 flex-col', horizontal ? '@container min-w-0' : 'min-h-0 items-center')}>
+      <div className={horizontal ? 'flex h-6 items-center justify-between gap-2' : 'contents'}>
+        <span className={horizontal ? 'font-medium' : 'h-6 text-xs leading-6 text-muted-foreground'}>{m.temperature}</span>
+        <span className={horizontal ? 'flex items-center gap-2' : 'contents'}>
+          <ValueField
+            value={T}
+            display={`${formatTrim(Math.round(T))} K`}
+            label={m.temperature}
+            min={sp.min}
+            max={sp.max}
+            unit="K"
+            onChange={(x) => setParams({ T: x }, { commit: true })}
+          />
+          {/* In a low column (`YIELDS`, arrangements.tsx) first the °C go, then the bulb. */}
+          <span className={horizontal ? '-order-1 @max-[11rem]:hidden' : 'mt-1 [@container(height<calc(19.75rem+96px))]:hidden'}>
+            <span className="font-mono text-xs text-muted-foreground">{formatTrim(Math.round(T - 273.15))} °C</span>
+          </span>
+        </span>
+      </div>
+      <div className={horizontal ? 'contents' : 'relative mt-3 flex min-h-[72px] w-full flex-1 justify-center'}>
+        {!horizontal && <div aria-hidden className="absolute top-0 bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-full border border-ring bg-muted" />}
         <Track
-          vertical
+          vertical={!horizontal}
           pos={pos}
           marks={trackMarks}
           label={m.temperature}
@@ -191,14 +181,18 @@ export function Thermometer({
           onChange={(p) => setParams({ T: sp.fromPos(p) })}
           onCommit={() => setParams({}, { commit: true })}
         />
-        <span aria-hidden className="absolute top-[-4px] left-[calc(50%+16px)] font-mono text-xs text-muted-foreground">
-          {formatTrim(sp.max)}
-        </span>
-        <span aria-hidden className="absolute bottom-[-4px] left-[calc(50%+16px)] font-mono text-xs text-muted-foreground">
-          {formatTrim(sp.min)}
-        </span>
+        {!horizontal && (
+          <>
+            <span aria-hidden className="absolute top-[-4px] left-[calc(50%+16px)] font-mono text-xs text-muted-foreground">
+              {formatTrim(sp.max)}
+            </span>
+            <span aria-hidden className="absolute bottom-[-4px] left-[calc(50%+16px)] font-mono text-xs text-muted-foreground">
+              {formatTrim(sp.min)}
+            </span>
+          </>
+        )}
       </div>
-      <div aria-hidden className={cn('mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText]', yields.bulb)} />
+      {!horizontal && <div aria-hidden className="mt-1 size-7 shrink-0 rounded-full bg-foreground forced-colors:bg-[CanvasText] [@container(height<calc(18.25rem+72px))]:hidden" />}
     </div>
   )
 }
@@ -218,11 +212,11 @@ export function Tile({ value, label, onClick, ...rest }: { value: ReactNode; lab
   )
 }
 
-export function MaterialTile({ sim, params, setParams }: { sim: Sim; params: Params; setParams: SetParam }) {
+export function MaterialTile({ sim, params, setParams, popup }: { sim: Sim; params: Params; setParams: SetParam; popup: PopupState }) {
   const choices = spec(sim, 'material').choices ?? []
   const label = (x: string) => (x === 'SiO2' ? 'SiO₂' : x)
   return (
-    <Popup kind="menu" title={m.materialChoose} checks align="start" trigger={<Tile value={label(params.material as string)} label={m.material} aria-label={`${label(params.material as string)} ${m.material}, ${m.materialChoose}`} />}>
+    <Popup kind="menu" {...popup} title={m.materialChoose} checks align="start" trigger={<Tile value={label(params.material as string)} label={m.material} aria-label={`${label(params.material as string)} ${m.material}, ${m.materialChoose}`} />}>
       {choices.map((c) => (
         <PopupItem key={c} checked={params.material === c} onSelect={() => setParams({ material: c }, { commit: true })}>
           {label(c)}
@@ -232,11 +226,12 @@ export function MaterialTile({ sim, params, setParams }: { sim: Sim; params: Par
   )
 }
 
-export function LifetimeTile({ sim, params, setParams, constants }: { sim: Sim; params: Params; setParams: SetParam; constants: Constants }) {
+export function LifetimeTile({ sim, params, setParams, constants, popup }: { sim: Sim; params: Params; setParams: SetParam; constants: Constants; popup: PopupState }) {
   const tau0 = params.tau0 as number
   return (
     <Popup
       kind="popover"
+      {...popup}
       title={m.recombinationCentres}
       align="start"
       side="right"
@@ -253,11 +248,12 @@ export function LifetimeTile({ sim, params, setParams, constants }: { sim: Sim; 
   )
 }
 
-export function ChannelTile({ params, setParams, constants }: { params: Params; setParams: SetParam; constants: Constants }) {
+export function ChannelTile({ params, setParams, constants, popup }: { params: Params; setParams: SetParam; constants: Constants; popup: PopupState }) {
   const NK = params.NK as number
   return (
     <Popup
       kind="popover"
+      {...popup}
       title={m.channelDoping}
       align="start"
       side="right"
@@ -274,7 +270,7 @@ export function ChannelTile({ params, setParams, constants }: { params: Params; 
   )
 }
 
-export function LampControl({ sim, params, setParams, constants }: { sim: Sim; params: Params; setParams: SetParam; constants: Constants }) {
+export function LampControl({ sim, params, setParams, constants, popup }: { sim: Sim; params: Params; setParams: SetParam; constants: Constants; popup: PopupState }) {
   const mat = params.material as Material
   const Wg = cv(constants, 'Wg', mat)
   const direct = mat === 'GaAs' || mat === 'GaN' || mat === 'AlN'
@@ -283,6 +279,7 @@ export function LampControl({ sim, params, setParams, constants }: { sim: Sim; p
       <div className="flex h-6 items-center justify-between gap-2">
         <Popup
           kind="popover"
+          {...popup}
           title={m.photonEnergy}
           align="center"
           titleHidden
@@ -427,7 +424,8 @@ export function TimeBar({
   useLayoutEffect(() => {
     stepRef.current = onStep
   })
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  // A turn takes the button from under the finger, which nobody tells it.
+  useEffect(() => () => window.clearTimeout(timer.current), [place])
   const hold = (dir: 1 | -1) => {
     const stop = () => window.clearTimeout(timer.current)
     const start = (e: PointerEvent) => {
@@ -452,8 +450,9 @@ export function TimeBar({
     }
   }
   return (
-    <div className={cn('flex items-center gap-1', place === 'phone' && 'contents')} role="group" aria-label={m.speed}>
-      <div className="flex items-center gap-1">
+    <div className={cn('flex items-center gap-1', place === 'phone' && 'contents')} role="group" aria-label={m.speed} data-time-bar>
+      <FocusRelay frame={steps} own={(control) => control.closest('[data-time-steps]') !== null} instead={() => document.querySelector<HTMLElement>('[data-time-speed]')} />
+      <div className="flex items-center gap-1" data-time-steps>
       {steps && (
         <Button variant="ghost" size="icon" aria-label={m.stepBack} {...hold(-1)}>
           <StepBack />

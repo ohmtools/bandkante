@@ -1,3 +1,13 @@
+import type { Step } from '@/lib/ohmtools/steps'
+
+/** Bench of the desktop, of an iPad upright, of a phone sideways (and of a wide window as low) and of a phone upright */
+export type BenchLayout = 'wide' | 'compact' | 'sideways' | 'upright'
+
+export function benchLayout(step: Step, short: boolean): BenchLayout {
+  if (step === 'narrow') return 'upright'
+  return short ? 'sideways' : step
+}
+
 /** The same side padding as the header of `AppShell` */
 export const GUTTER =
   'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]'

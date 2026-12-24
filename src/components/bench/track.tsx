@@ -1,5 +1,6 @@
 import { useRef, type PointerEvent } from 'react'
 
+import { holds } from '@/components/bench/drag'
 import { useSliderKeys } from '@/components/bench/slider-keys'
 import { Sub } from '@/components/sub'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -57,13 +58,13 @@ export function Track({
   }
   const down = (e: PointerEvent) => {
     if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
-    if (dragging.current !== null) return
+    if (holds(e, dragging.current)) return
     dragging.current = e.pointerId
     e.currentTarget.setPointerCapture(e.pointerId)
     onChange(fromEvent(e))
   }
   const move = (e: PointerEvent) => {
-    if (dragging.current === e.pointerId) onChange(fromEvent(e))
+    if (dragging.current === e.pointerId && holds(e, e.pointerId)) onChange(fromEvent(e))
   }
   const up = (e: PointerEvent) => {
     if (dragging.current !== e.pointerId) return

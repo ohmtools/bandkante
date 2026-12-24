@@ -2,8 +2,14 @@ import { ChevronDown, Link2, RotateCcw, Wrench } from 'lucide-react'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { Sub } from '@/components/sub'
+import { Arranged } from '@/components/bench/arrangements'
+import { theDevice, useFocusOfHiddenRows, useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
+import { holds } from '@/components/bench/drag'
 import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
+import { FocusRelay } from '@/components/bench/focus-relay'
+import { usePieces } from '@/components/bench/pieces'
+import { useSetup, type PopupState } from '@/components/bench/setup'
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
 import { useSliderKeys } from '@/components/bench/slider-keys'
@@ -12,7 +18,6 @@ import { CanvasBox, useCanvas } from '@/components/bench/stage'
 import { pickTimeRow, type TimeRow } from '@/components/bench/time-row'
 import { Fit } from '@/components/fit'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
-import { ViewControls } from '@/components/ohmtools/views'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -24,7 +29,7 @@ import { m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
-import { draggedPos, GUTTER, spread, timeWidths, type TimeLevel } from '@/lib/layout'
+import { benchLayout, draggedPos, spread, timeWidths, type TimeLevel } from '@/lib/layout'
 import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
 import { fieldUnit, onTrack, spec } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
@@ -34,6 +39,7 @@ import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import { glowStrength, type JunctionState } from '@/lib/sims/junction'
 import { nextSlow, type Tempo } from '@/lib/tempo'
+import { firstTabbable } from '@/lib/ohmtools/page-focus'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
@@ -95,10 +101,9 @@ export function SimRoot(props: Props) {
   const { ui, params, setParams, constants, lens } = props
   const sim = ui.sim
   const reduce = useReducedMotion()
-  const step = useStep()
-  const narrow = step === 'narrow'
-  const short = useMedia(SHORT_QUERY)
-  const wideLayout = step === 'wide' && !short
+  const layout = benchLayout(useStep(), useMedia(SHORT_QUERY))
+  const upright = layout === 'upright'
+  const phone = upright || layout === 'sideways'
 
   const state = useMemo(() => ui.evaluate(params, constants), [ui, params, constants])
   const detected = useMemo(() => ui.detect(state, constants), [ui, state, constants])
@@ -385,14 +390,15 @@ export function SimRoot(props: Props) {
   const caseTitle = m.effects[`${sim}.${caseKey}`]?.title ?? caseKey
   const realTime = clock.t < proc.current.duration && clock.t >= 0 ? clock.t : null
 
+  const setup = useSetup(phone)
   const tiles = ui.tiles.map((t, i) => {
     switch (t.kind) {
       case 'material':
-        return <MaterialTile key={i} sim={sim} params={params} setParams={setParams} />
+        return <MaterialTile key={i} sim={sim} params={params} setParams={setParams} popup={setup.popup('material')} />
       case 'lifetime':
-        return <LifetimeTile key={i} sim={sim} params={params} setParams={setParams} constants={constants} />
+        return <LifetimeTile key={i} sim={sim} params={params} setParams={setParams} constants={constants} popup={setup.popup('lifetime')} />
       case 'channel':
-        return <ChannelTile key={i} params={params} setParams={setParams} constants={constants} />
+        return <ChannelTile key={i} params={params} setParams={setParams} constants={constants} popup={setup.popup('channel')} />
       case 'toggle': {
         const sp = spec(sim, t.key)
         const v = params[t.key] as string
@@ -414,11 +420,10 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  const phone = narrow || short
   const gateSource = phone && ui.head.some((h) => h.kind === 'gate')
   const head = ui.head.map((h, i) => {
     if (h.kind === 'gate' && gateSource) return null
-    if (h.kind === 'lamp') return <LampControl key={i} sim={sim} params={params} setParams={setParams} constants={constants} />
+    if (h.kind === 'lamp') return <LampControl key={i} sim={sim} params={params} setParams={setParams} constants={constants} popup={setup.popup('lamp')} />
     if (h.kind === 'gate')
       return (
         <div key={i} className="rounded-lg border border-ring px-3 py-1">
@@ -441,7 +446,7 @@ export function SimRoot(props: Props) {
         constants={constants}
         label={h.label()}
         swatch={h.swatch?.(params)}
-        title={contact ? <ContactChoice params={params} setParams={setParams} /> : undefined}
+        title={contact ? <ContactChoice params={params} setParams={setParams} popup={setup.popup('contact')} /> : undefined}
         // Stays the same slider, so that the menu in its title keeps the focus.
         titleOnly={contact && (params.metal as boolean)}
       />
@@ -453,7 +458,7 @@ export function SimRoot(props: Props) {
   const gateItem = { key: 'UGS', label: () => m.gateVoltage }
   const sourceList: readonly { key: string; at?: 'left' | 'right' | 'center'; label: () => string }[] = !gateSource
     ? ui.sources
-    : narrow
+    : upright
       ? [gateItem, ...ui.sources]
       : [ui.sources[0], gateItem, ...ui.sources.slice(1)]
   const gateAt = sourceList.indexOf(gateItem)
@@ -474,8 +479,8 @@ export function SimRoot(props: Props) {
         sourceList.length === 1 ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]',
         i === gateAt && 'mx-auto',
         phone && 'h-14',
-        narrow && 'max-w-none gap-x-1 px-2',
-        narrow && i === gateAt && 'col-span-2',
+        upright && 'max-w-none gap-x-1 px-2',
+        upright && i === gateAt && 'col-span-2',
       )}
     />
   ))
@@ -483,31 +488,12 @@ export function SimRoot(props: Props) {
   const badges = ui.badges.map((b) => {
     const v = shownScalar(proc.current, b.scalar, clock.t)
     return (
-      <span key={b.scalar} className={cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
+      <span key={b.scalar} className={upright ? 'contents' : cn('absolute top-0', b.at === 'left' && 'left-0', b.at === 'right' && 'right-0', b.at === 'base' && 'left-1/2 -translate-x-1/2', b.at === 'center' && 'left-1/2 -translate-x-1/2')}>
         <Badge prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params, state)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} result={values[b.scalar]} />
       </span>
     )
   })
 
-  const lensMenu = (
-    <Popup
-      kind="menu"
-      title={m.lens}
-      checks
-      trigger={
-        <Button variant="outline" size="sm" className="min-w-0 shrink gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
-          <Fit texts={[lensName(lens), m.lensShort[lens] ?? lensName(lens)]} />
-          <ChevronDown className="text-muted-foreground" />
-        </Button>
-      }
-    >
-      {ui.lenses.map((l) => (
-        <PopupItem key={l} checked={l === lens} onSelect={() => props.setLens(l)}>
-          {lensName(l)}
-        </PopupItem>
-      ))}
-    </Popup>
-  )
   const lensTabList = (
     <Tabs value={lens} onValueChange={(v) => props.setLens(v as string)} className="min-w-0">
       <TabsList aria-label={m.lens}>
@@ -521,9 +507,9 @@ export function SimRoot(props: Props) {
   )
   const lensTabs = (
     <LensRow
-      tabs={narrow || short ? null : lensTabList}
+      tabs={phone ? null : lensTabList}
       measure={lensTabList}
-      menu={lensMenu}
+      menu={<LensMenu lenses={ui.lenses} lens={lens} setLens={props.setLens} />}
       hint={ui.lensHint(state, lens) ?? ''}
       shadow={<ShadowControl sim={sim} shadows={props.shadows} setShadows={props.setShadows} applyShadow={props.applyShadow} params={params} constants={constants} />}
     />
@@ -613,33 +599,18 @@ export function SimRoot(props: Props) {
     </div>
   )
 
-  const manyBadges = ui.badges.length > 2
-  const setupContent = short ? (
-    <div className="grid grid-cols-2 gap-4">
-      <div className="flex flex-col gap-4">
-        <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
-        <div className="grid grid-cols-2 gap-2">{tiles}</div>
-        {linkButtons}
-      </div>
-      <div className="flex flex-col gap-4">{head}</div>
-    </div>
-  ) : (
-    <div className="flex flex-col gap-4">
-      <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
-      <div className="grid grid-cols-2 gap-2">{tiles}</div>
-      {head}
-      {linkButtons}
-    </div>
-  )
-  const [timeRowEl, setTimeRowEl] = useState<HTMLDivElement | null>(null)
-  const timeRowFit = useTimeRow(timeRowEl)
+  const temperature = <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal={layout !== 'wide'} />
+  const [timeRow, setTimeRow] = useState<HTMLDivElement | null>(null)
+  const timeRowFit = useTimeRow(timeRow)
   const setupButton = (
     <Popup
       kind="popover"
+      open={setup.open}
+      onOpenChange={setup.onOpenChange}
       title={m.setup}
       align="start"
       side="bottom"
-      className={short ? 'w-[min(44rem,calc(100vw-2rem))]' : 'compact:w-[min(26rem,calc(100vw-2rem))]'}
+      className={upright ? undefined : 'w-[min(44rem,calc(100vw-2rem))]'}
       trigger={
         <Button variant="outline" size="sm" className="relative shrink-0 gap-1.5 font-medium" aria-label={m.setup}>
           <Wrench aria-hidden />
@@ -651,12 +622,10 @@ export function SimRoot(props: Props) {
         </Button>
       }
     >
-      {setupContent}
+      <SetupContent columns={!upright} temperature={temperature} tiles={tiles} head={head} links={linkButtons} />
     </Popup>
   )
-  const inHeader = (wideLayout || short) && !!props.timeSlot
-  const onTop = step === 'compact' && !short
-  const besideSetup = short && !inHeader
+  const timeInHeader = (layout === 'wide' || layout === 'sideways') && !!props.timeSlot
   const timeBar = (
     <TimeBar
       paused={clock.paused}
@@ -668,178 +637,75 @@ export function SimRoot(props: Props) {
       isDefault={props.tempoDefault}
       realTime={realTime}
       tauMain={tauMain}
-      place={inHeader || besideSetup ? 'header' : onTop ? 'top' : narrow ? 'phone' : 'bench'}
-      level={inHeader ? (props.timeLevel ?? 0) : narrow || besideSetup || onTop ? timeRowFit.level : 0}
+      place={layout === 'wide' && !timeInHeader ? 'bench' : TIME_PLACE[layout]}
+      level={timeInHeader ? (props.timeLevel ?? 0) : layout === 'wide' ? 0 : timeRowFit.level}
     />
   )
-  const topRow = narrow && (
-    <div ref={setTimeRowEl} className="flex shrink-0 items-center justify-between gap-1">
-      {setupButton}
-      {timeBar}
-    </div>
-  )
-  // A wide window, until App has set the slot in the header.
-  const inBench = !inHeader && !onTop && !narrow && !short
-  const timeRow = narrow ? (
-    <div className={cn('flex flex-wrap items-center gap-1 [&_*]:text-[11px]', ui.badges.length === 1 ? 'justify-end' : 'justify-between')}>
-      {ui.badges.map((b) => {
-        const v = shownScalar(proc.current, b.scalar, clock.t)
-        return <Badge key={b.scalar} prefix={b.prefix} quantity={b.quantity} formula={badgeFormula(b, params, state)} value={Number.isFinite(v) ? v : (values[b.scalar] ?? 0)} result={values[b.scalar]} />
-      })}
-    </div>
-  ) : (
-    <div className={cn('relative', !inBench ? 'h-6' : manyBadges ? 'h-[68px]' : 'h-9')}>
-      {badges}
-      {inBench && <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{timeBar}</div>}
-    </div>
-  )
-
-  // On the phone the height of the bench decides what yields, not that of the window: the bar at the bottom
-  // is higher for the MOSFET. First the dimensions, then with the guide's card the lens (landscape: the badges).
-  const guideCard = narrow && !!props.guide
-  const yields = benchYields(wideLayout ? 'wide' : onTop ? (props.guide ? 'compactGuide' : 'compact') : null)
-  const lensYields = narrow ? (guideCard ? '[@container(height<21.25rem)]:hidden' : '[@container(height<9rem)]:hidden') : yields.lens
+  useFocusOfHiddenRows()
+  const { here, kept } = usePieces(`${layout} ${timeInHeader}`, {
+    setup: phone ? setupButton : null,
+    temperature: phone ? null : temperature,
+    tiles: phone ? null : tiles,
+    links: phone ? null : linkButtons,
+    head: phone ? null : head,
+    time: timeBar,
+    guide: props.guide ?? null,
+    device: deviceBox,
+    dimensions: dims,
+    lensRow: lensTabs,
+    lens: lensBox,
+    badges,
+    sources,
+  })
 
   return (
     <BenchContext value={bench}>
-      {wideLayout ? (
-        <div className={cn('flex min-h-0 flex-1 gap-2 overflow-hidden pt-4 pb-3', GUTTER)}>
-          <aside aria-label={m.environment} className="flex w-[max(84px,5.125rem)] shrink-0 flex-col items-center gap-2 [container-type:size]">
-            <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} yields={yields} />
-            <div className="mt-4 flex w-full flex-col gap-2">{tiles}</div>
-            <div className="mt-auto pt-2">{linkButtons}</div>
-          </aside>
-          <section aria-label={m.simsLabel} className="relative mx-auto flex w-full max-w-[1500px] min-w-0 flex-1 flex-col gap-2 [container-type:size]">
-            <Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />
-            <div className={cn('grid h-18 shrink-0 items-start gap-4 px-4', headCols)}>{head}</div>
-            <div className="relative min-h-[96px] flex-[200] px-4">{deviceBox}</div>
-            <div className={cn('h-9 shrink-0 px-4', yields.dims)}>{dims}</div>
-            <div className={cn('shrink-0 px-4', lensYields)}>{lensTabs}</div>
-            <div className={cn('min-h-[112px] flex-[250] px-4', lensYields)}>{lensBox}</div>
-            <div className={cn('shrink-0 px-4', yields.badges)}>{timeRow}</div>
-            <div className={cn('flex shrink-0 gap-4 px-4', ui.sources.length > 1 ? 'justify-between' : 'justify-center')}>{sources}</div>
-          </section>
-        </div>
-      ) : (
-        <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-3 pb-2 [container-type:size]', GUTTER)}>
-          {topRow}
-          {!narrow && !short && (
-            <div ref={setTimeRowEl} className={cn('flex shrink-0 items-center gap-x-4 gap-y-2', timeRowFit.tight && 'flex-wrap')}>
-              {/* Below its 11.5rem only when even the shortest time controls would not fit otherwise. */}
-              <div className={cn('max-w-52 min-w-34 grow', timeRowFit.tight ? 'basis-34' : 'basis-[11.5rem]')}>
-                <Thermometer sim={sim} params={params} setParams={setParams} marks={marksMemo.T} horizontal />
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {tiles}
-                {linkButtons}
-              </div>
-              <div className={cn('ml-auto', timeRowFit.tight && 'flex basis-full justify-end')}>{timeBar}</div>
-            </div>
-          )}
-          {!narrow && !short && <div className={cn('grid shrink-0 items-start gap-4', headCols)}>{head}</div>}
-          {/* On the phone never below three lines of text: there the lens yields first. */}
-          {props.guide && <div className={cn('flex shrink flex-col rounded-lg border bg-card p-3 short:min-h-0 short:px-3 short:py-1.5', guideCard ? 'min-h-30 [@container(height<13.75rem)]:min-h-[min(6rem,96px)] [@container(height<13.75rem)]:p-2' : 'min-h-18', yields.guide)}>{props.guide}</div>}
-
-          {short ? (
-            <div className="flex min-h-0 flex-1 gap-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div ref={besideSetup ? setTimeRowEl : undefined} className={cn('flex shrink-0 items-center justify-between gap-1', besideSetup && 'h-9')}>
-                  {setupButton}
-                  {besideSetup && timeBar}
-                </div>
-                <div className="relative min-h-0 flex-1">{deviceBox}</div>
-                <div className={cn('h-8 shrink-0', props.guide ? '[@container(height<21rem)]:hidden' : '[@container(height<14rem)]:hidden')}>{dims}</div>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                {/* As high as the row beside it, so that device and lens begin at the same height. */}
-                <div className={cn('flex shrink-0 items-center *:flex-1', besideSetup && 'h-9')}>{lensTabs}</div>
-                <div className="min-h-0 flex-1">{lensBox}</div>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* The pictures hold no more with a larger font: their heights do not grow with it. */}
-              <div
-                className={cn(
-                  'relative',
-                  narrow
-                    ? cn(
-                        'min-h-[min(3.25rem,52px)] shrink grow-0 basis-[min(10rem,160px)] [@media(height<700px)]:basis-[min(8rem,128px)]',
-                        guideCard
-                          ? '[@container(height<9rem)]:hidden [@container(height<13.75rem)]:min-h-[min(2.5rem,40px)]'
-                          : cn('[@container(height<15.75rem)]:basis-14!', gateSource && '[@container(15.75rem<=height<23rem)]:basis-24!'),
-                      )
-                    : cn('min-h-[min(4.5rem,72px)] flex-[200]', yields.device),
-                )}
-              >
-                {deviceBox}
-              </div>
-              <div className={cn('h-8 shrink-0', narrow && (guideCard ? '[@container(height<28.75rem)]:hidden' : '[@container(height<18rem)]:hidden'), yields.dims)}>{dims}</div>
-              <div className={cn('shrink-0', lensYields)}>{lensTabs}</div>
-              <div
-                className={cn(
-                  'min-h-[min(5rem,80px)] flex-[250] compact:min-h-[min(4.5rem,72px)]',
-                  narrow && (guideCard ? '[@container(height<23.75rem)]:min-h-[min(4rem,64px)]' : '[@container(height<13.75rem)]:min-h-[min(2.5rem,40px)]'),
-                  lensYields,
-                )}
-              >
-                {lensBox}
-              </div>
-            </>
-          )}
-          {narrow ? (
-            <ViewControls
-              narrow={
-                <div className="-order-1 flex flex-col gap-2">
-                  {timeRow}
-                  <div className={cn('grid gap-2', sourceList.length > 1 && 'grid-cols-2')}>{sources}</div>
-                </div>
-              }
-            />
-          ) : (
-            <>
-              <div className={cn('shrink-0', short && (props.guide ? '[@container(height<19rem)]:hidden' : '[@container(height<10.5rem)]:hidden'), yields.badges)}>{timeRow}</div>
-              <div className={cn('flex shrink-0 gap-4', sourceList.length > 1 ? 'justify-between' : 'justify-center', short && !!props.guide && '[@container(height<15rem)]:hidden')}>{sources}</div>
-            </>
-          )}
-        </div>
-      )}
-      {inHeader && props.timeSlot && createPortal(timeBar, props.timeSlot)}
+      <Arranged
+        layout={layout}
+        here={here}
+        timeRow={setTimeRow}
+        tight={timeRowFit.tight}
+        timeInHeader={timeInHeader}
+        guide={!!props.guide}
+        badges={ui.badges.length}
+        sources={sourceList.length}
+        gate={gateSource}
+        headCols={headCols}
+        wires={<Wires ui={ui} svgRef={wireRef} base={sim === 'bipolar' ? (frameNow.zones[2].u0 + frameNow.zones[2].u1) / 2 : 0.5} />}
+      />
+      {timeInHeader && props.timeSlot && createPortal(here.time, props.timeSlot)}
+      {kept}
+      {/* The setup to its button and back, anything else that is gone to the device. */}
+      <FocusRelay frame={phone} own={(control) => (control.closest('[data-setup]') ?? control.querySelector('[data-setup]')) !== null} instead={() => firstTabbable(document.querySelector('[data-setup]') as HTMLElement)} />
+      <FocusRelay frame={layout} own={() => true} instead={() => (document.activeElement === document.body ? theDevice() : null)} />
       {props.panels(runtime)}
     </BenchContext>
   )
 }
 
-// The rows with text grow with the font, the pictures do not: the height all of it needs is a sum of rem and px, and with a
-// 16px font a window always has it (but the lowest ones with the guide's card).
-function benchYields(bench: 'wide' | 'compact' | 'compactGuide' | null): { dims?: string; badges?: string; lens?: string; device?: string; guide?: string; celsius?: string; bulb?: string } {
-  switch (bench) {
-    case 'wide':
-      return {
-        dims: '[@container(height<calc(18rem+208px))]:hidden',
-        badges: '[@container(height<calc(15.25rem+208px))]:hidden',
-        lens: '[@container(height<calc(13.25rem+208px))]:hidden',
-        celsius: '[@container(height<calc(19.75rem+96px))]:hidden',
-        bulb: '[@container(height<calc(18.25rem+72px))]:hidden',
-      }
-    case 'compact':
-      return {
-        dims: '[@container(height<calc(22rem+144px))]:hidden',
-        badges: '[@container(height<calc(19.5rem+144px))]:hidden',
-        lens: '[@container(height<calc(17.5rem+144px))]:hidden',
-      }
-    case 'compactGuide':
-      return {
-        dims: '[@container(height<calc(27rem+144px))]:hidden',
-        badges: '[@container(height<calc(24.5rem+144px))]:hidden',
-        lens: '[@container(height<calc(22.5rem+144px))]:hidden',
-        device: '[@container(height<calc(19.25rem+72px))]:min-h-[56px]',
-        guide: '[@container(height<calc(19.25rem+72px))]:min-h-[72px] [@container(height<calc(19.25rem+72px))]:p-2',
-      }
-    default:
-      return {}
-  }
+const TIME_PLACE = { wide: 'header', sideways: 'header', compact: 'top', upright: 'phone' } as const
+
+// Two parts change places, keyed: the turned phone moves them and does not build them anew.
+function SetupContent({ columns, temperature, tiles, head, links }: { columns: boolean; temperature: ReactNode; tiles: ReactNode; head: ReactNode; links: ReactNode }) {
+  const headPart = (
+    <div key="head" className={cn('flex flex-col gap-4', columns && 'col-start-2 row-span-3 row-start-1')}>
+      {head}
+    </div>
+  )
+  const linksPart = <div key="links">{links}</div>
+  return (
+    <div data-setup className={columns ? 'grid grid-cols-2 grid-rows-[1fr_auto_auto] gap-4' : 'flex flex-col gap-4'}>
+      <div>{temperature}</div>
+      <div className="grid grid-cols-2 gap-2">
+        {tiles}
+      </div>
+      {columns ? [linksPart, headPart] : [headPart, linksPart]}
+    </div>
+  )
 }
+
+// The pieces of the bench stand in elements without a box of their own.
+const boxesIn = (el: Element): Element[] => Array.from(el.children).flatMap((one) => (getComputedStyle(one).display === 'contents' ? boxesIn(one) : one))
 
 // What flexes or gives way counts with the width it would have: with the one it has, the measurement would
 // depend on its own result.
@@ -851,7 +717,7 @@ function useTimeRow(row: HTMLElement | null): TimeRow {
       const widths = timeWidths()
       if (!widths) return
       const px = (el: Element, size: 'columnGap' | 'flexBasis' | 'minWidth') => parseFloat(getComputedStyle(el)[size]) || 0
-      const others = Array.from(row.children).filter((el) => !el.querySelector('[data-time-speed]'))
+      const others = boxesIn(row).filter((el) => !el.closest('[data-time-bar]') && !el.querySelector('[data-time-bar]'))
       const name = row.querySelector<HTMLElement>('[data-setup-name]')
       const nameWidth = name ? name.offsetWidth + px(name.parentElement as Element, 'columnGap') : 0
       const nameGone = name && getComputedStyle(name).position === 'absolute' ? nameWidth : 0
@@ -862,7 +728,7 @@ function useTimeRow(row: HTMLElement | null): TimeRow {
     }
     const ro = new ResizeObserver(measure)
     // The children too: another text in a tile changes its width, but not that of the row.
-    for (const el of [row, ...Array.from(row.children)]) ro.observe(el)
+    for (const el of [row, ...boxesIn(row)]) ro.observe(el)
     const speed = row.querySelector('[data-time-speed]')
     if (speed) ro.observe(speed)
     measure()
@@ -907,11 +773,12 @@ function IconTip({ label, onClick, children }: { label: string; onClick: () => v
   )
 }
 
-function ContactChoice({ params, setParams }: { params: Params; setParams: SetParam }) {
+function ContactChoice({ params, setParams, popup }: { params: Params; setParams: SetParam; popup: PopupState }) {
   const metal = params.metal as boolean
   return (
     <Popup
       kind="menu"
+      {...popup}
       title={m.contactChoose}
       checks
       trigger={
@@ -939,6 +806,32 @@ function PopupItemsContact({ metal, setParams }: { metal: boolean; setParams: Se
   )
 }
 
+// Holds its own open state: that goes with it where the tabs take its place, or it would come back open.
+function LensMenu({ lenses, lens, setLens }: { lenses: readonly string[]; lens: string; setLens: (l: string) => void }) {
+  const { open, setOpen, trigger } = useOpenWhileShown()
+  return (
+    <Popup
+      kind="menu"
+      open={open}
+      onOpenChange={setOpen}
+      title={m.lens}
+      checks
+      trigger={
+        <Button ref={trigger} variant="outline" size="sm" className="min-w-0 shrink gap-1 font-medium" aria-label={`${m.lens}: ${lensName(lens)}`}>
+          <Fit texts={[lensName(lens), m.lensShort[lens] ?? lensName(lens)]} />
+          <ChevronDown className="text-muted-foreground" />
+        </Button>
+      }
+    >
+      {lenses.map((l) => (
+        <PopupItem key={l} checked={l === lens} onSelect={() => setLens(l)}>
+          {lensName(l)}
+        </PopupItem>
+      ))}
+    </Popup>
+  )
+}
+
 // The tabs are measured as an invisible copy in a box without size, so nothing scrolls or sticks out.
 function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null; measure: ReactNode; menu: ReactNode; hint: string; shadow: ReactNode }) {
   const row = useRef<HTMLDivElement>(null)
@@ -961,8 +854,9 @@ function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null
     return () => ro.disconnect()
   }, [wantTabs])
   const showTabs = wantTabs && fits
+  const picker = useRef<HTMLDivElement>(null)
   return (
-    <div ref={row} className="relative flex min-w-0 items-center gap-3 short:max-[600px]:gap-1">
+    <div ref={row} className="relative flex min-w-0 flex-1 items-center gap-3 short:max-[600px]:gap-1">
       {tabs !== null && (
         <div aria-hidden inert className="pointer-events-none invisible absolute top-0 left-0 size-0 overflow-hidden">
           <div ref={probe} className="w-max">
@@ -970,7 +864,15 @@ function LensRow({ tabs, measure, menu, hint, shadow }: { tabs: ReactNode | null
           </div>
         </div>
       )}
-      {showTabs ? tabs : menu}
+      <div ref={picker} className="contents">
+        {showTabs ? tabs : menu}
+      </div>
+      <FocusRelay
+        frame={showTabs}
+        // From the open menu, too.
+        own={(control) => !!picker.current && (picker.current.contains(control) || picker.current.querySelector('[aria-expanded=true]') !== null)}
+        instead={() => picker.current && firstTabbable(picker.current)}
+      />
       <Fit texts={[hint]} className="hidden flex-1 justify-items-end font-mono text-xs text-muted-foreground compact:grid" />
       <div ref={side} className="ml-auto flex shrink-0 compact:ml-0">
         {shadow}
@@ -1121,7 +1023,7 @@ function DeviceOverlay({
     } else setParams({ cut: Math.min(1, Math.max(0, (u - WELL) / (1 - 2 * WELL))) })
   }
   const down = (e: RPointerEvent) => {
-    if (e.target !== e.currentTarget || dragging.current || (e.pointerType === 'mouse' && e.button !== 0)) return
+    if (e.target !== e.currentTarget || holds(e, dragging.current?.id ?? null) || (e.pointerType === 'mouse' && e.button !== 0)) return
     const u = uOf(e)
     let kind: 'read' | 'lamp' | 'cut' = sim === 'mosfet' ? 'cut' : 'read'
     if (lampU !== null && (params.light as number) > 0 && Math.abs(u - lampU) < 0.04 && e.nativeEvent.offsetY < 40) kind = 'lamp'
@@ -1130,7 +1032,7 @@ function DeviceOverlay({
     setFromU(kind, u)
   }
   const move = (e: RPointerEvent) => {
-    if (dragging.current?.id === e.pointerId) setFromU(dragging.current.kind, uOf(e))
+    if (dragging.current?.id === e.pointerId && holds(e, e.pointerId)) setFromU(dragging.current.kind, uOf(e))
     // Also while dragging, or the values would stay where the button was pressed.
     if (e.pointerType === 'mouse') setHover(uOf(e))
   }
@@ -1154,6 +1056,7 @@ function DeviceOverlay({
       onLostPointerCapture={up}
       onPointerLeave={() => setHover(null)}
       role="group"
+      data-device
       tabIndex={0}
       aria-label={sim === 'mosfet' ? m.cutHint : lampU !== null && (params.light as number) > 0 ? `${m.readheadHint} ${m.lampHint}` : m.readheadHint}
       onKeyDown={(e) => {
@@ -1240,14 +1143,14 @@ export function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>
       style={{ left: `calc(${u * 100}% + ${u < 0.01 ? 4 : u > 0.99 ? -4 : 0}px)` }}
       onPointerDown={(e) => {
         e.stopPropagation()
-        if (start.current || (e.pointerType === 'mouse' && e.button !== 0)) return
+        if (holds(e, start.current?.id ?? null) || (e.pointerType === 'mouse' && e.button !== 0)) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const w = (e.currentTarget.parentElement?.clientWidth ?? 600) * 0.6
         start.current = { id: e.pointerId, x: e.clientX, pos, w }
       }}
       onPointerMove={(e) => {
         const s = start.current
-        if (!s || !own(e)) return
+        if (!s || !own(e) || !holds(e, s.id)) return
         setParams({ [h.key]: sp.fromPos(draggedPos(s.pos, e.clientX - s.x, s.w, outerEnd)) })
       }}
       onPointerUp={(e) => {
@@ -1339,18 +1242,22 @@ function LengthValue({ zone, children }: { zone: { u0: number; u1: number }; chi
   const place = () => {
     const el = strip.current
     const box = el?.offsetParent
-    if (!el || !box || !label.current) return
+    const value = label.current
+    if (!el || !box || !value) return
     const o = box.getBoundingClientRect()
     const inBox = (e: Element): Box => {
       const r = e.getBoundingClientRect()
       return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top }
     }
     const s = inBox(el)
-    const spot = freeSpot(label.current.getBoundingClientRect(), s, inBox(box), Array.from(box.querySelectorAll('[role="slider"], [data-effect]'), inBox))
-    el.style.visibility = spot ? '' : 'hidden'
-    if (!spot) return
-    label.current.style.left = `${spot.left - s.left}px`
-    label.current.style.top = `${spot.top - s.top}px`
+    value.style.display = ''
+    const spot = freeSpot(value.getBoundingClientRect(), s, inBox(box), Array.from(box.querySelectorAll('[role="slider"], [data-effect]'), inBox))
+    if (spot) {
+      value.style.left = `${spot.left - s.left}px`
+      value.style.top = `${spot.top - s.top}px`
+    }
+    // Without a box, or its popup and the focus on it would not notice (`whenHidden`).
+    else value.style.display = 'none'
   }
   // The zones, handles and the name of the effect move with every render, the window without one.
   useLayoutEffect(place)

@@ -4,8 +4,8 @@ import { readPalette, type Palette } from '@/lib/draw/common'
 import { cn } from '@/lib/utils'
 
 export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: number, pal: Palette) => void) {
-  // State, not refs: another layout puts the box elsewhere in the tree as a new element, and the
-  // observer must follow.
+  // State, not refs: the box comes a render after its place on the bench (`usePieces`), and the observer
+  // must wait for it.
   const [boxEl, setBoxEl] = useState<HTMLDivElement | null>(null)
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null)
   const canvas = useRef<HTMLCanvasElement | null>(null)
