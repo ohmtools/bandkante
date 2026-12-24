@@ -1,19 +1,19 @@
-import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, type Constants } from '@/lib/constants'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawField } from '@/lib/draw/lens'
 import { fermiDistance, frameAt, shownDensity, xToU, type Frame } from '@/lib/frame'
-import { formatTrim } from '@/lib/format'
+import { formatQuantity, formatTrim } from '@/lib/format'
 import { junctionPlan } from '@/lib/plans'
 import { effectiveLength } from '@/lib/physics/semiconductor'
 import { junctionU } from '@/lib/sims/common'
 import { detectJunction, evaluateJunction, glowStrength, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
 import { junctionFrame, JUNCTION_AT } from '@/lib/view'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as JunctionParams
 
@@ -272,11 +272,11 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
         scaleToggle: true,
         note:
           prm.U < -s.br.U * 0.9
-            ? `${m.quantityNames.UBR}: ${fmtQ(s.br.U, 'UBR')}`
+            ? `${m.quantityNames.UBR}: ${formatQuantity(s.br.U, 'UBR')}`
             : Math.abs(prm.U) > 0.08 && Math.abs(s.j.total) > 0
-              ? m.comparedTo(`r′_d = ${fmtQ(s.rd, 'rd')}`, fmtQ(Math.abs(prm.U / s.j.total), 'rd'))
+              ? m.comparedTo(`r′_d = ${formatQuantity(s.rd, 'rd')}`, formatQuantity(Math.abs(prm.U / s.j.total), 'rd'))
               : undefined,
-        description: m.chartDescription(name, `U = ${fmtQ(prm.U, 'U')}, j = ${fmtQ(s.j.total, 'j')}`),
+        description: m.chartDescription(name, `U = ${formatQuantity(prm.U, 'U')}, j = ${formatQuantity(s.j.total, 'j')}`),
       }
     }
     case 'caps': {
@@ -300,7 +300,7 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
           { x: xs, y: cd, color: 'fermi', width: 2, label: "C'_D" },
         ],
         point: { x: map.toS(prm.U), y: s.Cs },
-        description: m.chartDescription(name, `C′_s = ${fmtQ(s.Cs, 'Cs')}, C′_D = ${fmtQ(s.CD, 'CD')}`),
+        description: m.chartDescription(name, `C′_s = ${formatQuantity(s.Cs, 'Cs')}, C′_D = ${formatQuantity(s.CD, 'CD')}`),
       }
     }
     case 'invC2': {
@@ -324,8 +324,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
           { x: ext.x, y: ext.y, color: 'ring', dashed: true },
         ],
         point: { x: prm.U, y: 1 / (s.Cs * s.Cs) },
-        guides: [{ x: s.UD, text: `U_D = ${fmtQ(s.UD, 'UD')}` }],
-        description: m.chartDescription(name, `U_D = ${fmtQ(s.UD, 'UD')}`),
+        guides: [{ x: s.UD, text: `U_D = ${formatQuantity(s.UD, 'UD')}` }],
+        description: m.chartDescription(name, `U_D = ${formatQuantity(s.UD, 'UD')}`),
       }
     }
     default: {
@@ -348,8 +348,8 @@ function junctionChart(key: string, s: JunctionState, prm: JunctionParams, c: Co
           { x: xs, y: g.map((v) => v / s.gd), color: 'fg', width: 2, label: "g'_d" },
           { x: xs, y: cd.map((v) => v / Math.max(s.CD, 1e-30)), color: 'fermi', width: 2, label: "C'_D" },
         ],
-        guides: [{ x: fc, text: `1/(2πτ) = ${fmtQ(fc, 'fT')}`, bottom: true }],
-        description: m.chartDescription(name, `g′_d = ${fmtQ(s.gd, 'gd')}, C′_D = ${fmtQ(s.CD, 'CD')}, τ = ${fmtQ(tau, 'tau')}`),
+        guides: [{ x: fc, text: `1/(2πτ) = ${formatQuantity(fc, 'fT')}`, bottom: true }],
+        description: m.chartDescription(name, `g′_d = ${formatQuantity(s.gd, 'gd')}, C′_D = ${formatQuantity(s.CD, 'CD')}, τ = ${formatQuantity(tau, 'tau')}`),
       }
     }
   }

@@ -59,6 +59,17 @@ export function nearestStep(steps: readonly number[], v: number): number {
   return best
 }
 
+/** Where a value stands on a track of evenly spaced steps, 0 to 1; one that is no step lies between two, by its logarithm */
+export function logPosBetweenSteps(steps: readonly number[], v: number): number {
+  const n = steps.length - 1
+  for (let i = 0; i < n; i++) {
+    const a = steps[i]
+    const b = steps[i + 1]
+    if ((v - a) * (v - b) <= 0) return (i + Math.log(v / a) / Math.log(b / a)) / n
+  }
+  return steps.indexOf(nearestStep(steps, v)) / n
+}
+
 export function isDefaultTempo(sim: Sim, t: Tempo): boolean {
   const d = DEFAULT_TEMPO[sim]
   return t.slow === d.slow && t.step === d.step && t.particles === d.particles && t.auto === d.auto

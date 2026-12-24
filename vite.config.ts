@@ -1,8 +1,9 @@
 /// <reference types="vitest/config" />
 import fs from 'node:fs'
 import path from 'node:path'
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -26,6 +27,7 @@ export default defineConfig({
         html.replaceAll('%APP_NAME%', APP_NAME).replaceAll('%APP_DESCRIPTION%', APP_DESCRIPTION),
     },
     react(),
+    babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
@@ -96,6 +98,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    include: ['src/**/*.test.{ts,tsx}'],
     // Catches a hang, not a busy machine: the tests count work, not time.
     testTimeout: 60_000,
   },

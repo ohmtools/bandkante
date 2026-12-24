@@ -2,15 +2,16 @@ import { ChevronDown } from 'lucide-react'
 import { useMemo } from 'react'
 
 import { Sub } from '@/components/sub'
-import { Computed, formatRef } from '@/components/bench/fields'
+import { Computed } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { effectText, m } from '@/i18n'
-import { formatNumber, plainSub } from '@/lib/format'
+import { effectText, formatRef, formatShare, m } from '@/i18n'
+import { curveUntil } from '@/lib/chart'
+import { plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf, mirroredTexts, shownHints } from '@/lib/effects'
-import { shownRecombination } from '@/lib/plans'
+import { baseNote } from '@/lib/plans'
 import type { BipolarState } from '@/lib/sims/bipolar'
 import { SHADOW_VAR } from '@/lib/shadows'
 import type { Detected } from '@/lib/sims/common'
@@ -105,16 +106,9 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
   const t = effectText(ui.sim, key, mirrored)
   const eff = effectOf(ui.sim, key)
   const hints = shownHints(detected, key)
-  let extra: string | null = null
-  if (ui.sim === 'bipolar') {
-    const s = state as BipolarState
-    const r = shownRecombination(s.alphaT)
-    const real = formatShare(r.real)
-    const carriers = s.params.type === 'pnp' ? m.holesWord : m.electronsWord
-    const minoritiesCrossBase = (detected.case === 'active' || detected.case === 'saturation') && s.alphaT >= 0 && s.alphaT <= 1
-    if (minoritiesCrossBase && r.exaggerated) extra = m.recombinedShown(m.oneIn('20'), real, carriers)
-    else if (minoritiesCrossBase && r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real), carriers)
-  }
+  const note = ui.sim === 'bipolar' ? baseNote(state as BipolarState, detected.case) : null
+  const carriers = (state as BipolarState).params.type === 'pnp' ? m.holesWord : m.electronsWord
+  const extra = note && (note.kind === 'drawn' ? m.recombinedShown(m.oneIn('20'), formatShare(note.share), carriers) : m.arriveShown(formatShare(note.share), carriers))
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">
       <div className="flex items-center gap-2">
@@ -140,31 +134,12 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
   )
 }
 
-export function formatShare(x: number): string {
-  if (x <= 0) return '0'
-  if (x >= 0.05) return `${Math.round(x * 100)} %`
-  const denom = 10 ** Math.ceil(-Math.log10(x) + 1)
-  const k = Math.round(x * denom)
-  return m.nIn(String(k), formatNumber(denom))
-}
-
 export function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {
-  const n = tr.times.length
-  const xs: number[] = []
-  const ys: number[] = []
-  // Every sample: the storage time can be shorter than a hundredth of the process.
-  for (let i = 0; i < n; i++) {
-    if (tr.times[i] > tr.t) break
-    xs.push(tr.times[i] * 1e6)
-    ys.push(tr.j[i])
-  }
-  const all = Array.from(tr.j)
-  // where charge was stored, the forward current at the start would flatten everything after it
-  const top = Number.isFinite(tr.ts) ? Math.max(3 * Math.abs(Math.min(...all)), all[n - 1]) : Infinity
+  const { x, y, end, min, max } = curveUntil(tr)
   const spec = {
-    x: { label: `${m.axis.time} t in µs`, min: 0, max: tr.times[n - 1] * 1e6 },
-    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, top))) * 1.05 },
-    series: [{ x: xs, y: ys, color: 'fg' as const, width: 2 }],
+    x: { label: `${m.axis.time} t in µs`, min: 0, max: end * 1e6 },
+    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: min * 1.05, max: max * 1.05 },
+    series: [{ x: x.map((t) => t * 1e6), y, color: 'fg' as const, width: 2 }],
     guides: Number.isFinite(tr.ts) ? [{ x: tr.ts * 1e6, text: 't_s' }] : [],
     description: m.charts.current,
   }

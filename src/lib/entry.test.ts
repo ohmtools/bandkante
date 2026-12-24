@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { liveEntry } from '@/lib/entry'
+import { liveEntry, readEntry } from '@/lib/entry'
 import { parseNumber } from '@/lib/format'
 
 /** A field from 0 to `max`; `keys` gives the value that applies after each character typed */
@@ -18,6 +18,33 @@ function field(start: number, max: number) {
   }
   return { f, entry, restore: set, keys: (text: string) => [...text].map((_, i) => type(text.slice(0, i + 1))), type }
 }
+
+describe('reading a value field', () => {
+  const volts = { min: -16, max: 1, unit: 'V' }
+
+  it('says why something is not taken', () => {
+    expect(readEntry('much', volts)).toBe('notANumber')
+    expect(readEntry('3', volts)).toBe('outOfRange')
+    expect(readEntry('300m', volts)).toBe(0.3)
+  })
+
+  it('calculates in the unit of the model, without the error of the conversion', () => {
+    const micro = { min: 1e-9, max: 1e-4, unit: 'µs', toInternal: (v: number) => v * 1e-6 }
+    expect(readEntry('5', micro)).toBe(5e-6)
+  })
+
+  it('an end typed as it is shown counts as that end, although it is rounded', () => {
+    expect(readEntry('1,0000000001', volts)).toBe(1)
+    expect(readEntry('1,001', volts)).toBe('outOfRange')
+  })
+
+  it('0 stands for none, also below the smallest value, but only where there is a none', () => {
+    const doping = { min: 1e13, max: 1e19 }
+    expect(readEntry('0', { ...doping, allowZero: true })).toBe(0)
+    expect(readEntry('5', { ...doping, allowZero: true })).toBe('outOfRange')
+    expect(readEntry('0', doping)).toBe('outOfRange')
+  })
+})
 
 describe('typing into a value field', () => {
   it('valid input applies with every character', () => {

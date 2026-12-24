@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULTS as C } from '@/lib/constants'
-import { FLASH, layout, mostDots, reanchor, type Anchored, type Dot, type Flash, type Plan } from '@/lib/particles'
+import { densityPerDot, FLASH, layout, mostDots, reanchor, type Anchored, type Dot, type Flash, type Plan } from '@/lib/particles'
 import { bipolarPlan, crystalPlan, junctionPlan, mosfetPlan } from '@/lib/plans'
 import { BIPOLAR_INITIAL, evaluateBipolar, type BipolarParams } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, evaluateCrystal, type CrystalParams } from '@/lib/sims/crystal'
 import { evaluateJunction, JUNCTION_INITIAL, type JunctionParams } from '@/lib/sims/junction'
 import { evaluateMosfet, MOSFET_INITIAL, type MosfetParams } from '@/lib/sims/mosfet'
+import { expectRel } from '@/lib/test-utils'
 import { bipolarFrame, crystalFrame, junctionFrame, mosfetFrame } from '@/lib/view'
 
 const crystal = (o: Partial<CrystalParams>) => { const s = evaluateCrystal({ ...CRYSTAL_INITIAL, ...o }, C); return crystalPlan(s, crystalFrame(s)) }
@@ -231,5 +232,17 @@ describe('every pair has its ring', () => {
     play(from, [{ at: 1, plan: to }, { at: 2.4, plan: from }, { at: 2.9, plan: to }], 6, (an, { dots: now }, phase) => {
       for (const kind of ['e', 'h'] as const) expect(Math.ceil(mostDots(an, kind, phase)!.count - 1e-9), `${kind}, ${phase} s`).toBe(now.filter((d) => d.id.startsWith(`${kind}:`)).length)
     })
+  })
+})
+
+describe('the scale of the dots', () => {
+  it('is the density in the middle of the region with most of them, shared among its dots', () => {
+    const state = evaluateJunction(JUNCTION_INITIAL, C)
+    const frame = junctionFrame(state)
+    const an = reanchor(null, junctionPlan(state, frame), 0)
+    const { count } = mostDots(an, 'e', 0)!
+    expectRel(densityPerDot(an, 'e', 0, frame)! * count, state.n.major0)
+    expectRel(densityPerDot(an, 'h', 0, frame)! * mostDots(an, 'h', 0)!.count, state.p.major0)
+    expect(densityPerDot(reanchor(null, { pops: [], streams: [] }, 0), 'e', 0, frame)).toBeNull()
   })
 })

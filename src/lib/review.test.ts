@@ -2,7 +2,6 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { fmtQ } from '@/components/bench/fields'
 import { ConstantsSettings } from '@/components/constants-settings'
 import { Chart } from '@/components/chart'
 import { guideSteps } from '@/components/guide'
@@ -10,7 +9,7 @@ import { DEFAULTS as C, DEF, sameChanges, validChanges, withChanges, type Materi
 import type { Palette } from '@/lib/draw/common'
 import { lerpFrame, type Frame } from '@/lib/frame'
 import { drawBands, fieldCurve } from '@/lib/draw/lens'
-import { formatInput, formatNumber, formatPrefixed, formatTrim, parseNumber } from '@/lib/format'
+import { formatInput, formatNumber, formatPrefixed, formatQuantity, formatTrim, parseNumber } from '@/lib/format'
 import { fillFormula, FORMULAS, mosfetFormulas, shownFormula } from '@/lib/formulas'
 import { MIRROR, shownQuantity } from '@/lib/quantities'
 import { effectText, m } from '@/i18n'
@@ -38,7 +37,8 @@ import { PARAMS } from '@/lib/params'
 import { PRESETS } from '@/lib/presets'
 import type { Sim } from '@/lib/sims'
 import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, HATCHED, labelSpots, mapCell, mapOrder, NX, NY, stepAxis, type Dot, type LabelSpot } from '@/lib/mapgrid'
-import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
+import { badgeFormula, type Params, type SimUI } from '@/sims/types'
+import type { ChartSpec } from '@/lib/chart'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
 import { makeProcess, zoneProgress } from '@/lib/process'
@@ -1572,7 +1572,7 @@ describe('MOSFET: marks, charts and formulas', () => {
         const v = mosfetUI.values(s, C)
         expect(Math.abs(v.ID + v.IBD - v.Ich), name).toBeLessThanOrEqual(1e-12 * Math.abs(v.IBD))
         // the comparison with the bipolar transistor uses the same current, or it would not show the factor m
-        expect(chart('transfer', { ...p, type }).note, name).toContain(fmtQ(Math.abs(s.Ich) / s.mat.UT, 'gm'))
+        expect(chart('transfer', { ...p, type }).note, name).toContain(formatQuantity(Math.abs(s.Ich) / s.mat.UT, 'gm'))
       }
   })
   it('g_m in saturation: both sides of the formula are equal', () => {

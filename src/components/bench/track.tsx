@@ -1,6 +1,6 @@
 import { useRef, type PointerEvent } from 'react'
 
-import { holds } from '@/components/bench/drag'
+import { holds } from '@/lib/drag'
 import { useSliderKeys } from '@/components/bench/slider-keys'
 import { Sub } from '@/components/sub'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

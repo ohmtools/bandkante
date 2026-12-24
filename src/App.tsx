@@ -22,43 +22,24 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useInstallPrompt } from '@/hooks/use-install-prompt'
 import { getLocale, m } from '@/i18n'
 import { modelWarnings } from '@/lib/checks'
-import { DEFAULTS, changed, sameChanges, validChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
+import { changed, sameChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
 import { SHORT_QUERY, useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { SIMS, type Sim } from '@/lib/sims'
-import { isRecord, load, onOtherTab, save, tabStore } from '@/lib/storage'
-import { DEFAULT_TEMPO, isDefaultTempo, type Tempo } from '@/lib/tempo'
-import { fromHash, toHash, validParams } from '@/lib/url'
-import { restrict, sanitize, violatedLimits } from '@/lib/limits'
-import { readShadows, type Shadow } from '@/lib/shadows'
+import { onOtherTab, save, tabStore } from '@/lib/storage'
+import { DEFAULT_TEMPO, isDefaultTempo } from '@/lib/tempo'
+import { toHash, writeAddress } from '@/lib/url'
+import { changeParams, sanitize } from '@/lib/limits'
+import { loadConstants, loadPanels, loadPicked, loadShadows, loadSim, loadTempo, openedParams, openedWith, type PanelKey } from '@/lib/saved'
+import type { Shadow } from '@/lib/shadows'
 import { APP_SLUG } from '@/lib/app'
 import { lastOnly } from '@/lib/last-only'
 import { headerRoom, PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
-import { bipolarUI } from '@/sims/bipolar'
-import { crystalUI } from '@/sims/crystal'
-import { junctionUI } from '@/sims/junction'
-import { mosfetUI } from '@/sims/mosfet'
-import type { Params, SimUI } from '@/sims/types'
-
-export const UIS: Record<Sim, SimUI<unknown>> = {
-  crystal: crystalUI as SimUI<unknown>,
-  junction: junctionUI as SimUI<unknown>,
-  bipolar: bipolarUI as SimUI<unknown>,
-  mosfet: mosfetUI as SimUI<unknown>,
-}
-
-const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Record<Sim, Params>
+import { INITIALS, UIS } from '@/sims'
+import type { Params } from '@/sims/types'
 
 const notifyLimit = lastOnly()
-
-const loadConstants = () => validChanges(load<Record<string, unknown>>('constants', {}, isRecord))
-const loadShadows = () => {
-  const st = load<Record<string, unknown>>('shadows', {}, isRecord)
-  return Object.fromEntries(SIMS.map((s) => [s, readShadows(s, st[s], INITIALS[s])])) as Record<Sim, Shadow[]>
-}
-
-type PanelKey = 'measure' | 'map' | 'guide'
 
 /** On a phone it does not grow with the font size, or the last buttons would stick out. `named`: a wide window shows the name. */
 function HeaderButton({ label, onClick, pressed, named = false, ref, children }: { ref?: React.Ref<HTMLButtonElement>; label: string; onClick: () => void; pressed?: boolean; named?: boolean; children: React.ReactNode }) {
@@ -98,11 +79,6 @@ const SIM_SHORT: Record<Sim, () => string> = {
   bipolar: () => m.simBipolarShort,
   mosfet: () => m.simMosfet,
 }
-
-// A stored slow motion of 0 would make the clock divide by 0.
-const inRange = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi
-const isTempo = (v: unknown): v is Tempo =>
-  isRecord(v) && inRange(v.slow, 1, 1e13) && inRange(v.step, 0.01, 1) && inRange(v.particles, 0.25, 4) && typeof v.auto === 'boolean'
 
 function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: boolean): TimeLevel {
   const [level, setLevel] = useState<TimeLevel>(0)
@@ -146,22 +122,9 @@ export default function App() {
   const installPrompt = useInstallPrompt()
   const step = useStep()
 
-  const [boot] = useState(() => {
-    const link = fromHash(window.location.hash, INITIALS)
-    const stored = loadConstants()
-    const foreign = link !== null && link.hasParams && !sameChanges(link.constants, stored)
-    return { link, stored, foreign }
-  })
-  const [sim, setSim] = useState<Sim>(boot.link?.sim ?? load('sim', 'junction', (v): v is Sim => SIMS.includes(v as Sim)))
-  // The address holds only the simulation shown; the tab remembers the other three, or a reload would reset them.
-  const [paramsBy, setParamsBy] = useState<Record<Sim, Params>>(() => {
-    const link = boot.link
-    if (!link) return INITIALS
-    const c = withChanges(boot.foreign ? link.constants : boot.stored)
-    const kept = load<Record<string, unknown>>('params', {}, isRecord, tabStore)
-    const others = SIMS.map((s) => [s, validParams(s, isRecord(kept[s]) ? kept[s] : {}, c, INITIALS[s])])
-    return { ...Object.fromEntries(others), [link.sim]: link.params }
-  })
+  const [boot] = useState(() => openedWith(window.location.hash, INITIALS))
+  const [sim, setSim] = useState<Sim>(boot.link?.sim ?? loadSim)
+  const [paramsBy, setParamsBy] = useState(() => openedParams(boot, INITIALS))
   const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.foreign && boot.link ? boot.link.constants : null)
   const [storedConstants, setStoredConstants] = useState<Record<string, number>>(boot.stored)
   const constantChanges = linkConstants ?? storedConstants
@@ -178,20 +141,13 @@ export default function App() {
   )
 
   const [lensBy, setLensBy] = useState<Record<Sim, string>>(() => {
-    const st = load<Record<string, string>>('lens', {}, (v): v is Record<string, string> => isRecord(v))
-    const out = Object.fromEntries(SIMS.map((s) => [s, UIS[s].lenses.includes(st[s]) ? st[s] : UIS[s].lenses[0]])) as Record<Sim, string>
-    if (boot.link?.lens && UIS[boot.link.sim].lenses.includes(boot.link.lens)) out[boot.link.sim] = boot.link.lens
-    return out
+    const stored = loadPicked('lens', (s) => UIS[s].lenses)
+    const { link } = boot
+    return link?.lens && UIS[link.sim].lenses.includes(link.lens) ? { ...stored, [link.sim]: link.lens } : stored
   })
-  const [chartBy, setChartBy] = useState<Record<Sim, string>>(() => {
-    const st = load<Record<string, string>>('chart', {}, (v): v is Record<string, string> => isRecord(v))
-    return Object.fromEntries(SIMS.map((s) => [s, UIS[s].charts.includes(st[s]) ? st[s] : UIS[s].charts[0]])) as Record<Sim, string>
-  })
-  const [tempoBy, setTempoBy] = useState<Record<Sim, Tempo>>(() => {
-    const st = load<Record<string, unknown>>('tempo', {}, (v): v is Record<string, unknown> => isRecord(v))
-    return Object.fromEntries(SIMS.map((s) => [s, isTempo(st[s]) ? st[s] : DEFAULT_TEMPO[s]])) as Record<Sim, Tempo>
-  })
-  const [shadowsBy, setShadowsBy] = useState<Record<Sim, Shadow[]>>(loadShadows)
+  const [chartBy, setChartBy] = useState(() => loadPicked('chart', (s) => UIS[s].charts))
+  const [tempoBy, setTempoBy] = useState(loadTempo)
+  const [shadowsBy, setShadowsBy] = useState(() => loadShadows(INITIALS))
   const setShadows = (list: Shadow[]) => {
     const next = { ...shadowsBy, [sim]: list }
     setShadowsBy(next)
@@ -199,7 +155,7 @@ export default function App() {
   }
   // Each tab writes shadows and constants whole: they follow the other tabs and are saved only on a
   // change, never in an effect, or a tab would delete what another one has just added.
-  useEffect(() => onOtherTab(['shadows'], () => setShadowsBy(loadShadows())), [])
+  useEffect(() => onOtherTab(['shadows'], () => setShadowsBy(loadShadows(INITIALS))), [])
   useEffect(() => onOtherTab(['constants'], () => setStoredConstants(loadConstants())), [])
   // Kept here: the panels unmount when they close or are replaced, the guide also between its card and its sidebar.
   const [axesBy, setAxesBy] = useState<Partial<Record<Sim, [string, string]>>>({})
@@ -211,7 +167,7 @@ export default function App() {
   useEffect(() => save('sim', sim), [sim])
 
   const panels = usePanels<PanelKey>({
-    initial: load<PanelKey[]>('panels', step === 'wide' ? ['measure'] : [], (v): v is PanelKey[] => Array.isArray(v) && v.every((k) => k === 'measure' || k === 'map' || k === 'guide')),
+    initial: loadPanels(step === 'wide' ? ['measure'] : []),
     max: 2,
   })
   useEffect(() => save('panels', panels.open), [panels.open.join()]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -246,15 +202,9 @@ export default function App() {
     (patch: Params) => {
       if (Object.keys(patch).length === 0) return
       setParamsBy((all) => {
-        const prev = sanitize(sim, all[sim], constants, INITIALS[sim])
-        const next = restrict(sim, prev, patch, constants)
-        const wanted = { ...prev, ...patch }
-        // All of `wanted`: a choice (the material) can also move voltages.
-        if (Object.keys(wanted).some((k) => next[k] !== wanted[k])) {
-          const why = violatedLimits(sim, wanted, constants)[0]
-          if (why) notifyLimit(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[why] }))
-        }
-        return { ...all, [sim]: next }
+        const { params, limit } = changeParams(sim, all[sim], patch, constants, INITIALS[sim])
+        if (limit) notifyLimit(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[limit] }))
+        return { ...all, [sim]: params }
       })
     },
     [sim, constants],
@@ -270,20 +220,12 @@ export default function App() {
     [setParams],
   )
 
-  // Throttled: Safari throws after 100 calls in a short time. A hash that is not ours is another link
-  // just pasted: main.tsx is reloading for it, so leave it alone.
+  // Throttled: Safari throws after 100 calls in a short time.
   const ownHash = useRef(window.location.hash)
   useEffect(() => {
     const hash = toHash(sim, params, lensBy[sim], constantChanges)
     const id = window.setTimeout(() => {
-      try {
-        if (window.location.hash === ownHash.current && hash !== ownHash.current) {
-          window.history.replaceState(null, '', hash)
-          ownHash.current = window.location.hash
-        }
-      } catch {
-        // Too many calls: the next state writes the address.
-      }
+      ownHash.current = writeAddress(hash, ownHash.current)
       save('params', Object.fromEntries(SIMS.map((s) => [s, sanitize(s, paramsBy[s], constants, INITIALS[s])])), tabStore)
     }, 250)
     return () => window.clearTimeout(id)
@@ -505,5 +447,3 @@ export default function App() {
     </TooltipProvider>
   )
 }
-
-export { DEFAULTS }

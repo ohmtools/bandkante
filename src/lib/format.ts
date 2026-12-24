@@ -121,14 +121,17 @@ const PREFIXES: Record<string, number> = {
 
 const BASE_UNITS = new Set(['m', 's', 'V', 'eV', 'A', 'F', 'S', 'Ω', 'Hz', 'W', 'J', 'K'])
 
+const FROM_SUP: Record<string, string> = Object.fromEntries(Object.entries(SUP).map(([k, v]) => [v, k]))
+
+const fromSuperscript = (run: string) => run.replace(/./g, (ch) => FROM_SUP[ch] ?? ch)
+
 function canonical(input: string): string {
-  const fromSup: Record<string, string> = Object.fromEntries(Object.entries(SUP).map(([k, v]) => [v, k]))
   return input
     .replace(/\s+/g, '')
     .replace(/μ/g, 'µ')
     .replace(/[−–]/g, '-')
     .replace(/\*\*/g, '^')
-    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^${run.replace(/./g, (ch) => fromSup[ch] ?? ch)}`)
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^${fromSuperscript(run)}`)
     .replace(/\^\^/g, '^')
     .replace(/\^[({]([+-]?\d+)[)}]/g, '^$1')
     .replace(/[*×⋅]/g, '·')
@@ -173,4 +176,48 @@ export function formatPrefixed(v: number): string {
   let i = 0
   while (i < prefixes.length - 1 && Math.abs(Number((v / 1000 ** i).toPrecision(3))) >= 1000) i++
   return `${formatTrim(v / 1000 ** i)}${prefixes[i]}`
+}
+
+/** For KaTeX; European in both languages, like `formatNumber` */
+export function texNumber(v: number, units?: readonly Unit[], digits = 3): string {
+  if (!Number.isFinite(v)) return '\\infty'
+  const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
+  const x = v / u.factor
+  const dec = '{,}'
+  let s: string
+  const a = Math.abs(x)
+  if (x === 0) s = '0'
+  else if (a >= 1e-3 && a < 1e5) {
+    const [int, frac] = String(Number(x.toPrecision(digits))).split('.')
+    s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
+  } else {
+    let e = Math.floor(Math.log10(a))
+    let mant = Number((x / 10 ** e).toPrecision(digits))
+    if (Math.abs(mant) >= 10) {
+      mant = Number((mant / 10).toPrecision(digits))
+      e += 1
+    }
+    s = `${String(mant).replace('.', dec)} \\cdot 10^{${e}}`
+  }
+  return s + (u.label ? `\\,\\mathrm{${texUnit(u.label)}}` : '')
+}
+
+function texUnit(label: string): string {
+  return label
+    .replaceAll('µ', '\\mu ')
+    .replaceAll('Ω', '\\Omega ')
+    .replaceAll('·', '\\cdot ')
+    .replaceAll('%', '\\%')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^{${fromSuperscript(run)}}`)
+}
+
+/** What the read head tells: `q` as the simulations name it */
+export function formatReading(q: string, v: number): string {
+  if (q === 'n' || q === 'p') return `${formatNumber(v)} cm⁻³`
+  if (q === 'E') return formatQuantity(v, 'E')
+  if (q.startsWith('W_L')) return `${formatNumber(v)} eV`
+  if (q === 'ϱ') return `${formatNumber(v)} A·s/cm³`
+  if (q === 'ψ_s') return `${formatNumber(v)} V`
+  if (q.startsWith('j_')) return formatQuantity(v, 'j')
+  return formatNumber(v)
 }

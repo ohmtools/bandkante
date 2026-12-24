@@ -3,17 +3,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 
 import { Fit } from '@/components/fit'
 import { Sub } from '@/components/sub'
-import { formatRef } from '@/components/bench/fields'
-import { paramText } from '@/components/bench/controls'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
-import { effectText, m } from '@/i18n'
+import { effectText, formatRef, m, paramText } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
-import { readPalette, alpha } from '@/lib/draw/common'
+import { readPalette } from '@/lib/draw/common'
+import { drawMapCells, drawMapNames, type MapSize } from '@/lib/draw/map'
 import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, HATCHED, labelSpots, NX, NY, stepAxis, type AxisCore, type LabelSpot, type MapColor } from '@/lib/mapgrid'
+import { axisCore, FORBIDDEN, mapJob, stepAxis, type AxisCore, type LabelSpot, type MapJob } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -34,7 +33,7 @@ function axisDef(sim: Sim, key: string, sign: number, other = ''): AxisDef {
   return { ...core, key, name, label: `${name} in ${unit}`, short: `${QUANTITIES[q].text} in ${unit}`, sym: QUANTITIES[q].text, text: (v) => paramText(sp, v, sp.kind === 'voltage' ? sign : 1) }
 }
 
-function blank(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D): { W: number; H: number; dpr: number } {
+function blank(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D): MapSize {
   const dpr = window.devicePixelRatio || 1
   // The border of the box makes the canvas lower than `size.H`; a scaled picture would blur the edges.
   const W = cv.clientWidth
@@ -51,28 +50,19 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
   const ax = axisDef(sim, axes[0], sign, axes[1])
   const ay = axisDef(sim, axes[1], sign, axes[0])
   const mat = params.material as Material | undefined
-  const rest = useMemo(() => {
-    const r = { ...params }
-    delete r[axes[0]]
-    delete r[axes[1]]
-    // With U_BC as an axis, U_CE follows from it (U_CE = U_BE − U_BC) and does not set the map.
-    if (sim === 'bipolar' && axes.includes('UBC')) delete r.UCE
-    return JSON.stringify(r)
-  }, [params, axes, sim])
-  const [grid, setGrid] = useState<{ key: string; cells: string[] } | null>(null)
-  const gridKey = `${sim}|${axes.join(',')}|${rest}|${JSON.stringify(constants)}`
+  // As text: the same map stays the same job while the point moves.
+  const job = JSON.stringify(mapJob({ sim, axes, params, constants }))
+  const [grid, setGrid] = useState<{ job: string; cells: string[] } | null>(null)
   useEffect(() => {
-    const job = { sim, axes, params: { ...params, ...(JSON.parse(rest) as Params) }, constants }
-    const timer = window.setTimeout(() => {
-      stop = mapClient.start(job, (cells) => setGrid({ key: gridKey, cells }))
-    }, 30)
     let stop = () => {}
+    const timer = window.setTimeout(() => {
+      stop = mapClient.start(JSON.parse(job) as MapJob, (cells) => setGrid({ job, cells }))
+    }, 30)
     return () => {
       window.clearTimeout(timer)
       stop()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gridKey])
+  }, [job])
 
   const canvas = useRef<HTMLCanvasElement>(null)
   const names = useRef<HTMLCanvasElement>(null)
@@ -97,75 +87,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
-    const { W, H, dpr } = blank(cv, ctx)
-    const pal = readPalette()
-    const xs = cellEdges(NX, cv.width).map((x) => x / dpr)
-    const ys = cellEdges(NY, cv.height).map((y) => y / dpr)
-    const fills: Record<MapColor, string> = {
-      neutral: alpha(pal.ring, 0.22),
-      breakdown: alpha(pal.ho, 0.3),
-      'strong breakdown': alpha(pal.ho, 0.45),
-      lime: alpha(pal.lime, 0.24),
-      'strong lime': alpha(pal.lime, 0.4),
-      teal: alpha(pal.field, 0.26),
-      'strong teal': alpha(pal.field, 0.48),
-      violet: alpha(pal.fermi, 0.28),
-      'strong violet': alpha(pal.fermi, 0.45),
-      blue: alpha(pal.el, 0.28),
-      'strong blue': alpha(pal.el, 0.45),
-    }
-    for (let i = 0; i < cells.length; i++) {
-      const k = cells[i]
-      if (!k) continue
-      const ix = i % NX
-      const iy = Math.floor(i / NX)
-      const [x0, x1, y0, y1] = [xs[ix], xs[ix + 1], ys[NY - 1 - iy], ys[NY - iy]]
-      if (k === FORBIDDEN) {
-        ctx.save()
-        ctx.beginPath()
-        ctx.rect(x0, y0, x1 - x0, y1 - y0)
-        ctx.clip()
-        ctx.strokeStyle = alpha(pal.mutedFg, 0.3)
-        ctx.lineWidth = 1
-        ctx.beginPath()
-        for (let d = -H; d < W; d += 7) {
-          if (d + H < x0 - 1 || d > x1 + 1 + H) continue
-          ctx.moveTo(d, H)
-          ctx.lineTo(d + H, 0)
-        }
-        ctx.stroke()
-        ctx.restore()
-        continue
-      }
-      ctx.fillStyle = fills[CASE_COLORS[sim][k]]
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
-      if (HATCHED.has(k)) {
-        ctx.strokeStyle = alpha(pal.ho, 0.5)
-        ctx.beginPath()
-        ctx.moveTo(x0, y1)
-        ctx.lineTo(x1, y0)
-        ctx.stroke()
-      }
-    }
-    ctx.strokeStyle = alpha(pal.fg, 0.35)
-    ctx.lineWidth = 1
-    for (let i = 0; i < cells.length; i++) {
-      const ix = i % NX
-      const iy = Math.floor(i / NX)
-      const [x0, x1, y0, y1] = [xs[ix], xs[ix + 1], ys[NY - 1 - iy], ys[NY - iy]]
-      if (ix < NX - 1 && cells[i] !== cells[i + 1]) {
-        ctx.beginPath()
-        ctx.moveTo(x1, y1)
-        ctx.lineTo(x1, y0)
-        ctx.stroke()
-      }
-      if (iy < NY - 1 && cells[i] !== cells[i + NX]) {
-        ctx.beginPath()
-        ctx.moveTo(x0, y0)
-        ctx.lineTo(x1, y0)
-        ctx.stroke()
-      }
-    }
+    drawMapCells(ctx, readPalette(), blank(cv, ctx), sim, cells)
   }, [cells, size, sim, theme])
 
   const px = ax.toPos(ax.get(params), constants, mat)
@@ -175,26 +97,11 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const cv = names.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
-    const { W, H } = blank(cv, ctx)
-    const pal = readPalette()
-    ctx.font = '500 12px "Geist Variable", system-ui, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
+    const size = blank(cv, ctx)
+    const { W, H } = size
     const last = placed.current
     const before = last && last.cells === cells && last.W === W && last.H === H ? last.spots : []
-    const spots = labelSpots(cells, NX, NY, W / NX, H / NY, (k) => ctx.measureText(labelOf(k)).width, 7, { x: px * W, y: py * H, r: 9 }, before)
-    placed.current = { cells, W, H, spots }
-    for (const spot of spots) {
-      ctx.save()
-      ctx.translate(spot.x, H - spot.y)
-      if (spot.vertical) ctx.rotate(-Math.PI / 2)
-      ctx.lineWidth = 3
-      ctx.strokeStyle = pal.bg
-      ctx.strokeText(labelOf(spot.key), 0, 0)
-      ctx.fillStyle = pal.fg
-      ctx.fillText(labelOf(spot.key), 0, 0)
-      ctx.restore()
-    }
+    placed.current = { cells, W, H, spots: drawMapNames(ctx, readPalette(), size, cells, labelOf, { x: px * W, y: py * H, r: 9 }, before) }
   }, [cells, size, theme, labelOf, px, py])
 
   // The pointer that drags: a second finger must not.
@@ -301,7 +208,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
         <span className="pointer-events-none absolute -top-3 -translate-x-1/2 rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground" style={{ left: `${Math.min(88, Math.max(12, px * 100))}%` }}>
           {ax.text(ax.get(params))}
         </span>
-        {(!grid || grid.key !== gridKey) && <span className="absolute inset-0 motion-safe:animate-pulse rounded-lg bg-muted/30" aria-hidden />}
+        {grid?.job !== job && <span className="absolute inset-0 motion-safe:animate-pulse rounded-lg bg-muted/30" aria-hidden />}
       </div>
       <span aria-hidden />
       <div aria-hidden className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">

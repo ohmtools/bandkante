@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
+import { DEF, DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
-import { allowed, restrict, sanitize, violatedLimits } from '@/lib/limits'
+import { allowed, changeParams, reachable, restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { axisCore, computeMap, FORBIDDEN, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { MODELS, type Params } from '@/lib/models'
 import { spec } from '@/lib/params'
@@ -208,5 +208,35 @@ describe('limits of the controls', () => {
     // top left: U_BE = −5 V, U_BC = 0.9 V; the four modes remain
     expect(cells[(NY - 1) * NX]).toBe(FORBIDDEN)
     for (const k of ['active', 'saturation', 'cutoff', 'inverse']) expect(cells).toContain(k)
+  })
+})
+
+describe('a change by hand', () => {
+  const change = (sim: Sim, params: Params, patch: Params) => changeParams(sim, params, patch, C, INITIAL[sim])
+
+  it('within the limits is taken whole and says nothing', () => {
+    expect(change('junction', JUNCTION_INITIAL, { U: 0.45 })).toEqual({ params: { ...JUNCTION_INITIAL, U: 0.45 }, limit: null })
+  })
+
+  it('beyond them it stops before the limit and names it', () => {
+    const { params, limit } = change('bipolar', BIPOLAR_INITIAL, { NB: 1e18, NE: 1e17 })
+    expect(limit).toBe('doping')
+    expect(allowed('bipolar', params, C)).toBe(true)
+  })
+
+  it('another material takes a voltage along to the end of its slider, which is no limit to name', () => {
+    const wide = change('junction', JUNCTION_INITIAL, { material: 'GaN', U: 2.5 }).params
+    const { params, limit } = change('junction', wide, { material: 'Si' })
+    expect(params.U).toBe(spec('junction', 'U').fromPos(1, C, 'Si'))
+    expect(limit).toBeNull()
+  })
+})
+
+describe('marks on a slider', () => {
+  it('beyond its track or a limit are left out: pressing one could not take the slider there', () => {
+    const marks = [0.5, 5, 0.9].map((at) => ({ at }))
+    expect(reachable('junction', 'U', marks, JUNCTION_INITIAL, C).map((x) => x.at)).toEqual([0.5, 0.9])
+    const tight = withChanges({ jMax: DEF.jMax.min })
+    expect(reachable('junction', 'U', marks, { ...JUNCTION_INITIAL, ND: 1e18 }, tight).map((x) => x.at)).toEqual([0.5])
   })
 })

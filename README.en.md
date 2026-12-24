@@ -47,6 +47,7 @@ npm run dev       # development server
 npm test          # Vitest
 npm run lint      # oxlint
 npm run build     # to dist/ (subdirectory: BASE_PATH=/bandkante/ npm run build)
+npm run test:e2e  # Playwright on the built dist/ (once: npx playwright install --only-shell chromium)
 npm run icons     # app icons (PNG) from public/logo.svg
 ```
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatNumber, formatPrefixed, parseNumber, splitSub, unitBesideInput } from '@/lib/format'
+import { formatNumber, formatPrefixed, formatReading, parseNumber, splitSub, texNumber, unitBesideInput } from '@/lib/format'
 import { SLOW_STEPS } from '@/lib/tempo'
 
 describe('decimal prefixes of the slow motion', () => {
@@ -152,5 +152,32 @@ describe('numbers at the edges', () => {
       { t: 'β', sub: true },
       { t: ' = 3 MHz', sub: false },
     ])
+  })
+})
+
+describe('Numbers in formulas', () => {
+  it('are European in both languages: decimal comma without a space after it, thin space between thousands', () => {
+    expect(texNumber(1.5)).toBe('1{,}5')
+    expect(texNumber(22500)).toBe('22\\,500')
+  })
+
+  it('a mantissa that rounds up to 10 moves to the next power', () => {
+    expect(texNumber(9.9996e20)).toBe('1 \\cdot 10^{21}')
+  })
+
+  it('units are written in TeX, with every superscript', () => {
+    expect(texNumber(2, [{ label: 'cm⁻³s⁻¹', factor: 1 }])).toBe('2\\,\\mathrm{cm^{-3}s^{-1}}')
+  })
+})
+
+describe('what the read head tells', () => {
+  it('has the unit of its quantity, with a prefix where the quantity has some', () => {
+    expect(formatReading('n', 2.25e10)).toBe('2,25·10¹⁰ cm⁻³')
+    expect(formatReading('E', 1e4)).toBe('10,0 kV/cm')
+    expect(formatReading('W_L − W_F', 1.04)).toBe('1,04 eV')
+    expect(formatReading('ϱ', 7e-5)).toBe('7·10⁻⁵ A·s/cm³')
+    expect(formatReading('ψ_s', 0.6)).toBe('0,600 V')
+    expect(formatReading('j_nE', 2)).toBe('2,00 A/cm²')
+    expect(formatReading('f', 0.5)).toBe('0,500')
   })
 })

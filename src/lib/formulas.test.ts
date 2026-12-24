@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEF, DEFAULTS as C } from '@/lib/constants'
-import { filledDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, type Formula } from '@/lib/formulas'
+import { filledDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, substituted, symbolOf, type Formula } from '@/lib/formulas'
 import { sanitize } from '@/lib/limits'
 import { spec } from '@/lib/params'
 import { QUANTITIES } from '@/lib/quantities'
@@ -208,5 +208,30 @@ describe('formula of a value', () => {
         }
       }
     expect([...regions].sort()).toEqual(['gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmSub', 'gmSubRev', 'gmTri', 'gmTriRev'])
+  })
+})
+
+describe('symbols of the legend', () => {
+  const numbers = (patch = {}) => ({ constants: C, values: { ni: 1.5e10, UBE: 0.65 }, material: 'GaAs', mirrored: false, ...patch })
+
+  it('a constant is that of the material shown; the oxide is always SiO₂', () => {
+    expect(symbolOf('q', numbers()).constant?.key).toBe('q')
+    expect(symbolOf('Wg', numbers())).toMatchObject({ value: C.Wg_GaAs, constant: DEF.Wg_GaAs })
+    expect(symbolOf('epsox', numbers()).constant?.key).toBe('epsr_SiO2')
+  })
+
+  it('a quantity has its value and, in the mirrored device, the symbol of its counterpart', () => {
+    expect(symbolOf('ni', numbers())).toMatchObject({ value: 1.5e10, constant: null, quantity: 'ni' })
+    expect(symbolOf('Ln', numbers({ mirrored: true })).quantity).toBe('Lp')
+  })
+
+  it('every one in every formula has a symbol of its own, not its key', () => {
+    for (const [key, f] of Object.entries(FORMULAS))
+      for (const v of f.vars) for (const material of ['Si', 'GaN']) expect(v.kind === 'const' ? symbolOf(v.key, numbers({ material })).constant : QUANTITIES[symbolOf(v.key, numbers({ material })).quantity as keyof typeof QUANTITIES], `${key} ${v.key}`).toBeTruthy()
+  })
+
+  it('the numbers stand in the formula with their units', () => {
+    const f: Formula = { result: 'x', tex: '', sub: '{ni} + {gone}', ref: '', vars: [{ key: 'ni', kind: 'computed' }, { key: 'gone', kind: 'computed' }] }
+    expect(substituted(f, numbers(), 1)).toBe('1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}} + gone')
   })
 })

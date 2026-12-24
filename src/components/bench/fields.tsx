@@ -4,13 +4,12 @@ import { useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
-import { m } from '@/i18n'
-import { DEF, type Constants } from '@/lib/constants'
-import { parseRef } from '@/lib/effects'
-import { liveEntry } from '@/lib/entry'
-import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
-import { filledDigits, fillFormula, shownFormula } from '@/lib/formulas'
-import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/quantities'
+import { formatRef, m } from '@/i18n'
+import type { Constants } from '@/lib/constants'
+import { liveEntry, readEntry } from '@/lib/entry'
+import { formatInput, formatNumber, formatQuantity, formatWithUnits, plainSub } from '@/lib/format'
+import { shownFormula, substituted, symbolOf } from '@/lib/formulas'
+import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 
@@ -29,23 +28,6 @@ export function useBenchValues(): BenchValues {
   const v = useContext(BenchContext)
   if (!v) throw new Error('BenchContext is missing')
   return v
-}
-
-export function fmtQ(v: number, q: QuantityKey, digits = 3): string {
-  return formatWithUnits(v, QUANTITIES[q].units, digits)
-}
-
-/** Page references stand in German in `effects.ts`, `formulas.ts` and `constants.ts` ("S. 115", "Zusatz MOS S. 73") */
-export function formatRef(ref: string): string {
-  const r = parseRef(ref)
-  const loc = (s: string) =>
-    s
-      .replaceAll('S.', m.page)
-      .replaceAll('Zusatz Bandlücke', m.supplementGap)
-      .replaceAll('Zusatz MOS', m.supplementMos)
-  if (r.kind === 'beyond') return m.beyond
-  if (r.kind === 'derived') return `${m.derived} ${loc(r.text)}`
-  return loc(r.text)
 }
 
 function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right: number } {
@@ -73,6 +55,8 @@ function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right
   return { above: f.bottom + 4 + h > clip.bottom && f.top - 4 - h >= clip.top, right: f.right - w - x }
 }
 
+const unchanged = (v: number) => v
+
 export function ValueField({
   value,
   display,
@@ -82,8 +66,8 @@ export function ValueField({
   allowZero = false,
   onChange,
   onCancel,
-  toInternal = (v) => v,
-  fromInternal = (v) => v,
+  toInternal = unchanged,
+  fromInternal = unchanged,
   unit,
   className,
 }: {
@@ -146,15 +130,10 @@ export function ValueField({
   }
   const apply = (s: string) => {
     setText(s)
-    const shown = parseNumber(s, unit)
-    if (!Number.isFinite(shown)) return reject(m.notANumber)
-    // 5 µs would be 4.9999999999999996·10⁻⁶ s, and a shadow with 5 µs count as different.
-    const v = Number(toInternal(shown).toPrecision(15))
-    const roundingSlack = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
-    const ok = (allowZero && v === 0) || (v >= min - roundingSlack && v <= max + roundingSlack)
-    if (!ok) return reject(m.outOfRange)
+    const v = readEntry(s, { min, max, allowZero, unit, toInternal })
+    if (typeof v === 'string') return reject(m[v])
     setError(null)
-    entry.typed(now, () => onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v))), restore)
+    entry.typed(now, () => onChange(v), restore)
   }
   const rangeText = () => {
     // Mirrored (pnp, pFET) the ends swap.
@@ -223,63 +202,6 @@ export function ValueField({
   )
 }
 
-export function texNumber(v: number, units?: readonly { label: string; factor: number }[], digits = 3): string {
-  if (!Number.isFinite(v)) return '\\infty'
-  const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
-  const x = v / u.factor
-  const dec = '{,}'
-  let s: string
-  const a = Math.abs(x)
-  if (x === 0) s = '0'
-  else if (a >= 1e-3 && a < 1e5) {
-    const [int, frac] = String(Number(x.toPrecision(digits))).split('.')
-    s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
-  }
-  else {
-    let e = Math.floor(Math.log10(a))
-    let mant = Number((x / 10 ** e).toPrecision(digits))
-    if (Math.abs(mant) >= 10) {
-      mant = Number((mant / 10).toPrecision(digits))
-      e += 1
-    }
-    s = `${String(mant).replace('.', dec)} \\cdot 10^{${e}}`
-  }
-  return s + (u.label ? `\\,\\mathrm{${texUnit(u.label)}}` : '')
-}
-
-const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'
-
-function texUnit(label: string): string {
-  return label
-    .replaceAll('µ', '\\mu ')
-    .replaceAll('Ω', '\\Omega ')
-    .replaceAll('·', '\\cdot ')
-    .replaceAll('%', '\\%')
-    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^{${[...run].map((c) => '0123456789-'[SUPER.indexOf(c)]).join('')}}`)
-}
-
-function varInfo(key: string, ctx: BenchValues) {
-  const cdef = DEF[key] ?? DEF[`${key}_${ctx.material}`] ?? (key === 'epsox' ? DEF.epsr_SiO2 : undefined)
-  if (cdef) {
-    return {
-      tex: cdef.tex,
-      name: m.constNames[cdef.base] ?? cdef.base,
-      units: [{ label: cdef.unit, factor: cdef.scale }],
-      value: ctx.constants[cdef.key],
-      constKey: cdef.key,
-    }
-  }
-  const shown = shownQuantity(key, ctx.mirrored)
-  const q = (QUANTITIES as Record<string, (typeof QUANTITIES)[QuantityKey]>)[shown]
-  return {
-    tex: q?.tex ?? key,
-    name: m.quantityNames[shown] ?? key,
-    units: q?.units ?? [{ label: '', factor: 1 }],
-    value: ctx.values[key],
-    constKey: null as string | null,
-  }
-}
-
 export function Computed({
   formula,
   quantity,
@@ -320,13 +242,9 @@ export function Computed({
   const f = shownFormula(formula, ctx.mirrored)
   const shownQ = shownQuantity(quantity, ctx.mirrored)
   const name = m.quantityNames[shownQ] ?? quantity
-  const text = children ?? fmtQ(value, quantity)
+  const text = children ?? formatQuantity(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
-  const digits = filledDigits(f, { ...ctx.constants, ...ctx.values }, result)
-  const sub = fillFormula(f, (k) => {
-    const info = varInfo(k, ctx)
-    return info.value === undefined ? null : texNumber(info.value, info.units, digits)
-  })
+  const sub = substituted(f, ctx, result)
   const tex = f.tex
   return (
     <Popup
@@ -344,7 +262,7 @@ export function Computed({
         <button
           ref={trigger}
           type="button"
-          aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
+          aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${formatQuantity(value, quantity)}, ${name}` : `${name}: ${formatQuantity(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >
           {text}
@@ -363,13 +281,13 @@ export function Computed({
         </div>
         <div className="flex items-baseline justify-between gap-2 border-t pt-2">
           <span className="text-xs text-muted-foreground">{m.result}</span>
-          <span className="font-mono font-medium">{fmtQ(result, quantity)}</span>
+          <span className="font-mono font-medium">{formatQuantity(result, quantity)}</span>
         </div>
         <div>
           <div className="mb-1 text-xs text-muted-foreground">{m.legend}</div>
           <ul className="flex flex-col">
             {f.vars.map((v) => {
-              const info = varInfo(v.key, ctx)
+              const info = symbolOf(v.key, ctx)
               const kind = v.kind === 'param' ? m.kindParam : v.kind === 'const' ? m.kindConst : m.kindComputed
               const val = info.value === undefined ? '–' : formatWithUnits(info.value, info.units)
               const row = (
@@ -378,7 +296,7 @@ export function Computed({
                     <Tex math={info.tex} />
                   </span>
                   <span className="min-w-0 flex-1 text-left wrap-anywhere hyphens-auto">
-                    <Sub text={info.name} />
+                    <Sub text={(info.constant ? m.constNames[info.constant.base] : m.quantityNames[info.quantity]) ?? info.quantity} />
                     <span className="block text-xs text-muted-foreground">{kind}</span>
                   </span>
                   <span className="shrink-0 font-mono text-xs">{val}</span>
@@ -386,14 +304,14 @@ export function Computed({
               )
               return (
                 <li key={v.key} className="border-t first:border-t-0">
-                  {info.constKey ? (
+                  {info.constant ? (
                     <button
                       type="button"
                       title={m.openConstant}
                       onClick={() => {
                         // Or the formula would stand in front of the settings and cover them on the phone.
                         setOpen(false)
-                        ctx.openConstant(info.constKey as string)
+                        ctx.openConstant(info.constant!.key)
                       }}
                       className="flex w-full items-center gap-2 py-1.5 text-left hover:bg-accent"
                     >

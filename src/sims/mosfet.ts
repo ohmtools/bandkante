@@ -1,10 +1,10 @@
-import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
-import { formatNumber, formatTrim } from '@/lib/format'
+import { formatNumber, formatQuantity, formatTrim } from '@/lib/format'
 import { drainCurrentKey, mosfetFormulas } from '@/lib/formulas'
 import { frameAt, type Frame } from '@/lib/frame'
 import { mosfetPlan } from '@/lib/plans'
@@ -22,7 +22,7 @@ import {
 import { mosfetFrame, WELL } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as MosfetParams
 // From the shown frame, so that voltages and temperature glide with the clock.
@@ -295,7 +295,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         series,
         point: { x: prm.UDS, y: log ? Math.abs(s.ID) : s.ID },
         scaleToggle: true,
-        description: m.chartDescription(name, `U_DS = ${fmtQ(sg * prm.UDS, 'UDS')}, I_D = ${fmtQ(sg * s.ID, 'ID')}`),
+        description: m.chartDescription(name, `U_DS = ${formatQuantity(sg * prm.UDS, 'UDS')}, I_D = ${formatQuantity(sg * s.ID, 'ID')}`),
       }
     }
     case 'transfer': {
@@ -325,8 +325,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         ],
         point: { x: MOS_UGS.toS(prm.UGS), y: log ? Math.abs(s.ID) : s.ID },
         scaleToggle: true,
-        note: m.vsBipolar(fmtQ(s.gm, 'gm'), fmtQ(gmb, 'gm')),
-        description: m.chartDescription(name, `U_th = ${fmtQ(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000)} mV/dec, g_m = ${fmtQ(s.gm, 'gm')}`),
+        note: m.vsBipolar(formatQuantity(s.gm, 'gm'), formatQuantity(gmb, 'gm')),
+        description: m.chartDescription(name, `U_th = ${formatQuantity(sg * s.Uth, 'Uth')}, S = ${formatNumber(s.S * 1000)} mV/dec, g_m = ${formatQuantity(s.gm, 'gm')}`),
       }
     }
     case 'cv': {
@@ -340,7 +340,7 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
         y: { label: `${m.axis.capacitanceRel} C′/C′_ox`, min: 0, max: 1.1 },
         series: [{ x: points.map((pt) => pt.U), y: points.map((pt) => pt.C / cvr.Cox), color: 'fg', width: 2 }],
         point: { x: UGB, y: at.C / cvr.Cox },
-        description: m.chartDescription(name, `C′_ox = ${fmtQ(s.Cox, 'Cox')}`),
+        description: m.chartDescription(name, `C′_ox = ${formatQuantity(s.Cox, 'Cox')}`),
       }
     }
     default: {
@@ -365,8 +365,8 @@ function mosfetChart(key: string, s: MosfetState, prm: MosfetParams, c: Constant
           { x: xs, y: gb, color: 'ring', width: 2, label: 'C_GB' },
         ],
         point: { x: prm.UDS, y: s.CGS / s.CoxTotal },
-        note: `C_iss = ${fmtQ(s.Ciss, 'CoxTotal')}, C_rss = ${fmtQ(s.Crss, 'CoxTotal')}, C_oss = ${fmtQ(s.Coss, 'CoxTotal')}`,
-        description: m.chartDescription(name, `C_GS = ${fmtQ(s.CGS, 'CoxTotal')}, C_GD = ${fmtQ(s.CGD, 'CoxTotal')}`),
+        note: `C_iss = ${formatQuantity(s.Ciss, 'CoxTotal')}, C_rss = ${formatQuantity(s.Crss, 'CoxTotal')}, C_oss = ${formatQuantity(s.Coss, 'CoxTotal')}`,
+        description: m.chartDescription(name, `C_GS = ${formatQuantity(s.CGS, 'CoxTotal')}, C_GD = ${formatQuantity(s.CGD, 'CoxTotal')}`),
       }
     }
   }

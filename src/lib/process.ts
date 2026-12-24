@@ -319,3 +319,9 @@ export class Clock {
 export function valueAt(p: Process, t: number, field: 'n' | 'p' | 'WL' | 'WV' | 'WFn' | 'WFp' | 'E' | 'phi' | 'rho', u: number): number {
   return fieldAt(shownFrame(p, t), field, u)
 }
+
+/** Whether the current over time is worth a look. With reduced motion the clock rests at the end: it shows only while one steps. */
+export const showsTransient = (p: Process, t: number, reduce: boolean) => p.transient !== null && t < p.duration * (reduce ? 1 : 1.5)
+
+/** Whether a junction that is switched off still gives back its stored charge */
+export const storesCharge = (p: Process, t: number) => p.transient !== null && Number.isFinite(p.transient.ts) && t < p.duration

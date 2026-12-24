@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import { keyPos } from '@/lib/tempo'
 
@@ -7,6 +7,9 @@ export function useSliderKeys({ pos, step, noneBelow, onlySteps = false, onKey }
   const home = useRef(pos)
   const shown = useRef(pos)
   const byKey = useRef(false)
+  // The effect has to follow every key. One that changes nothing (at the end of the track) would render nothing, and
+  // the next position would count as set by it.
+  const [, setPressed] = useState(0)
   useLayoutEffect(() => {
     if (pos !== shown.current && !byKey.current) home.current = pos
     shown.current = pos
@@ -19,6 +22,7 @@ export function useSliderKeys({ pos, step, noneBelow, onlySteps = false, onKey }
     if (next === null) return
     e.preventDefault()
     byKey.current = true
+    setPressed((n) => n + 1)
     onKey(next)
   }
 }

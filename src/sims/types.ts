@@ -1,3 +1,4 @@
+import type { ChartSpec } from '@/lib/chart'
 import type { Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
 import type { Frame } from '@/lib/frame'
@@ -5,7 +6,7 @@ import type { Dot, Flash, Plan } from '@/lib/particles'
 import type { Region } from '@/lib/process'
 import type { QuantityKey } from '@/lib/quantities'
 import type { ShadowColor } from '@/lib/shadows'
-import type { Detected, VoltageMap } from '@/lib/sims/common'
+import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
 
 export type Params = Record<string, unknown>
@@ -106,37 +107,4 @@ export type SimUI<S = unknown> = {
   // a single case.
   mapPairs: readonly (readonly [string, string])[]
   mapDefault: [string, string]
-}
-
-export type Series = {
-  x: number[]
-  y: number[]
-  color: 'fg' | 'el' | 'ho' | 'fermi' | 'field' | 'lime' | 'ring' | 'red'
-  width?: number
-  dashed?: boolean
-  label?: string
-}
-
-export type Axis = {
-  label: string
-  log?: boolean
-  ticks?: { v: number; text: string }[]
-  min?: number
-  max?: number
-  // Where the scale depends on the material: a shadow of another one is moved to the same voltages.
-  map?: VoltageMap
-}
-
-export type ChartSpec = {
-  x: Axis
-  y: Axis
-  series: Series[]
-  point?: { x: number; y: number }
-  ghostPoint?: { x: number; y: number } | null
-  bars?: { label: string; v: number; color: Series['color']; highlight?: boolean }[]
-  // `bottom`: the text stands below, where a falling curve leaves room.
-  guides?: { x?: number; y?: number; text: string; bottom?: boolean }[]
-  note?: string
-  description: string
-  scaleToggle?: boolean
 }

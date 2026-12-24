@@ -6,8 +6,9 @@ place there, not here.
 
 ## Rules
 
-- `src/lib/` holds no texts and, but for the design's copies in `ohmtools/`, no React. Interface texts stand
-  in `src/messages.ts` (`en` has the type of `de`), the long lists in `src/texts/`.
+- Logic belongs in `src/lib/`, with a test: no React there but in the design's copies in `ohmtools/` (the
+  linter sees to it), and no texts. Interface texts stand in `src/messages.ts` (`en` has the type of `de`),
+  the long lists in `src/texts/`; what puts texts together is in `src/i18n.ts`.
 - No physical constant stands as a number in an equation: all are in `src/lib/constants.ts`.
 - Only checked values reach the state from a link or storage (`validParams`, `validChanges`,
   `readShadows`).
@@ -32,8 +33,10 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run lint && npm test && npm run build
+npm run lint && npm test && npm run build && npm run test:e2e
 ```
+
+`test:e2e` drives the built app in Chromium (`e2e/`): a new flow gets a test there.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194, 1194 × 834, 1440 and
 1920 px, German and English, light and dark; also with the keyboard alone and with `prefers-reduced-
@@ -60,4 +63,3 @@ User decisions, in Ultracode, too:
 - Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
   real doubt and what breaks a rule of the user.
-- Known, not to be solved now: browser checks take the most time, every agent scripts its own.

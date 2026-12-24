@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { fmtQ } from '@/components/bench/fields'
 import { cv, DEFAULTS as C, DEFS, withChanges, type Constants } from '@/lib/constants'
 import type { Palette } from '@/lib/draw/common'
+import { formatQuantity } from '@/lib/format'
 import { allowed } from '@/lib/limits'
 import { junctionU } from '@/lib/sims/common'
 import { bipolarUI } from '@/sims/bipolar'
@@ -27,7 +27,7 @@ describe('Constants', () => {
     const values = (p: Params, c: Constants) => {
       const s = mosfetUI.evaluate(p, c)
       const { scalars } = mosfetUI.frame(s)
-      return [...mosfetUI.rows(s).map((r) => fmtQ(r.value, r.quantity)), ...mosfetUI.badges.map((b) => fmtQ(scalars[b.scalar], b.quantity))].join()
+      return [...mosfetUI.rows(s).map((r) => formatQuantity(r.value, r.quantity)), ...mosfetUI.badges.map((b) => formatQuantity(scalars[b.scalar], b.quantity))].join()
     }
     const charts = (p: Params, c: Constants) => {
       const s = mosfetUI.evaluate(p, c)

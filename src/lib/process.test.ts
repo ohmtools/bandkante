@@ -6,7 +6,7 @@ import { lerpFrame } from '@/lib/frame'
 import { drawThought, THOUGHT_DURATION } from '@/lib/draw/device'
 import { FLASH, home, layout, mostDots, reanchor, type Dot } from '@/lib/particles'
 import { bipolarPlan, crystalPlan, injection, junctionPlan, mosfetPlan } from '@/lib/plans'
-import { Clock, makeProcess, nextStart, shownFrame, shownScalar, transientStart } from '@/lib/process'
+import { Clock, makeProcess, nextStart, shownFrame, shownScalar, showsTransient, storesCharge, transientStart } from '@/lib/process'
 import { BIPOLAR_INITIAL, evaluateBipolar } from '@/lib/sims/bipolar'
 import { CRYSTAL_INITIAL, evaluateCrystal } from '@/lib/sims/crystal'
 import { JUNCTION_INITIAL, evaluateJunction } from '@/lib/sims/junction'
@@ -72,6 +72,21 @@ describe('processes and clock', () => {
     clock.setPaused(false)
     clock.advance(1 / 60, 5e4, 1, true, p.duration)
     expect(shownFrame(p, clock.t)).toBe(p.to)
+  })
+
+  it('the current over time stays a little after its end, with reduced motion only while one steps through it', () => {
+    const p = makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain, { transient: junctionTransient(a, b, C) })
+    const shown = (at: number, reduce: boolean) => showsTransient(p, at * p.duration, reduce)
+    expect([shown(0.5, false), shown(1.2, false), shown(2, false)]).toEqual([true, true, false])
+    expect([shown(0.5, true), shown(1, true)]).toEqual([true, false])
+    expect(showsTransient(makeProcess(junctionFrame(a), junctionFrame(b), b.tauMain), 0, false)).toBe(false)
+  })
+
+  it('charge is given back only while a junction switched off has some', () => {
+    const switching = (from: typeof a, to: typeof a) => makeProcess(junctionFrame(from), junctionFrame(to), to.tauMain, { transient: junctionTransient(from, to, C) })
+    const off = switching(a, b)
+    expect([storesCharge(off, 0), storesCharge(off, off.duration)]).toEqual([true, false])
+    expect(storesCharge(switching(b, a), 0)).toBe(false)
   })
 
   it('nothing changes between two frames while paused', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { pickTimeRow } from '@/components/bench/time-row'
+import { pickTimeRow } from '@/lib/time-row'
 
 // Measured in the browser, in px: the time controls with everything, without gauge and chevron, and without
 // the step buttons, at the default font (16px) and at 24px.

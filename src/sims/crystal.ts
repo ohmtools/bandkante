@@ -1,10 +1,10 @@
-import { fmtQ } from '@/components/bench/fields'
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
 import { fermiDistance, frameAt, shownDensity } from '@/lib/frame'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, formatQuantity } from '@/lib/format'
 import { majorityFormula } from '@/lib/formulas'
 import { crystalPlan } from '@/lib/plans'
 import { driftVelocity, materialAt, mobility } from '@/lib/physics/semiconductor'
@@ -20,7 +20,7 @@ import {
 import { crystalFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as CrystalParams
 
@@ -223,7 +223,7 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           ],
           point: { x: 1000 / prm.T, y: here[major] },
           note,
-          description: m.chartDescription(name, `T = ${fmtQ(prm.T, 'T')}, ${major} = ${fmtQ(here[major], major)}, n_i = ${fmtQ(here.ni, 'ni')}${dark}`),
+          description: m.chartDescription(name, `T = ${formatQuantity(prm.T, 'T')}, ${major} = ${formatQuantity(here[major], major)}, n_i = ${formatQuantity(here.ni, 'ni')}${dark}`),
         }
       }
       return {
@@ -232,7 +232,7 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
         series: [{ x: xs, y: sg, color: 'fg', width: 2 }],
         point: { x: 1000 / prm.T, y: here.sigma },
         note,
-        description: m.chartDescription(name, `σ = ${fmtQ(here.sigma, 'sigma')}${dark}`),
+        description: m.chartDescription(name, `σ = ${formatQuantity(here.sigma, 'sigma')}${dark}`),
       }
     }
     case 'drift': {
@@ -257,7 +257,7 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: vp, color: 'ho', width: 2, label: m.holes },
         ],
         point: { x: E, y: insulator ? 1e3 : driftVelocity(c, prm.material, major, major === 'n' ? mun : mup, E) },
-        description: m.chartDescription(name, `E = ${fmtQ(s.E, 'E')}, v_${major} = ${formatNumber(major === 'n' ? s.vn : s.vp)} cm/s`),
+        description: m.chartDescription(name, `E = ${formatQuantity(s.E, 'E')}, v_${major} = ${formatNumber(major === 'n' ? s.vn : s.vp)} cm/s`),
       }
     }
     case 'mobility': {
@@ -281,8 +281,8 @@ function crystalChart(key: string, s: CrystalState, prm: CrystalParams, c: Const
           { x: xs, y: up, color: 'ho', width: 2, label: 'μ_p' },
         ],
         point: { x: N, y: insulator ? 1 : mobility(c, prm.material, major, N, prm.T) },
-        note: m.atT(fmtQ(prm.T, 'T')),
-        description: m.chartDescription(name, `N = ${fmtQ(prm.ND + prm.NA, 'NA')}, ${values.join(', ')} cm²/(V·s)`),
+        note: m.atT(formatQuantity(prm.T, 'T')),
+        description: m.chartDescription(name, `N = ${formatQuantity(prm.ND + prm.NA, 'NA')}, ${values.join(', ')} cm²/(V·s)`),
       }
     }
     default: {

@@ -257,6 +257,15 @@ export function fillFromCoarse(cells: string[], known: Uint8Array, nx: number): 
 
 export type MapJob = { sim: Sim; axes: [string, string]; params: Params; constants: Constants }
 
+/** The same job wherever the point stands in the map: the values of both axes, which every cell sets anew, are those of the lower left corner */
+export function mapJob({ sim, axes, params, constants }: MapJob): MapJob {
+  const [x, y] = axes
+  const mat = params.material as Material | undefined
+  const [ax, ay] = [axisCore(sim, x, y), axisCore(sim, y, x)]
+  const corner = ay.set(ax.set(params, ax.fromPos(0, constants, mat)), ay.fromPos(0, constants, mat))
+  return { sim, axes, params: corner, constants }
+}
+
 /** Cells count from the bottom left; one without a result is empty */
 export function mapCell({ sim, axes, params, constants }: MapJob): (k: number) => string {
   const ax = axisCore(sim, axes[0], axes[1])

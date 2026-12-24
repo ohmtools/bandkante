@@ -1,4 +1,5 @@
 import { cv, DEFAULTS, type Constants, type Material } from '@/lib/constants'
+import { formatTrim } from '@/lib/format'
 import {
   BIPOLAR_UBE,
   BIPOLAR_UCE,
@@ -212,4 +213,11 @@ export function fieldUnit(sp: ParamSpec): { unit: string; factor: number } {
   if (units[0].label === 'nm') return { unit: 'µm', factor: 1e-4 }
   const u = units.find((x) => x.factor === 1) ?? units[0]
   return { unit: u.label, factor: u.factor }
+}
+
+/** Both ends and the middle of a voltage slider. `sign` −1: the mirrored device (pnp, pFET) */
+export function voltageEnds(sim: Sim, key: string, sign: number, c: Constants, material?: Material): [string, string, string] {
+  const sp = spec(sim, key)
+  const [low, high] = [formatTrim(-sp.fromPos(0, c, material)), formatTrim(sp.fromPos(1, c, material))]
+  return sign < 0 ? [`+${low} V`, '0', `−${high} V`] : [`−${low} V`, '0', `+${high} V`]
 }

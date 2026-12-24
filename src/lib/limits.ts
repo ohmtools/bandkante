@@ -1,6 +1,6 @@
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { MODELS, type Params } from '@/lib/models'
-import { PARAMS, signedPos } from '@/lib/params'
+import { onTrack, PARAMS, signedPos, spec } from '@/lib/params'
 import { allFinite } from '@/lib/physics/numeric'
 import { breakdown } from '@/lib/physics/semiconductor'
 import type { BipolarParams, BipolarState } from '@/lib/sims/bipolar'
@@ -192,4 +192,19 @@ export function sanitize(sim: Sim, p: Params, c: Constants, fallback: Params): P
   const valid = towardZero(sim, on, c) ?? (allowed(sim, fallback, c) ? fallback : on)
   checked.set(p, { sim, c, valid })
   return valid
+}
+
+/** A change by hand: it goes as far as the model allows; `limit` says what stopped it */
+export function changeParams(sim: Sim, params: Params, patch: Params, c: Constants, fallback: Params): { params: Params; limit: Limit | null } {
+  const prev = sanitize(sim, params, c, fallback)
+  const next = restrict(sim, prev, patch, c)
+  const wanted = { ...prev, ...patch }
+  // All of `wanted`: a choice (the material) can also move voltages.
+  const stopped = Object.keys(wanted).some((k) => next[k] !== wanted[k])
+  return { params: next, limit: stopped ? (violatedLimits(sim, wanted, c)[0] ?? null) : null }
+}
+
+/** The marks that the slider of `key` can go to: on its track and within the limits */
+export function reachable<M extends { at: number }>(sim: Sim, key: string, marks: readonly M[], params: Params, c: Constants): M[] {
+  return marks.filter((mark) => onTrack(spec(sim, key), mark.at, c, params.material as Material | undefined) && allowed(sim, { ...params, [key]: mark.at }, c))
 }
