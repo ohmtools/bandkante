@@ -104,10 +104,9 @@ export function ValueField({
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [place, setPlace] = useState({ above: false, right: 0 })
-  const original = useRef(value)
-  const [entry] = useState(liveEntry)
-  // The onCancel of the beginning: a later one would restore what was typed.
-  const cancel = useRef(onCancel)
+  // With the onCancel of the beginning: a later one would restore what was typed.
+  const now = { value, onCancel }
+  const [entry] = useState(liveEntry<typeof now>)
   const input = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLSpanElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -126,20 +125,22 @@ export function ValueField({
   }, [editing, error])
   const fmtShown = (v: number) => formatInput(fromInternal(v))
   const start = () => {
-    original.current = value
-    entry.begin()
-    cancel.current = onCancel
     setText(fmtShown(value))
     setError(null)
     setEditing(true)
   }
-  const restore = () => {
-    if (cancel.current) cancel.current()
-    else onChange(original.current)
+  const close = () => {
+    entry.end()
+    refocus.current = true
+    setEditing(false)
+  }
+  const restore = (before: typeof now) => {
+    if (before.onCancel) before.onCancel()
+    else onChange(before.value)
   }
   const reject = (why: string) => {
     setError(why)
-    entry.typed(null, restore)
+    entry.typed(now, null, restore)
   }
   const apply = (s: string) => {
     setText(s)
@@ -151,7 +152,7 @@ export function ValueField({
     const ok = (allowZero && v === 0) || (v >= min - roundingSlack && v <= max + roundingSlack)
     if (!ok) return reject(m.outOfRange)
     setError(null)
-    entry.typed(() => onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v))), restore)
+    entry.typed(now, () => onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v))), restore)
   }
   const rangeText = () => {
     // Mirrored (pnp, pFET) the ends swap.
@@ -178,19 +179,17 @@ export function ValueField({
           spellCheck={false}
           value={text}
           onChange={(e) => apply(e.target.value)}
-          onBlur={() => setEditing(false)}
+          onBlur={(e) => entry.left(e.currentTarget, () => setEditing(false))}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               // Or the keypress would reach the button that is focused again and reopen the field.
               e.preventDefault()
-              refocus.current = true
-              setEditing(false)
+              close()
             }
             if (e.key === 'Escape') {
               e.stopPropagation()
               entry.cancel(restore)
-              refocus.current = true
-              setEditing(false)
+              close()
             }
           }}
           className={cn(
