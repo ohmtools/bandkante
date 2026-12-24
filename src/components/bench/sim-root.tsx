@@ -372,7 +372,6 @@ export function SimRoot(props: Props) {
     openConstant: props.openConstant,
     mirrored: params.type === 'pnp' || params.type === 'pfet',
   }
-  const marksFor = (k: string): MarkSpec[] => ui.marks(state, constants, k)
   const marksMemo = useMemo(() => {
     const out: Record<string, MarkSpec[]> = {}
     for (const k of ['U', 'T', 'UCE', 'UGS', 'UDS']) out[k] = []
@@ -385,7 +384,6 @@ export function SimRoot(props: Props) {
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, constants])
-  void marksFor
   const sign = (state as { sign?: number }).sign ?? 1
 
   const caseKey = storage ? 'storage' : detected.case

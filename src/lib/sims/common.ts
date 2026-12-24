@@ -1,4 +1,3 @@
-import type { Constants } from '@/lib/constants'
 
 /** x in cm from the left contact, n and p in cm⁻³, energies in eV */
 export type Profiles = {
@@ -29,12 +28,6 @@ export type Zone = {
 }
 
 export type Detected = { case: string; hints: string[] }
-
-export type Model<P, S> = {
-  initial: P
-  evaluate: (p: P, c: Constants, opts?: { profiles?: boolean }) => S
-  detect: (s: S, c: Constants) => Detected
-}
 
 export function emptyProfiles(n: number): Profiles {
   const f = () => new Float64Array(n)
