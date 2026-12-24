@@ -70,6 +70,21 @@ export function fromHash(hash: string, initials: Record<Sim, Record<string, unkn
   return { sim, params: validParams(sim, raw, withChanges(constants), initials[sim]), lens: sp.get('lens'), constants, hasParams }
 }
 
+/**
+ * Returns the hash that is the app's own now. Another one than `own` in the address is a link just pasted: main.tsx is
+ * reloading for it, so it is left alone.
+ */
+export function writeAddress(hash: string, own: string): string {
+  try {
+    if (window.location.hash !== own || hash === own) return own
+    window.history.replaceState(null, '', hash)
+    return window.location.hash
+  } catch {
+    // Too many calls: the next state writes the address.
+    return own
+  }
+}
+
 /** For everything from a link or the storage: an unknown material, for example, would make the model throw */
 export function validParams(sim: Sim, raw: Params, c: Constants, initial: Params): Params {
   const params: Params = { ...initial }

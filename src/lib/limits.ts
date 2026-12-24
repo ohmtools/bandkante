@@ -193,3 +193,13 @@ export function sanitize(sim: Sim, p: Params, c: Constants, fallback: Params): P
   checked.set(p, { sim, c, valid })
   return valid
 }
+
+/** A change by hand: it goes as far as the model allows; `limit` says what stopped it */
+export function changeParams(sim: Sim, params: Params, patch: Params, c: Constants, fallback: Params): { params: Params; limit: Limit | null } {
+  const prev = sanitize(sim, params, c, fallback)
+  const next = restrict(sim, prev, patch, c)
+  const wanted = { ...prev, ...patch }
+  // All of `wanted`: a choice (the material) can also move voltages.
+  const stopped = Object.keys(wanted).some((k) => next[k] !== wanted[k])
+  return { params: next, limit: stopped ? (violatedLimits(sim, wanted, c)[0] ?? null) : null }
+}
