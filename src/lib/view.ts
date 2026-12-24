@@ -1,4 +1,6 @@
-import { dilatedWidth, makeFrame, type DrawnZone, type Frame } from '@/lib/frame'
+import { dilatedWidth, makeFrame, uToX, xToU, type DrawnZone, type Frame } from '@/lib/frame'
+import type { Params } from '@/lib/models'
+import type { Sim } from '@/lib/sims'
 import { bipolarEdges, type BipolarState } from '@/lib/sims/bipolar'
 import type { CrystalState } from '@/lib/sims/crystal'
 import { depletionEdges, glowStrength, type JunctionState } from '@/lib/sims/junction'
@@ -131,4 +133,29 @@ export function mosfetFrame(s: MosfetState): Frame {
     UDS: s.params.UDS,
     UBS: s.params.UBS,
   })
+}
+
+const share = (x: number) => Math.min(1, Math.max(0, x))
+
+/** The cut runs along the channel, between the wells */
+export const cutToU = (cut: number) => WELL + (1 - 2 * WELL) * cut
+export const uToCut = (u: number) => share((u - WELL) / (1 - 2 * WELL))
+
+const junctionLength = (params: Params) => (params.Wp as number) + (params.Wn as number)
+
+/** Where the lamp stands over the device, `null` in one without a lamp */
+export function lampToU(sim: Sim, params: Params, zones: DrawnZone[]): number | null {
+  if (sim === 'junction') return xToU(zones, (params.lamp as number) * junctionLength(params))
+  return sim === 'crystal' ? (params.lamp as number) : null
+}
+
+export const uToLamp = (sim: Sim, params: Params, zones: DrawnZone[], u: number) => share(sim === 'junction' ? uToX(zones, u) / junctionLength(params) : u)
+
+/** Place and wavelength of the light a direct semiconductor gives, as in the picture; while a new device fades in, its own values at once */
+export function shownGlow(s: JunctionState, f: Frame, fading: boolean): { u: number; nm: number; light: 'ir' | 'uv' | 'visible' } | null {
+  const direct = s.params.material === 'GaAs' || s.params.material === 'GaN'
+  const strength = fading ? glowStrength(s) : f.scalars.glow
+  if (!direct || strength < 0.05 || s.params.metal) return null
+  const nm = (fading ? s.lambda : f.scalars.lambda) * 1e7
+  return { u: (f.zones[1].u0 + f.zones[1].u1) / 2, nm, light: nm > 780 ? 'ir' : nm < 380 ? 'uv' : 'visible' }
 }

@@ -28,23 +28,25 @@ import { load, save } from '@/lib/storage'
 import { lensName, m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { formatNumber, formatQuantity, formatReading, formatTrim, formatWithUnits } from '@/lib/format'
-import { uToX, xToU, type Frame } from '@/lib/frame'
+import type { Frame } from '@/lib/frame'
 import { benchLayout, draggedPos, spread, timeWidths, type TimeLevel } from '@/lib/layout'
-import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
-import { fieldUnit, onTrack, spec } from '@/lib/params'
+import { nextProcess, type Settled } from '@/lib/next-process'
+import { densityPerDot, layout as layoutDots, reanchor, settling, type Anchored } from '@/lib/particles'
+import { fieldUnit, spec, voltageEnds } from '@/lib/params'
 import { storedClient } from '@/lib/compute'
-import { Clock, makeProcess, shownFrame, shownScalar, nextStart, type Process } from '@/lib/process'
+import { Clock, makeProcess, showsTransient, shownFrame, shownScalar, storesCharge, type Process } from '@/lib/process'
 import type { TransientStart } from '@/lib/transient'
 import { QUANTITIES } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
-import { glowStrength, type JunctionState } from '@/lib/sims/junction'
-import { nextSlow, type Tempo } from '@/lib/tempo'
+import type { JunctionState } from '@/lib/sims/junction'
+import type { Tempo } from '@/lib/tempo'
 import { firstTabbable } from '@/lib/ohmtools/page-focus'
 import { useMedia, useStep, SHORT_QUERY } from '@/lib/ohmtools/steps'
 import { cn } from '@/lib/utils'
 import { shadowCanvasColor, shadowConstants, type Shadow } from '@/lib/shadows'
-import { JUNCTION_AT, WELL } from '@/lib/view'
-import { allowed } from '@/lib/limits'
+import { cutToU, JUNCTION_AT, lampToU, shownGlow, uToCut, uToLamp, WELL } from '@/lib/view'
+import { reachable } from '@/lib/limits'
+import { DOT_DISTANCE, wireFlow, wirePaths, type WireRoom } from '@/lib/wires'
 import type { Sim } from '@/lib/sims'
 import { badgeFormula, type MarkSpec, type Params, type ShownShadow, type SimUI } from '@/sims/types'
 
@@ -87,18 +89,6 @@ type Props = {
   panels: (r: SimRuntime) => ReactNode
 }
 
-const scaleEnds = (a: number, b: number) => [`−${formatTrim(a)} V`, '0', `+${formatTrim(b)} V`]
-const flipTicks = (t: string[], sign: number) => (sign < 0 ? t.map((s) => (s[0] === '−' ? `+${s.slice(1)}` : s[0] === '+' ? `−${s.slice(1)}` : s)) : t)
-const sourceTicks = (sim: Sim, key: string, p: Params, c: Constants): string[] => {
-  const sp = spec(sim, key)
-  const mat = p.material as Material | undefined
-  return scaleEnds(-sp.fromPos(0, c, mat), sp.fromPos(1, c, mat))
-}
-
-const NO_JOB = 0
-// With reduced motion the clock rests at the end: the current over time shows only while one steps.
-const showsTransient = (p: Process, t: number, reduce: boolean) => p.transient !== null && t < p.duration * (reduce ? 1 : 1.5)
-
 export function SimRoot(props: Props) {
   const { ui, params, setParams, constants, lens } = props
   const sim = ui.sim
@@ -118,9 +108,9 @@ export function SimRoot(props: Props) {
   const proc = useRef<Process>(makeProcess(target, target, 0))
   const prev = useRef<{ state: unknown; params: Params } | null>(null)
   const anchored = useRef<Anchored>(reanchor(null, plan, 0))
-  const settled = useRef({ state, params, constants })
-  const pendingJob = useRef(NO_JOB)
-  const pendingStart = useRef<TransientStart | undefined>(undefined)
+  const settled = useRef<Settled>({ state, params, constants })
+  // The solution being computed; an answer for another one comes too late.
+  const pending = useRef<{ id: number; start: TransientStart | undefined } | null>(null)
   const alive = useRef(true)
   const [processActive, setProcessActive] = useState(false)
   const tempoRef = useRef(props.tempo)
@@ -132,57 +122,27 @@ export function SimRoot(props: Props) {
     prev.current = { state, params }
     anchored.current = reanchor(anchored.current, plan, clock.phase, reduce)
     if (!p) return
-    const before = proc.current
-    const tBefore = clock.t
-    const running = clock.t < proc.current.duration
-    const shown = shownFrame(proc.current, clock.t)
-    const crossfade = ui.newDevice(p.params, params)
-    // The longer main time of before and after, or a change into a state with a short one would jump.
-    const tau = crossfade ? 0 : Math.max(tauMain, ui.tauMain(p.state))
-    let slow = tempoRef.current.slow
-    const tauAuto = crossfade ? tauMain : tau
-    if (tempoRef.current.auto && tauAuto > 0) {
-      const next = nextSlow(slow, tauAuto, running)
-      if (next !== slow) {
-        slow = next
-        props.setTempo({ slow: next })
-      }
+    const to = { state, params, constants }
+    const start = (process: Process, slow: number) => {
+      proc.current = process
+      clock.restart()
+      if (reduce || slow === 1) clock.finish(process.duration)
     }
-    // Until the worker answers the picture stands still: the solution also sets the junction voltage.
-    const stored = crossfade ? undefined : ui.stored
-    const needs = !!stored && stored.needed(settled.current.state, state)
-    proc.current = crossfade
-      ? makeProcess(shown, target, 0.4 / slow, { crossfade: true })
-      : needs
-        ? makeProcess(shown, shown, 0)
-        : makeProcess(shown, target, Math.max(tau, 1e-30))
-    if (crossfade) proc.current.duration = 0.5 / slow
-    clock.restart()
-    if (reduce || slow === 1) clock.finish(proc.current.duration)
-    if (needs && stored) {
-      // It begins at the picture shown, or densities and bands would jump. While a job is waiting (for
-      // p.state), the picture stands where that job was to begin.
-      const waiting = pendingJob.current !== NO_JOB
-      const regions = stored.regions(state)
-      const start = nextStart(before, tBefore, stored.regions(waiting ? p.state : settled.current.state), regions, waiting ? { start: pendingStart.current } : undefined, settled.current.constants === constants)
-      pendingStart.current = start
-      const to = { state, params, constants }
-      const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start }, (tr) => {
-        if (!alive.current || pendingJob.current !== id) return
-        pendingJob.current = NO_JOB
-        pendingStart.current = undefined
-        settled.current = to
-        const now = shownFrame(proc.current, clock.t)
-        proc.current = tr ? makeProcess(now, target, Math.max(tau, 1e-30), { transient: tr, regions }) : makeProcess(now, target, Math.max(tau, 1e-30))
-        clock.restart()
-        if (reduce || tempoRef.current.slow === 1) clock.finish(proc.current.duration)
-      })
-      pendingJob.current = id
-    } else {
-      pendingJob.current = NO_JOB
-      pendingStart.current = undefined
-      settled.current = { state, params, constants }
+    const { process, slow, solve } = nextProcess(ui, { before: proc.current, t: clock.t, from: p, settled: settled.current, waiting: pending.current ?? undefined, to, target, tempo: tempoRef.current })
+    if (slow !== tempoRef.current.slow) props.setTempo({ slow })
+    start(process, slow)
+    if (!solve) {
+      pending.current = null
+      settled.current = to
+      return
     }
+    const id = storedClient.request({ sim, from: settled.current.params, to: params, constants, start: solve.start }, (solution) => {
+      if (!alive.current || pending.current?.id !== id) return
+      pending.current = null
+      settled.current = to
+      start(solve.process(shownFrame(proc.current, clock.t), solution), tempoRef.current.slow)
+    })
+    pending.current = { id, start: solve.start }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
   useEffect(() => {
@@ -204,7 +164,7 @@ export function SimRoot(props: Props) {
 
   const [readhead, setReadhead] = useState<number | null>(null)
   const [hoverU, setHoverU] = useState<number | null>(null)
-  const readU = sim === 'mosfet' ? WELL + (1 - 2 * WELL) * (params.cut as number) : readhead
+  const readU = sim === 'mosfet' ? cutToU(params.cut as number) : readhead
   const showU = sim === 'mosfet' ? readU : (hoverU ?? readhead)
 
   const introSeconds = useRef<number | null>(null)
@@ -246,10 +206,7 @@ export function SimRoot(props: Props) {
     let raf = 0
     let last = 0
     let lastUi = 0
-    // Offsets as a function of the particle clock: summed up, they would drift when stepping back and
-    // forth. A new process sets a new anchor.
-    const wires = new Map<string, { phase0: number; off0: number; v: number }>()
-    let wireProc: Process | null = null
+    const flow = wireFlow()
     let lastPhase = clock.phase
     let shownT = NaN
     let shownProc: Process | null = null
@@ -280,26 +237,12 @@ export function SimRoot(props: Props) {
       // Another window width draws the wires anew, also when nothing moves.
       if (svg && (moved || svg !== shownSvg)) {
         shownSvg = svg
-        const p = proc.current
-        const mainKey = ui.badges[ui.badges.length - 1]?.scalar ?? 'j'
-        const keyOf = (which: string) => (which === 'main' ? mainKey : which)
-        const velocity = (jj: number) => {
-          const a = Math.abs(jj)
-          return a > 1e-12 ? -Math.sign(jj) * (6 + 14 * Math.min(1, Math.log10(a / 1e-12) / 13)) : 0
-        }
-        const fresh = p !== wireProc
-        wireProc = p
+        const main = ui.badges[ui.badges.length - 1]?.scalar ?? 'j'
         for (const el of svg.querySelectorAll<SVGPathElement>('[data-flow]')) {
-          const which = el.dataset.flow as string
-          const jj = shownScalar(p, keyOf(which), clock.t)
-          el.style.opacity = which !== 'none' && Math.abs(jj) > 1e-12 ? '1' : '0'
-          let w = wires.get(which)
-          if (!w || fresh) {
-            const off0 = w ? (w.off0 + w.v * (clock.phase - w.phase0)) % 24 : 0
-            w = { phase0: clock.phase, off0, v: velocity(shownScalar(p, keyOf(which), Math.max(p.duration, 0))) }
-            wires.set(which, w)
-          }
-          el.style.strokeDashoffset = String((w.off0 + w.v * (clock.phase - w.phase0)) % 24)
+          const wire = el.dataset.flow as string
+          const { flowing, offset } = flow(wire, wire === 'main' ? main : wire, proc.current, clock.t, clock.phase)
+          el.style.opacity = flowing ? '1' : '0'
+          el.style.strokeDashoffset = String(offset)
         }
       }
       const active = clock.t < proc.current.duration
@@ -358,8 +301,7 @@ export function SimRoot(props: Props) {
   }, [stepBy, togglePause])
 
   const frameNow = shownFrame(proc.current, clock.t)
-  const storage =
-    sim === 'junction' && !params.metal && proc.current.transient !== null && Number.isFinite(proc.current.transient.ts) && clock.t < proc.current.duration && (params.U as number) < 0
+  const storage = sim === 'junction' && !params.metal && (params.U as number) < 0 && storesCharge(proc.current, clock.t)
   const tr = proc.current.transient
   const trNow = tr && showsTransient(proc.current, clock.t, reduce) ? { times: tr.times, j: tr.j, t: clock.t, ts: tr.ts } : null
   const runtime: SimRuntime = { sim, state, detected, values, frame: target, shadows, processActive, storage, transient: trNow }
@@ -379,8 +321,7 @@ export function SimRoot(props: Props) {
     out.T = ui.marks(state, constants, 'T')
     out.UGS = ui.marks(state, constants, 'UGS')
     const now = (state as { params: Params }).params
-    const mat = now.material as Material | undefined
-    for (const k of Object.keys(out)) out[k] = out[k].filter((mk) => onTrack(spec(sim, k), mk.at, constants, mat) && allowed(sim, { ...now, [k]: mk.at }, constants))
+    for (const k of Object.keys(out)) out[k] = reachable(sim, k, out[k], now, constants)
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, constants])
@@ -429,7 +370,7 @@ export function SimRoot(props: Props) {
         <div key={i} className="rounded-lg border border-ring px-3 py-1">
           <ParamSlider sim={sim} k="UGS" params={params} setParams={setParams} constants={constants} label={m.gateVoltage} marks={marksMemo.UGS} sign={sign} centered />
           <div aria-hidden className="flex justify-between font-mono text-[11px] leading-3 text-muted-foreground">
-            {flipTicks(sourceTicks(sim, 'UGS', params, constants), sign).map((t, j) => (
+            {voltageEnds(sim, 'UGS', sign, constants).map((t, j) => (
               <span key={j}>{t}</span>
             ))}
           </div>
@@ -474,7 +415,7 @@ export function SimRoot(props: Props) {
       plusRight={s.at === 'right'}
       marks={marksMemo[s.key] ?? []}
       sign={sign}
-      ticks={phone ? [] : flipTicks(sourceTicks(sim, s.key, params, constants), sign)}
+      ticks={phone ? [] : voltageEnds(sim, s.key, sign, constants, params.material as Material | undefined)}
       className={cn(
         sourceList.length === 1 ? 'mx-auto w-full max-w-[420px]' : 'w-full max-w-[360px]',
         i === gateAt && 'mx-auto',
@@ -535,21 +476,9 @@ export function SimRoot(props: Props) {
   )
 
   const readout = showU !== null ? ui.readout(state, frameNow, showU, lens) : []
-  const perDotText = (() => {
-    if (lens !== 'densities') return []
-    const best = (kind: 'e' | 'h') => {
-      const most = mostDots(anchored.current, kind, clock.phase)
-      if (!most) return null
-      const { pop, count } = most
-      const mid = (pop.u0 + pop.u1) / 2
-      const field = kind === 'e' ? 'n' : 'p'
-      const i = Math.round(mid * (frameNow.u.length - 1))
-      return frameNow[field][i] / count
-    }
-    const e = best('e')
-    const h = best('h')
-    return [e && m.perDot(m.electronsPer, formatNumber(e)), h && m.perDot(m.holesPer, formatNumber(h))].filter((t): t is string => !!t)
-  })()
+  const perDot = (kind: 'e' | 'h') => (lens === 'densities' ? densityPerDot(anchored.current, kind, clock.phase, frameNow) : null)
+  const [perElectron, perHole] = [perDot('e'), perDot('h')]
+  const perDotText = [perElectron && m.perDot(m.electronsPer, formatNumber(perElectron)), perHole && m.perDot(m.holesPer, formatNumber(perHole))].filter((t): t is string => !!t)
   // MOSFET: the cut is the readhead, so its values always show. No place in the lens stays free for them
   // (the bands move with U_GS, the pFET mirrors them): they stand below it.
   const cutReadout = sim === 'mosfet' && readout.length > 0
@@ -987,13 +916,10 @@ function DeviceOverlay({
   }
   // With the pointer that drags: a second finger or the palm does not count.
   const dragging = useRef<null | { kind: 'read' | 'lamp' | 'cut'; id: number }>(null)
-  const lampU = sim === 'junction' ? xToU(frame.zones, (params.lamp as number) * ((params.Wp as number) + (params.Wn as number))) : sim === 'crystal' ? (params.lamp as number) : null
+  const lampU = lampToU(sim, params, frame.zones)
   const setFromU = (kind: 'read' | 'lamp' | 'cut', u: number) => {
     if (kind === 'read') setReadhead(u)
-    else if (kind === 'lamp') {
-      const lamp = sim === 'junction' ? uToX(frame.zones, u) / ((params.Wp as number) + (params.Wn as number)) : u
-      setParams({ lamp: Math.min(1, Math.max(0, lamp)) })
-    } else setParams({ cut: Math.min(1, Math.max(0, (u - WELL) / (1 - 2 * WELL))) })
+    else setParams(kind === 'lamp' ? { lamp: uToLamp(sim, params, frame.zones, u) } : { cut: uToCut(u) })
   }
   const down = (e: RPointerEvent) => {
     if (e.target !== e.currentTarget || holds(e, dragging.current?.id ?? null) || (e.pointerType === 'mouse' && e.button !== 0)) return
@@ -1144,7 +1070,7 @@ export function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>
 
 function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObject<SVGSVGElement | null>; base: number }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [geo, setGeo] = useState<{ W: number; H: number; dev: [number, number]; src: [number, number]; under: number } | null>(null)
+  const [geo, setGeo] = useState<WireRoom | null>(null)
   useEffect(() => {
     const el = ref.current?.parentElement
     if (!el) return
@@ -1162,44 +1088,15 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
     measure()
     return () => ro.disconnect()
   }, [])
-  const paths: { d: string; flow: string }[] = []
-  if (geo) {
-    const { W, dev, src, under } = geo
-    const yDev = (dev[0] + dev[1]) / 2
-    const ySrc = (src[0] + src[1]) / 2
-    const x0 = 6
-    const x1 = W - 6
-    if (ui.sources.length === 1) {
-      const sw = Math.min(420, W - 32)
-      const sl = (W - sw) / 2
-      paths.push({ d: `M${sl} ${ySrc}H${x0}V${yDev}H16`, flow: 'main' })
-      paths.push({ d: `M${W - 16} ${yDev}H${x1}V${ySrc}H${sl + sw}`, flow: 'main' })
-    } else {
-      // Each wire runs the way its current flows in the npn (nFET): into base and collector, out of the
-      // emitter and split at the node between the two sources (j_E = j_B + j_C).
-      const sw = Math.min(360, (W - 48) / 2)
-      const below = src[1] + 6
-      const node = W / 2
-      const bip = ui.sim === 'bipolar'
-      const bx = bip ? 16 + base * (W - 32) : W / 2
-      const [out, into, main] = bip ? ['jE', 'jB', 'jC'] : ['IS', 'IB', 'ID']
-      paths.push({ d: `M16 ${yDev}H${x0}V${below}H${node}V${ySrc}`, flow: out })
-      paths.push({ d: `M${node} ${ySrc}H${16 + sw}`, flow: into })
-      paths.push({ d: `M${node} ${ySrc}H${W - 16 - sw}`, flow: main })
-      paths.push({ d: `M16 ${ySrc}H${x0 + 7}V${dev[1] + under}H${bx}V${dev[1]}`, flow: into })
-      paths.push({ d: `M${W - 16} ${ySrc}H${x1}V${yDev}H${W - 16}`, flow: main })
-      if (ui.sim === 'mosfet') paths.push({ d: `M${W / 2} ${dev[0] - 12}V${dev[0] + 24}`, flow: 'none' })
-    }
-  }
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0">
       {geo && (
         // The wire of the source runs below the sources, outside the box.
         <svg ref={svgRef} width={geo.W} height={geo.H} className="absolute inset-0 overflow-visible">
-          {paths.map((p, i) => (
+          {wirePaths(geo, ui.sim, ui.sources.length, base).map((p, i) => (
             <g key={i}>
               <path d={p.d} fill="none" stroke="var(--ring)" strokeWidth="1.5" />
-              <path data-flow={p.flow} d={p.d} fill="none" stroke="var(--foreground)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 23" style={{ opacity: 0 }} />
+              <path data-flow={p.flow} d={p.d} fill="none" stroke="var(--foreground)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`1 ${DOT_DISTANCE - 1}`} style={{ opacity: 0 }} />
             </g>
           ))}
         </svg>
@@ -1252,16 +1149,11 @@ function LengthValue({ zone, children }: { zone: { u0: number; u1: number }; chi
 function DeviceExtras({ ui, state, frame, fading }: { ui: SimUI<unknown>; state: unknown; frame: Frame; fading: boolean }) {
   if (ui.sim === 'junction') {
     const s = state as JunctionState
-    const direct = s.params.material === 'GaAs' || s.params.material === 'GaN'
-    // As in the picture, but while a new device fades in, its own values at once.
-    const glow = fading ? glowStrength(s) : frame.scalars.glow
-    if (!direct || glow < 0.05 || s.params.metal) return null
-    const nm = (fading ? s.lambda : frame.scalars.lambda) * 1e7
-    const kind = nm > 780 ? 'ir' : nm < 380 ? 'uv' : 'visible'
-    const u = (frame.zones[1].u0 + frame.zones[1].u1) / 2
+    const glow = shownGlow(s, frame, fading)
+    if (!glow) return null
     return (
-      <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 [@container(height<4rem)]:hidden rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${u * 100}%` }}>
-        <Computed formula="lambda" quantity="lambda" value={s.lambda} className="pointer-events-auto">{m.lightColour(`${formatTrim(Math.round(nm))} nm`, kind)}</Computed>
+      <span className="pointer-events-none absolute bottom-2 -translate-x-1/2 [@container(height<4rem)]:hidden rounded-full border bg-background px-2 py-0.5 font-mono text-xs whitespace-nowrap" style={{ left: `${glow.u * 100}%` }}>
+        <Computed formula="lambda" quantity="lambda" value={s.lambda} className="pointer-events-auto">{m.lightColour(`${formatTrim(Math.round(glow.nm))} nm`, glow.light)}</Computed>
       </span>
     )
   }

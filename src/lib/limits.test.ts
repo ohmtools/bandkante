@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
+import { DEF, DEFAULTS as C, JUNCTION_MATERIALS, withChanges } from '@/lib/constants'
 import { EFFECTS } from '@/lib/effects'
-import { allowed, changeParams, restrict, sanitize, violatedLimits } from '@/lib/limits'
+import { allowed, changeParams, reachable, restrict, sanitize, violatedLimits } from '@/lib/limits'
 import { axisCore, computeMap, FORBIDDEN, NX, NY, stepAxis } from '@/lib/mapgrid'
 import { MODELS, type Params } from '@/lib/models'
 import { spec } from '@/lib/params'
@@ -229,5 +229,14 @@ describe('a change by hand', () => {
     const { params, limit } = change('junction', wide, { material: 'Si' })
     expect(params.U).toBe(spec('junction', 'U').fromPos(1, C, 'Si'))
     expect(limit).toBeNull()
+  })
+})
+
+describe('marks on a slider', () => {
+  it('beyond its track or a limit are left out: pressing one could not take the slider there', () => {
+    const marks = [0.5, 5, 0.9].map((at) => ({ at }))
+    expect(reachable('junction', 'U', marks, JUNCTION_INITIAL, C).map((x) => x.at)).toEqual([0.5, 0.9])
+    const tight = withChanges({ jMax: DEF.jMax.min })
+    expect(reachable('junction', 'U', marks, { ...JUNCTION_INITIAL, ND: 1e18 }, tight).map((x) => x.at)).toEqual([0.5])
   })
 })

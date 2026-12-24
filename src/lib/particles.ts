@@ -523,3 +523,11 @@ export function dotsFor(density: number, area: number, minimum = 1): number {
   const n = Math.max(minimum, Math.min(40, (lg - 8) * 1.6)) * area
   return Math.max(minimum, n)
 }
+
+/** Particles per cm³ that one dot stands for, where most of them are; `null` without any */
+export function densityPerDot(last: Anchored, kind: Kind, phase: number, frame: { u: Float64Array; n: Float64Array; p: Float64Array }): number | null {
+  const most = mostDots(last, kind, phase)
+  if (!most) return null
+  const middle = (most.pop.u0 + most.pop.u1) / 2
+  return frame[kind === 'e' ? 'n' : 'p'][Math.round(middle * (frame.u.length - 1))] / most.count
+}
