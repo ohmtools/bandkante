@@ -13,7 +13,7 @@ import { effectOf, mirroredTexts } from '@/lib/effects'
 import { formatNumber, plainSub } from '@/lib/format'
 import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
 import { mapClient } from '@/lib/compute'
-import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, labelSpots, NX, NY, stepAxis, type AxisCore, type LabelSpot, type MapColor } from '@/lib/mapgrid'
+import { axisCore, CASE_COLORS, cellEdges, FORBIDDEN, HATCHED, labelSpots, NX, NY, stepAxis, type AxisCore, type LabelSpot, type MapColor } from '@/lib/mapgrid'
 import { QUANTITIES, shownQuantity } from '@/lib/quantities'
 import type { Detected } from '@/lib/sims/common'
 import type { Sim } from '@/lib/sims'
@@ -104,10 +104,15 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
     const fills: Record<MapColor, string> = {
       neutral: alpha(pal.ring, 0.22),
       breakdown: alpha(pal.ho, 0.3),
+      'strong breakdown': alpha(pal.ho, 0.45),
       lime: alpha(pal.lime, 0.24),
+      'strong lime': alpha(pal.lime, 0.4),
       teal: alpha(pal.field, 0.26),
+      'strong teal': alpha(pal.field, 0.48),
       violet: alpha(pal.fermi, 0.28),
+      'strong violet': alpha(pal.fermi, 0.45),
       blue: alpha(pal.el, 0.28),
+      'strong blue': alpha(pal.el, 0.45),
     }
     for (let i = 0; i < cells.length; i++) {
       const k = cells[i]
@@ -134,7 +139,7 @@ export function MapPanel({ ui, axes, setAxes, params, setParams, constants, dete
       }
       ctx.fillStyle = fills[CASE_COLORS[sim][k]]
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
-      if (k === 'avalanche') {
+      if (HATCHED.has(k)) {
         ctx.strokeStyle = alpha(pal.ho, 0.5)
         ctx.beginPath()
         ctx.moveTo(x0, y1)

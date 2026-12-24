@@ -11,47 +11,48 @@ export const NY = 33
 
 export const FORBIDDEN = '-'
 
-export type MapColor = 'neutral' | 'breakdown' | 'lime' | 'teal' | 'violet' | 'blue'
+type Hue = 'breakdown' | 'lime' | 'teal' | 'violet' | 'blue'
+export type MapColor = 'neutral' | Hue | `strong ${Hue}`
 
-/** Colours of cases that meet in a map must differ (tests); neutral ones may meet, their names and borders tell them apart */
+/** Neutral is the normal case of each simulation; cases that meet in a map differ, for the red-green blind too unless they hardly ever meet (tests) */
 export const CASE_COLORS: Record<Sim, Record<string, MapColor>> = {
   crystal: {
     exhaustion: 'neutral',
-    ohm: 'neutral',
-    saturation: 'neutral',
     photonWeak: 'lime',
-    compensation: 'lime',
     insulator: 'lime',
-    weakInjection: 'teal',
-    intrinsic: 'teal',
-    strongInjection: 'violet',
+    weakInjection: 'strong lime',
+    saturation: 'teal',
+    intrinsic: 'strong teal',
+    freezeout: 'violet',
+    strongInjection: 'strong violet',
+    ohm: 'strong violet',
     fieldLight: 'blue',
-    freezeout: 'blue',
+    compensation: 'strong blue',
   },
   junction: {
     equilibrium: 'neutral',
-    ideal: 'neutral',
     zener: 'breakdown',
-    zenerAvalanche: 'breakdown',
     avalanche: 'breakdown',
-    thermal: 'breakdown',
-    solar: 'lime',
+    zenerAvalanche: 'strong breakdown',
+    thermal: 'strong breakdown',
     vanish: 'lime',
-    reverse: 'teal',
+    solar: 'strong lime',
+    ideal: 'strong teal',
     photodiode: 'violet',
-    recombination: 'violet',
+    recombination: 'strong violet',
     strong: 'blue',
     schottky: 'blue',
     tunnel: 'blue',
+    reverse: 'strong blue',
   },
   bipolar: {
     active: 'neutral',
-    saturation: 'neutral',
-    equilibrium: 'neutral',
     avalanche: 'breakdown',
     punch: 'breakdown',
-    cutoff: 'violet',
     inverse: 'lime',
+    equilibrium: 'strong teal',
+    cutoff: 'violet',
+    saturation: 'strong blue',
   },
   mosfet: {
     saturation: 'neutral',
@@ -59,9 +60,12 @@ export const CASE_COLORS: Record<Sim, Record<string, MapColor>> = {
     pinch: 'lime',
     swapped: 'teal',
     cutoff: 'violet',
-    triode: 'blue',
+    triode: 'strong blue',
   },
 }
+
+/** Cases with avalanche are hatched as well */
+export const HATCHED: ReadonlySet<string> = new Set(['avalanche', 'zenerAvalanche'])
 
 const UBC_MAP = voltageMap(0.9, 1, 10, 2)
 
@@ -253,13 +257,28 @@ export function fillFromCoarse(cells: string[], known: Uint8Array, nx: number): 
 
 export type MapJob = { sim: Sim; axes: [string, string]; params: Params; constants: Constants }
 
-/** Reports intermediate states, coarse cells first */
-export async function computeMap(job: MapJob, report: (cells: string[], done: boolean) => void, stop: () => boolean, slice = 12): Promise<void> {
-  const { sim, axes, params, constants } = job
+/** Cells count from the bottom left; one without a result is empty */
+export function mapCell({ sim, axes, params, constants }: MapJob): (k: number) => string {
   const ax = axisCore(sim, axes[0], axes[1])
   const ay = axisCore(sim, axes[1], axes[0])
   const mat = params.material as Material | undefined
   const model = MODELS[sim]
+  return (k) => {
+    let p: Params = { ...params }
+    p = ax.set(p, ax.fromPos(((k % NX) + 0.5) / NX, constants, mat))
+    p = ay.set(p, ay.fromPos((Math.floor(k / NX) + 0.5) / NY, constants, mat))
+    try {
+      const st = model.evaluate(p, constants, { quick: true })
+      return limitsOfState(sim, p, st, constants).length ? FORBIDDEN : model.detect(st, constants).case
+    } catch {
+      return ''
+    }
+  }
+}
+
+/** Reports intermediate states, coarse cells first */
+export async function computeMap(job: MapJob, report: (cells: string[], done: boolean) => void, stop: () => boolean, slice = 12): Promise<void> {
+  const cell = mapCell(job)
   const cells: string[] = new Array(NX * NY).fill('')
   const known = new Uint8Array(NX * NY)
   const order = mapOrder(NX, NY)
@@ -268,15 +287,7 @@ export async function computeMap(job: MapJob, report: (cells: string[], done: bo
     const t0 = performance.now()
     while (i < order.length && performance.now() - t0 < slice) {
       const k = order[i]
-      let p: Params = { ...params }
-      p = ax.set(p, ax.fromPos(((k % NX) + 0.5) / NX, constants, mat))
-      p = ay.set(p, ay.fromPos((Math.floor(k / NX) + 0.5) / NY, constants, mat))
-      try {
-        const st = model.evaluate(p, constants, { quick: true })
-        cells[k] = limitsOfState(sim, p, st, constants).length ? FORBIDDEN : model.detect(st, constants).case
-      } catch {
-        cells[k] = ''
-      }
+      cells[k] = cell(k)
       known[k] = 1
       i++
     }

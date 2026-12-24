@@ -298,12 +298,22 @@ page.
   U_CE", symbols only), the map (cases as light areas, each connected area
   labelled where it has most room around the name, horizontally if it fits,
   else vertically, else not at all; a name the point covers moves aside
-  within its area and stays there until it is covered again; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
-  with avalanche hatched; every other case has one fixed colour of four,
-  `kind-wf-border` 24 %, `kind-tu-border` 26 %, `kind-s-border` 28 %,
-  `kind-ue-border` 28 %, chosen so that areas that meet differ), the red point draggable and keyboard operable, the x
-  value as a red pill at the top, "You are here" below. The map uses the same
-  detection as the badge, computed in chunks so the bench stays responsive.
+  within its area and stays there until it is covered again), the red point
+  draggable and keyboard operable, the x value as a red pill at the top, "You
+  are here" below. The map uses the same detection as the badge, computed in
+  chunks so the bench stays responsive.
+  Every case has one fixed colour, and two areas that meet always look
+  different, whatever the axes and the settings: neutral `ring` 22 % only for
+  the normal case (exhaustion, equilibrium at the junction, active-normal,
+  saturation of the MOSFET), breakdown `kind-pr-border` 30 % with avalanche
+  hatched, the others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
+  `kind-s-border` 28 % or `kind-ue-border` 28 %. Where these do not suffice, a
+  case takes the strong shade of one of the five: 45 %, `kind-wf-border` 40 %,
+  `kind-tu-border` 48 %. To the red-green blind violet and blue of the same
+  strength look alike, orange and green as well, and grey and light teal: only
+  cases that hardly ever meet have them, such as compensation and strong
+  injection, field plus light and freeze-out, photodiode and Schottky or tunnel.
+  Names keep at least 7:1 on all of them.
   The area under the point carries the name shown below, also at 0: an axis
   that starts with "none" begins with a strip computed at 0, and the middle
   cell of a voltage axis is computed at 0 V.
