@@ -10,6 +10,23 @@
     {
       "files": ["src/components/ui/**"],
       "rules": { "react/only-export-components": "off" }
+    },
+    {
+      "files": ["src/lib/**"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["react", "react/**", "react-dom", "react-dom/**", "@base-ui/**", "lucide-react", "sonner", "virtual:pwa-register/react", "**/components/**", "**/hooks/**"],
+                "message": "src/lib is plain TypeScript, without React and without the interface: CONVENTIONS.md in ohmtools/design, \"Logic and interface\"."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

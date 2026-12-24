@@ -6,8 +6,9 @@ place there, not here.
 
 ## Rules
 
-- `src/lib/` holds no texts and, but for the design's copies in `ohmtools/`, no React. Interface texts stand
-  in `src/messages.ts` (`en` has the type of `de`), the long lists in `src/texts/`.
+- Logic belongs in `src/lib/`, with a test: no React there but in the design's copies in `ohmtools/` (the
+  linter sees to it), and no texts. Interface texts stand in `src/messages.ts` (`en` has the type of `de`),
+  the long lists in `src/texts/`; what puts texts together is in `src/i18n.ts`.
 - No physical constant stands as a number in an equation: all are in `src/lib/constants.ts`.
 - Only checked values reach the state from a link or storage (`validParams`, `validChanges`,
   `readShadows`).
