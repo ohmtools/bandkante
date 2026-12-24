@@ -101,6 +101,14 @@ function letTabIn(popup: Element | null) {
   }
 }
 
+// Safari does not focus a button that is pressed, but what lies around it, if anything. Not so where
+// the focus is meant to stay in a text while its toolbar is pressed.
+export function pressedUnfocused(): boolean {
+  const last = trail.at(-1);
+  const { activeElement } = document;
+  return last !== undefined && activeElement !== last && activeElement?.contains(last) === true;
+}
+
 const nothingFocused = () =>
   document.activeElement === null || document.activeElement === document.body;
 
