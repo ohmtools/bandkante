@@ -473,7 +473,9 @@ in I_D stands instead.
   17", the speed popover becomes one column. In height, as with a low window:
   the lens goes under 9rem of bench on the phone upright; sideways the
   dimension row under 14rem, the badges under 10.5rem and, with the guide
-  open, the sources under 15rem, so that device and lens stay in the picture.
+  open, the sources under 15rem and last, under 10.25rem, the text of its card,
+  which keeps the row with title and buttons (screen readers still get the
+  text), so that device and lens stay in the picture.
   In a low window from 600px on, the benches of the iPad and the desktop give
   way too (`YIELDS` in `arrangements.tsx`), by the height their rows need (a sum of rem and px):
   first the dimension row, then the badges, then the lens with its tabs, last

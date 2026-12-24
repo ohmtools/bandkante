@@ -240,7 +240,7 @@ export function GuidePanel({
           </Button>
         </div>
       </div>
-      <div ref={textRef} className={compact ? 'relative flex max-h-28 min-h-0 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10' : 'flex flex-col gap-2'} aria-live="polite">
+      <div ref={textRef} className={compact ? 'relative flex max-h-28 min-h-0 flex-col gap-1 overflow-x-hidden overflow-y-auto text-sm compact:max-h-40 short:max-h-10 short:[@container(height<10.25rem)]:sr-only' : 'flex flex-col gap-2'} aria-live="polite">
         <h3 className={compact ? 'flex items-baseline gap-2 font-semibold short:sr-only' : 'flex items-baseline gap-2 text-base font-semibold'}>
           <Sub text={step.title} />
           {step.id && <span className="font-mono text-xs font-normal text-muted-foreground">{step.id}</span>}
@@ -251,7 +251,11 @@ export function GuidePanel({
           {m.guideLook} <Sub text={step.chart ? m.guideLookChart(m.charts[step.chart]) : step.lens ? m.guideLookLens(lensName(step.lens)) : m.guideLookDevice} />
         </p>
         {step.atoms && !compact && <AtomBands />}
-        {step.atoms && compact && <AtomBands small />}
+        {step.atoms && compact && (
+          <div className="short:[@container(height<10.25rem)]:hidden">
+            <AtomBands small />
+          </div>
+        )}
       </div>
       {!compact && (
         <div className="flex flex-wrap gap-2">
