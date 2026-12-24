@@ -1,12 +1,11 @@
 import { Check, ChevronDown, Ghost, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
-import { paramText } from '@/components/bench/controls'
 import { useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
-import { m } from '@/i18n'
+import { m, paramText } from '@/i18n'
 import { sameChanges, type Constants } from '@/lib/constants'
 import { toast } from '@/lib/ohmtools/toast'
 import { PARAMS } from '@/lib/params'

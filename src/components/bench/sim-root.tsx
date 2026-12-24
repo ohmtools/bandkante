@@ -6,7 +6,7 @@ import { Arranged } from '@/components/bench/arrangements'
 import { theDevice, useFocusOfHiddenRows, useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlider, Source, Thermometer, Tile, TimeBar, type SetParam } from '@/components/bench/controls'
 import { holds } from '@/lib/drag'
-import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
+import { BenchContext, Computed, ValueField, type BenchValues } from '@/components/bench/fields'
 import { FocusRelay } from '@/components/bench/focus-relay'
 import { usePieces, type PieceName } from '@/components/bench/pieces'
 import { useSetup, type PopupState } from '@/components/bench/setup'
@@ -25,9 +25,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { drawThought, THOUGHT_DURATION } from '@/lib/draw/device'
 import { load, save } from '@/lib/storage'
-import { m } from '@/i18n'
+import { lensName, m } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
-import { formatNumber, formatTrim, formatWithUnits } from '@/lib/format'
+import { formatNumber, formatQuantity, formatReading, formatTrim, formatWithUnits } from '@/lib/format'
 import { uToX, xToU, type Frame } from '@/lib/frame'
 import { benchLayout, draggedPos, spread, timeWidths, type TimeLevel } from '@/lib/layout'
 import { reanchor, layout as layoutDots, mostDots, settling, type Anchored } from '@/lib/particles'
@@ -553,7 +553,7 @@ export function SimRoot(props: Props) {
   // MOSFET: the cut is the readhead, so its values always show. No place in the lens stays free for them
   // (the bands move with U_GS, the pFET mirrors them): they stand below it.
   const cutReadout = sim === 'mosfet' && readout.length > 0
-  const readoutTexts = readout.map((r) => `${r.q} = ${readValue(r.q, r.v)}`)
+  const readoutTexts = readout.map((r) => `${r.q} = ${formatReading(r.q, r.v)}`)
   const perDotParts = perDotText.map((t) => (
     <span key={t} className="whitespace-nowrap">
       {t}
@@ -735,33 +735,6 @@ function useTimeRow(row: HTMLElement | null): TimeRow {
     return () => ro.disconnect()
   }, [row])
   return fit
-}
-
-function readValue(q: string, v: number): string {
-  if (q === 'n' || q === 'p') return `${formatNumber(v)} cm⁻³`
-  if (q === 'E') return formatWithUnits(v, QUANTITIES.E.units)
-  if (q.startsWith('W_L')) return `${formatNumber(v)} eV`
-  if (q === 'ϱ') return `${formatNumber(v)} A·s/cm³`
-  if (q === 'ψ_s') return `${formatNumber(v)} V`
-  if (q.startsWith('j_')) return formatWithUnits(v, QUANTITIES.j.units)
-  return formatNumber(v)
-}
-
-export function lensName(l: string): string {
-  switch (l) {
-    case 'bands':
-      return m.lensBands
-    case 'field':
-      return m.lensField
-    case 'densities':
-      return m.lensDensities
-    case 'currents':
-      return m.lensCurrents
-    case 'cross':
-      return m.lensCross
-    default:
-      return m.lensAlong
-  }
 }
 
 function IconTip({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
@@ -1126,7 +1099,7 @@ export function Handle({ ui, h, params, setParams, frame }: { ui: SimUI<unknown>
       type="button"
       role="slider"
       aria-label={m.drag(label)}
-      aria-valuetext={fmtQ(v, sp.quantity)}
+      aria-valuetext={formatQuantity(v, sp.quantity)}
       aria-valuenow={Math.round(pos * 100)}
       aria-valuemin={0}
       aria-valuemax={100}

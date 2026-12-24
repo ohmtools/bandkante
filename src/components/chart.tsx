@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { Sub } from '@/components/sub'
-import { formatTrim as formatNumber, plainSub, splitSub } from '@/lib/format'
+import { formatTrim as formatNumber, plainSub, splitSub, superscript } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ChartSpec, Series } from '@/sims/types'
 
@@ -41,11 +41,6 @@ function niceTicks(lo: number, hi: number, n = 4): number[] {
   const out: number[] = []
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v)
   return out
-}
-
-function sup(n: number): string {
-  const map: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
-  return String(n).split('').map((c) => map[c] ?? c).join('')
 }
 
 export type ChartShadow = { spec: ChartSpec; color: string }
@@ -281,6 +276,6 @@ function decadeTicks(lo: number, hi: number): { v: number; text: string }[] {
   const span = hi - lo
   const step = span > 12 ? 4 : span > 6 ? 2 : 1
   const out: { v: number; text: string }[] = []
-  for (let d = Math.ceil(lo / step) * step; d <= hi; d += step) out.push({ v: d, text: `10${sup(d)}` })
+  for (let d = Math.ceil(lo / step) * step; d <= hi; d += step) out.push({ v: d, text: `10${superscript(d)}` })
   return out
 }

@@ -22,7 +22,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useInstallPrompt } from '@/hooks/use-install-prompt'
 import { getLocale, m } from '@/i18n'
 import { modelWarnings } from '@/lib/checks'
-import { DEFAULTS, changed, sameChanges, validChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
+import { changed, sameChanges, validChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
 import { SHORT_QUERY, useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { SIMS, type Sim } from '@/lib/sims'
@@ -35,20 +35,8 @@ import { APP_SLUG } from '@/lib/app'
 import { lastOnly } from '@/lib/last-only'
 import { headerRoom, PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
 import { cn } from '@/lib/utils'
-import { bipolarUI } from '@/sims/bipolar'
-import { crystalUI } from '@/sims/crystal'
-import { junctionUI } from '@/sims/junction'
-import { mosfetUI } from '@/sims/mosfet'
-import type { Params, SimUI } from '@/sims/types'
-
-export const UIS: Record<Sim, SimUI<unknown>> = {
-  crystal: crystalUI as SimUI<unknown>,
-  junction: junctionUI as SimUI<unknown>,
-  bipolar: bipolarUI as SimUI<unknown>,
-  mosfet: mosfetUI as SimUI<unknown>,
-}
-
-const INITIALS = Object.fromEntries(SIMS.map((s) => [s, UIS[s].initial])) as Record<Sim, Params>
+import { INITIALS, UIS } from '@/sims'
+import type { Params } from '@/sims/types'
 
 const notifyLimit = lastOnly()
 
@@ -505,5 +493,3 @@ export default function App() {
     </TooltipProvider>
   )
 }
-
-export { DEFAULTS }

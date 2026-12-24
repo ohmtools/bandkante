@@ -1,7 +1,7 @@
 import { ChevronDown, Gauge, Lamp, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
-import { Computed, fmtQ, ValueField } from '@/components/bench/fields'
+import { Computed, ValueField } from '@/components/bench/fields'
 import { FocusRelay } from '@/components/bench/focus-relay'
 import { Fit } from '@/components/fit'
 import type { PopupState } from '@/components/bench/setup'
@@ -9,24 +9,16 @@ import { Track, type Mark } from '@/components/bench/track'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
-import { m } from '@/i18n'
+import { m, paramText } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
-import { formatNumber, formatPrefixed, formatTrim, formatWithUnits } from '@/lib/format'
+import { formatNumber, formatPrefixed, formatQuantity, formatTrim } from '@/lib/format'
 import type { TimeLevel } from '@/lib/layout'
-import { fieldUnit, spec, type ParamSpec } from '@/lib/params'
+import { fieldUnit, spec } from '@/lib/params'
 import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
-import { nearestStep, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } from '@/lib/tempo'
+import { logPosBetweenSteps, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
 import type { MarkSpec, Params } from '@/sims/types'
-
-export function paramText(sp: ParamSpec, v: number, sign = 1): string {
-  if (sp.kind === 'logOff' && v === 0) return m.none
-  if (sp.key === 'light') return `${formatTrim(Math.round(v * 100))} %`
-  if (sp.key === 'hnu') return `${formatNumber(v)} eV`
-  if (sp.key === 'T') return `${formatTrim(Math.round(v))} K`
-  return formatWithUnits(sign * v, QUANTITIES[sp.quantity].units)
-}
 
 export type SetParam = (patch: Params, opts?: { commit?: boolean }) => void
 
@@ -237,7 +229,7 @@ export function LifetimeTile({ sim, params, setParams, constants, popup }: { sim
       side="right"
       titleHidden
       className="compact:w-72"
-      trigger={<Tile value={<span className="font-mono text-xs">{fmtQ(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={`${fmtQ(tau0, 'tau0')} ${m.lifetime}, ${m.recombinationCentres}`} />}
+      trigger={<Tile value={<span className="font-mono text-xs">{formatQuantity(tau0, 'tau0')}</span>} label={m.lifetime} aria-label={`${formatQuantity(tau0, 'tau0')} ${m.lifetime}, ${m.recombinationCentres}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.recombinationCentres}</span>
@@ -259,7 +251,7 @@ export function ChannelTile({ params, setParams, constants, popup }: { params: P
       side="right"
       titleHidden
       className="compact:w-72"
-      trigger={<Tile value={<span className="block text-center font-mono text-xs whitespace-normal">{NK > 0 ? fmtQ(NK, 'NK') : m.none}</span>} label={<Fit texts={[m.channelDoping, m.channelShort]} className="w-full justify-center justify-items-center" />} aria-label={`${NK > 0 ? fmtQ(NK, 'NK') : m.none} ${m.channelDoping}`} />}
+      trigger={<Tile value={<span className="block text-center font-mono text-xs whitespace-normal">{NK > 0 ? formatQuantity(NK, 'NK') : m.none}</span>} label={<Fit texts={[m.channelDoping, m.channelShort]} className="w-full justify-center justify-items-center" />} aria-label={`${NK > 0 ? formatQuantity(NK, 'NK') : m.none} ${m.channelDoping}`} />}
     >
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{m.channelDoping}</span>
@@ -417,7 +409,7 @@ export function TimeBar({
   const ratio = tempo.slow === 1 ? m.realTime : `1 : ${formatPrefixed(tempo.slow)}`
   const steps = level < 2
   const down = place !== 'bench'
-  const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? fmtQ(realTime, 'tau') : null
+  const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? formatQuantity(realTime, 'tau') : null
   // In a ref: every step renders again, and a timer in the closure could no longer be stopped.
   const timer = useRef(0)
   const stepRef = useRef(onStep)
@@ -489,16 +481,6 @@ export function TimeBar({
   )
 }
 
-function logPosBetweenSteps(steps: readonly number[], v: number) {
-  const n = steps.length - 1
-  for (let i = 0; i < n; i++) {
-    const a = steps[i]
-    const b = steps[i + 1]
-    if ((v - a) * (v - b) <= 0) return (i + Math.log(v / a) / Math.log(b / a)) / n
-  }
-  return steps.indexOf(nearestStep(steps, v)) / n
-}
-
 function SpeedPanel({
   tempo,
   setTempo,
@@ -556,7 +538,7 @@ function SpeedPanel({
             onChange={(p) => setTempo({ slow: slowSteps[Math.round(p * (slowSteps.length - 1))], auto: false })}
           />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground *:whitespace-nowrap">
-            <span>{m.oneSecondHere(fmtQ(realPerSecond, 'tau'))}</span>
+            <span>{m.oneSecondHere(formatQuantity(realPerSecond, 'tau'))}</span>
             <span>{m.processTakes(`${formatNumber(process)} s`)}</span>
           </div>
         </div>
@@ -566,7 +548,7 @@ function SpeedPanel({
             <span className="flex items-center gap-1">
               <ValueField
                 value={tempo.step}
-                display={fmtQ(stepReal, 'tau')}
+                display={formatQuantity(stepReal, 'tau')}
                 label={m.stepSize}
                 min={STEP_SIZES[0]}
                 max={STEP_SIZES[STEP_SIZES.length - 1]}

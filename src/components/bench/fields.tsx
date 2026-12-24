@@ -4,13 +4,12 @@ import { useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
-import { m } from '@/i18n'
+import { formatRef, m } from '@/i18n'
 import { DEF, type Constants } from '@/lib/constants'
-import { parseRef } from '@/lib/effects'
 import { liveEntry } from '@/lib/entry'
-import { formatInput, formatNumber, formatWithUnits, parseNumber, plainSub } from '@/lib/format'
+import { formatInput, formatNumber, formatQuantity, formatWithUnits, parseNumber, plainSub, texNumber } from '@/lib/format'
 import { filledDigits, fillFormula, shownFormula } from '@/lib/formulas'
-import { QUANTITIES, pickUnit, shownQuantity, type QuantityKey } from '@/lib/quantities'
+import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
 
@@ -29,23 +28,6 @@ export function useBenchValues(): BenchValues {
   const v = useContext(BenchContext)
   if (!v) throw new Error('BenchContext is missing')
   return v
-}
-
-export function fmtQ(v: number, q: QuantityKey, digits = 3): string {
-  return formatWithUnits(v, QUANTITIES[q].units, digits)
-}
-
-/** Page references stand in German in `effects.ts`, `formulas.ts` and `constants.ts` ("S. 115", "Zusatz MOS S. 73") */
-export function formatRef(ref: string): string {
-  const r = parseRef(ref)
-  const loc = (s: string) =>
-    s
-      .replaceAll('S.', m.page)
-      .replaceAll('Zusatz Bandlücke', m.supplementGap)
-      .replaceAll('Zusatz MOS', m.supplementMos)
-  if (r.kind === 'beyond') return m.beyond
-  if (r.kind === 'derived') return `${m.derived} ${loc(r.text)}`
-  return loc(r.text)
 }
 
 function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right: number } {
@@ -223,41 +205,6 @@ export function ValueField({
   )
 }
 
-export function texNumber(v: number, units?: readonly { label: string; factor: number }[], digits = 3): string {
-  if (!Number.isFinite(v)) return '\\infty'
-  const u = units ? pickUnit(units, v) : { label: '', factor: 1 }
-  const x = v / u.factor
-  const dec = '{,}'
-  let s: string
-  const a = Math.abs(x)
-  if (x === 0) s = '0'
-  else if (a >= 1e-3 && a < 1e5) {
-    const [int, frac] = String(Number(x.toPrecision(digits))).split('.')
-    s = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (frac ? dec + frac : '')
-  }
-  else {
-    let e = Math.floor(Math.log10(a))
-    let mant = Number((x / 10 ** e).toPrecision(digits))
-    if (Math.abs(mant) >= 10) {
-      mant = Number((mant / 10).toPrecision(digits))
-      e += 1
-    }
-    s = `${String(mant).replace('.', dec)} \\cdot 10^{${e}}`
-  }
-  return s + (u.label ? `\\,\\mathrm{${texUnit(u.label)}}` : '')
-}
-
-const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'
-
-function texUnit(label: string): string {
-  return label
-    .replaceAll('µ', '\\mu ')
-    .replaceAll('Ω', '\\Omega ')
-    .replaceAll('·', '\\cdot ')
-    .replaceAll('%', '\\%')
-    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => `^{${[...run].map((c) => '0123456789-'[SUPER.indexOf(c)]).join('')}}`)
-}
-
 function varInfo(key: string, ctx: BenchValues) {
   const cdef = DEF[key] ?? DEF[`${key}_${ctx.material}`] ?? (key === 'epsox' ? DEF.epsr_SiO2 : undefined)
   if (cdef) {
@@ -320,7 +267,7 @@ export function Computed({
   const f = shownFormula(formula, ctx.mirrored)
   const shownQ = shownQuantity(quantity, ctx.mirrored)
   const name = m.quantityNames[shownQ] ?? quantity
-  const text = children ?? fmtQ(value, quantity)
+  const text = children ?? formatQuantity(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
   const digits = filledDigits(f, { ...ctx.constants, ...ctx.values }, result)
   const sub = fillFormula(f, (k) => {
@@ -344,7 +291,7 @@ export function Computed({
         <button
           ref={trigger}
           type="button"
-          aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${fmtQ(value, quantity)}, ${name}` : `${name}: ${fmtQ(value, quantity)}`}
+          aria-label={children ? `${plainSub(QUANTITIES[shownQ]?.text ?? quantity)} = ${formatQuantity(value, quantity)}, ${name}` : `${name}: ${formatQuantity(value, quantity)}`}
           className={cn('cursor-pointer border-b border-dotted border-ring font-mono leading-5 whitespace-nowrap', className)}
         >
           {text}
@@ -363,7 +310,7 @@ export function Computed({
         </div>
         <div className="flex items-baseline justify-between gap-2 border-t pt-2">
           <span className="text-xs text-muted-foreground">{m.result}</span>
-          <span className="font-mono font-medium">{fmtQ(result, quantity)}</span>
+          <span className="font-mono font-medium">{formatQuantity(result, quantity)}</span>
         </div>
         <div>
           <div className="mb-1 text-xs text-muted-foreground">{m.legend}</div>

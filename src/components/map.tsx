@@ -3,10 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 
 import { Fit } from '@/components/fit'
 import { Sub } from '@/components/sub'
-import { formatRef } from '@/components/bench/fields'
-import { paramText } from '@/components/bench/controls'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
-import { effectText, m } from '@/i18n'
+import { effectText, formatRef, m, paramText } from '@/i18n'
 import type { Constants, Material } from '@/lib/constants'
 import { readPalette, alpha } from '@/lib/draw/common'
 import { effectOf, mirroredTexts } from '@/lib/effects'

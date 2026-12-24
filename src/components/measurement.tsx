@@ -2,12 +2,12 @@ import { ChevronDown } from 'lucide-react'
 import { useMemo } from 'react'
 
 import { Sub } from '@/components/sub'
-import { Computed, formatRef } from '@/components/bench/fields'
+import { Computed } from '@/components/bench/fields'
 import { Chart } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { effectText, m } from '@/i18n'
-import { formatNumber, plainSub } from '@/lib/format'
+import { effectText, formatRef, formatShare, m } from '@/i18n'
+import { plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf, mirroredTexts, shownHints } from '@/lib/effects'
 import { shownRecombination } from '@/lib/plans'
@@ -138,14 +138,6 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
       })}
     </div>
   )
-}
-
-export function formatShare(x: number): string {
-  if (x <= 0) return '0'
-  if (x >= 0.05) return `${Math.round(x * 100)} %`
-  const denom = 10 ** Math.ceil(-Math.log10(x) + 1)
-  const k = Math.round(x * denom)
-  return m.nIn(String(k), formatNumber(denom))
 }
 
 export function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {

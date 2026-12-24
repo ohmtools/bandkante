@@ -1,11 +1,10 @@
-import { fmtQ } from '@/components/bench/fields'
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
 import { cv, type Constants } from '@/lib/constants'
 import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
 import { fermiDistance, frameAt, shownDensity, type Frame } from '@/lib/frame'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, formatQuantity } from '@/lib/format'
 import { emitterFormula } from '@/lib/formulas'
 import { bipolarPlan, injection, shownRecombination } from '@/lib/plans'
 import { BIPOLAR_UBE, BIPOLAR_UCE } from '@/lib/sims/common'
@@ -257,8 +256,8 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         series,
         point: { x: prm.UCE, y: show(s.j.C) },
         scaleToggle: true,
-        guides: early ? [{ x: -s.Uea, text: `U_ea = ${fmtQ(s.Uea, 'Uea')}` }] : [],
-        description: m.chartDescription(name, `U_CE = ${fmtQ(sg * prm.UCE, 'UCE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}${Number.isFinite(s.Uea) ? `, U_ea = ${fmtQ(s.Uea, 'Uea')}` : ''}`),
+        guides: early ? [{ x: -s.Uea, text: `U_ea = ${formatQuantity(s.Uea, 'Uea')}` }] : [],
+        description: m.chartDescription(name, `U_CE = ${formatQuantity(sg * prm.UCE, 'UCE')}, j_C = ${formatQuantity(sg * s.j.C, 'jC')}${Number.isFinite(s.Uea) ? `, U_ea = ${formatQuantity(s.Uea, 'Uea')}` : ''}`),
       }
     }
     case 'transfer': {
@@ -286,7 +285,7 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         ],
         point: { x: BIPOLAR_UBE.toS(prm.UBE), y: log ? Math.abs(s.j.C) : s.j.C },
         scaleToggle: true,
-        description: m.chartDescription(name, `U_BE = ${fmtQ(sg * prm.UBE, 'UBE')}, j_C = ${fmtQ(sg * s.j.C, 'jC')}, j_B = ${fmtQ(sg * s.j.B, 'jB')}`),
+        description: m.chartDescription(name, `U_BE = ${formatQuantity(sg * prm.UBE, 'UBE')}, j_C = ${formatQuantity(sg * s.j.C, 'jC')}, j_B = ${formatQuantity(sg * s.j.B, 'jB')}`),
       }
     }
     case 'betaIc': {
@@ -332,12 +331,12 @@ function bipolarChart(key: string, s: BipolarState, prm: BipolarParams, c: Const
         series: [{ x: xs, y: ys, color: 'fg', width: 2 }],
         guides: gain
           ? [
-              { x: s.fbeta, text: `f_β = ${fmtQ(s.fbeta, 'fbeta')}`, bottom: true },
-              { x: s.fT, text: `f_T = ${fmtQ(s.fT, 'fT')}`, bottom: true },
+              { x: s.fbeta, text: `f_β = ${formatQuantity(s.fbeta, 'fbeta')}`, bottom: true },
+              { x: s.fT, text: `f_T = ${formatQuantity(s.fT, 'fT')}`, bottom: true },
             ]
           : [],
         note: gain ? undefined : noGain(s),
-        description: m.chartDescription(name, gain ? `β₀ = ${formatNumber(b0)}, f_β = ${fmtQ(s.fbeta, 'fbeta')}, f_T = ${fmtQ(s.fT, 'fT')}` : noGain(s)),
+        description: m.chartDescription(name, gain ? `β₀ = ${formatNumber(b0)}, f_β = ${formatQuantity(s.fbeta, 'fbeta')}, f_T = ${formatQuantity(s.fT, 'fT')}` : noGain(s)),
       }
     }
   }

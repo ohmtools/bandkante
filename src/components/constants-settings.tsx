@@ -5,14 +5,12 @@ import { Sub } from '@/components/sub'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
-import { m } from '@/i18n'
+import { formatRef, m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
 import { DEFS, GROUPS, MATERIALS, MOBILITY_ORDER, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
 import { liveEntry } from '@/lib/entry'
 import { formatTrim, parseNumber, plainSub, unitBesideInput } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { formatRef } from '@/components/bench/fields'
-
 
 function shown(d: ConstDef, v: number): string {
   return formatTrim(v / d.scale, 6)
