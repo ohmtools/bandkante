@@ -1,9 +1,9 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { comeAnewAbove, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
+import { comeAnewAbove, overPopup, popupOpen, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
-import { focusTrail } from "@/lib/ohmtools/page-focus";
+import { focusTrail, focusTrailSince } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
 import { currentStep, useStep, type Step } from "@/lib/ohmtools/steps";
 
@@ -14,22 +14,24 @@ export type Opening = {
   turned: boolean;
   // Asked as an element goes: open still, another one takes its place.
   turning?: () => boolean;
-  // The app's own `Suspense` has hidden it while open, or what lies under it: Base UI then no
-  // longer knows where the focus belongs.
+  // The app's own `Suspense` has hidden it while open, or what lies under it, or it shows another
+  // panel: Base UI then no longer knows where the focus belongs.
   hidden?: boolean;
 };
 
-type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step };
+type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step; shows?: string };
 
-const openingFrom = (state: OpeningState) => ({
-  ...state,
-  turning: () => state.open && state.step !== currentStep(),
-});
+// `turning` holds these two alone: the whole state would keep every one before it.
+const openingFrom = (state: OpeningState) => {
+  const { open, step } = state;
+  return { ...state, turning: () => open && step !== currentStep() };
+};
 
-export function useOpening(open: boolean): Opening {
+// `shows` tells the panels apart that one container shows in turn: each has its own opener.
+export function useOpening(open: boolean, shows?: string): Opening {
   const step = useStep();
   const [last, setLast] = useState(() =>
-    openingFrom({ open: false, step, order: 0, focusBefore: [], turned: false }),
+    openingFrom({ open: false, step, shows, order: 0, focusBefore: [], turned: false }),
   );
   let next = last;
   if (last.open !== open) {
@@ -38,6 +40,7 @@ export function useOpening(open: boolean): Opening {
         ? {
             open,
             step,
+            shows,
             order: nextOpening(),
             focusBefore: focusTrail(),
             turned: false,
@@ -46,6 +49,12 @@ export function useOpening(open: boolean): Opening {
         : { ...last, open },
     );
   } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
+  else if (last.shows !== shows)
+    next = openingFrom({
+      ...last,
+      shows,
+      ...(open && { hidden: true, focusBefore: focusTrailSince(last.focusBefore) }),
+    });
   if (next !== last) setLast(next);
   const { order } = next;
   const markHidden = useEffectEvent(() => setLast(openingFrom({ ...next, hidden: true })));
@@ -87,6 +96,20 @@ export function useInTurn(open: boolean, { order }: Opening, place: unknown): bo
   const comeAnew = useEffectEvent(() => setShown(null));
   useEffect(() => (open ? whileOpen(order, () => comeAnew()) : undefined), [open, order]);
   return !waits;
+}
+
+export function usePopupOpen(open: boolean, { order }: Opening) {
+  useLayoutEffect(() => (open ? popupOpen(order) : undefined), [open, order]);
+}
+
+// Known once what closes in the same moment has closed. Stays the same while it is open, whatever
+// closes under it: another element would show it.
+export function useOverPopup(open: boolean, { order }: Opening): { known: boolean; over: boolean } {
+  const [at, setAt] = useState({ order: 0, over: false });
+  useLayoutEffect(() => {
+    if (open && at.order !== order) setAt({ order, over: overPopup(order) });
+  }, [open, order, at.order]);
+  return { known: at.order === order, over: at.over };
 }
 
 export function useBack(

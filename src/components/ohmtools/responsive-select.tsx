@@ -16,6 +16,7 @@ import {
   useTriggerInSight,
   type PopupActions,
 } from "@/components/ohmtools/phone-drawer";
+import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn } from "@/lib/ohmtools/use-back";
 
@@ -43,6 +44,7 @@ export function ResponsiveSelect<Value extends string>({
   const narrow = useStep() === "narrow";
   const [shown, setShown, opening] = useOpenState();
   const inTurn = useInTurn(shown, opening, narrow);
+  const finalFocus = focusAfter(opening);
   const actions = useRef<PopupActions>(null);
   // Closed by a turn, which takes its list away, Base UI would never finish closing it.
   useLayoutEffect(() => {
@@ -77,7 +79,14 @@ export function ResponsiveSelect<Value extends string>({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         {!narrow && inTurn && (
-          <SelectContent aria-label={title}>
+          // Its list stays in the page once open, under a dialog that a turn has built anew.
+          <SelectContent
+            key={opening.order}
+            aria-label={title}
+            // Over its field it is placed once only, while the dialog built anew still grows.
+            alignItemWithTrigger={!opening.turned}
+            finalFocus={finalFocus}
+          >
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -93,6 +102,7 @@ export function ResponsiveSelect<Value extends string>({
           dismiss="close"
           title={title}
           initialFocus={items.some((item) => item.value === value) ? chosen : undefined}
+          finalFocus={finalFocus}
           className="gap-2"
         >
           <ul className="-mx-2 flex flex-col">

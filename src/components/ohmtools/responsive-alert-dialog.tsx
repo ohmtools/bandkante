@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-alert-dialog.tsx (copied by `ohmtools-design add`, do not edit)
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   AlertDialogCancel,
   AlertDialogContent,
@@ -11,9 +11,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
-import { focusAfter } from "@/lib/ohmtools/page-focus";
+import { focusAfter, focusInSight } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
+import { useInTurn, useOpening, usePopupOpen } from "@/lib/ohmtools/use-back";
 
 export function ResponsiveAlertDialog({
   open,
@@ -44,7 +44,9 @@ export function ResponsiveAlertDialog({
   const opening = useOpening(open);
   const inTurn = useInTurn(open, opening, narrow);
   const finalFocus = focusAfter(opening);
+  const popup = useRef<HTMLDivElement>(null);
   usePopupBack(open, dismiss, onOpenChange, opening);
+  usePopupOpen(open, opening);
   const actOnce = () => {
     if (open) onAction();
   };
@@ -81,7 +83,12 @@ export function ResponsiveAlertDialog({
   }
   return (
     <Dialog open={open} onOpenChange={dismissible(dismiss, onOpenChange)}>
-      <AlertDialogContent role="alertdialog" finalFocus={finalFocus}>
+      <AlertDialogContent
+        ref={popup}
+        role="alertdialog"
+        initialFocus={(openedBy) => focusInSight(popup.current, openedBy)}
+        finalFocus={finalFocus}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}

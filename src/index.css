@@ -5,6 +5,11 @@
   font-style: italic;
 }
 
+/* On the glass of a popup `warning` is darker; a shadow has the colour of its curve there too. */
+:root {
+  --shadow-amber: var(--warning);
+}
+
 /* Safari scrolls the page by finger or trackpad as soon as anything overhangs by a pixel. */
 @layer base {
   html,

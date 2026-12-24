@@ -215,10 +215,14 @@
   /* Tints of the foreground show on the glass in both modes. */
   --border: color-mix(in oklab, var(--foreground) 12%, transparent);
   --input: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --secondary: color-mix(in oklab, var(--foreground) 12%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
   --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
   --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
   --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
+  &:where(:not(.dark *)) {
+    --warning: color-mix(in oklab, #b45309 85%, var(--foreground));
+  }
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;
 }
 

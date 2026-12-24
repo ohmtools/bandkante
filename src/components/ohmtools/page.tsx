@@ -1,12 +1,19 @@
 // ohmtools/design: shadcn/src/components/ohmtools/page.tsx (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { goesBack } from "@/lib/ohmtools/page-focus";
 import type { Opening } from "@/lib/ohmtools/use-back";
 
-// What lies over the page, a page opened later too, keeps the focus when a turned phone shows the
-// page anew.
-const POPUP = "[role=dialog], [role=alertdialog]";
+// Keeps the focus when a turned phone shows the page under it anew. Else it may be closing: a menu
+// whose item has opened the page.
+const POPUP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
 
 export function Page({
   title,
@@ -30,14 +37,19 @@ export function Page({
 }) {
   const page = useRef<HTMLElement>(null);
   const { turned = false, order = 0 } = opening ?? {};
-  useLayoutEffect(() => {
+  const takeFocus = useEffectEvent(() => {
     const { activeElement } = document;
     if (page.current?.contains(activeElement)) return;
     const other = activeElement?.closest<HTMLElement>("[data-opening]");
-    const above = activeElement?.closest(POPUP) || Number(other?.dataset.opening) > order;
-    if (turned && above) return;
+    const popup = activeElement?.closest(POPUP) ?? null;
+    const pageAbove =
+      (order > 0 && Number(other?.dataset.opening) > order) ||
+      page.current?.parentElement?.contains(popup);
+    if (pageAbove || (turned && popup)) return;
     (initialFocus?.current ?? page.current)?.focus();
-  }, [initialFocus, turned, order]);
+  });
+  // As it appears or shows another view: a turn leaves the focus of a page that stays where it is.
+  useLayoutEffect(() => takeFocus(), [initialFocus]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!page.current || !goesBack(event, page.current)) return;

@@ -37,6 +37,10 @@ export function Area({
 
   const keep = useKept(open);
   const kept = sections.find((one) => one.key === keep.at);
+  // The dialog shows its first section unasked: it counts as chosen once the person works in it.
+  const chosen = () => {
+    if (kept && kept.key !== section) onSectionChange?.(kept.key);
+  };
   const container = wide
     ? inTurn && (
         <SettingsDialog
@@ -70,9 +74,11 @@ export function Area({
     <>
       {container}
       <Kept keep={keep} frame={`${wide} ${inTurn}`} scrim={wide ? "dimmed" : undefined}>
-        <SettingsSectionBody key={keep.at} page={!wide}>
-          {kept?.content}
-        </SettingsSectionBody>
+        <div className="contents" onFocus={chosen} onClickCapture={chosen}>
+          <SettingsSectionBody key={keep.at} page={!wide}>
+            {kept?.content}
+          </SettingsSectionBody>
+        </div>
       </Kept>
     </>
   );

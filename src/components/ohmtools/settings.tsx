@@ -57,7 +57,7 @@ export function SettingsDialog({
   useEffect(() => {
     if (open && wasOpen.current) current.current?.focus();
     wasOpen.current = open;
-  }, [open, at]);
+  }, [open, key]);
 
   return (
     <Dialog
@@ -130,10 +130,13 @@ export function SettingsPage({
   }) {
   const [key, setKey] = useState<string | null>(at ?? null);
   const [last, setLast] = useState(key);
+  // Of the page it comes with alone: a section shown later is not there because of a turn.
+  const [turned, setTurned] = useState(opening?.turned ?? false);
   const [seen, setSeen] = useState(at);
   if (seen !== at) {
     setSeen(at);
     setKey(at ?? null);
+    setTurned(false);
     if (at) setLast(at);
   }
   const lastRow = useRef<HTMLButtonElement>(null);
@@ -141,10 +144,12 @@ export function SettingsPage({
   const go = (next: string | null) =>
     transition(next === null ? "back" : "forward", () => {
       setKey(next);
+      setTurned(false);
       if (next !== null) setLast(next);
       onSectionChange?.(next ?? undefined);
     });
   useBack(section !== undefined, "sub", () => go(null), opening);
+  const shown = opening && { ...opening, turned };
 
   if (!section) {
     return (
@@ -153,7 +158,7 @@ export function SettingsPage({
         title={title}
         onBack={onClose}
         backLabel={backLabel}
-        opening={opening}
+        opening={shown}
         initialFocus={lastRow}
       >
         <nav
@@ -193,7 +198,7 @@ export function SettingsPage({
       title={section.label}
       onBack={() => go(null)}
       backLabel={backLabel}
-      opening={opening}
+      opening={shown}
     >
       <SectionHere page keep={keep} section={section} />
     </Page>
