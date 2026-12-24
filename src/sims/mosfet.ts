@@ -1,5 +1,6 @@
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, type Constants } from '@/lib/constants'
 import { drawMos } from '@/lib/draw/device'
 import { drawAlong, drawCross } from '@/lib/draw/lens'
@@ -21,7 +22,7 @@ import {
 import { mosfetFrame, WELL } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as MosfetParams
 // From the shown frame, so that voltages and temperature glide with the clock.

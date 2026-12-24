@@ -1,4 +1,5 @@
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, MATERIALS, type Constants } from '@/lib/constants'
 import { drawBar } from '@/lib/draw/device'
 import { drawBands, drawDensities, drawOccupancy } from '@/lib/draw/lens'
@@ -19,7 +20,7 @@ import {
 import { crystalFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as CrystalParams
 

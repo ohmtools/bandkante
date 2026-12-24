@@ -7,6 +7,7 @@ import { Chart } from '@/components/chart'
 import { Popup, PopupItem } from '@/components/ohmtools/popup'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { effectText, formatRef, formatShare, m } from '@/i18n'
+import { curveUntil } from '@/lib/chart'
 import { plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf, mirroredTexts, shownHints } from '@/lib/effects'
@@ -141,22 +142,11 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
 }
 
 export function TransientChart({ tr }: { tr: { times: Float64Array; j: Float64Array; t: number; ts: number } }) {
-  const n = tr.times.length
-  const xs: number[] = []
-  const ys: number[] = []
-  // Every sample: the storage time can be shorter than a hundredth of the process.
-  for (let i = 0; i < n; i++) {
-    if (tr.times[i] > tr.t) break
-    xs.push(tr.times[i] * 1e6)
-    ys.push(tr.j[i])
-  }
-  const all = Array.from(tr.j)
-  // where charge was stored, the forward current at the start would flatten everything after it
-  const top = Number.isFinite(tr.ts) ? Math.max(3 * Math.abs(Math.min(...all)), all[n - 1]) : Infinity
+  const { x, y, end, min, max } = curveUntil(tr)
   const spec = {
-    x: { label: `${m.axis.time} t in µs`, min: 0, max: tr.times[n - 1] * 1e6 },
-    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: Math.min(0, ...all) * 1.05, max: Math.max(0, ...all.map((v) => Math.min(v, top))) * 1.05 },
-    series: [{ x: xs, y: ys, color: 'fg' as const, width: 2 }],
+    x: { label: `${m.axis.time} t in µs`, min: 0, max: end * 1e6 },
+    y: { label: `${m.axis.currentDensity} j in A/cm²`, min: min * 1.05, max: max * 1.05 },
+    series: [{ x: x.map((t) => t * 1e6), y, color: 'fg' as const, width: 2 }],
     guides: Number.isFinite(tr.ts) ? [{ x: tr.ts * 1e6, text: 't_s' }] : [],
     description: m.charts.current,
   }

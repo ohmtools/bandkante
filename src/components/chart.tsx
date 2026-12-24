@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { Sub } from '@/components/sub'
-import { formatTrim as formatNumber, plainSub, splitSub, superscript } from '@/lib/format'
+import { chartLayout, onAxisOf, type ChartShadow, type ChartSpec, type Series } from '@/lib/chart'
+import { plainSub, splitSub } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { ChartSpec, Series } from '@/sims/types'
 
 const COLORS: Record<Series['color'], string> = {
   fg: 'var(--foreground)',
@@ -32,28 +32,7 @@ function SvgSub({ text }: { text: string }) {
   )
 }
 
-function niceTicks(lo: number, hi: number, n = 4): number[] {
-  const span = hi - lo
-  if (!(span > 0) || !Number.isFinite(span)) return Number.isFinite(lo) ? [lo] : []
-  const raw = span / n
-  const mag = 10 ** Math.floor(Math.log10(raw))
-  const step = [1, 2, 5, 10].map((k) => k * mag).find((s) => s >= raw) ?? raw
-  const out: number[] = []
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v)
-  return out
-}
-
-export type ChartShadow = { spec: ChartSpec; color: string }
-
-function onAxisOf(spec: ChartSpec, sh: ChartShadow): ChartShadow {
-  const [to, from] = [spec.x.map, sh.spec.x.map]
-  if (!to || !from || (to.min === from.min && to.max === from.max)) return sh
-  const move = (x: number) => to.toAxis(from.toU(x))
-  const { series, point } = sh.spec
-  return { ...sh, spec: { ...sh.spec, series: series.map((s) => ({ ...s, x: s.x.map(move) })), point: point && { ...point, x: move(point.x) } } }
-}
-
-export function Chart({ spec, shadows: ownShadows = [], height = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
+export function Chart({ spec, shadows: ownShadows = [], height: H = 190, className }: { spec: ChartSpec; shadows?: readonly ChartShadow[]; height?: number; className?: string }) {
   const shadows = ownShadows.map((sh) => onAxisOf(spec, sh))
   const clipId = 'clip' + useId().replace(/:/g, '')
   const box = useRef<HTMLDivElement>(null)
@@ -66,137 +45,48 @@ export function Chart({ spec, shadows: ownShadows = [], height = 190, className 
     setW(el.clientWidth)
     return () => ro.disconnect()
   }, [])
-  let padL = 44
-  const padR = 8
-  const padT = 22
-  const padB = 38
-  const H = height
-  const xs = spec.series.flatMap((s) => s.x)
-  const ys = spec.series.flatMap((s) => s.y).filter((v) => Number.isFinite(v))
-  const xLog = !!spec.x.log
-  const yLog = !!spec.y.log
-  const tx = (v: number) => (xLog ? Math.log10(Math.max(v, 1e-300)) : v)
-  const ty = (v: number) => (yLog ? Math.log10(Math.max(Math.abs(v), 1e-300)) : v)
-  let x0 = spec.x.min ?? (xs.length ? Math.min(...xs) : 0)
-  let x1 = spec.x.max ?? (xs.length ? Math.max(...xs) : 1)
-  let y0 = spec.y.min ?? (ys.length ? Math.min(...ys) : 0)
-  let y1 = spec.y.max ?? (ys.length ? Math.max(...ys) : 1)
-  if (spec.point && !(yLog && spec.point.y <= 0)) {
-    y0 = Math.min(y0, spec.point.y)
-    y1 = Math.max(y1, spec.point.y)
-  }
-  if (spec.bars) {
-    x0 = 0
-    x1 = spec.bars.length
-    y0 = spec.y.min ?? 0
-    y1 = spec.y.max ?? Math.max(...spec.bars.map((b) => b.v)) * 1.1
-  }
-  let X0 = tx(x0)
-  let X1 = tx(x1)
-  let Y0 = ty(y0)
-  let Y1 = ty(y1)
-  if (yLog) {
-    Y0 = Math.floor(Math.max(Y0, Y1 - 16))
-    Y1 = Math.ceil(Y1)
-  } else if (spec.y.min === undefined || spec.y.max === undefined) {
-    const pad = (Y1 - Y0) * 0.06 || 1
-    if (spec.y.min === undefined) Y0 -= Y0 === 0 ? 0 : pad
-    if (spec.y.max === undefined) Y1 += pad
-    if (Y0 > 0 && !yLog && spec.y.min === undefined) Y0 = Math.min(0, Y0)
-  }
-  // Relative: currents around 10⁻²⁰ A have a curve, too.
-  const flat = (a: number, b: number) => !(b - a > 1e-9 * Math.max(Math.abs(a), Math.abs(b)))
-  if (flat(X0, X1)) X1 = X0 + (xLog ? 1 : Math.abs(X0) || 1)
-  if (flat(Y0, Y1)) Y1 = Y0 + (yLog ? 1 : Math.abs(Y0) || 1)
-  const px = (v: number) => padL + ((tx(v) - X0) / (X1 - X0)) * (W - padL - padR)
-  const py = (v: number) => padT + (1 - (ty(v) - Y0) / (Y1 - Y0)) * (H - padT - padB)
-  const path = (s: Series) => {
-    let d = ''
-    let pen = false
-    for (let i = 0; i < s.x.length; i++) {
-      const vx = s.x[i]
-      const vy = s.y[i]
-      if (!Number.isFinite(vy) || (yLog && vy <= 0)) {
-        pen = false
-        continue
-      }
-      const X = px(vx)
-      // SVG cannot take arbitrary numbers. Clamped far outside, not at the edge, where the curve would go
-      // on as a horizontal line.
-      const Y = Math.min(9 * H, Math.max(-9 * H, py(vy)))
-      d += `${pen ? 'L' : 'M'}${X.toFixed(1)} ${Y.toFixed(1)}`
-      pen = true
-    }
-    return d
-  }
-  const xTicks = spec.x.ticks ?? (xLog ? decadeTicks(X0, X1) : niceTicks(X0, X1).map((v) => ({ v, text: formatNumber(v) })))
-  const yTicks = yLog ? decadeTicks(Y0, Y1) : niceTicks(Y0, Y1).map((v) => ({ v, text: formatNumber(v) }))
-  // −2·10⁻²⁰ is wider than the margin: 6.6 px per character (mono, 11 px).
-  if (!yLog) padL = Math.max(padL, ...yTicks.map((t) => 6.6 * t.text.length + 4))
-  const zeroY = !yLog && Y0 < 0 && Y1 > 0 ? py(0) : null
-  const zeroX = !xLog && X0 < 0 && X1 > 0 && !spec.bars ? px(0) : null
-  // Outside the axes (f_T of a slow transistor) a guide would cross the numbers: it becomes text below the chart.
-  const allGuides = (spec.guides ?? []).filter((g) => Number.isFinite(g.x ?? g.y))
-  const within = (g: { x?: number }) => g.x === undefined || (tx(g.x) >= X0 && tx(g.x) <= X1)
-  const guides = allGuides.filter(within)
-  const outside = allGuides.filter((g) => !within(g))
-  // Only the curves in view: one may end at the limits at once or lie outside the axis.
-  const legend = spec.series.filter((s) => {
-    const v = s.y.filter((y) => Number.isFinite(y) && !(yLog && y <= 0)).map(ty)
-    return s.label && v.length > 1 && Math.min(...v) <= Y1 && Math.max(...v) >= Y0
-  })
+  const { left, right, top, bottom, xTicks, yTicks, zeroX, zeroY, path, bars, guides, outside, point, shadowPoint, legend } = chartLayout(spec, W, H)
   return (
     <div ref={box} className={cn('relative w-full', className)}>
       <svg width={W} height={H} role="img" aria-label={plainSub(spec.description)} className="block overflow-visible">
         {yTicks.map((t, i) => (
           <g key={`y${i}`}>
-            <line x1={padL} x2={W - padR} y1={py(yLog ? 10 ** t.v : t.v)} y2={py(yLog ? 10 ** t.v : t.v)} stroke="var(--grid)" />
-            <text x={padL - 4} y={py(yLog ? 10 ** t.v : t.v) + 4} textAnchor="end" className="fill-[var(--hour)] font-mono text-[11px]">
+            <line x1={left} x2={right} y1={t.at} y2={t.at} stroke="var(--grid)" />
+            <text x={left - 4} y={t.at + 4} textAnchor="end" className="fill-[var(--hour)] font-mono text-[11px]">
               {t.text}
             </text>
           </g>
         ))}
-        {!spec.bars &&
-          xTicks.map((t, i) => {
-            const X = xLog ? px(10 ** t.v) : px(t.v)
-            return (
-              <g key={`x${i}`}>
-                <line x1={X} x2={X} y1={padT} y2={H - padB} stroke="var(--grid)" />
-                <text x={X} y={H - padB + 14} textAnchor="middle" className="fill-[var(--hour)] font-mono text-[11px]">
-                  {t.text}
-                </text>
-              </g>
-            )
-          })}
-        {zeroY !== null && <line x1={padL} x2={W - padR} y1={zeroY} y2={zeroY} stroke="var(--ring)" />}
-        {zeroX !== null && <line x1={zeroX} x2={zeroX} y1={padT} y2={H - padB} stroke="var(--ring)" />}
-        <text x={W - padR} y={H - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">
+        {xTicks.map((t, i) => (
+          <g key={`x${i}`}>
+            <line x1={t.at} x2={t.at} y1={top} y2={bottom} stroke="var(--grid)" />
+            <text x={t.at} y={bottom + 14} textAnchor="middle" className="fill-[var(--hour)] font-mono text-[11px]">
+              {t.text}
+            </text>
+          </g>
+        ))}
+        {zeroY !== null && <line x1={left} x2={right} y1={zeroY} y2={zeroY} stroke="var(--ring)" />}
+        {zeroX !== null && <line x1={zeroX} x2={zeroX} y1={top} y2={bottom} stroke="var(--ring)" />}
+        <text x={right} y={H - 4} textAnchor="end" className="fill-[var(--muted-foreground)] text-[11px]">
           <SvgSub text={spec.x.label} />
         </text>
         <text x={0} y={11} className="fill-[var(--muted-foreground)] text-[11px]">
           <SvgSub text={spec.y.label} />
         </text>
-        {spec.bars?.map((b, i) => {
-          const bw = (W - padL - padR) / spec.bars!.length
-          const X = padL + i * bw + bw * 0.2
-          const Y = py(b.v)
-          return (
-            <g key={b.label}>
-              <rect x={X} y={Y} width={bw * 0.6} height={H - padB - Y} rx={3} fill={b.highlight ? 'var(--accent-red)' : COLORS[b.color]} opacity={b.highlight ? 1 : 0.55} />
-              <text x={X + bw * 0.3} y={H - padB + 14} textAnchor="middle" className="fill-[var(--foreground)] text-[11px]">
-                {b.label}
-              </text>
-            </g>
-          )
-        })}
-        {guides.map((g, i) => {
-          const [x1, x2] = g.x === undefined ? [padL, W - padR] : [px(g.x), px(g.x)]
-          const [y1, y2] = g.y === undefined ? [padT, H - padB] : [py(g.y), py(g.y)]
-          return <line key={i} x1={x1} x2={x2} y1={y1} y2={y2} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
-        })}
+        {bars.map((b) => (
+          <g key={b.label}>
+            <rect x={b.x} y={b.y} width={b.width} height={bottom - b.y} rx={3} fill={b.highlight ? 'var(--accent-red)' : COLORS[b.color]} opacity={b.highlight ? 1 : 0.55} />
+            <text x={b.x + b.width / 2} y={bottom + 14} textAnchor="middle" className="fill-[var(--foreground)] text-[11px]">
+              {b.label}
+            </text>
+          </g>
+        ))}
+        {guides.map((g, i) => (
+          <line key={i} {...g.line} stroke="var(--kind-s-border)" strokeDasharray="4 3" />
+        ))}
         <clipPath id={clipId}>
           {/* 1.5 px more, so a line on the edge keeps its full width. */}
-          <rect x={padL - 1.5} y={padT - 1.5} width={Math.max(0, W - padL - padR + 3)} height={Math.max(0, H - padT - padB + 3)} />
+          <rect x={left - 1.5} y={top - 1.5} width={Math.max(0, right - left + 3)} height={Math.max(0, bottom - top + 3)} />
         </clipPath>
         <g clipPath={`url(#${clipId})`}>
           {shadows.map((sh, k) => (
@@ -208,49 +98,35 @@ export function Chart({ spec, shadows: ownShadows = [], height = 190, className 
           ))}
         </g>
         {/* Not clipped: a point on the edge stays whole. */}
-        {shadows.map(({ spec: { point }, color }, k) => {
-          if (!point || (yLog && point.y <= 0)) return null
-          const [cx, cy] = [px(point.x), py(point.y)]
-          return cx > padL - 1 && cx < W - padR + 1 && cy > padT - 1 && cy < H - padB + 1 && <circle key={k} cx={cx} cy={cy} r={4.5} fill={color} />
+        {shadows.map(({ spec, color }, k) => {
+          const at = shadowPoint(spec.point)
+          return at && <circle key={k} cx={at.x} cy={at.y} r={4.5} fill={color} />
         })}
         <g clipPath={`url(#${clipId})`}>
           {spec.series.map((s, i) => (
             <path key={i} d={path(s)} fill="none" stroke={COLORS[s.color]} strokeWidth={s.width ?? 1.5} strokeDasharray={s.dashed ? '4 3' : undefined} strokeLinejoin="round" />
           ))}
         </g>
-        {guides.map((g, i) => {
-          const w = 6.6 * plainSub(g.text).length
-          const X = g.x === undefined ? padL : px(g.x)
-          const end = g.x !== undefined && (g.bottom ? X - padL > w + 8 : X > W * 0.6)
-          // At the bottom it stands right of the line, or at the far left across it, if it would else reach
-          // under the end of the falling curve.
-          const start = !g.bottom ? Math.min(X + 4, W - w) : X + 4 + w <= padL + 0.88 * (W - padL - padR) ? X + 4 : padL + 4
-          return (
-            <text
-              key={i}
-              x={end ? X - 4 : start}
-              // Horizontal lines have their text at the left, where the bars are low.
-              y={g.y !== undefined ? py(g.y) - 4 : g.bottom ? H - padB - 10 - (guides.length - 1 - i) * 16 : padT + 10 + i * 16}
-              textAnchor={end ? 'end' : 'start'}
-              paintOrder="stroke"
-              strokeWidth={4}
-              strokeLinejoin="round"
-              className={cn('fill-[var(--muted-foreground)] stroke-[var(--card)] text-[11px] forced-colors:stroke-[Canvas]', g.x !== undefined && 'font-mono')}
-            >
-              <SvgSub text={g.text} />
-            </text>
-          )
-        })}
-        {spec.point && Number.isFinite(spec.point.x) && Number.isFinite(spec.point.y) && (() => {
-          const belowLogAxis = yLog && (spec.point.y <= 0 || ty(spec.point.y) < Y0)
-          const cy = belowLogAxis ? H - padB : py(spec.point.y)
-          return (
-            <g>
-              <line x1={px(spec.point.x)} x2={px(spec.point.x)} y1={cy} y2={zeroY ?? H - padB} stroke="var(--accent-red)" strokeDasharray="2 3" />
-              <circle cx={px(spec.point.x)} cy={cy} r={5.5} fill="var(--accent-red)" stroke="var(--card)" strokeWidth={2} />
-            </g>
-          )
-        })()}
+        {guides.map((g, i) => (
+          <text
+            key={i}
+            x={g.label.x}
+            y={g.label.y}
+            textAnchor={g.label.end ? 'end' : 'start'}
+            paintOrder="stroke"
+            strokeWidth={4}
+            strokeLinejoin="round"
+            className={cn('fill-[var(--muted-foreground)] stroke-[var(--card)] text-[11px] forced-colors:stroke-[Canvas]', g.x !== undefined && 'font-mono')}
+          >
+            <SvgSub text={g.text} />
+          </text>
+        ))}
+        {point && (
+          <g>
+            <line x1={point.x} x2={point.x} y1={point.y} y2={point.foot} stroke="var(--accent-red)" strokeDasharray="2 3" />
+            <circle cx={point.x} cy={point.y} r={5.5} fill="var(--accent-red)" stroke="var(--card)" strokeWidth={2} />
+          </g>
+        )}
       </svg>
       {outside.length > 0 && (
         <p className="mt-1 text-xs text-muted-foreground">
@@ -270,12 +146,4 @@ export function Chart({ spec, shadows: ownShadows = [], height = 190, className 
       )}
     </div>
   )
-}
-
-function decadeTicks(lo: number, hi: number): { v: number; text: string }[] {
-  const span = hi - lo
-  const step = span > 12 ? 4 : span > 6 ? 2 : 1
-  const out: { v: number; text: string }[] = []
-  for (let d = Math.ceil(lo / step) * step; d <= hi; d += step) out.push({ v: d, text: `10${superscript(d)}` })
-  return out
 }

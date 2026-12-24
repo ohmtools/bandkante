@@ -1,5 +1,6 @@
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, type Constants } from '@/lib/constants'
 import { diffusionAtFrequency } from '@/lib/physics/devices'
 import { drawBar } from '@/lib/draw/device'
@@ -12,7 +13,7 @@ import { junctionU } from '@/lib/sims/common'
 import { detectJunction, evaluateJunction, glowStrength, JUNCTION_INITIAL, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
 import { junctionFrame, JUNCTION_AT } from '@/lib/view'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as JunctionParams
 

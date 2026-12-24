@@ -1,5 +1,6 @@
 import { within } from '@/lib/limits'
 import { m } from '@/i18n'
+import type { ChartSpec } from '@/lib/chart'
 import { cv, type Constants } from '@/lib/constants'
 import { ARROW_HEIGHT, drawBar } from '@/lib/draw/device'
 import { drawBands, drawCurrents, drawDensities, drawField } from '@/lib/draw/lens'
@@ -12,7 +13,7 @@ import { BIPOLAR_INITIAL, detectBipolar, evaluateBipolar, type BipolarParams, ty
 import { bipolarFrame } from '@/lib/view'
 import { voltageTicks } from '@/sims/junction'
 import { FIELD_ROWS, FIELD_SCALE, lensAxes } from '@/sims/axes'
-import type { ChartSpec, Params, SimUI } from '@/sims/types'
+import type { Params, SimUI } from '@/sims/types'
 
 const P = (p: Params) => p as unknown as BipolarParams
 
