@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { freeSpot, type Box } from '@/components/bench/free-spot'
+import { freeSpot, type Box } from '@/lib/free-spot'
 
 // The transistor on phones as measured there, in px: the 44px handles at the emitter, the base and the
 // collector, the name of the effect above the base.

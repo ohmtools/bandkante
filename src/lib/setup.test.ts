@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { opened, popupOpened, turned, type Setup } from '@/components/bench/setup'
+import { opened, popupOpened, turned, type Setup } from '@/lib/setup'
 
 const ON_BENCH: Setup = { behind: false, open: false, popup: null }
 
