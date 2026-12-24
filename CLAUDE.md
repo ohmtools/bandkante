@@ -32,8 +32,10 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run lint && npm test && npm run build
+npm run lint && npm test && npm run build && npm run test:e2e
 ```
+
+`test:e2e` drives the built app in Chromium (`e2e/`): a new flow gets a test there.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194, 1194 × 834, 1440 and
 1920 px, German and English, light and dark; also with the keyboard alone and with `prefers-reduced-

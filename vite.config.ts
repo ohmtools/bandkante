@@ -96,6 +96,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    include: ['src/**/*.test.{ts,tsx}'],
     // Catches a hang, not a busy machine: the tests count work, not time.
     testTimeout: 60_000,
   },
