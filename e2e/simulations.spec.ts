@@ -62,6 +62,25 @@ test('what does not fit the range is not taken, and Esc brings the value back', 
   await expect(app.computed('Stromdichte')).toHaveText('0 A/cm²')
 })
 
+test('keys there and back return to a typed value, also after a key that had nowhere left to go', async ({ app }) => {
+  await app.open()
+  await app.setup(async () => {
+    const [slider, value] = [app.slider('Licht'), app.value('Licht')]
+    await slider.press('End')
+    await expect(value).toHaveText('100 %')
+    await slider.press('ArrowRight')
+    // Shown rounded, like the step after it; the one before is 33 %.
+    await app.type('Licht', '33,5')
+    await expect(value).toHaveText('34 %')
+    await slider.press('ArrowRight')
+    await expect(slider).toHaveAttribute('aria-valuetext', '34 %')
+    await slider.press('ArrowLeft')
+    await expect(value).toHaveText('34 %')
+    await slider.press('ArrowLeft')
+    await expect(value).toHaveText('33 %')
+  })
+})
+
 test('a mark moves the slider to where an effect begins', async ({ app }) => {
   await app.open()
   await app.press(app.button('Beginn der idealen Steigung: Regler dorthin setzen'))

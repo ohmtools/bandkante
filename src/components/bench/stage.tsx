@@ -23,13 +23,14 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx || size.current.W === 0) return
-    pal.current ??= readPalette()
+    const palette = pal.current ?? readPalette()
+    pal.current = palette
     const { W, H, dpr } = size.current
     // In device pixels: rounded, the canvas can be half a pixel larger than W·dpr.
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, cv.width, cv.height)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    drawRef.current(ctx, W, H, pal.current)
+    drawRef.current(ctx, W, H, palette)
   })
   useLayoutEffect(() => {
     const b = boxEl
@@ -86,7 +87,7 @@ export function useCanvas(draw: (ctx: CanvasRenderingContext2D, W: number, H: nu
 }
 
 export function CanvasBox({
-  c,
+  c: { box, canvas },
   label,
   className,
   children,
@@ -97,8 +98,8 @@ export function CanvasBox({
   children?: ReactNode
 }) {
   return (
-    <div ref={c.box} className={cn('relative min-h-0 w-full', className)}>
-      <canvas ref={c.canvas} role="img" aria-label={label} className="absolute inset-0 block size-full select-none" />
+    <div ref={box} className={cn('relative min-h-0 w-full', className)}>
+      <canvas ref={canvas} role="img" aria-label={label} className="absolute inset-0 block size-full select-none" />
       {children}
     </div>
   )

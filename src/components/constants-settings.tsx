@@ -147,6 +147,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
   const row = useRef<HTMLDivElement>(null)
   const [entry] = useState(liveEntry<number>)
   const [errorId, warningId] = [useId(), useId()]
+  const describedBy = [...(error ? [errorId] : []), ...(warning ? [warningId] : [])]
   const showValue = () => {
     setTyped(null)
     setError(null)
@@ -172,7 +173,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             aria-label={plainSub(name)}
             aria-invalid={error !== null}
             // The keyboard lifts the page by it too (keepFieldsAboveKeyboard).
-            aria-describedby={[error && errorId, warning && warningId].filter(Boolean).join(' ') || undefined}
+            aria-describedby={describedBy.join(' ') || undefined}
             inputMode="text"
             autoComplete="off"
             autoCapitalize="off"

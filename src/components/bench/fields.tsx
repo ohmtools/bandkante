@@ -55,6 +55,8 @@ function boxPlace(input: HTMLElement, box: HTMLElement): { above: boolean; right
   return { above: f.bottom + 4 + h > clip.bottom && f.top - 4 - h >= clip.top, right: f.right - w - x }
 }
 
+const unchanged = (v: number) => v
+
 export function ValueField({
   value,
   display,
@@ -64,8 +66,8 @@ export function ValueField({
   allowZero = false,
   onChange,
   onCancel,
-  toInternal = (v) => v,
-  fromInternal = (v) => v,
+  toInternal = unchanged,
+  fromInternal = unchanged,
   unit,
   className,
 }: {
