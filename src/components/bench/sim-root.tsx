@@ -8,7 +8,7 @@ import { Badge, ChannelTile, LampControl, LifetimeTile, MaterialTile, ParamSlide
 import { holds } from '@/components/bench/drag'
 import { BenchContext, Computed, fmtQ, ValueField, type BenchValues } from '@/components/bench/fields'
 import { FocusRelay } from '@/components/bench/focus-relay'
-import { usePieces } from '@/components/bench/pieces'
+import { usePieces, type PieceName } from '@/components/bench/pieces'
 import { useSetup, type PopupState } from '@/components/bench/setup'
 import { createPortal } from 'react-dom'
 import { ShadowControl } from '@/components/bench/shadows'
@@ -1175,17 +1175,17 @@ function Wires({ ui, svgRef, base }: { ui: SimUI<unknown>; svgRef: React.RefObje
   useEffect(() => {
     const el = ref.current?.parentElement
     if (!el) return
+    const row = (name: PieceName) => el.querySelector(`[data-row=${name}]`) as Element
     const measure = () => {
       const r = el.getBoundingClientRect()
-      // The rows of the wide bench in SimRoot.
-      const [, , deviceRow, dimsRow, , , , sourceRow] = Array.from<Element | undefined>(el.children)
-      const dev = deviceRow?.getBoundingClientRect()
-      const src = sourceRow?.getBoundingClientRect()
-      if (!dev || !src) return
-      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top], under: dimsRow?.clientHeight ? 12 : 6 })
+      const dev = row('device').getBoundingClientRect()
+      const src = row('sources').getBoundingClientRect()
+      setGeo({ W: r.width, H: r.height, dev: [dev.top - r.top, dev.bottom - r.top], src: [src.top - r.top, src.bottom - r.top], under: row('dimensions').clientHeight ? 12 : 6 })
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    // The rows share the height of the section among them, also when that stays the same.
+    ro.observe(row('device'))
     measure()
     return () => ro.disconnect()
   }, [])

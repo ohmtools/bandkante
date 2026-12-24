@@ -36,6 +36,7 @@ export function Arranged({ layout, ...rest }: Arrangement & { layout: BenchLayou
   }
 }
 
+// `data-row`: what the wires connect.
 function Wide({ here, timeInHeader, badges, sources, headCols, wires }: Arrangement) {
   const manyBadges = badges > 2
   // A wide window, until App has set the slot in the header.
@@ -52,8 +53,8 @@ function Wide({ here, timeInHeader, badges, sources, headCols, wires }: Arrangem
         <div data-setup className={cn('grid h-18 shrink-0 items-start gap-4 px-4', headCols)}>
           {here.head}
         </div>
-        <div className="relative min-h-[96px] flex-[200] px-4">{here.device}</div>
-        <div className={cn('h-9 shrink-0 px-4', YIELDS.wide.dims)}>{here.dimensions}</div>
+        <div data-row="device" className="relative min-h-[96px] flex-[200] px-4">{here.device}</div>
+        <div data-row="dimensions" className={cn('h-9 shrink-0 px-4', YIELDS.wide.dims)}>{here.dimensions}</div>
         <div className={cn('shrink-0 px-4', YIELDS.wide.lens)}>{here.lensRow}</div>
         <div className={cn('min-h-[112px] flex-[250] px-4', YIELDS.wide.lens)}>{here.lens}</div>
         <div className={cn('shrink-0 px-4', YIELDS.wide.badges)}>
@@ -62,7 +63,7 @@ function Wide({ here, timeInHeader, badges, sources, headCols, wires }: Arrangem
             {timeHere && <div className={cn('absolute left-1/2 -translate-x-1/2', manyBadges ? 'top-8' : 'top-0')}>{here.time}</div>}
           </div>
         </div>
-        <div className={cn('flex shrink-0 gap-4 px-4', sources > 1 ? 'justify-between' : 'justify-center')}>{here.sources}</div>
+        <div data-row="sources" className={cn('flex shrink-0 gap-4 px-4', sources > 1 ? 'justify-between' : 'justify-center')}>{here.sources}</div>
       </section>
     </div>
   )
