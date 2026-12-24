@@ -17,6 +17,9 @@ How the parts work together. What the app looks like is in `DESIGN.md`.
 - `SimRoot` (`components/bench/`) computes and builds the pieces of the bench, `arrangements.tsx` places the
   same pieces on every step (why: `usePieces`). What a turn would still lose is kept by `setup.ts` (the open
   popup), `FocusRelay` and `bench-focus.ts` (the focus).
+- The React Compiler keeps what a component computed until its props or state change. So nothing that changes
+  by itself (clock, process, refs, the DOM) is read while rendering, but in `SimRoot`, which says `'use no memo'`
+  and hands its children only finished values; and no effect counts on a render that changes nothing.
 
 ## Adding something
 

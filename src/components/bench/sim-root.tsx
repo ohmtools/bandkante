@@ -90,6 +90,8 @@ type Props = {
 }
 
 export function SimRoot(props: Props) {
+  // Reads clock, process and dots while rendering, whenever the tick asks for it: cached, they would stand still.
+  'use no memo'
   const { ui, params, setParams, constants, lens } = props
   const sim = ui.sim
   const reduce = useReducedMotion()
