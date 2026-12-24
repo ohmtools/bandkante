@@ -10,12 +10,12 @@ export type ShadowColor = (typeof SHADOW_COLORS)[number]
 
 export const MAX_SHADOWS = 6
 
-/** CSS variable (design token) */
+/** CSS variable (design token, or one of `src/index.css`) */
 export const SHADOW_VAR: Record<ShadowColor, string> = {
   grey: 'ring',
   teal: 'kind-tu-border',
   lime: 'kind-wf-border',
-  amber: 'warning',
+  amber: 'shadow-amber',
   violet: 'kind-s-border',
   blue: 'kind-ue-border',
   orange: 'kind-pr-border',

@@ -2,7 +2,13 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { bringIntoSight, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import {
+  bringIntoSight,
+  focusTakenAway,
+  onePopupPerEsc,
+  returnFocus,
+  unlessFocused,
+} from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
@@ -80,6 +86,15 @@ export function useTriggerInSight(
   useLayoutEffect(() => {
     if (placed) show();
   }, [placed, step]);
+}
+
+// A turn builds the trigger anew. While its popup is open, the focus is that one's.
+export function useTriggerFocus(id: string, narrow: boolean, shown: boolean) {
+  const keepFocus = useEffectEvent(() => {
+    const trigger = focusTakenAway();
+    if (!shown && trigger?.getAttribute("data-trigger") === id) returnFocus([trigger]);
+  });
+  useLayoutEffect(() => keepFocus(), [narrow]);
 }
 
 type DrawerParts = {

@@ -12,7 +12,7 @@ import {
 } from "@/components/ohmtools/phone-drawer";
 import { focusAfter, unlessFocused } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
+import { useInTurn, useOpening, usePopupOpen } from "@/lib/ohmtools/use-back";
 
 type EditorProps = {
   open: boolean;
@@ -43,6 +43,7 @@ export function KeptEditor({
   const inTurn = useInTurn(open, opening, narrow);
   const popup = useRef<HTMLDivElement>(null);
   usePopupBack(open, "close", onOpenChange, opening);
+  usePopupOpen(open, opening);
   const actions = useRef<PopupActions>(null);
   // Closed as its popup changes, Base UI would never finish closing it.
   useLayoutEffect(() => {

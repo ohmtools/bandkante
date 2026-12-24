@@ -32,16 +32,16 @@ import {
   unlessFocused,
 } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
+import { useInTurn, useOpening, useOverPopup, usePopupOpen } from "@/lib/ohmtools/use-back";
 
 export function ResponsiveDialog({
-  open,
+  open: asked,
   onOpenChange,
   onCancel,
   title,
   description,
   footer,
-  page = false,
+  page: long = false,
   closeLabel = "Close",
   backLabel = "Back",
   initialFocus,
@@ -62,14 +62,19 @@ export function ResponsiveDialog({
   children?: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  const opening = useOpening(asked);
+  const { known, over } = useOverPopup(asked, opening);
+  const open = asked && (known || !long);
+  // The shell's page would lie under the popup's drawer.
+  const page = long && !over;
   const paged = narrow && page;
   const dismiss = onCancel ?? "block";
   const cancel = onCancel && (() => leave(onCancel, onOpenChange));
-  const opening = useOpening(open);
   const slot = usePageSlot(open && paged, cancel, opening);
   const onPage = paged && slot !== null;
   const inTurn = useInTurn(open && !onPage, opening, narrow);
   usePopupBack(open && !paged, dismiss, onOpenChange, opening);
+  usePopupOpen(open && !page, opening);
   const popup = useRef<HTMLDivElement>(null);
   const keep = useKept(open);
   const place = <KeptHere keep={keep} />;

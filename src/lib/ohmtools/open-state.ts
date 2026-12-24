@@ -35,6 +35,15 @@ export function usePanels<Key extends string>({
   }, [room]);
   const asked = () => latest.current.slice(-room);
 
+  // Two columns built at once would stand as the app lists them, not as they were opened: the newer
+  // one comes when the older one stands, before the browser paints. The first render has no sidebar.
+  const [stood, setStood] = useState<readonly Key[] | null>(null);
+  const first = stood === null;
+  useLayoutEffect(() => {
+    if (room === 2) setStood(first ? [] : keys);
+  }, [room, first, keys]);
+  const comes = (key: Key) => key === open[0] || (!!stood?.includes(open[0]) && stood[0] !== key);
+
   const set = (next: readonly Key[], how?: Change) => {
     const open = asked();
     const same = next.length === open.length && next.every((key, i) => key === open[i]);
@@ -60,7 +69,7 @@ export function usePanels<Key extends string>({
     );
   return {
     open,
-    isOpen: (key) => open.includes(key),
+    isOpen: (key) => open.includes(key) && comes(key),
     show,
     hide,
     toggle: (key, how) => (asked().includes(key) ? hide(key, how) : show(key, how)),

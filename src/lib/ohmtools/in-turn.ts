@@ -19,6 +19,17 @@ export function comeAnewAbove(order: number) {
   for (const one of open) if (one.order > order) one.comeAnew();
 }
 
+let popups: number[] = [];
+
+export function popupOpen(order: number): () => void {
+  popups.push(order);
+  return () => {
+    popups = popups.filter((other) => other !== order);
+  };
+}
+
+export const overPopup = (order: number) => popups.some((other) => other < order);
+
 // Base UI hides from screen readers what is there as a modal opens. Popups a turned phone
 // shows anew all at once would hide each other, so they come one by one, the lowest first.
 export function showInTurn(order: number, show: Waiting["show"]): () => void {

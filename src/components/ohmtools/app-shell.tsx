@@ -24,10 +24,12 @@ import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
 
+type OpenPage = Pick<Opening, "order" | "focusBefore">;
+
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  // The `Opening` of the page opened last, 0 without one.
-  lastPage: number;
+  // The page opened last.
+  lastPage?: OpenPage;
   addPage: (opening: Omit<Opening, "turned">) => (closed: boolean) => void;
 };
 
@@ -58,11 +60,14 @@ function useAddedPage(
   useEffect(() => {
     stepBefore.current = step;
   }, [step]);
+  return opening ?? own;
 }
 
-export function usePage(active: boolean, onBack?: () => void, opening?: Opening) {
-  useAddedPage(active, useShell().addPage, opening);
-  useBack(active && onBack !== undefined, "page", onBack, opening);
+// `Page` needs what it returns: it tells which of several pages lies on top.
+export function usePage(active: boolean, onBack?: () => void, opening?: Opening): Opening {
+  const shown = useAddedPage(active, useShell().addPage, opening);
+  useBack(active && onBack !== undefined, "page", onBack, shown);
+  return shown;
 }
 
 // `null` outside an `AppShell` (a popup on an error screen): the caller falls
@@ -76,6 +81,14 @@ export function usePageSlot(
   useAddedPage(active, shell?.addPage, opening);
   useBack(active, "dialog", onBack, opening);
   return shell?.slots.page ?? null;
+}
+
+function cover(slot: HTMLElement | undefined) {
+  const top = coverPages(slot);
+  publishBarHeight();
+  // Of two pages a turn builds anew the lower one may have taken the focus.
+  if (document.activeElement?.closest("[data-covered]")) top?.focus();
+  return top;
 }
 
 export function AppShell({
@@ -96,7 +109,7 @@ export function AppShell({
   const step = useStep();
   const [slots, setSlots] = useState<Shell["slots"]>({});
   // Not their number: a page that closes while another opens is a change, too.
-  const [pages, setPages] = useState<readonly { order: number }[]>([]);
+  const [pages, setPages] = useState<readonly OpenPage[]>([]);
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -155,7 +168,7 @@ export function AppShell({
   }, []);
   const focusBefore = useRef<readonly HTMLElement[] | null>(null);
   const addPage = useCallback(({ order, focusBefore: before }: Omit<Opening, "turned">) => {
-    const page = { order };
+    const page = { order, focusBefore: before };
     focusBefore.current = null;
     setPages((open) => [...open, page]);
     // Not closed: another step shows it as a sheet, a sidebar or a dialog.
@@ -167,17 +180,21 @@ export function AppShell({
   const pageSlot = slots.page;
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
-    const top = coverPages(pageSlot);
-    // Of two pages a turn builds anew the lower one may have taken the focus.
-    if (document.activeElement?.closest("[data-covered]")) top?.focus();
-    publishBarHeight();
+    const top = cover(pageSlot);
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
-  const lastPage = Math.max(0, ...pages.map((page) => page.order));
+  // A page that loads lazily or is replaced comes without a change of `pages`.
+  useEffect(() => {
+    if (!pageSlot) return;
+    const observer = new MutationObserver(() => cover(pageSlot));
+    observer.observe(pageSlot, { childList: true });
+    return () => observer.disconnect();
+  }, [pageSlot]);
+  const lastPage = pages.toSorted((a, b) => a.order - b.order).at(-1);
   const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
   useEffect(followHistory, []);
-  useEffect(followFocus, []);
+  useEffect(() => followFocus(header.current), []);
 
   const [wrap, setWrap] = useState(false);
   const viewsSlot = slots.views;

@@ -10,11 +10,12 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
+import { Kept, KeptHere, useKept, type Keep } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
+import { comeAnewAbove } from "@/lib/ohmtools/in-turn";
 import { focusTrail, focusWentAway, returnFocus, takeFocus } from "@/lib/ohmtools/page-focus";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
@@ -51,13 +52,23 @@ export function Panel({
   const step = useStep();
   const { slots, lastPage } = useShell();
   const page = open && step === "narrow";
-  const opening = useOpening(open);
+  const sheet = step === "compact";
+  const opening = useOpening(open, storageKey);
   const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
   // A page opened later lies over the panel: the sheet comes back as that closes.
-  const covered = step === "compact" && lastPage > opening.order;
-  useBack(open && step === "compact" && !covered, "popup", onClose, opening);
+  const cover = sheet && lastPage && lastPage.order > opening.order ? lastPage : undefined;
+  const covered = cover !== undefined;
+  // Covered it keeps a level of its own, under that page's.
+  useBack(open && sheet, covered ? "page" : "popup", onClose, opening);
+  // Not over what was opened as that page closed.
+  const { order } = opening;
+  const wasCovered = useRef(covered);
+  useLayoutEffect(() => {
+    if (open && sheet && wasCovered.current && !covered) comeAnewAbove(order);
+    wasCovered.current = covered;
+  }, [open, sheet, covered, order]);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
@@ -73,7 +84,6 @@ export function Panel({
   const keep = useKept(open, covered);
   const place = <KeptHere keep={keep} />;
   const target = slots[step === "wide" ? "sidebar" : "page"];
-  const sheet = step === "compact";
   const container = sheet
     ? inTurn && (
         <PanelSheet
@@ -81,6 +91,7 @@ export function Panel({
           label={title}
           opening={opening}
           initialFocus={initialFocus}
+          focusBeforeCover={cover?.focusBefore}
           width={initial}
           onClose={onClose}
         >
@@ -157,13 +168,23 @@ export function Panel({
     <>
       {container}
       <Kept keep={keep} frame={`${step} ${inTurn}`} scrim={sheet ? "dimmed" : undefined}>
-        <PanelBody sub={onBack !== undefined}>{children}</PanelBody>
+        <PanelBody sub={onBack !== undefined} comeBackAt={keep.comeBackAt}>
+          {children}
+        </PanelBody>
       </Kept>
     </>
   );
 }
 
-function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
+function PanelBody({
+  sub,
+  comeBackAt,
+  children,
+}: {
+  sub: boolean;
+  comeBackAt: Keep["comeBackAt"];
+  children: ReactNode;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const mainPlace = useRef(0);
   const shown = useRef(sub);
@@ -192,7 +213,7 @@ function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
       className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 [&[tabindex]]:outline-none"
     >
       {/* First: a view that scrolls to something as it appears does so after this. */}
-      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} />
+      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} comeBackAt={comeBackAt} />
       {children}
     </div>
   );
@@ -202,17 +223,23 @@ function ViewPlace({
   sub,
   scroller,
   mainPlace,
+  comeBackAt,
 }: {
   sub: boolean;
   scroller: RefObject<HTMLElement | null>;
   mainPlace: RefObject<number>;
+  comeBackAt: Keep["comeBackAt"];
 }) {
   const shown = useRef(sub);
   useLayoutEffect(() => {
     if (shown.current === sub) return;
     shown.current = sub;
-    scroller.current?.scrollTo({ top: sub ? 0 : mainPlace.current, behavior: "instant" });
-  }, [sub, scroller, mainPlace]);
+    const element = scroller.current;
+    const top = sub ? 0 : mainPlace.current;
+    if (element?.isConnected) element.scrollTo({ top, behavior: "instant" });
+    // Under a page, and would come back where the other view was.
+    else if (element) comeBackAt(element, top);
+  }, [sub, scroller, mainPlace, comeBackAt]);
   return null;
 }
 
@@ -285,6 +312,16 @@ function ResizeEdge({
   };
   const endDrag = useRef<(() => void) | null>(null);
   useEffect(() => () => endDrag.current?.(), []);
+  // Beside another column it may be narrower than asked for.
+  const edge = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(width);
+  useLayoutEffect(() => {
+    const column = edge.current?.parentElement;
+    if (!column) return;
+    const observer = new ResizeObserver(() => setShown(Math.round(column.offsetWidth)));
+    observer.observe(column, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -320,6 +357,8 @@ function ResizeEdge({
     handle.addEventListener("pointercancel", end);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // The browser's own, as Alt and the left arrow for back.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const column = event.currentTarget.parentElement;
     const measured = column && measure(column);
     if (!measured) return;
@@ -340,10 +379,11 @@ function ResizeEdge({
   };
   return (
     <div
+      ref={edge}
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
-      aria-valuenow={width}
+      aria-valuenow={shown}
       aria-valuemin={range.min}
       aria-valuemax={range.max}
       tabIndex={0}

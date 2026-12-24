@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
 import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
@@ -215,7 +215,9 @@ export default function App() {
     max: 2,
   })
   useEffect(() => save('panels', panels.open), [panels.open.join()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const isOpen = panels.isOpen
+  const isOpen = (key: PanelKey) => panels.open.includes(key)
+  // A change of the simulation builds them anew; all of them, or a sheet would not slide.
+  const inOpeningOrder = (all: ReactElement[]) => all.toSorted((a, b) => panels.open.indexOf(a.key as PanelKey) - panels.open.indexOf(b.key as PanelKey))
   const [guideBehind, setGuideBehind] = useState(false)
   const hidePanel = (key: PanelKey) => {
     const back = key === 'measure' && guideBehind && !isOpen('guide')
@@ -469,9 +471,9 @@ export default function App() {
               <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} compact onClose={() => hidePanel('guide')} />
             ) : null
           }
-          panels={(runtime: SimRuntime) => (
-            <>
-              <Panel open={isOpen('measure')} onClose={() => hidePanel('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+          panels={(runtime: SimRuntime) =>
+            inOpeningOrder([
+              <Panel key="measure" open={panels.isOpen('measure')} onClose={() => hidePanel('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MeasurementPanel
                   ui={ui}
                   state={runtime.state}
@@ -486,15 +488,15 @@ export default function App() {
                   storage={runtime.storage}
                   transient={runtime.transient}
                 />
-              </Panel>
-              <Panel open={isOpen('map')} onClose={() => hidePanel('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              </Panel>,
+              <Panel key="map" open={panels.isOpen('map')} onClose={() => hidePanel('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
-              </Panel>
-              <Panel open={isOpen('guide') && step === 'wide'} onClose={() => hidePanel('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
+              </Panel>,
+              <Panel key="guide" open={panels.isOpen('guide') && step === 'wide'} onClose={() => hidePanel('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
                 <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} />
-              </Panel>
-            </>
-          )}
+              </Panel>,
+            ])
+          }
         />
         <Area state={settingsArea} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />
       </AppShell>

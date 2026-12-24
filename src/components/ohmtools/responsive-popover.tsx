@@ -18,13 +18,14 @@ import {
   triggerOf,
   dismissible,
   useOpenState,
+  useTriggerFocus,
   useTriggerInSight,
   type PopupActions,
 } from "@/components/ohmtools/phone-drawer";
 import { focusAfter, focusInSight, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
 import { useScrim } from "@/lib/ohmtools/scrim";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn } from "@/lib/ohmtools/use-back";
+import { useInTurn, usePopupOpen } from "@/lib/ohmtools/use-back";
 
 export function ResponsivePopover({
   trigger,
@@ -51,6 +52,7 @@ export function ResponsivePopover({
   const id = useId();
   const [shown, setShown, opening] = useOpenState(open, onOpenChange);
   const inTurn = useInTurn(shown, opening, narrow);
+  usePopupOpen(shown, opening);
   const [inDialog, setInDialog] = useState(false);
   const scrim = useScrim();
   const popup = useRef<HTMLDivElement>(null);
@@ -69,6 +71,7 @@ export function ResponsivePopover({
     if (placed) setInDialog(isInDialog(triggerOf(id)));
   }, [placed, id]);
   useTriggerInSight(placed, opening, () => triggerOf(id));
+  useTriggerFocus(id, narrow, shown);
   const keep = useKept(shown);
   const place = <KeptHere keep={keep} />;
 

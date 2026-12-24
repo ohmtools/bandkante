@@ -5,6 +5,8 @@ const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([ari
 const TYPED_INTO = "input, select, textarea, [contenteditable]";
 const OPEN =
   ":is([role=dialog], [role=alertdialog]):not([data-closed], [inert]), [data-opening]:not([inert])";
+const POPUPS =
+  "[data-base-ui-portal] :is([role=dialog], [role=alertdialog], [role=menu], [role=listbox])";
 
 let trail: HTMLElement[] = [];
 let touched = false;
@@ -12,10 +14,22 @@ let touched = false;
 let pressed: Element | null | undefined;
 // By the person or the app, not because the element was hidden or taken away.
 let left = false;
+// What was left just now, in the same commit.
+let leaving: EventTarget | null = null;
+// The header's button of the panel that closed last: pressed while that was open.
+let released: HTMLElement | undefined;
+let toggles: MutationObserver | undefined;
 
 const LISTENERS: Record<string, (event: Event) => void> = {
-  focusin: remember,
-  focusout: ({ target }) => (left = (target as Element).getClientRects().length > 0),
+  focusin: (event) => {
+    remember(event);
+    letTabIn(popupAround(event));
+  },
+  focusout: ({ target }) => {
+    left = (target as Element).getClientRects().length > 0;
+    leaving = target;
+    queueMicrotask(() => (leaving = null));
+  },
   // Safari does not focus a button that is pressed.
   click: remember,
   pointerdown: (event) => {
@@ -25,26 +39,66 @@ const LISTENERS: Record<string, (event: Event) => void> = {
   // Not every key: a phone's keyboard sends them, too.
   keydown: (event) => {
     if ((event as KeyboardEvent).key === "Tab") touched = false;
+    if ((event as KeyboardEvent).key === "Escape") handToTopPopup(event as KeyboardEvent);
   },
 };
 
-export function followFocus(): () => void {
+export function followFocus(header: Element | null): () => void {
   const listeners = Object.entries(LISTENERS);
   for (const [type, listener] of listeners) document.addEventListener(type, listener, true);
+  toggles = new MutationObserver(release);
+  if (header) toggles.observe(header, PRESSED);
   return () => {
     for (const [type, listener] of listeners) document.removeEventListener(type, listener, true);
+    toggles?.disconnect();
   };
+}
+
+const PRESSED = { subtree: true, attributeFilter: ["aria-pressed"], attributeOldValue: true };
+
+function release(changes: readonly MutationRecord[]) {
+  for (const { target, oldValue } of changes) {
+    const toggle = target as HTMLElement;
+    if (oldValue === "true" && toggle.getAttribute("aria-pressed") !== "true") released = toggle;
+  }
+}
+
+function releasedToggle(): readonly HTMLElement[] {
+  // The observer itself may hear of it only after the focus is to go there.
+  release(toggles?.takeRecords() ?? []);
+  return released ? [released] : [];
 }
 
 function remember({ target }: Event) {
   const element = target instanceof Element && target.closest<HTMLElement>(FOCUSABLE);
   if (!element) return;
   left = false;
+  if (!element.closest("[data-closed]")) released = undefined;
   trail = [...trail.filter((one) => one !== element), element].slice(-LENGTH);
 }
 
 export function focusTrail(): readonly HTMLElement[] {
   return trail;
+}
+
+// Of a panel that shows another content now: all of the trail may lie in the one that goes.
+export function focusTrailSince(before: readonly HTMLElement[]): readonly HTMLElement[] {
+  const older = before.map(builtAnew).filter((one) => one.isConnected && !trail.includes(one));
+  return [...older, ...trail];
+}
+
+// Base UI takes a popover's controls from Tab as the focus leaves for a question or a list opened in
+// it, and does not give them back if the focus returns from an element that is gone.
+function letTabIn(popup: Element | null) {
+  const taken = popup?.querySelectorAll<HTMLElement>('[data-tabindex][tabindex="-1"]') ?? [];
+  for (const one of taken) {
+    const before = one.getAttribute("data-tabindex") ?? "";
+    // The popup itself, whose own value this is.
+    if (before.startsWith("-")) continue;
+    one.removeAttribute("data-tabindex");
+    if (before) one.setAttribute("tabindex", before);
+    else one.removeAttribute("tabindex");
+  }
 }
 
 const nothingFocused = () =>
@@ -56,27 +110,35 @@ export function focusedOrHidden(): HTMLElement | null {
   return left ? null : (trail.at(-1) ?? null);
 }
 
+// What had the focus until the commit that runs took it away: Chromium says of it that it was left.
+export function focusTakenAway(): HTMLElement | null {
+  const last = trail.at(-1);
+  if (!last || last.isConnected || !nothingFocused()) return null;
+  return left && leaving !== last ? null : last;
+}
+
 // With the control used last, which is gone.
 export function focusWentAway(): boolean {
   return nothingFocused() && trail.at(-1)?.isConnected === false;
 }
 
 // A turn builds a menu's or a popover's trigger anew.
-const lastFirst = (before: readonly HTMLElement[]) =>
-  before
-    .map((one) => {
-      const trigger = !one.isConnected && one.getAttribute("data-trigger");
-      return (trigger && document.querySelector<HTMLElement>(`[data-trigger="${trigger}"]`)) || one;
-    })
-    .reverse();
+export function builtAnew(one: HTMLElement): HTMLElement {
+  const trigger = !one.isConnected && one.getAttribute("data-trigger");
+  return (trigger && document.querySelector<HTMLElement>(`[data-trigger="${trigger}"]`)) || one;
+}
+
+const lastFirst = (before: readonly HTMLElement[]) => before.map(builtAnew).reverse();
 
 export function returnFocus(before: readonly HTMLElement[]) {
-  for (const element of lastFirst(before)) {
+  for (const element of [...lastFirst(before), ...releasedToggle()]) {
     if (!nothingFocused()) return;
-    if (element.matches(TYPED_INTO)) continue;
-    element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
+    if (!element.matches(TYPED_INTO)) focusInPlace(element);
   }
 }
+
+const focusInPlace = (element: HTMLElement) =>
+  element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
 
 // What a turned phone shows as a page or a sheet had the focus, the sidebar takes it over.
 export function takeFocus(sidebar: HTMLElement) {
@@ -95,8 +157,23 @@ export function takeFocus(sidebar: HTMLElement) {
 const tabbable = (one: HTMLElement) =>
   one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0;
 
-// Without a turn Base UI knows itself what had the focus, and `undefined` leaves it where
-// the app has put it meanwhile; a function has to see to that itself.
+// Not left to Base UI, which scrolls to it, away from where the popup stood. Turned meanwhile it
+// stands somewhere else anyway.
+export function focusLastIn(
+  popup: HTMLElement | null,
+  before: readonly HTMLElement[],
+  turned = false,
+): boolean {
+  const last = lastFirst(before).find(
+    (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
+  );
+  if (last) focusInPlace(last);
+  if (last && turned) bringIntoSight(last);
+  return last !== undefined;
+}
+
+// Without a turn Base UI knows itself what had the focus, if anything had it that is not gone by now,
+// as a field in the popup that focused itself is, or a button whose own menu has deleted its entry.
 export function focusAfter({
   turned,
   turning,
@@ -107,16 +184,33 @@ export function focusAfter({
   turning?: () => boolean;
   hidden?: boolean;
   focusBefore: readonly HTMLElement[];
-}): (() => HTMLElement | boolean) | undefined {
-  if (!turned && !hidden) return undefined;
-  return () => {
-    if (turning?.()) return false;
-    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+}): (closedBy?: string) => HTMLElement | boolean {
+  const known = !turned && !hidden && focusBefore.length > 0;
+  const opener = () => {
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
-    const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    letTabIn(under ?? null);
+    const inside = known ? [] : [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
-    return lastFirst(focusBefore).concat(inside).find(usable) ?? under ?? true;
+    const before = [...lastFirst(focusBefore), ...inside, ...releasedToggle()];
+    return before.find(usable) ?? under;
+  };
+  return (closedBy) => {
+    if (turning?.()) return false;
+    // Base UI returns it in a microtask it queues after this.
+    queueMicrotask(() =>
+      queueMicrotask(() => {
+        const found = opener();
+        if (found && nothingFocused()) focusInPlace(found);
+      }),
+    );
+    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+    if (known) return focusBefore.at(-1)?.isConnected !== false;
+    const found = opener();
+    // Base UI would show a ring after a touch.
+    if (!found || !touched || closedBy === "keyboard") return found ?? true;
+    focusInPlace(found);
+    return false;
   };
 }
 
@@ -191,6 +285,17 @@ export function goesBack(event: KeyboardEvent, page: Element): boolean {
     !page.closest("[inert]") &&
     (page.contains(target) || target === page.ownerDocument.body)
   );
+}
+
+// With the focus in no popup every one that is open would take the Esc, not only the one on top.
+function handToTopPopup(event: KeyboardEvent) {
+  if (event.target !== document.body) return;
+  const top = [...document.querySelectorAll<HTMLElement>(POPUPS)]
+    .filter((one) => !one.closest("[data-closed], [inert]") && one.getClientRects().length > 0)
+    .at(-1);
+  if (!top) return;
+  event.stopImmediatePropagation();
+  if (!top.dispatchEvent(new KeyboardEvent(event.type, event))) event.preventDefault();
 }
 
 type ChangeDetails = { reason?: string; event: Event; cancel: () => void };
