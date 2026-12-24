@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { m, paramText } from '@/i18n'
 import { cv, type Constants, type Material } from '@/lib/constants'
 import { formatNumber, formatPrefixed, formatQuantity, formatTrim } from '@/lib/format'
+import { holding } from '@/lib/holding'
 import type { TimeLevel } from '@/lib/layout'
 import { fieldUnit, spec } from '@/lib/params'
 import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
@@ -410,37 +411,26 @@ export function TimeBar({
   const steps = level < 2
   const down = place !== 'bench'
   const time = (place === 'header' || place === 'bench') && realTime !== null && realTime > 0 ? formatQuantity(realTime, 'tau') : null
-  // In a ref: every step renders again, and a timer in the closure could no longer be stopped.
-  const timer = useRef(0)
+  const [held] = useState(holding)
   const stepRef = useRef(onStep)
   useLayoutEffect(() => {
     stepRef.current = onStep
   })
   // A turn takes the button from under the finger, which nobody tells it.
-  useEffect(() => () => window.clearTimeout(timer.current), [place])
-  const hold = (dir: 1 | -1) => {
-    const stop = () => window.clearTimeout(timer.current)
-    const start = (e: PointerEvent) => {
-      if (e.button !== 0) return
-      stop()
-      stepRef.current(dir)
-      timer.current = window.setTimeout(function rep() {
-        stepRef.current(dir)
-        timer.current = window.setTimeout(rep, 90)
-      }, 420)
-    }
-    return {
-      onPointerDown: start,
-      onPointerUp: stop,
-      onPointerLeave: stop,
-      onPointerCancel: stop,
-      onLostPointerCapture: stop,
-      // Keyboards and screen readers click without a pointer (detail 0).
-      onClick: (e: MouseEvent) => {
-        if (e.detail === 0) stepRef.current(dir)
-      },
-    }
-  }
+  useEffect(() => held.stop, [held, place])
+  const hold = (dir: 1 | -1) => ({
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button === 0) held.start(() => stepRef.current(dir))
+    },
+    onPointerUp: held.stop,
+    onPointerLeave: held.stop,
+    onPointerCancel: held.stop,
+    onLostPointerCapture: held.stop,
+    // Keyboards and screen readers click without a pointer (detail 0).
+    onClick: (e: MouseEvent) => {
+      if (e.detail === 0) stepRef.current(dir)
+    },
+  })
   return (
     <div className={cn('flex items-center gap-1', place === 'phone' && 'contents')} role="group" aria-label={m.speed} data-time-bar>
       <FocusRelay frame={steps} own={(control) => control.closest('[data-time-steps]') !== null} instead={() => document.querySelector<HTMLElement>('[data-time-speed]')} />
