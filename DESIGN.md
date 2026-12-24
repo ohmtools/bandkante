@@ -372,17 +372,18 @@ in I_D stands instead.
   simulation time: a step forward and one back give the same picture. It is
   computed in a Web Worker at once (no waiting for the gesture to rest; while
   dragging, each new job replaces the waiting one). Until it arrives (50 to
-  400 ms) the picture waits; the process then starts from exactly that picture,
+  700 ms) the picture waits; the process then starts from exactly that picture,
   also when the temperature changes with it or another process still runs.
   The solution also gives the junction voltage over time, and bands and the
   depletion zone follow it: during the storage time the junction stays forward
   biased. When the voltage rises, the density never runs ahead of the gliding
   bands, or the quasi-Fermi levels would plunge out of the picture. When
   temperature or lifetime change with voltage or light (a shadow, a preset),
-  voltage and light act at once at the temperature shown, and so does a shorter
-  lifetime, unless the injected current alone would rise beyond both states (at
-  the longer one light would head for a photocurrent neither state has);
-  densities and current then glide to the new state with the bands. The map is
+  voltage, light and a shorter lifetime act at once at the temperature shown:
+  light on the densities in full, on the current only up to its new value, the
+  lifetime unless the current would then pass both states further than with the
+  longer one; densities and current then glide to the new state with the bands.
+  What a replaced process still lets flow goes on. The map is
   computed in a worker too.
 - The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds

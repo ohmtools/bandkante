@@ -186,6 +186,8 @@ export function shownScalar(p: Process, key: string, t: number): number {
 
 export { fieldAt }
 
+const flowAt = (tr: Transient, t: number): TransientStart['flow'] => ({ t, times: tr.times, j: tr.flow ?? tr.j })
+
 /** The state shown at t as the start of the process that replaces this one */
 export function transientStart(p: Process, t: number): TransientStart | undefined {
   const tr = p.transient
@@ -214,8 +216,8 @@ export function transientStart(p: Process, t: number): TransientStart | undefine
     }
     snaps[r.key] = out
   }
-  const [j, sigma, perUT, lnNi] = ['j', 'sigma', 'perUT', 'lnNi'].map((key) => shownScalar(p, key, tt))
-  return { snaps, j, sigma, uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined, perUT, lnNi }
+  const [j, sigma, U, perUT, lnNi] = ['j', 'sigma', 'U', 'perUT', 'lnNi'].map((key) => shownScalar(p, key, tt))
+  return { snaps, j, sigma, uj: tr.uj ? interp(tr.times, tr.uj, tt) : undefined, U, perUT, lnNi, flow: flowAt(tr, tt) }
 }
 
 // s runs from the depletion edge (0) to the contact (1). Clamped to the grid points inside, or the density of the depletion zone mixes in;
@@ -236,8 +238,8 @@ function startFromFrame(fr: Frame, regions: readonly Region[], j: number, uj?: n
     const length = r.key === 'bar' ? BAR_POINTS : SNAP_POINTS
     snaps[r.key] = Float64Array.from({ length }, (_, k) => excessOf(shown(k / (length - 1)), minor, r.minor0))
   }
-  const { sigma, perUT, lnNi } = fr.scalars
-  return { snaps, j, sigma, uj, perUT, lnNi }
+  const { sigma, U, perUT, lnNi } = fr.scalars
+  return { snaps, j, sigma, uj, U, perUT, lnNi }
 }
 
 /** the tolerance covers some self-heating */
@@ -256,8 +258,9 @@ export function nextStart(p: Process, t: number, basis: readonly Region[], regio
   if (same && !running) return undefined
   if (same && p.transient) return transientStart(p, t)
   const tr = p.transient
-  const uj = running && tr?.uj ? interp(tr.times, tr.uj, Math.max(0, t)) : shownScalar(p, 'Uj', t)
-  return startFromFrame(shownFrame(p, t), regions, shownScalar(p, 'j', t), Number.isFinite(uj) ? uj : undefined)
+  const uj = running && tr?.uj ? interp(tr.times, tr.uj, Math.max(0, t)) : (waiting?.start?.uj ?? shownScalar(p, 'Uj', t))
+  const start = startFromFrame(shownFrame(p, t), regions, shownScalar(p, 'j', t), Number.isFinite(uj) ? uj : undefined)
+  return { ...start, flow: running && tr ? flowAt(tr, Math.max(0, t)) : waiting?.start?.flow }
 }
 
 /** t: real time in s since the last process began (negative: the state before); phase: screen time times factor, moves the particles */

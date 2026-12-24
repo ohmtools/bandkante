@@ -87,7 +87,7 @@ export function mosfetZones(s: MosfetState): DrawnZone[] {
 }
 
 export function crystalFrame(s: CrystalState): Frame {
-  return makeFrame(crystalZones(s), s.profiles, { j: s.j, sigma: s.sigma, excess: s.maxExcess, Wg: s.mat.Wg, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, eta: s.eq.eta, lnN: s.eq.lnN, lnP: s.eq.lnP, ionized: s.ionized, Dn: s.Dn, L: s.L / s.params.length })
+  return makeFrame(crystalZones(s), s.profiles, { j: s.j, sigma: s.sigma, U: s.params.U, excess: s.maxExcess, Wg: s.mat.Wg, perUT: 1 / s.mat.UT, lnNi: s.mat.lnNi, eta: s.eq.eta, lnN: s.eq.lnN, lnP: s.eq.lnP, ionized: s.ionized, Dn: s.Dn, L: s.L / s.params.length })
 }
 
 export function junctionFrame(s: JunctionState): Frame {

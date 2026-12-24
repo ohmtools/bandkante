@@ -630,6 +630,8 @@ describe('temperature or lifetime change together with voltage or light', () => 
     ['shorter lifetime, light on in reverse bias', { U: -10.8, Wn: 6.2e-4 }, [{ tau0: 1.1e-6, light: 0.59 }]],
     ['shorter lifetime, colder, light on in reverse bias', { U: -10.8, Wn: 6.2e-4 }, [{ T: 290, tau0: 1.1e-6, light: 0.59 }]],
     ['still getting warmer, then light on', { U: 0.4 }, [{ T: 400 }, { light: 0.3 }], 0.03],
+    ['light still fading in reverse bias, then shorter lifetime, light off', { NA: 1e16, U: -1, light: 1 }, [{ light: 0.5 }, { tau0: 1e-6, light: 0 }], 0.1],
+    ['light still fading in reverse bias, then warmer, shorter lifetime, light off', { NA: 1e16, U: -1, light: 1 }, [{ light: 0.5 }, { T: 320, tau0: 1e-6, light: 0 }], 0.1],
     ['still getting warmer with more light, then back', { U: 0.4 }, [{ T: 400, light: 0.3 }, { T: 300, light: 0 }], 0.05],
   ]
   it.each(smooth)('the current glides from the one state to the other (%s)', (_, before, changes, cut) => {
@@ -642,6 +644,88 @@ describe('temperature or lifetime change together with voltage or light', () => 
     expect(Math.abs(shownScalar(p, 'j', 0.001 * p.duration) - a)).toBeLessThan(0.4 * span)
     expect(Math.min(...j)).toBeGreaterThan(Math.min(a, b) - 0.2 * span)
     expect(Math.max(...j)).toBeLessThan(Math.max(a, b) + 0.2 * span)
+  })
+  const overshoot = (p: ReturnType<typeof chain>, key: 'j' | 'sigma') => {
+    const v = Array.from({ length: 401 }, (_, i) => shownScalar(p, key, (i / 400) ** 2 * p.duration))
+    const [a, b] = [p.from.scalars[key], p.to.scalars[key]]
+    expectRel(v[0], a, 1e-9)
+    return Math.max(0, Math.max(...v) - Math.max(a, b), Math.min(a, b) - Math.min(...v))
+  }
+  const bar = crystalUI as SimUI<unknown>
+  it.each([
+    ['pn: warmer, light off, more reverse current than the light took away', pn, { material: 'Ge', U: -4, light: 0.4 }, { T: 320, light: 0 }],
+    ['pn: colder, light on, less of it collected', pn, { material: 'GaN', hnu: 3.6, tau0: 6e-7, lamp: 0.07, U: -6 }, { T: 280, light: 0.4 }],
+    ['pn: warmer, light on, more of it collected', pn, { U: -17, T: 105, light: 1 }, { T: 240, light: 0.94 }],
+    ['pn: colder, shorter lifetime, light on', pn, { hnu: 1.6, lamp: 0.19, U: -4.5 }, { T: 125, tau0: 8.9e-6, light: 0.86 }],
+    ['pn: colder, much shorter lifetime, light on far from the junction', pn, { material: 'Ge', hnu: 1.6, lamp: 0.85, light: 0.025, U: -0.36 }, { T: 280, tau0: 1.9e-7, light: 0.94 }],
+    ['pn: hot, colder, further into reverse bias, light on', pn, { material: 'Ge', T: 400, U: -1 }, { T: 380, U: -3, light: 0.7 }],
+    ['pn: at the limit of self-heating, warmer, light on', pn, { material: 'Ge', T: 430, tau0: 1e-7, U: -0.3 }, { T: 449, light: 0.5 }],
+    ['semiconductor: warmer, light on, slower carriers', bar, { ND: 0, length: 0.0035, U: 5, T: 114 }, { T: 362, light: 0.035 }],
+    ['semiconductor: warmer, light on, less current at the end', bar, { ND: 1.5e14, U: -10.8 }, { T: 320, light: 0.075 }],
+    ['semiconductor: warmer, longer lifetime, light on', bar, { ND: 0, U: 5, tau0: 1.9e-7 }, { T: 436, tau0: 7.4e-5, light: 1 }],
+  ] as [string, SimUI<unknown>, Params, Params][])('light and temperature together take the current no further than the same step at one temperature (%s)', (_, ui, before, change) => {
+    const { T } = { ...ui.initial, ...before }
+    const p = chain(ui, before, [change])
+    for (const key of ui === bar ? (['j', 'sigma'] as const) : (['j'] as const)) {
+      const alone = [T, change.T].map((fixed) => overshoot(chain(ui, { ...before, T: fixed }, [{ ...change, T: fixed }]), key))
+      expect(overshoot(p, key)).toBeLessThan(Math.max(...alone) + 0.03 * Math.abs(p.to.scalars[key] - p.from.scalars[key]))
+    }
+  })
+  it.each([
+    ['pn: light on', pn, { material: 'Ge', U: 0.52, T: 535, light: 0.25 }, [{ T: 382 }, { light: 1 }], 0.001],
+    ['pn: 20 mV more', pn, { material: 'Ge', U: 0.8, T: 375 }, [{ T: 294 }, { U: 0.82 }], 0.13],
+    ['semiconductor: light on', bar, { material: 'Ge', ND: 0, length: 0.0013, U: 2.3 }, [{ T: 215 }, { light: 1 }], 0.34],
+  ] as [string, SimUI<unknown>, Params, Params[], number][])('the densities of a picture that still glides with the temperature set off no current that is not shown (%s)', (_, ui, before, changes, cut) => {
+    const p = chain(ui, before, changes, cut)
+    expect(overshoot(p, 'j')).toBeLessThan(0.1 * Math.max(Math.abs(p.from.scalars.j), Math.abs(p.to.scalars.j)))
+  })
+  it('a shorter lifetime acts on the light at once, or the densities would head for a multiple of both states', () => {
+    for (const T of [300, 280]) {
+      const p = chain(pn, { U: 0 }, [{ T, tau0: 1e-6, light: 0.5 }])
+      const i = Math.round(0.35 * (p.to.u.length - 1))
+      for (const k of [0.02, 0.05, 0.1, 0.2, 0.4, 0.7]) expect(shownFrame(p, k * p.duration).n[i]).toBeLessThan(1.3 * Math.max(p.from.n[i], p.to.n[i]))
+    }
+  })
+  it('at the temperature shown the new voltage does not heat the junction beyond both states', () => {
+    const hot = { T: 534, tau0: 1.5e-8, NA: 1.4e16, ND: 2.2e15, Wp: 9e-4, Wn: 88e-4, U: -0.88 }
+    const p = chain(pn, hot, [{ T: 571, light: 0.8, U: -0.37 }, { T: 514, light: 0, U: -0.86 }], 0.25)
+    expect(Math.max(...currents(p).map(Math.abs))).toBeLessThan(1.5 * Math.abs(p.from.scalars.j))
+  })
+  it.each([
+    [{ U: 0.6 }, { T: 320, U: 0.5 }, 0.01],
+    [{ material: 'Ge', T: 512, U: -1.3, light: 0.8 }, { U: -0.4, light: 0.3 }, 0.01],
+    [{ U: 0.5, light: 1 }, { T: 280, light: 0 }, 0.05],
+  ] as [Params, Params, number][])('the current of a running process goes on when a change that alters nothing replaces it (%j → %j)', (before, change, cut) => {
+    const [whole, replaced] = [chain(pn, before, [change]), chain(pn, before, [change, { U: Number(change.U ?? before.U) + 1e-9 }], cut)]
+    const t0 = cut * whole.duration
+    const top = Math.abs(shownScalar(whole, 'j', t0))
+    for (const k of [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.7]) {
+      const t = k * (whole.duration - t0)
+      expect(Math.abs(shownScalar(replaced, 'j', t) - shownScalar(whole, 'j', t0 + t))).toBeLessThan(0.02 * top)
+    }
+  })
+  it('switched from reverse to forward bias, then warmer and less voltage: no reverse current that neither state has', () => {
+    const j = currents(chain(pn, { U: -5 }, [{ U: 0.6 }, { T: 301 }, { U: 0.55 }], 0.05))
+    expect(Math.min(...j)).toBeGreaterThan(0)
+  })
+  it.each([
+    ['stored charge flows off', 0.6, -5, 0.007, { light: 0.05 }, { light: 0.05, T: 305 }],
+    ['the bands still show reverse bias', -5, 0.6, 0.2, { U: 0.55 }, { U: 0.55, T: 310 }],
+  ] as [string, number, number, number, Params, Params][])('a change that arrives before the one before it is solved takes the course of both at once (%s)', (_, U0, U1, cut, one, two) => {
+    const p = chain(pn, { U: U0 }, [{ U: U1 }])
+    const t = cut * p.duration
+    const now = shownFrame(p, t)
+    const at = (o: Params) => pn.evaluate({ ...pn.initial, U: U1, ...o }, C) as typeof a
+    const [from, first, both] = [at({}), at(one), at(two)]
+    const [r0, r1, r2] = [from, first, both].map(pn.stored!.regions)
+    const quick = nextStart(makeProcess(now, now, 0), 0, r1, r2, { start: nextStart(p, t, r0, r1) })
+    const [j, expected] = [quick, nextStart(p, t, r0, r2)].map((start) => computeStored({ sim: 'junction', from: from.params, to: both.params, constants: C, start })!.j)
+    j.forEach((v, k) => expect(Math.abs(v - expected[k])).toBeLessThan(1e-3 * Math.abs(expected[0])))
+  })
+  it('stored charge that a lower voltage clears is a spike of its own, whatever the temperature does', () => {
+    const spike = (o: Params) => Math.min(...currents(chain(pn, { U: 0.99, ...o }, [{ U: 0.51, tau0: 0.62e-6, T: 100, ...o }])))
+    expect(spike({})).toBeLessThan(-100)
+    expectRel(spike({}), spike({ T: 300 }), 0.3)
   })
   it('light heads for the current of the shorter lifetime, as if the lifetime had been that short before', () => {
     const lit = { tau0: 1.1e-6, light: 0.59 }
@@ -683,12 +767,23 @@ describe('temperature or lifetime change together with voltage or light', () => 
     const i = Math.ceil(shown.zones[2].u0 * (shown.u.length - 1)) + 1
     expect(Math.abs(Math.log(shown.p[i] / p.from.p[i]) / Math.log(p.to.p[i] / p.from.p[i]))).toBeLessThan(0.15)
   })
-  it('a hundredth of a kelvin changes nothing', () => {
-    for (const [before, change] of [[{ U: 0.5 }, { U: 0.4 }], [{ U: 0.4 }, { light: 0.3 }], [{ U: 0.6 }, { U: -5 }], [{ U: 0 }, { U: 0.5 }]] as Params[][]) {
-      const [a, b] = [change, { ...change, T: 300.01 }].map((c) => currents(chain(pn, before, [c])))
-      const top = Math.max(...a.map(Math.abs))
-      a.forEach((j, i) => expect(Math.abs(b[i] - j)).toBeLessThan(0.02 * top))
-    }
+  it.each([
+    ['pn: less forward voltage', pn, { U: 0.5 }, [{ U: 0.4 }]],
+    ['pn: light on', pn, { U: 0.4 }, [{ light: 0.3 }]],
+    ['pn: into reverse bias', pn, { U: 0.6 }, [{ U: -5 }]],
+    ['pn: into forward bias', pn, { U: 0 }, [{ U: 0.5 }]],
+    ['pn: thin p region', pn, { NA: 1.2e15, ND: 4e17, Wp: 1.6e-4, U: 0.95 }, [{ U: 0.03 }]],
+    ['pn: stored charge still flows off', pn, { U: 0.6 }, [{ U: 0.5 }, { light: 0.3 }], 0.01],
+    ['pn: in the reverse recovery', pn, { U: 0.6 }, [{ U: -5 }, { light: 0.05 }], 0.1],
+    ['pn: in the storage phase', pn, { U: 0.6 }, [{ U: -5 }, { U: 0.55 }], 0.01],
+    ['semiconductor: light on', bar, { U: 5 }, [{ light: 0.3 }]],
+    ['semiconductor: light off, less voltage', bar, { U: 5, light: 0.5 }, [{ U: 2, light: 0 }]],
+    ['semiconductor: light on while U still rises', bar, { ND: 1e14, U: 0.1 }, [{ U: 10 }, { light: 0.3 }], 0.02],
+    ['semiconductor: light off while U still rises', bar, { ND: 1e14, U: 0.1, light: 0.3 }, [{ U: 10 }, { light: 0 }], 0.02],
+  ] as [string, SimUI<unknown>, Params, Params[], number?][])('a hundredth of a kelvin changes nothing (%s)', (_, ui, before, changes, cut) => {
+    const [a, b] = [changes, changes.map((change, i) => ({ ...change, T: 300 + 0.01 * (i + 1) }))].map((list) => currents(chain(ui, before, list, cut)))
+    const top = Math.max(...a.map(Math.abs))
+    a.forEach((j, i) => expect(Math.abs(b[i] - j)).toBeLessThan(0.02 * top))
   })
   it('an edge whose density vanished in the process before does not turn the solution into NaN', () => {
     const at = (o: Partial<typeof JUNCTION_INITIAL>) => evaluateJunction({ ...JUNCTION_INITIAL, ...o }, C)
