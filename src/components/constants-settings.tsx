@@ -7,14 +7,11 @@ import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
 import { formatRef, m } from '@/i18n'
 import type { ModelWarning } from '@/lib/checks'
-import { DEFS, GROUPS, MATERIALS, MOBILITY_ORDER, ORDERED, trusted, withinLimits, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
+import { constantWarning, readConstant, shownConstant, withConstant } from '@/lib/constant-entry'
+import { DEFS, GROUPS, MATERIALS, type ConstDef, type Constants, type Group, type Material } from '@/lib/constants'
 import { liveEntry } from '@/lib/entry'
-import { formatTrim, parseNumber, plainSub, unitBesideInput } from '@/lib/format'
+import { plainSub, unitBesideInput } from '@/lib/format'
 import { cn } from '@/lib/utils'
-
-function shown(d: ConstDef, v: number): string {
-  return formatTrim(v / d.scale, 6)
-}
 
 export function ConstantsSettings({
   constants,
@@ -46,21 +43,18 @@ export function ConstantsSettings({
     }, 80)
     return () => window.clearTimeout(id)
   }, [focus])
-  const set = (key: string, v: number | null) => {
-    const next = { ...changes }
-    const d = DEFS.find((x) => x.key === key)
-    if (v === null || (d && v === d.value)) delete next[key]
-    else next[key] = v
-    setChanges(next)
-  }
+  const set = (key: string, v: number | null) => setChanges(withConstant(changes, key, v))
   const warn = (d: ConstDef) => {
-    const v = constants[d.key]
-    if (v === d.value) return null
-    if (!trusted(d.key, v)) return m.trustWarning(shown(d, d.trust[0]), shown(d, d.trust[1]), d.unit, m.trustWhy[d.kind])
-    const swapped = ([a, b]: readonly [string, string]) => (a === d.key || b === d.key) && constants[a] >= constants[b]
-    if (ORDERED.some(swapped)) return m.orderWarning
-    if (MOBILITY_ORDER.some(swapped)) return m.mobilityWarning
-    return null
+    switch (constantWarning(constants, d)) {
+      case 'trust':
+        return m.trustWarning(shownConstant(d, d.trust[0]), shownConstant(d, d.trust[1]), d.unit, m.trustWhy[d.kind])
+      case 'order':
+        return m.orderWarning
+      case 'mobility':
+        return m.mobilityWarning
+      default:
+        return null
+    }
   }
   return (
     <div className="flex flex-col">
@@ -148,7 +142,7 @@ export function ConstantsSettings({
 
 function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; set: (k: string, v: number | null) => void; warning: string | null }) {
   const [typed, setTyped] = useState<string | null>(null)
-  const text = typed ?? shown(d, value)
+  const text = typed ?? shownConstant(d, value)
   const [error, setError] = useState<string | null>(null)
   const row = useRef<HTMLDivElement>(null)
   const [entry] = useState(liveEntry<number>)
@@ -188,11 +182,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             onBlur={(e) => entry.left(e.currentTarget, showValue)}
             onChange={(e) => {
               setTyped(e.target.value)
-              // 50 nm · 10⁻⁷ would be 4.9999…·10⁻⁶ and no longer the default.
-              const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
-              const why = !Number.isFinite(v) ? m.notANumber : !withinLimits(d.key, v) ? m.limitError(shown(d, d.min), shown(d, d.max)) : null
-              setError(why)
-              entry.typed(value, why === null ? () => set(d.key, v) : null, (before) => set(d.key, before))
+              const v = readConstant(d, e.target.value)
+              setError(v === 'notANumber' ? m.notANumber : v === 'limitError' ? m.limitError(shownConstant(d, d.min), shownConstant(d, d.max)) : null)
+              entry.typed(value, typeof v === 'number' ? () => set(d.key, v) : null, (before) => set(d.key, before))
             }}
             className={cn(
               'h-9 w-40 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:w-36 md:text-sm short:pointer-coarse:text-base',
@@ -205,7 +197,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
           <Button
             variant="ghost"
             size="icon"
-            aria-label={m.resetToDefault(shown(d, d.value))}
+            aria-label={m.resetToDefault(shownConstant(d, d.value))}
             className={cn(!isChanged && 'invisible')}
             onClick={(e) => {
               // The button goes, and its focus would go with it. The row, as above.

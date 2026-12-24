@@ -5,10 +5,10 @@ import { Sub } from '@/components/sub'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { formatRef, m } from '@/i18n'
-import { DEF, type Constants } from '@/lib/constants'
-import { liveEntry } from '@/lib/entry'
-import { formatInput, formatNumber, formatQuantity, formatWithUnits, parseNumber, plainSub, texNumber } from '@/lib/format'
-import { filledDigits, fillFormula, shownFormula } from '@/lib/formulas'
+import type { Constants } from '@/lib/constants'
+import { liveEntry, readEntry } from '@/lib/entry'
+import { formatInput, formatNumber, formatQuantity, formatWithUnits, plainSub } from '@/lib/format'
+import { shownFormula, substituted, symbolOf } from '@/lib/formulas'
 import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
 import { cn } from '@/lib/utils'
@@ -128,15 +128,10 @@ export function ValueField({
   }
   const apply = (s: string) => {
     setText(s)
-    const shown = parseNumber(s, unit)
-    if (!Number.isFinite(shown)) return reject(m.notANumber)
-    // 5 µs would be 4.9999999999999996·10⁻⁶ s, and a shadow with 5 µs count as different.
-    const v = Number(toInternal(shown).toPrecision(15))
-    const roundingSlack = 1e-9 * Math.max(Math.abs(min), Math.abs(max))
-    const ok = (allowZero && v === 0) || (v >= min - roundingSlack && v <= max + roundingSlack)
-    if (!ok) return reject(m.outOfRange)
+    const v = readEntry(s, { min, max, allowZero, unit, toInternal })
+    if (typeof v === 'string') return reject(m[v])
     setError(null)
-    entry.typed(now, () => onChange(allowZero && v === 0 ? 0 : Math.min(max, Math.max(min, v))), restore)
+    entry.typed(now, () => onChange(v), restore)
   }
   const rangeText = () => {
     // Mirrored (pnp, pFET) the ends swap.
@@ -205,28 +200,6 @@ export function ValueField({
   )
 }
 
-function varInfo(key: string, ctx: BenchValues) {
-  const cdef = DEF[key] ?? DEF[`${key}_${ctx.material}`] ?? (key === 'epsox' ? DEF.epsr_SiO2 : undefined)
-  if (cdef) {
-    return {
-      tex: cdef.tex,
-      name: m.constNames[cdef.base] ?? cdef.base,
-      units: [{ label: cdef.unit, factor: cdef.scale }],
-      value: ctx.constants[cdef.key],
-      constKey: cdef.key,
-    }
-  }
-  const shown = shownQuantity(key, ctx.mirrored)
-  const q = (QUANTITIES as Record<string, (typeof QUANTITIES)[QuantityKey]>)[shown]
-  return {
-    tex: q?.tex ?? key,
-    name: m.quantityNames[shown] ?? key,
-    units: q?.units ?? [{ label: '', factor: 1 }],
-    value: ctx.values[key],
-    constKey: null as string | null,
-  }
-}
-
 export function Computed({
   formula,
   quantity,
@@ -269,11 +242,7 @@ export function Computed({
   const name = m.quantityNames[shownQ] ?? quantity
   const text = children ?? formatQuantity(value, quantity)
   if (!f) return <span className={cn('font-mono', className)}>{text}</span>
-  const digits = filledDigits(f, { ...ctx.constants, ...ctx.values }, result)
-  const sub = fillFormula(f, (k) => {
-    const info = varInfo(k, ctx)
-    return info.value === undefined ? null : texNumber(info.value, info.units, digits)
-  })
+  const sub = substituted(f, ctx, result)
   const tex = f.tex
   return (
     <Popup
@@ -316,7 +285,7 @@ export function Computed({
           <div className="mb-1 text-xs text-muted-foreground">{m.legend}</div>
           <ul className="flex flex-col">
             {f.vars.map((v) => {
-              const info = varInfo(v.key, ctx)
+              const info = symbolOf(v.key, ctx)
               const kind = v.kind === 'param' ? m.kindParam : v.kind === 'const' ? m.kindConst : m.kindComputed
               const val = info.value === undefined ? '–' : formatWithUnits(info.value, info.units)
               const row = (
@@ -325,7 +294,7 @@ export function Computed({
                     <Tex math={info.tex} />
                   </span>
                   <span className="min-w-0 flex-1 text-left wrap-anywhere hyphens-auto">
-                    <Sub text={info.name} />
+                    <Sub text={(info.constant ? m.constNames[info.constant.base] : m.quantityNames[info.quantity]) ?? info.quantity} />
                     <span className="block text-xs text-muted-foreground">{kind}</span>
                   </span>
                   <span className="shrink-0 font-mono text-xs">{val}</span>
@@ -333,14 +302,14 @@ export function Computed({
               )
               return (
                 <li key={v.key} className="border-t first:border-t-0">
-                  {info.constKey ? (
+                  {info.constant ? (
                     <button
                       type="button"
                       title={m.openConstant}
                       onClick={() => {
                         // Or the formula would stand in front of the settings and cover them on the phone.
                         setOpen(false)
-                        ctx.openConstant(info.constKey as string)
+                        ctx.openConstant(info.constant!.key)
                       }}
                       className="flex w-full items-center gap-2 py-1.5 text-left hover:bg-accent"
                     >

@@ -1,4 +1,7 @@
+import { DEF, type ConstDef, type Constants } from '@/lib/constants'
+import { texNumber } from '@/lib/format'
 import type { Neutral } from '@/lib/physics/semiconductor'
+import { QUANTITIES, shownQuantity, type Quantity, type Unit } from '@/lib/quantities'
 import type { BipolarState } from '@/lib/sims/bipolar'
 import type { MosfetState } from '@/lib/sims/mosfet'
 
@@ -48,6 +51,26 @@ export function filledDigits(f: Formula, values: Values, result: number): number
 export function fillFormula(f: Formula, number: (key: string) => string | null): string {
   const keys = new Set(f.vars.map((v) => v.key))
   return f.sub.replace(/\{([A-Za-z0-9_]+)\}/g, (whole, key: string) => (keys.has(key) ? (number(key) ?? key) : whole))
+}
+
+type Numbers = { constants: Constants; values: Values; material: string; mirrored: boolean }
+
+/** A symbol of the legend: a constant (those of a material without its name in the key) or a quantity */
+export function symbolOf(key: string, { constants, values, material, mirrored }: Numbers): { tex: string; units: readonly Unit[]; value: number | undefined; constant: ConstDef | null; quantity: string } {
+  const constant = DEF[key] ?? DEF[`${key}_${material}`] ?? (key === 'epsox' ? DEF.epsr_SiO2 : undefined)
+  if (constant) return { tex: constant.tex, units: [{ label: constant.unit, factor: constant.scale }], value: constants[constant.key], constant, quantity: constant.base }
+  const quantity = shownQuantity(key, mirrored)
+  const known = (QUANTITIES as Record<string, Quantity>)[quantity]
+  return { tex: known?.tex ?? key, units: known?.units ?? [{ label: '', factor: 1 }], value: values[key], constant: null, quantity: known ? quantity : key }
+}
+
+/** The formula with its numbers, in TeX */
+export function substituted(f: Formula, numbers: Numbers, result: number): string {
+  const digits = filledDigits(f, { ...numbers.constants, ...numbers.values }, result)
+  return fillFormula(f, (key) => {
+    const { value, units } = symbolOf(key, numbers)
+    return value === undefined ? null : texNumber(value, units, digits)
+  })
 }
 
 const p = (key: string): FormulaVar => ({ key, kind: 'param' })
