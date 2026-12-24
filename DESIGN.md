@@ -100,7 +100,9 @@ those files.
   or above the field where something would cut them off). What is out of range
   or unreadable does not apply, nor does its valid beginning (the 3 of `30`):
   the value from before typing holds again at once, so nothing half-typed
-  stays however the field is left; the same in the constants. The track is
+  stays however the field is left; the same in the constants. An entry lasts
+  until the field is left: a turn of the device in the middle of it changes
+  neither the text nor the value that comes back. The track is
   filled from the left to the thumb, for voltages from 0 in the middle. Marks
   (2 × 7px, `foreground`) above the track show where an effect begins;
   tapping one names it (the tooltip with a mouse, a toast with a finger, in the
@@ -195,7 +197,13 @@ those files.
   a pair (flashing, both partners at the same place) or leaves an impurity;
   it ends at a contact, by recombination with a partner that visibly runs
   towards it (the violet flash begins when the two meet and both are gone,
-  never before), or at an impurity. Every flash is the same quiet ring of
+  never before), or at an impurity. Every pair has exactly one flash, also
+  while a voltage has pulled its partners apart, while a slider moves and in
+  the pause. The dots follow the logarithm, so in a doped semiconductor often
+  only the number of the minority changes: its partner then runs to the
+  contact, or comes from there, with its drift. Turned back halfway, those
+  already running towards each other still meet, then new pairs come in their
+  places, so the carriers at rest are always spread evenly. Every flash is the same quiet ring of
   half a second (1.25px, 80 % at its start, growing from 8 to 22px): amber where
   a pair is created, violet where one recombines, in every simulation and in
   the thought experiment (`FLASH`, `drawFlashes`). Only a new device (material, doping, widths,
@@ -290,12 +298,22 @@ page.
   U_CE", symbols only), the map (cases as light areas, each connected area
   labelled where it has most room around the name, horizontally if it fits,
   else vertically, else not at all; a name the point covers moves aside
-  within its area and stays there until it is covered again; neutral `ring` 22 %, breakdown `kind-pr-border` 30 %
-  with avalanche hatched; every other case has one fixed colour of four,
-  `kind-wf-border` 24 %, `kind-tu-border` 26 %, `kind-s-border` 28 %,
-  `kind-ue-border` 28 %, chosen so that areas that meet differ), the red point draggable and keyboard operable, the x
-  value as a red pill at the top, "You are here" below. The map uses the same
-  detection as the badge, computed in chunks so the bench stays responsive.
+  within its area and stays there until it is covered again), the red point
+  draggable and keyboard operable, the x value as a red pill at the top, "You
+  are here" below. The map uses the same detection as the badge, computed in
+  chunks so the bench stays responsive.
+  Every case has one fixed colour, and two areas that meet always look
+  different, whatever the axes and the settings: neutral `ring` 22 % only for
+  the normal case (exhaustion, equilibrium at the junction, active-normal,
+  saturation of the MOSFET), breakdown `kind-pr-border` 30 % with avalanche
+  hatched, the others `kind-wf-border` 24 %, `kind-tu-border` 26 %,
+  `kind-s-border` 28 % or `kind-ue-border` 28 %. Where these do not suffice, a
+  case takes the strong shade of one of the five: 45 %, `kind-wf-border` 40 %,
+  `kind-tu-border` 48 %. To the red-green blind violet and blue of the same
+  strength look alike, orange and green as well, and grey and light teal: only
+  cases that hardly ever meet have them, such as compensation and strong
+  injection, field plus light and freeze-out, photodiode and Schottky or tunnel.
+  Names keep at least 7:1 on all of them.
   The area under the point carries the name shown below, also at 0: an axis
   that starts with "none" begins with a strip computed at 0, and the middle
   cell of a voltage axis is computed at 0 V.
@@ -354,17 +372,18 @@ in I_D stands instead.
   simulation time: a step forward and one back give the same picture. It is
   computed in a Web Worker at once (no waiting for the gesture to rest; while
   dragging, each new job replaces the waiting one). Until it arrives (50 to
-  400 ms) the picture waits; the process then starts from exactly that picture,
+  700 ms) the picture waits; the process then starts from exactly that picture,
   also when the temperature changes with it or another process still runs.
   The solution also gives the junction voltage over time, and bands and the
   depletion zone follow it: during the storage time the junction stays forward
   biased. When the voltage rises, the density never runs ahead of the gliding
   bands, or the quasi-Fermi levels would plunge out of the picture. When
   temperature or lifetime change with voltage or light (a shadow, a preset),
-  voltage and light act at once at the temperature shown, and so does a shorter
-  lifetime, unless the injected current alone would rise beyond both states (at
-  the longer one light would head for a photocurrent neither state has);
-  densities and current then glide to the new state with the bands. The map is
+  voltage, light and a shorter lifetime act at once at the temperature shown:
+  light on the densities in full, on the current only up to its new value, the
+  lifetime unless the current would then pass both states further than with the
+  longer one; densities and current then glide to the new state with the bands.
+  What a replaced process still lets flow goes on. The map is
   computed in a worker too.
 - The speed button shows the stretch with a decimal prefix ("1 : 50k", "1 : 2G"), during a process on
   desktop also the real time. Its popover (a drawer on phones) holds
@@ -392,6 +411,13 @@ in I_D stands instead.
 
 ## Other steps
 
+- **Turning only moves things.** An open popup stays open at its trigger, with what is typed in
+  it, and the focus stays on its control: a popup whose trigger goes behind the setup button
+  opens that with it, one whose trigger the new step does not show closes. Only a field one types
+  in closes where its control goes behind that button (the MOSFET's gate: to the sources) or comes
+  back from there; its value applies. A control that is gone hands the focus to what stands for it
+  (the lens menu to the tabs, a step button to the speed button, the setup to its button and back),
+  else to the device.
 - **Phone upright**: the first row of the bench is the time row, as on the
   iPad upright: the setup button left ("Setup" with a wrench and a chevron,
   a drawer), the three step buttons in the middle, the speed button right
@@ -447,9 +473,11 @@ in I_D stands instead.
   17", the speed popover becomes one column. In height, as with a low window:
   the lens goes under 9rem of bench on the phone upright; sideways the
   dimension row under 14rem, the badges under 10.5rem and, with the guide
-  open, the sources under 15rem, so that device and lens stay in the picture.
+  open, the sources under 15rem and last, under 10.25rem, the text of its card,
+  which keeps the row with title and buttons (screen readers still get the
+  text), so that device and lens stay in the picture.
   In a low window from 600px on, the benches of the iPad and the desktop give
-  way too (`benchYields`), by the height their rows need (a sum of rem and px):
+  way too (`YIELDS` in `arrangements.tsx`), by the height their rows need (a sum of rem and px):
   first the dimension row, then the badges, then the lens with its tabs, last
   the padding of the guide card; the sources always stay in the picture. In
   the environment column the °C go first, then the bulb of the thermometer; its

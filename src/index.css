@@ -14,3 +14,15 @@
     overflow: hidden;
   }
 }
+
+/* The design shortens every transition here, and an element that asks for none has `all`: each new size came a
+   frame late, on a turn that of the whole bench. */
+@media (prefers-reduced-motion: reduce) {
+  @layer base {
+    *,
+    ::before,
+    ::after {
+      transition-property: none;
+    }
+  }
+}

@@ -3,8 +3,8 @@ import { FRAME_POINTS } from '@/lib/frame'
 import { boundaryFlux, diffusionStep, gradedGrid, makeGrid, type Boundary, type Transport } from '@/lib/physics/diffusion'
 import { clamp, interp } from '@/lib/physics/numeric'
 import { diffusionLength, effectiveLength } from '@/lib/physics/semiconductor'
-import { depletionEdges, evaluateJunction, lightGeneration, neutralExcess, type JunctionState } from '@/lib/sims/junction'
-import type { CrystalState } from '@/lib/sims/crystal'
+import { depletionEdges, evaluateJunction, lightGeneration, neutralExcess, type JunctionParams, type JunctionState } from '@/lib/sims/junction'
+import { evaluateCrystal, type CrystalState } from '@/lib/sims/crystal'
 
 /** points of each stored profile, evenly over its region */
 export const SNAP_POINTS = 160
@@ -27,10 +27,12 @@ export type Transient = {
   jR: number
   /** pn junction: voltage at the junction */
   uj?: Float64Array
+  /** pn junction: j without what glides with the temperature, if anything does */
+  flow?: Float64Array
 }
 
-/** Shown state of the process this one replaces; without it the start is the steady state of `from` */
-export type TransientStart = { snaps: Record<string, Float64Array>; j: number; sigma?: number; uj?: number; perUT?: number; lnNi?: number }
+/** Shown state of the process this one replaces; without it the start is the steady state of `from`. `flow`: its current, which goes on from t */
+export type TransientStart = { snaps: Record<string, Float64Array>; j: number; sigma?: number; uj?: number; U?: number; perUT?: number; lnNi?: number; flow?: { t: number; times: Float64Array; j: Float64Array } }
 
 // The solution holds the excess over the final equilibrium minor0, the picture shows it over the gliding one, minor: injection and light
 // as a density, a deficit (reverse bias) as a share, or it would exceed what is there and W_F would drop by many eV
@@ -63,6 +65,13 @@ function resample(x: Float64Array, y: ArrayLike<number>, n = SNAP_POINTS): Float
   return out
 }
 
+/** temperature of the picture the process starts from */
+const shownT = (from: JunctionState | CrystalState, start?: TransientStart) => from.params.T / (start?.perUT ? from.mat.UT * start.perUT : 1)
+
+/** The light acts at once only as far as the current does not pass the one it ends at, or it would overshoot where temperature and light
+ * pull in opposite directions; the rest glides */
+const shareOfLight = (without: number, withIt: number, end: number) => (withIt === without ? 1 : clamp((end - without) / (withIt - without), 0, 1))
+
 /** Currents not from the neutral regions: depletion zone, breakdown, tunneling, thermionic emission under the metal, and of the light only
  * the part in the depletion zone (the rest is in the transport and arrives as flux at the edge) */
 function edgeCurrent(s: JunctionState, c: Constants): number {
@@ -73,14 +82,13 @@ function edgeCurrent(s: JunctionState, c: Constants): number {
 }
 
 /** Another voltage or light, all else equal. While charge is stored the reverse current stays at j_R = |U|/R_V (p. 165) and both edges follow the same U_j:
- * n′ = n_p0·(e^(U_j/U_T) − 1), p′ = p_n0·(e^(U_j/U_T) − 1). x is 0 at the depletion edge. */
-function switchJunction(from: JunctionState, to: JunctionState, c: Constants, start?: TransientStart): { tr: Transient; still: number } {
+ * n′ = n_p0·(e^(U_j/U_T) − 1), p′ = p_n0·(e^(U_j/U_T) − 1). x is 0 at the depletion edge. `steppedAs`: takes the time steps of that
+ * solution, so that the two can be subtracted. */
+function switchJunction(from: JunctionState, to: JunctionState, c: Constants, start?: TransientStart, steppedAs?: Transient): Transient {
   const q = cv(c, 'q')
   const sides = (to.params.metal ? ['n'] : ['p', 'n']) as ('p' | 'n')[]
-  const tauMin = Math.min(to.tauMain, ...sides.map((s) => to[s].tau))
   const jR = to.params.U < 0 ? Math.abs(to.params.U) / cv(c, 'RV') : 0
   const lg = lightGeneration(c, to.params, to.mat.Wg)
-  const lgBefore = lightGeneration(c, from.params, from.mat.Wg)
   const [edgeP, edgeN] = depletionEdges(to.params, to.p, to.n)
   const setup = sides.map((side) => {
     const sd = to[side]
@@ -92,19 +100,18 @@ function switchJunction(from: JunctionState, to: JunctionState, c: Constants, st
       ? x.map((xi) => sampleRel(shown, xi / len))
       : x.map((xi) => interp(steady!.x, steady!.ex, (xi / len) * steady!.x[steady!.x.length - 1]))
     const toReal = (xi: number) => (side === 'p' ? edgeP - xi : edgeN + xi)
-    const lit = (l: typeof lg) => (l.g0 > 0 ? x.map((xi) => l.at(toReal(xi))) : null)
-    const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g: lit(lg) }
+    const t: Transport = { D: sd.D, v: 0, tau: sd.tau, g: lg.g0 > 0 ? x.map((xi) => lg.at(toReal(xi))) : null }
     // If the depletion zone nearly fills the region, the steady current uses at least two Debye lengths (diffusionWidth); so must the flux at the edge
     const qF = (q * effectiveLength(len, sd.L)) / effectiveLength(sd.wDiff, sd.L)
-    return { side, sd, x, c: c0 as Float64Array, t, tBefore: { ...t, g: lit(lgBefore) }, qF }
+    return { side, sd, x, c: c0 as Float64Array, t, qF }
   })
   // t_s ≈ τ·ln(1 + j_F/j_R) (p. 133), with j_F = Q/τ when another process is replaced
   const charge = start ? setup.reduce((acc, s) => acc + (q * trapezoid(s.x, s.c)) / s.sd.tau, 0) : 0
   const jF = Math.max(0, start ? Math.max(start.j, charge) : from.j.total)
   const tsEstimate = jR > 0 ? to.tauMain * Math.log1p(jF / jR) : 0
-  const duration = 6 * to.tauMain + tsEstimate
-  const dt = tauMin / 100
-  const steps = Math.min(1500, Math.ceil(duration / dt))
+  const duration = steppedAs?.duration ?? 6 * to.tauMain + tsEstimate
+  const dt = Math.min(to.tauMain, ...sides.map((s) => to[s].tau)) / 100
+  const steps = steppedAs ? steppedAs.times.length - 1 : Math.min(1500, Math.ceil(duration / dt))
   const dtUse = duration / steps
   // only from forward bias: minorities left over from a higher temperature are no stored charge
   const uj0 = start?.uj ?? from.Uj
@@ -123,8 +130,6 @@ function switchJunction(from: JunctionState, to: JunctionState, c: Constants, st
   let ts = NaN
   let trr = NaN
   const right: Boundary = { kind: 'value', value: 0 }
-  // the current the regions would go on with if voltage and light stayed
-  const still = setup.reduce((acc, s) => acc + s.qF * boundaryFlux(s.x, s.tBefore, diffusionStep(s.x, s.tBefore, { kind: 'value', value: s.c[0] }, right, s.c, dtUse), 'left', s.c, dtUse), 0)
   // here and below x is the edge value relative to the equilibrium minority, e^(U_j/U_T) − 1
   const xEnd = Math.max(...setup.map((s) => s.sd.excess / s.sd.minor0))
   for (let k = 1; k <= steps; k++) {
@@ -166,17 +171,21 @@ function switchJunction(from: JunctionState, to: JunctionState, c: Constants, st
     jArr[k] = limited ? -jR + Math.min(0, extra) : j + extra
     if (!Number.isNaN(ts) && Number.isNaN(trr) && Math.abs(jArr[k]) < 0.1 * jR) trr = times[k]
   }
-  return { tr: { times, j: jArr, snaps, duration, ts, trr, jR, uj }, still }
+  return { times, j: jArr, snaps, duration, ts, trr, jR, uj }
 }
 
-/** Voltage, light and a shorter lifetime act at once, at the temperature shown at the start; what else changes glides over that solution as the
- * picture does, or the edge would already have the density of the new temperature while the bands are still at the old one. */
+/** Voltage, light (in the current: `shareOfLight`) and a shorter lifetime act at once, at the temperature shown at the start; what else
+ * changes glides over that solution as the picture does, or the edge would already have the density of the new temperature while the bands
+ * are still at the old one. */
 export function junctionTransient(from: JunctionState, to: JunctionState, c: Constants, shown?: TransientStart): Transient {
   const { tau0 } = from.params
-  if (from.params.T === to.params.T && tau0 === to.params.tau0 && Math.abs((shown?.lnNi ?? from.mat.lnNi) - from.mat.lnNi) < 0.01) return switchJunction(from, to, c, shown).tr
-  const T = from.params.T / (shown?.perUT ? from.mat.UT * shown.perUT : 1)
-  const old = evaluateJunction({ ...from.params, T }, c, { quick: true })
-  const mid = evaluateJunction({ ...to.params, T, tau0 }, c, { quick: true })
+  if (from.params.T === to.params.T && tau0 === to.params.tau0 && Math.abs((shown?.lnNi ?? from.mat.lnNi) - from.mat.lnNi) < 0.01) return switchJunction(from, to, c, shown)
+  const T = shownT(from, shown)
+  // at the temperature shown the new voltage must not heat the junction beyond both states, or even into thermal runaway
+  const bounded = { ...c, dTmax: clamp(Math.max((from.Tj * T) / from.params.T, to.Tj) - T, 0, cv(c, 'dTmax')) }
+  const at = (prm: JunctionParams) => evaluateJunction({ ...prm, T }, bounded, { quick: true })
+  const old = at(from.params)
+  const mid = at({ ...to.params, tau0 })
   // the picture resolves the edge only coarsely: where it is the steady state `from`, that one is exact
   const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) <= 1e-6 * Math.abs(b)
   const start = shown && near(shown.j, from.j.total) && near(shown.uj, from.Uj) && near(shown.lnNi, from.mat.lnNi) ? undefined : shown
@@ -186,7 +195,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
   const stored = (['p', 'n'] as const).some((key) => start?.snaps[key]?.some((ex) => ex > to[key].minor0))
   const dark = !stored && [old, mid].every((s) => !s.lightOn && s.params.U <= 0)
   const storage = to.params.U < 0 && (start?.uj ?? from.Uj) > 0
-  // A shorter lifetime acts at once: a storage phase would outlast the process at the old one, and light would head for a current neither
+  // A shorter lifetime acts at once: a storage phase would outlast the process at the old one, and light would head for densities neither
   // state has. Unless it would do so itself: the injected current rises while the voltage at the junction still glides
   const beyond = (s: JunctionState) => {
     const share = (key: 'p' | 'n') => effectiveLength(mid[key].wDiff, mid[key].L) / effectiveLength(mid[key].wDiff, s[key].L)
@@ -194,31 +203,35 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     const [a, b] = [from.j, to.j].map((j) => j.diffP + j.diffN + j.photo)
     return Math.abs(v - between(v, a, b))
   }
-  const atOnce = storage || (to.params.tau0 < tau0 && beyond(evaluateJunction({ ...to.params, T }, c, { quick: true })) <= beyond(mid))
-  const lifetime = (key: 'p' | 'n') => (atOnce ? { tau: to[key].tau, L: diffusionLength(mid[key].D, to[key].tau) } : {})
-  const side = (key: 'p' | 'n') => {
-    const [at, end] = [mid[key], to[key]]
-    const unit = dark ? Math.min(at.minor0, end.minor0) : at.minor0
-    const profile = start?.snaps[key]?.map((ex) => rebase(ex, end.minor0, unit))
-    if (profile && start!.uj! <= 0) profile[0] = rebase(old[key].excess, old[key].minor0, unit)
-    const first = profile ? rebase(profile[0], unit, at.minor0) : from[key].excess
-    const share = (s: JunctionState) => 1 + s[key].excess / s[key].minor0
-    // by the ratio, so that without a new voltage the edge keeps the density shown
-    const edge = (old.Uj > 0 ? ((at.minor0 + first) * share(mid)) / share(old) : at.minor0 * share(mid)) - at.minor0
-    const excess = edge > 0 ? between(edge, first, end.excess) : rebase(edge, at.minor0, unit)
-    const origin = { ...from[key], minor0: unit, excess: rebase(from[key].excess, from[key].minor0, unit) }
-    return { minor0: at.minor0, unit, first, profile, origin, target: { ...at, minor0: unit, excess, ...lifetime(key) } }
-  }
-  const sides = { p: side('p'), n: side('n') }
+  const atOnce = storage || (to.params.tau0 < tau0 && beyond(at(to.params)) <= beyond(mid))
   const own = (s: JunctionState) => s.j.rlz + s.j.therm + s.j.breakdown + s.j.tunnel
-  const j1 = { ...mid.j, rlz: between(own(mid), own(old), own(to)), therm: 0, breakdown: 0, tunnel: 0 }
-  const { tr, still } = switchJunction(
-    { ...from, p: sides.p.origin, n: sides.n.origin },
-    { ...mid, p: sides.p.target, n: sides.n.target, j: j1, tauMain: to.tauMain },
-    c,
-    start && { ...start, snaps: Object.fromEntries(Object.entries(sides).flatMap(([key, s]) => (s.profile ? [[key, s.profile]] : []))) },
-  )
-
+  const solve = (s: JunctionState, short = atOnce, steppedAs?: Transient) => {
+    const side = (key: 'p' | 'n') => {
+      const [at, end] = [s[key], to[key]]
+      const unit = dark ? Math.min(at.minor0, end.minor0) : at.minor0
+      const profile = start?.snaps[key]?.map((ex) => rebase(ex, end.minor0, unit))
+      if (profile && start!.uj! <= 0 && old.Uj <= 0) profile[0] = rebase(old[key].excess, old[key].minor0, unit)
+      const first = profile ? rebase(profile[0], unit, at.minor0) : from[key].excess
+      const share = (s: JunctionState) => 1 + s[key].excess / s[key].minor0
+      // by the ratio, so that without a new voltage the edge keeps the density shown
+      const edge = (old.Uj > 0 ? ((at.minor0 + first) * share(s)) / share(old) : at.minor0 * share(s)) - at.minor0
+      const excess = edge > 0 ? between(edge, first, end.excess) : rebase(edge, at.minor0, unit)
+      const origin = { ...from[key], minor0: unit, excess: rebase(from[key].excess, from[key].minor0, unit) }
+      const lifetime = short ? { tau: end.tau, L: diffusionLength(at.D, end.tau) } : {}
+      return { minor0: at.minor0, unit, profile, origin, target: { ...at, minor0: unit, excess, ...lifetime } }
+    }
+    const sides = { p: side('p'), n: side('n') }
+    const j = { ...s.j, rlz: between(own(s), own(old), own(to)), therm: 0, breakdown: 0, tunnel: 0 }
+    const tr = switchJunction(
+      { ...from, p: sides.p.origin, n: sides.n.origin },
+      { ...s, params: { ...s.params, U: to.params.U }, p: sides.p.target, n: sides.n.target, j, tauMain: to.tauMain },
+      c,
+      start && { ...start, snaps: Object.fromEntries(Object.entries(sides).flatMap(([key, s]) => (s.profile ? [[key, s.profile]] : []))) },
+      steppedAs,
+    )
+    return { tr, sides }
+  }
+  const { tr, sides } = solve(mid)
   const last = tr.times.length - 1
   const tau = Math.max(from.tauMain, to.tauMain)
   const [uj0, uj1] = [tr.uj![0], to.Uj]
@@ -229,9 +242,21 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
     since = t
     return (reached = clamp((tr.uj![k] - uj0) / (uj1 - uj0), 0, 1))
   })
-  const before = storage ? 0 : tr.j[0] - still - edgeCurrent(old, c)
-  const after = to.j.total - tr.j[last]
-  const j = tr.j.map((v, k) => (k === 0 || tr.times[k] < tr.ts ? v : v + (1 - way[k]) * before + way[k] * after))
+  let flow = tr.j
+  const inStorage = from.params.U < 0 && (start?.uj ?? 0) > 0
+  if (!storage && !inStorage) {
+    // The densities of a picture that glides with the temperature carry a current it does not show: so the current shown goes on as in the
+    // process before, plus what the change alters in the course of those densities
+    const still = start || dark ? solve(old, false, tr).tr.j : tr.times.map(() => tr.j[0])
+    const relit = (['light', 'lamp', 'hnu'] as const).some((key) => from.params[key] !== to.params[key])
+    const oldLight = !relit ? tr.j : to.params.U === from.params.U ? still : solve(at({ ...from.params, U: to.params.U }), atOnce, tr).tr.j
+    const before = (t: number) => (start?.flow ? interp(start.flow.times, start.flow.j, start.flow.t + t) : 0)
+    const without = tr.times.map((t, k) => tr.j[0] + before(t) - before(0) + oldLight[k] - still[k])
+    const share = shareOfLight(without[last], without[last] + tr.j[last] - oldLight[last], to.j.total)
+    flow = tr.j.map((v, k) => without[k] + share * (v - oldLight[k]))
+  }
+  const after = to.j.total - flow[last]
+  const j = flow.map((v, k) => (k === 0 || tr.times[k] < tr.ts ? v : v + way[k] * after))
   const uj = storage ? way.map((w) => uj0 + (uj1 - uj0) * w) : tr.uj
   const trr = tr.times.find((t, k) => t >= tr.ts && Math.abs(j[k]) < 0.1 * tr.jR) ?? NaN
   const snaps: Transient['snaps'] = {}
@@ -253,7 +278,7 @@ export function junctionTransient(from: JunctionState, to: JunctionState, c: Con
       })
     })
   }
-  return { ...tr, j, uj, trr, snaps }
+  return { ...tr, j, uj, trr, snaps, flow }
 }
 
 /** Light on or off: ambipolar over the whole bar, c = 0 at both contacts */
@@ -285,28 +310,44 @@ export function crystalTransient(from: CrystalState, to: CrystalState, c: Consta
   const sigma = new Float64Array(steps + 1)
   const snaps: Record<string, Float64Array[]> = { bar: [resample(x, cur, BAR_POINTS)] }
   const mean = (y: Float64Array) => y.reduce((a, b) => a + b, 0) / y.length
-  // The excess follows the solution; what else temperature and voltage change (velocity, mobility, current without excess) glides like the frame
   jArr[0] = start ? start.j : from.j
   sigma[0] = start?.sigma ?? from.sigma
   const first = mean(cur)
-  // In the middle of another process velocity and mobility are not yet those of `from`: take j/σ as shown, and let the excess
-  // carry no more than everything, or j would flow backwards
-  const mu0 = Math.min(q * (from.mun + from.mup), first > 0 ? sigma[0] / first : Infinity)
-  const v0 = start && sigma[0] > 0 ? (mu0 * jArr[0]) / sigma[0] : q * (from.vn + from.vp)
-  const v1 = q * (to.vn + to.vp)
-  const mu1 = q * (to.mun + to.mup)
-  const dark = { j0: jArr[0] - first * v0, j1: to.jDriftN + to.jDriftP, sigma0: sigma[0] - first * mu0, sigma1: q * (to.eq.n * to.mun + to.eq.p * to.mup) }
-  const tau = Math.max(from.tau, to.tau)
+  const added = new Float64Array(steps + 1)
   for (let k = 1; k <= steps; k++) {
     cur = diffusionStep(x, t, { kind: 'value', value: 0 }, { kind: 'value', value: 0 }, cur, dt)
     times[k] = k * dt
-    const way = approach(times[k], tau, duration)
-    const glide = (a: number, b: number) => a + (b - a) * way
-    const ex = mean(cur)
-    jArr[k] = glide(dark.j0, dark.j1) + ex * glide(v0, v1)
-    sigma[k] = glide(dark.sigma0, dark.sigma1) + ex * glide(mu0, mu1)
+    added[k] = mean(cur) - first
     snaps.bar.push(resample(x, cur, BAR_POINTS))
   }
+  const T = shownT(from, start)
+  const at = (p: CrystalState['params']) => Math.abs(p.T - T) < 1e-9 * T
+  const alike = at(from.params) && at(prm) && from.tau === to.tau
+  const [old, mid] = [{ ...from.params, U: start?.U ?? from.params.U }, prm].map((p) => evaluateCrystal({ ...p, T, light: 0 }, c, { quick: true }))
+  const mobility = (s: CrystalState) => q * (s.mun + s.mup)
+  const speed = (s: CrystalState) => q * (s.vn + s.vp)
+  const tau = Math.max(from.tau, to.tau)
+  // The excess follows the solution and counts with the velocity at the temperature shown; what else changes glides like the frame
+  const follow = (y: Float64Array, shown: number, per: (s: CrystalState) => number, dark: (s: CrystalState) => number) => {
+    const all = (s: CrystalState) => dark(s) + first * per(s)
+    // while another process still raises the voltage, less than everything flows, and the excess carries only its share of that
+    const flowing = all(old) ? clamp(y[0] / all(old), 0, 1) : 1
+    const per0 = at(from.params) || Math.abs(shown) < Math.abs(flowing * per(old)) ? shown : flowing * per(old)
+    const end = all(to) + added[steps] * per(to)
+    const without = y[0] - flowing * all(old) + all(mid)
+    const byLight = added[steps] * per(mid)
+    const share = alike ? 1 : shareOfLight(without, without + byLight, end)
+    for (let k = 1; k <= steps; k++) {
+      const way = approach(times[k], tau, duration)
+      y[k] = y[0] + share * added[k] * (per0 + (per(mid) - per0) * way) + way * (end - y[0] - share * byLight)
+    }
+  }
+  // In the middle of another process the velocity is not yet that of `from`: take j/σ as shown, and let the excess carry no more than
+  // everything, or j would flow backwards
+  const mu0 = Math.min(mobility(old), first > 0 ? sigma[0] / first : Infinity)
+  const v0 = start && sigma[0] > 0 ? (mu0 * jArr[0]) / sigma[0] : speed(old)
+  follow(jArr, v0, speed, (s) => s.jDriftN + s.jDriftP)
+  follow(sigma, mu0, mobility, (s) => q * (s.eq.n * s.mun + s.eq.p * s.mup))
   return { times, j: jArr, sigma, snaps, duration, ts: NaN, trr: NaN, jR: 0 }
 }
 

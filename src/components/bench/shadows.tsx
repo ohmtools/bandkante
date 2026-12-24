@@ -2,6 +2,7 @@ import { Check, ChevronDown, Ghost, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { paramText } from '@/components/bench/controls'
+import { useOpenWhileShown } from '@/components/bench/bench-focus'
 import { Popup } from '@/components/ohmtools/popup'
 import { Tex } from '@/components/tex'
 import { Button } from '@/components/ui/button'
@@ -70,6 +71,7 @@ export function ShadowControl({
   params: Params
   constants: Constants
 }) {
+  const list = useOpenWhileShown()
   const [picking, setPicking] = useState<string | null>(null)
   const existing = findShadow(shadows, params, constants)
   const full = shadows.length >= MAX_SHADOWS
@@ -97,13 +99,15 @@ export function ShadowControl({
       </Button>
       <Popup
         kind="popover"
+        open={list.open}
+        onOpenChange={list.setOpen}
         title={m.shadowList}
         titleHidden
         align="end"
         side="bottom"
         className="compact:w-[min(24rem,calc(100vw-2rem))]"
         trigger={
-          <Button variant="outline" size="sm" aria-label={m.shadowList} className="gap-1 rounded-l-none px-2">
+          <Button ref={list.trigger} variant="outline" size="sm" aria-label={m.shadowList} className="gap-1 rounded-l-none px-2">
             {shadows.length > 0 && (
               <span className="flex -space-x-1">
                 {shadows.slice(0, 3).map((s) => (

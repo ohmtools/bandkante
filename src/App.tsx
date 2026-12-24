@@ -60,8 +60,8 @@ const loadShadows = () => {
 
 type PanelKey = 'measure' | 'map' | 'guide'
 
-/** On a phone it does not grow with the font size, or the last buttons would stick out. */
-function HeaderButton({ label, onClick, pressed, ref, children }: { ref?: React.Ref<HTMLButtonElement>; label: string; onClick: () => void; pressed?: boolean; children: React.ReactNode }) {
+/** On a phone it does not grow with the font size, or the last buttons would stick out. `named`: a wide window shows the name. */
+function HeaderButton({ label, onClick, pressed, named = false, ref, children }: { ref?: React.Ref<HTMLButtonElement>; label: string; onClick: () => void; pressed?: boolean; named?: boolean; children: React.ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger
@@ -69,8 +69,8 @@ function HeaderButton({ label, onClick, pressed, ref, children }: { ref?: React.
           <Button
             ref={ref}
             variant="ghost"
-            size="icon"
-            className={cn('size-[min(2.5rem,40px)] compact:size-9', pressed && 'bg-accent')}
+            size={named ? 'default' : 'icon'}
+            className={cn(named ? 'h-9 gap-2 px-2.5 min-[1440px]:px-3' : 'size-[min(2.5rem,40px)] compact:size-9', pressed && 'bg-accent')}
             onClick={onClick}
             aria-label={label}
             aria-pressed={pressed}
@@ -78,8 +78,9 @@ function HeaderButton({ label, onClick, pressed, ref, children }: { ref?: React.
         }
       >
         {children}
+        {named && <span className="hidden min-[1440px]:inline">{label}</span>}
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent className={cn(named && 'min-[1440px]:hidden')}>{label}</TooltipContent>
     </Tooltip>
   )
 }
@@ -200,7 +201,7 @@ export default function App() {
   // change, never in an effect, or a tab would delete what another one has just added.
   useEffect(() => onOtherTab(['shadows'], () => setShadowsBy(loadShadows())), [])
   useEffect(() => onOtherTab(['constants'], () => setStoredConstants(loadConstants())), [])
-  // Kept here: the panels unmount when they close, are replaced or the device is turned.
+  // Kept here: the panels unmount when they close or are replaced, the guide also between its card and its sidebar.
   const [axesBy, setAxesBy] = useState<Partial<Record<Sim, [string, string]>>>({})
   const [logBy, setLogBy] = useState<Partial<Record<Sim, Record<string, boolean>>>>({})
   const [guideStepBy, setGuideStepBy] = useState<Partial<Record<Sim, number>>>({})
@@ -426,23 +427,9 @@ export default function App() {
             <HeaderButton label={m.map} pressed={isOpen('map')} onClick={() => togglePanel('map')}>
               <MapIcon />
             </HeaderButton>
-            {step === 'wide' ? (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button variant="ghost" className={cn('h-9 gap-2 px-2.5 min-[1440px]:px-3', isOpen('guide') && 'bg-accent')} onClick={() => togglePanel('guide')} aria-pressed={isOpen('guide')} aria-label={m.guide} />
-                  }
-                >
-                  <BookOpen />
-                  <span className="hidden min-[1440px]:inline">{m.guide}</span>
-                </TooltipTrigger>
-                <TooltipContent className="min-[1440px]:hidden">{m.guide}</TooltipContent>
-              </Tooltip>
-            ) : (
-              <HeaderButton label={m.guide} pressed={isOpen('guide')} onClick={() => togglePanel('guide')}>
-                <BookOpen />
-              </HeaderButton>
-            )}
+            <HeaderButton label={m.guide} pressed={isOpen('guide')} named={step === 'wide'} onClick={() => togglePanel('guide')}>
+              <BookOpen />
+            </HeaderButton>
             <HeaderButton
               label={m.settings}
               onClick={() => {

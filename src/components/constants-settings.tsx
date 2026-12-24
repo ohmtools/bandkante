@@ -149,16 +149,16 @@ export function ConstantsSettings({
 }
 
 function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; set: (k: string, v: number | null) => void; warning: string | null }) {
-  const [text, setText] = useState(shown(d, value))
+  const [typed, setTyped] = useState<string | null>(null)
+  const text = typed ?? shown(d, value)
   const [error, setError] = useState<string | null>(null)
   const row = useRef<HTMLDivElement>(null)
-  const focused = useRef(false)
-  const original = useRef(value)
-  const [entry] = useState(liveEntry)
+  const [entry] = useState(liveEntry<number>)
   const [errorId, warningId] = [useId(), useId()]
-  useEffect(() => {
-    if (!focused.current) setText(shown(d, value))
-  }, [d, value])
+  const showValue = () => {
+    setTyped(null)
+    setError(null)
+  }
   const isChanged = value !== d.value
   const source = d.source === 'lit' ? m.sourceLit : d.source === 'model' ? m.sourceModel : formatRef(d.source)
   const name = m.constNames[d.base] ?? d.base
@@ -187,23 +187,14 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             autoCorrect="off"
             spellCheck={false}
             value={text}
-            onFocus={() => {
-              focused.current = true
-              original.current = value
-              entry.begin()
-            }}
-            onBlur={() => {
-              focused.current = false
-              setText(shown(d, value))
-              setError(null)
-            }}
+            onBlur={(e) => entry.left(e.currentTarget, showValue)}
             onChange={(e) => {
-              setText(e.target.value)
+              setTyped(e.target.value)
               // 50 nm · 10⁻⁷ would be 4.9999…·10⁻⁶ and no longer the default.
               const v = Number((parseNumber(e.target.value, d.unit) * d.scale).toPrecision(15))
               const why = !Number.isFinite(v) ? m.notANumber : !withinLimits(d.key, v) ? m.limitError(shown(d, d.min), shown(d, d.max)) : null
               setError(why)
-              entry.typed(why === null ? () => set(d.key, v) : null, () => set(d.key, original.current))
+              entry.typed(value, why === null ? () => set(d.key, v) : null, (before) => set(d.key, before))
             }}
             className={cn(
               'h-9 w-40 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:w-36 md:text-sm',
@@ -221,10 +212,9 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
             onClick={(e) => {
               // The button goes, and its focus would go with it. The row, as above.
               if (document.activeElement === e.currentTarget) row.current?.focus({ preventScroll: true })
-              // Tapped by finger the field keeps the focus, so it does not follow the value by itself.
-              original.current = d.value
-              setText(shown(d, d.value))
-              setError(null)
+              // Tapped by finger the field keeps the focus and would keep what is typed.
+              entry.end()
+              showValue()
               set(d.key, null)
             }}
           >

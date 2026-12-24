@@ -35,7 +35,9 @@ import { mosfetUI } from '@/sims/mosfet'
 import { bipolarUI, currentParts } from '@/sims/bipolar'
 import { crystalUI } from '@/sims/crystal'
 import { PARAMS } from '@/lib/params'
-import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, labelSpots, mapOrder, NX, NY, stepAxis, type Dot, type LabelSpot } from '@/lib/mapgrid'
+import { PRESETS } from '@/lib/presets'
+import type { Sim } from '@/lib/sims'
+import { axisCore, CASE_COLORS, cellEdges, computeMap, fillFromCoarse, FORBIDDEN, HATCHED, labelSpots, mapCell, mapOrder, NX, NY, stepAxis, type Dot, type LabelSpot } from '@/lib/mapgrid'
 import { badgeFormula, type ChartSpec, type Params, type SimUI } from '@/sims/types'
 import { junctionUI } from '@/sims/junction'
 import { computeStored } from '@/lib/stored'
@@ -937,48 +939,91 @@ describe('map: the area under the point', () => {
 
 describe('map: colours of the cases', () => {
   const uis: SimUI<unknown>[] = [crystalUI, junctionUI, bipolarUI, mosfetUI] as SimUI<unknown>[]
-  const plain = (color: string | undefined) => color !== 'neutral' && color !== 'breakdown'
-  it('every case has its own fixed colour, so none is drawn in that of its neighbour', () => {
+  const look = (sim: Sim, key: string) => `${CASE_COLORS[sim][key]}${HATCHED.has(key) ? ' hatched' : ''}`
+  /** With a red-green deficiency these look the same: violet and blue, orange and green (same strength), grey and light teal */
+  const redGreenBlind = (shown: string) => shown.replace('violet', 'blue').replace('breakdown', 'lime').replace('neutral', 'teal')
+  const pair = (a: string, b: string) => [a, b].sort().join('|')
+  const row = (iy: number) => Array.from({ length: NX }, (_, ix) => iy * NX + ix)
+  const column = (ix: number) => Array.from({ length: NY }, (_, iy) => iy * NX + ix)
+  const neighbours = (sim: Sim, axes: readonly [string, string], params: Params, line: number[]) => {
+    const cells = line.map(mapCell({ sim, axes: [...axes], params, constants: C }))
+    return cells.slice(1).flatMap((b, i): [string, string][] => {
+      const a = cells[i]
+      return a && b && a !== b && a !== FORBIDDEN && b !== FORBIDDEN ? [[a, b]] : []
+    })
+  }
+  it('every case has its own fixed colour', () => {
     for (const { sim, initial } of uis) {
       for (const e of EFFECTS[sim]) {
         const key = MODELS[sim].detect(MODELS[sim].evaluate({ ...initial, ...(e.patch as object) }, C), C).case
         expect(CASE_COLORS[sim][key], `${sim}.${key}`).toBeDefined()
       }
     }
-    const mosfet = Object.values(CASE_COLORS.mosfet).filter(plain)
-    expect(new Set(mosfet).size).toBe(mosfet.length)
   })
-  it('areas that meet have different colours, whatever the axes', async () => {
-    const maps: [SimUI<unknown>, [string, string], Record<string, unknown>][] = [
-      [uis[0], ['T', 'NA'], {}],
-      [uis[0], ['light', 'hnu'], {}],
-      [uis[0], ['light', 'ND'], {}],
-      [uis[0], ['U', 'length'], { light: 0.3 }],
-      [uis[1], ['U', 'ND'], {}],
-      [uis[1], ['U', 'T'], { material: 'Ge' }],
-      [uis[1], ['U', 'light'], {}],
-      [uis[1], ['U', 'light'], { metal: true }],
-      [uis[1], ['ND', 'NA'], { U: 0.1 }],
-      [uis[2], ['UBE', 'UBC'], {}],
-      [uis[3], ['UGS', 'UDS'], {}],
-      [uis[3], ['UGS', 'NA'], {}],
-    ]
-    let met = 0
-    for (const [{ sim, initial }, axes, patch] of maps) {
-      let cells: string[] = []
-      await computeMap({ sim, axes, params: { ...initial, ...patch }, constants: C }, (x) => (cells = x), () => false, 1000)
-      cells.forEach((a, k) => {
-        if (a === FORBIDDEN) return
-        expect(CASE_COLORS[sim][a], `${sim}.${a}`).toBeDefined()
-        for (const b of [k % NX < NX - 1 ? cells[k + 1] : a, cells[k + NX] ?? a]) {
-          if (a === b || b === FORBIDDEN || !plain(CASE_COLORS[sim][a])) continue
-          met++
-          expect(CASE_COLORS[sim][b], `${sim} ${axes.join()}: ${a} beside ${b}`).not.toBe(CASE_COLORS[sim][a])
-        }
-      })
+  it('only cases that can never stand side by side share a colour', () => {
+    const apart = {
+      'crystal insulator|photonWeak': 'the insulator is a material of its own',
+      'crystal ohm|strongInjection': 'one needs a voltage in the dark, the other light without a voltage',
+      'junction schottky|strong': 'metal or p region',
+      'junction schottky|tunnel': 'metal or p region',
+      'junction strong|tunnel': 'where the injection gets strong, the tunnel current is long gone',
     }
-    expect(met).toBeGreaterThan(100)
+    const shared = uis.flatMap(({ sim }) => {
+      const keys = Object.keys(CASE_COLORS[sim])
+      return keys.flatMap((a, i) => keys.slice(i + 1).filter((b) => look(sim, a) === look(sim, b)).map((b) => `${sim} ${pair(a, b)}`))
+    })
+    expect(shared.sort()).toEqual(Object.keys(apart))
+  })
+  it('areas that meet look different, neutral ones too, whatever the axes and the settings; for the red-green blind all but rare neighbours', () => {
+    const spread = (n: number, k: number) => (n * Math.sqrt([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37][k])) % 1
+    const met = new Set<string>()
+    let n = 0
+    for (const { sim, mapPairs } of uis) {
+      const elsewhere = () => {
+        n++
+        const p: Params = { ...PRESETS[sim][0].params }
+        PARAMS[sim].forEach((s, k) => {
+          const pos = spread(n, k)
+          if (s.choices) p[s.key] = s.key === 'metal' ? pos > 0.7 : s.choices[Math.floor(pos * s.choices.length)]
+          else p[s.key] = (s.key === 'light' || s.key === 'U') && pos < 0.4 ? 0 : s.fromPos(pos, C, p.material as Material)
+        })
+        return p
+      }
+      for (const axes of mapPairs) {
+        const settings = [...PRESETS[sim].map((p) => p.params), ...Array.from({ length: 8 }, elsewhere)]
+        settings.forEach((params, i) => {
+          const lines = [row(Math.floor(spread(i + 1, 0) * NY)), column(Math.floor(spread(i + 1, 1) * NX))]
+          for (const [a, b] of lines.flatMap((line) => neighbours(sim, axes, params, line))) {
+            met.add(`${sim} ${pair(a, b)}`)
+            for (const k of [a, b]) expect(CASE_COLORS[sim][k], `${sim}.${k}`).toBeDefined()
+            expect(redGreenBlind(look(sim, a)), `${sim} ${axes.join()} ${JSON.stringify(params)}: ${a} beside ${b}`).not.toBe(redGreenBlind(look(sim, b)))
+          }
+        })
+      }
+    }
+    for (const often of ['crystal exhaustion|ohm', 'crystal exhaustion|weakInjection', 'crystal ohm|saturation', 'junction equilibrium|ideal', 'junction equilibrium|reverse', 'junction ideal|strong', 'junction thermal|vanish', 'bipolar active|saturation', 'bipolar equilibrium|saturation', 'mosfet cutoff|triode', 'mosfet saturation|triode']) expect([...met]).toContain(often)
   }, 60_000)
+  const rare: [string, Sim, [string, string], Params, number[]][] = [
+    ['compensation|photonWeak', 'crystal', ['light', 'hnu'], { NA: 1e16 }, row(0)],
+    ['compensation|saturation', 'crystal', ['U', 'length'], { material: 'Ge', ND: 4e13, NA: 4e13, T: 80 }, row(0)],
+    ['freezeout|saturation', 'crystal', ['U', 'length'], { ND: 0, NA: 1e13, T: 50 }, row(0)],
+    ['fieldLight|freezeout', 'crystal', ['U', 'length'], { material: 'GaAs', ND: 4e17, T: 770, light: 0.03, hnu: 3, tau0: 2e-8 }, row(4)],
+    ['intrinsic|weakInjection', 'crystal', ['T', 'ND'], { material: 'GaAs', light: 0.005, hnu: 1.47, length: 1e-4 }, column(26)],
+    ['photodiode|recombination', 'junction', ['U', 'ND'], { material: 'GaN', light: 0.01, hnu: 3.46, tau0: 1e-8, Wp: 1e-4, T: 270 }, row(16)],
+    ['solar|vanish', 'junction', ['ND', 'NA'], { material: 'Ge', T: 380, U: 0.0035, light: 0.4 }, column(18)],
+    ['zener|zenerAvalanche', 'junction', ['ND', 'NA'], { U: -16 }, column(46)],
+    ['avalanche|zenerAvalanche', 'junction', ['ND', 'NA'], { U: -16 }, column(46)],
+    ['avalanche|thermal', 'junction', ['T', 'ND'], { material: 'Ge', U: -8, tau0: 1e-8 }, column(26)],
+    ['thermal|zenerAvalanche', 'junction', ['T', 'ND'], { material: 'Ge', U: -8, tau0: 1e-8 }, column(27)],
+    ['thermal|zener', 'junction', ['T', 'ND'], { material: 'Ge', U: -8, tau0: 1e-8 }, column(28)],
+    ['active|equilibrium', 'bipolar', ['UCE', 'NC'], { UBE: 0.01 }, row(8)],
+  ]
+  it.each(rare)('rare neighbours look different too: %s (%s)', (name, sim, axes, patch, line) => {
+    const met = neighbours(sim, axes, { ...PRESETS[sim][0].params, ...patch }, line).map(([a, b]) => pair(a, b))
+    expect(met).toContain(name)
+    const [a, b] = name.split('|')
+    expect(look(sim, a)).not.toBe(look(sim, b))
+  })
 })
 
 describe('map: names of the areas', () => {

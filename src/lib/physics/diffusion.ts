@@ -131,7 +131,7 @@ export function boundaryFlux(
   dt = Infinity,
 ): number {
   const n = x.length
-  const { alpha, beta } = edgeCoeffs(x, t)
+  const { alpha, beta } = edgeCoeffs(side === 'left' ? x.subarray(0, 2) : x.subarray(n - 2), t)
   const inv = Number.isFinite(dt) && prev ? 1 / dt : 0
   if (side === 'left') {
     const V = volume(x, 0)
@@ -140,7 +140,7 @@ export function boundaryFlux(
     return F + V * (dcdt + sol[0] / t.tau - (t.g ? t.g[0] : 0))
   }
   const V = volume(x, n - 1)
-  const F = alpha[n - 2] * sol[n - 2] - beta[n - 2] * sol[n - 1]
+  const F = alpha[0] * sol[n - 2] - beta[0] * sol[n - 1]
   const dcdt = inv ? (sol[n - 1] - (prev as Float64Array)[n - 1]) * inv : 0
   return F - V * (dcdt + sol[n - 1] / t.tau - (t.g ? t.g[n - 1] : 0))
 }
