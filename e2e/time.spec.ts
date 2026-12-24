@@ -1,5 +1,8 @@
 import { changesFrom, expect, frames, picture, test, type App } from './app.ts'
 
+// No first visit: that begins with the thought experiment in place of the device, whose last picture stands still.
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('bandkante:intro', 'true')))
+
 const UNITS: Record<string, number> = { ps: 1e-12, ns: 1e-9, µs: 1e-6, ms: 1e-3, s: 1 }
 
 /** The real time of the running process, which the speed button tells on the desktop */
