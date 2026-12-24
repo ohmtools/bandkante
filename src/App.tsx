@@ -239,7 +239,7 @@ export default function App() {
   const settingsArea = useArea()
 
   // The limits move with the constants. The wish is kept, so it returns after passing values while a
-  // constant is typed (5, 50, 5000).
+  // constant is typed (5, 50, 5000). Links, presets and applied shadows need no check of their own.
   const params = useMemo(() => sanitize(sim, paramsBy[sim], constants, INITIALS[sim]), [sim, paramsBy, constants])
   const ui = UIS[sim]
   const setParams = useCallback(
@@ -466,6 +466,7 @@ export default function App() {
           shadows={shadowsBy[sim]}
           setShadows={setShadows}
           applyShadow={applyShadow}
+          // No sheet and no page there, unlike the other panels: the bench under it has to stay usable.
           guide={
             isOpen('guide') && step !== 'wide' ? (
               <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} compact onClose={() => hidePanel('guide')} />

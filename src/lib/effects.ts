@@ -15,6 +15,7 @@ export type Effect<P> = {
   kind: EffectKind
   /** more keys that belong to the same effect */
   also?: string[]
+  /** what causes the effect: the step of the guide sets it, and the tests check it */
   patch: Partial<P>
   before?: Partial<P>
   lens?: string

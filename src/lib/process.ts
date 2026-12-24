@@ -73,6 +73,8 @@ export function progress(p: Process, t: number): number {
   return approach(t, p.tau, p.duration)
 }
 
+/** How far bands and depletion zone have come. While charge is stored they follow the junction voltage of the solution, or
+ * the junction would look blocked while it is still forward biased */
 export function zoneProgress(p: Process, t: number): number {
   const uj = p.transient?.uj
   const storage = !!uj && uj.length > 1 && Math.abs(uj[1] - uj[uj.length - 1]) > 1e-9

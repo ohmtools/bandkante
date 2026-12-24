@@ -9,6 +9,7 @@ import type { Sim } from '@/lib/sims'
 export type Params = Record<string, unknown>
 type Opts = { profiles?: boolean; quick?: boolean }
 
+/** Not through `src/sims/`: the worker needs the models without the interface */
 export const MODELS: Record<Sim, { evaluate: (p: Params, c: Constants, opts?: Opts) => unknown; detect: (s: unknown, c: Constants) => Detected }> = {
   crystal: {
     evaluate: (p, c, o) => evaluateCrystal(p as unknown as CrystalParams, c, o),

@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
+        # A pre-release begins as `current`, with a version like 1.3.0-rc.1 set by hand in package.json.
         description: current = version in package.json
         type: choice
         default: current

@@ -1,3 +1,4 @@
+// From ohmtools/faltung, no copy of the design as the files beside it: edited here.
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "@/lib/utils"
 

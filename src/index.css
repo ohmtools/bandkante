@@ -1,3 +1,5 @@
+/* From the design's template `shadcn/index.css`: what all projects share comes with the import, only this app's own
+   stands below. */
 @import "./styles/ohmtools.css";
 
 @utility font-math {

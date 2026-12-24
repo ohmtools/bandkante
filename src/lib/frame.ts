@@ -27,7 +27,8 @@ export type Frame = {
   rho: Float64Array
   /** space charge as blocks with a linear field, over u: the grid misses the narrow side of the depletion zone and cuts off the peak of E */
   blocks?: FrameBlock[]
-  /** values that glide with the process: currents, edges */
+  /** values that glide with the process: currents, edges. What a lens draws from the state and glides with T, τ or U comes
+   * from here: the state it gets is already the final one */
   scalars: Record<string, number>
 }
 

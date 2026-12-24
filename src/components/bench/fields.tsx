@@ -35,6 +35,7 @@ export function fmtQ(v: number, q: QuantityKey, digits = 3): string {
   return formatWithUnits(v, QUANTITIES[q].units, digits)
 }
 
+/** Page references stand in German in `effects.ts`, `formulas.ts` and `constants.ts` ("S. 115", "Zusatz MOS S. 73") */
 export function formatRef(ref: string): string {
   const r = parseRef(ref)
   const loc = (s: string) =>

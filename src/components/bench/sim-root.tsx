@@ -74,6 +74,8 @@ type Props = {
   onCopyLink: () => void
   onReset: () => void
   openConstant: (key: string) => void
+  // The place in the header, where a portal puts the time controls. `null` where its row does not hold them: then they
+  // stand on the bench.
   timeSlot?: HTMLElement | null
   timeLevel?: Exclude<TimeLevel, 3>
   shadows: readonly Shadow[]
