@@ -30,6 +30,8 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
       forceRender={scrim !== undefined}
       data-slot="dialog-overlay"
       className={cn(
+        // The last frame stays, here and in `DialogContent`, or the scrim springs back for a frame
+        // before it goes.
         "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/40 dark:bg-black/70 duration-400 compact:duration-200 data-closed:fill-mode-forwards fixed inset-0 isolate z-50",
         scrim === "dimmed" && "bg-transparent dark:bg-transparent",
         className,
@@ -56,6 +58,8 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "popup-glass text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ring-foreground/30 grid grid-cols-[minmax(0,1fr)] gap-6 text-sm ring-1 duration-400 transition-none data-closed:fill-mode-forwards fixed z-50 outline-none",
+          // Below `compact:` a sheet from the bottom edge. Apps never show it there: phones get a
+          // drawer (`ResponsiveDialog`).
           "inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-[10px] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10",
           "compact:inset-x-auto compact:top-1/2 compact:bottom-auto compact:left-1/2 compact:w-full compact:max-w-[min(28rem,calc(100%-2rem))] compact:-translate-x-1/2 compact:-translate-y-1/2 compact:rounded-[10px] compact:p-6 compact:duration-200 compact:data-open:slide-in-from-bottom-0 compact:data-open:zoom-in-95 compact:data-closed:slide-out-to-bottom-0 compact:data-closed:zoom-out-95",
           className,
@@ -81,6 +85,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
+      // Room for the close button: a long title ran under it.
       className={cn("gap-2 flex flex-col pr-10", className)}
       {...props}
     />
@@ -100,12 +105,14 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
+      // `compact:`, not shadcn's `sm:`: a phone on its side gets the row, too.
       className={cn("gap-2 flex flex-col-reverse compact:flex-row compact:justify-end", className)}
       {...props}
     >
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close
+          // At the bottom while the buttons stack: the column is reversed.
           className="order-first compact:order-none"
           render={<Button variant="outline" />}
         >

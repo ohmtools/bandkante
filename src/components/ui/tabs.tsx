@@ -10,6 +10,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
+      // shadcn's only styles with it; Base UI needs it for the up and down keys.
       orientation={orientation}
       className={cn("gap-2 group/tabs flex data-horizontal:flex-col", className)}
       {...props}
@@ -18,6 +19,8 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
 }
 
 const tabsListVariants = cva(
+  // `not-data-vertical:` asks the list itself, shadcn's `group-data-horizontal/tabs:` also tabs
+  // around it that lie the other way. `data-horizontal:` would win over an app's `sm:h-*`.
   "rounded-lg p-[3px] not-data-vertical:h-9 data-[variant=line]:rounded-none group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground not-data-horizontal:h-fit not-data-horizontal:flex-col",
   {
     variants: {
@@ -41,11 +44,14 @@ function TabsList({
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(appRef, () => ref.current!, []);
+  // Measured here: Base UI's `Tabs.Indicator` put 3 KB gzip into the first load.
   const [active, setActive] = React.useState<{
     left: number;
     top: number;
     width: number;
     height?: number;
+    // Only then it glides. After a change of the layout it is in place at once, or it would stick
+    // out of a list that got narrower.
     picked: boolean;
   } | null>(null);
   React.useLayoutEffect(() => {
@@ -129,6 +135,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       className={cn(
         "gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-all not-data-horizontal:w-full not-data-horizontal:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        // The active tab has no ground or edge of its own: those are the indicator's.
         "data-active:text-foreground dark:data-active:text-foreground",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity not-data-vertical:after:inset-x-0 not-data-vertical:after:bottom-[-5px] not-data-vertical:after:h-0.5 not-data-horizontal:after:inset-y-0 not-data-horizontal:after:-right-1 not-data-horizontal:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
         className,

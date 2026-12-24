@@ -40,6 +40,7 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       data-orientation={orientation}
+      // shadcn's only styles with it; Base UI needs it for the up and down keys.
       orientation={orientation}
       style={(state) =>
         ({

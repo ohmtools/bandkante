@@ -15,6 +15,8 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
+        // Filled, unlike shadcn's. Under the pointer black in the red: with `/90` the ground shows
+        // through, and over white the text fell below 4.5:1.
         destructive:
           "bg-red text-red-foreground hover:bg-[color-mix(in_srgb,var(--accent-red)_90%,black)] focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 focus-visible:border-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",

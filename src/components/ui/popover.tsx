@@ -17,6 +17,7 @@ function PopoverContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  // For a popover that opens somewhere else than at its trigger.
   anchor,
   ...props
 }: PopoverPrimitive.Popup.Props &

@@ -38,6 +38,8 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
+            // As wide as its longest row: at the trigger's width a menu on an icon button cut its
+            // shortcuts off. An app's own `min-w-*` replaces the trigger's.
             "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/30 popup-glass text-popover-foreground min-w-[max(8rem,var(--anchor-width))] rounded-md p-1 ring-1 duration-200 transition-none data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 z-50 max-h-(--available-height) w-max max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
             className,
           )}
@@ -62,6 +64,7 @@ function DropdownMenuLabel({
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
+      // `data-inset:` only asks for the attribute: `inset={false}` indented, too. The same below.
       data-inset={inset || undefined}
       className={cn(
         "text-muted-foreground px-2 py-1.5 text-xs font-medium data-inset:pl-8",

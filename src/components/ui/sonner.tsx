@@ -11,7 +11,9 @@ import {
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
+      // Sonner follows the device by itself: no `next-themes` as in shadcn's.
       theme="system"
+      // `!` here and below: Sonner's own font and 13px are in no layer and would win.
       className="toaster group font-sans!"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -22,6 +24,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
+          // The glass and its edge once more: Sonner's own ground and border win over the class.
           "--normal-bg": "color-mix(in oklab, var(--popover) 72%, transparent)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "color-mix(in oklab, var(--foreground) 30%, transparent)",

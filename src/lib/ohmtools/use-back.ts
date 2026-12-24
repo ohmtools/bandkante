@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "re
 import { flushSync } from "react-dom";
 import { comeAnewAbove, overPopup, popupOpen, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
-import { focusTrail, focusTrailSince } from "@/lib/ohmtools/page-focus";
+import { focusTrail, focusTrailSince, pressedUnfocused } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
 import { currentStep, useStep, type Step } from "@/lib/ohmtools/steps";
 
@@ -14,8 +14,8 @@ export type Opening = {
   turned: boolean;
   // Asked as an element goes: open still, another one takes its place.
   turning?: () => boolean;
-  // The app's own `Suspense` has hidden it while open, or what lies under it, or it shows another
-  // panel: Base UI then no longer knows where the focus belongs.
+  // Base UI does not know where the focus belongs: what opened it was pressed in Safari, the app's own
+  // `Suspense` has hidden it or what lies under it, or it shows another panel now.
   hidden?: boolean;
 };
 
@@ -44,7 +44,7 @@ export function useOpening(open: boolean, shows?: string): Opening {
             order: nextOpening(),
             focusBefore: focusTrail(),
             turned: false,
-            hidden: false,
+            hidden: pressedUnfocused(),
           }
         : { ...last, open },
     );

@@ -218,6 +218,7 @@
   --secondary: color-mix(in oklab, var(--foreground) 12%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
   --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
+  /* The theme's are made for its own grounds: on the glass over a scrim they fell below 4.5:1. */
   --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
   --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
   &:where(:not(.dark *)) {

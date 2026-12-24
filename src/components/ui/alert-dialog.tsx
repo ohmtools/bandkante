@@ -48,6 +48,8 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
+          // It scrolls inside itself: on a phone on its side the buttons of a long question lay
+          // outside the window.
           "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 popup-glass text-popover-foreground ring-foreground/30 gap-6 rounded-lg p-6 ring-1 duration-200 transition-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-1.5rem)] w-full grid-cols-[minmax(0,1fr)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 outline-none",
           className,
         )}
@@ -75,6 +77,8 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
+        // Buttons that do not fit side by side stand one above the other, or the scrolling would
+        // cut the first one off.
         "flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:flex-wrap sm:justify-end",
         className,
       )}
@@ -134,6 +138,7 @@ function AlertDialogAction({ className, ...props }: React.ComponentProps<typeof 
 
 function AlertDialogCancel({
   className,
+  // User decision: buttons are ghost unless they are the main action.
   variant = "ghost",
   size = "default",
   ...props
