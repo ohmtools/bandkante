@@ -197,7 +197,7 @@ function ConstantRow({ d, value, set, warning }: { d: ConstDef; value: number; s
               entry.typed(value, why === null ? () => set(d.key, v) : null, (before) => set(d.key, before))
             }}
             className={cn(
-              'h-9 w-40 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:w-36 md:text-sm',
+              'h-9 w-40 shrink-0 rounded-md border bg-transparent px-2 text-right font-mono text-base outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 md:w-36 md:text-sm short:pointer-coarse:text-base',
               warning && 'border-warning',
               error && 'border-destructive',
               isChanged && !warning && 'border-foreground/40',
