@@ -17,7 +17,7 @@ import type { TimeLevel } from '@/lib/layout'
 import { fieldUnit, spec } from '@/lib/params'
 import { QUANTITIES, shownQuantity, type QuantityKey } from '@/lib/quantities'
 import type { Sim } from '@/lib/sims'
-import { logPosBetweenSteps, PARTICLE_FACTORS, SLOW_STEPS, STEP_SIZES, type Tempo } from '@/lib/tempo'
+import { logPosBetweenSteps, PARTICLE_FACTORS, processScreenTime, SLOW_STEPS, STEP_SIZES, type Tempo } from '@/lib/tempo'
 import { cn } from '@/lib/utils'
 import type { MarkSpec, Params } from '@/sims/types'
 
@@ -488,7 +488,7 @@ function SpeedPanel({
 }) {
   const slowSteps = [...SLOW_STEPS].reverse()
   const realPerSecond = 1 / tempo.slow
-  const process = 3 * tauMain * tempo.slow
+  const process = processScreenTime(tauMain, tempo.slow)
   const stepReal = tempo.step / tempo.slow
   const [, force] = useState(0)
   return (

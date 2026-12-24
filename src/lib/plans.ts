@@ -213,6 +213,15 @@ export function shownRecombination(alphaT: number): { shown: number; real: numbe
   return { shown, real, exaggerated: real < 0.05 }
 }
 
+/** What the picture of the base does not tell: `drawn` more recombine there than really do, or `few` arrive at the collector */
+export function baseNote(s: Pick<BipolarState, 'alphaT'>, shownCase: string): { kind: 'drawn' | 'few'; share: number } | null {
+  const crossed = (shownCase === 'active' || shownCase === 'saturation') && s.alphaT >= 0 && s.alphaT <= 1
+  if (!crossed) return null
+  const { real, exaggerated } = shownRecombination(s.alphaT)
+  if (exaggerated) return { kind: 'drawn', share: real }
+  return real > 0.5 ? { kind: 'few', share: 1 - real } : null
+}
+
 /** The injecting junction (normal BE, inverse BC), what it sends into the base and the share that reaches the other one. In inverse operation `alphaT` = nC/nE is the reciprocal of it */
 export function injection(s: { UjBE: number; UjBC: number; j: { nE: number; nC: number } }): { inverse: boolean; injected: number; alpha: number } {
   const inverse = s.UjBC > s.UjBE

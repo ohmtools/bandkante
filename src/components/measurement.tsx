@@ -11,7 +11,7 @@ import { curveUntil } from '@/lib/chart'
 import { plainSub } from '@/lib/format'
 import type { Constants } from '@/lib/constants'
 import { effectOf, mirroredTexts, shownHints } from '@/lib/effects'
-import { shownRecombination } from '@/lib/plans'
+import { baseNote } from '@/lib/plans'
 import type { BipolarState } from '@/lib/sims/bipolar'
 import { SHADOW_VAR } from '@/lib/shadows'
 import type { Detected } from '@/lib/sims/common'
@@ -106,16 +106,9 @@ export function EffectCard({ ui, state, detected, storage }: { ui: SimUI<unknown
   const t = effectText(ui.sim, key, mirrored)
   const eff = effectOf(ui.sim, key)
   const hints = shownHints(detected, key)
-  let extra: string | null = null
-  if (ui.sim === 'bipolar') {
-    const s = state as BipolarState
-    const r = shownRecombination(s.alphaT)
-    const real = formatShare(r.real)
-    const carriers = s.params.type === 'pnp' ? m.holesWord : m.electronsWord
-    const minoritiesCrossBase = (detected.case === 'active' || detected.case === 'saturation') && s.alphaT >= 0 && s.alphaT <= 1
-    if (minoritiesCrossBase && r.exaggerated) extra = m.recombinedShown(m.oneIn('20'), real, carriers)
-    else if (minoritiesCrossBase && r.real > 0.5) extra = m.arriveShown(formatShare(1 - r.real), carriers)
-  }
+  const note = ui.sim === 'bipolar' ? baseNote(state as BipolarState, detected.case) : null
+  const carriers = (state as BipolarState).params.type === 'pnp' ? m.holesWord : m.electronsWord
+  const extra = note && (note.kind === 'drawn' ? m.recombinedShown(m.oneIn('20'), formatShare(note.share), carriers) : m.arriveShown(formatShare(note.share), carriers))
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-live="polite">
       <div className="flex items-center gap-2">
