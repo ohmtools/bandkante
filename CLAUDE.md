@@ -96,6 +96,25 @@ Regeln für alle OhmTools-Repos: https://github.com/ohmtools/design, `CONVENTION
   bleibt nur, wo beides nicht geht (Umweg um einen Browserfehler, Quelle einer Formel, Direktive),
   in ein bis zwei Zeilen.
 
+## Arbeiten mit Agenten
+
+Entscheidungen des Nutzers (24.12.2026) für alle OhmTools-Repos. Sie gelten auch in Modi, die mehr
+Gründlichkeit verlangen (Ultracode).
+
+- **Nichts doppelt prüfen.** Ein Agent bekommt eine Aufgabe, löst sie, stellt selbst sicher, dass sie
+  gelöst ist, und ist fertig. Kein zweiter Agent prüft seine Arbeit. Ist alles beisammen, folgt eine
+  Gesamtprüfung; was sie findet, wird auf demselben Weg zu neuen Aufgaben.
+- **Nichts doppelt vergeben.** Aufgaben vor dem Start nach Ursache und Datei sortieren, damit nie
+  zwei Agenten an derselben Sache arbeiten.
+- **Nur so viele Agenten, wie der Rechner trägt.** Vorher Kerne und Speicher ansehen (`nproc`,
+  `free -g`). Mit Browser oder Build ist das etwa ein Agent pro Kern, mehr bremsen sich nur
+  gegenseitig aus.
+- **Erst beheben, dann fragen.** Auch kleine Funde zählen, die App soll robust sein. Beheben, ein
+  Commit pro Fund, damit der Nutzer ihn wieder entfernen kann. „Braucht eine Entscheidung“ ist nur für
+  Größeres, für echte Zweifel und für das, was gegen eine Regel des Nutzers verstößt.
+- Bekannt und so belassen: Prüfungen im Browser brauchen die meiste Zeit, weil jeder Agent dafür
+  eigene Skripte schreibt.
+
 ## Sprachen der Oberfläche
 
 Deutsch und Englisch nach dem Browser; der einzige Umschalter sind die Tabs in den Einstellungen.
