@@ -1,0 +1,33 @@
+import { createEffect, createSignal } from "solid-js";
+
+import { cn } from "~/lib/utils";
+
+import { createPaper } from "./create-paper";
+import { begin, type Paper } from "./paper";
+
+/** Fills the box around it with what `draw` makes of `shows`, anew whenever that changes */
+export function Picture<Shown>(props: {
+  label: string;
+  shows: Shown;
+  draw: (paper: Paper, shown: Shown) => void;
+  class?: string;
+}) {
+  const [canvas, setCanvas] = createSignal<HTMLCanvasElement>();
+  const paper = createPaper(canvas);
+  createEffect(
+    () => ({ paper: paper(), shown: props.shows, draw: props.draw }),
+    ({ paper, shown, draw }) => {
+      if (!paper) return;
+      begin(paper);
+      draw(paper, shown);
+    },
+  );
+  return (
+    <canvas
+      ref={setCanvas}
+      role="img"
+      aria-label={props.label}
+      class={cn("absolute top-0 left-0 select-none", props.class)}
+    />
+  );
+}

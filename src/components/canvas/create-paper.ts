@@ -1,0 +1,90 @@
+import {
+  makeMediaQueryListener,
+  usePrefersDark,
+} from "@solid-primitives/media";
+import { createResizeObserver } from "@solid-primitives/resize-observer";
+import { createSingletonRoot } from "@solid-primitives/rootless";
+import { isServer } from "@solidjs/web";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+} from "solid-js";
+
+import { type Paper, type Token, TOKENS } from "./paper";
+import { fontOf } from "./text";
+
+function createDensity() {
+  const [density, setDensity] = createSignal(isServer ? 1 : devicePixelRatio);
+  // On another screen it changes alone, and no size observer tells.
+  createEffect(density, (now) =>
+    makeMediaQueryListener(`(resolution: ${now}dppx)`, () =>
+      setDensity(devicePixelRatio),
+    ),
+  );
+  return density;
+}
+
+/** With a text, or every file of the font would be fetched */
+const isLoaded = (font: string) => document.fonts.check(font, "0→");
+const load = (font: string) => document.fonts.load(font, "0→");
+
+/** Counts up when fonts have come: a canvas neither waits for them nor is drawn anew. */
+function createFonts() {
+  const [loaded, setLoaded] = createSignal(0);
+  const whenThere = (fonts: string[]) => {
+    const missing = fonts.filter((font) => !isLoaded(font));
+    if (missing.length > 0)
+      Promise.all(missing.map(load)).then(
+        () => setLoaded((count) => count + 1),
+        () => {},
+      );
+  };
+  onSettled(() => {
+    whenThere([fontOf("number"), fontOf("name"), fontOf("title")]);
+    // The symbols can wait until the first picture is there.
+    import("katex/dist/katex.min.css").then(
+      () => whenThere([fontOf("symbol")]),
+      () => {},
+    );
+  });
+  return loaded;
+}
+
+const useScreen = createSingletonRoot(() => {
+  const isDark = usePrefersDark();
+  const ink = createMemo((): Paper["ink"] => {
+    isDark();
+    if (isServer) return () => "";
+    const style = getComputedStyle(document.documentElement);
+    const colours = Object.fromEntries(
+      TOKENS.map((token) => [token, style.getPropertyValue(`--${token}`)]),
+    ) as Record<Token, string>;
+    return (token, opacity = 1) =>
+      opacity === 1
+        ? colours[token]
+        : `color-mix(in srgb, ${colours[token]} ${100 * opacity}%, transparent)`;
+  });
+  return { density: createDensity(), fonts: createFonts(), ink };
+});
+
+/** As large as the box around the canvas, undefined while that has no size; another one when size, density, colours or fonts change */
+export function createPaper(
+  canvas: Accessor<HTMLCanvasElement | undefined>,
+): Accessor<Paper | undefined> {
+  const [size, setSize] = createSignal({ width: 0, height: 0 });
+  createResizeObserver(
+    () => canvas()?.parentElement,
+    ({ width, height }) => setSize({ width, height }),
+  );
+  const { density, fonts, ink } = useScreen();
+  return createMemo(() => {
+    fonts();
+    const { width, height } = size();
+    const context = canvas()?.getContext("2d");
+    if (!context || !width || !height) return undefined;
+    return { context, width, height, density: density(), ink: ink() };
+  });
+}
