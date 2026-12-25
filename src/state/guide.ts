@@ -12,7 +12,10 @@ import type { Panels } from "~/lib/ohmtools/open-state";
 import { settingsWith } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach, type PanelName } from "~/lib/storage";
+import { EFFECTS } from "~/lib/texts/effects";
+import { writtenReference } from "~/lib/texts/references";
 
+import { language } from "./language";
 import type { SettingsState } from "./settings";
 
 const FIELDS = "input:not([type=range]), textarea, select, [contenteditable]";
@@ -70,6 +73,9 @@ export function createGuide(options: {
 
   return {
     step,
+    /** "S. 43", for a step that shows an effect of the lecture notes */
+    reference: () =>
+      writtenReference(EFFECTS[simulation()][step().key] ?? {}, language()),
     /** From 0 */
     index,
     count: () => steps().length,

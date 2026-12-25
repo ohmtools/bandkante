@@ -4,8 +4,11 @@ import { page } from "vitest/browser";
 import { framesByHand } from "../../test/frames";
 import { GUIDE } from "~/lib/guide";
 import { type Settings, settingsWith } from "~/lib/parameters";
+import { EFFECTS } from "~/lib/texts/effects";
+import { writtenReference } from "~/lib/texts/references";
 
 import type { AppState } from "./app";
+import { language } from "./language";
 import { appsByHand, now, wait } from "./testing";
 
 const frames = framesByHand();
@@ -47,6 +50,15 @@ describe("a step", () => {
     run(700);
     expect(app.settings()).toEqual(settingsOf(key));
     expect(app.link()).not.toContain("T=350");
+  });
+
+  it("names the pages of the effect it shows, others none", () => {
+    const app = open();
+    expect(app.guide.reference()).toBeUndefined();
+    goTo(app, "reverse");
+    expect(app.guide.reference()).toBe(
+      writtenReference(EFFECTS.junction.reverse, language()),
+    );
   });
 
   it("is stopped by a change by hand; the next one glides from there", () => {
