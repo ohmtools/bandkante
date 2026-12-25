@@ -151,7 +151,7 @@ export function createApp() {
     constants,
     moment: time.moment,
     numbers: time.numbers,
-    /** The device that the present settings lead to: name of the effect, formulas */
+    /** The device that the present settings lead to: hints, formulas */
     steady: createMemo(() =>
       solved(
         simulation(),
@@ -161,6 +161,7 @@ export function createApp() {
     ),
     particles: time.particles,
     current: time.current,
+    effect: time.effect,
     thought: time.thought,
     clock: time.clock,
     tempo: time.tempo,

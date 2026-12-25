@@ -73,6 +73,20 @@ describe("the clock", () => {
   });
 });
 
+it("the effect is the stored charge as long as it flows off, in the pause, too", () => {
+  const app = open("#sim=junction&U=0.6");
+  now(app.clock.toggle);
+  now(() => app.change({ U: -5 }));
+  expect(app.effect()).toBe("storage");
+  now(() => app.clock.step(1));
+  expect(app.effect()).toBe("storage");
+  now(app.clock.toggle);
+  run(2000);
+  expect(app.effect()).toBe("reverse");
+  now(() => app.setSimulation("mosfet"));
+  expect(app.effect()).toBe(app.steady().case);
+});
+
 describe("the thought experiment", () => {
   it("stands at the first visit of the junction only, for 3.6 s", () => {
     localStorage.removeItem("bandkante:intro");
@@ -145,6 +159,7 @@ describe("what a frame computes", () => {
           app.shadows.states(),
           app.guide.step(),
           app.current(),
+          app.effect(),
           app.clock.isRunning(),
         ],
         () => void runs.others++,

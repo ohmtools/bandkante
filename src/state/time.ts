@@ -10,6 +10,7 @@ import {
 
 import type { Constants } from "~/lib/constants";
 import type { State } from "~/lib/device";
+import { effectOf } from "~/lib/effect";
 import type { Settings } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach, temposIn } from "~/lib/storage";
@@ -104,6 +105,7 @@ export function createTime(options: {
   const [t, setT] = createSignal(() => begin().t);
   const [isUnderWay, setUnderWay] = createSignal(() => isRunning(begin().run));
   const [current, setCurrent] = createSignal(() => currentShown(begin().run));
+  const [effect, setEffect] = createSignal(() => effectOf(begin().run));
   const [thought, setThought] = createSignal(() => begin().thought);
   const [tempo, setTempo] = createSignal(
     () => begin().tempos[begin().simulation],
@@ -122,6 +124,7 @@ export function createTime(options: {
     setT(next.t);
     setUnderWay(isRunning(next.run));
     setCurrent(currentShown(next.run));
+    setEffect(effectOf(next.run));
     setThought(next.thought);
     setTempo(next.tempos[next.simulation]);
   }
@@ -168,6 +171,8 @@ export function createTime(options: {
      * of the whole process: read it only where it is drawn.
      */
     current,
+    /** What is shown, by its key in `EFFECTS`: "storage" in place of the case while stored charge flows off */
+    effect,
     /** Seconds into the thought experiment, while it stands in place of the device */
     thought,
     think: () => move(() => ({ thought: canThink() ? 0 : null })),
