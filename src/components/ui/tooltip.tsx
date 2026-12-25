@@ -30,7 +30,7 @@ const TooltipContent = (props: TooltipContentProps) => {
       )}
     >
       {props.children}
-      <TooltipPrimitive.TooltipArrow class="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground" />
+      <TooltipPrimitive.TooltipArrow class="size-2.5 rotate-45 rounded-[2px] bg-foreground data-[side=bottom]:-top-0.75 data-[side=left]:-right-0.75 data-[side=right]:-left-0.75 data-[side=top]:-bottom-0.75" />
     </TooltipPrimitive.TooltipContent>
   );
 };
