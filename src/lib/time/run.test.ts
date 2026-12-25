@@ -163,6 +163,20 @@ describe("numbers and texts follow", () => {
   });
 });
 
+it("numbers and texts keep their pace while a slider is dragged, though each of its values begins a process", () => {
+  let run = changed(start("junction"), { U: 0.5 });
+  expect(run.isForText).toBe(true);
+  let count = 0;
+  for (let i = 0; i < 60; i++) {
+    run = after(run, FRAME, tempo);
+    if (run.isForText) count++;
+    run = changed(run, { U: 0.5 + i / 1000 });
+    expect(run.isForText).toBe(false);
+  }
+  expect(count).toBeGreaterThanOrEqual(8);
+  expect(count).toBeLessThanOrEqual(11);
+});
+
 describe("another device", () => {
   it("is there at once, its carriers fade in within half a second at any slow motion", () => {
     const fast = { ...tempo, slow: 1 };

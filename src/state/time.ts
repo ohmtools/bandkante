@@ -13,7 +13,7 @@ import type { Constants } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { effectOf } from "~/lib/effect";
 import type { Settings } from "~/lib/parameters";
-import { THOUGHT } from "~/lib/particles";
+import { type Particles, THOUGHT } from "~/lib/particles";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach, temposIn } from "~/lib/storage";
 import {
@@ -152,6 +152,22 @@ export function createTime(options: {
     addFrame();
   });
 
+  let drawn: Run | undefined;
+  const particles = createMemo<Particles>(
+    (before) => {
+      const now = run();
+      // A change without a new time: the next frame computes them anyway, before anything is seen.
+      const isFrameToCome =
+        moves() &&
+        now.particles === drawn?.particles &&
+        now.change.end.simulation === drawn.change.end.simulation;
+      if (before && isFrameToCome) return before;
+      drawn = now;
+      return particlesOf(now);
+    },
+    { lazy: true },
+  );
+
   const thinks = createMemo(() => thought() !== null);
   createEffect(thinks, (thinks) => {
     if (!thinks || !isNew) return;
@@ -172,7 +188,7 @@ export function createTime(options: {
     /** The same about ten times a second, for what is read */
     numbers,
     /** Of this frame */
-    particles: createMemo(() => particlesOf(run()), { lazy: true }),
+    particles,
     /**
      * The change whose current over time tells something, else `null`. Its curve is worth a computation
      * of the whole process: read it only where it is drawn.

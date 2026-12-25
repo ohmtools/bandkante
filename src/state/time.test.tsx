@@ -194,6 +194,25 @@ describe("what a frame computes", () => {
     expect(artifact).toHaveNoWaste();
   });
 
+  it("the particles once in a frame, also while a slider is dragged, and at once in the pause", () => {
+    const app = open();
+    run(1);
+    const swarms = new Set([app.particles()]);
+    for (let i = 1; i <= 10; i++) {
+      now(() => app.change({ U: i / 50 }));
+      swarms.add(app.particles());
+      run(1);
+      swarms.add(app.particles());
+    }
+    expect(swarms.size).toBe(11);
+    now(app.clock.toggle);
+    const before = app.particles();
+    now(() => app.change({ ND: 1e17 }));
+    expect(app.particles()).not.toEqual(before);
+    now(() => app.setSimulation("mosfet"));
+    expect(app.particles()).not.toEqual(before);
+  });
+
   it("a step of a slider solves the device once", () => {
     const app = open();
     const solve = vi.spyOn(DEVICES.junction, "solve");
