@@ -1,0 +1,23 @@
+import type { Settings } from "~/lib/parameters";
+import { QUANTITIES, type Quantity } from "~/lib/quantities";
+
+/** pnp and pFET are computed as npn and nFET. What is shown has the other carriers and these signs turned. */
+const TURNED: ReadonlySet<Quantity> = new Set<Quantity>([
+  ...(["UBE", "UCE", "UGS", "UDS", "UBS"] as const),
+  ...(["jE", "jB", "jC", "jnE", "jpE", "jnC", "jpC", "jRLZ"] as const),
+  ...(["ID", "Ich", "IBD", "Uth", "Ut0", "UDSsat", "psis", "Uox"] as const),
+]);
+
+export const isMirrored = (settings: Settings) =>
+  "type" in settings && (settings.type === "pnp" || settings.type === "pfet");
+
+/** The value of a computed quantity with its real sign, or a shown one as it is computed */
+export const turned = (
+  quantity: Quantity,
+  value: number,
+  settings: Settings,
+) => (TURNED.has(quantity) && isMirrored(settings) ? -value + 0 : value);
+
+/** The quantity that is shown for a computed one */
+export const mirrorOf = (quantity: Quantity, settings: Settings): Quantity =>
+  (isMirrored(settings) && QUANTITIES[quantity].mirrored) || quantity;
