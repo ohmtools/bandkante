@@ -3,11 +3,15 @@ import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import data from "./data/parameters.json";
 
-export type ParameterOf<S extends Simulation> = keyof SettingsOf[S] & string;
-export type Parameter = { [S in Simulation]: ParameterOf<S> }[Simulation];
+export type ParameterOf<S extends Simulation> = {
+  [One in S]: keyof SettingsOf[One] & string;
+}[S];
+export type Parameter = ParameterOf<Simulation>;
 
 /** The settings of any simulation */
-export type Settings = SettingsOf[Simulation];
+export type Settings = Readonly<SettingsOf[Simulation]>;
+/** The same, to go through by name */
+export type Values = Readonly<Record<string, number | string | boolean>>;
 
 type ValueOf<P extends Parameter> = {
   [S in Simulation]: P extends keyof SettingsOf[S] ? SettingsOf[S][P] : never;
@@ -47,7 +51,7 @@ export const PARAMETERS = data as unknown as Register;
 export const SIMULATIONS = Object.keys(data) as readonly Simulation[];
 
 /** The entry of a parameter that the simulation has */
-export const entryOf = (simulation: Simulation, parameter: Parameter) =>
+export const entryOf = (simulation: Simulation, parameter: string) =>
   (PARAMETERS[simulation] as Readonly<Record<string, ParameterEntry>>)[
     parameter
   ];
@@ -67,6 +71,10 @@ export const INITIAL = Object.fromEntries(
     ),
   ]),
 ) as unknown as { readonly [S in Simulation]: Readonly<SettingsOf[S]> };
+
+/** What a preset or a step of the guide sets: what it does not name returns to its start. */
+export const settingsWith = (simulation: Simulation, set: Patch) =>
+  ({ ...INITIAL[simulation], ...set }) as Settings;
 
 /** Steps of a slider leave a rounding. */
 export const isSameValue = (one: unknown, other: unknown) =>
