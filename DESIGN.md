@@ -23,16 +23,16 @@ here stands only what this app decides for itself.
 
 ## Colours
 
-| Meaning                                     | Colour           | Form                 |
-| ------------------------------------------- | ---------------- | -------------------- |
-| Electron, negative ion, n region            | `kind-ue`        | filled dot, ⊖        |
-| Hole, positive ion, p region                | `kind-pr`        | ring, ⊕              |
-| Fermi level, quasi-Fermi levels             | `kind-s`         | dashed               |
-| Field                                       | `kind-tu`        | line with light fill |
-| Band edges, characteristics                 | `foreground`     | line                 |
-| Metal, wires, contacts, gate                | `ring`           | fill or line         |
-| Operating point, effect, cut, read head     | `accent-red`     | dot, line with a dot |
-| Light                                       | `warning`        | cone from the lamp   |
+| Meaning                                 | Colour       | Form                 |
+| --------------------------------------- | ------------ | -------------------- |
+| Electron, negative ion, n region        | `kind-ue`    | filled dot, ⊖        |
+| Hole, positive ion, p region            | `kind-pr`    | ring, ⊕              |
+| Fermi level, quasi-Fermi levels         | `kind-s`     | dashed               |
+| Field                                   | `kind-tu`    | line with light fill |
+| Band edges, characteristics             | `foreground` | line                 |
+| Metal, wires, contacts, gate            | `ring`       | fill or line         |
+| Operating point, effect, cut, read head | `accent-red` | dot, line with a dot |
+| Light                                   | `warning`    | cone from the lamp   |
 
 A pair flashes amber where it is created and violet where it recombines.
 

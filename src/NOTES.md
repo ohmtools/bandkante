@@ -14,15 +14,15 @@ A `State` (`lib/device.ts`) is one device at one moment, complete in itself.
 Pictures, numbers, particles and texts take everything from it and never ask
 whether something runs. Map, limits, shadows and charts use the same functions.
 
-| Step                                          | Where                                                        |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| How far a control goes                        | `lib/limits.ts`                                              |
-| The steady state of some settings             | `solve` in `lib/{crystal,junction,bipolar,mosfet}/`          |
-| What a change begins, and each moment of it   | `lib/time/`; stored charge follows `lib/diffusion.ts`        |
-| Where the carriers are, from the time alone   | `lib/particles/`                                             |
-| Which effect this is, and where it is named   | `cases`, `effects`, `hints` of a simulation, `lib/effect.ts` |
-| A value with its formula and the numbers      | `lib/formulas.ts`                                            |
-| Centimetres to places in the picture          | `lib/places.ts`, the only file that knows both               |
+| Step                                        | Where                                                        |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| How far a control goes                      | `lib/limits.ts`                                              |
+| The steady state of some settings           | `solve` in `lib/{crystal,junction,bipolar,mosfet}/`          |
+| What a change begins, and each moment of it | `lib/time/`; stored charge follows `lib/diffusion.ts`        |
+| Where the carriers are, from the time alone | `lib/particles/`                                             |
+| Which effect this is, and where it is named | `cases`, `effects`, `hints` of a simulation, `lib/effect.ts` |
+| A value with its formula and the numbers    | `lib/formulas.ts`                                            |
+| Centimetres to places in the picture        | `lib/places.ts`, the only file that knows both               |
 
 `state/` holds the signals, `lib/` computes without Solid, components show.
 `App.tsx` makes the state once; everything else asks `useApp()`.
