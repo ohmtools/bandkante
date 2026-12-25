@@ -4,6 +4,7 @@ import type { MosfetState } from "~/lib/mosfet/state";
 import { trimmed } from "~/lib/numbers";
 import { WELL } from "~/lib/places";
 
+import { placeOfCut } from "../device/cut";
 import { numberAt, threeRows, wayOver } from "./rows";
 import {
   createSheet,
@@ -64,7 +65,7 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
 
   const { Cox, UT } = state.values;
   const mostCharge = Math.max(extentOf(all.map(({ QK }) => QK)).to, Cox * UT);
-  const x = channel.map((place) => (WELL + (1 - 2 * WELL) * place) * width);
+  const x = channel.map((place) => placeOfCut(place) * width);
   for (const { row, key, scale, token } of [
     {
       row: first,
