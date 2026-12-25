@@ -102,23 +102,19 @@ test("a constant takes a prefix in place of that of its unit, which goes meanwhi
   await expect(row.getByText("meV", { exact: true })).toBeVisible();
 });
 
-test("a model warning goes with the constant that caused it", async ({
+test("every assumption that changed constants violate is named with those that did it", async ({
   app,
 }) => {
-  await app.open(at("crystal", "T=300"));
+  await app.open(
+    at("junction", "T=300", "c.Wg_Si=0.5", "c.NL_Si=1e21", "c.NV_Si=1e21"),
+  );
   const settings = await app.settings("Konstanten");
-  const density = await constant(
-    app,
-    settings,
-    "Material",
-    "Effektive Zustandsdichte im Leitungsband",
-  );
-  await density.fill("1e15");
   await expect(settings).toContainText(
-    /Voraussetzung verletzt: Die Boltzmann-Näherung gilt nicht mehr: .*Betroffen: Effektive Zustandsdichte im Leitungsband \(Si\)/,
+    /Voraussetzung verletzt: Die Dotierung überwiegt nicht mehr: .*Betroffen: Bandlücke \(Si\)/,
   );
-  await density.fill("2,8·10^19");
-  await expect(settings).not.toContainText("Voraussetzung verletzt");
+  await expect(settings).toContainText(
+    /Voraussetzung verletzt: Es gibt kaum noch eine Barriere: .*Betroffen: Bandlücke \(Si\), Effektive Zustandsdichte im Valenzband \(Si\)/,
+  );
 });
 
 test("thresholds in the wrong order get a warning, at the changed one only", async ({

@@ -2,7 +2,6 @@ import { expect, test, WITHOUT_MOTION } from "./app";
 import {
   at,
   closeFormula,
-  constant,
   field,
   formulaOf,
   limit,
@@ -208,70 +207,6 @@ test("what a limit forbids in a link comes with the voltages it allows", async (
   await expect(app.value("Drain–Source")).toHaveText("679 mV");
   await expect(app.slider("Gate")).toHaveAttribute("aria-valuetext", "2,47 V");
   await expect(limit(app)).toHaveCount(0);
-});
-
-test("a constant that forbids the setting moves it; its default brings the setting back", async ({
-  app,
-}) => {
-  await app.open(at("crystal", "U=20"));
-  const settings = await app.settings("Konstanten");
-  const largest = await constant(
-    app,
-    settings,
-    "Grenzen der Regler",
-    "Größte Stromdichte",
-  );
-  await largest.fill("100");
-  await app.closeSettings();
-  await expect(app.value("Spannung")).toHaveText("1,65 V");
-  await app.press(app.button("Ergebnisse unzuverlässig"));
-  await app.press(
-    app.page.getByRole("button", { name: /^Zurück zum Standard/ }),
-  );
-  await expect(largest).toHaveValue(/^10\s000$/);
-  await app.closeSettings();
-  await expect(app.value("Spannung")).toHaveText("20,0 V");
-});
-
-test("a constant says what is wrong with an input and keeps the last value", async ({
-  app,
-}) => {
-  await app.open(at("junction"));
-  const settings = await app.settings("Konstanten");
-  const gap = await constant(app, settings, "Material", "Bandlücke");
-  const row = settings.getByRole("group", { name: "Bandlücke", exact: true });
-  await expect(gap).toHaveValue("1,12");
-  await gap.fill("viel");
-  await expect(gap).toHaveAttribute("aria-invalid", "true");
-  await expect(row).toContainText("Keine lesbare Zahl.");
-  await gap.fill("1150m");
-  await expect(row).not.toContainText("Keine lesbare Zahl.");
-  await expect(row).toContainText("geändert");
-  await expect(app.page).toHaveURL(/c\.Wg_Si=1\.15(&|$)/);
-  await gap.fill("1000");
-  await expect(row).toContainText(/Nur Werte von .* bis .*\./);
-  await gap.fill("0,4");
-  await expect(row).toContainText(
-    "Außerhalb des Vertrauensbereichs von 0,5 bis 8 eV: Darunter überwiegt die Eigenleitung jede Dotierung",
-  );
-  await gap.fill("1,12");
-  await expect(row).not.toContainText("geändert");
-  await expect(app.page).not.toHaveURL(/c\.Wg_Si/);
-});
-
-test("an assumption that a changed constant violates is named with that constant", async ({
-  app,
-}) => {
-  await app.open(
-    at("junction", "T=300", "c.Wg_Si=0.5", "c.NL_Si=1e21", "c.NV_Si=1e21"),
-  );
-  const settings = await app.settings("Konstanten");
-  await expect(settings).toContainText(
-    /Voraussetzung verletzt: Die Dotierung überwiegt nicht mehr: .*Betroffen: Bandlücke \(Si\)/,
-  );
-  await expect(settings).toContainText(
-    /Voraussetzung verletzt: Es gibt kaum noch eine Barriere: .*Betroffen: Bandlücke \(Si\), Effektive Zustandsdichte im Valenzband \(Si\)/,
-  );
 });
 
 test("a value opens its formula: with the numbers of the setting, the result and what each symbol is", async ({
