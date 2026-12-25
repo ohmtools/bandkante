@@ -22,6 +22,11 @@ export function Control(props: {
   hasSymbol?: boolean;
 }) {
   const shown = createParameter(() => props.parameter);
+  const Symbol = () => (
+    <span aria-hidden="true">
+      <Tex tex={shown.symbol()} />
+    </span>
+  );
   return (
     <div class="@container isolate min-w-0">
       <div
@@ -57,24 +62,28 @@ export function Control(props: {
           }
         >
           <Match when={props.title}>
-            {(title) => (
-              <span class="flex min-w-0 flex-1">
-                <Dynamic component={title()} />
-              </span>
-            )}
+            {(title) => <Dynamic component={title()} />}
           </Match>
           <Match when={props.isCentred}>
             <span class="font-medium whitespace-nowrap">{shown.name()}</span>
           </Match>
         </Switch>
         <Show when={!props.isIdle}>
-          <span class="flex shrink-0 items-center gap-1.5">
-            <Show when={props.hasSymbol !== false}>
-              <span
-                class={props.swatch && "hidden @[9.5rem]:inline"}
-                aria-hidden="true"
-              >
-                <Tex tex={shown.symbol()} />
+          {/* A title is a button and stays: there the symbol gives way. */}
+          <Show when={props.title && props.hasSymbol !== false}>
+            <Whole class="flex-1 justify-end">
+              <Symbol />
+            </Whole>
+          </Show>
+          <span
+            class={[
+              "flex shrink-0 items-center gap-1.5",
+              props.title && "ml-auto",
+            ]}
+          >
+            <Show when={!props.title}>
+              <span class={props.swatch && "hidden @[9.5rem]:inline"}>
+                <Symbol />
               </span>
             </Show>
             <ParameterField parameter={props.parameter} />

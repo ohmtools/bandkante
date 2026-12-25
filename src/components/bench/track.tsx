@@ -28,15 +28,21 @@ export function Track(
 ) {
   const slider = createSlider(props);
   const { place } = slider;
-  const follow = (event: PointerEvent & { currentTarget: HTMLElement }) => {
-    const box = event.currentTarget.getBoundingClientRect();
+  let box!: DOMRect;
+  const follow = (event: PointerEvent) =>
     slider.moveTo(
       props.isVertical
         ? placeOn(box.bottom - event.clientY, box.height)
         : placeOn(event.clientX - box.left, box.width),
     );
-  };
-  const press = followPointer({ onPress: follow, onMove: follow });
+  const press = followPointer({
+    onPress(event) {
+      // Asked for at every move it would lay out the page twice a frame.
+      box = event.currentTarget.getBoundingClientRect();
+      follow(event);
+    },
+    onMove: follow,
+  });
   const filled = () => {
     const from = props.filledFrom ?? 0;
     const [start, end] = [
@@ -50,6 +56,13 @@ export function Track(
   const at = (place: number) => ({
     [props.isVertical ? "bottom" : "left"]: percent(place),
   });
+  /** Share of the track up to the next mark, which a mark does not cover */
+  const roomOf = (mark: TrackMark) => {
+    const [here, ...others] = [mark, ...(props.marks ?? [])]
+      .filter((one, i) => i === 0 || one.name !== mark.name)
+      .map(({ value }) => props.scale.shareOf(value));
+    return Math.min(1, ...others.map((other) => Math.abs(other - here)));
+  };
 
   return (
     <div
@@ -104,9 +117,14 @@ export function Track(
             <span
               class={[
                 "absolute flex",
-                props.isVertical ? "translate-y-1/2" : "-translate-x-1/2",
+                props.isVertical
+                  ? "max-h-(--room) translate-y-1/2"
+                  : "max-w-(--room) -translate-x-1/2",
               ]}
-              style={at(props.scale.shareOf(mark().value))}
+              style={{
+                ...at(props.scale.shareOf(mark().value)),
+                "--room": percent(roomOf(mark())),
+              }}
             >
               <Mark
                 name={withoutSubscripts(mark().name)}
@@ -132,8 +150,8 @@ const Mark = (props: {
     class={[
       "pointer-events-auto cursor-pointer rounded-xs border-0 hover:bg-transparent dark:hover:bg-transparent",
       props.isVertical
-        ? "h-3 w-3 justify-start pointer-coarse:h-7"
-        : "h-[7px] w-3 pointer-coarse:w-7",
+        ? "h-3 min-h-0 w-3 shrink justify-start pointer-coarse:h-7"
+        : "h-[7px] w-3 min-w-0 shrink pointer-coarse:w-7",
     ].join(" ")}
     onClick={(event) => {
       props.onPress();

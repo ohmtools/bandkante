@@ -20,7 +20,7 @@ import { useSimulation } from "./simulation";
 
 /** Material, type and what else one picks for the whole device */
 export const Tiles = () => (
-  <div class="grid grid-cols-2 gap-2 wide:grid-cols-1 short:grid-cols-2">
+  <div class="grid grid-cols-[1fr_1fr] gap-2 wide:grid-cols-1 short:grid-cols-[1fr_1fr]">
     <For each={BENCHES[useSimulation()].tiles}>
       {(tile) => <Dynamic component={TILES[tile]} />}
     </For>

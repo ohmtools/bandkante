@@ -64,7 +64,7 @@ const TitleButton = (props: ComponentProps<"button">) => (
   <button
     type="button"
     {...props}
-    class="flex min-w-0 cursor-pointer items-center gap-1 rounded-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-3.5 [&_svg]:shrink-0"
+    class="flex shrink-0 cursor-pointer items-center gap-1 rounded-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-3.5 [&_svg]:shrink-0"
   />
 );
 

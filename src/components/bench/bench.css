@@ -4,6 +4,8 @@
   --gutter: 1rem;
   --gap: 0.5rem;
   --below: 0.75rem;
+  --start: max(var(--gutter), env(safe-area-inset-left));
+  --end: max(var(--gutter), env(safe-area-inset-right));
   --source: 3.5rem;
   --sources: var(--source);
   /* The row of the guide, while its card is there */
@@ -13,8 +15,7 @@
   flex: 1 0 auto;
   display: grid;
   row-gap: var(--gap);
-  padding: 0.75rem max(var(--gutter), env(safe-area-inset-right)) 0
-    max(var(--gutter), env(safe-area-inset-left));
+  padding: 0.75rem var(--end) 0 var(--start);
   grid-template:
     "bar" auto
     var(--guide)
@@ -32,6 +33,8 @@
 
 .bench > .bench-bar {
   grid-area: bar;
+}
+.bench-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -72,7 +75,9 @@
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   grid-auto-rows: var(--source);
   gap: var(--gap);
-  padding-bottom: var(--below);
+  /* Its ground goes to the edges of the screen, for what scrolls below it. */
+  margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
+  padding: 0 var(--end) var(--below) var(--start);
   background: var(--background);
 }
 
@@ -152,6 +157,8 @@
   /* The wires run behind it. */
   .bench-sources {
     grid-column: 3;
+    margin-inline: 0;
+    padding-inline: 0;
     background: none;
   }
 }
