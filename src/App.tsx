@@ -1,3 +1,4 @@
+import { createMediaQuery } from "@solid-primitives/media";
 import { createEffect, lazy, Loading, Show } from "solid-js";
 
 import Bench from "~/components/bench/bench";
@@ -23,11 +24,13 @@ const MapPanel = lazy(() => import("~/components/map/map-panel"));
 const Guide = lazy(() => import("~/components/guide/guide"));
 
 const NAMES = {
-  crystal: ["simCrystal", "simCrystalShort"],
-  junction: ["simJunction", "simJunctionShort"],
-  bipolar: ["simBipolar", "simBipolarShort"],
-  mosfet: ["simMosfet", "simMosfet"],
+  crystal: { long: "simCrystal", short: "simCrystalShort" },
+  junction: { long: "simJunction", short: "simJunctionShort" },
+  bipolar: { long: "simBipolar", short: "simBipolarShort" },
+  mosfet: { long: "simMosfet", short: "simMosfet" },
 } as const;
+const ROOM_FOR_LONG_NAMES =
+  "(width >= 70rem) and ((height >= 600px) or (orientation: portrait))";
 
 followColorScheme();
 catchOffer();
@@ -37,6 +40,7 @@ export default function App() {
   const app = createApp();
   const { panels } = app;
   const step = createStep();
+  const hasRoom = createMediaQuery(ROOM_FOR_LONG_NAMES);
   createEffect(language, (language) => {
     document.documentElement.lang = language;
   });
@@ -52,7 +56,7 @@ export default function App() {
           label={text("simsLabel")}
           views={SIMULATIONS.map((simulation) => ({
             value: simulation,
-            label: () => <SimulationName simulation={simulation} />,
+            label: text(NAMES[simulation][hasRoom() ? "long" : "short"]),
           }))}
           value={app.simulation()}
           onValueChange={(name) => app.setSimulation(name as Simulation)}
@@ -94,19 +98,5 @@ export default function App() {
         <Settings />
       </AppShell>
     </AppContext>
-  );
-}
-
-/** The long one where the header has room for it */
-function SimulationName(props: { simulation: Simulation }) {
-  return (
-    <>
-      <span class="truncate roomy:hidden">
-        {text(NAMES[props.simulation][1])}
-      </span>
-      <span class="hidden truncate roomy:inline">
-        {text(NAMES[props.simulation][0])}
-      </span>
-    </>
   );
 }

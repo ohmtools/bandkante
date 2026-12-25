@@ -1,5 +1,2 @@
 @import "./styles/colors.css";
 @import "./styles/ohmtools.css";
-
-/* Room for the long names of the tabs */
-@custom-variant roomy (@media (width >= 70rem) and ((height >= 600px) or (orientation: portrait)));
