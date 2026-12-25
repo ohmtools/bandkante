@@ -25,7 +25,7 @@ export interface Run {
   /** On the screen since another device came, s */
   shownFor: number;
   lessMotion: boolean;
-  /** Numbers and texts follow: about ten times a second, at the beginning, the end and with each step */
+  /** Numbers and texts follow: about ten times a second, at the beginning, the end, a pause and with each step */
   isForText: boolean;
   /** On the screen since they followed, s */
   textAge: number;
@@ -61,6 +61,8 @@ export function begun(
   if (change === run.change) return run;
   if (begins === "nothing") return { ...run, change, ...isForText };
   const isOther = begins === "fade";
+  // A dragged slider begins one process after the other: the texts keep their pace.
+  const goesOn = !isOther && !lessMotion && isRunning(run);
   return {
     ...run,
     change,
@@ -70,7 +72,7 @@ export function begun(
         ? swarmOf(change.end)
         : swarmAfter(run.swarm, change.end, run.particles),
     shownFor: isOther ? 0 : run.shownFor,
-    ...isForText,
+    ...(goesOn ? { isForText: false } : isForText),
   };
 }
 
@@ -78,15 +80,20 @@ export function begun(
 export function withLessMotion(run: Run, lessMotion: boolean): Run {
   if (run.lessMotion === lessMotion) return run;
   if (!lessMotion) return { ...run, lessMotion };
-  return {
+  return withTexts({
     ...run,
     lessMotion,
     t: Infinity,
     swarm: swarmOf(run.change.end),
-    isForText: true,
-    textAge: 0,
-  };
+  });
 }
+
+/** Numbers and texts say what the picture shows, also between two of their turns. */
+export const withTexts = (run: Run): Run => ({
+  ...run,
+  isForText: true,
+  textAge: 0,
+});
 
 /** So that as many steps back lead to exactly the same picture */
 const onGrid = (seconds: number) => Math.round(seconds * 1e9) / 1e9;
@@ -99,9 +106,7 @@ const TEXT_EVERY = 0.1;
 export function after(run: Run, seconds: number, tempo: Tempo): Run {
   const { change, t, lessMotion } = run;
   if (lessMotion)
-    return t === Infinity
-      ? run
-      : { ...run, t: Infinity, isForText: true, textAge: 0 };
+    return t === Infinity ? run : withTexts({ ...run, t: Infinity });
   const dt = Math.min(LONGEST_FRAME, seconds);
   const next = t + dt / tempo.slow;
   const textAge = run.textAge + dt;
@@ -123,16 +128,14 @@ export function stepped(run: Run, direction: 1 | -1, tempo: Tempo): Run {
   const t = run.t === Infinity ? change.duration : run.t;
   const next = t + step / tempo.slow;
   const isBeginning = Math.abs(next) * tempo.slow < 1e-9;
-  return {
+  return withTexts({
     ...run,
     t: isBeginning ? 0 : next,
     particles: lessMotion
       ? run.particles
       : onGrid(run.particles + step * tempo.particles),
     shownFor: run.shownFor + step,
-    isForText: true,
-    textAge: 0,
-  };
+  });
 }
 
 /** The device shown: the same object as long as nothing changes */

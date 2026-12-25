@@ -9,6 +9,7 @@ export {
   type Run,
   stepped,
   withLessMotion,
+  withTexts,
 } from "./run";
 export {
   adjusted,

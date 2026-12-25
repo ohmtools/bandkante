@@ -6,6 +6,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  untrack,
 } from "solid-js";
 
 import type { Constants } from "~/lib/constants";
@@ -29,6 +30,7 @@ import {
   type Tempo,
   TEMPO,
   withLessMotion,
+  withTexts,
 } from "~/lib/time";
 
 import { createStored } from "./stored";
@@ -90,13 +92,17 @@ export function createTime(options: {
       ? adjusted(tempos[shown], pace(run.change), isRunning(last))
       : tempos[shown];
     const thought = before ? before.thought : isNew ? 0 : null;
+    // In the pause no frame would bring them later.
+    const isLater = !run.isForText && !untrack(isPaused);
+    const { numbers, t } =
+      before && isLater ? before : { numbers: momentOf(run), t: run.t };
     return (place = {
       simulation: shown,
       run,
       tempos: tempo === tempos[shown] ? tempos : { ...tempos, [shown]: tempo },
       thought: canThink() ? thought : null,
-      numbers: momentOf(run),
-      t: run.t,
+      numbers,
+      t,
     });
   });
 
@@ -185,6 +191,7 @@ export function createTime(options: {
           move(({ run, simulation, tempos }) => ({
             run: after(run, 0, tempos[simulation]),
           }));
+        else if (!isPaused()) move(({ run }) => ({ run: withTexts(run) }));
         setPaused((isPaused) => !isPaused);
       },
       step: (direction: 1 | -1) => {

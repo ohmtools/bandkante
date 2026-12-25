@@ -53,6 +53,20 @@ describe("the clock", () => {
     expect(app.clock.t()).toBeGreaterThan(0);
   });
 
+  it("numbers say in the pause what the picture shows, whenever it comes", () => {
+    for (const frames of [2, 3, 5, 8, 11]) {
+      const app = open();
+      now(() => app.change({ U: 0.6 }));
+      run(frames);
+      now(app.clock.toggle);
+      expect(app.numbers()).toBe(app.moment());
+      expect(app.clock.read()).toBe(app.clock.t());
+      now(() => app.change({ U: 0.5 }));
+      expect(app.numbers()).toBe(app.moment());
+      expect(app.clock.read()).toBe(0);
+    }
+  });
+
   it("another simulation is there in its steady state", () => {
     const app = open();
     now(() => app.change({ U: 0.6 }));
