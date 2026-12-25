@@ -50,7 +50,7 @@ export function Shadows() {
             {...trigger}
             name={text("shadowList")}
             variant="outline"
-            class="-ml-px h-8 w-auto gap-1 rounded-l-none px-1.5 focus-visible:z-10"
+            class="h-8 w-auto gap-1 rounded-l-none border-l-0 px-1.5 focus-visible:z-10"
           >
             <span class="flex">
               <For each={shadows.list().slice(0, 3)}>

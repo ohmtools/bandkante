@@ -371,9 +371,9 @@ test("the shadow button stays in reach where there is one already, and says so",
   // Playwright waits for what is greyed out, a person does not.
   await (app.phone ? add.tap({ force: true }) : add.click({ force: true }));
   await expect(
-    page
-      .getByText("Einen Schatten mit diesen Einstellungen gibt es schon.")
-      .first(),
+    page.getByRole("listitem").filter({
+      hasText: "Einen Schatten mit diesen Einstellungen gibt es schon.",
+    }),
   ).toBeVisible();
   await app.slider("Spannung").press("ArrowUp");
   await expect(add).not.toHaveAttribute("aria-disabled", "true");

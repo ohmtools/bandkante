@@ -15,6 +15,8 @@ const button = (name: string | RegExp) =>
 const list = () => page.getByRole("dialog", { name: "Schatten verwalten" });
 
 test("greyed out it still takes a press, and says why", async () => {
+  // Shown without the app around it, it would warn, sometimes only in the next test.
+  vi.mocked(toast).mockReturnValue("");
   renderInApp("", () => <Shadows />);
   await userEvent.click(button("Schatten"));
   await expect.element(button("Schatten")).toHaveAttribute("aria-disabled");
