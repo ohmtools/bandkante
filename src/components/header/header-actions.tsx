@@ -14,7 +14,13 @@ import {
   IconButton,
   type IconButtonProps,
 } from "~/components/ohmtools/icon-button";
-import { Button } from "~/components/ui/button";
+import { buttonVariants } from "~/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { cn } from "~/lib/utils";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
@@ -53,7 +59,6 @@ export function HeaderActions() {
       <NamedButton
         {...panels.button("guide")}
         name={text("guide")}
-        variant="ghost"
         class={ACTION}
       >
         <BookOpen />
@@ -70,17 +75,31 @@ export function HeaderActions() {
   );
 }
 
-/** With its name beside the icon where there is room, else as its tooltip */
-function NamedButton(props: IconButtonProps) {
+/**
+ * With its name beside the icon where there is room, else as its tooltip. One element for both: the
+ * focus stays on it when the window changes.
+ */
+function NamedButton(props: Omit<IconButtonProps, "tip" | "variant">) {
   const hasRoom = createMediaQuery("(width >= 90rem)");
-  const button = omit(props, "name", "children");
+  const button = omit(props, "name", "class", "children");
   return (
-    <Show when={hasRoom()} fallback={<IconButton {...props} />}>
-      <Button {...button}>
+    <Tooltip disabled={hasRoom() || String(props["aria-expanded"]) === "true"}>
+      <TooltipTrigger
+        {...button}
+        aria-label={props.name}
+        class={cn(
+          buttonVariants({
+            variant: "ghost",
+            size: hasRoom() ? "default" : "icon",
+          }),
+          props.class,
+        )}
+      >
         {props.children}
-        {props.name}
-      </Button>
-    </Show>
+        <Show when={hasRoom()}>{props.name}</Show>
+      </TooltipTrigger>
+      <TooltipContent>{props.name}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -92,7 +111,6 @@ function Status() {
     <Show when={status.kind()}>
       <NamedButton
         name={text(isUnreliable() ? "unreliable" : "constantsChanged")}
-        variant="ghost"
         class={[
           ACTION,
           "text-xs",
