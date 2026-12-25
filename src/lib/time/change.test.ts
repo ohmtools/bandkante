@@ -185,6 +185,72 @@ describe("any process", () => {
   );
 });
 
+describe("light, voltage and temperature together", () => {
+  const MOMENTS = [0.001, 0.02, 0.1, 0.3, 1, 2, 4];
+
+  it.each([
+    ["crystal", { U: 1 }, { U: 5, light: 0.5 }, "j"],
+    ["junction", { U: 0.6 }, { U: -5 }, "j"],
+    ["junction", {}, { light: 0.5, U: 0.4 }, "j"],
+    ["bipolar", {}, { UBE: 0.7, UCE: 0.5 }, "jC"],
+    ["mosfet", {}, { UGS: 1.5, UDS: 3 }, "ID"],
+  ] as const)(
+    "in the %s from %o to %o 0.01 K alter nearly nothing, and another change does not interrupt the current",
+    (simulation, before, after, current) => {
+      const from = resting(simulation, before);
+      const { change } = changed(from, 0, after);
+      const { change: warmer } = changed(from, 0, { ...after, T: 300.01 });
+      const jOf = (change: Change, part: number) =>
+        change.at(part * change.tau).values[current]!;
+      const greatest = Math.max(
+        ...MOMENTS.map((part) => Math.abs(jOf(change, part))),
+      );
+      for (const part of MOMENTS) {
+        const j = jOf(change, part);
+        expect(Math.abs(jOf(warmer, part) - j)).toBeLessThan(1e-3 * greatest);
+        const next = changed(change, part * change.tau, { T: 320 }).change;
+        expect(Math.abs(jOf(next, 1e-6) - j)).toBeLessThan(1e-3 * greatest);
+      }
+    },
+  );
+
+  const HOT_AND_COLD = [
+    [50, 600],
+    [600, 50],
+    [50, 50],
+  ];
+  it.each(
+    HOT_AND_COLD.flatMap(([from, to]) => [
+      ["bipolar", { T: from, UBE: 0.9 }, { T: to, UCE: -5 }] as const,
+      ["bipolar", { T: from, type: "pnp" }, { T: to, UBE: 1.1 }] as const,
+      ["mosfet", { T: from, UGS: 5 }, { T: to, UGS: -5, UBS: -5 }] as const,
+    ]),
+  )(
+    "in the %s from %o to %o everything is finite and no density negative",
+    (simulation, before, after) => {
+      const { change } = changed(resting(simulation, before), 0, after);
+      for (const part of [...MOMENTS, Infinity]) {
+        const state = change.at(part * change.tau);
+        for (const [name, value] of Object.entries(state.values))
+          expect(value, name).toSatisfy(Number.isFinite);
+        if (state.simulation !== "bipolar") continue;
+        const { from } = state.regions[0];
+        const { to } = state.regions.at(-1)!;
+        const places = Array.from(
+          { length: 60 },
+          (_, i) => from + ((to - from) * i) / 59,
+        );
+        for (const [name, line] of Object.entries(state.profile(places)))
+          for (const value of line as Iterable<number>) {
+            expect(value, name).toSatisfy(Number.isFinite);
+            if (name === "n" || name === "p")
+              expect(value).toBeGreaterThanOrEqual(0);
+          }
+      }
+    },
+  );
+});
+
 describe("what is there at once", () => {
   it("the cut moves while a process waits or runs, and does not hold it up", () => {
     const { change } = changed(resting("mosfet"), 0, { UDS: 3 });
