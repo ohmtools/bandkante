@@ -22,7 +22,8 @@ jobs:
       - run: bun ci
       - run: bun lint
       - run: bun fmt --check
-      - run: bunx github:ohmtools/design check
+      # Pinned, or a change of the design would fail here: raise it with each `add`.
+      - run: bunx github:ohmtools/design#bd40385 check
       - run: bunx playwright install --with-deps --only-shell chromium webkit
       - run: bun run test
       - run: bun run build
