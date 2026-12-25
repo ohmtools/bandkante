@@ -24,6 +24,8 @@ export interface Group {
   door: Spot;
   /** Widths per second, to the right */
   drift: number;
+  /** Beside its partner, the one with the same number in the other group */
+  aside?: number;
 }
 
 /** By the logarithm: majorities and minorities differ by up to 10¹². `area`: how much room they have */
@@ -58,6 +60,9 @@ function meanDensities(
 const UPRIGHT = { top: 0.12, bottom: 0.88 };
 const WHOLE = { from: 0, to: 1, ...UPRIGHT, drift: 0 };
 
+/** Electrons to the right of their holes, holes to the left of their electrons */
+const ASIDE = 0.012;
+
 /** Widths per second at a velocity in cm/s */
 const driftAt = (v: number) =>
   Math.abs(v) < 1
@@ -77,6 +82,7 @@ function inBar({ values }: CrystalState): Group[] {
       count: dots(n0!, 1),
       door,
       drift: driftAt(-vn!),
+      aside: ASIDE,
     },
     {
       ...WHOLE,
@@ -86,6 +92,7 @@ function inBar({ values }: CrystalState): Group[] {
       count: dots(p0!, 1),
       door,
       drift: driftAt(vp!),
+      aside: -ASIDE,
     },
   ];
 }

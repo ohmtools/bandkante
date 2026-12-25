@@ -8,7 +8,7 @@ import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { expectClose, reference } from "../../../test/reference";
 import { flowsOf, noteOf, shiftOf } from "./flows";
-import { dots, dotScale, groupsOf } from "./standing";
+import { dots, groupsOf } from "./standing";
 
 const solved = <S extends Simulation>(
   simulation: S,

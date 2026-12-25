@@ -21,6 +21,8 @@ export interface Flash {
   v: number;
   /** From 0 to 1 */
   age: number;
+  /** Of the whole flash, beside what its age does */
+  opacity: number;
 }
 
 /** A place that moves with the edges of its region, or, without one, stands on the device */
