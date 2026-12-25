@@ -1,0 +1,250 @@
+/* The bench is one grid. A step gives it other rows and columns, and every part keeps its place in the
+   document. The larger factor of the rows that grow is 1: the least height of a grid follows from them. */
+.bench {
+  --gutter: 1rem;
+  --gap: 0.5rem;
+  --below: 0.75rem;
+  --source: 3.5rem;
+  --sources: var(--source);
+  /* The row of the guide, while its card is there */
+  --guide: ;
+
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  row-gap: var(--gap);
+  padding: 0.75rem max(var(--gutter), env(safe-area-inset-right)) 0
+    max(var(--gutter), env(safe-area-inset-left));
+  grid-template:
+    "bar" auto
+    var(--guide)
+    "device" minmax(96px, 0.67fr)
+    "dimensions" 2rem
+    "picker" auto
+    "lens" minmax(96px, 1fr)
+    "badges" auto
+    "sources" calc(var(--sources) + var(--below))
+    / minmax(0, 1fr);
+}
+.bench:has(> .bench-guide) {
+  --guide: "guide" auto;
+}
+
+.bench-bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.25rem;
+}
+.bench-head {
+  grid-area: head;
+}
+.bench-guide {
+  grid-area: guide;
+}
+.bench-device {
+  grid-area: device;
+}
+.bench-dimensions {
+  grid-area: dimensions;
+}
+.bench-picker {
+  grid-area: picker;
+}
+.bench-lens {
+  grid-area: lens;
+}
+.bench-badges {
+  grid-area: badges;
+}
+
+/* Something sticky does not leave its area, so this one spans all rows. */
+.bench-sources {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  align-self: end;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-rows: var(--source);
+  gap: var(--gap);
+  padding-bottom: var(--below);
+  background: var(--background);
+}
+
+@media (width < 40rem) and (not ((height < 600px) and (orientation: landscape))) {
+  .bench:has(> .bench-sources > :nth-child(3)) {
+    --sources: calc(2 * var(--source) + var(--gap));
+  }
+  .bench-sources:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* The gate over the other two */
+  .bench-sources > :nth-child(2):not(:last-child) {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+@media (width >= 40rem), (height < 600px) and (orientation: landscape) {
+  .bench {
+    --gutter: 1.5rem;
+  }
+  .bench-sources {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .bench-sources > * {
+    flex: 0 1 22.5rem;
+    height: var(--source);
+  }
+  .bench-sources > :only-child {
+    flex-basis: 26.25rem;
+    margin-inline: auto;
+  }
+}
+
+@media (width >= 40rem) and (not ((height < 600px) and (orientation: landscape))) {
+  .bench {
+    --source: 4.5rem;
+    grid-template:
+      "bar" auto
+      "head" auto
+      var(--guide)
+      "device" minmax(96px, 0.8fr)
+      "dimensions" 2rem
+      "picker" auto
+      "lens" minmax(96px, 1fr)
+      "badges" auto
+      "sources" calc(var(--sources) + var(--below))
+      / minmax(0, 1fr);
+  }
+  .bench-bar {
+    column-gap: 0.75rem;
+    justify-content: flex-end;
+  }
+}
+
+@media (width >= 64rem) and (not ((height < 600px) and (orientation: landscape))) {
+  .bench {
+    padding-top: 1rem;
+    grid-template:
+      "bar . head       ." 4.5rem
+      "bar . device     ." minmax(96px, 0.8fr)
+      "bar . dimensions ." 2.25rem
+      "bar . picker     ." auto
+      "bar . lens       ." minmax(96px, 1fr)
+      "bar . badges     ." auto
+      "bar . sources    ." calc(var(--sources) + var(--below))
+      / 5.25rem minmax(1.5rem, 1fr) minmax(0, 1468px) minmax(1rem, 1fr);
+  }
+  .bench-bar {
+    flex-flow: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-bottom: var(--below);
+  }
+  .bench-sources {
+    grid-column: 3;
+  }
+  /* From above the device to below the sources, with a lane at either side */
+  .bench-wires {
+    grid-area: head / 3 / sources / 4;
+    margin-inline: -1rem;
+  }
+}
+
+@media (height < 600px) and (orientation: landscape) {
+  .bench {
+    --gap: 0.25rem;
+    --below: 0.5rem;
+    column-gap: 0.75rem;
+    padding-top: 0.5rem;
+    grid-template:
+      var(--guide)
+      "bar        picker" auto
+      "device     lens" minmax(96px, 1fr)
+      "dimensions lens" 2rem
+      "badges     badges" auto
+      "sources    sources" calc(var(--sources) + var(--below))
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bench:has(> .bench-guide) {
+    --guide: "guide guide" auto;
+  }
+  .bench-bar {
+    flex-wrap: nowrap;
+  }
+}
+
+/* A bar 6px wide at the edge of its region, never beyond the device, in the middle of what takes the press */
+.bench-handles {
+  container-type: size;
+}
+.bench-handle {
+  --size: 16px;
+  --out: 4px;
+  --bar: clamp(4px, calc(var(--edge) * 100cqw), 100cqw - 4px);
+  --left: clamp(
+    -1 * var(--out),
+    calc(var(--bar) - var(--size) / 2),
+    100cqw - var(--size) + var(--out)
+  );
+
+  position: absolute;
+  top: calc(50% - 22px);
+  left: var(--left);
+  width: var(--size);
+  height: 44px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  outline: none;
+}
+@media (pointer: coarse) {
+  .bench-handle {
+    --size: 44px;
+    --out: 0px;
+  }
+}
+.bench-handle-bar {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--bar) - var(--left) - 3px);
+  width: 6px;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--ring);
+}
+/* The name of the effect stands above it. */
+.is-strong > .bench-handle-bar {
+  top: max(0px, 1.5rem + 32px - 50cqh);
+  background: var(--foreground);
+}
+.bench-handle:focus-visible > .bench-handle-bar {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+}
+@media (forced-colors: active) {
+  .bench-handle-bar {
+    background: CanvasText;
+  }
+  .bench-handle:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+/* Below its field, right edges in line, above it where there is no room, wholly on the screen */
+.typed-range {
+  position: fixed;
+  position-anchor: --typed;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  top: calc(anchor(bottom) + 4px);
+  right: clamp(8px, anchor(right), 100vw - 14rem - 8px);
+}

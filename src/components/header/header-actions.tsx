@@ -9,6 +9,7 @@ import {
 import { createMediaQuery } from "@solid-primitives/media";
 import { omit, Show } from "solid-js";
 
+import { TimeSlot } from "~/components/bench/time-slot";
 import {
   IconButton,
   type IconButtonProps,
@@ -29,6 +30,7 @@ export function HeaderActions() {
   const { panels, dialog } = useApp();
   return (
     <>
+      <TimeSlot />
       <Status />
       <Presets class={ACTION} />
       <IconButton
