@@ -41,7 +41,7 @@ export function Computed(props: {
       title={text("formulaFor", { name: name() })}
       titleHidden
       side="top"
-      align="start"
+      align="end"
       class="compact:w-[min(30rem,calc(100vw-1rem))]"
       open={isOpen()}
       onOpenChange={(open, event) => {

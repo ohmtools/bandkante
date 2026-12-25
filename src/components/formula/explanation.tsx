@@ -12,6 +12,7 @@ import { writtenReference } from "~/lib/texts/references";
 import { useApp } from "~/state/app";
 import { inLanguage, language, text } from "~/state/language";
 
+import { Subscripted } from "./subscripted";
 import { Tex } from "./tex";
 
 const KINDS = {
@@ -101,7 +102,7 @@ function Row(props: {
         <Tex tex={props.row.symbol} />
       </span>
       <span class="min-w-0 flex-1">
-        {inLanguage(props.row.name)}
+        <Subscripted text={inLanguage(props.row.name)} />
         <span class="block text-xs text-muted-foreground">
           {text(KINDS[props.row.kind])}
         </span>
