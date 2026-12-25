@@ -29,10 +29,10 @@ function noteOf(state: State, lens: Lens): TextKey | undefined {
     case "junction":
       return "rlzStretched";
     case "bipolar": {
-      if (lens !== "currents") return "rlzStretched";
       const { isInverse, isExaggerated } = state.shares;
-      if (isInverse) return "currentsInverse";
-      return isExaggerated ? "sideExaggerated" : "rlzStretched";
+      if (lens === "currents" && isInverse) return "currentsInverse";
+      const hasShares = lens === "currents" || lens === "densities";
+      return hasShares && isExaggerated ? "sideExaggerated" : "rlzStretched";
     }
     case "mosfet":
       return "notToScale";

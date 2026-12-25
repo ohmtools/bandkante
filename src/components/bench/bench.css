@@ -210,13 +210,14 @@
 
   position: absolute;
   top: calc(50% - 22px);
-  left: var(--left);
+  left: 0;
+  /* It moves with every frame of a process, and lays out nothing. */
+  translate: var(--left);
   width: var(--size);
   height: 44px;
   pointer-events: auto;
   touch-action: none;
   cursor: ew-resize;
-  user-select: none;
   outline: none;
 }
 @media (pointer: coarse) {
@@ -228,7 +229,8 @@
 .bench-handle-bar {
   position: absolute;
   inset-block: 0;
-  left: calc(var(--bar) - var(--left) - 3px);
+  left: 0;
+  translate: calc(var(--bar) - var(--left) - 3px);
   width: 6px;
   border-radius: calc(var(--radius) * 0.6);
   background: var(--ring);

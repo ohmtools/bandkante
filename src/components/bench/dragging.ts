@@ -22,6 +22,8 @@ export function followPointer(options: {
 }) {
   let leading = -1;
   return {
+    /** The mouse selects nothing on its way: WebKit would drag that the next time, and not the element. */
+    onMouseDown: (event: MouseEvent) => event.preventDefault(),
     onPointerDown(event: Press) {
       const { currentTarget: element, pointerId } = event;
       if (event.button !== 0) return;

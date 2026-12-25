@@ -56,7 +56,7 @@ function Handle(props: { width: Width; regions: Regions }) {
       {...slider.attributes}
       {...pull}
       aria-label={text("drag", { name: shown.name() })}
-      class={["bench-handle", props.width.isStrong && "is-strong"]}
+      class={["bench-handle select-none", props.width.isStrong && "is-strong"]}
       style={{ "--edge": props.width.edgeOf(props.regions) }}
     >
       <div class="bench-handle-bar" />

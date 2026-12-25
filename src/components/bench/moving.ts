@@ -60,3 +60,11 @@ export function followLostFocus(home: () => HTMLElement | null) {
   });
   onCleanup(() => clearTimeout(timer));
 }
+
+/** WebKit takes what lies behind the sources for seen, and scrolls nothing. */
+export const showFocused = (bench: () => HTMLElement) =>
+  makeEventListener(document, "focusin", (event) => {
+    const target = event.target as HTMLElement;
+    if (bench().contains(target) && target.matches(":focus-visible"))
+      target.scrollIntoView({ block: "nearest" });
+  });
