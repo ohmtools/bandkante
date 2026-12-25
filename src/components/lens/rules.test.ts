@@ -1,0 +1,303 @@
+import { describe, expect, it } from "vitest";
+
+import type { Line, Text } from "~/components/canvas/testing";
+import { type Lens, LENSES } from "~/lib/lenses";
+import type { Simulation } from "~/lib/settings";
+
+import { drawnLens, type Given, stateWith } from "./testing";
+import { valuesAt } from "./read-off";
+
+const wordsOf = ({ texts }: { texts: Text[] }) => texts.map(({ text }) => text);
+const isNumber = ({ font }: Text) => font === "12 mono";
+
+/** Pairs of texts that lie on each other */
+const clashes = (texts: Text[]) =>
+  texts.flatMap((a, i) =>
+    texts
+      .slice(i + 1)
+      .filter((b) => a.x0 < b.x1 && b.x0 < a.x1 && Math.abs(a.y - b.y) < 9.5)
+      .map((b) => `${a.text} (${a.y}) on ${b.text} (${b.y})`),
+  );
+
+function heightAt({ ways }: Line, x: number) {
+  for (const way of ways)
+    for (let i = 1; i < way.length; i++) {
+      const [[x0, y0], [x1, y1]] = [way[i - 1], way[i]];
+      if (x0 <= x && x <= x1 && x1 > x0)
+        return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+    }
+  return NaN;
+}
+
+/** [height at the left end, at the right end] */
+const endsOf = (line: Line) => {
+  const way = line.ways[0];
+  return [way[0][1], way.at(-1)![1]];
+};
+
+const GIVEN: [Simulation, Given][] = [
+  ["crystal", {}],
+  ["crystal", { U: 5, light: 0.3 }],
+  ["junction", {}],
+  ["junction", { U: 0.6 }],
+  ["junction", { U: -5 }],
+  ["junction", { material: "GaN", U: -8 }],
+  ["bipolar", {}],
+  ["bipolar", { UBE: 0.65, UCE: 0.1 }],
+  ["mosfet", {}],
+  ["mosfet", { UGS: -2, UDS: 0 }],
+];
+
+describe("In every lens", () => {
+  it.each(GIVEN)("no text lies on another: %s, %o", (simulation, given) => {
+    for (const lens of LENSES[simulation] as readonly Lens[])
+      for (const width of [326, 530, 900])
+        for (const height of [94, 124, 172, 200, 290]) {
+          const { texts } = drawnLens(simulation, lens, given, {
+            size: [width, height],
+          });
+          const where = `${lens}, ${width} × ${height}`;
+          expect(clashes(texts), where).toEqual([]);
+          const numbers = texts
+            .filter((text) => isNumber(text) && text.x1 > width - 9)
+            .map(({ y }) => y)
+            .sort((a, b) => a - b);
+          for (const [i, y] of numbers.entries())
+            if (i) expect(y - numbers[i - 1], where).toBeGreaterThan(12);
+        }
+  });
+
+  it.each(GIVEN)(
+    "the grid lies below all curves: %s, %o",
+    (simulation, given) => {
+      for (const lens of LENSES[simulation] as readonly Lens[]) {
+        const { all } = drawnLens(simulation, lens, given);
+        const lines = all.filter(({ kind }) => kind === "line") as Line[];
+        const isGrid = ({ colour }: Line) => colour === "grid";
+        const first = lines.findIndex(
+          ({ colour, ways }) =>
+            /foreground|kind-/.test(colour) && ways[0].length > 20,
+        );
+        if (first >= 0) expect(lines.findLastIndex(isGrid)).toBeLessThan(first);
+      }
+    },
+  );
+});
+
+describe("Field and charge", () => {
+  it("names the largest charge, field and voltage", () => {
+    const { areas, ...drawn } = drawnLens("junction", "field", {});
+    expect(wordsOf(drawn)).toEqual(
+      expect.arrayContaining(["+0,16", "−0,16", "+10", "−10", "+0,73"]),
+    );
+    const [box] = areas.filter(({ colour }) => colour.startsWith("kind-ue"));
+    expect(box.box[2] - box.box[0]).toBeCloseTo(1.5);
+    expect(box.box[2]).toBeCloseTo(0.42 * 900, 0);
+  });
+
+  it("makes room for a shadow", () => {
+    const drawn = drawnLens(
+      "junction",
+      "field",
+      {},
+      {
+        shadows: [{ NA: 1e19, U: -2 }],
+      },
+    );
+    expect(wordsOf(drawn)).toContain("+1,6");
+    const lines = drawn.lines.filter(({ colour }) => colour === "shadow");
+    expect(lines.flatMap(({ ways }) => ways)).toHaveLength(4);
+  });
+});
+
+describe("Along the channel", () => {
+  const charge = ({ lines }: { lines: Line[] }) =>
+    lines.find(
+      ({ colour, width }) => colour.endsWith("e-border") && width === 2,
+    )!;
+
+  it("shows no charge and no voltage where there is none", () => {
+    const off = drawnLens("mosfet", "along", { UGS: 0 });
+    const row = 290 / 3;
+    for (const y of endsOf(charge(off)))
+      expect(2 * row - y).toBeLessThan(0.1 * row + 14);
+    const flat = wordsOf(drawnLens("mosfet", "along", { UDS: 0 }));
+    expect(flat).toContain("8,6·10⁻⁷");
+    expect(flat.join()).not.toMatch(/0,65/);
+    expect(wordsOf(drawnLens("mosfet", "along", {}))).toEqual(
+      expect.arrayContaining(["1", "0", "8,6·10⁻⁷"]),
+    );
+    expect(wordsOf(drawnLens("mosfet", "along", { UDS: -0.5 }))).not.toContain(
+      "10⁻¹⁶",
+    );
+  });
+
+  it("is orange for the holes of a pFET", () => {
+    const { lines, areas } = drawnLens("mosfet", "along", { type: "pfet" });
+    const colours = [...lines, ...areas].map(({ colour }) => colour).join();
+    expect(colours).toContain("kind-pr-border");
+    expect(colours).not.toContain("kind-ue-border");
+  });
+});
+
+describe("Across, below the gate", () => {
+  it("has one depth for the state and its shadows", () => {
+    const [given, other] = [{ NA: 1e16 }, { NA: 1e17 }];
+    const { lines } = drawnLens("mosfet", "cross", given, { shadows: [other] });
+    /** Where the conduction band has come within 1 % of its height in the bulk, from the oxide on */
+    const bend = (colour: string) => {
+      const way = lines.find(
+        (line) => line.colour === colour && line.ways[0].length > 20,
+      )!.ways[0];
+      expect(way.at(-1)![0]).toBeCloseTo(900);
+      const [top, bottom] = [way[0][1], way.at(-1)![1]];
+      const end = way.find(
+        ([, y]) => Math.abs(y - bottom) < 0.01 * Math.abs(top - bottom),
+      )!;
+      return end[0] - 162;
+    };
+    const depth = (given: Given) => stateWith("mosfet", given).across.depth;
+    expect(bend("shadow") / bend("foreground")).toBeCloseTo(
+      depth(other) / depth(given),
+      1,
+    );
+  });
+});
+
+const HALO = "card 85 %";
+
+describe("Bands", () => {
+  const cases: [Simulation, Given][] = [
+    ...(["npn", "pnp"] as const).flatMap((type) =>
+      [
+        [0, 5],
+        [0.65, 5],
+        [0.65, 1],
+        [0, 3],
+      ].map(([UBE, UCE]): [Simulation, Given] => [
+        "bipolar",
+        { type, UBE, UCE },
+      ]),
+    ),
+    ...[0, 0.5, -1, -5].map((U): [Simulation, Given] => ["junction", { U }]),
+  ];
+  it.each(cases)(
+    "names and numbers can be read: %s, %o",
+    (simulation, given) => {
+      for (const height of [170, 290, 500]) {
+        const { texts, lines } = drawnLens(simulation, "bands", given, {
+          size: [900, height],
+        });
+        const levels = texts.filter(({ text }) => text.startsWith("W_F"));
+        const numbers = texts.filter(isNumber);
+        expect(levels.length * numbers.length).toBeGreaterThan(0);
+        for (const { halo, text } of [...levels, ...numbers])
+          expect(halo, text).toBe(HALO);
+        if (levels.length === 2) expect(clashes(levels)).toEqual([]);
+        if (height < 290) continue;
+        const bands = lines.filter(
+          ({ colour, width }) => colour === "foreground" && width === 2,
+        );
+        for (const { x0, x1, y, text } of levels)
+          for (const band of bands)
+            for (const x of [x0, (x0 + x1) / 2, x1]) {
+              const at = heightAt(band, x);
+              expect(
+                at > y - 9 && at < y,
+                `${text} at ${y}, a band at ${at}`,
+              ).toBe(false);
+            }
+      }
+    },
+  );
+});
+
+describe("Densities", () => {
+  const cases: [Simulation, Given][] = [
+    ...[300, 500, 700].flatMap((T): [Simulation, Given][] => [
+      ["crystal", { T, NA: 1e15, ND: 1e15 }],
+      ["crystal", { T, NA: 0, ND: 1e15 }],
+    ]),
+    ["junction", {}],
+    ["junction", { U: -8 }],
+    ["junction", { U: 0.6 }],
+    ["junction", { material: "GaN", U: -8 }],
+    ["junction", { metal: true, U: 0.25 }],
+    ["junction", { metal: true, U: -5 }],
+    ["bipolar", {}],
+    ["bipolar", { type: "pnp" }],
+  ];
+  it.each(cases)(
+    "n and p stand at their own line: %s, %o",
+    (simulation, given) => {
+      for (const height of [130, 200, 290]) {
+        const { state, texts, lines } = drawnLens(
+          simulation,
+          "densities",
+          given,
+          { size: [900, height] },
+        );
+        const names = texts.filter(({ text }) => text === "n" || text === "p");
+        const lineOf = (name: string) =>
+          lines.find(
+            ({ colour, width }) =>
+              width === 2 &&
+              colour === (name === "n" ? "kind-ue-border" : "kind-pr-border"),
+          );
+        for (const { text, x0, y } of names) {
+          const middle = y - 4;
+          const away = (name: string) =>
+            Math.abs(heightAt(lineOf(name)!, x0 + 3) - middle);
+          expect(away(text), `${text} at ${height}`).toBeLessThanOrEqual(15);
+          const other = away(text === "n" ? "p" : "n");
+          if (!Number.isNaN(other) && other !== away(text))
+            expect(away(text), `${text} at ${height}`).toBeLessThan(other);
+          if ("metal" in state.settings && state.settings.metal)
+            expect(x0).toBeGreaterThan(0.42 * 900);
+        }
+        expect(clashes(names)).toEqual([]);
+      }
+    },
+  );
+
+  it("of an insulator are nothing", () => {
+    const given = { material: "SiO2" } as const;
+    const { lines, texts } = drawnLens("crystal", "densities", given);
+    expect(lines.filter(({ colour }) => colour.startsWith("kind-"))).toEqual(
+      [],
+    );
+    expect(texts.filter(({ text }) => /^10⁻/.test(text))).toEqual([]);
+    const values = valuesAt(stateWith("crystal", given), "densities", 0.5);
+    expect(values.slice(0, 2)).toEqual([
+      ["n", 0],
+      ["p", 0],
+    ]);
+  });
+
+  it("of a metal are not told", () => {
+    const state = stateWith("junction", { metal: true, U: -5 });
+    expect(valuesAt(state, "densities", 0.2)).toEqual([["E", 0]]);
+    const { lines } = drawnLens("junction", "densities", state.settings);
+    const edge = 0.42 * 900;
+    for (const { ways, colour, width } of lines)
+      if (colour.startsWith("kind-") && width === 2)
+        expect(ways[0][0][0]).toBeCloseTo(edge, 0);
+    expect(
+      new Map(valuesAt(state, "densities", 0.99)).get("n"),
+    ).toBeGreaterThan(1e12);
+  });
+});
+
+it("The occupancy has its whole name where that fits", () => {
+  const at = (width: number) =>
+    wordsOf(drawnLens("crystal", "bands", {}, { size: [width, 290] }));
+  expect(at(900)).toEqual(expect.arrayContaining(["Besetzung f", "0", "1"]));
+  expect(at(302)).toEqual(expect.arrayContaining(["f", "0", "1"]));
+  expect(at(302)).not.toContain("Besetzung f");
+});
+
+it("In the neutral collector the field of a strong current is there, in the line as in what is read off", () => {
+  const state = stateWith("bipolar", { UBE: 0.6, UCE: -1 });
+  const E = new Map(valuesAt(state, "field", 0.95)).get("E")!;
+  expect(Math.abs(E)).toBeGreaterThan(500);
+});
