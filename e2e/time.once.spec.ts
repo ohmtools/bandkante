@@ -1,4 +1,4 @@
-import { expect, picture, returnsTo, test, type App } from "./app";
+import { expect, frames, picture, returnsTo, test, type App } from "./app";
 import {
   changeInPause,
   current,
@@ -9,6 +9,7 @@ import {
   look,
   numberOf,
   pause,
+  pixelsOf,
   prepare,
   realTime,
   slowMotion,
@@ -265,4 +266,44 @@ test("after a process that was changed on its way everything moves on", async ({
   await app.type("Spannung", "0,6");
   await expect(current(app)).not.toHaveText("0 A/cm²");
   await movesOn(app, await look(app));
+});
+
+test("the lens of the densities says what one dot stands for", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=crystal&lens=densities");
+  // 10¹⁶ electrons per cm³, 12.8 dots
+  await expect(
+    page.getByText(/1 Punkt ≙ 7,8\d*·10¹⁴ Elektronen/).first(),
+  ).toBeVisible();
+  await app.open("#sim=crystal&lens=densities&material=SiO2");
+  await expect(page.getByText(/1 Punkt ≙/)).toHaveCount(0);
+});
+
+test("in the doped semiconductor most dots are majorities, but one or two minorities are there", async ({
+  app,
+}) => {
+  const [electrons, holes] = ["kind-ue-border", "kind-pr-border"].map(
+    (token) => () => pixelsOf(app.device, token),
+  );
+  await app.open("#sim=crystal&NA=1e16&ND=0");
+  await expect.poll(holes).toBeGreaterThan(0);
+  await expect.poll(electrons).toBeGreaterThan(0);
+  expect(await holes()).toBeGreaterThan(2 * (await electrons()));
+});
+
+test("no hole runs into the metal, whatever the voltage and the light", async ({
+  app,
+  page,
+}) => {
+  const inMetal = (token: string) => pixelsOf(app.device, token, 0.4);
+  await app.open("#sim=junction&metal=1&U=0.4&light=0.5");
+  await expect
+    .poll(() => pixelsOf(app.device, "kind-ue-border"))
+    .toBeGreaterThan(0);
+  for (let i = 0; i < 10; i++) {
+    expect(await inMetal("kind-pr-border")).toBe(0);
+    await frames(page, 10);
+  }
 });

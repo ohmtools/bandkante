@@ -137,31 +137,35 @@ export async function standsStill(app: App) {
   return before;
 }
 
-/** How many pixels of a canvas have exactly the colour of a token */
-export const pixelsOf = (canvas: Locator, token: string) =>
-  canvas.evaluate((element, name) => {
-    const probe = document.createElement("canvas");
-    probe.width = probe.height = 1;
-    const one = probe.getContext("2d")!;
-    one.fillStyle = getComputedStyle(document.documentElement)
-      .getPropertyValue(`--${name}`)
-      .trim();
-    one.fillRect(0, 0, 1, 1);
-    const [r, g, b] = one.getImageData(0, 0, 1, 1).data;
-    const { width, height } = element as HTMLCanvasElement;
-    const { data } = (element as HTMLCanvasElement)
-      .getContext("2d")!
-      .getImageData(0, 0, width, height);
-    let count = 0;
-    for (let i = 0; i < data.length; i += 4)
-      if (
-        Math.abs(data[i] - r) < 3 &&
-        Math.abs(data[i + 1] - g) < 3 &&
-        Math.abs(data[i + 2] - b) < 3
-      )
-        count++;
-    return count;
-  }, token);
+/** How many pixels of a canvas have the colour of a token, from its left edge to a share of its width */
+export const pixelsOf = (canvas: Locator, token: string, to = 1) =>
+  canvas.evaluate(
+    (element, [name, share]) => {
+      const probe = document.createElement("canvas");
+      probe.width = probe.height = 1;
+      const one = probe.getContext("2d")!;
+      one.fillStyle = getComputedStyle(document.documentElement)
+        .getPropertyValue(`--${name}`)
+        .trim();
+      one.fillRect(0, 0, 1, 1);
+      const [r, g, b] = one.getImageData(0, 0, 1, 1).data;
+      const { width, height } = element as HTMLCanvasElement;
+      const { data } = (element as HTMLCanvasElement)
+        .getContext("2d")!
+        .getImageData(0, 0, width, height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (
+          (i / 4) % width < share * width &&
+          Math.abs(data[i] - r) < 3 &&
+          Math.abs(data[i + 1] - g) < 3 &&
+          Math.abs(data[i + 2] - b) < 3
+        )
+          count++;
+      return count;
+    },
+    [token, to] as const,
+  );
 
 /** Types a value in the pause and waits until a step can go on from it */
 export async function changeInPause(app: App, name: string, text: string) {
