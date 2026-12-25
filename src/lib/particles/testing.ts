@@ -62,9 +62,9 @@ function expectPairs(
   let standing = 0;
   for (const flash of flashes)
     for (const kind of ["electron", "hole"]) {
-      const partner = [...left].find(
-        (carrier) => carrier.kind === kind && distance(carrier, flash) < near,
-      );
+      const [partner] = [...left]
+        .filter((one) => one.kind === kind && distance(one, flash) < near)
+        .toSorted((a, b) => distance(a, flash) - distance(b, flash));
       if (!partner)
         expect.fail(
           `${what}: a ${flash.kind} at ${flash.u}, ${flash.v} has no ${kind}, only ${carriers.map(say).join("; ")}`,

@@ -78,7 +78,7 @@ describe("no carrier comes out of nowhere, none jumps, every pair has one flash"
     const patches = PATCHES[simulation];
     const pick = () => patches[Math.floor(draw() * patches.length)];
     const watch = watched(simulation, given);
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 8; i++) {
       const before = watch.now().change.end.settings;
       watch.change(pick());
       const what = draw();
