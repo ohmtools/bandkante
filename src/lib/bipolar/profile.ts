@@ -120,11 +120,15 @@ export function layersOf(
     const lnNVT = Math.log(NVT);
     const start = UT * (lnNLT - Math.log(emitter.majorities));
 
+    const lnSquare = 2 * material.lnNi;
+    /** From n·p = n_i²·e^(U_j/U_T): in reverse the sum with the excess would be 0. */
+    const atEdge = ({ majorities }: Part, excess: number, Uj: number) =>
+      Math.exp(lnSquare + Uj / UT - Math.log(majorities + excess));
     const excessInEmitter = excessAtEdge(material, emitter.N, UjBE);
-    const pE = emitter.minorities + excessInEmitter;
-    const nE = base.minorities + point.excessE;
-    const nC = base.minorities + point.excessC;
-    const pC = collector.minorities + point.excessInCollector;
+    const pE = atEdge(emitter, excessInEmitter, UjBE);
+    const nE = atEdge(base, point.excessE, UjBE);
+    const nC = atEdge(base, point.excessC, UjBC);
+    const pC = atEdge(collector, point.excessInCollector, UjBC);
 
     const atBE = {
       V: VBE,
@@ -139,7 +143,6 @@ export function layersOf(
       above: 0,
     };
     // The edges lie above Boltzmann where the injection is strong, so that n·p = n_i²·e^(U_j/U_T).
-    const lnSquare = 2 * material.lnNi;
     atBE.above = lnSquare + (UjBE + VBE) / UT - atBE.lnP - atBE.lnN;
     atBC.above = lnSquare + (UjBC + VBC) / UT - atBC.lnP - atBC.lnN;
 

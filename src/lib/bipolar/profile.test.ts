@@ -233,6 +233,21 @@ describe("space charge and field", () => {
     }
   });
 
+  it("both edges of a zone belong to it, however far in reverse", () => {
+    for (const given of [...SATURATED, ...BLOCKING]) {
+      const { regions, profile } = solved(given);
+      for (const { kind, from, to } of regions) {
+        if (kind !== "depletion") continue;
+        const near = 1e-6 * (to - from);
+        const { WFn, WFp } = profile([from, from + near, to - near, to]);
+        for (const [left, inLeft, inRight, right] of [WFn, WFp]) {
+          expectClose(left, inLeft, 0, 0.01);
+          expectClose(right, inRight, 0, 0.01);
+        }
+      }
+    }
+  });
+
   it("the field meets at both junctions, where it is greatest", () => {
     for (const given of BLOCKING) {
       const { blocks, constants, settings } = solved(given);
