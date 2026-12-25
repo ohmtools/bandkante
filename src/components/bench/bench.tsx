@@ -76,11 +76,11 @@ function BenchOfOne() {
   const time = <TimeControls />;
 
   const [isSetupOpen, setSetupOpen] = createSignal(false);
-  let setupButton: HTMLButtonElement | undefined;
+  let bar!: HTMLDivElement;
   keepFocus(step, {
     isBehindButton,
     onMoved: setSetupOpen,
-    onLost: () => setupButton?.focus(),
+    onLost: () => bar.querySelector("button")?.focus(),
   });
 
   keepSwipesOffHandles();
@@ -89,7 +89,7 @@ function BenchOfOne() {
   return (
     <div ref={bench} class="bench">
       <Wires />
-      <div class="bench-bar @container/bar">
+      <div ref={bar} class="bench-bar @container/bar">
         <Show when={isBehindButton()} fallback={environment}>
           <PopupPopover
             title={text("setup")}
@@ -100,7 +100,6 @@ function BenchOfOne() {
             trigger={(trigger) => (
               <Button
                 {...trigger}
-                ref={[(button) => (setupButton = button), trigger.ref]}
                 variant="outline"
                 size="sm"
                 aria-label={text("setup")}

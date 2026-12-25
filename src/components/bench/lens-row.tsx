@@ -45,27 +45,32 @@ export function LensRow() {
   const lenses: readonly Lens[] = LENSES[useSimulation()];
   const note = () => noteOf(app.numbers(), app.lens());
   const [isOpen, setOpen] = createSignal(false);
-  let menu!: HTMLButtonElement;
+  let row!: HTMLDivElement;
   let tabs!: HTMLDivElement;
 
   // One of the two comes in place of the other, and gets its focus.
   onSettled(() => {
-    let wasMenu = menu.checkVisibility();
+    const [menu, tab] = ["[aria-haspopup=menu]", "[aria-selected=true]"].map(
+      (one) => () => row.querySelector<HTMLElement>(one),
+    );
+    let wereTabs = tabs.checkVisibility();
     const turns = new ResizeObserver(() => {
-      const isMenu = menu.checkVisibility();
-      if (isMenu === wasMenu) return;
-      wasMenu = isMenu;
+      const areTabs = tabs.checkVisibility();
+      if (areTabs === wereTabs) return;
+      wereTabs = areTabs;
       setOpen(false);
-      const picked = tabs.querySelector<HTMLElement>("[aria-selected=true]");
-      const [here, gone] = isMenu ? [menu, tabs] : [picked, menu];
-      if (gone.contains(document.activeElement)) here?.focus();
+      const [here, gone] = areTabs ? [tab(), menu()] : [menu(), tab()];
+      if (gone === document.activeElement) here?.focus();
     });
-    turns.observe(menu);
+    turns.observe(tabs);
     return () => turns.disconnect();
   });
 
   return (
-    <div class="bench-picker @container/picker flex items-center gap-2">
+    <div
+      ref={row}
+      class="bench-picker @container/picker flex items-center gap-2"
+    >
       <Tabs
         value={app.lens()}
         onValueChange={app.setLens}
@@ -86,7 +91,6 @@ export function LensRow() {
         trigger={(trigger) => (
           <Button
             {...trigger}
-            ref={[(button) => (menu = button), trigger.ref]}
             variant="outline"
             size="sm"
             aria-label={`${text("lens")}: ${text(LENS_NAMES[app.lens()])}`}
