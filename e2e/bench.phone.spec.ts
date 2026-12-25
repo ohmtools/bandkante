@@ -195,3 +195,15 @@ test("the device takes a tap as the place of the read head, the MOSFET as that o
   await expect.poll(() => page.evaluate(() => location.hash)).not.toBe(before);
   await expect(app.button("Lesekopf entfernen")).toHaveCount(0);
 });
+
+test("the text of a value field is 16px, or iOS would zoom in", async ({
+  app,
+  page,
+}) => {
+  test.fail(!!process.env.OLD, "12px in the old one, against the design");
+  await app.open();
+  await app.press(app.value("Spannung"));
+  await expect(
+    page.getByRole("textbox", { name: "Spannung", exact: true }),
+  ).toHaveCSS("font-size", "16px");
+});
