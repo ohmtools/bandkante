@@ -197,6 +197,8 @@ export function createTime(options: {
       isRunning: isUnderWay,
       /** Real time since the last change in s, in each frame */
       t: () => run().t,
+      /** Time of the particles in s, in each frame; a step back leads back. */
+      particles: () => run().particles,
       /** The same about ten times a second */
       read: t,
     },

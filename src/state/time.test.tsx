@@ -40,11 +40,14 @@ describe("the clock", () => {
     now(app.clock.toggle);
     run(5);
     expect(app.clock.t()).toBe(0);
+    const before = app.clock.particles();
     now(() => app.clock.step(1));
-    const { step, slow } = app.tempo.now();
+    const { step, slow, particles } = app.tempo.now();
     expect(app.clock.t()).toBeCloseTo(step / slow, 18);
+    expect(app.clock.particles()).toBeCloseTo(before + step * particles, 8);
     now(() => app.clock.step(-1));
     expect(app.clock.t()).toBe(0);
+    expect(app.clock.particles()).toBe(before);
     now(app.clock.toggle);
     run(5);
     expect(app.clock.t()).toBeGreaterThan(0);
