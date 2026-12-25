@@ -1,0 +1,50 @@
+/* The picture fills the box, but for a line of text below it. Lower than 7.5rem only the picture is left. */
+.lens {
+  container: lens / size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+}
+.lens-values,
+.lens-per-dot {
+  display: none;
+}
+
+@container lens (height >= 7.5rem) {
+  .lens-values {
+    display: block;
+  }
+  .lens-per-dot {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+  }
+}
+
+/* Wide enough, it stands in the picture. */
+@container lens (width >= 32.5rem) {
+  .lens-per-dot {
+    position: absolute;
+    bottom: 9px;
+    left: 5px;
+    padding-inline: 0.25rem;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    font-size: 11px;
+  }
+}
+
+/* Beside its place on the device, on the side with more room */
+.lens-read-off {
+  position: absolute;
+  top: 1.75rem;
+  left: calc(var(--u) * 100% + 0.5rem);
+  max-width: calc((1 - var(--u)) * 100% - 1rem);
+}
+.lens-read-off.is-left {
+  left: auto;
+  right: calc((1 - var(--u)) * 100% + 0.5rem);
+  max-width: calc(var(--u) * 100% - 1rem);
+}

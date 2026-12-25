@@ -32,22 +32,23 @@ export function drawCarrier(
 /** A pair comes into being or recombines: a circle that grows and fades. */
 export function drawFlash(
   { context, ink }: Paper,
-  { kind, age }: Pick<Flash, "kind" | "age">,
+  { kind, age, opacity }: Pick<Flash, "kind" | "age" | "opacity">,
   x: number,
   y: number,
 ) {
   const before = context.globalAlpha;
+  const strength = before * opacity * (1 - age);
   const colour = ink(kind === "generation" ? "warning" : "kind-s-border");
   const radius = 4 + 7 * age;
   context.setLineDash([]);
   context.lineWidth = 1.25;
   context.strokeStyle = colour;
   context.fillStyle = colour;
-  context.globalAlpha = before * 0.8 * (1 - age);
+  context.globalAlpha = 0.8 * strength;
   context.beginPath();
   context.arc(x, y, radius, 0, ROUND);
   context.stroke();
-  context.globalAlpha = before * 0.25 * (1 - age);
+  context.globalAlpha = 0.25 * strength;
   context.beginPath();
   context.arc(x, y, 0.6 * radius, 0, ROUND);
   context.fill();

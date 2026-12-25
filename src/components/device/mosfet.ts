@@ -238,8 +238,8 @@ export function drawMosfet(paper: Paper, view: View<MosfetState>) {
     context.fillStyle = ink(substrate);
     context.fillRect(0, surface, width, height - surface);
     drawZone(paper, layout);
-    drawIons(paper, ionsInMosfet(state, layout, paper));
     drawWells(paper, layout, well);
+    drawIons(paper, ionsInMosfet(state, layout, paper));
     drawChannel(paper, layout, carrier);
     drawGate(paper, layout);
     drawParticles(paper, particles);

@@ -1,0 +1,42 @@
+.device {
+  container: device / size;
+}
+
+/* Over its place, wholly in the device */
+.device-effect {
+  --x: calc(var(--u) * 100cqw);
+
+  position: absolute;
+  left: var(--x);
+  translate: clamp(8px - var(--x), -50%, 100cqw - 8px - var(--x) - 100%);
+}
+.device-lamp {
+  position: absolute;
+  top: 0;
+  left: clamp(1rem, calc(var(--u) * 100%), 100% - 1rem);
+  translate: -50%;
+}
+
+/* The arrow of the diffusion length: with the mouse on it or the focus on its value one sees that. */
+.device-length {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u0) * 100%);
+  width: max(4%, (var(--u1) - var(--u0)) * 100%);
+  height: 20px;
+}
+.device-length > button {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+}
+.device-length:not(:hover, :focus-within, :has([aria-expanded="true"]))
+  > button {
+  opacity: 0;
+  pointer-events: none;
+}
+@container device (height < 8rem) {
+  .device-length {
+    display: none;
+  }
+}
