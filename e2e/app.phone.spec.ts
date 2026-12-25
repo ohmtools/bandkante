@@ -41,14 +41,17 @@ for (const name of ["Messung", "Landkarte der Effekte", "Einstellungen"])
     await app.effect("Gleichgewicht");
   });
 
-test("a reload shows the device, not the page that was open", async ({
+test("a reload shows the page that was open, and behind it the device", async ({
   app,
   page,
 }) => {
   await app.open();
   await app.openPanel("Messung");
   await page.reload();
-  await expect(app.device).toBeInViewport({ ratio: 1 });
+  await expect(app.panel("Messung")).toBeVisible();
+  await app.closePanel("Messung");
+  await expect(app.panel("Messung")).toHaveCount(0);
+  await app.effect("Gleichgewicht");
 });
 
 test("the guide is a card above the device, which stays in sight", async ({
