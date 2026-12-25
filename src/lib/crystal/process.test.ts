@@ -215,16 +215,15 @@ describe("the current over time", () => {
   const currentAfter = (before: Given, change: Change) =>
     changed(solved(before), change).current;
 
-  test("after a change of light that creates pairs, from beginning to end", () => {
+  test("while there are pairs, from beginning to end", () => {
     const { x, y } = currentAfter({ U: 1 }, { light: 0.5 })!;
     expect(x[0]).toBe(0);
     expect(x[x.length - 1] / (6 * 9.8039e-6)).toBeGreaterThan(0.99);
     expectClose([y[0], y[y.length - 1]], [60.765, 71.521], 0.001);
   });
 
-  test("not where the light or the current stays the same", () => {
+  test("not without pairs or without a voltage", () => {
     expect(currentAfter({ U: 1 }, { U: 2 })).toBeUndefined();
-    expect(currentAfter({ U: 1, light: 0.5 }, { T: 350 })).toBeUndefined();
     expect(currentAfter({ U: 1, hnu: 1 }, { light: 0.5 })).toBeUndefined();
     expect(currentAfter({}, { light: 0.5 })).toBeUndefined();
   });

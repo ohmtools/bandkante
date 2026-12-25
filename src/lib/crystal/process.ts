@@ -56,15 +56,6 @@ function faded(
   );
 }
 
-/** Another light, before or after with pairs of its own */
-function isOtherLight(before: CrystalState, after: CrystalState) {
-  const names = ["light", "hnu", "lamp"] as const;
-  return (
-    (isLit(before) || isLit(after)) &&
-    names.some((name) => before.settings[name] !== after.settings[name])
-  );
-}
-
 interface Moment {
   t: number;
   bar: Equilibrium;
@@ -146,7 +137,7 @@ export function begin(
     duration,
     at,
     get current() {
-      if (!isFlowing || !isOtherLight(shown, end)) return undefined;
+      if (!isFlowing) return undefined;
       const moments = () => march.until(duration);
       return (current ??= {
         x: moments().map(({ t }) => t),
