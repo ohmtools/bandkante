@@ -1,0 +1,92 @@
+import { makeEventListener } from "@solid-primitives/event-listener";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
+
+import { GUIDE, type Step } from "~/lib/guide";
+import type { Lens } from "~/lib/lenses";
+import type { Panels } from "~/lib/ohmtools/open-state";
+import { settingsWith } from "~/lib/parameters";
+import type { Simulation } from "~/lib/settings";
+import { type OfEach, ofEach, type PanelName } from "~/lib/storage";
+
+import type { SettingsState } from "./settings";
+
+const FIELDS = "input:not([type=range]), textarea, select, [contenteditable]";
+
+export function createGuide(options: {
+  simulation: Accessor<Simulation>;
+  settings: SettingsState;
+  panels: Panels<PanelName>;
+  setLens: (lens: Lens) => void;
+  setChart: (chart: string) => void;
+  /** Starts the thought experiment */
+  think: () => void;
+}) {
+  const { simulation, settings, panels } = options;
+  const [places, setPlaces] = createSignal<OfEach<number>>(ofEach(() => 0));
+  const index = createMemo(() => places()[simulation()]);
+  const steps = createMemo(() => GUIDE[simulation()]);
+  const step = createMemo(() => steps()[index()]);
+
+  /** Everything: what the step does not name returns to its start. */
+  function apply({ key, set, before, lens, chart }: Step) {
+    const of = (set: Step["set"]) => settingsWith(simulation(), set);
+    settings.glideTo(of(set), before && of(before));
+    if (lens) options.setLens(lens);
+    if (chart) options.setChart(chart);
+    if (key === "thoughtExperiment") options.think();
+  }
+  const go = (index: number) => {
+    if (index < 0 || index >= steps().length) return;
+    setPlaces((all) => ({ ...all, [simulation()]: index }));
+    apply(steps()[index]);
+  };
+  const [next, back] = [() => go(index() + 1), () => go(index() - 1)];
+
+  makeEventListener(window, "keydown", (event) => {
+    const { key, altKey, ctrlKey, metaKey, shiftKey, target } = event;
+    const isMeant = altKey && !ctrlKey && !metaKey && !shiftKey;
+    const isTyping = target instanceof Element && target.closest(FIELDS);
+    if (!isMeant || isTyping || !panels.isOpen("guide")) return;
+    if (key !== "ArrowRight" && key !== "ArrowLeft") return;
+    // Alt and ← would leave the app.
+    event.preventDefault();
+    (key === "ArrowRight" ? next : back)();
+  });
+
+  /** The measurement stands in the guide's place until it is closed. */
+  let isReplaced = false;
+  createEffect(panels.open, (open) => {
+    if (!isReplaced || (open.length === 1 && open[0] === "measure")) return;
+    isReplaced = false;
+    if (!open.length) panels.show("guide", { still: true });
+  });
+
+  return {
+    step,
+    /** From 0 */
+    index,
+    count: () => steps().length,
+    next,
+    back,
+    apply: () => apply(step()),
+    /** The step names a chart that is not in view. */
+    offersChart: createMemo(
+      () => step().chart !== undefined && !panels.isOpen("measure"),
+    ),
+    showChart: () => {
+      const { chart } = step();
+      if (!chart) return;
+      settings.finish();
+      options.setChart(chart);
+      isReplaced = panels.isOpen("guide");
+      panels.show("measure");
+    },
+  };
+}
+
+export type GuideState = ReturnType<typeof createGuide>;

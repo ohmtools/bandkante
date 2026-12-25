@@ -1,0 +1,203 @@
+import { createMediaQuery } from "@solid-primitives/media";
+import { useGlobalRAF } from "@solid-primitives/raf";
+import { createLocalStorage } from "@ui-sdk/core";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
+
+import type { Constants } from "~/lib/constants";
+import type { State } from "~/lib/device";
+import type { Settings } from "~/lib/parameters";
+import type { Simulation } from "~/lib/settings";
+import { type OfEach, ofEach, temposIn } from "~/lib/storage";
+import {
+  adjusted,
+  after,
+  begun,
+  currentShown,
+  isRunning,
+  momentOf,
+  particlesOf,
+  type Run,
+  stepped,
+  type Tempo,
+  TEMPO,
+  withLessMotion,
+} from "~/lib/time";
+
+import { createStored } from "./stored";
+
+const THOUGHT = 3.6;
+/** At the first visit of the junction, too */
+const introduced = createLocalStorage("bandkante:intro");
+
+interface Place {
+  simulation: Simulation;
+  run: Run;
+  tempos: OfEach<Tempo>;
+  /** Seconds into the thought experiment */
+  thought: number | null;
+  /** Moment and time as they are read, about ten times a second */
+  numbers: State;
+  t: number;
+}
+
+function thoughtAfter(thought: number | null, seconds: number) {
+  if (thought === null || thought + seconds >= THOUGHT) return null;
+  return Math.max(0, thought + seconds);
+}
+
+export function createTime(options: {
+  simulation: Accessor<Simulation>;
+  settings: Accessor<Settings>;
+  constants: Accessor<Constants>;
+}) {
+  const { simulation, settings, constants } = options;
+  const stored = createStored("bandkante:tempo", temposIn);
+  const lessMotion = createMediaQuery("(prefers-reduced-motion: reduce)");
+  const [isPaused, setPaused] = createSignal(false);
+
+  let isNew = introduced.get() !== "true";
+  /** Two crystals that meet, no metal */
+  const canThink = () => {
+    const { metal } = settings() as { metal?: boolean };
+    return metal === false && !lessMotion();
+  };
+
+  /** Where frames and steps have led; no signal, for a frame often changes nothing but the particles. */
+  let place: Place | undefined;
+  /** A change begins at what is shown. Another simulation is there in its steady state. */
+  const begin = createMemo((): Place => {
+    const shown = simulation();
+    const before = place?.simulation === shown ? place : undefined;
+    const tempos =
+      place?.tempos ?? ofEach((one) => stored.value()[one] ?? TEMPO[one]);
+    const last = before && withLessMotion(before.run, lessMotion());
+    const run = begun(last, settings(), constants(), {
+      simulation: shown,
+      lessMotion: lessMotion(),
+    });
+    const isChange = last !== undefined && run.change !== last.change;
+    const tempo = isChange
+      ? adjusted(tempos[shown], run.change.tau, isRunning(last))
+      : tempos[shown];
+    const thought = before ? before.thought : isNew ? 0 : null;
+    return (place = {
+      simulation: shown,
+      run,
+      tempos: tempo === tempos[shown] ? tempos : { ...tempos, [shown]: tempo },
+      thought: canThink() ? thought : null,
+      numbers: momentOf(run),
+      t: run.t,
+    });
+  });
+
+  const [run, setRun] = createSignal(() => begin().run);
+  const [moment, setMoment] = createSignal(() => momentOf(begin().run));
+  const [numbers, setNumbers] = createSignal(() => begin().numbers);
+  const [t, setT] = createSignal(() => begin().t);
+  const [isUnderWay, setUnderWay] = createSignal(() => isRunning(begin().run));
+  const [current, setCurrent] = createSignal(() => currentShown(begin().run));
+  const [thought, setThought] = createSignal(() => begin().thought);
+  const [tempo, setTempo] = createSignal(
+    () => begin().tempos[begin().simulation],
+  );
+
+  function move(change: (place: Place) => Partial<Place>) {
+    if (!place) return;
+    const next = { ...place, ...change(place) };
+    const shown = momentOf(next.run);
+    if (next.run.isForText)
+      Object.assign(next, { numbers: shown, t: next.run.t });
+    place = next;
+    setRun(next.run);
+    setMoment(shown);
+    setNumbers(next.numbers);
+    setT(next.t);
+    setUnderWay(isRunning(next.run));
+    setCurrent(currentShown(next.run));
+    setThought(next.thought);
+    setTempo(next.tempos[next.simulation]);
+  }
+
+  let last: number | undefined;
+  const [, addFrame, removeFrame] = useGlobalRAF()((time) => {
+    const seconds = (time - (last ?? time)) / 1000;
+    last = time;
+    move(({ run, simulation, tempos, thought }) => ({
+      run: after(run, seconds, tempos[simulation]),
+      thought: thoughtAfter(thought, seconds),
+    }));
+  }, true);
+  const moves = createMemo(() => !isPaused() && !lessMotion());
+  createEffect(moves, (moves) => {
+    if (!moves) return removeFrame();
+    last = undefined;
+    addFrame();
+  });
+
+  const thinks = createMemo(() => thought() !== null);
+  createEffect(thinks, (thinks) => {
+    if (!thinks || !isNew) return;
+    isNew = false;
+    introduced.set("true");
+  });
+
+  const chooseTempo = (tempo: Tempo) => {
+    move(({ simulation, tempos }) => ({
+      tempos: { ...tempos, [simulation]: tempo },
+    }));
+    stored.store({ ...stored.value(), [simulation()]: tempo });
+  };
+
+  return {
+    /** The device shown: another one in each frame while a process runs */
+    moment,
+    /** The same about ten times a second, for what is read */
+    numbers,
+    /** Of this frame */
+    particles: createMemo(() => particlesOf(run()), { lazy: true }),
+    /**
+     * The change whose current over time tells something, else `null`. Its curve is worth a computation
+     * of the whole process: read it only where it is drawn.
+     */
+    current,
+    /** Seconds into the thought experiment, while it stands in place of the device */
+    thought,
+    think: () => move(() => ({ thought: canThink() ? 0 : null })),
+    clock: {
+      isPaused,
+      toggle: () => {
+        // With less motion no frame would lead to the end.
+        if (isPaused() && lessMotion())
+          move(({ run, simulation, tempos }) => ({
+            run: after(run, 0, tempos[simulation]),
+          }));
+        setPaused((isPaused) => !isPaused);
+      },
+      step: (direction: 1 | -1) => {
+        setPaused(true);
+        move(({ run, simulation, tempos, thought }) => ({
+          run: stepped(run, direction, tempos[simulation]),
+          thought: thoughtAfter(thought, direction * tempos[simulation].step),
+        }));
+      },
+      /** A process is under way, in the pause, too. */
+      isRunning: isUnderWay,
+      /** Real time since the last change in s, in each frame */
+      t: () => run().t,
+      /** The same about ten times a second */
+      read: t,
+    },
+    tempo: {
+      now: tempo,
+      set: chooseTempo,
+      reset: () => chooseTempo(TEMPO[simulation()]),
+    },
+  };
+}
+
+export type TimeState = ReturnType<typeof createTime>;

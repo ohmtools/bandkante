@@ -1,5 +1,5 @@
 import type { ChangedConstants } from "~/lib/constants";
-import { isSameValue, type Settings } from "~/lib/parameters";
+import { hasSameValues, type Settings } from "~/lib/parameters";
 
 /** By their names in the storage, in the order in which they are given out */
 export const COLOURS = [
@@ -26,14 +26,6 @@ export interface Shadow {
 export const MOST_SHADOWS = 6;
 
 type Frozen = Pick<Shadow, "params" | "constants">;
-
-const hasSameValues = (one: object, other: object) =>
-  Object.keys({ ...one, ...other }).every((name) =>
-    isSameValue(
-      (one as Record<string, unknown>)[name],
-      (other as Record<string, unknown>)[name],
-    ),
-  );
 
 export const isSameShadow = (one: Frozen, other: Frozen) =>
   hasSameValues(one.params, other.params) &&

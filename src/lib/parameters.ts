@@ -83,3 +83,11 @@ export const isSameValue = (one: unknown, other: unknown) =>
     typeof other === "number" &&
     Math.abs(one - other) <=
       Math.max(1e-14, 1e-9 * Math.max(Math.abs(one), Math.abs(other))));
+
+export const hasSameValues = (one: object, other: object) =>
+  Object.keys({ ...one, ...other }).every((name) =>
+    isSameValue(
+      (one as Record<string, unknown>)[name],
+      (other as Record<string, unknown>)[name],
+    ),
+  );
