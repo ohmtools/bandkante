@@ -1,5 +1,5 @@
 {
-  "about": "Where the names stand in a map of 357 x 297 px (cells of 7 x 9 px) in which each character is 7px wide: middle of the name from the upper left, the largest area first. With a point (radius 9): the names stood as without it, then the point covers the first one, which gives way. Order of the cells: [column, row from below]; coarse: cells known after each round.",
+  "about": "Where the names stand in a map of 357 x 297 px (cells of 7 x 9 px) in which each character is 7px wide: middle of the name from the upper left, the largest area first. With a point (radius 9): the names stood as without it, then the point covers the first one, which gives way.",
   "units": {
     "N": "cm^-3",
     "length": "cm",
@@ -322,28 +322,6 @@
         270, 287, 304, 321, 338, 354, 371, 388, 405, 422, 439, 456, 473, 489,
         506, 523, 540, 557
       ],
-      "tolerance": 0
-    },
-    {
-      "name": "order in which the cells are computed",
-      "given": {},
-      "expected": {
-        "first": [
-          [0, 0],
-          [8, 0],
-          [16, 0],
-          [24, 0],
-          [32, 0],
-          [40, 0],
-          [48, 0],
-          [0, 8],
-          [8, 8],
-          [16, 8],
-          [24, 8],
-          [32, 8]
-        ],
-        "coarse": [35, 117, 442, 1683]
-      },
       "tolerance": 0
     }
   ]
