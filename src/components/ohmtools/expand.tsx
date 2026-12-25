@@ -1,43 +1,41 @@
-// ohmtools/design: shadcn/src/components/ohmtools/expand.tsx (copied by `ohmtools-design add`, do not edit)
-import { useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+// ohmtools/design: solid/src/components/ohmtools/expand.tsx (copied by `ohmtools-design add`, do not edit)
+import { ChevronDown } from "@lucide/solid";
+import type { JSX } from "@solidjs/web";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/solid/collapsible";
+import { Button } from "~/components/ui/button";
 
-export function Expand({
-  title,
-  icon,
-  defaultOpen = false,
-  className,
-  children,
-}: {
-  title: ReactNode;
-  icon?: ReactNode;
+/** Extra information that unfolds in its place, below its button, and blocks nothing */
+export function Expand(props: {
+  title: string;
+  icon?: JSX.Element;
   defaultOpen?: boolean;
-  className?: string;
-  children: ReactNode;
+  children: JSX.Element;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className={cn("flex flex-col", className)}>
+    <Collapsible
+      defaultOpen={props.defaultOpen}
+      class="flex w-full flex-col items-start"
+    >
       <CollapsibleTrigger
-        render={<Button variant="ghost" className="-ml-2.5 self-start text-muted-foreground" />}
+        render={(part) => (
+          <Button
+            {...part}
+            variant="ghost"
+            class="group -ml-2.5 text-muted-foreground"
+          />
+        )}
       >
-        {icon}
-        {title}
-        <ChevronDown
-          data-icon="inline-end"
-          className={cn(
-            "transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)]",
-            open && "rotate-180",
-          )}
-        />
+        {props.icon}
+        {props.title}
+        <ChevronDown class="transition-transform duration-(--duration-out) ease-move group-aria-expanded:rotate-180" />
       </CollapsibleTrigger>
-      {/* Base UI warns when the panel has a transition duration beside its animation, even the one reduced motion sets. */}
-      <CollapsibleContent className="data-open:animate-in pt-2 duration-560 [transition-duration:0s]! ease-[cubic-bezier(0.2,0,0,1)] fade-in-0 slide-in-from-top-2">
-        {children}
-      </CollapsibleContent>
+      <CollapsiblePanel class="w-full pt-2 transition-[opacity,translate] duration-(--duration-in) ease-move data-ending-style:hidden data-starting-style:-translate-y-2 data-starting-style:opacity-0">
+        {props.children}
+      </CollapsiblePanel>
     </Collapsible>
   );
 }

@@ -1,52 +1,40 @@
-// From ohmtools/faltung, no copy of the design as the files beside it: edited here.
-import { Slider as SliderPrimitive } from "@base-ui/react/slider"
-import { cn } from "@/lib/utils"
+// ohmtools/design: solid/src/components/ui/slider.tsx (copied by `ohmtools-design add`, do not edit)
+import type { ComponentProps } from "@solidjs/web";
+import * as SliderPrimitive from "@ui-sdk/solid/slider";
+import { omit } from "solid-js";
 
-function Slider({
-  className,
-  defaultValue,
-  value,
-  min = 0,
-  max = 100,
-  ...props
-}: SliderPrimitive.Root.Props) {
-  const _values = Array.isArray(value)
-    ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+import { cn } from "~/lib/utils";
 
+type SliderProps = Omit<
+  ComponentProps<typeof SliderPrimitive.Slider<number>>,
+  "class" | "children" | "format" | "aria-label"
+> & {
+  "aria-label": string;
+  class?: string;
+  /** What a value means, spoken: "t = 0.5 T", never a bare number */
+  format: (value: number) => string;
+};
+
+/** Not in a `Field`: there UI SDK (beta.26) makes it anew with every value, and the focus is lost. */
+const Slider = (props: SliderProps) => {
+  const rest = omit(props, "aria-label");
   return (
-    <SliderPrimitive.Root
-      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
-      data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
-      min={min}
-      max={max}
+    <SliderPrimitive.Slider<number>
       thumbAlignment="edge"
-      {...props}
+      {...rest}
+      class={cn("w-full", props.class)}
     >
-      <SliderPrimitive.Control className="data-vertical:min-h-40 relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col">
-        <SliderPrimitive.Track
-          data-slot="slider-track"
-          className="bg-muted rounded-full data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5 relative grow overflow-hidden select-none"
-        >
-          <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+      <SliderPrimitive.SliderControl class="relative flex w-full touch-none items-center select-none data-disabled:opacity-50">
+        <SliderPrimitive.SliderTrack class="rounded-full bg-muted h-1.5 w-full relative grow select-none">
+          <SliderPrimitive.SliderIndicator class="bg-primary h-full rounded-full" />
+          <SliderPrimitive.SliderThumb
+            aria-label={props["aria-label"]}
+            class="size-4 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] hover:ring-4 has-[:focus-visible]:ring-4 has-[:focus-visible]:outline-hidden block shrink-0 select-none"
           />
-        </SliderPrimitive.Track>
-        {Array.from({ length: _values.length }, (_, index) => (
-          <SliderPrimitive.Thumb
-            data-slot="slider-thumb"
-            key={index}
-            className="border-primary ring-ring/50 size-4 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
-          />
-        ))}
-      </SliderPrimitive.Control>
-    </SliderPrimitive.Root>
-  )
-}
+        </SliderPrimitive.SliderTrack>
+      </SliderPrimitive.SliderControl>
+    </SliderPrimitive.Slider>
+  );
+};
 
-export { Slider }
+export { Slider, type SliderProps };

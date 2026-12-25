@@ -1,0 +1,189 @@
+/* ohmtools/design: solid/src/styles/popup.css (copied by `ohmtools-design add`, do not edit) */
+/* One element for every popup, with two or three looks. It is shown in the top layer. */
+@layer components {
+  [data-popup] {
+    --dim: 40%;
+    @apply popup-glass text-left text-sm font-normal text-popover-foreground;
+    box-sizing: border-box;
+    border: 0 solid color-mix(in oklab, var(--foreground) 30%, transparent);
+    padding: 0;
+    outline: none;
+    overflow: hidden;
+    transition:
+      opacity 200ms ease-out,
+      scale 200ms ease-out,
+      translate 200ms ease-out;
+  }
+  .dark [data-popup] {
+    --dim: 70%;
+  }
+  [data-popup]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-popup-scroller] {
+    position: relative;
+    min-height: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    outline: none;
+  }
+
+  [data-popup]::backdrop {
+    background-color: rgb(0 0 0 / var(--dim));
+    opacity: calc(1 - var(--sheet-drag, 0));
+    transition: opacity 200ms ease-out;
+  }
+  [data-popup]:is([data-starting-style], [data-ending-style])::backdrop {
+    opacity: 0;
+  }
+  /* What lies under it is dark already. */
+  [data-popup][data-over="dark"]::backdrop {
+    background-color: transparent;
+  }
+
+  @variant compact {
+    [data-popup] {
+      @apply ring-1 ring-foreground/30;
+    }
+    [data-popup="anchored"] {
+      width: max-content;
+      max-width: calc(100vw - 1rem);
+      max-height: var(--available-height, calc(100dvh - 1rem));
+      border-radius: var(--radius-md);
+      transform-origin: var(--transform-origin);
+    }
+    [data-popup="anchored"]::backdrop {
+      background-color: transparent;
+    }
+    [data-popup="centred"] {
+      position: fixed;
+      inset: 0 0 var(--keyboard-inset, 0px);
+      width: fit-content;
+      height: fit-content;
+      max-width: calc(100% - 2rem);
+      max-height: calc(var(--visual-viewport-height, 100dvh) - 1.5rem);
+      margin: auto;
+      border-radius: 10px;
+    }
+    [data-popup="side"] {
+      position: fixed;
+      inset: 0 0 var(--keyboard-inset, 0px) auto;
+      width: 380px;
+      height: auto;
+      max-width: calc(100vw - 2rem);
+      max-height: none;
+      margin: 0;
+      border-radius: 10px 0 0 10px;
+      padding-top: var(--safe-top, env(safe-area-inset-top));
+      padding-right: env(safe-area-inset-right);
+      transition:
+        opacity var(--duration-in) var(--ease-move),
+        translate var(--duration-in) var(--ease-move);
+
+      &::backdrop {
+        transition: opacity var(--duration-in) var(--ease-move);
+      }
+      &[data-ending-style],
+      &[data-ending-style]::backdrop {
+        transition-duration: var(--duration-out);
+      }
+    }
+    [data-popup]:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 0.95;
+    }
+    [data-popup="side"]:is([data-starting-style], [data-ending-style]) {
+      translate: 40px 0;
+      scale: none;
+    }
+    [data-popup="anchored"]:is([data-starting-style], [data-ending-style]) {
+      &[data-side="bottom"] {
+        translate: 0 -8px;
+      }
+      &[data-side="top"] {
+        translate: 0 8px;
+      }
+      &[data-side="left"] {
+        translate: 8px 0;
+      }
+      &[data-side="right"] {
+        translate: -8px 0;
+      }
+    }
+  }
+
+  /* UI SDK writes where an anchored popup is into its `style`. */
+  @variant narrow {
+    [data-popup] {
+      position: fixed !important;
+      inset: auto 0 var(--keyboard-inset, 0px) !important;
+      width: 100% !important;
+      max-width: none !important;
+      height: auto !important;
+      max-height: calc(var(--visual-viewport-height, 100dvh) - 6rem) !important;
+      margin: 0 !important;
+      transform: none !important;
+      position-try-fallbacks: none !important;
+      border-top-width: 1px;
+      border-radius: 10px 10px 0 0;
+      transition: translate var(--duration-in) cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Toasts stand on it. A page has a bar of its own for them. */
+    [data-popup]:not([data-page], [inert]) {
+      anchor-name: --bottom-bar;
+    }
+    [data-popup]::backdrop {
+      transition: opacity var(--duration-in) cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    [data-popup][data-ending-style],
+    [data-popup][data-ending-style]::backdrop {
+      transition-duration: var(--sheet-exit, var(--duration-out));
+    }
+    [data-popup]:is([data-starting-style], [data-ending-style]) {
+      translate: 0 100%;
+    }
+    [data-popup][data-over]::backdrop {
+      background-color: transparent;
+    }
+    [data-popup][data-pulled],
+    [data-popup][data-pulled]::backdrop {
+      transition: none;
+    }
+    [data-popup-scroller] {
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    [data-popup][data-page] {
+      inset: 0 0 var(--keyboard-inset, 0px) !important;
+      max-height: none !important;
+      border: 0;
+      border-radius: 0;
+      background: var(--background);
+      backdrop-filter: none;
+      transition:
+        opacity var(--duration-in) var(--ease-move),
+        translate var(--duration-in) var(--ease-move);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        translate: 48px 0;
+      }
+      &::backdrop {
+        background-color: transparent;
+      }
+      > [data-popup-scroller] {
+        flex: 1 1 auto;
+      }
+    }
+  }
+
+  /* The browser itself has shown the way back already. */
+  [data-popup][data-still],
+  [data-popup][data-still]::backdrop {
+    transition: none;
+  }
+}

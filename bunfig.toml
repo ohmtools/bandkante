@@ -1,0 +1,20 @@
+[lint.rules]
+# Solid assigns what `ref` names.
+no-unassigned-vars = "off"
+
+# The logic does without Solid.
+[[lint.overrides]]
+files = ["src/lib/**/*.ts"]
+excludeFiles = ["src/lib/ohmtools/**"]
+
+[lint.overrides.rules]
+no-restricted-imports = [
+  "error",
+  { patterns = [
+    "solid-js",
+    "@solidjs/*",
+    "@ui-sdk/*",
+    "~/components/*",
+    "~/state/*",
+  ] },
+]

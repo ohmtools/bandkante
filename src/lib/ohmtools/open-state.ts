@@ -1,117 +1,169 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/open-state.ts (copied by `ohmtools-design add`, do not edit)
-import { useLayoutEffect, useRef, useState } from "react";
-import { change, type Change } from "@/lib/ohmtools/motion";
-import { currentStep, useMedia, useStep, TWO_PANELS_QUERY } from "@/lib/ohmtools/steps";
+// ohmtools/design: solid/src/lib/ohmtools/open-state.ts (copied by `ohmtools-design add`, do not edit)
+import { createMediaQuery } from "@solid-primitives/media";
+import { type Accessor, createSignal, flush } from "solid-js";
+import { moveColumns } from "./motion";
+import {
+  type AreaPlace,
+  closedArea,
+  fitting,
+  inList,
+  inSection,
+  movesColumns,
+  reopened,
+  type Room,
+  withoutPanel,
+  withPanel,
+} from "./panel-rules";
+import { currentStep, QUERIES } from "./steps";
 
-export type PanelsState<Key extends string> = {
-  // Oldest first.
-  open: readonly Key[];
-  isOpen: (key: Key) => boolean;
-  show: (key: Key, how?: Change) => void;
-  hide: (key: Key, how?: Change) => void;
-  toggle: (key: Key, how?: Change) => void;
-  hideAll: (how?: Change) => void;
+export type Change = {
+  /** More to change in the same movement */
+  also?: () => void;
+  /**
+   * At once, and no column moves: for a shortcut that focuses what it opens, or while the app starts. A
+   * sheet or a page comes in as always, but can be focused already.
+   */
+  still?: boolean;
 };
 
-export function usePanels<Key extends string>({
-  initial = [],
-  max = 1,
-}: {
-  initial?: readonly Key[];
-  max?: 1 | 2;
-} = {}): PanelsState<Key> {
-  const step = useStep();
-  const two = useMedia(TWO_PANELS_QUERY);
-  const room = max === 2 && two && step === "wide" ? 2 : 1;
-  const [keys, setKeys] = useState<readonly Key[]>(() => initial.slice(-room));
-  // Dropped, not only hidden: they stay closed when the window widens again.
-  if (keys.length > room) setKeys(keys.slice(-room));
-  const open = keys.slice(-room);
-  // The last state asked for: the one rendered lags behind it within a handler and until a view
-  // transition takes its shot.
-  const latest = useRef(keys);
-  useLayoutEffect(() => {
-    latest.current = latest.current.slice(-room);
-  }, [room]);
-  const asked = () => latest.current.slice(-room);
-
-  // Two columns built at once would stand as the app lists them, not as they were opened: the newer
-  // one comes when the older one stands, before the browser paints. The first render has no sidebar.
-  const [stood, setStood] = useState<readonly Key[] | null>(null);
-  const first = stood === null;
-  useLayoutEffect(() => {
-    if (room === 2) setStood(first ? [] : keys);
-  }, [room, first, keys]);
-  const comes = (key: Key) => key === open[0] || (!!stood?.includes(open[0]) && stood[0] !== key);
-
-  const set = (next: readonly Key[], how?: Change) => {
-    const open = asked();
-    const same = next.length === open.length && next.every((key, i) => key === open[i]);
-    const now = currentStep();
-    const kind = same
-      ? null
-      : now === "wide"
-        ? "panel"
-        : now === "narrow"
-          ? next.length > 0
-            ? "forward"
-            : "back"
-          : null;
-    if (!same) latest.current = next;
-    change(kind, () => !same && setKeys(latest.current), how);
+export type Panels<Key extends string> = {
+  /** The open ones, oldest first */
+  open: Accessor<readonly Key[]>;
+  isOpen: (panel: Key) => boolean;
+  show: (panel: Key, change?: Change) => void;
+  hide: (panel: Key, change?: Change) => void;
+  toggle: (panel: Key, change?: Change) => void;
+  hideAll: (change?: Change) => void;
+  /** What `<Panel {...panels.panel("groups")}>` takes from here */
+  panel: (panel: Key) => {
+    readonly open: boolean;
+    readonly order: number;
+    onClose: () => void;
   };
-  const show = (key: Key, how?: Change) =>
-    set(asked().includes(key) ? asked() : [...asked(), key].slice(-room), how);
-  const hide = (key: Key, how?: Change) =>
-    set(
-      asked().filter((one) => one !== key),
+  /** What the button that toggles a panel takes from here: `<Button {...panels.button("groups")}>` */
+  button: (panel: Key) => {
+    readonly "aria-pressed": "true" | "false";
+    onClick: () => void;
+  };
+};
+
+/** Which panels are open. Where only one has room, another one replaces it. */
+export function createPanels<Key extends string>(
+  options: {
+    /** Open at first, oldest first. Default none */
+    open?: readonly Key[];
+    /** At once, side by side, where the window is wide enough for two. Default 1 */
+    atMost?: Room;
+  } = {},
+): Panels<Key> {
+  const wideForTwo = createMediaQuery(QUERIES.twoPanels);
+  const room = () => (options.atMost === 2 && wideForTwo() ? 2 : 1);
+  const [open, setOpen] = createSignal<readonly Key[]>((before) =>
+    fitting(before ?? options.open ?? [], room()),
+  );
+  let asked: readonly Key[] = [];
+  let waiting = 0;
+
+  const change = (
+    next: (now: readonly Key[]) => readonly Key[],
+    { also, still }: Change = {},
+  ) => {
+    const before = waiting > 0 ? asked : open();
+    asked = next(before);
+    waiting++;
+    const apply = () => {
+      waiting--;
+      setOpen(fitting(asked, room()));
+      also?.();
+      flush();
+    };
+    if (!still && movesColumns(currentStep(), before, asked))
+      moveColumns(apply);
+    else apply();
+  };
+
+  const isOpen = (panel: Key) => open().includes(panel);
+  const show = (panel: Key, how?: Change) =>
+    change((now) => withPanel(now, panel, room()), how);
+  const hide = (panel: Key, how?: Change) =>
+    change((now) => withoutPanel(now, panel), how);
+  const toggle = (panel: Key, how?: Change) =>
+    change(
+      (now) =>
+        now.includes(panel)
+          ? withoutPanel(now, panel)
+          : withPanel(now, panel, room()),
       how,
     );
   return {
     open,
-    isOpen: (key) => open.includes(key) && comes(key),
+    isOpen,
     show,
     hide,
-    toggle: (key, how) => (asked().includes(key) ? hide(key, how) : show(key, how)),
-    hideAll: (how) => set([], how),
+    toggle,
+    hideAll: (how) => change(() => [], how),
+    panel: (panel) => ({
+      get open() {
+        return isOpen(panel);
+      },
+      get order() {
+        return open().indexOf(panel);
+      },
+      onClose: () => hide(panel),
+    }),
+    button: (panel) => ({
+      get "aria-pressed"() {
+        return isOpen(panel) ? "true" : "false";
+      },
+      onClick: () => toggle(panel),
+    }),
   };
 }
 
-export type AreaState = {
-  open: boolean;
-  section: string | undefined;
-  // The person has gone to a section, or back to the list.
-  onSectionChange?: (key: string | undefined) => void;
-  show: (how?: Change) => void;
-  showSection: (key: string, how?: Change) => void;
-  hide: (how?: Change) => void;
-  toggle: (how?: Change) => void;
+export type AreaState<Key extends string> = {
+  open: Accessor<boolean>;
+  /** Opens it as it was, or leads to a section, also while it is open */
+  show: (section?: Key) => void;
+  hide: () => void;
+  toggle: () => void;
+  /** What `<Area {...settings.area}>` takes from here */
+  area: {
+    readonly open: boolean;
+    readonly section: Key | undefined;
+    onClose: () => void;
+    onSectionChange: (section: Key | undefined) => void;
+  };
 };
 
-export function useArea(initial = false): AreaState {
-  const [state, setState] = useState<{ open: boolean; section?: string }>({ open: initial });
-  const latest = useRef(state);
-  const set = (open: boolean, section: string | undefined, how?: Change) => {
-    const same = open === latest.current.open && section === latest.current.section;
-    const kind = same || currentStep() === "wide" ? null : open ? "forward" : "back";
-    if (!same) latest.current = { open, section };
-    change(kind, () => !same && setState(latest.current), how);
-  };
-  // Asked as it opens: the app does not render again when the phone is turned.
-  const keepsSection = () => latest.current.open || currentStep() === "wide";
-  const show = (how?: Change) =>
-    set(true, keepsSection() ? latest.current.section : undefined, how);
-  const hide = (how?: Change) => set(false, latest.current.section, how);
+export function createArea<Key extends string>(): AreaState<Key> {
+  const [place, setPlace] = createSignal<AreaPlace<Key>>({ open: false });
+  const open = () => place().open;
+  const hide = () => void setPlace(closedArea);
   return {
-    open: state.open,
-    section: state.section,
-    onSectionChange: (section) => {
-      latest.current = { ...latest.current, section };
-      setState(latest.current);
-    },
-    show,
-    showSection: (key, how) => set(true, key, how),
+    open,
+    show: (section) =>
+      void setPlace((now) =>
+        section === undefined
+          ? reopened(now, currentStep())
+          : inSection(section),
+      ),
     hide,
-    toggle: (how) => (latest.current.open ? hide(how) : show(how)),
+    toggle: () =>
+      void setPlace((now) =>
+        now.open ? closedArea(now) : reopened(now, currentStep()),
+      ),
+    area: {
+      get open() {
+        return open();
+      },
+      get section() {
+        return place().section;
+      },
+      onClose: hide,
+      onSectionChange: (section) =>
+        void setPlace((now) =>
+          section === undefined ? inList(now) : inSection(section),
+        ),
+    },
   };
 }

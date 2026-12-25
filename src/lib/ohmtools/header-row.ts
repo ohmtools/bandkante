@@ -1,28 +1,19 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/header-row.ts (copied by `ohmtools-design add`, do not edit)
-
-// Three 16px gaps and the 1px divider, less the 8px the actions reach into the padding.
-const BETWEEN = 41;
-// On short screens the views scroll in what is left of the row, down to about one tab.
+// ohmtools/design: solid/src/lib/ohmtools/header-row.ts (copied by `ohmtools-design add`, do not edit)
+/** Between brand, divider, views and actions, and the divider itself: as `AppShell` draws them */
+const GAPS = 3 * 16 + 1;
+/** Less shows no whole tab: then the views do not stay in the row even on a short screen. */
 const LEAST_VIEWS = 64;
 
-export function fitsOneRow({
-  room,
-  brand,
-  views,
-  actions,
-  short,
-}: {
-  room: number;
+/** In px, brand and actions with the header's padding at their side. On a short screen the views may scroll. */
+export function fitsOneRow(widths: {
+  header: number;
   brand: number;
   views: number;
   actions: number;
   short: boolean;
 }): boolean {
-  const needed = short ? Math.min(views, LEAST_VIEWS) : views;
-  return views === 0 || brand + needed + actions + BETWEEN <= room;
-}
-
-export function showPicked(views: HTMLElement | undefined) {
-  const picked = views?.querySelector("[aria-selected=true]");
-  picked?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const { header, brand, views, actions, short } = widths;
+  if (!views) return true;
+  const room = header - brand - actions - GAPS;
+  return room >= (short ? Math.min(views, LEAST_VIEWS) : views);
 }

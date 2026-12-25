@@ -1,85 +1,39 @@
-// ohmtools/design: shadcn/src/components/ohmtools/area.tsx (copied by `ohmtools-design add`, do not edit)
-import { createPortal } from "react-dom";
-import { usePage, useShell } from "@/components/ohmtools/app-shell";
-import { Kept, useKept } from "@/components/ohmtools/kept";
-import {
-  SettingsDialog,
-  SettingsPage,
-  SettingsSectionBody,
-  type SettingsSection,
-} from "@/components/ohmtools/settings";
-import type { AreaState } from "@/lib/ohmtools/open-state";
-import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
+// ohmtools/design: solid/src/components/ohmtools/area.tsx (copied by `ohmtools-design add`, do not edit)
+import { Dynamic, type JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+import { late } from "~/lib/ohmtools/late";
+import { LatePlace } from "./late-place";
 
-export type AreaSection = SettingsSection;
+const parts = late(() => import("./area-parts"));
 
-export function Area({
-  state,
-  title,
-  sections,
-  closeLabel = "Close",
-  backLabel = "Back",
-}: {
-  state: AreaState;
+export type AreaSection<Key extends string = string> = {
+  value: Key;
+  icon: Component<{ class?: string }>;
+  label: string;
+  /** What is set now, shown in the list of the pages */
+  note?: JSX.Element;
+  /** Runs as the section opens. Each direct child is a group with a line above it. */
+  content: () => JSX.Element;
+};
+
+export type AreaProps<Key extends string> = {
+  open: boolean;
+  onClose: () => void;
+  /** Where the person is. Without one pages show the list, the dialog its first section. */
+  section: Key | undefined;
+  /** The person goes to a section or works in the one that is shown; `undefined`: to the list */
+  onSectionChange: (section: Key | undefined) => void;
   title: string;
-  sections: readonly AreaSection[];
-  closeLabel?: string;
-  backLabel?: string;
-}) {
-  const { open, section, onSectionChange } = state;
-  const onClose = () => state.hide();
-  const wide = useStep() === "wide";
-  const target = useShell().slots.page;
-  const opening = useOpening(open);
-  const inTurn = useInTurn(open, opening, wide);
-  usePage(open && !wide, onClose, opening);
+  /** "General" first, "About" last */
+  sections: readonly AreaSection<NoInfer<Key>>[];
+};
 
-  const keep = useKept(open);
-  const kept = sections.find((one) => one.key === keep.at);
-  // The dialog shows its first section unasked: it counts as chosen once the person works in it.
-  const chosen = () => {
-    if (kept && kept.key !== section) onSectionChange?.(kept.key);
-  };
-  const container = wide
-    ? inTurn && (
-        <SettingsDialog
-          keep={keep}
-          open={open}
-          onClose={onClose}
-          title={title}
-          sections={sections}
-          section={section}
-          onSectionChange={onSectionChange}
-          opening={opening}
-          closeLabel={closeLabel}
-        />
-      )
-    : open &&
-      target &&
-      createPortal(
-        <SettingsPage
-          keep={keep}
-          onClose={onClose}
-          title={title}
-          sections={sections}
-          section={section}
-          onSectionChange={onSectionChange}
-          backLabel={backLabel}
-          opening={opening}
-        />,
-        target,
-      );
-  return (
-    <>
-      {container}
-      <Kept keep={keep} frame={`${wide} ${inTurn}`} scrim={wide ? "dimmed" : undefined}>
-        <div className="contents" onFocus={chosen} onClickCapture={chosen}>
-          <SettingsSectionBody key={keep.at} page={!wide}>
-            {kept?.content}
-          </SettingsSectionBody>
-        </div>
-      </Kept>
-    </>
-  );
-}
+/**
+ * The settings of an app: one large dialog on wide screens, elsewhere a page that lists the sections,
+ * each a page one level deeper.
+ */
+export const Area = <Key extends string>(props: AreaProps<Key>) => (
+  <LatePlace>
+    <Dynamic component={parts()?.LateArea<Key>} {...props} />
+  </LatePlace>
+);

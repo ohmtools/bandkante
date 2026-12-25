@@ -1,40 +1,33 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/steps.ts (copied by `ohmtools-design add`, do not edit)
-import { useSyncExternalStore } from "react";
-
-export const COMPACT_QUERY = "(width >= 40rem), (height < 600px) and (orientation: landscape)";
-export const WIDE_QUERY = "(width >= 64rem)";
-export const SHORT_QUERY = "(height < 600px) and (orientation: landscape)";
-export const HOVER_QUERY = "(hover: hover)";
-export const COARSE_QUERY = "(pointer: coarse)";
-export const TWO_PANELS_QUERY = "(width >= 100rem)";
+// ohmtools/design: solid/src/lib/ohmtools/steps.ts (copied by `ohmtools-design add`, do not edit)
+import { makeMediaQueryListener } from "@solid-primitives/media";
+import { createSingletonRoot } from "@solid-primitives/rootless";
+import { type Accessor, createSignal } from "solid-js";
 
 export type Step = "narrow" | "compact" | "wide";
 
-export function currentStep(): Step {
-  if (matchMedia(WIDE_QUERY).matches) return "wide";
-  return matchMedia(COMPACT_QUERY).matches ? "compact" : "narrow";
-}
+/** The style sheet's variants say the same. */
+export const QUERIES = {
+  compact: "(width >= 40rem), (height < 600px) and (orientation: landscape)",
+  wide: "(width >= 64rem)",
+  short: "(height < 600px) and (orientation: landscape)",
+  twoPanels: "(width >= 100rem)",
+  hover: "(hover: hover)",
+  coarse: "(pointer: coarse)",
+} as const;
 
-export function watchStep(onChange: () => void): () => void {
-  const queries = [matchMedia(WIDE_QUERY), matchMedia(COMPACT_QUERY)];
-  for (const query of queries) query.addEventListener("change", onChange);
-  return () => {
-    for (const query of queries) query.removeEventListener("change", onChange);
-  };
-}
+/** The step just now, for event handlers and before the first render */
+export const currentStep = (): Step =>
+  matchMedia(QUERIES.wide).matches
+    ? "wide"
+    : matchMedia(QUERIES.compact).matches
+      ? "compact"
+      : "narrow";
 
-export function useStep(): Step {
-  return useSyncExternalStore(watchStep, currentStep, () => "narrow");
-}
-
-export function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = matchMedia(query);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
-    },
-    () => matchMedia(query).matches,
-    () => false,
-  );
-}
+/** The step of the window, following changes: one signal for all, so that nobody lags behind */
+export const createStep: () => Accessor<Step> = createSingletonRoot(() => {
+  const [step, setStep] = createSignal(currentStep());
+  // Of two queries that change at once the first event says all.
+  for (const query of [QUERIES.wide, QUERIES.compact])
+    makeMediaQueryListener(query, () => setStep(currentStep()));
+  return step;
+});

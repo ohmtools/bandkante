@@ -1,105 +1,89 @@
-/// <reference types="vitest/config" />
-import fs from 'node:fs'
-import path from 'node:path'
-import babel from '@rolldown/plugin-babel'
-import tailwindcss from '@tailwindcss/vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-import { VitePWA } from 'vite-plugin-pwa'
+import { rmSync } from "node:fs";
 
-import { APP_DESCRIPTION, APP_NAME } from './src/lib/app.ts'
+import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { playwright } from "@vitest/browser-playwright";
+import type { Plugin } from "vite";
+import { VitePWA, type VitePluginPWAAPI } from "vite-plugin-pwa";
+import { defineConfig } from "vitest/config";
 
-const base = process.env.BASE_PATH ?? '/'
+const pwa = VitePWA({
+  outDir: "dist/client",
+  injectRegister: null,
+  manifest: false,
+  workbox: {
+    globPatterns: [
+      "{index.html,dark.js,favicon.svg,manifest.webmanifest}",
+      "assets/*.{js,css}",
+      "assets/{KaTeX_*,geist-latin-wght-*,geist-mono-latin-wght-*}.woff2",
+    ],
+  },
+});
 
-const APP_VERSION: string = JSON.parse(
-  fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'),
-).version
+const pluginOfPwa = (name: string) =>
+  pwa.find((plugin) => plugin.name === name)!;
+delete pluginOfPwa("vite-plugin-pwa:build").closeBundle;
+
+/** Solid writes index.html after the bundles, and the service worker keeps it. */
+const afterSolid: Plugin = {
+  name: "after-solid",
+  apply: "build",
+  buildApp: {
+    order: "post",
+    async handler() {
+      await (
+        pluginOfPwa("vite-plugin-pwa").api as VitePluginPWAAPI
+      ).generateSW();
+      // Solid needs it for index.html only, but leaves it where other plugins take part in the build
+      rmSync("dist/server", { recursive: true, force: true });
+    },
+  },
+};
 
 export default defineConfig({
-  base,
-  define: {
-    __APP_VERSION__: JSON.stringify(APP_VERSION),
-  },
+  base: process.env.BASE_PATH ?? "/",
   plugins: [
-    {
-      name: 'app-name',
-      transformIndexHtml: (html) =>
-        html.replaceAll('%APP_NAME%', APP_NAME).replaceAll('%APP_DESCRIPTION%', APP_DESCRIPTION),
-    },
-    react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    solid({ start: true, diagnostics: true }),
     tailwindcss(),
-    VitePWA({
-      registerType: 'prompt',
-      includeAssets: ['favicon.svg'],
-      // Only the installation reads them, and that is online.
-      includeManifestIcons: false,
-      manifest: {
-        name: APP_NAME,
-        short_name: APP_NAME,
-        description: APP_DESCRIPTION,
-        lang: 'de',
-        start_url: '.',
-        scope: '.',
-        display: 'standalone',
-        orientation: 'any',
-        background_color: '#000000',
-        theme_color: '#000000',
-        categories: ['education', 'science'],
-        // Without maskable Android puts the icon on a white plate; monochrome is for its themed
-        // icons. iOS reads none of these (`apple-touch-icon` in index.html).
-        icons: [
-          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
-        ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // KaTeX has about 20 fonts (250 KB). Only those the formulas use are precached, or they would be
-        // missing offline after the first visit; a formula with \mathbf, \mathbb … needs its font taken off this list.
-        // German and English never hit the unicode-range of Geist's other scripts.
-        globIgnores: [
-          '**/KaTeX_{AMS,Caligraphic,Fraktur,Main-Bold,Main-Italic,Math-Bold,SansSerif,Script,Typewriter}*',
-          '**/geist-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
-          '**/geist-mono-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
-          'apple-touch-icon.png',
-          'icon-*.png',
-          'logo.svg',
-        ],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.includes('/assets/KaTeX_'),
-            handler: 'CacheFirst',
-            options: { cacheName: 'katex-fonts', expiration: { maxEntries: 40 } },
-          },
-        ],
-      },
-    }),
+    pwa,
+    afterSolid,
   ],
-  build: {
-    rolldownOptions: {
-      output: {
-        // Files of their own, so app updates leave the large libraries in the cache.
-        codeSplitting: {
-          groups: [
-            { name: 'katex', test: /node_modules[\\/]katex[\\/]/ },
-            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
-            { name: 'ui', test: /node_modules[\\/](@base-ui|@floating-ui|lucide-react)[\\/]/ },
-          ],
+  resolve: { tsconfigPaths: true },
+  // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.
+  // The tests import the diagnostics late: found only then, they would reload the page.
+  optimizeDeps: {
+    exclude: ["@ui-sdk/core"],
+    include: ["@solidjs/diagnostics"],
+  },
+  server: { port: 3000 },
+  build: { target: "esnext", assetsInlineLimit: 0 },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "logic",
+          environment: "node",
+          include: ["src/**/*.test.ts"],
         },
       },
-    },
+      {
+        extends: true,
+        test: {
+          name: "components",
+          include: ["src/**/*.test.tsx"],
+          setupFiles: ["test/setup.ts"],
+          // As long as Playwright's: WebKit may take a second for one picture on a busy machine.
+          expect: { poll: { timeout: 5000 } },
+          browser: {
+            enabled: true,
+            headless: true,
+            screenshotFailures: false,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }, { browser: "webkit" }],
+          },
+        },
+      },
+    ],
   },
-  resolve: {
-    alias: { '@': path.resolve(import.meta.dirname, './src') },
-  },
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}'],
-    // Catches a hang, not a busy machine: the tests count work, not time.
-    testTimeout: 60_000,
-  },
-})
+});

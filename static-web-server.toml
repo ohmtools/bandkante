@@ -1,27 +1,27 @@
+# https://static-web-server.net
+# The reverse proxy in front adds TLS, HSTS and compression.
+
 [general]
-# IPv6 and IPv4: with "0.0.0.0" an IPv6-only container network could not reach it.
+# IPv6 and IPv4: "0.0.0.0" could not be reached in an IPv6-only container network
 host = "::"
 port = 8080
 root = "/public"
 log-level = "warn"
-# The reverse proxy compresses.
 compression = false
 directory-listing = false
-# The built-in rules would cache sw.js for long, too.
+# The built-in rules would cache sw.js for a long time too
 cache-control-headers = false
-# On top of one worker thread per CPU: stays below the quadlet's TasksMax=32 on hosts with up
-# to about 20 CPUs.
+# Plus one worker thread per CPU: below the quadlet's TasksMax=32 on up to ~20 CPUs
 max-blocking-threads = 8
 
 [advanced]
 
-# style-src 'unsafe-inline' for KaTeX's style attributes, font-src data: because Vite inlines
-# small KaTeX fonts into the CSS.
+# 'unsafe-inline' for the style attributes KaTeX writes
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
 Cache-Control = "no-cache"
-Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 Cross-Origin-Opener-Policy = "same-origin"
 Cross-Origin-Embedder-Policy = "require-corp"
 Cross-Origin-Resource-Policy = "same-origin"

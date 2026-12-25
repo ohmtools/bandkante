@@ -2,38 +2,33 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: ["**"]
   pull_request:
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      # actions/checkout cannot fetch a SHA-256 repository; git clone detects the object format.
+      # actions/checkout cannot fetch a SHA-256 repository
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
         run: |
           git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          # On pull requests GITHUB_SHA is a merge commit, which a plain clone does not bring along. By its
-          # hash: refs/pull/N/merge moves on with the next push.
+          # On pull requests a merge commit, which a clone does not bring along
           git fetch --no-tags origin "$GITHUB_SHA"
           git checkout --detach "$GITHUB_SHA"
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      # Pinned: a newer design changes the copies (`ohmtools-design add`)
-      - run: npx --yes github:ohmtools/design#1de0146 check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
-      - run: npm test
-      - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:e2e
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bun lint
+      - run: bun fmt --check
+      - run: bunx github:ohmtools/design check
+      - run: bunx playwright install --with-deps --only-shell chromium webkit
+      - run: bun run test
+      - run: bun run build
+      - run: bun run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
           path: playwright-report
-          if-no-files-found: ignore
