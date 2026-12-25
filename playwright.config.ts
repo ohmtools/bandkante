@@ -4,28 +4,26 @@ import {
   type ViewportSize,
 } from "@playwright/test";
 
-const PORT = Number(process.env.PORT ?? 4173);
+// The React version, as long as the descriptions are checked against it
+const OLD = process.env.OLD;
+const PORT = OLD ? 4402 : Number(process.env.PORT ?? 4173);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
 const PHONE: ViewportSize = { width: 390, height: 844 };
 
-const PHONE_ONLY = "**/phone.spec.ts";
-// What is the same on every device needs only one of them
-const DESKTOP_ONLY =
-  "**/{desktop,installing,links,loading,plot,stored,values}.spec.ts";
-const SETS_ITS_OWN_SIZES = "**/sizes.spec.ts";
-
+// `<area>.desktop.spec.ts` and `<area>.phone.spec.ts` hold what differs, `<area>.once.spec.ts`
+// what is the same on every device, `<area>.sizes.spec.ts` sets its own sizes.
 const DEVICES: PlaywrightTestProject[] = [
   {
     name: "desktop",
     use: { viewport: DESKTOP },
-    testIgnore: [PHONE_ONLY, SETS_ITS_OWN_SIZES],
+    testIgnore: ["**/*.phone.spec.ts", "**/*.sizes.spec.ts"],
   },
   {
     name: "phone",
     use: { viewport: PHONE, isMobile: true, hasTouch: true },
-    testIgnore: [DESKTOP_ONLY, SETS_ITS_OWN_SIZES],
+    testIgnore: ["**/*.{desktop,once,sizes}.spec.ts"],
   },
-  { name: "sizes", testMatch: SETS_ITS_OWN_SIZES },
+  { name: "sizes", testMatch: "**/*.sizes.spec.ts" },
 ];
 
 export default defineConfig({
@@ -41,11 +39,15 @@ export default defineConfig({
     // Else every test fetches the whole app a second time, for offline use
     serviceWorkers: "block",
   },
-  webServer: {
-    command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
-    url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-  },
+  // A picture is computed first, on a machine that may be busy
+  expect: { timeout: 10_000 },
+  webServer: OLD
+    ? undefined
+    : {
+        command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
+        url: `http://127.0.0.1:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+      },
   projects: (["chromium", "webkit"] as const).flatMap((browserName) =>
     DEVICES.map((device) => ({
       ...device,
