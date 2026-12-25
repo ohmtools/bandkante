@@ -132,7 +132,7 @@ export const VALUES = [
       "Drainstrom je µm Weite": "S. 274–279, 299, 320",
       Schwellspannung: "S. 283, 304, 321",
       Sättigungsspannung: "S. 265, 268",
-      Steilheit: "S. 278",
+      Steilheit: "abgeleitet aus S. 277",
     },
   },
 ] as const;

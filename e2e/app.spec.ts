@@ -36,6 +36,7 @@ test("the header: one row with what opens, the tabs of the four simulations and 
     .getByRole("tab");
   await expect(tabs).toHaveText(
     Object.values(TABS).map((names) => names[app.phone ? 1 : 0]),
+    { useInnerText: true },
   );
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
 

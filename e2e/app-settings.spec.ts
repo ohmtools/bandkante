@@ -60,7 +60,9 @@ test("the settings say what the app is, which version, and where its source is",
 }) => {
   await app.open();
   const about = await app.settings("Über");
-  await expect(about.getByText(/^v\d+\.\d+\.\d+$/)).toBeVisible();
+  await expect(
+    about.getByText(/^v\d+\.\d+\.\d+$/).filter({ visible: true }),
+  ).toBeVisible();
   await expect(
     about.getByRole("link", { name: "Quellcode auf GitHub" }),
   ).toHaveAttribute("href", "https://github.com/ohmtools/bandkante");
@@ -99,7 +101,7 @@ test("a changed constant counts everywhere, is announced and can be taken back",
   await app.press(
     open.getByRole("button", { name: "Alle zurücksetzen", exact: true }),
   );
-  const question = page.getByRole(app.phone ? "dialog" : "alertdialog").last();
+  const question = page.getByRole("alertdialog");
   await expect(question).toHaveAccessibleName("Alle Konstanten zurücksetzen?");
   await app.press(question.getByRole("button", { name: "Abbrechen" }));
   await expect(row(open, "Bandlücke").field).toHaveValue("1,15");

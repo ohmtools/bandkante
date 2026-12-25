@@ -203,9 +203,11 @@ test.describe("the header", () => {
       await app.open("#sim=junction&U=0.1&c.Wg_Si=0.4");
       await settled(page);
       const banner = page.getByRole("banner");
-      const { height } = await boxOf(banner);
+      const { height } = await boxOf(banner.locator("> div").first());
       expect(height).toBeLessThanOrEqual(58);
-      const name = banner.getByText("Bandkante", { exact: true });
+      const name = banner
+        .locator(":not(h1)")
+        .getByText("Bandkante", { exact: true });
       if (await name.isVisible()) {
         const cut = await name.evaluate((one) => {
           const range = document.createRange();

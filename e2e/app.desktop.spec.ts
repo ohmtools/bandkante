@@ -183,7 +183,7 @@ test.describe("without motion", () => {
     await app.press(app.button("Einstellungen"));
     await expect(
       settings.getByRole("navigation").getByRole("button"),
-    ).toHaveText(["Allgemein", "Konstanten", "Über"]);
+    ).toHaveText(["Allgemein", "Konstanten", "Über"], { useInnerText: true });
     await expect(
       settings.getByRole("heading", { name: "Allgemein", exact: true }),
     ).toBeVisible();

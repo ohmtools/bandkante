@@ -346,17 +346,20 @@ test("a step sets the whole device: what it does not name returns to the start",
   });
 });
 
-test("a step after a pause: first the diode in forward, then the reverse voltage", async ({
-  app,
-}) => {
-  await app.open();
-  const steps = guide(app);
-  await steps.open();
-  await steps.goTo(12);
-  await app.press(steps.next);
-  await expect(app.value("Spannung")).toHaveText("600 mV");
-  await expect(app.value("Spannung")).toHaveText("−5,00 V");
-  await app.effect("Sperrbetrieb");
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test("a step after a pause: first the diode in forward, then the reverse voltage", async ({
+    app,
+  }) => {
+    await app.open();
+    const steps = guide(app);
+    await steps.open();
+    await steps.goTo(12);
+    await app.press(steps.next);
+    await expect(app.value("Spannung")).toHaveText("600 mV");
+    await expect(app.value("Spannung")).toHaveText("−5,00 V");
+    await app.effect("Sperrbetrieb");
+  });
 });
 
 test("the last step has no next one", async ({ app }) => {

@@ -19,6 +19,7 @@ test("the tabs stand at the bottom, the whole width, the header without a name",
     page
       .getByRole("banner")
       .getByText("Bandkante", { exact: true })
+      .and(page.locator(":not(h1)"))
       .filter({ visible: true }),
   ).toHaveCount(0);
   for (const name of ACTIONS)

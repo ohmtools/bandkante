@@ -77,6 +77,8 @@ export const misplaced = (page: Page, { covered = false } = {}) =>
           const { overflowX, overflowY, textOverflow } =
             getComputedStyle(around);
           const edge = around.getBoundingClientRect();
+          // Text that gives way as a whole wraps into a line out of sight
+          if (overflowY === "clip" && top >= edge.bottom - 1) return;
           if (/auto|scroll/.test(overflowX)) ({ left, right } = edge);
           else if (
             overflowX !== "visible" &&
@@ -275,8 +277,9 @@ export async function violations(page: Page) {
     "target-size": { enabled: true },
     // Has a test of its own
     region: { enabled: false },
-    // The page's heading lies behind a menu open as a drawer; axe grants that to dialogs alone
+    // The page lies behind a menu open as a drawer; axe grants that to dialogs alone
     "page-has-heading-one": { enabled: (await menu.count()) === 0 },
+    "landmark-one-main": { enabled: (await menu.count()) === 0 },
     // A tile says its caption first and shows it below its value
     "label-content-name-mismatch": { enabled: false },
     // The card of the guide broke both
