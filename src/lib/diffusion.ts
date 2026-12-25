@@ -8,7 +8,7 @@ export interface Diffusion {
   /** Drift towards +x, cm/s */
   v?: number;
   /** Generation in each cell, on average over it */
-  g?: ArrayLike<number>;
+  g?: ArrayLike<number> | null;
   left: Edge;
   right: Edge;
 }
@@ -78,15 +78,20 @@ export function diffuse(
   // The flux from i to i + 1 is forth[i]·c[i] − back[i]·c[i + 1].
   const forth = new Float64Array(last);
   const back = new Float64Array(last);
+  const cell = new Float64Array(last + 1);
+  let previous = 0;
   for (let i = 0; i < last; i++) {
     const h = x[i + 1] - x[i];
-    const isAsBefore = i > 0 && Math.abs(h - (x[i] - x[i - 1])) < 1e-9 * h;
+    const isAsBefore = i > 0 && Math.abs(h - previous) < 1e-9 * h;
     back[i] = isAsBefore ? back[i - 1] : (D / h) * bernoulli((v * h) / D);
     forth[i] = isAsBefore ? forth[i - 1] : (D / h) * bernoulli((-v * h) / D);
+    cell[i] += h / 2;
+    cell[i + 1] = h / 2;
+    previous = h;
   }
-  const cell = (i: number) =>
-    (x[Math.min(i + 1, last)] - x[Math.max(i - 1, 0)]) / 2;
-  const gain = (i: number) => cell(i) * ((g ? g[i] : 0) + before[i] / dt);
+  const gain = new Float64Array(last + 1);
+  for (let i = 0; i <= last; i++)
+    gain[i] = cell[i] * ((g ? g[i] : 0) + before[i] / dt);
 
   // Elimination from the left without a single difference, so nothing is lost in cells of any size
   const c = new Float64Array(last + 1);
@@ -94,14 +99,14 @@ export function diffuse(
   let kept = 1;
   if (isGivenLeft) [c[0], pivot[0]] = [left.value, 1];
   else {
-    pivot[0] = cell(0) * loss + forth[0];
-    c[0] = gain(0) + left.flux;
-    kept = (cell(0) * loss) / pivot[0];
+    pivot[0] = cell[0] * loss + forth[0];
+    c[0] = gain[0] + left.flux;
+    kept = (cell[0] * loss) / pivot[0];
   }
   for (let i = 1; i <= last; i++) {
-    const rest = cell(i) * loss + back[i - 1] * kept;
+    const rest = cell[i] * loss + back[i - 1] * kept;
     pivot[i] = i < last ? rest + forth[i] : rest;
-    c[i] = gain(i) + (forth[i - 1] / pivot[i - 1]) * c[i - 1];
+    c[i] = gain[i] + (forth[i - 1] / pivot[i - 1]) * c[i - 1];
     kept = rest / pivot[i];
   }
   c[last] = isGivenRight ? right.value : (c[last] - right.flux) / pivot[last];
@@ -109,7 +114,7 @@ export function diffuse(
     c[i] = (c[i] + back[i] * c[i + 1]) / pivot[i];
 
   const flux = (i: number) => forth[i] * c[i] - back[i] * c[i + 1];
-  const balance = (i: number) => cell(i) * loss * c[i] - gain(i);
+  const balance = (i: number) => cell[i] * loss * c[i] - gain[i];
   return {
     c,
     fluxLeft: isGivenLeft ? flux(0) + balance(0) : left.flux,

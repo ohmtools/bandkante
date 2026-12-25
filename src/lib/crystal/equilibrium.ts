@@ -32,7 +32,7 @@ export interface Equilibrium {
 }
 
 /** ln(e^a + e^b), also where e^a is no number any more */
-const lnSum = (a: number, b: number) => {
+export const lnSum = (a: number, b: number) => {
   const most = Math.max(a, b);
   return most === -Infinity
     ? most

@@ -2,6 +2,7 @@ import type { Device } from "~/lib/device";
 
 import { charts } from "./charts";
 import { hints, hintsOnCard, limits, marks } from "./hints";
+import { begin } from "./process";
 import { solve } from "./solve";
 
 export const crystal: Device<"crystal"> = {
@@ -11,4 +12,5 @@ export const crystal: Device<"crystal"> = {
   limits,
   marks,
   charts,
+  begin,
 };

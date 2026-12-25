@@ -15,7 +15,7 @@ type Settings = SettingsOf["crystal"];
 
 export const isVoltage = (U: number) => Math.abs(U) > 1e-6;
 
-const fieldIn = ({ U, length }: Settings) => U / length;
+export const fieldIn = ({ U, length }: Settings) => U / length;
 
 export function lightOn(
   { light, hnu, lamp, length, material }: Settings,
