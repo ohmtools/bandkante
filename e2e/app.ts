@@ -74,15 +74,15 @@ export class App {
 
   /** An entry of the open menu, on the phone of the drawer that stands for it */
   entry(name: string | RegExp) {
-    if (this.phone)
-      return this.page
-        .getByRole("dialog")
-        .last()
-        .getByRole("listitem")
-        .getByRole("button", { name, exact: true });
-    return this.page
-      .getByRole("menuitem", { name, exact: true })
-      .or(this.page.getByRole("menuitemradio", { name, exact: true }));
+    const byRole = (role: "menuitem" | "menuitemradio") =>
+      this.page.getByRole(role, { name, exact: true });
+    const inList = this.page
+      .getByRole("dialog")
+      .last()
+      .getByRole("listitem")
+      .getByRole("button", { name, exact: true });
+    const entry = byRole("menuitem").or(byRole("menuitemradio"));
+    return this.phone ? entry.or(inList) : entry;
   }
 
   async pick(menu: string | RegExp, name: string | RegExp) {
