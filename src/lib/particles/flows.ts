@@ -5,6 +5,7 @@ import type { JunctionState } from "~/lib/junction/state";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { JUNCTION, placesOf, type Places, WELL } from "~/lib/places";
 
+import { clamp } from "./mix";
 import { inRegion, type Kind, onDevice, type Spot } from "./spot";
 import { BASE_CONTACT, BULK, DRAIN_PAD, kindsOf, SOURCE_PAD } from "./standing";
 
@@ -50,9 +51,6 @@ export const FLOWS = [
   "drain diode reverse",
   "drain diode forward",
 ] as const;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
 
 const HEIGHT = { top: 0.12, bottom: 0.88 };
 const height = (share: number, { top, bottom } = HEIGHT) =>
@@ -249,7 +247,7 @@ function injectionOf({ values, UjBE, UjBC }: BipolarState) {
   return {
     isInverse,
     j: Math.abs(injected),
-    reached: clamp(arriving / injected || 0, 0, 1),
+    reached: clamp(arriving / injected || 0),
     /** Voltage of the junction that does not inject */
     other: isInverse ? UjBE : UjBC,
   };

@@ -230,6 +230,31 @@ describe("how carriers of the bar come and go", () => {
   });
 });
 
+it.each<[Simulation, object, object]>([
+  ["crystal", { ...UNDOPED, T: 400, U: 5 }, { ...UNDOPED, T: 700, U: -5 }],
+  ["junction", { U: 0.6 }, { U: -5 }],
+])(
+  "in the %s a change alters nothing of the last minute, and what was before is forgotten",
+  (simulation, one, other) => {
+    const states = [one, other].map((given) => solved(simulation, given));
+    let swarm = swarmOf(states[0]);
+    const sizes: number[] = [];
+    for (let i = 1; i <= 80; i++) {
+      const time = 2.7 * i;
+      const next = swarmAfter(swarm, states[i % 2], time);
+      for (const back of [0, 0.4, 1.3, 7, 30, 55]) {
+        const at = Math.max(0, time - back);
+        expect(particlesAt(next, at, states[0])).toEqual(
+          particlesAt(swarm, at, states[0]),
+        );
+      }
+      swarm = next;
+      sizes.push(JSON.stringify(swarm).length);
+    }
+    expect(sizes[79]).toBeLessThan(1.1 * sizes[39]);
+  },
+);
+
 /** All flashes of a steady state within some time */
 function flashesOf(state: State, seconds = 200) {
   const swarm = swarmOf(state);

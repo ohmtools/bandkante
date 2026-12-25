@@ -2,6 +2,7 @@ import type { State } from "~/lib/device";
 import { placesOf, type Span } from "~/lib/places";
 
 import { type Flow, FLOWS, flowsOf, type Pass } from "./flows";
+import { clamp } from "./mix";
 import { chance } from "./random";
 import {
   type Carrier,
@@ -18,8 +19,8 @@ export interface Epoch {
   flows: readonly Flow[];
 }
 
-/** So far back the steps find everything as it was, s of particle time. */
-const MEMORY = 60;
+/** A minute back the steps find everything as it was, also the slowest pass that had begun before; s of particle time. */
+const MEMORY = 60 + 15;
 
 export const epochsOf = (state: State, places = placesOf(state)): Epoch[] => [
   { since: -Infinity, flows: flowsOf(state, places) },
@@ -109,7 +110,7 @@ export function passingIn(
       carriers.push({
         key: `${name}/${lane}/${turn}/${kind}`,
         kind,
-        u: Math.min(1, Math.max(0, u + aside * swing)),
+        u: clamp(u + aside * swing),
         v: v + WOBBLE * swing * Math.sin(2 * Math.PI * waves * share + phase),
         opacity: 1,
       });

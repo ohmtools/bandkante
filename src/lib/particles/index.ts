@@ -1,13 +1,8 @@
 import type { State } from "~/lib/device";
 import { placesOf } from "~/lib/places";
 
-import {
-  type Crowd,
-  crowdAfter,
-  crowdOf,
-  carriersIn,
-  flashesIn,
-} from "./crowd";
+import { carriersIn, type Crowd, crowdOf, flashesIn } from "./crowd";
+import { crowdAfter } from "./crowd-after";
 import { type Epoch, epochsAfter, epochsOf, passingIn } from "./passes";
 import type { Carrier, Flash } from "./spot";
 

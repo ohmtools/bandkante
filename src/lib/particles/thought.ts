@@ -2,6 +2,7 @@ import type { JunctionState } from "~/lib/junction/state";
 import { JUNCTION, placesOf, type Span } from "~/lib/places";
 
 import { carriersIn, crowdFrom } from "./crowd";
+import { clamp, mix } from "./mix";
 import { type Carrier, FLASH, type Flash, type Kind } from "./spot";
 import { type Group, groupsOf } from "./standing";
 
@@ -26,9 +27,6 @@ const HASTE = 1.4;
 const WIDEST_GAP = 0.16;
 const IN_EACH = 13;
 const LEAST_PAIRS = 3;
-
-const mix = (a: number, b: number, share: number) => a + (b - a) * share;
-const clamp = (share: number) => Math.min(1, Math.max(0, share));
 
 /** What is there after so many seconds, on the way to the junction of `state` */
 export function thoughtAt(seconds: number, state: JunctionState): Thought {
