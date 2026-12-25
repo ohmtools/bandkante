@@ -1,0 +1,81 @@
+import { beforeEach, expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+
+import { renderInApp } from "~/components/testing";
+import { now } from "~/state/testing";
+
+import { Computed, Subscripted, Tex } from ".";
+
+beforeEach(() => page.viewport(1440, 900));
+
+const width = () => page.getByRole("button", { name: /Weite der RLZ/ });
+const formula = () =>
+  page.getByRole("dialog", { name: "Formel zu Weite der RLZ" });
+
+test("a value says its name and its number, with its own symbol, too, and never an underscore", async () => {
+  renderInApp("#sim=bipolar", () => (
+    <>
+      <Computed quantity="B" />
+      <Computed quantity="wB" hasSymbol />
+      <Subscripted text="U_CE = 5 V" />
+    </>
+  ));
+  const gain = page.getByRole("button", { name: /^Stromverstärkung: \d+$/ });
+  await expect.element(gain).toBeVisible();
+  expect(gain.element().textContent).toMatch(/^\d+$/);
+  await expect
+    .element(
+      page.getByRole("button", { name: /^wB = .* nm, Neutrale Basisweite$/ }),
+    )
+    .toBeVisible();
+  expect(document.body.textContent).toContain("UCE = 5 V");
+});
+
+test("a formula is set as mathematics", async () => {
+  renderInApp("", () => <Tex tex="U_D" />);
+  await expect.poll(() => page.getByRole("math").elements()).toHaveLength(1);
+});
+
+test("a value opens its formula, which stays and follows the settings while a slider is pressed", async () => {
+  const app = renderInApp("#sim=junction&U=-5", () => (
+    <div style={{ display: "flex", "justify-content": "space-between" }}>
+      <Computed quantity="w" />
+      <div data-track>
+        <input type="range" aria-label="Regler" />
+        <button type="button">Marke</button>
+      </div>
+      <button type="button">Daneben</button>
+    </div>
+  ));
+  await userEvent.click(width());
+  await expect.element(formula()).toBeVisible();
+  await expect.element(formula().getByText("S. 122")).toBeVisible();
+  const before = formula().element().textContent;
+  await userEvent.click(page.getByRole("slider"));
+  await userEvent.click(page.getByRole("button", { name: "Marke" }));
+  now(() => app.change({ U: -2 }));
+  await expect.element(formula()).toBeVisible();
+  expect(formula().element().textContent).not.toBe(before);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(formula()).not.toBeInTheDocument();
+  await userEvent.click(width());
+  await expect.element(formula()).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Daneben" }));
+  await expect.element(formula()).not.toBeInTheDocument();
+  await userEvent.click(width());
+  await expect.element(formula()).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(width()).toHaveFocus();
+});
+
+test("the row of a constant leads to the settings", async () => {
+  const app = renderInApp("#sim=junction", () => <Computed quantity="w" />);
+  await userEvent.click(width());
+  await userEvent.click(
+    formula()
+      .getByRole("button", { name: /Konstante/ })
+      .first(),
+  );
+  await expect.element(formula()).not.toBeInTheDocument();
+  expect(app.dialog.constant()?.constant).toBeDefined();
+});
