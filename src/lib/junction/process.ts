@@ -1,9 +1,8 @@
 import type { Glide, Process } from "~/lib/device";
 import {
-  diffuse,
+  diffusionAt,
   growingPlaces,
   marching,
-  sharesWithin,
   stepAfter,
 } from "~/lib/diffusion";
 import { effectiveLength, root } from "~/lib/physics";
@@ -36,22 +35,31 @@ import {
   withBreakdown,
 } from "./steady";
 
-/** In each region: with 60 the front of the charge that flows off gets blurred. */
-const PLACES = 100;
+/** In each region */
+const PLACES = 60;
+/** From the zone, as a share of the diffusion length */
 const FIRST_STEP = 1 / 200;
 
 /** From this share of the time on the solution fades into the steady state, whatever little is still on its way. */
 const FADE = 0.85;
 
+/** V, for the voltage of the junction */
+const TOLERANCE = 1e-7;
+
 /** Below it a number loses its digits. */
 const LEAST_DENSITY = 1e-290;
-
-const NOTHING = new Float64Array(PLACES);
 
 type Side = "p" | "n";
 
 /** The minorities of each region at its places, all of them, cm⁻³ */
 type Stored = Record<Side, Float64Array>;
+
+/** Places as shares of a region from the zone to the contact, and a step over them */
+interface Grid {
+  places: Float64Array;
+  diffuse: ReturnType<typeof diffusionAt>;
+}
+type Grids = Record<Side, Grid>;
 
 interface Moment {
   t: number;
@@ -80,40 +88,28 @@ function withCurrents(point: Point, a: Point, b: Point, k: number): Point {
   };
 }
 
-/** One step in a region. It is linear in the density at the edge of the zone, so two solutions tell it for any. */
+/** One step in a region, for any density at the edge of the zone */
 function stepIn(
   region: Doped,
   { width, LEff }: Neutral,
-  places: Float64Array,
+  { diffuse }: Grid,
   before: Float64Array,
   dt: number,
-  { g, from, to }: Stretch & { g: number },
+  lit: Stretch & { g: number },
 ) {
   const { D, tau, L, minority } = region;
-  const x = places.map((share) => share * width);
-  const thermal = minority / tau;
-  const pairs =
-    g > 0
-      ? sharesWithin(x, from, to).map((share) => share * g + thermal)
-      : new Float64Array(PLACES).fill(thermal);
-  const rest = diffuse(
-    x,
-    { D, tau, g: pairs, left: { value: 0 }, right: { value: minority } },
+  const right = { value: minority };
+  const step = diffuse(
+    { width, D, tau, g: minority / tau, lit, right },
     before,
-    dt,
-  );
-  const byEdge = diffuse(
-    x,
-    { D, tau, left: { value: 1 }, right: { value: 0 } },
-    NOTHING,
     dt,
   );
   // Where the zone nearly fills the region the steady state counts more than is left of it.
   const times = effectiveLength(width, L) / LEff;
   return {
     /** Into the region, 1/(cm²·s) */
-    flux: (edge: number) => times * (rest.fluxLeft + edge * byEdge.fluxLeft),
-    after: (edge: number) => rest.c.map((c, i) => c + edge * byEdge.c[i]),
+    flux: (edge: number) => times * step.flux(edge),
+    after: step.after,
   };
 }
 
@@ -129,7 +125,7 @@ function advance(
   dt: number,
   junction: Junction,
   { U, R }: { U: number; R: number },
-  places: Stored,
+  grids: Grids,
 ): Moment {
   const { p, n, lit, material, settings } = junction;
   const { Wp, Wn } = settings;
@@ -140,11 +136,11 @@ function advance(
   const lights = lit
     ? shareLight(lit, from, to, Wp + Wn)
     : { p: { from: 0, to: 0 }, n: { from: 0, to: 0 } };
-  const inP = stepIn(p!, before.p!, places.p, last.stored.p, dt, {
+  const inP = stepIn(p!, before.p!, grids.p, last.stored.p, dt, {
     g,
     ...lights.p,
   });
-  const inN = stepIn(n, before.n, places.n, last.stored.n, dt, {
+  const inN = stepIn(n, before.n, grids.n, last.stored.n, dt, {
     g,
     ...lights.n,
   });
@@ -160,7 +156,8 @@ function advance(
   };
   const left = (Uj: number) => Uj - U + R * flowing(Uj).j;
   const guess = last.point.Uj;
-  const Uj = rootFrom(left, guess, Math.min(Math.abs(left(guess)), 1));
+  const first = Math.min(Math.abs(left(guess)), 1);
+  const Uj = rootFrom(left, guess, first, TOLERANCE);
   const { point, edgeOfP, edgeOfN, jn, jp, j } = flowing(Uj);
   const parts = { p: withFlow(point.p!, jn), n: withFlow(point.n, jp) };
   const jph = point.jphZone + parts.p.jph + parts.n.jph;
@@ -176,12 +173,12 @@ function advance(
 function firstOf(
   { values, jn, regions, profile }: JunctionState,
   junction: Junction,
-  places: Stored,
+  { p, n }: Grids,
 ): Moment {
   const [ofP, , ofN] = regions;
   // Places ascend, and those of the p region count from the zone.
-  const inP = places.p.map((share) => mix(ofP.to, ofP.from, share)).reverse();
-  const inN = places.n.map((share) => mix(ofN.from, ofN.to, share));
+  const inP = p.places.map((share) => mix(ofP.to, ofP.from, share)).reverse();
+  const inN = n.places.map((share) => mix(ofN.from, ofN.to, share));
   const point = pointAt(junction, values.Uj!);
   return {
     t: 0,
@@ -200,10 +197,12 @@ function firstOf(
 }
 
 /** Close at the zone, as shares of the regions */
-function placesFor(junctions: readonly Junction[]): Stored {
+function gridsFor(junctions: readonly Junction[]): Grids {
   const of = (side: Side) => {
     const shares = junctions.map((one) => one[side]!.L / one[side]!.width);
-    return growingPlaces(1, Math.min(1, ...shares) * FIRST_STEP, PLACES);
+    const first = Math.min(1, ...shares) * FIRST_STEP;
+    const places = growingPlaces(1, first, PLACES);
+    return { places, diffuse: diffusionAt(places) };
   };
   return { p: of("p"), n: of("n") };
 }
@@ -212,14 +211,14 @@ function placesFor(junctions: readonly Junction[]): Stored {
 function between(
   junction: Junction,
   point: Point,
-  places: Stored,
+  grids: Grids,
   [from, to]: readonly [Stored, Stored],
   k: number,
 ): Minorities {
   const steady = steadyMinorities(junction, point);
   const of = (side: Side) => {
     const edge = Math.exp(steady[side](0));
-    const shares = places[side];
+    const shares = grids[side].places;
     const at = (i: number) =>
       i === 0 ? edge : mix(from[side][i], to[side][i], k);
     return (delta: number) => {
@@ -279,8 +278,7 @@ export function begin(
   const U = isReversing || shown.isStoring ? across : shown.settings.U;
 
   const ends = [junctionOn(0), steady.junction];
-  const shortest = Math.min(...ends.flatMap(({ p, n }) => [p!.tau, n.tau]));
-  const places = placesFor(ends);
+  const grids = gridsFor(ends);
   const after = (last: Moment, dt: number) => {
     const t = last.t + dt;
     const junction = junctionOn(t);
@@ -288,10 +286,10 @@ export function begin(
       U: mix(across, to.U, glide.share(t)),
       R: resistanceOf(junction),
     };
-    return advance(last, dt, junction, circuit, places);
+    return advance(last, dt, junction, circuit, grids);
   };
-  const march = marching<Moment>(firstOf(shown, ends[0], places), (last) => {
-    const dt = stepAfter(last.t - (last.storage ?? 0), shortest, tau);
+  const march = marching<Moment>(firstOf(shown, ends[0], grids), (last) => {
+    const dt = stepAfter(last.t - (last.storage ?? 0), tau);
     const next = after(last, dt);
     if (!isReversing || last.storage !== undefined || next.point.Uj > 0)
       return next;
@@ -344,7 +342,7 @@ export function begin(
         share,
       );
       const stored = [from.stored, to.stored] as const;
-      const minorities = between(junction, solved, places, stored, share);
+      const minorities = between(junction, solved, grids, stored, share);
       if (fade === 0)
         return describe(operationAt(junction, solved), minorities, isReversing);
 

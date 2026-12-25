@@ -2,17 +2,16 @@ import { describe, expect, test } from "vitest";
 
 import { expectClose, reference } from "../../test/reference";
 import {
-  diffuse,
   type Diffusion,
-  type Edge,
+  diffusionAt,
   evenPlaces,
   growingPlaces,
   marching,
-  sharesWithin,
-  steady,
+  type Step,
   stepAfter,
 } from "./diffusion";
 
+type Edge = Diffusion["right"];
 interface Given {
   D: number;
   tau: number;
@@ -25,16 +24,41 @@ interface Given {
   to?: number;
 }
 
-const equationOf = (
-  { D, tau, v, l, g, left, right, from = 0, to = 0 }: Given,
-  x: Float64Array,
-): Diffusion => ({
-  D,
-  tau,
-  v,
-  g: sharesWithin(x, from * l, to * l).map((share) => share * g),
-  left,
-  right,
+const equationOf = ({
+  l,
+  g,
+  from = 0,
+  to = 0,
+  ...given
+}: Given): Diffusion => ({
+  ...given,
+  width: l,
+  lit: { g, from: from * l, to: to * l },
+});
+
+/** The density at the left end that belongs to a flux: it grows evenly with it. */
+function densityFor(flux: number, step: Step) {
+  const other = 1e15;
+  const [none, more] = [step.flux(0), step.flux(other)];
+  return ((flux - none) / (more - none)) * other;
+}
+
+/** Where all comes to rest: a step without end */
+function steady(places: Float64Array, given: Given) {
+  const { left } = given;
+  const step = diffusionAt(places)(equationOf(given), places, Infinity);
+  const density = "value" in left ? left.value : densityFor(left.flux, step);
+  return { c: step.after(density), flux: step.flux(density) };
+}
+
+/** The same seen from the other end */
+const mirrored = ({ left, right, v, from = 0, to = 0, ...given }: Given) => ({
+  ...given,
+  v: -v,
+  left: "flux" in right ? { flux: -right.flux } : right,
+  right: "flux" in left ? { flux: -left.flux } : left,
+  from: 1 - to,
+  to: 1 - from,
 });
 
 const largest = (values: ArrayLike<number>) =>
@@ -47,17 +71,16 @@ describe("the steady state", () => {
   >("crystal-diffusion");
 
   test.each(cases)("$name", ({ given, expected, tolerance }) => {
-    const x = evenPlaces(given.l, 1001);
-    const { c, fluxLeft, fluxRight } = steady(x, equationOf(given, x));
+    const places = evenPlaces(1, 1001);
+    const { c, flux } = steady(places, given);
     const shown = expected.c.map((_, i) => c[i * 50]);
     expectClose(shown, expected.c, 0, tolerance! * largest(expected.c));
-    const flux = Math.max(
-      Math.abs(expected.fluxLeft),
-      Math.abs(expected.fluxRight),
-      given.g * given.l,
-    );
-    expectClose(fluxLeft, expected.fluxLeft, 0, tolerance! * flux);
-    expectClose(fluxRight, expected.fluxRight, 0, tolerance! * flux);
+    const { fluxLeft, fluxRight } = expected;
+    const room =
+      tolerance! *
+      Math.max(Math.abs(fluxLeft), Math.abs(fluxRight), given.g * given.l);
+    expectClose(flux, fluxLeft, 0, room);
+    expectClose(-steady(places, mirrored(given)).flux, fluxRight, 0, room);
   });
 
   test("strong drift gives nothing negative, and twice the places the same", () => {
@@ -72,67 +95,86 @@ describe("the steady state", () => {
       from: 0.4,
       to: 0.6,
     };
-    const [once, twice] = [2001, 4001].map((count) => {
-      const x = evenPlaces(given.l, count);
-      return steady(x, equationOf(given, x)).c;
-    });
+    const [once, twice] = [2001, 4001].map(
+      (count) => steady(evenPlaces(1, count), given).c,
+    );
     expect(Math.min(...once)).toBeGreaterThanOrEqual(0);
     const room = 0.01 * largest(once);
     expect(largest(once.map((c, i) => c - twice[2 * i]))).toBeLessThan(room);
   });
 
-  test("what arises leaves at the ends or recombines", () => {
-    const x = growingPlaces(0.02, 1e-6, 100);
-    const equation = {
+  test("what arises leaves at the ends or recombines, wherever the light ends between two places", () => {
+    const places = growingPlaces(1, 5e-5, 100);
+    const given: Given = {
       D: 12,
       tau: 1e-6,
       v: 3000,
-      g: x.map((place) => 1e20 * place),
+      l: 0.02,
+      g: 1e20,
       left: { value: 1e13 },
       right: { value: 0 },
+      from: 0.123,
+      to: 0.456,
     };
-    const { c, fluxLeft, fluxRight } = steady(x, equation);
-    const over = (values: Float64Array) =>
-      values.reduce((sum, value, i) => {
-        const cell = ((x[i + 1] ?? 0.02) - (x[i - 1] ?? 0)) / 2;
-        return sum + value * cell;
-      }, 0);
-    expectClose(
-      fluxRight - fluxLeft,
-      over(equation.g) - over(c) / equation.tau,
-      1e-9,
-    );
+    const { c, flux } = steady(places, given);
+    const stored = c.reduce((sum, value, i) => {
+      const cell = ((places[i + 1] ?? 1) - (places[i - 1] ?? 0)) / 2;
+      return sum + value * cell * given.l;
+    }, 0);
+    const arisen = given.g * (0.456 - 0.123) * given.l;
+    // Between the last two places nothing but this flows.
+    const h = (places[99] - places[98]) * given.l;
+    const z = (given.v * h) / given.D;
+    const last = (given.D / h) * (-z / Math.expm1(-z)) * c[98];
+    expectClose(last - flux, arisen - stored / given.tau, 1e-6);
   });
 });
 
 describe("in time", () => {
   test("uniform light without contacts: g·τ, and 1/e of it τ after it went out", () => {
-    const x = evenPlaces(0.03, 50);
     const tau = 1e-6;
-    const dark: Diffusion = {
-      D: 12,
-      tau,
-      left: { flux: 0 },
-      right: { flux: 0 },
-    };
-    let { c } = steady(x, { ...dark, g: x.map(() => 1e20) });
+    const places = evenPlaces(1, 50);
+    const diffuse = diffusionAt(places);
+    const dark: Diffusion = { width: 0.03, D: 12, tau, right: { flux: 0 } };
+    const closed = { v: 0, l: 0.03, left: { flux: 0 }, right: { flux: 0 } };
+    const everywhere = { D: 12, tau, g: 1e20, from: 0, to: 1, ...closed };
+    let { c } = steady(places, everywhere);
     expectClose(Array.from(c), Array(50).fill(1e14), 1e-6);
-    for (let i = 0; i < 200; i++) ({ c } = diffuse(x, dark, c, tau / 200));
+    for (let i = 0; i < 200; i++) {
+      const step = diffuse(dark, c, tau / 200);
+      c = step.after(densityFor(0, step));
+    }
     expectClose(Array.from(c), Array(50).fill(1e14 / Math.E), 0.01);
   });
 
   test("a step without end from anywhere is the steady state", () => {
-    const x = evenPlaces(0.01, 80);
-    const equation = {
-      D: 12,
-      tau: 1e-6,
-      left: { value: 1e14 },
-      right: { value: 0 },
-    };
-    const anywhere = x.map((_, i) => 1e15 * (i % 3));
-    expect(diffuse(x, equation, anywhere, Infinity)).toEqual(
-      steady(x, equation),
+    const places = evenPlaces(1, 80);
+    const diffuse = diffusionAt(places);
+    const equation = { width: 0.01, D: 12, tau: 1e-6, right: { value: 0 } };
+    const anywhere = places.map((_, i) => 1e15 * (i % 3));
+    const [one, other] = [anywhere, places].map((before) =>
+      diffuse(equation, before, Infinity).after(1e14),
     );
+    expect(one).toEqual(other);
+  });
+
+  test("a step of any length leaves nothing negative", () => {
+    const places = growingPlaces(1, 1e-3, 60);
+    const diffuse = diffusionAt(places);
+    const before = places.map((place) => (place < 0.3 ? 1e15 : 0));
+    for (const dt of [1e-15, 1e-9, 1e-6, 1])
+      for (const v of [-1e6, 0, 1e6]) {
+        const equation = {
+          width: 0.01,
+          D: 12,
+          tau: 1e-6,
+          v,
+          right: { value: 0 },
+        };
+        const c = diffuse(equation, before, dt).after(0);
+        expect(Math.min(...c)).toBeGreaterThanOrEqual(0);
+        expect(Math.max(...c)).toBeLessThan(1e17);
+      }
   });
 });
 
@@ -149,16 +191,6 @@ describe("places", () => {
     expectClose(steps[0], Math.min(first, width / 99), 1e-6);
     expect(Math.min(...steps)).toBeGreaterThan(0.999999 * steps[0]);
     expectClose(steps[98] / steps[97], steps[1] / steps[0], 1e-6);
-  });
-
-  test("a cell that is lit in part counts by its share", () => {
-    const x = evenPlaces(1, 11);
-    expectClose(
-      Array.from(sharesWithin(x, 0.17, 0.4)),
-      [0, 0, 0.8, 1, 0.5, 0, 0, 0, 0, 0, 0],
-      1e-9,
-      1e-9,
-    );
   });
 });
 
@@ -200,9 +232,24 @@ describe("marching", () => {
     expect(march.until(3).map(({ t }) => t)).toEqual([0, 1, 2, 3]);
   });
 
-  test("steps begin tiny and stay below a hundredth of the main time", () => {
-    expect(stepAfter(0, 1e-8, 1e-5)).toBeCloseTo(1e-13, 20);
-    expect(stepAfter(1e-6, 1e-8, 1e-5)).toBeCloseTo(2e-8, 15);
-    expect(stepAfter(1, 1e-8, 1e-5)).toBeCloseTo(1e-7, 14);
+  test("a frame of a process takes a handful of steps, its first one some more", () => {
+    // The main time lasts 0.1 to 1 s on the screen: a frame is 1/6 to 1/60 of it.
+    for (const frame of [1 / 6, 1 / 60]) {
+      let steps = 0;
+      const march = marching({ t: 0 }, ({ t }) => {
+        steps++;
+        return { t: t + stepAfter(t, 1) };
+      });
+      march.around(frame);
+      expect(steps).toBeLessThanOrEqual(20);
+      let most = 0;
+      for (let t = 2 * frame; t < 6; t += frame) {
+        const before = steps;
+        march.around(t);
+        most = Math.max(most, steps - before);
+      }
+      expect(most).toBeLessThanOrEqual(6);
+      expect(steps).toBeLessThanOrEqual(200);
+    }
   });
 });

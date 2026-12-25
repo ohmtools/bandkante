@@ -1,26 +1,26 @@
 /**
- * Excess carriers in a neutral region: ∂c/∂t = −∂F/∂x − c/τ + g(x) with F = v·c − D·∂c/∂x.
- * Each place stands for the cell up to the middles between it and its neighbours.
+ * Carriers in a neutral region: ∂c/∂t = −∂F/∂x − c/τ + g with F = v·c − D·∂c/∂x. What is given at the left
+ * end comes last, see `Step`.
  */
 export interface Diffusion {
+  /** Of the region, cm */
+  width: number;
   D: number;
   tau: number;
   /** Drift towards +x, cm/s */
   v?: number;
-  /** Generation in each cell, on average over it */
-  g?: ArrayLike<number> | null;
-  left: Edge;
-  right: Edge;
+  /** Generation everywhere, and what the light adds between two places, cm from the left */
+  g?: number;
+  lit?: { g: number; from: number; to: number } | null;
+  /** The density at the right end, or the flux out of it */
+  right: { value: number } | { flux: number };
 }
 
-/** What is given at an end: the density or the flux towards +x */
-export type Edge = { value: number } | { flux: number };
-
-export interface Solution {
-  c: Float64Array;
-  /** Towards +x, from the balance of the cells at the ends: so storage, recombination and flux add up */
-  fluxLeft: number;
-  fluxRight: number;
+/** Where a step leads, for any density at the left end: a circuit may tell it only then. */
+export interface Step {
+  /** Into the region at its left end, from the balance of the first cell: so storage, recombination and flux add up */
+  flux(left: number): number;
+  after(left: number): Float64Array;
 }
 
 export const evenPlaces = (width: number, count: number) =>
@@ -48,87 +48,83 @@ export function growingPlaces(
   );
 }
 
-/** How much of each cell lies between `from` and `to`, 0 to 1 */
-export const sharesWithin = (x: Float64Array, from: number, to: number) =>
-  x.map((place, i) => {
-    const start = i === 0 ? place : (x[i - 1] + place) / 2;
-    const end = i === x.length - 1 ? place : (place + x[i + 1]) / 2;
-    const inside = Math.min(end, to) - Math.max(start, from);
-    return Math.max(0, inside) / (end - start);
-  });
-
 /** z/(e^z − 1) */
 const bernoulli = (z: number) => (z === 0 ? 1 : z / Math.expm1(z));
 
 /**
- * One implicit step: `dt` after the densities `before`, with the equation as it is at its end. Stable for any
- * length, and with fluxes by Scharfetter and Gummel nothing oscillates however strong the drift.
+ * Steps in time at places given as shares of the width, 0 to 1. Each place stands for the cell up to the
+ * middles between it and its neighbours. A step is implicit, so stable for any length, and with fluxes by
+ * Scharfetter and Gummel nothing oscillates however strong the drift. What it returns holds until the next
+ * step: all of them compute in the same memory.
  */
-export function diffuse(
-  x: ArrayLike<number>,
-  { D, tau, v = 0, g, left, right }: Diffusion,
-  before: ArrayLike<number>,
-  dt: number,
-): Solution {
-  const last = x.length - 1;
-  const loss = 1 / dt + 1 / tau;
-  const isGivenLeft = "value" in left;
-  const isGivenRight = "value" in right;
+export function diffusionAt(places: Float64Array) {
+  const last = places.length - 1;
+  const memory = () => new Float64Array(last + 1);
+  const ends = places.map(
+    (place, i) => (place + places[Math.min(i + 1, last)]) / 2,
+  );
+  const cells = ends.map((end, i) => end - (i > 0 ? ends[i - 1] : 0));
+  const [forth, back, gain, sum, share] = Array.from({ length: 5 }, memory);
 
-  // The flux from i to i + 1 is forth[i]·c[i] − back[i]·c[i + 1].
-  const forth = new Float64Array(last);
-  const back = new Float64Array(last);
-  const cell = new Float64Array(last + 1);
-  let previous = 0;
-  for (let i = 0; i < last; i++) {
-    const h = x[i + 1] - x[i];
-    const isAsBefore = i > 0 && Math.abs(h - previous) < 1e-9 * h;
-    back[i] = isAsBefore ? back[i - 1] : (D / h) * bernoulli((v * h) / D);
-    forth[i] = isAsBefore ? forth[i - 1] : (D / h) * bernoulli((-v * h) / D);
-    cell[i] += h / 2;
-    cell[i + 1] = h / 2;
-    previous = h;
-  }
-  const gain = new Float64Array(last + 1);
-  for (let i = 0; i <= last; i++)
-    gain[i] = cell[i] * ((g ? g[i] : 0) + before[i] / dt);
+  return (
+    { width, D, tau, v = 0, g = 0, lit, right }: Diffusion,
+    before: Float64Array,
+    dt: number,
+  ): Step => {
+    // The flux from i to i + 1 is forth[i]·c[i] − back[i]·c[i + 1].
+    for (let i = 0; i < last; i++) {
+      const h = width * (places[i + 1] - places[i]);
+      const z = (v * h) / D;
+      forth[i] = (D / h) * bernoulli(-z);
+      back[i] = (D / h) * bernoulli(z);
+    }
+    for (let i = 0; i <= last; i++) {
+      gain[i] = width * cells[i] * (g + before[i] / dt);
+      if (!lit) continue;
+      const from = Math.max(lit.from, i > 0 ? width * ends[i - 1] : 0);
+      gain[i] += lit.g * Math.max(0, Math.min(lit.to, width * ends[i]) - from);
+    }
 
-  // Elimination from the left without a single difference, so nothing is lost in cells of any size
-  const c = new Float64Array(last + 1);
-  const pivot = new Float64Array(last + 1);
-  let kept = 1;
-  if (isGivenLeft) [c[0], pivot[0]] = [left.value, 1];
-  else {
-    pivot[0] = cell[0] * loss + forth[0];
-    c[0] = gain[0] + left.flux;
-    kept = (cell[0] * loss) / pivot[0];
-  }
-  for (let i = 1; i <= last; i++) {
-    const rest = cell[i] * loss + back[i - 1] * kept;
-    pivot[i] = i < last ? rest + forth[i] : rest;
-    c[i] = gain[i] + (forth[i - 1] / pivot[i - 1]) * c[i - 1];
-    kept = rest / pivot[i];
-  }
-  c[last] = isGivenRight ? right.value : (c[last] - right.flux) / pivot[last];
-  for (let i = last - 1; i >= (isGivenLeft ? 1 : 0); i--)
-    c[i] = (c[i] + back[i] * c[i + 1]) / pivot[i];
-
-  const flux = (i: number) => forth[i] * c[i] - back[i] * c[i + 1];
-  const balance = (i: number) => cell[i] * loss * c[i] - gain[i];
-  return {
-    c,
-    fluxLeft: isGivenLeft ? flux(0) + balance(0) : left.flux,
-    fluxRight: isGivenRight ? flux(last - 1) - balance(last) : right.flux,
+    // Elimination from the right without a single difference, so nothing is lost in cells of any size:
+    // c[i] = (sum[i] + forth[i − 1]·c[i − 1])·share[i]
+    const loss = width * (1 / dt + 1 / tau);
+    const isGiven = "value" in right;
+    let kept = isGiven ? 1 : cells[last] * loss;
+    share[last] = isGiven ? 1 : 1 / (kept + back[last - 1]);
+    sum[last] = isGiven ? right.value : gain[last] - right.flux;
+    kept *= share[last];
+    for (let i = last - 1; i > 0; i--) {
+      const rest = cells[i] * loss + forth[i] * kept;
+      share[i] = 1 / (rest + back[i - 1]);
+      sum[i] = gain[i] + back[i] * sum[i + 1] * share[i + 1];
+      kept = rest * share[i];
+    }
+    const perDensity = cells[0] * loss + forth[0] * kept;
+    const without = gain[0] + back[0] * sum[1] * share[1];
+    return {
+      flux: (left) => perDensity * left - without,
+      after(left) {
+        const c = memory();
+        c[0] = left;
+        for (let i = 1; i <= last; i++)
+          c[i] = (sum[i] + forth[i - 1] * c[i - 1]) * share[i];
+        if (isGiven) c[last] = right.value;
+        return c;
+      },
+    };
   };
 }
 
-/** Where all comes to rest: a step without end */
-export const steady = (x: ArrayLike<number>, equation: Diffusion) =>
-  diffuse(x, equation, x, Infinity);
+/** Shares of the main time: at a cause, after it, and the longest */
+const [AT_ONCE, FIRST, LONGEST] = [1e-5, 1 / 500, 1 / 30];
 
-/** Length of the step after a time `passed` since the last cause, for the shortest lifetime and that of the process */
-export const stepAfter = (passed: number, shortest: number, tau: number) =>
-  Math.min(Math.max(1e-5 * shortest, 0.02 * passed), tau / 100);
+/**
+ * Length of the step after a time `passed` since the last cause: what that changes at once is there at once,
+ * the first frame of a process takes some ten steps, each later one a few.
+ */
+export const stepAfter = (passed: number, tau: number) =>
+  tau *
+  (passed > 0 ? Math.min(Math.max(FIRST, passed / tau / 4), LONGEST) : AT_ONCE);
 
 /** Moments one after the other, each from the last one and only as far as somebody asks */
 export function marching<Moment extends { t: number }>(

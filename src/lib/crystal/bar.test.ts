@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { type Constant, CONSTANTS, DEFAULTS } from "~/lib/constants";
-import { evenPlaces, sharesWithin, steady } from "~/lib/diffusion";
+import { diffusionAt, evenPlaces } from "~/lib/diffusion";
 import { entryOf, INITIAL, parametersOf } from "~/lib/parameters";
 import { valueAt } from "~/lib/scales";
 import type { Material, SettingsOf } from "~/lib/settings";
@@ -85,29 +85,35 @@ describe("the excess of the light", () => {
 
   test("solves the equation, with the D and the drift that belong to its greatest value", () => {
     const STEPS = 20_000;
+    const places = evenPlaces(1, STEPS + 1);
+    const diffuse = diffusionAt(places);
     for (const given of [...slowToAgree, ...lit]) {
       const state = solved(given);
       const { length, light } = state.settings;
       const { from, to } = state.light!;
       const { E = 0, dnMean } = state.values;
-      const x = evenPlaces(length, STEPS + 1);
-      const { c } = steady(x, {
+      const equation = {
+        width: length,
         D: state.L ** 2 / state.tau,
         v: state.ambipolar * E,
         tau: state.tau,
-        g: sharesWithin(x, from, to).map(
-          (share) => share * light * DEFAULTS.gmaxCrystal,
-        ),
-        left: { value: 0 },
+        lit: { from, to, g: light * DEFAULTS.gmaxCrystal },
         right: { value: 0 },
-      });
+      };
+      const c = diffuse(equation, places, Infinity).after(0);
       const what = JSON.stringify(state.settings);
       const most = c.reduce((a, b) => Math.max(a, b));
       expectClose(state.excessMax, most, 0.01, 0, what);
       const mean = c.reduce((sum, pairs) => sum + pairs) / STEPS;
       expectClose(dnMean, mean, 0.01, 0, what);
       for (let i = 0; i <= STEPS; i += 500)
-        expectClose(state.excess(x[i]), c[i], 0, 0.01 * most, what);
+        expectClose(
+          state.excess(places[i] * length),
+          c[i],
+          0,
+          0.01 * most,
+          what,
+        );
     }
   });
 

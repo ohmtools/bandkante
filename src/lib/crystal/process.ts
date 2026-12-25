@@ -1,12 +1,6 @@
 import type { Line } from "~/lib/chart";
 import type { Glide, Process } from "~/lib/device";
-import {
-  diffuse,
-  evenPlaces,
-  marching,
-  sharesWithin,
-  stepAfter,
-} from "~/lib/diffusion";
+import { diffusionAt, evenPlaces, marching, stepAfter } from "~/lib/diffusion";
 
 import { type Equilibrium, equilibriumOf, lnSum } from "./equilibrium";
 import { ambipolar } from "./excess";
@@ -15,11 +9,12 @@ import type { CrystalState } from "./state";
 
 /** The lens draws as many: a coarser grid shows steps where the light ends. */
 const STEPS = 240;
+const SHARES = evenPlaces(1, STEPS + 1);
 
 /** From this share of the time on the pairs fade into the steady state, whatever little is still on its way. */
 const FADE = 0.85;
 
-const CONTACTS = { left: { value: 0 }, right: { value: 0 } };
+const CONTACT = { value: 0 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
@@ -79,11 +74,8 @@ export function begin(
   const { length, light } = glide.to;
   const places = evenPlaces(length, STEPS + 1);
   const lit = isLit(end) ? end.light : null;
-  const g =
-    lit &&
-    sharesWithin(places, lit.from, lit.to).map(
-      (share) => share * light * constants.gmaxCrystal,
-    );
+  const pairs = lit && { ...lit, g: light * constants.gmaxCrystal };
+  const diffuse = diffusionAt(SHARES);
 
   const atFirst = {
     at: shown.excess,
@@ -101,13 +93,24 @@ export function begin(
       excess: sampled.map((pairs) => pairs * perSample),
     },
     (last) => {
-      const dt = stepAfter(last.t, Math.min(shown.tau, end.tau), tau);
+      const dt = stepAfter(last.t, tau);
       const t = last.t + dt;
       const bar = barAt(t);
       const E = fieldIn(bar.settings);
       const { D, mobility } = ambipolar(bar, E, measured(last.excess).max);
-      const equation = { D, tau: bar.tau, v: mobility * E, g, ...CONTACTS };
-      return { t, bar, excess: diffuse(places, equation, last.excess, dt).c };
+      const step = diffuse(
+        {
+          width: length,
+          D,
+          tau: bar.tau,
+          v: mobility * E,
+          lit: pairs,
+          right: CONTACT,
+        },
+        last.excess,
+        dt,
+      );
+      return { t, bar, excess: step.after(0) };
     },
   );
 

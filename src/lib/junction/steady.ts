@@ -30,6 +30,7 @@ export function rootFrom(
   rising: (x: number) => number,
   guess: number,
   first: number,
+  tolerance = 1e-18,
 ): number {
   const value = rising(guess);
   if (value === 0) return guess;
@@ -39,7 +40,8 @@ export function rootFrom(
   let near = guess;
   for (let k = 1; k < 2 ** 60; k *= 2) {
     const far = guess + k * step;
-    if (rising(far) > 0 !== value > 0) return root(rising, near, far, 1e-18);
+    if (rising(far) > 0 !== value > 0)
+      return root(rising, near, far, tolerance);
     near = far;
   }
   return NaN;
