@@ -220,3 +220,51 @@ describe("over the frequency", () => {
     expectClose(changeAt(1e12, tauD), Math.sqrt((x * 1e12) / 2), 1e-3);
   });
 });
+
+describe("formulas give what is shown", () => {
+  const FROM: Given[] = [
+    ...[-2, 0, 0.3, 0.6, 1].map((U) => ({ U })),
+    { U: -2, light: 0.6 },
+    { U: 0.6, ND: 1e14, Wn: 1e-4 },
+    { U: -13.5, ND: 1e17 },
+    { U: -0.1, NA: 1e19, ND: 1e19 },
+    { U: 0.1, NA: 1e19, ND: 1e19 },
+  ];
+  const byParts = (given: Given) => {
+    const { values, constants } = solved(given);
+    const { q } = constants;
+    const { Dp, pEdge, LpEff, Dn, nEdge, LnEff, jRLZ, jBR, jT, jph } =
+      values as Record<string, number>;
+    const injected = q * ((Dp * pEdge) / LpEff + (Dn * nEdge) / LnEff);
+    return { j: values.j!, injected, others: { jRLZ, jBR, jT, jph } };
+  };
+
+  test.each(FROM)("the current: %o", (given) => {
+    const { j, injected, others } = byParts(given);
+    const { jRLZ, jBR, jT, jph } = others;
+    const sum = injected + jRLZ + jBR + jT + jph;
+    expect(Math.abs(sum - j)).toBeLessThanOrEqual(1e-9 * Math.abs(j));
+  });
+
+  test("each part carries most of the current somewhere", () => {
+    for (const name of ["jRLZ", "jBR", "jT", "jph"] as const) {
+      const shares = FROM.map(byParts).map(({ j, others }) =>
+        j === 0 ? 0 : others[name] / j,
+      );
+      expect(Math.max(...shares), name).toBeGreaterThan(0.5);
+    }
+  });
+
+  test.each<Given>([
+    { metal: true },
+    { metal: true, material: "Ge", ND: 1e14, T: 450 },
+  ])("the barrier of a metal counts all electrons: %o", (given) => {
+    const { values, constants, settings } = solved(given);
+    const PhiB = constants[`PhiB_${settings.material}`];
+    expectClose(
+      values.UD,
+      PhiB - values.UT! * Math.log(values.NLT! / values.nn0!),
+      1e-9,
+    );
+  });
+});
