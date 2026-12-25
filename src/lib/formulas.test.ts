@@ -13,6 +13,7 @@ import {
   type FormulaKey,
   formulaOf,
   FORMULAS,
+  shownQuantity,
   shownValue,
 } from "./formulas";
 import { evaluate } from "./formulas.testing";
@@ -161,6 +162,16 @@ describe("which formula a value has, and that it gives the value", () => {
       expectClose(evaluate(filled), exactly, room, 1e-30, `${key} rounded`);
       // A sign right behind an operator would need brackets.
       expect(filled).not.toMatch(/(?:[+-]|\\cdot|\/)\s*(?:\\\\ &\\quad )?-/);
+    }
+  });
+
+  it("the field in the oxide is shown without its sign, as its formula has it", () => {
+    for (const type of ["nfet", "pfet"]) {
+      const state = stateOf("mosfet", { type, UGS: -2 });
+      expect(state.values.Eox).toBeLessThan(0);
+      const { value } = shownQuantity(state, "Eox");
+      expect(value).toMatch(/^\d/);
+      expect(explanationOf(state, "Eox")!.result).toBe(value);
     }
   });
 

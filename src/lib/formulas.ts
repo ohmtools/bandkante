@@ -108,9 +108,10 @@ const constantOf = (name: string, material: Material) =>
 export function shownValue(state: State, quantity: Quantity): number {
   const parameter = (state.settings as unknown as Values)[quantity];
   const value = state.values[quantity] ?? parameter;
-  return typeof value === "number"
-    ? turned(quantity, value, state.settings)
-    : NaN;
+  if (typeof value !== "number") return NaN;
+  return quantity === "Eox"
+    ? Math.abs(value)
+    : turned(quantity, value, state.settings);
 }
 
 const numbersOf = (state: State, quantity: Quantity): Numbers => ({

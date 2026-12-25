@@ -3,7 +3,7 @@
     "freezeout": {
       "id": "K1.1",
       "kind": "case",
-      "ref": "S. 50, Zusatz Bandlücke S. 7",
+      "pages": "p. 50, supplement p. 7",
       "title": {
         "de": "Ausfrieren",
         "en": "Freeze-out"
@@ -20,7 +20,7 @@
     "exhaustion": {
       "id": "K1.2",
       "kind": "case",
-      "ref": "S. 49–50",
+      "pages": "p. 49–50",
       "title": {
         "de": "Störstellenerschöpfung",
         "en": "Extrinsic (saturation) range"
@@ -37,7 +37,7 @@
     "intrinsic": {
       "id": "K1.3",
       "kind": "case",
-      "ref": "S. 36, 44",
+      "pages": "p. 36, 44",
       "title": {
         "de": "Eigenleitung",
         "en": "Intrinsic conduction"
@@ -50,7 +50,7 @@
     "minorities": {
       "id": "K1.4",
       "kind": "hint",
-      "ref": "S. 52–53",
+      "pages": "p. 52–53",
       "title": {
         "de": "Minoritäten im Keller",
         "en": "Minorities in the basement"
@@ -63,7 +63,8 @@
     "ptc": {
       "id": "K1.5",
       "kind": "hint",
-      "ref": "derived: S. 50, 66, 73",
+      "pages": "p. 50, 66, 73",
+      "how": "derived",
       "title": {
         "de": "Kaltleiter",
         "en": "PTC behaviour"
@@ -80,7 +81,8 @@
     "ntc": {
       "id": "K1.5",
       "kind": "hint",
-      "ref": "derived: S. 50, 66, 73",
+      "pages": "p. 50, 66, 73",
+      "how": "derived",
       "title": {
         "de": "Heißleiter",
         "en": "NTC behaviour"
@@ -93,7 +95,7 @@
     "insulator": {
       "id": "K1.6",
       "kind": "case",
-      "ref": "S. 27–28, Zusatz Bandlücke",
+      "pages": "p. 27–28, supplement",
       "title": {
         "de": "Isolator",
         "en": "Insulator"
@@ -106,7 +108,7 @@
     "fermiEdge": {
       "id": "K1.7",
       "kind": "hint",
-      "ref": "S. 38",
+      "pages": "p. 38",
       "title": {
         "de": "Fermi-Kante",
         "en": "Fermi edge"
@@ -119,7 +121,7 @@
     "compensation": {
       "id": "K1.8",
       "kind": "case",
-      "ref": "beyond",
+      "how": "beyond",
       "title": {
         "de": "Kompensation",
         "en": "Compensation"
@@ -132,7 +134,7 @@
     "ohm": {
       "id": "K2.1",
       "kind": "case",
-      "ref": "S. 60, 72",
+      "pages": "p. 60, 72",
       "title": {
         "de": "Ohmsches Verhalten",
         "en": "Ohmic behaviour"
@@ -145,7 +147,7 @@
     "saturation": {
       "id": "K2.1",
       "kind": "case",
-      "ref": "S. 60, 72",
+      "pages": "p. 60, 72",
       "title": {
         "de": "Sättigung der Driftgeschwindigkeit",
         "en": "Drift velocity saturation"
@@ -158,7 +160,7 @@
     "electronHole": {
       "id": "K2.2",
       "kind": "hint",
-      "ref": "S. 63",
+      "pages": "p. 63",
       "title": {
         "de": "Elektron gegen Loch",
         "en": "Electron versus hole"
@@ -171,7 +173,7 @@
     "scattering": {
       "id": "K2.3",
       "kind": "hint",
-      "ref": "S. 65–66",
+      "pages": "p. 65–66",
       "title": {
         "de": "Wer streut",
         "en": "Who scatters"
@@ -184,7 +186,7 @@
     "weakInjection": {
       "id": "K2.4",
       "kind": "case",
-      "ref": "S. 83",
+      "pages": "p. 83",
       "title": {
         "de": "Schwache Injektion",
         "en": "Low-level injection"
@@ -197,7 +199,7 @@
     "strongInjection": {
       "id": "K2.5",
       "kind": "case",
-      "ref": "S. 83, 139",
+      "pages": "p. 83, 139",
       "title": {
         "de": "Starke Injektion",
         "en": "High-level injection"
@@ -210,7 +212,7 @@
     "lifetime": {
       "id": "K2.6",
       "kind": "hint",
-      "ref": "S. 86–89",
+      "pages": "p. 86–89",
       "title": {
         "de": "Lange und kurze Lebensdauer",
         "en": "Long and short lifetime"
@@ -223,7 +225,7 @@
     "longSample": {
       "id": "K2.7",
       "kind": "hint",
-      "ref": "S. 95–96, 78",
+      "pages": "p. 95–96, 78",
       "title": {
         "de": "Langes Gebiet",
         "en": "Long region"
@@ -236,7 +238,7 @@
     "shortSample": {
       "id": "K2.7",
       "kind": "hint",
-      "ref": "S. 95–96, 78",
+      "pages": "p. 95–96, 78",
       "title": {
         "de": "Kurzes Gebiet",
         "en": "Short region"
@@ -249,7 +251,7 @@
     "lightOff": {
       "id": "K2.8",
       "kind": "process",
-      "ref": "S. 93–94",
+      "pages": "p. 93–94",
       "title": {
         "de": "Licht aus und an",
         "en": "Light off and on"
@@ -262,7 +264,7 @@
     "photonWeak": {
       "id": "K2.9",
       "kind": "case",
-      "ref": "S. 85, Zusatz Bandlücke S. 8",
+      "pages": "p. 85, supplement p. 8",
       "title": {
         "de": "Photon zu schwach",
         "en": "Photon too weak"
@@ -275,7 +277,7 @@
     "fieldLight": {
       "id": "K2.10",
       "kind": "case",
-      "ref": "beyond",
+      "how": "beyond",
       "title": {
         "de": "Feld plus Licht",
         "en": "Field plus light"
@@ -294,7 +296,7 @@
     "shortRegion": {
       "id": "K3.1",
       "kind": "hint",
-      "ref": "S. 96, 125–127, 189",
+      "pages": "p. 96, 125–127, 189",
       "title": {
         "de": "Kurzes Bahngebiet",
         "en": "Short neutral region"
@@ -307,7 +309,7 @@
     "longRegion": {
       "id": "K3.1",
       "kind": "hint",
-      "ref": "S. 96, 125–127, 189",
+      "pages": "p. 96, 125–127, 189",
       "title": {
         "de": "Langes Bahngebiet",
         "en": "Long neutral region"
@@ -320,7 +322,7 @@
     "asymmetric": {
       "id": "K3.2",
       "kind": "hint",
-      "ref": "S. 111, 119, 128, 145",
+      "pages": "p. 111, 119, 128, 145",
       "title": {
         "de": "Asymmetrischer Übergang",
         "en": "Asymmetric junction"
@@ -333,7 +335,7 @@
     "ideal": {
       "id": "K3.3",
       "kind": "case",
-      "ref": "S. 138–139",
+      "pages": "p. 138–139",
       "title": {
         "de": "Ideale Diode",
         "en": "Ideal diode"
@@ -346,7 +348,7 @@
     "recombination": {
       "id": "K3.3",
       "kind": "case",
-      "ref": "S. 138–139",
+      "pages": "p. 138–139",
       "title": {
         "de": "Rekombination in der RLZ",
         "en": "Recombination in the depletion zone"
@@ -359,7 +361,7 @@
     "strong": {
       "id": "K3.3",
       "kind": "case",
-      "ref": "S. 138–139",
+      "pages": "p. 138–139",
       "title": {
         "de": "Starke Injektion",
         "en": "High-level injection"
@@ -372,7 +374,8 @@
     "reverse": {
       "id": "K3.4",
       "kind": "case",
-      "ref": "derived: S. 127, 140",
+      "pages": "p. 127, 140",
+      "how": "derived",
       "title": {
         "de": "Sperrbetrieb",
         "en": "Reverse bias"
@@ -405,7 +408,7 @@
     "zener": {
       "id": "K3.5",
       "kind": "case",
-      "ref": "S. 143–149",
+      "pages": "p. 143–149",
       "title": {
         "de": "Zener-Effekt",
         "en": "Zener effect"
@@ -418,7 +421,7 @@
     "zenerAvalanche": {
       "id": "K3.5",
       "kind": "case",
-      "ref": "S. 143–149",
+      "pages": "p. 143–149",
       "title": {
         "de": "Zener und Lawine",
         "en": "Zener and avalanche"
@@ -431,7 +434,7 @@
     "avalanche": {
       "id": "K3.5",
       "kind": "case",
-      "ref": "S. 143–149",
+      "pages": "p. 143–149",
       "title": {
         "de": "Lawinendurchbruch",
         "en": "Avalanche breakdown"
@@ -444,7 +447,7 @@
     "tunnel": {
       "id": "K3.6",
       "kind": "case",
-      "ref": "S. 174",
+      "pages": "p. 174",
       "title": {
         "de": "Tunneldiode",
         "en": "Tunnel diode"
@@ -457,7 +460,7 @@
     "thermal": {
       "id": "K3.7",
       "kind": "case",
-      "ref": "S. 133–135, 142",
+      "pages": "p. 133–135, 142",
       "title": {
         "de": "Thermischer Durchbruch",
         "en": "Thermal breakdown"
@@ -470,7 +473,7 @@
     "temperature": {
       "id": "K3.7",
       "kind": "case",
-      "ref": "S. 133–135, 142",
+      "pages": "p. 133–135, 142",
       "title": {
         "de": "Wärme",
         "en": "Heat"
@@ -483,7 +486,8 @@
     "vanish": {
       "id": "K3.8",
       "kind": "case",
-      "ref": "derived: S. 44, 117",
+      "pages": "p. 44, 117",
+      "how": "derived",
       "title": {
         "de": "Übergang verschwindet",
         "en": "Junction disappears"
@@ -496,7 +500,7 @@
     "capForward": {
       "id": "K3.9",
       "kind": "hint",
-      "ref": "S. 154–160",
+      "pages": "p. 154–160",
       "title": {
         "de": "Diffusionskapazität",
         "en": "Diffusion capacitance"
@@ -509,7 +513,7 @@
     "capReverse": {
       "id": "K3.9",
       "kind": "hint",
-      "ref": "S. 154–160",
+      "pages": "p. 154–160",
       "title": {
         "de": "Sperrschichtkapazität",
         "en": "Junction capacitance"
@@ -522,7 +526,7 @@
     "highFrequency": {
       "id": "K3.10",
       "kind": "chart",
-      "ref": "S. 157",
+      "pages": "p. 157",
       "title": {
         "de": "Hohe Frequenz",
         "en": "High frequency"
@@ -535,7 +539,7 @@
     "storage": {
       "id": "K3.11",
       "kind": "process",
-      "ref": "S. 166, 177",
+      "pages": "p. 166, 177",
       "title": {
         "de": "Speicherladung",
         "en": "Stored charge"
@@ -548,7 +552,7 @@
     "photodiode": {
       "id": "K3.12",
       "kind": "case",
-      "ref": "S. 140, 179",
+      "pages": "p. 140, 179",
       "title": {
         "de": "Fotodiode",
         "en": "Photodiode"
@@ -561,7 +565,7 @@
     "solar": {
       "id": "K3.12",
       "kind": "case",
-      "ref": "S. 140, 179",
+      "pages": "p. 140, 179",
       "title": {
         "de": "Solarzelle",
         "en": "Solar cell"
@@ -574,7 +578,7 @@
     "led": {
       "id": "K3.13",
       "kind": "hint",
-      "ref": "S. 86, 180",
+      "pages": "p. 86, 180",
       "title": {
         "de": "Leuchten",
         "en": "Light emission"
@@ -587,7 +591,7 @@
     "heat": {
       "id": "K3.13",
       "kind": "hint",
-      "ref": "S. 86, 180",
+      "pages": "p. 86, 180",
       "title": {
         "de": "Wärme statt Licht",
         "en": "Heat instead of light"
@@ -600,7 +604,7 @@
     "schottky": {
       "id": "K3.14",
       "kind": "case",
-      "ref": "S. 175–178",
+      "pages": "p. 175–178",
       "title": {
         "de": "Schottky-Diode",
         "en": "Schottky diode"
@@ -613,7 +617,7 @@
     "measureUD": {
       "id": "K3.15",
       "kind": "chart",
-      "ref": "S. 161",
+      "pages": "p. 161",
       "title": {
         "de": "U_D messen",
         "en": "Measuring U_D"
@@ -638,7 +642,7 @@
     "shortBase": {
       "id": "K4.1",
       "kind": "hint",
-      "ref": "S. 96, 189, 204–205",
+      "pages": "p. 96, 189, 204–205",
       "title": {
         "de": "Kurze Basis",
         "en": "Short base"
@@ -655,7 +659,7 @@
     "longBase": {
       "id": "K4.1",
       "kind": "hint",
-      "ref": "S. 96, 189, 204–205",
+      "pages": "p. 96, 189, 204–205",
       "title": {
         "de": "Lange Basis",
         "en": "Long base"
@@ -672,7 +676,7 @@
     "profileEnds": {
       "id": "K4.2",
       "kind": "hint",
-      "ref": "S. 185–187, 206–211",
+      "pages": "p. 185–187, 206–211",
       "title": {
         "de": "Endpunkte des Basisprofils",
         "en": "End points of the base profile"
@@ -689,7 +693,7 @@
     "emitterDoping": {
       "id": "K4.3",
       "kind": "hint",
-      "ref": "S. 190, 205",
+      "pages": "p. 190, 205",
       "title": {
         "de": "Emitterdotierung",
         "en": "Emitter doping"
@@ -706,7 +710,7 @@
     "inverse": {
       "id": "K4.4",
       "kind": "case",
-      "ref": "S. 210",
+      "pages": "p. 210",
       "title": {
         "de": "Aktiv-invers",
         "en": "Reverse active"
@@ -719,7 +723,7 @@
     "earlyStrong": {
       "id": "K4.5",
       "kind": "hint",
-      "ref": "S. 201–202, 232",
+      "pages": "p. 201–202, 232",
       "title": {
         "de": "RLZ frisst die Basis",
         "en": "Depletion eats the base"
@@ -732,7 +736,7 @@
     "earlyWeak": {
       "id": "K4.5",
       "kind": "hint",
-      "ref": "S. 201–202, 232",
+      "pages": "p. 201–202, 232",
       "title": {
         "de": "RLZ wächst in den Kollektor",
         "en": "Depletion grows into the collector"
@@ -759,7 +763,7 @@
     "lowCurrent": {
       "id": "K4.6",
       "kind": "hint",
-      "ref": "S. 218",
+      "pages": "p. 218",
       "title": {
         "de": "Kleiner Strom",
         "en": "Low current"
@@ -772,7 +776,7 @@
     "highCurrent": {
       "id": "K4.6",
       "kind": "hint",
-      "ref": "S. 218",
+      "pages": "p. 218",
       "title": {
         "de": "Großer Strom",
         "en": "High current"
@@ -785,7 +789,7 @@
     "baseLifetime": {
       "id": "K4.7",
       "kind": "hint",
-      "ref": "S. 204–205",
+      "pages": "p. 204–205",
       "title": {
         "de": "Lebensdauer in der Basis",
         "en": "Lifetime in the base"
@@ -802,7 +806,7 @@
     "temperature": {
       "id": "K4.8",
       "kind": "hint",
-      "ref": "S. 216, 318",
+      "pages": "p. 216, 318",
       "title": {
         "de": "Temperatur",
         "en": "Temperature"
@@ -819,7 +823,8 @@
     "fastSlow": {
       "id": "K4.9",
       "kind": "chart",
-      "ref": "derived: S. 231, 63",
+      "pages": "p. 231, 63",
+      "how": "derived",
       "title": {
         "de": "Schnell oder langsam",
         "en": "Fast or slow"
@@ -832,7 +837,7 @@
     "pnp": {
       "id": "K4.10",
       "kind": "hint",
-      "ref": "S. 183",
+      "pages": "p. 183",
       "title": {
         "de": "npn gegen pnp",
         "en": "npn versus pnp"
@@ -845,7 +850,7 @@
     "avalanche": {
       "id": "K4.11",
       "kind": "case",
-      "ref": "S. 146, 236",
+      "pages": "p. 146, 236",
       "title": {
         "de": "Lawine am Kollektor",
         "en": "Avalanche at the collector"
@@ -912,7 +917,7 @@
     "surfaceStates": {
       "id": "K5.1",
       "kind": "chart",
-      "ref": "S. 287–289, Zusatz MOS S. 73–74",
+      "pages": "p. 287–289, supplement MOS p. 73–74",
       "title": {
         "de": "Sechs Zustände unter dem Gate",
         "en": "Six states under the gate"
@@ -929,7 +934,7 @@
     "cutoff": {
       "id": "K5.2",
       "kind": "case",
-      "ref": "S. 299–300, Zusatz MOS S. 72–73",
+      "pages": "p. 299–300, supplement MOS p. 72–73",
       "title": {
         "de": "Sperrbereich, Unterschwelle",
         "en": "Cut-off, subthreshold"
@@ -946,7 +951,7 @@
     "substrate": {
       "id": "K5.3",
       "kind": "hint",
-      "ref": "S. 321",
+      "pages": "p. 321",
       "title": {
         "de": "Substratdotierung",
         "en": "Substrate doping"
@@ -963,7 +968,7 @@
     "oxide": {
       "id": "K5.4",
       "kind": "hint",
-      "ref": "S. 280–282",
+      "pages": "p. 280–282",
       "title": {
         "de": "Oxiddicke",
         "en": "Oxide thickness"
@@ -976,7 +981,7 @@
     "triode": {
       "id": "K5.5",
       "kind": "case",
-      "ref": "S. 266–269",
+      "pages": "p. 266–269",
       "title": {
         "de": "Triode",
         "en": "Triode"
@@ -989,7 +994,7 @@
     "pinch": {
       "id": "K5.5",
       "kind": "case",
-      "ref": "S. 266–269",
+      "pages": "p. 266–269",
       "title": {
         "de": "Abschnürung",
         "en": "Pinch-off"
@@ -1002,7 +1007,7 @@
     "saturation": {
       "id": "K5.5",
       "kind": "case",
-      "ref": "S. 266–269",
+      "pages": "p. 266–269",
       "title": {
         "de": "Sättigung",
         "en": "Saturation"
@@ -1019,7 +1024,7 @@
     "shortChannel": {
       "id": "K5.6",
       "kind": "hint",
-      "ref": "S. 279, 304",
+      "pages": "p. 279, 304",
       "title": {
         "de": "Kurzer Kanal",
         "en": "Short channel"
@@ -1036,7 +1041,7 @@
     "bodyEffect": {
       "id": "K5.7",
       "kind": "hint",
-      "ref": "S. 301–303",
+      "pages": "p. 301–303",
       "title": {
         "de": "Substratvorspannung",
         "en": "Body effect"
@@ -1053,7 +1058,7 @@
     "tempCross": {
       "id": "K5.8",
       "kind": "hint",
-      "ref": "S. 283, 300",
+      "pages": "p. 283, 300",
       "title": {
         "de": "Temperatur-Kreuzungspunkt",
         "en": "Temperature crossover"
@@ -1070,7 +1075,7 @@
     "pfet": {
       "id": "K5.9",
       "kind": "hint",
-      "ref": "S. 260, 63",
+      "pages": "p. 260, 63",
       "title": {
         "de": "nFET gegen pFET",
         "en": "nFET versus pFET"
@@ -1083,7 +1088,7 @@
     "depletionType": {
       "id": "K5.10",
       "kind": "hint",
-      "ref": "S. 260",
+      "pages": "p. 260",
       "title": {
         "de": "Verarmungstyp",
         "en": "Depletion type"
@@ -1100,7 +1105,7 @@
     "gateCaps": {
       "id": "K5.11",
       "kind": "chart",
-      "ref": "S. 290–295",
+      "pages": "p. 290–295",
       "title": {
         "de": "Wohin die Gate-Kapazität geht",
         "en": "Where the gate capacitance goes"
@@ -1113,7 +1118,7 @@
     "quasiFermi": {
       "id": "K5.12",
       "kind": "hint",
-      "ref": "Zusatz MOS S. 71, S. 297–298",
+      "pages": "supplement MOS p. 71, p. 297–298",
       "title": {
         "de": "Quasi-Fermi längs des Kanals",
         "en": "Quasi-Fermi level along the channel"
@@ -1130,7 +1135,7 @@
     "interface": {
       "id": "K5.13",
       "kind": "hint",
-      "ref": "S. 64",
+      "pages": "p. 64",
       "title": {
         "de": "Grenzfläche bremst",
         "en": "The interface slows down"
@@ -1143,7 +1148,7 @@
     "vsBipolar": {
       "id": "K5.14",
       "kind": "chart",
-      "ref": "S. 318",
+      "pages": "p. 318",
       "title": {
         "de": "Gegen den Bipolartransistor",
         "en": "Versus the bipolar transistor"
@@ -1156,7 +1161,7 @@
     "swapped": {
       "id": "K5.15",
       "kind": "case",
-      "ref": "beyond",
+      "how": "beyond",
       "title": {
         "de": "Drain und Source vertauscht",
         "en": "Drain and source swapped"

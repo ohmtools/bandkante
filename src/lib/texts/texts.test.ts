@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+
+import type { Both } from "~/lib/language";
+import { INITIAL, SIMULATIONS } from "~/lib/parameters";
+
+import { de } from "./de";
+import { EFFECTS, textOf } from "./effects";
+import { en } from "./en";
+import { writtenReference } from "./references";
+
+/** Every text that lies beside its data */
+function* bothIn(data: unknown): Generator<Both> {
+  if (typeof data !== "object" || data === null) return;
+  if ("de" in data && "en" in data) yield data as Both;
+  else for (const one of Object.values(data)) yield* bothIn(one);
+}
+
+describe("the texts", () => {
+  const places = (text: string) => text.match(/\{\{ \w+ \}\}/g)?.toSorted();
+
+  it("stand in both languages, with the same places", () => {
+    expect(Object.keys(en)).toEqual(Object.keys(de));
+    for (const [key, text] of Object.entries(de)) {
+      const other = en[key as keyof typeof de];
+      expect(text && other, key).toBeTruthy();
+      expect(places(other), key).toEqual(places(text));
+    }
+    for (const text of bothIn(EFFECTS)) expect(text.de && text.en).toBeTruthy();
+  });
+});
+
+describe("the effects", () => {
+  it("speak of holes where they are in the place of the electrons", () => {
+    const { freezeout } = EFFECTS.crystal;
+    const crystal = INITIAL.crystal;
+    expect(textOf(freezeout, crystal)).toBe(freezeout.text);
+    expect(textOf(freezeout, { ...crystal, NA: 1e17 })).toBe(
+      freezeout.mirrored,
+    );
+    const { cutoff } = EFFECTS.mosfet;
+    expect(textOf(cutoff, { ...INITIAL.mosfet, type: "pfet" })).toBe(
+      cutoff.mirrored,
+    );
+    // The junction has both kinds, whatever its doping.
+    const { ideal } = EFFECTS.junction;
+    expect(textOf(ideal, INITIAL.junction)).toBe(ideal.text);
+  });
+
+  it("have a reference if they have a number", () => {
+    for (const simulation of SIMULATIONS)
+      for (const [key, effect] of Object.entries(EFFECTS[simulation]))
+        for (const language of ["de", "en"] as const)
+          expect(
+            writtenReference(effect, language) !== undefined,
+            `${simulation} ${key}`,
+          ).toBe(effect.id !== undefined);
+  });
+
+  it.each([
+    [{ pages: "p. 43" }, "S. 43", "p. 43"],
+    [
+      { pages: "p. 127, 140", how: "derived" },
+      "abgeleitet aus S. 127, 140",
+      "derived from p. 127, 140",
+    ],
+    [{ how: "beyond" }, "über das Skript hinaus", "beyond the lecture notes"],
+    [
+      { pages: "supplement MOS p. 71, p. 297–298" },
+      "Zusatz MOS S. 71, S. 297–298",
+      "Supplement MOS p. 71, p. 297–298",
+    ],
+    [
+      { pages: "p. 50, supplement p. 7" },
+      "S. 50, Zusatz Bandlücke S. 7",
+      "p. 50, Supplement band gap p. 7",
+    ],
+  ] as const)("name their pages: %o", (reference, german, english) => {
+    expect(writtenReference(reference, "de")).toBe(german);
+    expect(writtenReference(reference, "en")).toBe(english);
+  });
+});
