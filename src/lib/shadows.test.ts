@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { settingsWith } from "./parameters";
 import {
   COLOURS,
+  differencesOf,
   freeColour,
   isSameShadow,
   refusalOf,
@@ -53,4 +54,40 @@ it("gives each colour once, one that is free again next", () => {
   expect(shadows.map(({ color }) => color)).toEqual(COLOURS.slice(0, 6));
   const [first, , ...others] = shadows;
   expect(freeColour([first, ...others])).toBe("teal");
+});
+
+it("says in what a shadow differs from now, with the symbols and signs that are shown", () => {
+  const none = {};
+  const shadow = {
+    params: settingsWith("junction", {
+      material: "Ge",
+      metal: true,
+      ND: 1e16,
+      U: 0.25,
+      lamp: 0.6,
+    }),
+    constants: { q: 1.6e-19 },
+  };
+  const now = { params: settingsWith("junction", {}), constants: none };
+  expect(differencesOf("junction", shadow, now, "de")).toEqual([
+    "Ge",
+    { symbol: "N_D", value: "10¹⁶ cm⁻³" },
+    "Metall",
+    { symbol: "U", value: "250 mV" },
+    "Ort der Lampe",
+    "andere Konstanten",
+  ]);
+  expect(differencesOf("junction", now, shadow, "en")).toContain("p region");
+  expect(differencesOf("junction", now, now, "de")).toEqual([]);
+
+  const [pfet, nfet] = [
+    settingsWith("mosfet", { type: "pfet", NA: 1e16, UDS: 0.5, cut: 0.1 }),
+    settingsWith("mosfet", {}),
+  ].map((params) => ({ params, constants: none }));
+  expect(differencesOf("mosfet", pfet, nfet, "de")).toEqual([
+    "pFET",
+    { symbol: "N_D", value: "10¹⁶ cm⁻³" },
+    { symbol: "U_DS", value: "−500 mV" },
+    "Ort des Schnitts",
+  ]);
 });
