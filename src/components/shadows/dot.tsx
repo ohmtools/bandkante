@@ -2,11 +2,13 @@ import type { JSX } from "@solidjs/web";
 
 import type { Colour } from "~/lib/shadows";
 
+import "./dot.css";
+
 const FILLS: Readonly<Record<Colour, string>> = {
   grey: "bg-ring",
   teal: "bg-kind-tu-border",
   lime: "bg-kind-wf-border",
-  amber: "bg-warning",
+  amber: "bg-(--shadow-amber)",
   violet: "bg-kind-s-border",
   blue: "bg-kind-ue-border",
   orange: "bg-kind-pr-border",
