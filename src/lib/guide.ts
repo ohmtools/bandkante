@@ -3,6 +3,7 @@ import type { Lens } from "~/lib/lenses";
 import type { Patch } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 
+import effects from "./texts/effects.json";
 import data from "./texts/guide.json";
 
 export interface Step {
@@ -11,6 +12,8 @@ export interface Step {
   text: Both;
   /** Number of the effect it shows; `key` is the key of the effect then. */
   effect?: string;
+  /** Pages of the lecture notes, for an effect */
+  ref?: string;
   /** What differs from the initial state */
   set: Patch;
   /** Holds for a moment first, so that a process begins from there */
@@ -21,6 +24,11 @@ export interface Step {
   atoms?: boolean;
 }
 
-export const GUIDE = data as unknown as Readonly<
-  Record<Simulation, readonly Step[]>
->;
+/** A step that shows an effect has the effect's title and text. */
+export const GUIDE = Object.fromEntries(
+  Object.entries(data).map(([simulation, steps]) => {
+    const texts: Readonly<Record<string, object>> =
+      effects[simulation as Simulation];
+    return [simulation, steps.map((step) => ({ ...texts[step.key], ...step }))];
+  }),
+) as unknown as Readonly<Record<Simulation, readonly Step[]>>;
