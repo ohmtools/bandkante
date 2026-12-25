@@ -1,6 +1,8 @@
-import { type Accessor, createEffect } from "solid-js";
+import { makeEventListener } from "@solid-primitives/event-listener";
+import { type Accessor, createEffect, onCleanup } from "solid-js";
 
 import { canHaveFocus } from "~/lib/ohmtools/controls";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
 
 let areMoving = false;
 
@@ -41,4 +43,20 @@ export function keepFocus(
       else setup.onLost();
     },
   );
+}
+
+/** What goes without a counterpart leaves the focus to `home`, not to the page. */
+export function followLostFocus(home: () => HTMLElement | null) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  makeEventListener(document, "focusout", ({ target, relatedTarget }) => {
+    if (relatedTarget) return;
+    clearTimeout(timer);
+    // Later than all that gives the focus back itself.
+    timer = setTimeout(() => {
+      if (document.activeElement !== document.body) return;
+      const place = home();
+      if (place && !canHaveFocus(target as HTMLElement)) focusQuietly(place);
+    });
+  });
+  onCleanup(() => clearTimeout(timer));
 }

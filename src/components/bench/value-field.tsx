@@ -77,7 +77,7 @@ export function ValueField(props: {
         </button>
       }
     >
-      <span class="flex shrink-0">
+      <span class="flex min-w-0">
         <Input
           ref={input}
           value={draft() ?? ""}
@@ -103,7 +103,7 @@ export function ValueField(props: {
             event.stopPropagation();
             close();
           }}
-          class="h-6 min-h-6 w-28 bg-background px-1.5 font-mono shadow-none [anchor-name:--typed] compact:text-xs md:text-xs short:text-base"
+          class="h-6 min-h-6 w-28 min-w-0 bg-background px-1.5 font-mono shadow-none [anchor-name:--typed] compact:text-xs md:text-xs short:text-base"
         />
         <span
           ref={range}

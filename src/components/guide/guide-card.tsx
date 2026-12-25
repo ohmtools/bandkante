@@ -84,7 +84,7 @@ export default function GuideCard() {
         tabindex={0}
         role="group"
         aria-label={inLanguage(guide.step().title)}
-        class="mt-2 max-h-28 overflow-y-auto rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 compact:max-h-40 short:mt-1 short:max-h-10"
+        class="mt-2 max-h-[clamp(4rem,100dvh-40.75rem,7rem)] overflow-y-auto rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 compact:max-h-40 short:mt-1 short:max-h-10"
       >
         <Show when={!isShort()}>
           <Warning />

@@ -36,12 +36,6 @@ const WINDOWS: Record<string, [Size, Size]> = {
   ],
 };
 
-const WITH_A_VALUE_LESS = [
-  "a tablet that shares its screen",
-  "a lower window",
-  "a small phone",
-];
-
 const resize = async (page: Page, [width, height]: Size) => {
   await page.setViewportSize({ width, height });
   await frames(page, 4);
@@ -67,10 +61,6 @@ for (const [what, sizes] of Object.entries(WINDOWS))
     test(`${what}, ${simulation}: no button that goes leaves the focus to the page`, async ({
       page,
     }) => {
-      test.fail(
-        simulation === "bipolar" && WITH_A_VALUE_LESS.includes(what),
-        "The values of w_B and L_n go without a word.",
-      );
       const app = new App(page, false);
       const lost: string[] = [];
       for (const [from, to] of [sizes, sizes.toReversed() as [Size, Size]]) {

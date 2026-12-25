@@ -8,6 +8,9 @@ import { cn } from "~/lib/utils";
 import { createParameter, ParameterField, ParameterTrack } from "./parameter";
 import { Whole } from "./whole";
 
+/** One line high: what does not fit beside the value wraps into a line above it, out of sight. */
+const VALUE_IN_SIGHT = "flex-wrap-reverse content-end justify-center";
+
 /** A slider with its name, its symbol and its value in the line above */
 export function Control(props: {
   parameter: Parameter;
@@ -33,9 +36,7 @@ export function Control(props: {
         class={[
           // A new value lays out this line and not the bench.
           "flex h-6 items-center gap-x-1.5 text-sm contain-size contain-layout",
-          // The value stands in the last line, the name above it only if both fit into one.
-          props.isCentred &&
-            "flex-wrap-reverse content-end justify-center [clip-path:inset(-4px)]",
+          props.isCentred && `${VALUE_IN_SIGHT} [clip-path:inset(-4px)]`,
         ]}
       >
         <Show when={props.swatch}>
@@ -78,8 +79,9 @@ export function Control(props: {
           </Show>
           <span
             class={[
-              "flex shrink-0 items-center gap-1.5",
+              "flex items-center gap-1.5",
               props.title && "ml-auto",
+              props.isCentred ? `h-6 min-w-0 ${VALUE_IN_SIGHT}` : "shrink-0",
             ]}
           >
             <Show when={!props.title}>

@@ -38,8 +38,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem 0.25rem;
+}
+/* The time controls, also when they have a row of their own */
+.bench-bar > :nth-child(2) {
+  margin-left: auto;
 }
 .bench > .bench-head {
   grid-area: head;
@@ -79,6 +82,7 @@
   margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
   padding: 0 var(--end) var(--below) var(--start);
   background: var(--background);
+  box-shadow: 0 calc(-1 * var(--gap)) var(--background);
 }
 
 @media (width < 40rem) and (not ((height < 600px) and (orientation: landscape))) {
@@ -131,7 +135,6 @@
   }
   .bench-bar {
     column-gap: 0.75rem;
-    justify-content: flex-end;
   }
 }
 
@@ -151,7 +154,6 @@
   .bench-bar {
     flex-flow: column;
     align-items: stretch;
-    justify-content: flex-start;
     padding-bottom: var(--below);
   }
   /* The wires run behind it. */
@@ -160,6 +162,7 @@
     margin-inline: 0;
     padding-inline: 0;
     background: none;
+    box-shadow: none;
   }
 }
 

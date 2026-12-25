@@ -61,7 +61,7 @@ export function Source(props: { parameter: Parameter; hasSigns: boolean }) {
 const Sign = (props: { isPlus: boolean }) => (
   <span
     aria-hidden="true"
-    class="w-4 shrink-0 text-center font-mono text-base font-semibold"
+    class="w-4 shrink-0 text-center @max-[7.5rem]:hidden font-mono text-base font-semibold"
   >
     {props.isPlus ? "+" : "−"}
   </span>

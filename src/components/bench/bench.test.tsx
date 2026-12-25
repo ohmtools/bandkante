@@ -149,6 +149,23 @@ test("a setup with nothing open in it goes behind its button closed, and gives i
   expect(setup().elements()).toEqual([]);
 });
 
+test("a value that goes with the width leaves the focus to the device, its open formula too", async () => {
+  await page.viewport(834, 1194);
+  await renderBench("#sim=bipolar");
+  const value = button(/Neutrale Basisweite$/);
+  const device = page.getByRole("group", { name: /^Tippen/ });
+  for (const isOpen of [false, true]) {
+    await expect.element(value).toBeVisible();
+    if (isOpen) await userEvent.click(value);
+    else (value.element() as HTMLElement).focus();
+    const formula = page.getByRole("dialog", { name: /Basisweite/ });
+    await expect.poll(() => formula.elements().length).toBe(isOpen ? 1 : 0);
+    await page.viewport(390, 1194);
+    await expect.element(device).toHaveFocus();
+    await page.viewport(834, 1194);
+  }
+});
+
 test("what is typed stays as the device is turned", async () => {
   await page.viewport(...MINI);
   await renderBench();

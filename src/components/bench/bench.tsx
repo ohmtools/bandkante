@@ -21,7 +21,7 @@ import { Head } from "./head";
 import { followClockKeys } from "./keys";
 import { LensRow } from "./lens-row";
 import { Links } from "./links";
-import { keepFocus } from "./moving";
+import { followLostFocus, keepFocus } from "./moving";
 import { SimulationContext, useSimulation } from "./simulation";
 import { Source } from "./sources";
 import { createBenchStep } from "./step";
@@ -89,6 +89,7 @@ function BenchOfOne() {
     onLost: () => bar.querySelector("button")?.focus(),
   });
 
+  followLostFocus(() => bench.querySelector(".bench-device [role=group]"));
   keepSwipesOffHandles();
   followClockKeys(() => bench);
 

@@ -62,7 +62,8 @@ const onEachOther = (page: Page) =>
       if (!textContent?.trim() || parentElement!.closest(".katex")) continue;
       const range = document.createRange();
       range.selectNodeContents(texts.currentNode);
-      add(textContent, parentElement!, range.getBoundingClientRect());
+      for (const line of range.getClientRects())
+        add(textContent, parentElement!, line);
     }
 
     return labels.flatMap((a, i) =>
