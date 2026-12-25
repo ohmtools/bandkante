@@ -171,11 +171,18 @@ describe("which formula a value has, and that it gives the value", () => {
     expect(KEYS.filter((key) => !chosen.includes(key))).toEqual([]);
   });
 
+  it("the emitter's parts are not its current where the bulk carries most of it", () => {
+    const N = 1e16;
+    const from = { NE: N, NB: N, NC: N, UBE: 0.76, UCE: -0.25 };
+    const state = stateOf("bipolar", from);
+    expect(explanationOf(state, "jE")).toMatchObject({
+      key: "jEsum",
+      digits: 6,
+    });
+  });
+
   it("a quantity without a formula has none", () => {
-    for (const { given } of inSettings.slice(0, 1))
-      expect(
-        explanationOf(stateOf(given.sim, given.from), "Tj"),
-      ).toBeUndefined();
+    expect(explanationOf(stateOf("junction", {}), "Tj")).toBeUndefined();
   });
 });
 
