@@ -127,13 +127,14 @@
           "length": 0.1,
           "tau0": 0.0001,
           "T": 50,
-          "U": 3.28326172,
+          "U": 3.3506,
           "light": 1,
           "hnu": 3.5
         },
         "wanted": ["current"],
         "left": []
       },
+      "corrected": "The old version counted the cone of light in whole cells of its grid, one too wide",
       "tolerance": 0.0001
     },
     {
