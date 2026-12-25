@@ -1,4 +1,4 @@
-import { ChevronDown, TriangleAlert } from "@lucide/solid";
+import { ChevronDown, RotateCcw, TriangleAlert } from "@lucide/solid";
 import {
   createEffect,
   createMemo,
@@ -32,6 +32,7 @@ import { useApp } from "~/state/app";
 import { inLanguage, text } from "~/state/language";
 
 import { ConstantRow } from "./constant-row";
+import { GroupHeading } from "./group-heading";
 
 const GROUPS = Object.keys(CONSTANT_GROUPS) as ConstantGroup[];
 const MATERIALS = PARAMETERS.crystal.material.choices as readonly Material[];
@@ -144,6 +145,7 @@ function ResetAll() {
         }
         onClick={() => setAsking(true)}
       >
+        <RotateCcw />
         {text("constantsResetAll")}
       </Button>
       <PopupQuestion
@@ -187,7 +189,7 @@ function Group(props: {
   );
   return (
     <section class="border-t">
-      <h4>
+      <GroupHeading>
         <button
           type="button"
           aria-expanded={props.isOpen ? "true" : "false"}
@@ -217,7 +219,7 @@ function Group(props: {
           </Show>
           <ChevronDown class="size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-out) ease-move group-aria-expanded:rotate-180" />
         </button>
-      </h4>
+      </GroupHeading>
       <div id={content}>
         <Show when={props.isOpen}>
           <Show when={props.group === "material"}>

@@ -62,7 +62,7 @@ export function Shadows() {
                 )}
               </For>
             </span>
-            <ChevronDown />
+            <ChevronDown class="text-muted-foreground" />
           </IconButton>
         )}
       >

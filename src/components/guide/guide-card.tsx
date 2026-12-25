@@ -1,9 +1,10 @@
-import { ChartLine, SlidersVertical, X } from "@lucide/solid";
+import { ChartLine, X } from "@lucide/solid";
 import { createMediaQuery } from "@solid-primitives/media";
 import { createEffect, createUniqueId, Show, useContext } from "solid-js";
 
 import { Whole } from "~/components/bench/whole";
 import { IconButton } from "~/components/ohmtools/icon-button";
+import { Button } from "~/components/ui/button";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { useApp } from "~/state/app";
@@ -64,14 +65,9 @@ export default function GuideCard() {
             <ChartLine />
           </IconButton>
         </Show>
-        <IconButton
-          name={text("guideApply")}
-          variant="ghost"
-          class={BUTTON}
-          onClick={guide.apply}
-        >
-          <SlidersVertical />
-        </IconButton>
+        <Button variant="ghost" class="px-2.5 short:h-8" onClick={guide.apply}>
+          {text("guideApply")}
+        </Button>
         <IconButton
           name={words().close}
           variant="ghost"

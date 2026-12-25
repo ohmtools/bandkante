@@ -13,6 +13,7 @@ import {
   shownConstant,
   warningOf,
 } from "~/lib/constants";
+import { withoutSubscripts } from "~/lib/subscripts";
 import { writtenReference } from "~/lib/texts/references";
 import { readNumber } from "~/lib/typing";
 import { cn } from "~/lib/utils";
@@ -98,7 +99,7 @@ export function ConstantRow(props: { constant: Constant }) {
     <div
       ref={row}
       role="group"
-      aria-label={inLanguage(entry())}
+      aria-label={withoutSubscripts(inLanguage(entry()))}
       tabindex={-1}
       data-constant={props.constant}
       class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t py-2 outline-none focus:bg-accent"
@@ -123,7 +124,7 @@ export function ConstantRow(props: { constant: Constant }) {
           value={draft() ?? shownConstant(props.constant, value())}
           onValueChange={type}
           onBlur={leave}
-          aria-label={inLanguage(entry())}
+          aria-label={withoutSubscripts(inLanguage(entry()))}
           aria-describedby={
             [error() && errorId, warning() && warningId]
               .filter(Boolean)

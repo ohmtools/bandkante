@@ -12,6 +12,7 @@ import { install, isInstalledByHand, isOffered } from "~/state/installing";
 import { chooseLanguage, language, text } from "~/state/language";
 
 import { version } from "../../../package.json";
+import { GroupHeading } from "./group-heading";
 
 const ConstantsSection = lazy(() => import("./constants-section"));
 
@@ -19,7 +20,9 @@ const GROUP = "flex flex-col gap-2 py-6 narrow:py-4";
 
 const Installing = () => (
   <div class={[GROUP, "items-start"]}>
-    <h4 class="text-base font-semibold">{text("installTitle")}</h4>
+    <GroupHeading class="text-base font-semibold">
+      {text("installTitle")}
+    </GroupHeading>
     <p>{text("installDescription")}</p>
     <Show
       when={isOffered()}
@@ -41,6 +44,10 @@ const Installing = () => (
 const General = () => (
   <>
     <div class={GROUP}>
+      {/* The tabs say it themselves. */}
+      <p aria-hidden="true" class="font-medium">
+        {text("language")}
+      </p>
       <LanguageTabs
         label={text("language")}
         locales={["en", "de"]}
@@ -104,6 +111,7 @@ export function Settings() {
           value: "about",
           icon: Info,
           label: text("about"),
+          note: <span class="font-mono">{`v${version}`}</span>,
           content: About,
         },
       ]}
