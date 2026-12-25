@@ -1,5 +1,5 @@
 {
-  "about": "The slow motion a change adjusts itself (`auto` on), and how long the process then lasts on the screen (`lasts`, in s). `steps`: those of the track; `places`: where a ratio stands on it, 0 to 1.",
+  "about": "The slow motion a change adjusts itself (`auto` on), and what the panel says about it, 3τ·S (`lasts`, in s; the process itself runs on to 6τ). `steps`: those of the track; `places`: where a ratio stands on it, 0 to 1.",
   "units": {"slow":"s on the screen per s","tau":"s","lasts":"s on the screen"},
   "steps": [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000,200000000,500000000,1000000000,2000000000,5000000000,10000000000,20000000000,50000000000,100000000000,200000000000,500000000000,1000000000000,2000000000000,5000000000000,10000000000000],
   "places": [[1,0],[50000,0.358974],[10000000000000,1],[30000,0.34468],[1.5,0.014999]],
