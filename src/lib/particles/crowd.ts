@@ -257,8 +257,10 @@ export function flashesIn(
 }
 
 /** Everybody at the place, as if it had never been otherwise */
-export function crowdOf(state: State, places = placesOf(state)): Crowd {
-  const groups = groupsOf(state, places);
+export const crowdOf = (state: State, places = placesOf(state)) =>
+  crowdFrom(groupsOf(state, places));
+
+export function crowdFrom(groups: readonly Group[]): Crowd {
   const carriers = groups.flatMap(({ count }, group) =>
     Array.from({ length: Math.ceil(count) }, (_, slot) => ({
       group,

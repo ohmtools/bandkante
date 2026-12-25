@@ -14,6 +14,7 @@ import type { Carrier, Flash } from "./spot";
 export { noteOf } from "./flows";
 export type { Carrier, Flash, Kind } from "./spot";
 export { dotScale } from "./standing";
+export { THOUGHT, type Thought, thoughtAt } from "./thought";
 
 export interface Particles {
   carriers: readonly Carrier[];

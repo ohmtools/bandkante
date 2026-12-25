@@ -22,8 +22,10 @@ import { FLASH } from "./spot";
 
 export type Given = Partial<Settings> & Record<string, unknown>;
 
-const distance = (a: { u: number; v: number }, b: { u: number; v: number }) =>
-  Math.hypot(a.u - b.u, 0.3 * (a.v - b.v));
+export const distance = (
+  a: { u: number; v: number },
+  b: { u: number; v: number },
+) => Math.hypot(a.u - b.u, 0.3 * (a.v - b.v));
 
 /** Contacts: left and right, base and substrate below, the pads of the MOSFET, the edge of a metal */
 const isAtContact = ({ u, v }: Carrier) =>
@@ -43,7 +45,13 @@ const OLDER = FRAME / FLASH;
 const say = ({ key, kind, u, v }: Carrier) =>
   `${kind} ${key} at ${u.toFixed(4)}, ${v.toFixed(4)}`;
 
-/** New flashes and the pairs that belong to them: exactly one electron and one hole each, and nobody else */
+/** Who stands has a number as its key, who passes the name of its flow. */
+export const isStanding = ({ key }: Carrier) => /^\d/.test(key);
+
+/**
+ * New flashes and the pairs that belong to them: exactly one electron and one hole each, and nobody else.
+ * Returns how many belong to carriers that stand.
+ */
 function expectPairs(
   flashes: readonly Flash[],
   carriers: readonly Carrier[],
@@ -51,6 +59,7 @@ function expectPairs(
   near = NEAR,
 ) {
   const left = new Set(carriers);
+  let standing = 0;
   for (const flash of flashes)
     for (const kind of ["electron", "hole"]) {
       const partner = [...left].find(
@@ -61,13 +70,15 @@ function expectPairs(
           `${what}: a ${flash.kind} at ${flash.u}, ${flash.v} has no ${kind}, only ${carriers.map(say).join("; ")}`,
         );
       left.delete(partner);
+      if (kind === "hole" && isStanding(partner)) standing++;
     }
   for (const carrier of left)
     if (!isAtContact(carrier) && carrier.opacity > 0.02)
       expect.fail(`${what} out of nowhere: ${say(carrier)}`);
+  return standing;
 }
 
-/** All rules that hold from one frame to the next, and what flashes newly; the edges of the regions, `moved` so far, take their carriers along. */
+/** All rules that hold from one frame to the next, and how many of the standing flash newly; the edges of the regions, `moved` so far, take their carriers along. */
 function expectSmooth(before: Particles, now: Particles, moved: number) {
   const [last, next] = [before, now].map(
     ({ carriers }) => new Map(carriers.map((one) => [one.key, one])),
@@ -93,15 +104,22 @@ function expectSmooth(before: Particles, now: Particles, moved: number) {
   const vanishing = before.carriers.filter(({ key }) => !next.has(key));
   const of = (kind: Flash["kind"]) =>
     fresh.filter((flash) => flash.kind === kind);
-  expectPairs(of("generation"), appearing, "appears");
-  expectPairs(of("recombination"), vanishing, "vanishes", NEAR + moved);
+  const standing = {
+    generation: expectPairs(of("generation"), appearing, "appears"),
+    recombination: expectPairs(
+      of("recombination"),
+      vanishing,
+      "vanishes",
+      NEAR + moved,
+    ),
+  };
 
   // A flash is neither cut off nor does it begin late.
   const lasting = before.flashes.filter(({ age }) => age < 1 - OLDER - 1e-6);
   for (const flash of lasting)
     if (!isOneOf(now.flashes, flash, OLDER)) expect.fail("a flash is cut off");
   for (const { age } of fresh) expect(age).toBeLessThan(OLDER + 1e-6);
-  return fresh;
+  return standing;
 }
 
 const edgesOf = (run: Run) =>
@@ -121,7 +139,7 @@ export function watched<S extends Simulation>(
   let tempo: Tempo = TEMPO[simulation];
   let shown = particlesOf(run);
   let edges = edgesOf(run);
-  /** All that flashed while it was watched */
+  /** Pairs of standing carriers that flashed while it was watched */
   const count = { generation: 0, recombination: 0 };
 
   const self = {
@@ -147,8 +165,9 @@ export function watched<S extends Simulation>(
         const next = particlesOf(run);
         const places = edgesOf(run);
         const moved = places.map((edge, i) => Math.abs(edge - edges[i]));
-        for (const { kind } of expectSmooth(shown, next, Math.max(...moved)))
-          count[kind]++;
+        const flashed = expectSmooth(shown, next, Math.max(...moved));
+        count.generation += flashed.generation;
+        count.recombination += flashed.recombination;
         edges = places;
         shown = next;
         each?.(shown);
