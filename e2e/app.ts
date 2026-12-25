@@ -120,6 +120,10 @@ export class App {
   }
 
   async closePanel(name: string) {
+    const left = await this.page.evaluate(() => {
+      const entry = window.navigation.currentEntry;
+      return entry?.getState() ? entry.key : undefined;
+    });
     await this.press(
       this.panel(name).getByRole("button", {
         name: this.phone ? "Zurück" : "Schließen",
@@ -127,6 +131,12 @@ export class App {
       }),
     );
     await expect(this.panel(name)).toBeHidden();
+    // As in `closeSettings`
+    if (left)
+      await this.page.waitForFunction(
+        (left) => window.navigation.currentEntry?.key !== left,
+        left,
+      );
   }
 
   async settings(section: string) {
