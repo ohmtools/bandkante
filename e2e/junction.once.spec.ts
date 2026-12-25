@@ -205,6 +205,10 @@ test("The tunnel diode has no breakdown voltage to go to: it conducts from 0 V o
   await app.open(junction(...TUNNEL, "U=0.1"));
   await expect(mark(app, MARKS.ideal)).toBeVisible();
   await expect(mark(app, MARKS.breakdown)).toHaveCount(0);
+  await app.type("Spannung", "-2");
+  const panel = await measurement(app);
+  await expect(panel).toContainText("im Vergleich zu U/I = ");
+  await expect(panel).not.toContainText("Durchbruchspannung");
 });
 
 test("The hump of the tunnel diode has a negative differential resistance", async ({
