@@ -178,6 +178,17 @@ describe("the constants", () => {
   });
 });
 
+it("a page that comes back from the history reads what other tabs have stored meanwhile", () => {
+  const app = open();
+  localStorage.setItem("bandkante:constants", '{"Wg_Si":1.1}');
+  now(() => dispatchEvent(new PageTransitionEvent("pageshow")));
+  expect(app.constants.changed()).toEqual({});
+  now(() =>
+    dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  expect(app.constants.changed()).toEqual({ Wg_Si: 1.1 });
+});
+
 describe("the status", () => {
   const statusWith = (
     constants: Partial<Constants>,
