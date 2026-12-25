@@ -22,6 +22,7 @@ export function solve(
   const isInjecting = UBE > 0 && jnE > 0 && jnC > 0;
   const hasGain = isInjecting && jC > 0 && jB > 0;
   const signal = smallSignalAt(transistor, point);
+  const hasSmallGain = hasGain && signal.beta0 > 0 && signal.fbeta > 0;
   const Uea = earlyVoltage(transistor, point);
   const transit =
     point.wDiffusion ** 2 / (2 * base.D) +
@@ -55,7 +56,7 @@ export function solve(
       ...(isInjecting && { gamma: jnE / jE, alphaT: jnC / jnE }),
       gm: signal.gm,
       CD: signal.CD,
-      ...(hasGain && { fbeta: signal.fbeta, fT: signal.fT }),
+      ...(hasSmallGain && { fbeta: signal.fbeta, fT: signal.fT }),
       ...(Uea !== undefined && { Uea }),
     },
     tau: UBE > 0 && UBE >= UCE ? base.tau : transit,
