@@ -2,7 +2,7 @@ import { createMemo, Show } from "solid-js";
 
 import { followPointer } from "~/components/bench/dragging";
 import { Picture } from "~/components/canvas/picture";
-import { Computed } from "~/components/formula";
+import { Computed, Tex } from "~/components/formula";
 import { setPointed } from "~/components/lens/pointed";
 import type { State } from "~/lib/device";
 import { shownQuantity } from "~/lib/formulas";
@@ -54,6 +54,12 @@ export function Device() {
     app.simulation() === "mosfet"
       ? app.change({ cut: rounded(cutAt(u)) })
       : app.setReadHead(rounded(within(u)));
+  const stepHead = (by: number) => {
+    const settings = app.settings();
+    if ("cut" in settings)
+      app.change({ cut: rounded(within(settings.cut + by)) });
+    else moveHead((app.readHead() ?? 0.5) + by);
+  };
   const moveLamp = (u: number) => {
     const { regions, xOf } = places();
     app.change({ lamp: rounded(within(xOf(within(u)) / regions.at(-1)!.to)) });
@@ -115,7 +121,7 @@ export function Device() {
           event.preventDefault();
           setPointed(null);
           const { lamp } = places();
-          if (!event.shiftKey) moveHead((head() ?? 0.5) + way);
+          if (!event.shiftKey) stepHead(way);
           else if (lamp !== null) moveLamp(lamp + way);
         }}
       >
@@ -200,11 +206,17 @@ function Overlays(props: {
         </div>
       </Show>
       <Show when={isMosfet()}>
-        <Computed
-          quantity="Eox"
-          hasSymbol
-          class={cn(PILL, "absolute top-1 left-1/2 -translate-x-1/2")}
-        />
+        <div
+          class={cn(
+            PILL,
+            "absolute top-1 left-1/2 flex -translate-x-1/2 items-center gap-1.5",
+          )}
+        >
+          <span aria-hidden="true">
+            <Tex tex={shownQuantity(app.numbers(), "Eox").tex} />
+          </span>
+          <Computed quantity="Eox" />
+        </div>
       </Show>
       <Show when={base()}>
         {(base) => (

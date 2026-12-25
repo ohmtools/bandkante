@@ -62,10 +62,11 @@ const useScreen = createSingletonRoot(() => {
     const colours = Object.fromEntries(
       TOKENS.map((token) => [token, style.getPropertyValue(`--${token}`)]),
     ) as Record<Token, string>;
+    // Mixed with `transparent`, a colour of opacity 0 would be black, and a gradient towards it dirty.
     return (token, opacity = 1) =>
       opacity === 1
         ? colours[token]
-        : `color-mix(in srgb, ${colours[token]} ${100 * opacity}%, transparent)`;
+        : `rgb(from ${colours[token]} r g b / calc(alpha * ${opacity}))`;
   });
   return { density: createDensity(), fonts: createFonts(), ink };
 });
