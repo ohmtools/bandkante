@@ -22,8 +22,12 @@ export interface CrystalState
   /** Donors below W_L and acceptors above W_V, eV; null: not there, or merged with the band */
   levels: { donor: number | null; acceptor: number | null };
   light: LitPart | null;
+  /** Pairs beyond equilibrium at x in cm, 0 at both contacts, cm⁻³ */
+  excess(x: number): number;
   /** Greatest excess, cm⁻³ */
   excessMax: number;
+  /** Length within which the excess decays, cm */
+  L: number;
   /** Mobility that carries the excess, cm²/Vs: its sign says where it drifts */
   ambipolar: number;
 }
