@@ -194,8 +194,8 @@ test("The tunnel diode conducts in reverse, too: the bands overlap without a vol
   test.fail(!!process.env.OLD, "it had no tunnel current in reverse");
   await app.open(junction(...TUNNEL, "U=-0.1"));
   await app.effect("Zener-Effekt");
-  // Slope e · 5 A/cm² / 0.1 V through the origin (notes p. 174)
-  await expect(app.computed("Stromdichte")).toHaveText("−13,6 A/cm²");
+  // Slope e · 5 A/cm² / 0.1 V through the origin (notes p. 174), less the bulk resistance
+  await expect(app.computed("Stromdichte")).toHaveText("−13,0 A/cm²");
 });
 
 test("The tunnel diode has no breakdown voltage to go to: it conducts from 0 V on", async ({

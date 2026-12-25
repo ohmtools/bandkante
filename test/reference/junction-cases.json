@@ -135,7 +135,7 @@
     },
     {
       "name": "photodiode | solar, before",
-      "given": { "light": 0.6, "U": -4.41633e-63 },
+      "given": { "light": 0.6, "U": 0 },
       "expected": {
         "case": "photodiode",
         "hints": ["reverseGen", "asymmetric"],
@@ -145,11 +145,31 @@
     },
     {
       "name": "photodiode | solar, behind",
-      "given": { "light": 0.6, "U": -4.42517e-63 },
+      "given": { "light": 0.6, "U": 0.001 },
       "expected": {
-        "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric"],
-        "card": ["reverseGen", "asymmetric"]
+        "case": "solar",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "solar | beyond the open-circuit voltage, before",
+      "given": { "light": 0.6, "U": 0.490283 },
+      "expected": {
+        "case": "solar",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "solar | beyond the open-circuit voltage, behind",
+      "given": { "light": 0.6, "U": 0.500188 },
+      "expected": {
+        "case": "strong",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
       },
       "tolerance": 0
     },
