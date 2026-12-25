@@ -19,35 +19,38 @@ export function Dimensions(props: { regions: Regions }) {
   const gapBefore = (i: number) =>
     Math.max(0, (spans()[i]?.u0 ?? 1) - (spans()[i - 1]?.u1 ?? 0));
   return (
-    <div class="bench-dimensions @container relative isolate flex items-end font-mono text-xs">
-      <For each={present()}>
-        {(dimension, i) => {
-          const from = () => spans()[i()].u0;
-          const width = () => spans()[i()].u1 - from();
-          return (
-            <>
-              <span
-                class={[
-                  "absolute top-1.5 h-px",
-                  dimension.isStrong ? "bg-foreground" : "bg-ring",
-                ]}
-                style={{
-                  left: `${100 * from()}%`,
-                  width: `${100 * width()}%`,
-                }}
-              />
-              <span style={{ flex: `${100 * gapBefore(i())} 1 0` }} />
-              <span
-                class="flex min-w-max items-center justify-center gap-1.5 px-0.5 whitespace-nowrap"
-                style={{ flex: `${100 * width()} 1 0` }}
-              >
-                <Value of={dimension} />
-              </span>
-            </>
-          );
-        }}
-      </For>
-      <span style={{ flex: `${100 * gapBefore(present().length)} 1 0` }} />
+    <div class="bench-dimensions @container isolate">
+      {/* An item of a grid lays out the whole grid: this one keeps new values to itself. */}
+      <div class="relative flex h-full items-end font-mono text-xs contain-size contain-layout">
+        <For each={present()}>
+          {(dimension, i) => {
+            const from = () => spans()[i()].u0;
+            const width = () => spans()[i()].u1 - from();
+            return (
+              <>
+                <span
+                  class={[
+                    "absolute top-1.5 h-px",
+                    dimension.isStrong ? "bg-foreground" : "bg-ring",
+                  ]}
+                  style={{
+                    left: `${100 * from()}%`,
+                    width: `${100 * width()}%`,
+                  }}
+                />
+                <span style={{ flex: `${100 * gapBefore(i())} 1 0` }} />
+                <span
+                  class="flex min-w-max items-center justify-center gap-1.5 px-0.5 whitespace-nowrap"
+                  style={{ flex: `${100 * width()} 1 0` }}
+                >
+                  <Value of={dimension} />
+                </span>
+              </>
+            );
+          }}
+        </For>
+        <span style={{ flex: `${100 * gapBefore(present().length)} 1 0` }} />
+      </div>
     </div>
   );
 }

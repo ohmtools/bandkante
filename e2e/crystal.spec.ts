@@ -112,7 +112,7 @@ test("the lenses show bands and densities", async ({ app, page }) => {
   if (app.phone) await app.press(app.button(/^Linse: /));
   const names = ["Bänder", "Dichten"];
   if (app.phone)
-    await expect(page.getByRole("dialog").getByRole("listitem")).toHaveText(
+    await expect(page.getByRole("menu").getByRole("menuitemradio")).toHaveText(
       names,
     );
   else

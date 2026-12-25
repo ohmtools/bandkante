@@ -24,7 +24,10 @@ export function followPointer(options: {
   return {
     onPointerDown(event: Press) {
       const { currentTarget: element, pointerId } = event;
-      if (event.button !== 0 || element.hasPointerCapture(leading)) return;
+      if (event.button !== 0) return;
+      // WebKit captures a finger before it says so, and the next one has the same id.
+      const isOther = pointerId !== leading;
+      if (isOther && element.hasPointerCapture(leading)) return;
       leading = pointerId;
       element.setPointerCapture(pointerId);
       // What had the focus gives it up before the value changes, a field among them.

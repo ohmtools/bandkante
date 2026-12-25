@@ -31,7 +31,8 @@ export function Control(props: {
     <div class="@container isolate min-w-0">
       <div
         class={[
-          "flex h-6 items-center gap-x-1.5 text-sm",
+          // A new value lays out this line and not the bench.
+          "flex h-6 items-center gap-x-1.5 text-sm contain-size contain-layout",
           // The value stands in the last line, the name above it only if both fit into one.
           props.isCentred &&
             "flex-wrap-reverse content-end justify-center [clip-path:inset(-4px)]",

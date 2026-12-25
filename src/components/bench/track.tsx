@@ -67,7 +67,10 @@ export function Track(
   return (
     <div
       data-track=""
-      class={["relative", props.isVertical ? "h-full w-7" : "h-7 w-full"]}
+      class={[
+        "relative contain-size contain-layout",
+        props.isVertical ? "h-full w-7" : "h-7 w-full",
+      ]}
     >
       <div
         {...slider.attributes}

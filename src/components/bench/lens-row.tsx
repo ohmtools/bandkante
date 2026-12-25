@@ -1,5 +1,5 @@
 import { ChevronDown } from "@lucide/solid";
-import { createSignal, For, onSettled } from "solid-js";
+import { createMemo, createSignal, For, onSettled } from "solid-js";
 
 import {
   PopupChoice,
@@ -43,7 +43,7 @@ function noteOf(state: State, lens: Lens): TextKey | undefined {
 export function LensRow() {
   const app = useApp();
   const lenses: readonly Lens[] = LENSES[useSimulation()];
-  const note = () => noteOf(app.numbers(), app.lens());
+  const note = createMemo(() => noteOf(app.numbers(), app.lens()));
   const [isOpen, setOpen] = createSignal(false);
   let row!: HTMLDivElement;
   let tabs!: HTMLDivElement;

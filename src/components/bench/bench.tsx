@@ -13,7 +13,7 @@ import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
 import { Badges } from "./badges";
-import { BENCHES } from "./benches";
+import { BENCHES, type Regions } from "./benches";
 import { Dimensions } from "./dimensions";
 import { keepSwipesOffHandles } from "./edge";
 import { Handles } from "./handles";
@@ -48,6 +48,10 @@ export default function Bench() {
   );
 }
 
+/** A process counts anew at every frame, but few move an edge by what one can see. */
+const looksSame = (some: Regions, others: Regions) =>
+  some.every(({ u1 }, i) => Math.abs(u1 - others[i].u1) < 2e-4);
+
 function BenchOfOne() {
   const app = useApp();
   const { sources } = BENCHES[useSimulation()];
@@ -55,7 +59,9 @@ function BenchOfOne() {
   const step = createBenchStep();
   const stepOfDesign = createStep();
   const isBehindButton = () => step() === "narrow" || step() === "short";
-  const regions = createMemo(() => placesOf(app.moment()).regions);
+  const regions = createMemo(() => placesOf(app.moment()).regions, {
+    equals: looksSame,
+  });
   let bench!: HTMLDivElement;
 
   // Each of these is there once. It changes its place with the step, and keeps its text, its focus and its popups.
