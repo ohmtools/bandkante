@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULTS } from "~/lib/constants";
+import type { State } from "~/lib/device";
+import { DEVICES } from "~/lib/devices";
+import { INITIAL } from "~/lib/parameters";
+import type { SettingsOf, Simulation } from "~/lib/settings";
+
+import { expectClose, reference } from "../../../test/reference";
+import { flowsOf, noteOf, shiftOf } from "./flows";
+import { dots, dotScale, groupsOf } from "./standing";
+
+const solved = <S extends Simulation>(
+  simulation: S,
+  given: Partial<SettingsOf[S]> = {},
+) => DEVICES[simulation].solve({ ...INITIAL[simulation], ...given }, DEFAULTS);
+
+interface Expected {
+  standing: Record<string, number>;
+  passing: Record<string, { count: number; rate: number }>;
+  drift?: { electrons: number; holes: number };
+  shift?: number;
+  note?: { kind: string; share: number };
+}
+const { cases, dots: densities } = reference<
+  { sim: Simulation; metal?: 1 },
+  Expected
+>("time-particles");
+
+describe("how many carriers stand and pass", () => {
+  it.each(cases)("$name", ({ given, expected, tolerance }) => {
+    const { sim, metal, ...rest } = given;
+    const state = solved(sim, {
+      ...rest,
+      ...(metal && { metal: true }),
+    }) as State;
+
+    const groups = groupsOf(state).filter(({ count }) => count > 0);
+    const standing = groups.map(({ name, count }) => [name, count] as const);
+    expect(Object.fromEntries(standing)).toEqual(
+      expect.objectContaining(
+        Object.fromEntries(
+          Object.keys(expected.standing).map((name) => [
+            name,
+            expect.any(Number),
+          ]),
+        ),
+      ),
+    );
+    expect(standing).toHaveLength(Object.keys(expected.standing).length);
+    expectClose(Object.fromEntries(standing), expected.standing, tolerance!);
+
+    const flows = flowsOf(state).filter(({ count }) => count >= 0.01);
+    const passing = Object.fromEntries(
+      flows.map(({ name, count, rate }) => [name, { count, rate }]),
+    );
+    expect(Object.keys(passing).toSorted()).toEqual(
+      Object.keys(expected.passing).toSorted(),
+    );
+    expectClose(passing, expected.passing, tolerance!);
+
+    if (state.simulation === "crystal") {
+      const [electrons, holes] = groupsOf(state).map(({ drift }) => drift);
+      expectClose({ electrons, holes }, expected.drift, tolerance!, 1e-9);
+      if (expected.shift !== undefined)
+        expectClose(shiftOf(state), expected.shift, tolerance!);
+    }
+    if (state.simulation === "bipolar") {
+      if (expected.note) expectClose(noteOf(state), expected.note, tolerance!);
+      else expect(noteOf(state)).toBeNull();
+    }
+  });
+
+  it.each(densities as { density: number; area: number; count: number }[])(
+    "$density cm⁻³ on $area are $count",
+    ({ density, area, count }) =>
+      expect(dots(density, area)).toBeCloseTo(count, 6),
+  );
+});
