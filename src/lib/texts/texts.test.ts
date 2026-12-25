@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULTS } from "~/lib/constants";
+import type { Device } from "~/lib/device";
+import { DEVICES } from "~/lib/devices";
 import type { Both } from "~/lib/language";
-import { INITIAL, SIMULATIONS } from "~/lib/parameters";
+import { allowed } from "~/lib/limits";
+import {
+  entryOf,
+  INITIAL,
+  parametersOf,
+  type Settings,
+  SIMULATIONS,
+} from "~/lib/parameters";
+import { chance } from "~/lib/particles/random";
+import { valueAt } from "~/lib/scales";
+import type { Simulation } from "~/lib/settings";
 
 import { de } from "./de";
 import { EFFECTS, textOf } from "./effects";
@@ -27,9 +40,44 @@ describe("the texts", () => {
     }
     for (const text of bothIn(EFFECTS)) expect(text.de && text.en).toBeTruthy();
   });
+
+  it("are all shown somewhere", () => {
+    const sources = import.meta.glob<string>(
+      ["/src/**/*.{ts,tsx}", "!/src/lib/texts/{de,en}.ts", "!/src/**/*.test.*"],
+      { query: "?raw", import: "default", eager: true },
+    );
+    const code = Object.values(sources).join("\n");
+    const isNamed = (key: string) =>
+      code.includes(`"${key}"`) ||
+      code.includes(`\`${key.replace(/\..*/, "")}.\${`);
+    expect(Object.keys(de).filter((key) => !isNamed(key))).toEqual([]);
+  });
 });
 
 describe("the effects", () => {
+  it.each(SIMULATIONS)("are all that a device can show: %s", (simulation) => {
+    const device = DEVICES[simulation] as Device<Simulation>;
+    const names = parametersOf(simulation);
+    for (let turn = 0; turn < 400; turn++) {
+      // From all over the sliders
+      const wished = names.reduce<Settings>((settings, name, i) => {
+        const share = chance(1, turn, i);
+        const { choices } = entryOf(simulation, name);
+        const value =
+          choices instanceof Array
+            ? choices[Math.floor(share * choices.length)]
+            : choices
+              ? share < 0.5
+              : valueAt(simulation, name, share, settings, DEFAULTS);
+        return { ...settings, [name]: value };
+      }, INITIAL[simulation]);
+      const settings = allowed(simulation, wished, DEFAULTS);
+      const state = device.solve(settings, DEFAULTS);
+      for (const key of [state.case, ...device.hints(state)])
+        expect(EFFECTS[simulation], key).toHaveProperty(key);
+    }
+  });
+
   it("speak of holes where they are in the place of the electrons", () => {
     const { freezeout } = EFFECTS.crystal;
     const crystal = INITIAL.crystal;
