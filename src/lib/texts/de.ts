@@ -267,6 +267,7 @@ export const de = {
   enterValue: "{{ name }}: {{ value }}, Wert eingeben",
   range: "Bereich {{ min }} bis {{ max }}",
   rangeWithNone: "„ohne“ (0) oder {{ min }} bis {{ max }}",
+  outOfRange: "Außerhalb des Bereichs, nicht übernommen.",
   perDot: "1 Punkt ≙ {{ value }} {{ carriers }}",
   electronsPer: "Elektronen/cm³",
   holesPer: "Löcher/cm³",

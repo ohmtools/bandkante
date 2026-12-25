@@ -264,6 +264,7 @@ export const en: Record<keyof typeof de, string> = {
   enterValue: "{{ name }}: {{ value }}, enter value",
   range: "Range {{ min }} to {{ max }}",
   rangeWithNone: "“none” (0) or {{ min }} to {{ max }}",
+  outOfRange: "Out of range, not applied.",
   perDot: "1 dot ≙ {{ value }} {{ carriers }}",
   electronsPer: "electrons/cm³",
   holesPer: "holes/cm³",

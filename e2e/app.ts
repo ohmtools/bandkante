@@ -80,7 +80,9 @@ export class App {
         .last()
         .getByRole("listitem")
         .getByRole("button", { name, exact: true });
-    return this.page.getByRole("menuitem", { name, exact: true });
+    return this.page
+      .getByRole("menuitem", { name, exact: true })
+      .or(this.page.getByRole("menuitemradio", { name, exact: true }));
   }
 
   async pick(menu: string | RegExp, name: string | RegExp) {
@@ -166,7 +168,10 @@ export const test = base.extend<{
   failOnErrors: [
     async ({ context, expectedErrors }, provide) => {
       const errors: string[] = [];
-      context.on("weberror", (error) => errors.push(String(error.error())));
+      context.on("weberror", (error) => {
+        const message = String(error.error());
+        if (!expectedErrors.test(message)) errors.push(message);
+      });
       context.on("console", (message) => {
         if (message.type() === "error" && !expectedErrors.test(message.text()))
           errors.push(message.text());
