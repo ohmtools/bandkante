@@ -93,7 +93,7 @@ export function LensRow() {
             class="h-8 @[31rem]/picker:hidden"
           >
             {text(LENS_NAMES[app.lens()])}
-            <ChevronDown />
+            <ChevronDown class="text-muted-foreground" />
           </Button>
         )}
       >

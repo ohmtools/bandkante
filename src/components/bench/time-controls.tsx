@@ -78,7 +78,7 @@ export function TimeControls() {
                 </span>
               )}
             </Show>
-            <ChevronDown class="@max-[22rem]/bar:hidden" />
+            <ChevronDown class="text-muted-foreground @max-[22rem]/bar:hidden" />
           </Button>
         )}
       >

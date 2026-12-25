@@ -71,7 +71,7 @@ export function ValueField(props: {
             // The press of Enter that closed the field
             if (event.repeat) event.preventDefault();
           }}
-          class="relative h-6 shrink-0 cursor-text rounded-sm border bg-muted px-[7px] font-mono text-xs font-medium whitespace-nowrap outline-none before:absolute before:-inset-2.5 before:-z-1 hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          class="relative h-6 shrink-0 cursor-text rounded-sm border bg-muted px-[7px] font-mono text-xs font-medium whitespace-nowrap text-foreground outline-none before:absolute before:-inset-2.5 before:-z-1 hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {props.written}
         </button>
@@ -111,10 +111,10 @@ export function ValueField(props: {
           popover="manual"
           class="typed-range w-56 rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs text-muted-foreground shadow-md"
         >
-          {props.range}
+          {props.range}{" "}
           <Show when={mistake()}>
             {(mistake) => (
-              <span class="block text-destructive"> {text(mistake())}</span>
+              <span class="block text-destructive">{text(mistake())}</span>
             )}
           </Show>
         </span>

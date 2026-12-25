@@ -1,4 +1,4 @@
-import { ChevronDown, Lightbulb } from "@lucide/solid";
+import { ChevronDown, Lamp } from "@lucide/solid";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 
@@ -50,6 +50,8 @@ export function Head(props: { gate?: JSX.Element }) {
               swatch={dopes(control)}
               isIdle={!isThere(control.parameter, values())}
               title={control.title && TITLES[control.title]}
+              // The light is a share, not a flux.
+              hasSymbol={control.title !== "lamp"}
             />
           </>
         )}
@@ -66,7 +68,7 @@ const TitleButton = (props: ComponentProps<"button">) => (
   />
 );
 
-function Lamp() {
+function Light() {
   const app = useApp();
   const material = () => (app.settings() as Values).material as Material;
   const isDirect = () => ["GaAs", "GaN", "AlN"].includes(material());
@@ -87,7 +89,7 @@ function Lamp() {
           {...trigger}
           aria-label={`${text("light")}, ${text("photonEnergy")}`}
         >
-          <Lightbulb />
+          <Lamp />
           <span class="contents @max-[8.5rem]:hidden">
             {text("light")}
             <ChevronDown class="text-muted-foreground" />
@@ -135,4 +137,4 @@ function Contact() {
   );
 }
 
-const TITLES = { lamp: Lamp, contact: Contact };
+const TITLES = { lamp: Light, contact: Contact };

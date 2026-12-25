@@ -18,6 +18,8 @@ export function Control(props: {
   /** Nothing to set: only the title is left. */
   isIdle?: boolean;
   isCentred?: boolean;
+  /** Default true */
+  hasSymbol?: boolean;
 }) {
   const shown = createParameter(() => props.parameter);
   return (
@@ -67,12 +69,14 @@ export function Control(props: {
         </Switch>
         <Show when={!props.isIdle}>
           <span class="flex shrink-0 items-center gap-1.5">
-            <span
-              class={props.swatch && "hidden @[9.5rem]:inline"}
-              aria-hidden="true"
-            >
-              <Tex tex={shown.symbol()} />
-            </span>
+            <Show when={props.hasSymbol !== false}>
+              <span
+                class={props.swatch && "hidden @[9.5rem]:inline"}
+                aria-hidden="true"
+              >
+                <Tex tex={shown.symbol()} />
+              </span>
+            </Show>
             <ParameterField parameter={props.parameter} />
           </span>
         </Show>

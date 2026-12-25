@@ -33,15 +33,23 @@ const Tile = (
     value: string;
     label: string;
     name: string;
+    isNumber?: boolean;
   },
 ) => (
   <button
     type="button"
-    {...omit(props, "value", "label", "name")}
+    {...omit(props, "value", "label", "name", "isNumber")}
     aria-label={props.name}
     class="flex min-h-14 min-w-21 cursor-pointer flex-col items-center justify-center rounded-md border px-1 outline-none hover:bg-accent focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
   >
-    <span class="text-sm leading-tight font-medium">{props.value}</span>
+    <span
+      class={[
+        "text-sm leading-tight font-medium",
+        props.isNumber && "font-mono",
+      ]}
+    >
+      {props.value}
+    </span>
     <span class="text-xs text-muted-foreground">{props.label}</span>
   </button>
 );
@@ -110,6 +118,7 @@ function SliderTile(props: {
         <Tile
           {...trigger}
           value={shown.written()}
+          isNumber={/^\d/.test(shown.written())}
           label={text(props.label)}
           name={`${shown.written()} ${props.name}`}
         />

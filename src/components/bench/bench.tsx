@@ -59,7 +59,9 @@ function BenchOfOne() {
   let bench!: HTMLDivElement;
 
   // Each of these is there once. It changes its place with the step, and keeps its text, its focus and its popups.
-  const gate = hasGate && <Source parameter="UGS" hasSigns={false} />;
+  const gate = hasGate && (
+    <Source parameter="UGS" hasSigns={isBehindButton()} />
+  );
   const environment = (
     <div
       data-setup=""
@@ -76,13 +78,9 @@ function BenchOfOne() {
   const [isSetupOpen, setSetupOpen] = createSignal(false);
   let setupButton: HTMLButtonElement | undefined;
   keepFocus(step, {
+    isBehindButton,
+    onMoved: setSetupOpen,
     onLost: () => setupButton?.focus(),
-    /** What is open in the setup takes its button along. */
-    onMoved: (wasInUse) => setSetupOpen(isBehindButton() && wasInUse),
-    isInUse: () =>
-      document.querySelector(
-        "[data-setup] :is([aria-expanded=true], input)",
-      ) !== null,
   });
 
   keepSwipesOffHandles();

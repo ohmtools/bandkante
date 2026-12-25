@@ -1,24 +1,16 @@
 import { Show } from "solid-js";
 
 import { trimmed } from "~/lib/numbers";
-import { writtenParameter } from "~/lib/scales";
-import { useApp } from "~/state/app";
-import { language } from "~/state/language";
 
 import { createParameter, ParameterField, ParameterTrack } from "./parameter";
-import { useSimulation } from "./simulation";
 
 /** 0 °C in K */
 const ICE = 273.15;
 
 /** The temperature: a line with its track, or a tube that stands beside the device */
 export function Thermometer(props: { isVertical: boolean }) {
-  const app = useApp();
-  const simulation = useSimulation();
   const T = createParameter(() => "T");
   const celsius = () => `${trimmed(Math.round(T.value() - ICE), 4)} °C`;
-  const end = (value: number) =>
-    writtenParameter(simulation, "T", value, app.settings(), language());
   return (
     <div
       class={[
@@ -61,10 +53,10 @@ export function Thermometer(props: { isVertical: boolean }) {
         <Show when={props.isVertical}>
           <span
             aria-hidden="true"
-            class="absolute inset-y-0 left-[calc(50%+0.875rem)] flex flex-col justify-between font-mono text-xs whitespace-nowrap"
+            class="absolute inset-y-0 left-[calc(50%+0.875rem)] flex flex-col justify-between font-mono text-xs whitespace-nowrap text-muted-foreground"
           >
-            <span>{end(T.scale().max)}</span>
-            <span>{end(T.scale().min)}</span>
+            <span>{trimmed(T.scale().max)}</span>
+            <span>{trimmed(T.scale().min)}</span>
           </span>
         </Show>
       </div>

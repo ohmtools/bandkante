@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { createUniqueId, Show } from "solid-js";
 
 import { IconButton } from "~/components/ohmtools/icon-button";
+import { Switch } from "~/components/ui/switch";
 import { inUnit, trimmed, withUnit, writtenTempo } from "~/lib/numbers";
 import { factorOf } from "~/lib/quantities";
 import type { Scale } from "~/lib/scales";
@@ -68,14 +69,16 @@ export function Tempo() {
           write={writtenTempo}
           factor={1}
         >
-          <p>
-            {text("oneSecondHere", {
-              real: aboutTime(1 / tempo.now().slow),
-            })}
-          </p>
-          <Show when={process() > 0}>
-            <p>{text("processTakes", { time: aboutTime(process()) })}</p>
-          </Show>
+          <div class="flex flex-wrap justify-between gap-x-4">
+            <p>
+              {text("oneSecondHere", {
+                real: aboutTime(1 / tempo.now().slow),
+              })}
+            </p>
+            <Show when={process() > 0}>
+              <p>{text("processTakes", { time: aboutTime(process()) })}</p>
+            </Show>
+          </div>
         </Part>
         <Part
           name={text("stepSize")}
@@ -113,15 +116,10 @@ export function Tempo() {
           </p>
         </Part>
         <label for={auto} class="flex min-w-46 flex-1 items-start gap-2">
-          <input
+          <Switch
             id={auto}
-            type="checkbox"
-            role="switch"
-            class="mt-0.5 size-4 accent-foreground"
             checked={tempo.now().auto}
-            onChange={(event) =>
-              tempo.set({ ...tempo.now(), auto: event.currentTarget.checked })
-            }
+            onCheckedChange={(auto) => tempo.set({ ...tempo.now(), auto })}
           />
           <span class="text-sm font-medium">
             {text("autoAdjust")}

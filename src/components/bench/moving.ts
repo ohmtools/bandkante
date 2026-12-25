@@ -7,12 +7,15 @@ let areMoving = false;
 /** While parts of the bench change their place in the document, a field loses the focus, which it gets back. */
 export const isMoving = () => areMoving;
 
+const IN_USE = "[data-setup] :is([aria-expanded=true], input)";
+
 /** Another step moves parts of the bench: what had the focus has it again, else `onLost` finds a place for it. */
 export function keepFocus(
   step: Accessor<unknown>,
-  options: {
-    isInUse: () => boolean;
-    onMoved: (wasInUse: boolean) => void;
+  setup: {
+    isBehindButton: Accessor<boolean>;
+    /** It goes behind its button, or comes back. */
+    onMoved: (isInUse: boolean) => void;
     onLost: () => void;
   },
 ) {
@@ -22,18 +25,20 @@ export function keepFocus(
       areMoving = true;
       return {
         focused: document.activeElement as HTMLElement | null,
-        wasInUse: options.isInUse(),
+        isInUse: document.querySelector(IN_USE) !== null,
+        isBehindButton: setup.isBehindButton(),
       };
     },
-    ({ focused, wasInUse }, before) => {
+    ({ focused, isInUse, isBehindButton }, before) => {
       areMoving = false;
       if (!before) return;
-      options.onMoved(wasInUse);
+      if (isBehindButton !== before.isBehindButton)
+        setup.onMoved(isBehindButton && isInUse);
       if (!focused || focused === document.body) return;
       if (document.activeElement === focused) return;
       if (focused.isConnected && canHaveFocus(focused))
         focused.focus({ preventScroll: true });
-      else options.onLost();
+      else setup.onLost();
     },
   );
 }
