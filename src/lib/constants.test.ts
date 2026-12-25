@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { expectClose, reference } from "../../test/reference";
+import { warningsOf } from "./assumptions";
 import {
   changedOnly,
   type Constant,
+  type Constants,
   CONSTANT_GROUPS,
   CONSTANT_KINDS,
   CONSTANTS,
@@ -14,7 +16,20 @@ import {
   shownConstant,
   warningOf,
 } from "./constants";
+import { solved } from "./devices";
+import { limitOf } from "./limits";
 import { toTypeOver } from "./numbers";
+import {
+  entryOf,
+  INITIAL,
+  parametersOf,
+  type Patch,
+  type Settings,
+  settingsWith,
+  SIMULATIONS,
+} from "./parameters";
+import { valueAt } from "./scales";
+import type { Simulation } from "./settings";
 
 type Typed = { given: { key: Constant; text: string } };
 type FromElsewhere = { constants: Record<string, number> };
@@ -158,5 +173,107 @@ describe("the register", () => {
   it("nothing warns with the defaults", () => {
     for (const [key] of ENTRIES)
       expect(warningOf(key, DEFAULTS), key).toBeUndefined();
+  });
+});
+
+/** All numbers of a steady state by their path, without what it was computed from */
+function resultsOf(simulation: Simulation, from: Patch, constants: Constants) {
+  const state = solved(simulation, settingsWith(simulation, from), constants);
+  const { settings: _, constants: __, ...results } = state;
+  const numbers = new Map<string, number>();
+  const collect = (value: unknown, path: string) => {
+    if (typeof value === "number") numbers.set(path, value);
+    else if (typeof value === "object" && value !== null)
+      for (const [key, inner] of Object.entries(value))
+        collect(inner, `${path}.${key}`);
+  };
+  collect(results, simulation);
+  return numbers;
+}
+
+describe("in the simulations", () => {
+  const SEMICONDUCTORS = ["Si", "Ge", "GaAs", "GaN"] as const;
+  const SETTINGS: readonly (readonly [Simulation, Patch])[] = [
+    ...([...SEMICONDUCTORS, "AlN"] as const).flatMap((material) => [
+      ["crystal", { material, U: 20, light: 0.5, hnu: 3.5 }] as const,
+      ["crystal", { material, NA: 3e17, T: 200, U: 20 }] as const,
+    ]),
+    ...SEMICONDUCTORS.flatMap((material) => [
+      ["junction", { material, U: 0.3, light: 0.5, hnu: 3.5 }] as const,
+      ["junction", { material, U: -3, metal: true, T: 350 }] as const,
+    ]),
+    ["crystal", { material: "SiO2" }],
+    ["junction", { NA: 1e17, ND: 1e17, U: -8 }],
+    // Avalanche and Zener effect at once
+    ["junction", { NA: 5e17, ND: 5e17, U: -5 }],
+    ["junction", { NA: 5e18, ND: 5e18, U: -3 }],
+    ["junction", { NA: 1e20, ND: 1e20, U: 0.1 }],
+    ["bipolar", {}],
+    ["bipolar", { type: "pnp", NE: 1e19, T: 350 }],
+    ["mosfet", {}],
+    ["mosfet", { type: "pfet", T: 350, UBS: 1 }],
+    ["mosfet", { NK: 1e18, dox: 3e-7 }],
+  ];
+
+  const byDefault = SETTINGS.map(([sim, from]) =>
+    resultsOf(sim, from, DEFAULTS),
+  );
+
+  it("every constant changes some result and leaves all finite", () => {
+    const without: string[] = [];
+    const notFinite: string[] = [];
+    for (const [key, { group, value }] of ENTRIES) {
+      const other = value === 0 ? 0.1 : value * (value < 0 ? 0.7 : 1.3);
+      const constants = constantsWith({ [key]: other });
+      let hasChanged = false;
+      SETTINGS.forEach(([sim, from], i) => {
+        const results = resultsOf(sim, from, constants);
+        for (const [path, was] of byDefault[i]) {
+          const is = results.get(path);
+          hasChanged ||= is !== was;
+          if (Number.isFinite(was) && is !== undefined && !Number.isFinite(is))
+            notFinite.push(`${key}: ${path}`);
+        }
+      });
+      if (!hasChanged && group !== "limits" && group !== "detection")
+        without.push(key);
+    }
+    expect(notFinite).toEqual([]);
+    // It only changes the map.
+    expect(without).toEqual(["RV"]);
+  });
+
+  it("nothing warns with all sliders at the beginning, in the middle and at the end", () => {
+    for (const simulation of SIMULATIONS)
+      for (const share of [0, 0.5, 1]) {
+        const initial = INITIAL[simulation] as Settings;
+        const settings = Object.fromEntries(
+          parametersOf(simulation)
+            .filter((name) => entryOf(simulation, name).scale !== "choice")
+            .map((name) => [
+              name,
+              valueAt(simulation, name, share, initial, DEFAULTS),
+            ]),
+        );
+        // It acts on nothing but the cases of the crystal.
+        const changed = { thFreeze: 0.8 };
+        const all = settingsWith(simulation, settings as Patch);
+        expect(warningsOf(simulation, all, changed), simulation).toEqual([]);
+      }
+  });
+
+  it("what a constant at an end of its trust range forbids has a warning", () => {
+    let forbidden = 0;
+    for (const simulation of SIMULATIONS)
+      for (const [key, { trust }] of ENTRIES)
+        for (const end of trust) {
+          const changed = { [key]: end };
+          const settings = INITIAL[simulation];
+          if (!limitOf(simulation, settings, constantsWith(changed))) continue;
+          forbidden++;
+          const warnings = warningsOf(simulation, settings, changed);
+          expect(warnings, `${key} = ${end}`).not.toEqual([]);
+        }
+    expect(forbidden).toBeGreaterThan(0);
   });
 });
