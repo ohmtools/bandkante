@@ -1,0 +1,858 @@
+{
+  "crystal": [
+    {
+      "key": "bandsForm",
+      "title": {
+        "de": "Aus Niveaus werden Bänder",
+        "en": "From levels to bands"
+      },
+      "text": {
+        "de": "Einzelne Si-Atome haben scharfe 3s- und 3p-Niveaus. Nähern sich die Atome an, spalten die Niveaus auf und verschmelzen zu Bändern; dazwischen bleibt die Bandlücke W_g. Zieh den Atomabstand. (S. 24–25)",
+        "en": "Single Si atoms have sharp 3s and 3p levels. As the atoms approach, the levels split and merge into bands; the band gap W_g remains in between. Drag the atomic distance. (p. 24–25)"
+      },
+      "set": {},
+      "lens": "bands",
+      "atoms": true
+    },
+    {
+      "key": "classes",
+      "title": {
+        "de": "Metall, Halbleiter, Isolator",
+        "en": "Metal, semiconductor, insulator"
+      },
+      "text": {
+        "de": "Die Bandlücke entscheidet: Metalle haben keine, Halbleiter eine kleine, Isolatoren eine große (Grenze bei etwa 4 eV, Ausnahme AlN). Vergleiche die Materialien im Diagramm. (S. 27, Zusatz Bandlücke)",
+        "en": "The band gap decides: metals have none, semiconductors a small one, insulators a large one (limit at about 4 eV, exception AlN). Compare the materials in the chart. (p. 27, supplement band gap)"
+      },
+      "set": {},
+      "chart": "gaps"
+    },
+    {
+      "key": "bond",
+      "title": {
+        "de": "Bindungsmodell",
+        "en": "Bond model"
+      },
+      "text": {
+        "de": "Jedes Si-Atom ist an vier Nachbarn gebunden. Reicht die Wärme, verlässt ein Elektron seine Bindung: Es wird frei beweglich, und zurück bleibt ein Loch, das als positive Ladung wandert. Beide entstehen als Paar und blitzen im Bauelement auf. (S. 29, 32–33)",
+        "en": "Each Si atom is bonded to four neighbours. With enough heat an electron leaves its bond: it becomes mobile and leaves a hole behind that moves as a positive charge. Both are created as a pair and flash in the device. (p. 29, 32–33)"
+      },
+      "set": {
+        "material": "Si",
+        "ND": 0,
+        "NA": 0,
+        "T": 400
+      },
+      "lens": "bands"
+    },
+    {
+      "key": "dopants",
+      "title": {
+        "de": "Donator und Akzeptor",
+        "en": "Donor and acceptor"
+      },
+      "text": {
+        "de": "Ein Phosphoratom bringt ein Elektron mehr mit (Donator, +), ein Boratom eines weniger (Akzeptor, −). Im Gitter sind sie Ionen, im Bänderdiagramm Niveaus dicht an W_L bzw. W_V. (S. 45–48)",
+        "en": "A phosphorus atom brings one more electron (donor, +), a boron atom one fewer (acceptor, −). In the lattice they are ions, in the band diagram levels close to W_L and W_V. (p. 45–48)"
+      },
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0
+      },
+      "lens": "bands"
+    },
+    {
+      "key": "freezeout",
+      "effect": "K1.1",
+      "set": {
+        "material": "Si",
+        "ND": 1000000000000000.0,
+        "NA": 0,
+        "T": 50
+      },
+      "lens": "bands",
+      "chart": "densityT"
+    },
+    {
+      "key": "exhaustion",
+      "effect": "K1.2",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300
+      },
+      "chart": "densityT"
+    },
+    {
+      "key": "intrinsic",
+      "effect": "K1.3",
+      "set": {
+        "material": "Ge",
+        "ND": 10000000000000.0,
+        "NA": 0,
+        "T": 400
+      },
+      "lens": "bands",
+      "chart": "densityT"
+    },
+    {
+      "key": "minorities",
+      "effect": "K1.4",
+      "set": {
+        "material": "Si",
+        "ND": 1e18,
+        "NA": 0,
+        "T": 300
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "ptc",
+      "effect": "K1.5",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300
+      },
+      "chart": "sigmaT"
+    },
+    {
+      "key": "insulator",
+      "effect": "K1.6",
+      "set": {
+        "material": "SiO2",
+        "T": 300
+      },
+      "chart": "gaps"
+    },
+    {
+      "key": "fermiEdge",
+      "effect": "K1.7",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 80
+      },
+      "lens": "bands"
+    },
+    {
+      "key": "compensation",
+      "effect": "K1.8",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 1e16,
+        "T": 300
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "diffusionBox",
+      "title": {
+        "de": "Diffusion im Kastenmodell",
+        "en": "Diffusion in the box model"
+      },
+      "text": {
+        "de": "Wo viele Teilchen sind, wandern im Mittel mehr weg als hinzu: Ein Dichtegefälle treibt einen Diffusionsstrom. Elektronen und Löcher diffundieren in dieselbe Richtung, ihre Ströme haben entgegengesetztes Vorzeichen. Licht macht in der Mitte ein Gefälle. (S. 76–78)",
+        "en": "Where there are many particles, on average more leave than arrive: a density gradient drives a diffusion current. Electrons and holes diffuse the same way, their currents have opposite signs. Light creates a gradient in the middle. (p. 76–78)"
+      },
+      "set": {
+        "light": 0.3,
+        "U": 0,
+        "lamp": 0.5
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "ohm",
+      "effect": "K2.1",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300,
+        "U": 2,
+        "length": 0.03
+      },
+      "chart": "drift"
+    },
+    {
+      "key": "electronHole",
+      "effect": "K2.2",
+      "set": {
+        "material": "Si",
+        "U": 5,
+        "length": 0.03
+      },
+      "chart": "drift"
+    },
+    {
+      "key": "scattering",
+      "effect": "K2.3",
+      "set": {
+        "material": "Si",
+        "ND": 1e19,
+        "NA": 0,
+        "T": 100,
+        "U": 0
+      },
+      "chart": "mobility"
+    },
+    {
+      "key": "weakInjection",
+      "effect": "K2.4",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300,
+        "U": 0,
+        "light": 0.05,
+        "hnu": 1.5,
+        "tau0": 1e-8,
+        "length": 0.03,
+        "lamp": 0.5
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "strongInjection",
+      "effect": "K2.5",
+      "set": {
+        "material": "Si",
+        "ND": 10000000000000000,
+        "NA": 0,
+        "T": 300,
+        "U": 0,
+        "light": 0.5,
+        "hnu": 1.5,
+        "tau0": 1e-5,
+        "length": 0.03,
+        "lamp": 0.5
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "lifetime",
+      "effect": "K2.6",
+      "set": {
+        "material": "Si",
+        "light": 0.5,
+        "hnu": 1.5,
+        "tau0": 1e-7,
+        "U": 0
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "longSample",
+      "effect": "K2.7",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0.3,
+        "hnu": 1.5,
+        "tau0": 1e-8,
+        "length": 0.1,
+        "lamp": 0.5,
+        "U": 0
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "lightOff",
+      "effect": "K2.8",
+      "before": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0.3,
+        "hnu": 1.5,
+        "tau0": 1e-5,
+        "U": 0
+      },
+      "set": {
+        "light": 0
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "photonWeak",
+      "effect": "K2.9",
+      "set": {
+        "material": "Si",
+        "light": 0.5,
+        "hnu": 1,
+        "U": 0
+      },
+      "lens": "bands"
+    },
+    {
+      "key": "fieldLight",
+      "effect": "K2.10",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0.3,
+        "hnu": 1.5,
+        "U": 10,
+        "tau0": 1e-6,
+        "length": 0.03,
+        "lamp": 0.3
+      },
+      "lens": "densities"
+    }
+  ],
+  "junction": [
+    {
+      "key": "thoughtExperiment",
+      "title": {
+        "de": "Gedankenexperiment: p und n zusammenbringen",
+        "en": "Thought experiment: bringing p and n together"
+      },
+      "text": {
+        "de": "Bringt man ein p- und ein n-Gebiet zusammen, diffundieren Löcher nach rechts und Elektronen nach links und rekombinieren. Zurück bleiben die festen Ionen: Die Raumladungszone entsteht, ihr Feld hält die Diffusion auf. (S. 99–103)",
+        "en": "Bring a p and an n region together: holes diffuse to the right, electrons to the left, and they recombine. The fixed ions remain: the depletion zone forms, its field stops the diffusion. (p. 99–103)"
+      },
+      "set": {
+        "U": 0
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "driftDiffusion",
+      "title": {
+        "de": "Gleichgewicht von Diffusion und Drift",
+        "en": "Balance of diffusion and drift"
+      },
+      "text": {
+        "de": "Ohne Spannung heben sich je Trägerart Diffusion (über das Gefälle) und Drift (im Feld der RLZ) genau auf. Das Fermi-Niveau ist ortskonstant. (S. 113–115)",
+        "en": "Without voltage, diffusion (down the gradient) and drift (in the depletion field) cancel exactly for each carrier type. The Fermi level is constant in space. (p. 113–115)"
+      },
+      "set": {
+        "U": 0
+      },
+      "lens": "bands"
+    },
+    {
+      "key": "shortRegion",
+      "effect": "K3.1",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "Wn": 0.0005,
+        "Wp": 0.03,
+        "U": 0.3,
+        "tau0": 1e-5
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "asymmetric",
+      "effect": "K3.2",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": 0
+      },
+      "lens": "field"
+    },
+    {
+      "key": "ideal",
+      "effect": "K3.3",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": 0.35,
+        "metal": false
+      },
+      "chart": "iv"
+    },
+    {
+      "key": "reverse",
+      "effect": "K3.4",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": -5,
+        "metal": false,
+        "light": 0
+      },
+      "lens": "densities",
+      "chart": "iv"
+    },
+    {
+      "key": "avalanche",
+      "effect": "K3.5",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 1e17,
+        "U": -16,
+        "metal": false,
+        "light": 0
+      },
+      "chart": "iv"
+    },
+    {
+      "key": "tunnel",
+      "effect": "K3.6",
+      "set": {
+        "material": "Si",
+        "NA": 1e19,
+        "ND": 1e19,
+        "U": 0.1,
+        "metal": false,
+        "light": 0
+      },
+      "chart": "iv"
+    },
+    {
+      "key": "thermal",
+      "effect": "K3.7",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 1000000000000000.0,
+        "tau0": 1e-8,
+        "T": 450,
+        "U": -16,
+        "metal": false,
+        "light": 0
+      },
+      "chart": "iv"
+    },
+    {
+      "key": "vanish",
+      "effect": "K3.8",
+      "set": {
+        "material": "Ge",
+        "NA": 100000000000000.0,
+        "ND": 100000000000000.0,
+        "T": 450,
+        "U": 0,
+        "metal": false
+      },
+      "lens": "bands"
+    },
+    {
+      "key": "capForward",
+      "effect": "K3.9",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": 0.4,
+        "metal": false
+      },
+      "chart": "caps"
+    },
+    {
+      "key": "highFrequency",
+      "effect": "K3.10",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": 0.4,
+        "metal": false
+      },
+      "chart": "freq"
+    },
+    {
+      "key": "storage",
+      "effect": "K3.11",
+      "before": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": 0.6,
+        "tau0": 1e-5,
+        "metal": false,
+        "light": 0
+      },
+      "set": {
+        "U": -5
+      },
+      "lens": "densities",
+      "chart": "iv"
+    },
+    {
+      "key": "photodiode",
+      "effect": "K3.12",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": -2,
+        "light": 0.6,
+        "hnu": 1.5,
+        "lamp": 0.5,
+        "metal": false
+      },
+      "chart": "iv"
+    },
+    {
+      "key": "led",
+      "effect": "K3.13",
+      "set": {
+        "material": "GaAs",
+        "NA": 1e18,
+        "ND": 1e16,
+        "U": 1.3,
+        "metal": false,
+        "light": 0
+      }
+    },
+    {
+      "key": "schottky",
+      "effect": "K3.14",
+      "set": {
+        "material": "Si",
+        "ND": 1e16,
+        "U": 0.25,
+        "metal": true,
+        "light": 0
+      },
+      "chart": "iv"
+    },
+    {
+      "key": "measureUD",
+      "effect": "K3.15",
+      "set": {
+        "material": "Si",
+        "NA": 1e18,
+        "ND": 450000000000000,
+        "U": -3,
+        "metal": false
+      },
+      "chart": "invC2"
+    }
+  ],
+  "bipolar": [
+    {
+      "key": "structure",
+      "title": {
+        "de": "Aufbau und Zählpfeile",
+        "en": "Structure and reference arrows"
+      },
+      "text": {
+        "de": "Drei Gebiete: hoch dotierter Emitter, dünne Basis, schwach dotierter Kollektor. U_BE steuert, U_CE liefert die Energie; die Ströme I_E, I_B, I_C stehen auf den Drähten. (S. 183)",
+        "en": "Three regions: a highly doped emitter, a thin base, a lightly doped collector. U_BE controls, U_CE supplies the energy; the currents I_E, I_B, I_C sit on the wires. (p. 183)"
+      },
+      "set": {},
+      "lens": "bands"
+    },
+    {
+      "key": "parts",
+      "title": {
+        "de": "Stromanteile ①–④",
+        "en": "Current components ①–④"
+      },
+      "text": {
+        "de": "① Elektronen kommen vom Emitter bis zum Kollektor durch, ② Löcher diffundieren aus der Basis in den Emitter, ③ Elektronen rekombinieren in der Basis, ④ der Sperrstrom des BC-Übergangs. Die Linse „Ströme“ zeigt die Aufteilung. (S. 188)",
+        "en": "① electrons get from the emitter to the collector, ② holes diffuse from the base into the emitter, ③ electrons recombine in the base, ④ the reverse current of the BC junction. The lens “Currents” shows the split. (p. 188)"
+      },
+      "set": {},
+      "lens": "currents"
+    },
+    {
+      "key": "shortBase",
+      "effect": "K4.1",
+      "set": {
+        "WB": 0.0001,
+        "tau0": 1e-6,
+        "UBE": 0.65,
+        "UCE": 5
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "profileEnds",
+      "effect": "K4.2",
+      "set": {
+        "UBE": 0.65,
+        "UCE": 0.3
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "emitterDoping",
+      "effect": "K4.3",
+      "set": {
+        "NE": 1e17,
+        "NB": 1e17,
+        "UBE": 0.65,
+        "UCE": 5
+      },
+      "lens": "currents"
+    },
+    {
+      "key": "inverse",
+      "effect": "K4.4",
+      "set": {
+        "UBE": 0,
+        "UCE": -0.65
+      },
+      "lens": "densities"
+    },
+    {
+      "key": "earlyWeak",
+      "effect": "K4.5",
+      "set": {
+        "NB": 1e17,
+        "NC": 3000000000000000.0,
+        "UBE": 0.65,
+        "UCE": 5
+      },
+      "chart": "output"
+    },
+    {
+      "key": "lowCurrent",
+      "effect": "K4.6",
+      "set": {
+        "UBE": 0.4,
+        "UCE": 5
+      },
+      "chart": "betaIc"
+    },
+    {
+      "key": "baseLifetime",
+      "effect": "K4.7",
+      "set": {
+        "WB": 0.002,
+        "tau0": 1e-8,
+        "UBE": 0.7,
+        "UCE": 5
+      },
+      "lens": "currents"
+    },
+    {
+      "key": "temperature",
+      "effect": "K4.8",
+      "set": {
+        "T": 400,
+        "UBE": 0.65,
+        "UCE": 5
+      },
+      "chart": "transfer"
+    },
+    {
+      "key": "fastSlow",
+      "effect": "K4.9",
+      "set": {
+        "WB": 2e-5,
+        "UBE": 0.65,
+        "UCE": 5
+      },
+      "chart": "betaF"
+    },
+    {
+      "key": "pnp",
+      "effect": "K4.10",
+      "set": {
+        "type": "pnp",
+        "UBE": 0.65,
+        "UCE": 5
+      },
+      "lens": "currents"
+    },
+    {
+      "key": "avalanche",
+      "effect": "K4.11",
+      "set": {
+        "NB": 5e17,
+        "NC": 5e17,
+        "WB": 0.0001,
+        "UBE": 0.65,
+        "UCE": 6.3
+      },
+      "chart": "output"
+    }
+  ],
+  "mosfet": [
+    {
+      "key": "structure",
+      "title": {
+        "de": "Aufbau",
+        "en": "Structure"
+      },
+      "text": {
+        "de": "Zwei n⁺-Wannen (Source, Drain) im p-Substrat, darüber das dünne Oxid und das Gate. Kanallänge L und Oxiddicke d_ox bestimmen C_ox. (S. 263–264)",
+        "en": "Two n⁺ wells (source, drain) in the p substrate, above them the thin oxide and the gate. Channel length L and oxide thickness d_ox set C_ox. (p. 263–264)"
+      },
+      "set": {},
+      "lens": "cross"
+    },
+    {
+      "key": "capacitor",
+      "title": {
+        "de": "Gate, Oxid und Kanal als Kondensator",
+        "en": "Gate, oxide and channel as a capacitor"
+      },
+      "text": {
+        "de": "Gate und Kanal bilden einen Kondensator mit dem Oxid dazwischen: Je höher U_GS über U_th, desto mehr Elektronen sammeln sich im Kanal, Q_K = C′_ox·(U_GS − U_th). (S. 272)",
+        "en": "Gate and channel form a capacitor with the oxide in between: the higher U_GS above U_th, the more electrons gather in the channel, Q_K = C′_ox·(U_GS − U_th). (p. 272)"
+      },
+      "set": {
+        "UGS": 1.5,
+        "UDS": 0.1
+      },
+      "lens": "along"
+    },
+    {
+      "key": "surfaceStates",
+      "effect": "K5.1",
+      "set": {
+        "UGS": 0.2,
+        "UDS": 0,
+        "UBS": 0
+      },
+      "lens": "cross"
+    },
+    {
+      "key": "cutoff",
+      "effect": "K5.2",
+      "set": {
+        "UGS": 0.2,
+        "UDS": 1,
+        "UBS": 0
+      },
+      "chart": "transfer"
+    },
+    {
+      "key": "substrate",
+      "effect": "K5.3",
+      "set": {
+        "NA": 1e18,
+        "UGS": 2,
+        "UDS": 1
+      },
+      "lens": "cross"
+    },
+    {
+      "key": "oxide",
+      "effect": "K5.4",
+      "set": {
+        "dox": 2e-7,
+        "UGS": 2,
+        "UDS": 1
+      }
+    },
+    {
+      "key": "saturation",
+      "effect": "K5.5",
+      "set": {
+        "UGS": 1,
+        "UDS": 1,
+        "UBS": 0
+      },
+      "lens": "along"
+    },
+    {
+      "key": "shortChannel",
+      "effect": "K5.6",
+      "set": {
+        "L": 5e-6,
+        "UGS": 0.8,
+        "UDS": 1
+      },
+      "chart": "output"
+    },
+    {
+      "key": "bodyEffect",
+      "effect": "K5.7",
+      "set": {
+        "UBS": -2,
+        "UGS": 1,
+        "UDS": 1
+      },
+      "lens": "cross"
+    },
+    {
+      "key": "tempCross",
+      "effect": "K5.8",
+      "set": {
+        "UGS": 1.15,
+        "UDS": 1,
+        "T": 300
+      },
+      "chart": "transfer"
+    },
+    {
+      "key": "pfet",
+      "effect": "K5.9",
+      "set": {
+        "type": "pfet",
+        "UGS": 1,
+        "UDS": 1
+      }
+    },
+    {
+      "key": "depletionType",
+      "effect": "K5.10",
+      "set": {
+        "NK": 1e18,
+        "UGS": 0,
+        "UDS": 1
+      },
+      "chart": "transfer"
+    },
+    {
+      "key": "gateCaps",
+      "effect": "K5.11",
+      "set": {
+        "UGS": 1.5,
+        "UDS": 0.5
+      },
+      "chart": "gateCaps"
+    },
+    {
+      "key": "quasiFermi",
+      "effect": "K5.12",
+      "set": {
+        "UGS": 1,
+        "UDS": 0.5,
+        "cut": 0.9
+      },
+      "lens": "cross"
+    },
+    {
+      "key": "interface",
+      "effect": "K5.13",
+      "set": {
+        "UGS": 1,
+        "UDS": 0.3
+      }
+    },
+    {
+      "key": "vsBipolar",
+      "effect": "K5.14",
+      "set": {
+        "UGS": 1,
+        "UDS": 1
+      },
+      "chart": "transfer"
+    },
+    {
+      "key": "swapped",
+      "effect": "K5.15",
+      "set": {
+        "UGS": 1,
+        "UDS": -0.4,
+        "UBS": 0
+      },
+      "chart": "output"
+    }
+  ]
+}

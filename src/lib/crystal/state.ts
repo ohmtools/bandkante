@@ -1,0 +1,29 @@
+import type { DeviceState } from "~/lib/device";
+import type { LitPart } from "~/lib/light";
+import type { Layered } from "~/lib/profile";
+
+export type CrystalCase =
+  | "insulator"
+  | "compensation"
+  | "intrinsic"
+  | "freezeout"
+  | "exhaustion"
+  | "photonWeak"
+  | "fieldLight"
+  | "strongInjection"
+  | "weakInjection"
+  | "saturation"
+  | "ohm";
+
+export interface CrystalState
+  extends DeviceState<"crystal", CrystalCase>, Layered {
+  /** Share of the majority impurities that is ionised */
+  ionised: number;
+  /** Donors below W_L and acceptors above W_V, eV; null: not there, or merged with the band */
+  levels: { donor: number | null; acceptor: number | null };
+  light: LitPart | null;
+  /** Greatest excess, cm⁻³ */
+  excessMax: number;
+  /** Mobility that carries the excess, cm²/Vs: its sign says where it drifts */
+  ambipolar: number;
+}

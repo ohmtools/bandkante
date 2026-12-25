@@ -6,7 +6,7 @@ What the app is and how it ships: `README.md`. How the code is laid out:
 ## Rules
 
 - No physical constant stands as a number in an equation: all are in
-  `src/lib/constants.ts`.
+  `src/lib/data/constants.json`.
 - Symbols follow the lecture notes in texts, formulas and code: W for energies,
   U for voltages, E for the field strength.
 - Every axis of every chart names quantity, symbol and unit.

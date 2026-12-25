@@ -1,0 +1,1027 @@
+{
+  "factors": {
+    "K": 1,
+    "cm⁻³": 1,
+    "nm": 1e-7,
+    "µm": 0.0001,
+    "mm": 0.1,
+    "fs": 1e-15,
+    "ps": 1e-12,
+    "ns": 1e-9,
+    "µs": 1e-6,
+    "ms": 0.001,
+    "s": 1,
+    "µV": 1e-6,
+    "mV": 0.001,
+    "V": 1,
+    "%": 1,
+    "eV": 1,
+    "cm²/(V·s)": 1,
+    "cm²/s": 1,
+    "S/cm": 1,
+    "cm/s": 1,
+    "V/cm": 1,
+    "kV/cm": 1000,
+    "MV/cm": 1000000,
+    "A/cm²": 1,
+    "pA": 1e-12,
+    "nA": 1e-9,
+    "µA": 1e-6,
+    "mA": 0.001,
+    "A": 1,
+    "pF/cm²": 1e-12,
+    "nF/cm²": 1e-9,
+    "µF/cm²": 1e-6,
+    "mS/cm²": 0.001,
+    "S/cm²": 1,
+    "kS/cm²": 1000,
+    "Ω·cm²": 1,
+    "µS": 1e-6,
+    "mS": 0.001,
+    "S": 1,
+    "Hz": 1,
+    "kHz": 1000,
+    "MHz": 1000000,
+    "GHz": 1000000000,
+    "aF": 1e-18,
+    "fF": 1e-15,
+    "pF": 1e-12,
+    "√V": 1,
+    "A/V²": 1,
+    "1/V": 1
+  },
+  "quantities": {
+    "T": {
+      "kind": "parameter",
+      "tex": "T",
+      "text": "T",
+      "units": ["K"],
+      "de": "Temperatur",
+      "en": "Temperature"
+    },
+    "ND": {
+      "kind": "parameter",
+      "tex": "N_D",
+      "text": "N_D",
+      "units": ["cm⁻³"],
+      "de": "Donatoren",
+      "en": "Donors",
+      "mirrored": "NA"
+    },
+    "NA": {
+      "kind": "parameter",
+      "tex": "N_A",
+      "text": "N_A",
+      "units": ["cm⁻³"],
+      "de": "Akzeptoren",
+      "en": "Acceptors",
+      "mirrored": "ND"
+    },
+    "NE": {
+      "kind": "parameter",
+      "tex": "N_E",
+      "text": "N_E",
+      "units": ["cm⁻³"],
+      "de": "Dotierung des Emitters",
+      "en": "Emitter doping"
+    },
+    "NB": {
+      "kind": "parameter",
+      "tex": "N_B",
+      "text": "N_B",
+      "units": ["cm⁻³"],
+      "de": "Dotierung der Basis",
+      "en": "Base doping"
+    },
+    "NC": {
+      "kind": "parameter",
+      "tex": "N_C",
+      "text": "N_C",
+      "units": ["cm⁻³"],
+      "de": "Dotierung des Kollektors",
+      "en": "Collector doping"
+    },
+    "NK": {
+      "kind": "parameter",
+      "tex": "N_K",
+      "text": "N_K",
+      "units": ["cm⁻³"],
+      "de": "Kanaldotierung",
+      "en": "Channel doping"
+    },
+    "NSub": {
+      "kind": "parameter",
+      "tex": "N_A",
+      "text": "N_A",
+      "units": ["cm⁻³"],
+      "de": "Substratdotierung",
+      "en": "Substrate doping",
+      "mirrored": "NSubD"
+    },
+    "length": {
+      "kind": "parameter",
+      "tex": "l",
+      "text": "l",
+      "units": ["nm", "µm", "mm"],
+      "de": "Länge des Stabs",
+      "en": "Length of the bar"
+    },
+    "Wp": {
+      "kind": "parameter",
+      "tex": "W_p",
+      "text": "W_p",
+      "units": ["nm", "µm", "mm"],
+      "de": "Weite des p-Gebiets",
+      "en": "Width of the p region"
+    },
+    "Wn": {
+      "kind": "parameter",
+      "tex": "W_n",
+      "text": "W_n",
+      "units": ["nm", "µm", "mm"],
+      "de": "Weite des n-Gebiets",
+      "en": "Width of the n region"
+    },
+    "WE": {
+      "kind": "parameter",
+      "tex": "W_E",
+      "text": "W_E",
+      "units": ["nm", "µm", "mm"],
+      "de": "Weite des Emitters",
+      "en": "Emitter width"
+    },
+    "WB": {
+      "kind": "parameter",
+      "tex": "W_B",
+      "text": "W_B",
+      "units": ["nm", "µm", "mm"],
+      "de": "Weite der Basis",
+      "en": "Base width"
+    },
+    "WC": {
+      "kind": "parameter",
+      "tex": "W_C",
+      "text": "W_C",
+      "units": ["nm", "µm", "mm"],
+      "de": "Weite des Kollektors",
+      "en": "Collector width"
+    },
+    "L": {
+      "kind": "parameter",
+      "tex": "L",
+      "text": "L",
+      "units": ["nm", "µm", "mm"],
+      "de": "Kanallänge",
+      "en": "Channel length"
+    },
+    "dox": {
+      "kind": "parameter",
+      "tex": "d_{ox}",
+      "text": "d_ox",
+      "units": ["nm", "µm", "mm"],
+      "de": "Oxiddicke",
+      "en": "Oxide thickness"
+    },
+    "tau0": {
+      "kind": "parameter",
+      "tex": "\\tau_0",
+      "text": "τ₀",
+      "units": ["fs", "ps", "ns", "µs", "ms", "s"],
+      "de": "Lebensdauer (Rekombinationszentren)",
+      "en": "Lifetime (recombination centres)"
+    },
+    "U": {
+      "kind": "parameter",
+      "tex": "U",
+      "text": "U",
+      "units": ["µV", "mV", "V"],
+      "de": "Spannung",
+      "en": "Voltage"
+    },
+    "UBE": {
+      "kind": "parameter",
+      "tex": "U_{BE}",
+      "text": "U_BE",
+      "units": ["µV", "mV", "V"],
+      "de": "Basis-Emitter-Spannung",
+      "en": "Base-emitter voltage"
+    },
+    "UCE": {
+      "kind": "parameter",
+      "tex": "U_{CE}",
+      "text": "U_CE",
+      "units": ["µV", "mV", "V"],
+      "de": "Kollektor-Emitter-Spannung",
+      "en": "Collector-emitter voltage"
+    },
+    "UGS": {
+      "kind": "parameter",
+      "tex": "U_{GS}",
+      "text": "U_GS",
+      "units": ["µV", "mV", "V"],
+      "de": "Gate-Source-Spannung",
+      "en": "Gate-source voltage"
+    },
+    "UDS": {
+      "kind": "parameter",
+      "tex": "U_{DS}",
+      "text": "U_DS",
+      "units": ["µV", "mV", "V"],
+      "de": "Drain-Source-Spannung",
+      "en": "Drain-source voltage"
+    },
+    "UBS": {
+      "kind": "parameter",
+      "tex": "U_{BS}",
+      "text": "U_BS",
+      "units": ["µV", "mV", "V"],
+      "de": "Substrat-Source-Spannung",
+      "en": "Bulk-source voltage"
+    },
+    "light": {
+      "kind": "parameter",
+      "tex": "\\Phi",
+      "text": "Φ",
+      "units": ["%"],
+      "de": "Lichtstärke",
+      "en": "Light intensity"
+    },
+    "hnu": {
+      "kind": "parameter",
+      "tex": "h\\nu",
+      "text": "hν",
+      "units": ["eV"],
+      "de": "Photonenenergie",
+      "en": "Photon energy"
+    },
+    "UT": {
+      "kind": "computed",
+      "tex": "U_T",
+      "text": "U_T",
+      "units": ["µV", "mV", "V"],
+      "de": "Temperaturspannung",
+      "en": "Thermal voltage"
+    },
+    "ni": {
+      "kind": "computed",
+      "tex": "n_i",
+      "text": "n_i",
+      "units": ["cm⁻³"],
+      "de": "Eigenleitungsdichte",
+      "en": "Intrinsic density"
+    },
+    "n": {
+      "kind": "computed",
+      "tex": "n",
+      "text": "n",
+      "units": ["cm⁻³"],
+      "de": "Elektronendichte",
+      "en": "Electron density"
+    },
+    "p": {
+      "kind": "computed",
+      "tex": "p",
+      "text": "p",
+      "units": ["cm⁻³"],
+      "de": "Löcherdichte",
+      "en": "Hole density"
+    },
+    "n0": {
+      "kind": "computed",
+      "tex": "n_0",
+      "text": "n₀",
+      "units": ["cm⁻³"],
+      "de": "Elektronendichte im Gleichgewicht",
+      "en": "Electron density in equilibrium"
+    },
+    "p0": {
+      "kind": "computed",
+      "tex": "p_0",
+      "text": "p₀",
+      "units": ["cm⁻³"],
+      "de": "Löcherdichte im Gleichgewicht",
+      "en": "Hole density in equilibrium"
+    },
+    "mun": {
+      "kind": "computed",
+      "tex": "\\mu_n",
+      "text": "μ_n",
+      "units": ["cm²/(V·s)"],
+      "de": "Beweglichkeit der Elektronen",
+      "en": "Electron mobility",
+      "mirrored": "mup"
+    },
+    "mup": {
+      "kind": "computed",
+      "tex": "\\mu_p",
+      "text": "μ_p",
+      "units": ["cm²/(V·s)"],
+      "de": "Beweglichkeit der Löcher",
+      "en": "Hole mobility",
+      "mirrored": "mun"
+    },
+    "Dn": {
+      "kind": "computed",
+      "tex": "D_n",
+      "text": "D_n",
+      "units": ["cm²/s"],
+      "de": "Diffusionskonstante der Elektronen",
+      "en": "Electron diffusion constant",
+      "mirrored": "Dp"
+    },
+    "Dp": {
+      "kind": "computed",
+      "tex": "D_p",
+      "text": "D_p",
+      "units": ["cm²/s"],
+      "de": "Diffusionskonstante der Löcher",
+      "en": "Hole diffusion constant",
+      "mirrored": "Dn"
+    },
+    "tau": {
+      "kind": "computed",
+      "tex": "\\tau",
+      "text": "τ",
+      "units": ["fs", "ps", "ns", "µs", "ms", "s"],
+      "de": "Lebensdauer",
+      "en": "Lifetime"
+    },
+    "Ln": {
+      "kind": "computed",
+      "tex": "L_n",
+      "text": "L_n",
+      "units": ["nm", "µm", "mm"],
+      "de": "Diffusionslänge der Elektronen",
+      "en": "Electron diffusion length",
+      "mirrored": "Lp"
+    },
+    "Lp": {
+      "kind": "computed",
+      "tex": "L_p",
+      "text": "L_p",
+      "units": ["nm", "µm", "mm"],
+      "de": "Diffusionslänge der Löcher",
+      "en": "Hole diffusion length",
+      "mirrored": "Ln"
+    },
+    "sigma": {
+      "kind": "computed",
+      "tex": "\\sigma",
+      "text": "σ",
+      "units": ["S/cm"],
+      "de": "Leitfähigkeit",
+      "en": "Conductivity"
+    },
+    "vn": {
+      "kind": "computed",
+      "tex": "v_n",
+      "text": "v_n",
+      "units": ["cm/s"],
+      "de": "Driftgeschwindigkeit der Elektronen",
+      "en": "Electron drift velocity"
+    },
+    "vp": {
+      "kind": "computed",
+      "tex": "v_p",
+      "text": "v_p",
+      "units": ["cm/s"],
+      "de": "Driftgeschwindigkeit der Löcher",
+      "en": "Hole drift velocity"
+    },
+    "dnMean": {
+      "kind": "computed",
+      "tex": "\\overline{\\Delta n}",
+      "text": "Δn̄",
+      "units": ["cm⁻³"],
+      "de": "Mittlerer Überschuss durch Licht",
+      "en": "Mean excess from light"
+    },
+    "NDp": {
+      "kind": "computed",
+      "tex": "N_D^+",
+      "text": "N_D⁺",
+      "units": ["cm⁻³"],
+      "de": "Ionisierte Donatoren",
+      "en": "Ionised donors"
+    },
+    "NAm": {
+      "kind": "computed",
+      "tex": "N_A^-",
+      "text": "N_A⁻",
+      "units": ["cm⁻³"],
+      "de": "Ionisierte Akzeptoren",
+      "en": "Ionised acceptors"
+    },
+    "E": {
+      "kind": "computed",
+      "tex": "E",
+      "text": "E",
+      "units": ["V/cm", "kV/cm", "MV/cm"],
+      "de": "Feldstärke",
+      "en": "Field strength"
+    },
+    "j": {
+      "kind": "computed",
+      "tex": "j",
+      "text": "j",
+      "units": ["A/cm²"],
+      "de": "Stromdichte",
+      "en": "Current density"
+    },
+    "jE": {
+      "kind": "computed",
+      "tex": "j_E",
+      "text": "j_E",
+      "units": ["A/cm²"],
+      "de": "Emitterstromdichte",
+      "en": "Emitter current density"
+    },
+    "jB": {
+      "kind": "computed",
+      "tex": "j_B",
+      "text": "j_B",
+      "units": ["A/cm²"],
+      "de": "Basisstromdichte",
+      "en": "Base current density"
+    },
+    "jC": {
+      "kind": "computed",
+      "tex": "j_C",
+      "text": "j_C",
+      "units": ["A/cm²"],
+      "de": "Kollektorstromdichte",
+      "en": "Collector current density"
+    },
+    "ID": {
+      "kind": "computed",
+      "tex": "I_D",
+      "text": "I_D",
+      "units": ["pA", "nA", "µA", "mA", "A"],
+      "de": "Drainstrom je µm Weite",
+      "en": "Drain current per µm width"
+    },
+    "UD": {
+      "kind": "computed",
+      "tex": "U_D",
+      "text": "U_D",
+      "units": ["µV", "mV", "V"],
+      "de": "Diffusionsspannung",
+      "en": "Built-in voltage"
+    },
+    "barrier": {
+      "kind": "computed",
+      "tex": "U_D - U",
+      "text": "U_D − U",
+      "units": ["µV", "mV", "V"],
+      "de": "Barriere",
+      "en": "Barrier"
+    },
+    "w": {
+      "kind": "computed",
+      "tex": "w",
+      "text": "w",
+      "units": ["nm", "µm", "mm"],
+      "de": "Weite der RLZ",
+      "en": "Depletion width"
+    },
+    "wp": {
+      "kind": "computed",
+      "tex": "w_p",
+      "text": "w_p",
+      "units": ["nm", "µm", "mm"],
+      "de": "Anteil der RLZ im p-Gebiet",
+      "en": "Depletion share in the p region"
+    },
+    "wn": {
+      "kind": "computed",
+      "tex": "w_n",
+      "text": "w_n",
+      "units": ["nm", "µm", "mm"],
+      "de": "Anteil der RLZ im n-Gebiet",
+      "en": "Depletion share in the n region"
+    },
+    "wB": {
+      "kind": "computed",
+      "tex": "w_B",
+      "text": "w_B",
+      "units": ["nm", "µm", "mm"],
+      "de": "Neutrale Basisweite",
+      "en": "Neutral base width"
+    },
+    "Emax": {
+      "kind": "computed",
+      "tex": "|E|_{max}",
+      "text": "|E|max",
+      "units": ["V/cm", "kV/cm", "MV/cm"],
+      "de": "Größte Feldstärke",
+      "en": "Peak field strength"
+    },
+    "Cs": {
+      "kind": "computed",
+      "tex": "C'_s",
+      "text": "C′_s",
+      "units": ["pF/cm²", "nF/cm²", "µF/cm²"],
+      "de": "Sperrschichtkapazität je Fläche",
+      "en": "Junction capacitance per area"
+    },
+    "CD": {
+      "kind": "computed",
+      "tex": "C'_D",
+      "text": "C′_D",
+      "units": ["pF/cm²", "nF/cm²", "µF/cm²"],
+      "de": "Diffusionskapazität je Fläche",
+      "en": "Diffusion capacitance per area"
+    },
+    "gd": {
+      "kind": "computed",
+      "tex": "g'_d",
+      "text": "g′_d",
+      "units": ["mS/cm²", "S/cm²", "kS/cm²"],
+      "de": "Differentieller Leitwert je Fläche",
+      "en": "Differential conductance per area"
+    },
+    "rd": {
+      "kind": "computed",
+      "tex": "r'_d",
+      "text": "r′_d",
+      "units": ["Ω·cm²"],
+      "de": "Differentieller Widerstand mal Fläche",
+      "en": "Differential resistance times area"
+    },
+    "UBR": {
+      "kind": "computed",
+      "tex": "U_{BR}",
+      "text": "U_BR",
+      "units": ["µV", "mV", "V"],
+      "de": "Durchbruchspannung",
+      "en": "Breakdown voltage"
+    },
+    "lambda": {
+      "kind": "computed",
+      "tex": "\\lambda",
+      "text": "λ",
+      "units": ["nm", "µm", "mm"],
+      "de": "Wellenlänge",
+      "en": "Wavelength"
+    },
+    "B": {
+      "kind": "computed",
+      "tex": "B",
+      "text": "B",
+      "units": [""],
+      "de": "Stromverstärkung",
+      "en": "Current gain"
+    },
+    "gamma": {
+      "kind": "computed",
+      "tex": "\\gamma",
+      "text": "γ",
+      "units": [""],
+      "de": "Emitterwirkungsgrad",
+      "en": "Emitter efficiency"
+    },
+    "alphaT": {
+      "kind": "computed",
+      "tex": "\\alpha_T",
+      "text": "α_T",
+      "units": [""],
+      "de": "Transportfaktor",
+      "en": "Transport factor"
+    },
+    "gm": {
+      "kind": "computed",
+      "tex": "g_m",
+      "text": "g_m",
+      "units": ["µS", "mS", "S"],
+      "de": "Steilheit",
+      "en": "Transconductance"
+    },
+    "Uea": {
+      "kind": "computed",
+      "tex": "U_{ea}",
+      "text": "U_ea",
+      "units": ["µV", "mV", "V"],
+      "de": "Early-Spannung",
+      "en": "Early voltage"
+    },
+    "fT": {
+      "kind": "computed",
+      "tex": "f_T",
+      "text": "f_T",
+      "units": ["Hz", "kHz", "MHz", "GHz"],
+      "de": "Transitfrequenz",
+      "en": "Transit frequency"
+    },
+    "fbeta": {
+      "kind": "computed",
+      "tex": "f_\\beta",
+      "text": "f_β",
+      "units": ["Hz", "kHz", "MHz", "GHz"],
+      "de": "Grenzfrequenz von β",
+      "en": "Cut-off frequency of β"
+    },
+    "Uth": {
+      "kind": "computed",
+      "tex": "U_{th}",
+      "text": "U_th",
+      "units": ["µV", "mV", "V"],
+      "de": "Schwellspannung",
+      "en": "Threshold voltage"
+    },
+    "UDSsat": {
+      "kind": "computed",
+      "tex": "U_{DSsat}",
+      "text": "U_DSsat",
+      "units": ["µV", "mV", "V"],
+      "de": "Sättigungsspannung",
+      "en": "Saturation voltage"
+    },
+    "Cox": {
+      "kind": "computed",
+      "tex": "C'_{ox}",
+      "text": "C′_ox",
+      "units": ["pF/cm²", "nF/cm²", "µF/cm²"],
+      "de": "Oxidkapazität je Fläche",
+      "en": "Oxide capacitance per area"
+    },
+    "CoxTotal": {
+      "kind": "computed",
+      "tex": "C_{ox}",
+      "text": "C_ox",
+      "units": ["aF", "fF", "pF"],
+      "de": "Oxidkapazität",
+      "en": "Oxide capacitance"
+    },
+    "phib300": {
+      "kind": "computed",
+      "tex": "\\varphi_{b,300}",
+      "text": "φ_b,300",
+      "units": ["µV", "mV", "V"],
+      "de": "Fermi-Potential des Substrats bei 300 K",
+      "en": "Fermi potential of the substrate at 300 K"
+    },
+    "gammaBody": {
+      "kind": "computed",
+      "tex": "\\gamma",
+      "text": "γ",
+      "units": ["√V"],
+      "de": "Substratsteuerfaktor",
+      "en": "Body factor"
+    },
+    "K": {
+      "kind": "computed",
+      "tex": "K",
+      "text": "K",
+      "units": ["A/V²"],
+      "de": "Steilheitsparameter",
+      "en": "Transconductance parameter"
+    },
+    "Eox": {
+      "kind": "computed",
+      "tex": "E_{ox}",
+      "text": "E_ox",
+      "units": ["V/cm", "kV/cm", "MV/cm"],
+      "de": "Feldstärke im Oxid",
+      "en": "Field strength in the oxide"
+    },
+    "psis": {
+      "kind": "computed",
+      "tex": "\\psi_s",
+      "text": "ψ_s",
+      "units": ["µV", "mV", "V"],
+      "de": "Oberflächenpotential",
+      "en": "Surface potential"
+    },
+    "Tj": {
+      "kind": "computed",
+      "tex": "T_j",
+      "text": "T_j",
+      "units": ["K"],
+      "de": "Temperatur des Übergangs",
+      "en": "Junction temperature"
+    },
+    "NLT": {
+      "kind": "computed",
+      "tex": "N_L",
+      "text": "N_L",
+      "units": ["cm⁻³"],
+      "de": "Effektive Zustandsdichte im Leitungsband bei T",
+      "en": "Effective density of states, conduction band, at T"
+    },
+    "NVT": {
+      "kind": "computed",
+      "tex": "N_V",
+      "text": "N_V",
+      "units": ["cm⁻³"],
+      "de": "Effektive Zustandsdichte im Valenzband bei T",
+      "en": "Effective density of states, valence band, at T"
+    },
+    "kT": {
+      "kind": "computed",
+      "tex": "kT",
+      "text": "kT",
+      "units": ["eV"],
+      "de": "Thermische Energie",
+      "en": "Thermal energy"
+    },
+    "WLF": {
+      "kind": "computed",
+      "tex": "W_L-W_F",
+      "text": "W_L − W_F",
+      "units": ["eV"],
+      "de": "Abstand des Ferminiveaus zum Leitungsband",
+      "en": "Distance of the Fermi level from the conduction band"
+    },
+    "WFV": {
+      "kind": "computed",
+      "tex": "W_F-W_V",
+      "text": "W_F − W_V",
+      "units": ["eV"],
+      "de": "Abstand des Ferminiveaus zum Valenzband",
+      "en": "Distance of the Fermi level from the valence band"
+    },
+    "jRLZ": {
+      "kind": "computed",
+      "tex": "j_{RLZ}",
+      "text": "j_RLZ",
+      "units": ["A/cm²"],
+      "de": "Strom der RLZ (Generation, Rekombination)",
+      "en": "Current of the depletion zone (generation, recombination)"
+    },
+    "jBR": {
+      "kind": "computed",
+      "tex": "j_{BR}",
+      "text": "j_BR",
+      "units": ["A/cm²"],
+      "de": "Durchbruchstrom",
+      "en": "Breakdown current"
+    },
+    "jT": {
+      "kind": "computed",
+      "tex": "j_T",
+      "text": "j_T",
+      "units": ["A/cm²"],
+      "de": "Tunnelstrom",
+      "en": "Tunnel current"
+    },
+    "jph": {
+      "kind": "computed",
+      "tex": "j_{ph}",
+      "text": "j_ph",
+      "units": ["A/cm²"],
+      "de": "Photostrom",
+      "en": "Photocurrent"
+    },
+    "jpS": {
+      "kind": "computed",
+      "tex": "j_p",
+      "text": "j_p",
+      "units": ["A/cm²"],
+      "de": "Löcherstrom ins n-Gebiet",
+      "en": "Hole current into the n region"
+    },
+    "pEdge": {
+      "kind": "computed",
+      "tex": "p'_n",
+      "text": "p′_n",
+      "units": ["cm⁻³"],
+      "de": "Überschuss der Löcher am Rand des n-Gebiets",
+      "en": "Excess holes at the edge of the n region"
+    },
+    "nEdge": {
+      "kind": "computed",
+      "tex": "n'_p",
+      "text": "n′_p",
+      "units": ["cm⁻³"],
+      "de": "Überschuss der Elektronen am Rand des p-Gebiets",
+      "en": "Excess electrons at the edge of the p region"
+    },
+    "pp0": {
+      "kind": "computed",
+      "tex": "p_{p0}",
+      "text": "p_p0",
+      "units": ["cm⁻³"],
+      "de": "Löcher im p-Gebiet im Gleichgewicht",
+      "en": "Holes in the p region in equilibrium"
+    },
+    "nn0": {
+      "kind": "computed",
+      "tex": "n_{n0}",
+      "text": "n_n0",
+      "units": ["cm⁻³"],
+      "de": "Elektronen im n-Gebiet im Gleichgewicht",
+      "en": "Electrons in the n region in equilibrium"
+    },
+    "LpEff": {
+      "kind": "computed",
+      "tex": "L'_p",
+      "text": "L′_p",
+      "units": ["nm", "µm", "mm"],
+      "de": "Wirksame Länge im n-Gebiet, L_p·tanh(W′_n/L_p)",
+      "en": "Effective length in the n region, L_p·tanh(W′_n/L_p)"
+    },
+    "LnEff": {
+      "kind": "computed",
+      "tex": "L'_n",
+      "text": "L′_n",
+      "units": ["nm", "µm", "mm"],
+      "de": "Wirksame Länge im p-Gebiet, L_n·tanh(W′_p/L_n)",
+      "en": "Effective length in the p region, L_n·tanh(W′_p/L_n)"
+    },
+    "Uj": {
+      "kind": "computed",
+      "tex": "U",
+      "text": "U",
+      "units": ["µV", "mV", "V"],
+      "de": "Spannung am Übergang",
+      "en": "Voltage at the junction"
+    },
+    "bBE": {
+      "kind": "computed",
+      "tex": "w_{BE,B}",
+      "text": "w_BE,B",
+      "units": ["nm", "µm", "mm"],
+      "de": "Anteil der BE-RLZ in der Basis",
+      "en": "Share of the BE depletion in the base"
+    },
+    "bBC": {
+      "kind": "computed",
+      "tex": "w_{BC,B}",
+      "text": "w_BC,B",
+      "units": ["nm", "µm", "mm"],
+      "de": "Anteil der BC-RLZ in der Basis",
+      "en": "Share of the BC depletion in the base"
+    },
+    "DB": {
+      "kind": "computed",
+      "tex": "D_n",
+      "text": "D_n",
+      "units": ["cm²/s"],
+      "de": "Diffusionskonstante in der Basis",
+      "en": "Diffusion constant in the base",
+      "mirrored": "DBp"
+    },
+    "tauBase": {
+      "kind": "computed",
+      "tex": "\\tau_n",
+      "text": "τ_n",
+      "units": ["fs", "ps", "ns", "µs", "ms", "s"],
+      "de": "Lebensdauer in der Basis",
+      "en": "Lifetime in the base",
+      "mirrored": "tauBaseP"
+    },
+    "jnE": {
+      "kind": "computed",
+      "tex": "j_{nE}",
+      "text": "j_nE",
+      "units": ["A/cm²"],
+      "de": "Elektronenstrom am Emitter",
+      "en": "Electron current at the emitter",
+      "mirrored": "jpE"
+    },
+    "jnC": {
+      "kind": "computed",
+      "tex": "j_{nC}",
+      "text": "j_nC",
+      "units": ["A/cm²"],
+      "de": "Elektronenstrom am Kollektor",
+      "en": "Electron current at the collector",
+      "mirrored": "jpC"
+    },
+    "Ut0": {
+      "kind": "computed",
+      "tex": "U_{t0}",
+      "text": "U_t0",
+      "units": ["µV", "mV", "V"],
+      "de": "Schwellspannung ohne Substratvorspannung",
+      "en": "Threshold without body bias"
+    },
+    "sigmaD": {
+      "kind": "computed",
+      "tex": "\\sigma",
+      "text": "σ",
+      "units": [""],
+      "de": "DIBL-Faktor",
+      "en": "DIBL factor"
+    },
+    "a": {
+      "kind": "computed",
+      "tex": "U_{GS}-U_{th}",
+      "text": "U_GS − U_th",
+      "units": ["µV", "mV", "V"],
+      "de": "Gatespannung über der Schwelle",
+      "en": "Gate voltage above threshold",
+      "mirrored": "aP"
+    },
+    "aRev": {
+      "kind": "computed",
+      "tex": "a",
+      "text": "a",
+      "units": ["µV", "mV", "V"],
+      "de": "Gatespannung über der Schwelle, vom Drain aus",
+      "en": "Gate voltage above threshold, seen from the drain"
+    },
+    "lambdaM": {
+      "kind": "computed",
+      "tex": "\\lambda",
+      "text": "λ",
+      "units": ["1/V"],
+      "de": "Kanallängenmodulation",
+      "en": "Channel length modulation"
+    },
+    "jpE": {
+      "kind": "computed",
+      "tex": "j_{pE}",
+      "text": "j_pE",
+      "units": ["A/cm²"],
+      "de": "Löcherstrom am Emitter",
+      "en": "Hole current at the emitter",
+      "mirrored": "jnE"
+    },
+    "jpC": {
+      "kind": "computed",
+      "tex": "j_{pC}",
+      "text": "j_pC",
+      "units": ["A/cm²"],
+      "de": "Löcherstrom am Kollektor",
+      "en": "Hole current at the collector",
+      "mirrored": "jnC"
+    },
+    "DBp": {
+      "kind": "computed",
+      "tex": "D_p",
+      "text": "D_p",
+      "units": ["cm²/s"],
+      "de": "Diffusionskonstante in der Basis",
+      "en": "Diffusion constant in the base",
+      "mirrored": "DB"
+    },
+    "tauBaseP": {
+      "kind": "computed",
+      "tex": "\\tau_p",
+      "text": "τ_p",
+      "units": ["fs", "ps", "ns", "µs", "ms", "s"],
+      "de": "Lebensdauer in der Basis",
+      "en": "Lifetime in the base",
+      "mirrored": "tauBase"
+    },
+    "NSubD": {
+      "kind": "parameter",
+      "tex": "N_D",
+      "text": "N_D",
+      "units": ["cm⁻³"],
+      "de": "Substratdotierung",
+      "en": "Substrate doping",
+      "mirrored": "NSub"
+    },
+    "aP": {
+      "kind": "computed",
+      "tex": "U_{th}-U_{GS}",
+      "text": "U_th − U_GS",
+      "units": ["µV", "mV", "V"],
+      "de": "Gatespannung über der Schwelle",
+      "en": "Gate voltage above threshold",
+      "mirrored": "a"
+    },
+    "Uox": {
+      "kind": "computed",
+      "tex": "U_{ox}",
+      "text": "U_ox",
+      "units": ["µV", "mV", "V"],
+      "de": "Spannung über dem Oxid",
+      "en": "Voltage across the oxide"
+    },
+    "m": {
+      "kind": "computed",
+      "tex": "m",
+      "text": "m",
+      "units": [""],
+      "de": "Faktor der Unterschwelle",
+      "en": "Subthreshold factor"
+    },
+    "jG": {
+      "kind": "computed",
+      "tex": "j_G",
+      "text": "j_G",
+      "units": ["A/cm²"],
+      "de": "Gatestromdichte",
+      "en": "Gate current density"
+    },
+    "Ich": {
+      "kind": "computed",
+      "tex": "I_K",
+      "text": "I_K",
+      "units": ["pA", "nA", "µA", "mA", "A"],
+      "de": "Kanalstrom (ohne Substratdiode)",
+      "en": "Channel current (without substrate diode)"
+    },
+    "IBD": {
+      "kind": "computed",
+      "tex": "I_{BD}",
+      "text": "I_BD",
+      "units": ["pA", "nA", "µA", "mA", "A"],
+      "de": "Strom der Substratdiode",
+      "en": "Current of the substrate diode"
+    }
+  }
+}
