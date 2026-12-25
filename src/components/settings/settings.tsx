@@ -60,7 +60,6 @@ const About = () => (
     <div class="flex items-center gap-2">
       <Logo />
       <span class="text-base font-semibold">Bandkante</span>
-      <span class="font-mono text-xs text-muted-foreground">{`v${version}`}</span>
       <GitHubLink
         href="https://github.com/ohmtools/bandkante"
         label={text("sourceCode")}
