@@ -22,7 +22,13 @@ import {
 } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
-import { collectedFrom, type Lit, litBy, shareLight } from "./light";
+import {
+  collectedFrom,
+  type Lit,
+  litBy,
+  shareLight,
+  type Stretch,
+} from "./light";
 
 /** One of the two regions; its minorities carry the current. */
 export interface Doped {
@@ -68,6 +74,8 @@ export interface Neutral {
   /** Excess of the minorities at the edge of the zone, cm⁻³ */
   excess: number;
   j: number;
+  /** Of the pairs of the light that reach the zone from here */
+  jph: number;
 }
 
 /** The junction with one voltage across it */
@@ -80,6 +88,8 @@ export interface Point {
   jTh: number;
   jRLZ: number;
   jT: number;
+  /** Of the pairs that light creates in the zone, and of all that reach it */
+  jphZone: number;
   jph: number;
   jBR: number;
   /** All of them */
@@ -161,10 +171,11 @@ export function junctionAt(
 }
 
 function neutralPart(
-  material: MaterialAt,
+  { material, lit }: Junction,
   region: Doped,
   taken: number,
   Uj: number,
+  stretch: Stretch | undefined,
 ): Neutral {
   const { N, width: W, D, L, debye } = region;
   const width = W - taken;
@@ -177,6 +188,10 @@ function neutralPart(
     LEff,
     excess,
     j: (material.q * D * excess) / LEff,
+    jph:
+      lit && stretch
+        ? -material.q * lit.g * collectedFrom(stretch, width, L)
+        : 0,
   };
 }
 
@@ -214,23 +229,6 @@ export const thermalCurrent = ({
   jRLZ,
 }: Pick<Point, "p" | "n" | "jTh" | "jRLZ">) => (p?.j ?? 0) + n.j + jTh + jRLZ;
 
-/** Length of the lit part whose pairs all reach the zone, cm */
-function lengthCollected(
-  junction: Junction,
-  lit: Lit,
-  { wa, wb }: Zone,
-  p: Neutral | null,
-  n: Neutral,
-) {
-  const { Wp, Wn } = junction.settings;
-  const parts = shareLight(lit, Wp - wa, Wp + wb, Wp + Wn);
-  return (
-    parts.zone +
-    collectedFrom(parts.n, n.width, junction.n.L) +
-    (p && junction.p ? collectedFrom(parts.p, p.width, junction.p.L) : 0)
-  );
-}
-
 /** The one model of all: steady states, curves and processes ask it for the voltage across the junction. */
 export function pointAt(junction: Junction, Uj: number): Point {
   const { constants, material, UD, weaker, lit } = junction;
@@ -242,17 +240,21 @@ export function pointAt(junction: Junction, Uj: number): Point {
   const zone = junction.p
     ? zoneBetween(material, barrier, sideOf(junction.p), sideOf(junction.n))
     : zoneAtMetal(material, barrier, sideOf(junction.n));
-  const p = junction.p && neutralPart(material, junction.p, zone.wa, Uj);
-  const n = neutralPart(material, junction.n, zone.wb, Uj);
+  const { Wp, Wn } = junction.settings;
+  const lights = lit?.g
+    ? shareLight(lit, Wp - zone.wa, Wp + zone.wb, Wp + Wn)
+    : undefined;
+  const p =
+    junction.p && neutralPart(junction, junction.p, zone.wa, Uj, lights?.p);
+  const n = neutralPart(junction, junction.n, zone.wb, Uj, lights?.n);
 
   const jTh = junction.jMetal * injection(Uj, material.UT);
   const jRLZ = zoneCurrent(material, zone.w, weaker.tau, Uj);
   const jT = tunnelCurrent(junction.jP, Uj, constants);
   const thermal = thermalCurrent({ p, n, jTh, jRLZ });
   const jBR = Uj < 0 ? -breakdownCurrent(junction, -Uj, thermal) : 0;
-  const jph = lit?.g
-    ? -material.q * lit.g * lengthCollected(junction, lit, zone, p, n)
-    : 0;
+  const jphZone = lit && lights ? -material.q * lit.g * lights.zone : 0;
+  const jph = jphZone + (p?.jph ?? 0) + n.jph;
   return {
     Uj,
     barrier,
@@ -262,6 +264,7 @@ export function pointAt(junction: Junction, Uj: number): Point {
     jTh,
     jRLZ,
     jT,
+    jphZone,
     jph,
     jBR,
     j: thermal + jT + jph + jBR,

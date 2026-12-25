@@ -1,4 +1,4 @@
-import { excessAlong } from "~/lib/physics";
+import { excessAlong, type MaterialAt } from "~/lib/physics";
 import type { ChargeBlock, Profile, Region } from "~/lib/profile";
 
 import { excessByLight, shareLight } from "./light";
@@ -50,29 +50,39 @@ export function blocksOf(junction: Junction, point: Point): ChargeBlock[] {
   ];
 }
 
+/** ln of the density of the minorities at the edge of the zone, where n·p = n_i²·e^(U_j/U_T) */
+export const lnAtZone = (
+  { majority, lnMinority }: Doped,
+  { excess }: Neutral,
+  { UT }: MaterialAt,
+  Uj: number,
+) =>
+  lnMinority +
+  Math.min(Uj / UT, 700) +
+  Math.log(majority / (majority + excess));
+
 /** In the steady state: what diffuses from the zone to the contact, and what the light creates on the way */
 export function steadyMinorities(junction: Junction, point: Point): Minorities {
   const { lit, settings, material } = junction;
   const { from, to } = edgesOf(junction, point);
   const stretches =
     lit?.isStrongEnough && shareLight(lit, from, to, settings.Wp + settings.Wn);
-  const across = Math.min(point.Uj / material.UT, 700);
 
-  const along =
-    (region: Doped, { width, excess }: Neutral, side: "p" | "n") =>
-    (delta: number) => {
-      const { L, tau, majority, lnMinority } = region;
-      // At the zone n·p = n_i²·e^(U_j/U_T). Over m₀ and as logarithms nothing is lost, however deep in reverse.
-      const lnAtZone = across + Math.log(majority / (majority + excess));
+  const along = (region: Doped, part: Neutral, side: "p" | "n") => {
+    const { L, tau, lnMinority } = region;
+    const { width } = part;
+    // Over m₀ and as logarithms nothing is lost, however deep in reverse.
+    const lnRise = lnAtZone(region, part, material, point.Uj) - lnMinority;
+    return (delta: number) => {
       const share = excessAlong(delta, 1, 0, width, L);
-      const times = 1 - share + share * Math.exp(lnAtZone);
-      const dark =
-        lnMinority + Math.max(Math.min(0, lnAtZone), Math.log(times));
+      const times = 1 - share + share * Math.exp(lnRise);
+      const dark = lnMinority + Math.max(Math.min(0, lnRise), Math.log(times));
       const byLight = stretches
         ? lit.g * excessByLight(stretches[side], delta, width, L, tau)
         : 0;
       return byLight > 0 ? Math.log(Math.exp(dark) + byLight) : dark;
     };
+  };
   return {
     p:
       junction.p && point.p ? along(junction.p, point.p, "p") : () => -Infinity,

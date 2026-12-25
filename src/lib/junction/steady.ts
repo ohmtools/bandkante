@@ -33,7 +33,9 @@ export function rootFrom(
 ): number {
   const value = rising(guess);
   if (value === 0) return guess;
-  const step = value > 0 ? -first : first;
+  // Smaller ones would not change the guess.
+  const least = Math.max(first, Number.EPSILON * Math.abs(guess));
+  const step = value > 0 ? -least : least;
   let near = guess;
   for (let k = 1; k < 2 ** 60; k *= 2) {
     const far = guess + k * step;

@@ -1,8 +1,12 @@
 import { type Constant, type Constants, DEFAULTS } from "~/lib/constants";
+import type { Process } from "~/lib/device";
 import { INITIAL } from "~/lib/parameters";
 import type { SettingsOf } from "~/lib/settings";
+import { glideOf } from "~/lib/time/glide";
 
 import { junction } from ".";
+import { begin } from "./process";
+import type { JunctionState } from "./state";
 
 type Settings = SettingsOf["junction"];
 
@@ -31,3 +35,16 @@ export const constantsOf = (given: Given): Constants => ({
 
 export const solved = (given: Given = {}) =>
   junction.solve(settingsOf(given), constantsOf(given));
+
+/** What a change begins at the state that is shown */
+export function changed(
+  shown: JunctionState,
+  change: Partial<Settings>,
+): Process<"junction"> {
+  const to = { ...shown.settings, ...change };
+  const { tau } = junction.solve(to, shown.constants);
+  return begin(
+    shown,
+    glideOf<"junction">(shown.settings, to, Math.max(shown.tau, tau)),
+  );
+}
