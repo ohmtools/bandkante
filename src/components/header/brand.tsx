@@ -1,7 +1,7 @@
 import { createUniqueId } from "solid-js";
 
 /** `public/logo.svg`, cropped to the glyph and without its shadow; its white and grey parts in the colour of the text */
-function Logo() {
+export function Logo() {
   const id = createUniqueId();
   const gradient = (name: string, from: string, to: string) => (
     <linearGradient id={`${id}-${name}`} x1="0" y1="0" x2="0" y2="1">

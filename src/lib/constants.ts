@@ -45,6 +45,9 @@ export const CONSTANT_KINDS: Readonly<Record<ConstantKind, Both>> = data.kinds;
 
 const KEYS = Object.keys(CONSTANTS) as Constant[];
 
+export const constantsOf = (group: ConstantGroup) =>
+  KEYS.filter((key) => CONSTANTS[key].group === group);
+
 export const DEFAULTS = Object.fromEntries(
   KEYS.map((key) => [key, CONSTANTS[key].value]),
 ) as Constants;
