@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { reference } from "../../test/reference";
 import {
   inLatex,
+  powerOfTen,
   readOff,
   toTypeOver,
   trimmed,
@@ -78,4 +79,24 @@ it("the comma of a sentence is not lowered, an index behind one is", () => {
     { lowered: "D,0" },
   ]);
   expect(subscripts("U_GS,3 V")).toEqual(["U", { lowered: "GS" }, ",3 V"]);
+});
+
+it("a power behind an index stays raised", () => {
+  expect(subscripts("1/C_s²")).toEqual(["1/C", { lowered: "s" }, "²"]);
+  expect(subscripts("n·p = n_i².")).toEqual([
+    "n·p = n",
+    { lowered: "i" },
+    "².",
+  ]);
+  expect(withoutSubscripts("1/C_s² über U")).toBe("1/Cs² über U");
+});
+
+it("powers of ten at an axis are never written out", () => {
+  expect([-16, -3, 0, 1, 12].map(powerOfTen)).toEqual([
+    "10⁻¹⁶",
+    "10⁻³",
+    "10⁰",
+    "10¹",
+    "10¹²",
+  ]);
 });

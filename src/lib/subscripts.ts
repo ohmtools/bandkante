@@ -1,5 +1,5 @@
 /** What an underscore lowers: letters and digits after it, with an index of its own behind a comma */
-const LOWERED = /_([\p{L}\p{N}]+(?:,(?:0|300|diff)(?![\p{L}\p{N}]))?)/gu;
+const LOWERED = /_([\p{L}\p{Nd}]+(?:,(?:0|300|diff)(?![\p{L}\p{Nd}]))?)/gu;
 
 export type TextPart = string | { lowered: string };
 

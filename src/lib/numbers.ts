@@ -17,12 +17,15 @@ const raised = (exponent: number) =>
     .map((sign) => (sign === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(sign)]))
     .join("");
 
+/** At an axis with powers of ten: "10⁻³", "10⁰", "10¹" */
+export const powerOfTen = (exponent: number) => `10${raised(exponent)}`;
+
 const SHOWN: Look = {
   comma: ",",
   thousands: "\u202f",
   minus: "−",
   power: (factor, exponent) =>
-    `${factor === "1" ? "" : `${factor}·`}10${raised(exponent)}`,
+    `${factor === "1" ? "" : `${factor}·`}${powerOfTen(exponent)}`,
   largestWhole: 1e7,
   notFinite: { NaN: "–", Infinity: "∞", "-Infinity": "−∞" },
 };
