@@ -28,7 +28,7 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
   const { jG0, UG0, dox0, ddox } = constants;
   const fet = transistorOf(settings, constants);
   const channel = channelOf(fet, settings);
-  const { UT, Wg, NVT, lnNi, eps, q, phib, sigma } = fet;
+  const { UT, Wg, NLT, NVT, lnNi, eps, q, phib, sigma } = fet;
   const { a, m, isSwapped } = channel;
 
   // The field of the drain bends the bands as far as the gate voltage by which it lowers the threshold.
@@ -52,8 +52,11 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
 
   const isPfet = type === "pfet";
   const sign = isPfet ? -1 : 1;
-  const WVBulk = -UT * Math.log(NVT / NA);
-  const [WL0, WV0] = isPfet ? [-WVBulk, -WVBulk - Wg] : [WVBulk + Wg, WVBulk];
+  /** From W_F in the substrate to the edge of its majorities */
+  const distance = UT * Math.log((isPfet ? NLT : NVT) / NA);
+  const [WL0, WV0] = isPfet
+    ? [distance, distance - Wg]
+    : [Wg - distance, -distance];
   /** The edges as shown where the bands are bent by ψ */
   const bandsAt = (psi: Float64Array) => ({
     WL: psi.map((value) => WL0 - sign * value),

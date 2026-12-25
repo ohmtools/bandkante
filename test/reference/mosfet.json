@@ -124,13 +124,14 @@
           "wd": 0.0000114855,
           "n": 3.353098e19,
           "p": 0.004223278,
-          "WL": -0.1742232,
-          "WV": -1.294223
+          "WL": -0.199825,
+          "WV": -1.319825
         },
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "nfet, U_GS = 0 V, U_DS = 0 V, U_BS = 0 V",
@@ -956,13 +957,14 @@
           "wd": 0.000008042577,
           "n": 4.109044e11,
           "p": 547564300,
-          "WL": 0.4872293,
-          "WV": -0.6327707
+          "WL": 0.4616275,
+          "WV": -0.6583725
         },
         "markUGS": 0.3508605,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 0.2 V, U_DS = 1 V, U_BS = 0 V",
@@ -1008,13 +1010,14 @@
           "wd": 0.000009420817,
           "n": 4.472105e14,
           "p": 461616.7,
-          "WL": 0.3042503,
-          "WV": -0.8157497
+          "WL": 0.2786485,
+          "WV": -0.8413515
         },
         "markUGS": 0.3508605,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = -1 V, U_DS = 1 V, U_BS = 0 V",
@@ -1060,13 +1063,14 @@
           "wd": 0,
           "n": 13.51991,
           "p": 1.664187e19,
-          "WL": 1.111182,
-          "WV": -0.008818082
+          "WL": 1.08558,
+          "WV": -0.03441986
         },
         "markUGS": 0.3508605,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = -3 V, U_DS = 5 V, U_BS = 0 V",
@@ -1112,13 +1116,14 @@
           "wd": 0,
           "n": 0.2346634,
           "p": 9.588056e20,
-          "WL": 1.215972,
-          "WV": 0.09597166
+          "WL": 1.19037,
+          "WV": 0.07036989
         },
         "markUGS": 0.3508605,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 0.35 V, U_DS = 0.05 V, U_BS = 0 V",
@@ -1164,13 +1169,14 @@
           "wd": 0.00001033687,
           "n": 5.81045e16,
           "p": 2252.108,
-          "WL": 0.1666543,
-          "WV": -0.9533457
+          "WL": 0.1410525,
+          "WV": -0.9789475
         },
         "markUGS": 0.3508605,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 0.2 V, U_BS = 0 V",
@@ -1216,13 +1222,14 @@
           "wd": 0.00001093544,
           "n": 4.271609e20,
           "p": 0.01246509,
-          "WL": -0.1462452,
-          "WV": -1.266245
+          "WL": -0.171847,
+          "WV": -1.291847
         },
         "markUGS": 0.3508605,
         "markUDS": 1.64914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 0 V, U_BS = 0 V",
@@ -1268,13 +1275,14 @@
           "wd": 0.00001033703,
           "n": 4.845218e20,
           "p": 0.4643684,
-          "WL": -0.05272661,
-          "WV": -1.172727
+          "WL": -0.07832838,
+          "WV": -1.198329
         },
         "markUGS": 0.3508605,
         "markUDS": 1.64914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 3 V, U_DS = 5 V, U_BS = 0 V",
@@ -1320,13 +1328,14 @@
           "wd": 0.00001450471,
           "n": 6.198664e20,
           "p": 2.169371e-14,
-          "WL": -0.846183,
-          "WV": -1.966183
+          "WL": -0.8717848,
+          "WV": -1.991785
         },
         "markUGS": 0.3508605,
         "markUDS": 2.64914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 1 V, U_DS = -0.4 V, U_BS = 0 V",
@@ -1372,13 +1381,14 @@
           "wd": 0.000008809704,
           "n": 1.299782e20,
           "p": 9405.265,
-          "WL": 0.2036043,
-          "WV": -0.9163957
+          "WL": 0.1780025,
+          "WV": -0.9419975
         },
         "markUGS": -0.08499291,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 0.2 V, U_DS = -0.4 V, U_BS = 0 V",
@@ -1424,13 +1434,14 @@
           "wd": 0.000008079356,
           "n": 4.99542e18,
           "p": 9207211,
-          "WL": 0.3816194,
-          "WV": -0.7383806
+          "WL": 0.3560176,
+          "WV": -0.7639824
         },
         "markUGS": -0.08499291,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 1 V, U_DS = -1 V, U_BS = 0 V",
@@ -1476,13 +1487,14 @@
           "wd": 0.000005313088,
           "n": 2.737367e20,
           "p": 9060737000,
-          "WL": 0.5597701,
-          "WV": -0.5602299
+          "WL": 0.5341683,
+          "WV": -0.5858317
         },
         "markUGS": -0.7300807,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 1 V, U_BS = -3 V",
@@ -1528,13 +1540,14 @@
           "wd": 0.00002348965,
           "n": 2.680721e20,
           "p": 1.254214e-57,
-          "WL": -3.419782,
-          "WV": -4.539782
+          "WL": -3.445384,
+          "WV": -4.565384
         },
         "markUGS": 0.4962904,
         "markUDS": 1.50371
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 0.6 V, U_DS = 1 V, U_BS = -3 V",
@@ -1580,13 +1593,14 @@
           "wd": 0.00002249434,
           "n": 9.569532e17,
           "p": 2.462782e-49,
-          "WL": -2.926165,
-          "WV": -4.046165
+          "WL": -2.951767,
+          "WV": -4.071767
         },
         "markUGS": 0.4962904,
         "markUDS": 0.1037096
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 1 V, U_DS = 1 V, U_BS = 0.5 V",
@@ -1632,13 +1646,14 @@
           "wd": 0.000008244315,
           "n": 3.308679e19,
           "p": 629681.1,
-          "WL": 0.3122761,
-          "WV": -0.8077239
+          "WL": 0.2866743,
+          "WV": -0.8333257
         },
         "markUGS": 0.3034882,
         "markUDS": 0.6965118
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = -0.4 V, U_BS = -1 V",
@@ -1684,13 +1699,14 @@
           "wd": 0.00001451328,
           "n": 6.185522e20,
           "p": 2.020564e-14,
-          "WL": -0.8480199,
-          "WV": -1.96802
+          "WL": -0.8736217,
+          "WV": -1.993622
         },
         "markUGS": -0.009418329,
         "markUDS": 1.587586
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "depletion type, U_GS = 0 V, U_DS = 1 V, U_BS = 0 V",
@@ -1944,13 +1960,14 @@
           "wd": 0.00001080222,
           "n": 4.622113e18,
           "p": 2.699863,
-          "WL": -0.007223474,
-          "WV": -1.127223
+          "WL": -0.03282525,
+          "WV": -1.152825
         },
         "markUGS": -0.2522589,
         "markUDS": 0.2522589
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "NA = 1e15",
@@ -5483,13 +5500,14 @@
           "wd": 0.0000114855,
           "n": 3.353098e19,
           "p": 0.004223278,
-          "WL": -0.1742232,
-          "WV": -1.294223
+          "WL": -0.199825,
+          "WV": -1.319825
         },
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
     },
     {
       "name": "expCh = 2, T = 400",

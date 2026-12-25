@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { materialAt } from "~/lib/physics";
+
 import { expectClose } from "../../../test/reference";
 import { type Given, solved } from "./testing";
 
@@ -54,6 +56,42 @@ describe.each(TYPES)("under the gate of a %s", (type) => {
       expect(others.p[0]).toBe(surface.p);
       for (const line of [WL, ...Object.values(others)])
         expect(line.every(Number.isFinite)).toBe(true);
+    }
+  });
+});
+
+describe.each(TYPES)("the drawn edges of a %s", (type) => {
+  const isPfet = type === "pfet";
+  const SETTINGS: Given[] = [
+    {},
+    { UGS: -1 },
+    { UBS: -1, cut: 1 },
+    { T: 400, NA: 1e16, UDS: -0.3 },
+  ];
+
+  it.each(SETTINGS)(
+    "are as far from W_F in the substrate as its doping says: %o",
+    (given) => {
+      const { settings, constants, across } = solved({ ...given, type });
+      const { NLT, NVT, UT } = materialAt("Si", settings.T, constants);
+      const { WL, WV } = across.at([1]);
+      const distance = isPfet ? WL[0] - across.WF : across.WF - WV[0];
+      const states = isPfet ? NLT : NVT;
+      expectClose(distance, UT * Math.log(states / settings.NA), 1e-9);
+    },
+  );
+
+  it.each(SETTINGS)("and the Fermi levels give n and p: %o", (given) => {
+    const { settings, constants, across } = solved({ ...given, type });
+    const { NLT, NVT, ni, UT } = materialAt("Si", settings.T, constants);
+    const [WFn, WFp] = isPfet
+      ? [across.WF, across.WFn]
+      : [across.WFn, across.WF];
+    const { n, p, WL, WV } = across.at([0, across.depth / 9, 1]);
+    for (let i = 0; i < n.length; i++) {
+      expectClose(NLT * Math.exp((WFn - WL[i]) / UT), n[i], 1e-6);
+      expectClose(NVT * Math.exp((WV[i] - WFp) / UT), p[i], 1e-6);
+      expectClose(n[i] * p[i], ni ** 2 * Math.exp((WFn - WFp) / UT), 1e-6);
     }
   });
 });
