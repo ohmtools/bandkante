@@ -21,13 +21,28 @@ export interface MaterialAt {
   holes: Carrier;
 }
 
+const BASES = [
+  ...["Wg", "epsr", "match", "NL", "NV", "vsat"],
+  ...["muMaxN", "muMinN", "NrefN", "aN"],
+  ...["muMaxP", "muMinP", "NrefP", "aP"],
+];
+
+/** To join the names anew each time would take most of the time of `materialAt`. */
+const KEYS = Object.fromEntries(
+  ["Si", "Ge", "GaAs", "GaN", "AlN", "SiO2"].map((material) => [
+    material,
+    Object.fromEntries(BASES.map((base) => [base, `${base}_${material}`])),
+  ]),
+);
+
 export function materialAt(
   material: Material,
   T: number,
   constants: Constants,
 ): MaterialAt {
+  const keys = KEYS[material];
   const of = (base: string) =>
-    (constants as Readonly<Record<string, number>>)[`${base}_${material}`] ?? 0;
+    (constants as Readonly<Record<string, number>>)[keys[base]] ?? 0;
   const { q, k, eps0, expLattice, expImpurity, bN, bP } = constants;
   const heat = T / 300;
   const UT = (k * T) / q;
@@ -40,16 +55,6 @@ export function materialAt(
   const lattice = heat ** expLattice;
   const impurities = heat ** -expImpurity;
   const vsat = of("vsat");
-  const carrier = (letter: "N" | "P", b: number): Carrier => ({
-    muMax: of(`muMax${letter}`),
-    muMin: of(`muMin${letter}`),
-    Nref: of(`Nref${letter}`),
-    alpha: of(`a${letter}`),
-    lattice,
-    impurities,
-    vsat,
-    b,
-  });
   return {
     T,
     q,
@@ -60,8 +65,26 @@ export function materialAt(
     NVT,
     lnNi,
     ni: Math.exp(lnNi),
-    electrons: carrier("N", bN),
-    holes: carrier("P", bP),
+    electrons: {
+      muMax: of("muMaxN"),
+      muMin: of("muMinN"),
+      Nref: of("NrefN"),
+      alpha: of("aN"),
+      lattice,
+      impurities,
+      vsat,
+      b: bN,
+    },
+    holes: {
+      muMax: of("muMaxP"),
+      muMin: of("muMinP"),
+      Nref: of("NrefP"),
+      alpha: of("aP"),
+      lattice,
+      impurities,
+      vsat,
+      b: bP,
+    },
   };
 }
 
