@@ -2,12 +2,14 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
+import { computeCells } from "~/lib/map/cells";
 import { now } from "~/state/testing";
 
 import * as draw from "./draw";
 import MapPanel from "./map-panel";
 
 vi.mock("./draw", { spy: true });
+vi.mock("~/lib/map/cells", { spy: true });
 beforeEach(() => page.viewport(360, 900));
 
 const shown = (hash: string) => {
@@ -72,6 +74,21 @@ test("another setting computes the map anew, the last one stays until then", asy
   await expect.poll(drawnCells).not.toBe(cells);
 });
 
+test("the last map has a veil while the next one is late", async () => {
+  const app = shown("#sim=junction");
+  await mapIsThere();
+  const cells = drawnCells();
+  const veil = () => document.querySelector(".animate-pulse");
+  vi.mocked(computeCells).mockReturnValueOnce(() => {});
+  now(() => app.change({ T: 500 }));
+  expect(veil()).toBeNull();
+  await expect.poll(veil).not.toBeNull();
+  expect(drawnCells()).toBe(cells);
+  now(() => app.change({ T: 400 }));
+  await expect.poll(veil).toBeNull();
+  expect(drawnCells()).not.toBe(cells);
+});
+
 test("each simulation keeps its choice of axes", async () => {
   const app = shown("#sim=mosfet");
   const axes = page.getByRole("button", { name: "Achsen" });
@@ -86,4 +103,14 @@ test("each simulation keeps its choice of axes", async () => {
   await expect.element(axes).toHaveTextContent("ND über T");
   now(() => app.setSimulation("mosfet"));
   await expect.element(axes).toHaveTextContent("T über UGS");
+});
+
+test("moving the point draws neither cells nor names anew", async () => {
+  const app = shown("#sim=junction&U=-15");
+  await mapIsThere();
+  vi.mocked(draw.drawNames).mockClear();
+  vi.mocked(draw.drawCells).mockClear();
+  for (let i = 0; i < 20; i++) now(() => app.change({ U: -15 + i / 10 }));
+  expect(draw.drawCells).not.toHaveBeenCalled();
+  expect(draw.drawNames).not.toHaveBeenCalled();
 });

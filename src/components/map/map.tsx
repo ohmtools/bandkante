@@ -8,7 +8,7 @@ import {
 
 import { followPointer } from "~/components/bench/dragging";
 import { createPaper } from "~/components/canvas/create-paper";
-import { begin } from "~/components/canvas/paper";
+import { begin, type Paper } from "~/components/canvas/paper";
 import { Picture } from "~/components/canvas/picture";
 import { widthOf } from "~/components/canvas/text";
 import { areasOf } from "~/lib/map/areas";
@@ -34,9 +34,11 @@ import { beside, LEAST, type Name, namesOf } from "./names";
 /** A map that is there sooner has no veil before: it would only flicker. */
 const SOON = 150;
 
-/** The cells of the last map that is finished, and whether one waits for the next */
+type EffectMap = Job & { cells: Cells };
+
+/** The last map that is finished, and whether one waits for the next */
 function createCells(job: () => Job) {
-  const [map, setMap] = createSignal<Job & { cells: Cells }>();
+  const [map, setMap] = createSignal<EffectMap>();
   const [isLate, setLate] = createSignal(false);
   let veil: ReturnType<typeof setTimeout> | undefined;
   const lift = () => {
@@ -55,6 +57,46 @@ function createCells(job: () => Job) {
   return { map, isLate };
 }
 
+/** They stand where they were as long as the point lets them. */
+function createNames(
+  paper: () => Paper | undefined,
+  map: () => EffectMap | undefined,
+  point: () => readonly number[],
+) {
+  const placed = createMemo((): readonly Name[] => {
+    const [on, shown] = [paper(), map()];
+    if (!on || !shown) return [];
+    const nameOf = (name: string) =>
+      name === NOT_SIMULATED
+        ? text("mapForbidden")
+        : inLanguage(EFFECTS[shown.simulation][name].title);
+    return namesOf(
+      areasOf(shown.cells, LEAST),
+      (area) => {
+        const name = nameOf(area.case);
+        return { text: name, width: widthOf(on, name, "name") };
+      },
+      on,
+    );
+  });
+  const names = createMemo<{ from: readonly Name[]; all: readonly Name[] }>(
+    (last) => {
+      const from = placed();
+      const before = last?.from === from ? last : { from, all: from };
+      const { width = 0, height = 0 } = paper() ?? {};
+      const [across, up] = point();
+      const all = beside(before.all, {
+        x: across * width,
+        y: (1 - up) * height,
+      });
+      return all === before.all ? before : { from, all };
+    },
+  );
+  return () => names().all;
+}
+
+const within = (share: number) => Math.min(1, Math.max(0, share));
+
 const KEYS: Readonly<Record<string, readonly [axis: 0 | 1, by: 1 | -1]>> = {
   ArrowLeft: [0, -1],
   ArrowRight: [0, 1],
@@ -72,50 +114,22 @@ export function EffectsMap(props: { pair: Pair }) {
   );
   const { map, isLate } = createCells(job);
 
-  const axes = createMemo(() =>
-    axesOf(app.simulation(), props.pair, app.settings(), app.constants.all()),
-  );
+  const axes = createMemo(() => {
+    const { simulation, pair, settings, constants } = job();
+    return axesOf(simulation, pair, settings, constants);
+  });
   /** Shares from the lower left */
   const point = createMemo(() =>
     axes().map(({ scale, read }) =>
-      Math.min(1, Math.max(0, scale.shareOf(read(app.settings())))),
+      within(scale.shareOf(read(app.settings()))),
     ),
   );
 
   const [sheet, setSheet] = createSignal<HTMLCanvasElement>();
   const paper = createPaper(sheet);
-  const placed = createMemo((): readonly Name[] => {
-    const [on, shown] = [paper(), map()];
-    if (!on || !shown) return [];
-    const nameOf = (name: string) =>
-      name === NOT_SIMULATED
-        ? text("mapForbidden")
-        : inLanguage(EFFECTS[shown.simulation][name].title);
-    return namesOf(
-      areasOf(shown.cells, LEAST),
-      (area) => {
-        const text = nameOf(area.case);
-        return { text, width: widthOf(on, text, "name") };
-      },
-      on,
-    );
-  });
-  /** They stand where they were as long as the point lets them. */
-  const names = createMemo<{ from: readonly Name[]; all: readonly Name[] }>(
-    (last) => {
-      const from = placed();
-      const before = last?.from === from ? last : { from, all: from };
-      const { width = 0, height = 0 } = paper() ?? {};
-      const [across, up] = point();
-      const all = beside(before.all, {
-        x: across * width,
-        y: (1 - up) * height,
-      });
-      return all === before.all ? before : { from, all };
-    },
-  );
+  const names = createNames(paper, map, point);
   createEffect(
-    () => ({ on: paper(), all: names().all }),
+    () => ({ on: paper(), all: names() }),
     ({ on, all }) => {
       if (!on) return;
       begin(on);
@@ -127,11 +141,10 @@ export function EffectsMap(props: { pair: Pair }) {
   const moveTo = (event: PointerEvent & { currentTarget: HTMLElement }) => {
     const { left, top, width, height } =
       event.currentTarget.getBoundingClientRect();
-    const share = (part: number) => Math.min(1, Math.max(0, part));
     app.change(
       settingsAt<Settings>(axes(), app.settings(), [
-        share((event.clientX - left) / width),
-        1 - share((event.clientY - top) / height),
+        within((event.clientX - left) / width),
+        1 - within((event.clientY - top) / height),
       ]),
     );
   };
