@@ -1,0 +1,279 @@
+import { describe, expect, it } from "vitest";
+
+import { expectClose, reference } from "../../../test/reference";
+import { type Constants, DEFAULTS } from "../constants";
+import data from "../data/constants.json";
+import type { Material } from "../settings";
+import {
+  breakdown,
+  builtInVoltage,
+  debyeLength,
+  diffusionLength,
+  diffusionWidth,
+  effectiveDoping,
+  effectiveLength,
+  excessAlong,
+  excessAtEdge,
+  lifetime,
+  majorities,
+  materialAt,
+  minorities,
+  mobility,
+  multiplication,
+  root,
+  slopeAtEnd,
+  slopeAtStart,
+  velocity,
+  wavelength,
+  zoneAtMetal,
+  zoneBetween,
+  zoneCurrent,
+} from ".";
+
+type Changed = { constants?: Partial<Constants> };
+type Numbers = Record<string, number>;
+
+const { q, eps0 } = DEFAULTS;
+const MATERIALS: Material[] = ["Si", "Ge", "GaAs", "GaN", "AlN", "SiO2"];
+
+describe("material and transport", () => {
+  const { cases, ...places } = reference<
+    { material: Material; T: number },
+    Record<string, unknown>,
+    Changed
+  >("values-material");
+  const { N, E } = places as unknown as { N: number[]; E: number[] };
+
+  it.each(cases)("$name", ({ given, constants, expected, tolerance }) => {
+    const m = materialAt(given.material, given.T, {
+      ...DEFAULTS,
+      ...constants,
+    });
+    const { lnNi, ...others } = expected;
+    const EIGHT_DIGITS = 5e-8;
+    expectClose(m.lnNi, lnNi, EIGHT_DIGITS, tolerance);
+    expectClose(
+      {
+        UT: m.UT,
+        NL: m.NLT,
+        NV: m.NVT,
+        ni: m.ni,
+        mun: N.map((n) => mobility(m.electrons, n)),
+        mup: N.map((n) => mobility(m.holes, n)),
+        vn: E.map((e) => velocity(m.electrons, mobility(m.electrons, 1e15), e)),
+        vp: E.map((e) => velocity(m.holes, mobility(m.holes, 1e15), e)),
+      },
+      others,
+      tolerance!,
+    );
+  });
+
+  it("an insulator has no carriers, and none that move", () => {
+    const m = materialAt("SiO2", 300, DEFAULTS);
+    expect(m.ni).toBe(0);
+    expect(mobility(m.electrons, 1e16)).toBe(0);
+    expect(velocity(m.holes, 0, 1e5)).toBe(0);
+  });
+});
+
+/** Everything one of these cases may ask for, by its name in the reference */
+function resultsOf(
+  given: Numbers & { material?: Material },
+  constants: Constants,
+) {
+  const { material = "Si", T = 300 } = given;
+  const m = {
+    ...materialAt(material, T, constants),
+    ...("ni" in given && { ni: given.ni }),
+    ...("UT" in given && { UT: given.UT }),
+    ...("epsr" in given && { eps: eps0 * given.epsr }),
+  };
+  const { NA = 0, ND = 0, N = 0, U = 0, w = 0, L = 1, tau = 1 } = given;
+  const net = Math.abs(ND - NA);
+  const [most, least] = [majorities(net, m.ni), minorities(net, m.ni)];
+  const zone = () => {
+    const b = { N: given.Nb, room: given.Wb };
+    const found = given.Na
+      ? zoneBetween(m, given.barrier, { N: given.Na, room: given.Wa }, b)
+      : zoneAtMetal(m, given.barrier, b);
+    return { ...found, reach: found.isAtContact };
+  };
+  const { c1, c2 } = given;
+  return {
+    ni: m.ni,
+    UT: m.UT,
+    n: ND >= NA ? most : least,
+    p: ND >= NA ? least : most,
+    UD: builtInVoltage(m, NA, ND),
+    mun: mobility(m.electrons, N),
+    D: m.UT * given.mu,
+    ...("barrier" in given && zone()),
+    ...breakdown(m, effectiveDoping(NA, ND), constants),
+    M: multiplication(U, given.UBR, constants),
+    excess: excessAtEdge(m, N, U),
+    c: [0, 0.1, 0.5, 0.9, 1].map((s) => excessAlong(s * w, c1, c2, w, L)),
+    slope0: slopeAtStart(c1, c2, w, L),
+    slopeW: slopeAtEnd(c1, c2, w, L),
+    Leff: effectiveLength(w, L),
+    width: diffusionWidth(w, given.W, given.LD, given.room),
+    LD: debyeLength(m, N),
+    tau: lifetime(given.tau0, N, constants),
+    L: diffusionLength(given.D, tau),
+    C: m.eps / w,
+    lambda: wavelength(given.W, constants),
+    jRLZ: zoneCurrent(m, w, tau, U),
+  };
+}
+
+describe.each(["values-junction", "values-notes"])("%s", (file) => {
+  const { cases } = reference<
+    Numbers & { material?: Material },
+    Record<string, unknown>,
+    Changed
+  >(file);
+
+  it.each(cases)("$name", ({ given, constants, expected, tolerance }) =>
+    expectClose(
+      resultsOf(given, { ...DEFAULTS, ...constants }),
+      expected,
+      tolerance!,
+    ),
+  );
+});
+
+describe("a zone that reaches a contact", () => {
+  const m = { eps: 11.9 * eps0, q };
+  const a = { N: 1e17, room: 1e-4 };
+  /** Voltages at which first b, then a is depleted up to its contact */
+  const barriers = [2, 20, 60, 100, 150, 300, 1000];
+
+  it("fills up without a jump of width and fields, and holds the whole voltage", () => {
+    for (const N of [1e15, 5e16, 1e17, 1e18])
+      for (const barrier of barriers) {
+        const b = { N, room: 1.3e-4 };
+        const zone = zoneBetween(m, barrier, a, b);
+        const { wa, wb, Emax, Ea, Eb } = zone;
+        expect(((Emax + Ea) * wa + (Emax + Eb) * wb) / 2).toBeCloseTo(
+          barrier,
+          8,
+        );
+        expect(wa).toBeLessThanOrEqual(a.room);
+        expect(wb).toBeLessThanOrEqual(b.room);
+        const mirrored = zoneBetween(m, barrier, b, a);
+        expect(mirrored.wa).toBeCloseTo(wb, 12);
+        expect(mirrored.Emax / Emax).toBeCloseTo(1, 9);
+      }
+  });
+
+  it("begins exactly where a free zone ends", () => {
+    const b = { N: 1e16, room: Infinity };
+    const free = zoneBetween(m, 5, a, b);
+    for (const change of [-1e-9, 1e-9]) {
+      const room = free.wb * (1 + change);
+      const zone = zoneBetween(m, 5, a, { N: b.N, room });
+      expect(zone.isAtContact).toBe(change < 0);
+      expect(zone.w / free.w).toBeCloseTo(1, 7);
+      expect(zone.Emax / free.Emax).toBeCloseTo(1, 7);
+      expect(zone.Eb / free.Emax).toBeCloseTo(0, 7);
+    }
+  });
+
+  it("at a metal, too", () => {
+    const free = zoneAtMetal(m, 5, { N: 1e16, room: Infinity });
+    const zone = zoneAtMetal(m, 5, { N: 1e16, room: free.w * (1 - 1e-9) });
+    expect(zone.isAtContact).toBe(true);
+    expect(zone.Emax / free.Emax).toBeCloseTo(1, 7);
+    expect(zone.Eb / free.Emax).toBeCloseTo(0, 7);
+  });
+});
+
+describe("excess in a region", () => {
+  it("its slopes are those of the profile, in short and in long regions", () => {
+    for (const r of [1e-7, 1e-3, 1, 19.9, 20.1]) {
+      const [c1, c2, w, L] = [3, 2, r * 1e-3, 1e-3];
+      const h = 1e-5 * Math.min(w, L);
+      const c = (x: number) => excessAlong(x, c1, c2, w, L);
+      expectClose(slopeAtStart(c1, c2, w, L), (c(0) - c(h)) / h, 1e-3);
+      expectClose(slopeAtEnd(c1, c2, w, L), (c(w - h) - c(w)) / h, 1e-3);
+    }
+  });
+
+  it("follows the notes where the injection is weak, and p·n = n_i²·e^(U/U_T) always", () => {
+    const m = materialAt("Si", 300, DEFAULTS);
+    const N = 1e16;
+    for (const U of [-1, 0.2, 0.7, 0.9]) {
+      const excess = excessAtEdge(m, N, U);
+      const p = minorities(N, m.ni) + excess;
+      const n = majorities(N, m.ni) + excess;
+      if (U > 0) expectClose(p * n, m.ni ** 2 * Math.exp(U / m.UT), 1e-9);
+      if (U <= 0.2)
+        expectClose(
+          excess,
+          (m.ni ** 2 / N) * (Math.exp(U / m.UT) - 1),
+          U < 0 ? 1e-6 : 1e-3,
+        );
+    }
+  });
+});
+
+it("a breakdown voltage never turns its sign, and Zener may begin where avalanche does", () => {
+  const constants = { ...DEFAULTS, alphaBR: 1, UZener: 6, UAval: 6 };
+  for (const T of [250, 300, 450])
+    for (const Neff of [1e14, 4.5e17, 1e19]) {
+      const { UBR, avalanche } = breakdown({ T, Wg: 1.12 }, Neff, constants);
+      expect(UBR).toBeGreaterThan(0);
+      expect([0, 1]).toContain(avalanche);
+    }
+});
+
+it("every result is finite with any constant at either of its limits", () => {
+  for (const [key, { min, max }] of Object.entries(data.constants))
+    for (const value of [min, max])
+      for (const material of MATERIALS)
+        for (const T of [50, 300, 800]) {
+          const constants = { ...DEFAULTS, [key]: value };
+          const m = materialAt(material, T, constants);
+          const mu = mobility(m.electrons, 1e17) + mobility(m.holes, 1e17);
+          const results: unknown[] = [
+            m.UT,
+            m.ni,
+            mu,
+            velocity(m.electrons, mobility(m.electrons, 1e13), 2e5),
+            velocity(m.holes, mobility(m.holes, 1e13), 2e5),
+          ];
+          if (m.eps > 0 && m.NLT > 0 && T > 200)
+            results.push(
+              builtInVoltage(m, 1e14, 1e19),
+              excessAtEdge(m, 1e14, 5),
+              zoneCurrent(m, 1e-4, 1e-6, 5),
+              ...Object.values(
+                breakdown(m, effectiveDoping(1e14, 1e19), constants),
+              ),
+            );
+          const wrong = results.filter((result) => !Number.isFinite(result));
+          expect(wrong, `${key} ${value} ${material} ${T}`).toEqual([]);
+        }
+});
+
+describe("one root", () => {
+  it.each<[string, (x: number) => number, number, number, number, number]>([
+    ["a line", (x) => x - 0.3, 0, 1, 0.3, 6],
+    ["a cube", (x) => x ** 3 - 2, 0, 5, Math.cbrt(2), 14],
+    ["a diode", (x) => 1e-12 * Math.exp(x / 0.026) - 1, -1, 2, 0.71841, 45],
+    ["a step", (x) => (x < 0.7 ? -1 : 1), 0, 1, 0.7, 45],
+    ["one without end", (x) => (x < 0.5 ? -Infinity : x), 0, 1, 0.5, 45],
+    ["downwards", (x) => Math.cos(x), 3, 0, Math.PI / 2, 12],
+  ])("%s", (_, f, from, to, place, most) => {
+    let calls = 0;
+    const counted = (x: number) => (calls++, f(x));
+    expect(root(counted, from, to, 1e-12)).toBeCloseTo(place, 5);
+    expect(calls).toBeLessThanOrEqual(most);
+  });
+
+  it("is an end that is one, else the end nearer to one", () => {
+    expect(root((x) => x, 0, 1, 1e-9)).toBe(0);
+    expect(root((x) => x - 1, 0, 1, 1e-9)).toBe(1);
+    expect(root((x) => x + 1, 0, 1, 1e-9)).toBe(0);
+    expect(root((x) => x - 2, 0, 1, 1e-9)).toBe(1);
+  });
+});
