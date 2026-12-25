@@ -44,13 +44,13 @@ describe("the slow motion adjusts itself", () => {
     expect(adjusted(isSetByHand, tau, running)).toBe(isSetByHand);
   });
 
-  it("6τ take 0.9 to 12 s on the screen for lifetimes from 10 ns to 100 µs", () => {
+  it("6τ take 0.6 to 6 s on the screen for lifetimes from 10 ns to 100 µs", () => {
     for (let decade = -8; decade <= -4; decade += 0.05) {
       const tau = 10 ** decade;
       const { slow } = adjusted(TEMPO.junction, tau, false);
       const seconds = 6 * tau * slow;
-      expect(seconds).toBeGreaterThanOrEqual(0.9 * (1 - 1e-9));
-      expect(seconds).toBeLessThanOrEqual(12 * (1 + 1e-9));
+      expect(seconds).toBeGreaterThanOrEqual(0.6 * (1 - 1e-9));
+      expect(seconds).toBeLessThanOrEqual(6 * (1 + 1e-9));
     }
   });
 });

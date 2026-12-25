@@ -35,6 +35,10 @@ export const atRest = (state: State): Change => ({
   hasEnded: () => true,
 });
 
+/** What the tempo goes by, s: the main time, a longer one if stored charge has to flow off first */
+export const pace = ({ tau, duration }: Change) =>
+  Math.max(tau, duration / LASTS);
+
 /** Other values of these make another device, which cannot glide. */
 const MAKING: Readonly<Record<Simulation, readonly string[]>> = {
   crystal: ["material", "ND", "NA", "length"],

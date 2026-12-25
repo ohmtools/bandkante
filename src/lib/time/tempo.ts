@@ -68,9 +68,9 @@ export const withSlow = (tempo: Tempo, slow: number): Tempo => ({
   auto: false,
 });
 
-/** s on the screen that the main time takes, at least and at most */
-const SHORTEST = 0.15;
-const LONGEST = 2;
+/** s on the screen that the main time takes, at least and at most: so nobody waits longer than six for a process. */
+const SHORTEST = 0.1;
+const LONGEST = 1;
 
 /** For a change with the main time `tau`; one that replaces a running process is never shown slower. */
 export function adjusted(tempo: Tempo, tau: number, isRunning: boolean): Tempo {

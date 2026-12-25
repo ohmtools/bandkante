@@ -22,6 +22,7 @@ import {
   currentShown,
   isRunning,
   momentOf,
+  pace,
   particlesOf,
   type Run,
   stepped,
@@ -86,7 +87,7 @@ export function createTime(options: {
     const isChange = last !== undefined && next.change !== last.change;
     const run = isChange && isPreparing() ? { ...next, t: Infinity } : next;
     const tempo = isChange
-      ? adjusted(tempos[shown], run.change.tau, isRunning(last))
+      ? adjusted(tempos[shown], pace(run.change), isRunning(last))
       : tempos[shown];
     const thought = before ? before.thought : isNew ? 0 : null;
     return (place = {
