@@ -33,7 +33,7 @@ export function TimeControls() {
     <div
       role="group"
       aria-label={text("speed")}
-      class="flex items-center gap-1"
+      class="bench-time flex items-center gap-1"
     >
       <IconButton name={text("stepBack")} variant="ghost" {...back}>
         <StepBack />

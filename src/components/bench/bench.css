@@ -41,7 +41,7 @@
   gap: 0.5rem 0.25rem;
 }
 /* The time controls, also when they have a row of their own */
-.bench-bar > :nth-child(2) {
+.bench-bar > .bench-time {
   margin-left: auto;
 }
 .bench > .bench-head {
@@ -64,6 +64,11 @@
 }
 .bench > .bench-badges {
   grid-area: badges;
+}
+
+/* What gets the focus never lies below the sources. */
+.bench > :not(.bench-sources) :is(button, input, [role="slider"]) {
+  scroll-margin-bottom: calc(var(--sources) + var(--below) + var(--gap));
 }
 
 /* Something sticky does not leave its area, so this one spans all rows. */

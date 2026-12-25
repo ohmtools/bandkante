@@ -87,3 +87,36 @@ for (const [what, sizes] of Object.entries(WINDOWS))
       }
       expect(lost).toEqual([]);
     });
+
+test("what the focus reaches in a low window lies above the sources, not behind them", async ({
+  page,
+}) => {
+  const app = new App(page, false);
+  for (const size of [
+    [390, 560],
+    [834, 600],
+    [1300, 600],
+  ] as const)
+    for (const simulation of ["bipolar", "mosfet"]) {
+      await resize(page, size);
+      await openAnew(app, `#sim=${simulation}`);
+      const hidden = await (
+        await reachable(page)
+      ).evaluate((all) =>
+        all
+          .filter((one) => one.closest(".bench"))
+          .filter((one) => {
+            document.querySelector("main")!.scrollTo(0, 0);
+            one.focus();
+            const { x, y, width, height } = one.getBoundingClientRect();
+            const top = document.elementFromPoint(
+              x + width / 2,
+              y + height / 2,
+            );
+            return !one.contains(top);
+          })
+          .map((one) => one.ariaLabel ?? one.innerText),
+      );
+      expect(hidden, `${simulation} at ${size.join(" × ")}`).toEqual([]);
+    }
+});

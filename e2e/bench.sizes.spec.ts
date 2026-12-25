@@ -185,6 +185,21 @@ test("the step buttons never give way, not in the smallest window either", async
   ]);
 });
 
+test("the time controls end where the device ends, also in a row of their own", async ({
+  app,
+}) => {
+  for (const size of [PHONE, { width: 280, height: 653 }, TABLET]) {
+    await openAt(app, size, "junction");
+    const [device, speed] = [
+      await boxOf(app.device),
+      await boxOf(steps(app).speed),
+    ];
+    expect(
+      Math.abs(speed.x + speed.width - device.x - device.width),
+    ).toBeLessThanOrEqual(2);
+  }
+});
+
 test("phone held sideways: time controls stand on the bench, so a turn does not move them to the header", async ({
   app,
 }) => {

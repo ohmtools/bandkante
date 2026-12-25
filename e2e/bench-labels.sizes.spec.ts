@@ -5,6 +5,9 @@ import { BENCHES, openAnew } from "./bench";
 
 test.use(WITHOUT_MOTION);
 
+/** Of two lines, what is raised or lowered in one reaches this far into the other, px. */
+const BETWEEN_LINES = 2;
+
 const SIZES = [
   [360, 740],
   [400, 800],
@@ -16,7 +19,7 @@ const SIZES = [
 
 /** Pairs of texts and controls that lie on each other. What sticks covers the rest, so it is a group of its own. */
 const onEachOther = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((betweenLines) => {
     type Label = {
       name: string;
       element: Element;
@@ -75,11 +78,12 @@ const onEachOther = (page: Page) =>
             !a.element.contains(b.element) &&
             !b.element.contains(a.element) &&
             Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1,
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >
+              betweenLines,
         )
         .map((b) => `${a.name} / ${b.name}`),
     );
-  });
+  }, BETWEEN_LINES);
 
 for (const [width, height] of SIZES)
   for (const panel of ["measure", "guide"])

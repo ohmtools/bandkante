@@ -67,55 +67,54 @@ export function LensRow() {
   });
 
   return (
-    <div
-      ref={row}
-      class="bench-picker @container/picker flex items-center gap-2"
-    >
-      <Tabs
-        value={app.lens()}
-        onValueChange={app.setLens}
-        class="hidden min-w-0 @[31rem]/picker:flex"
-      >
-        <TabsList ref={tabs} aria-label={text("lens")}>
-          <For each={lenses}>
-            {(lens) => (
-              <TabsTrigger value={lens}>{text(LENS_NAMES[lens])}</TabsTrigger>
-            )}
-          </For>
-        </TabsList>
-      </Tabs>
-      <PopupMenu
-        title={text("lens")}
-        open={isOpen()}
-        onOpenChange={setOpen}
-        trigger={(trigger) => (
-          <Button
-            {...trigger}
-            variant="outline"
-            size="sm"
-            aria-label={`${text("lens")}: ${text(LENS_NAMES[app.lens()])}`}
-            class="h-8 @[31rem]/picker:hidden"
-          >
-            {text(LENS_NAMES[app.lens()])}
-            <ChevronDown class="text-muted-foreground" />
-          </Button>
-        )}
-      >
-        <PopupChoice
+    <div ref={row} class="bench-picker @container/picker">
+      <div class="flex items-center justify-end gap-2 @max-[31rem]/picker:flex-wrap">
+        <Tabs
           value={app.lens()}
-          onValueChange={(lens) => app.setLens(lens as Lens)}
+          onValueChange={app.setLens}
+          class="hidden min-w-0 @[31rem]/picker:flex"
         >
-          <For each={lenses}>
-            {(lens) => (
-              <PopupOption value={lens}>{text(LENS_NAMES[lens])}</PopupOption>
-            )}
-          </For>
-        </PopupChoice>
-      </PopupMenu>
-      <Whole class="flex-1 justify-end font-mono text-xs text-muted-foreground">
-        {note() && text(note()!)}
-      </Whole>
-      <Shadows />
+          <TabsList ref={tabs} aria-label={text("lens")}>
+            <For each={lenses}>
+              {(lens) => (
+                <TabsTrigger value={lens}>{text(LENS_NAMES[lens])}</TabsTrigger>
+              )}
+            </For>
+          </TabsList>
+        </Tabs>
+        <PopupMenu
+          title={text("lens")}
+          open={isOpen()}
+          onOpenChange={setOpen}
+          trigger={(trigger) => (
+            <Button
+              {...trigger}
+              variant="outline"
+              size="sm"
+              aria-label={`${text("lens")}: ${text(LENS_NAMES[app.lens()])}`}
+              class="h-8 @[31rem]/picker:hidden"
+            >
+              {text(LENS_NAMES[app.lens()])}
+              <ChevronDown class="text-muted-foreground" />
+            </Button>
+          )}
+        >
+          <PopupChoice
+            value={app.lens()}
+            onValueChange={(lens) => app.setLens(lens as Lens)}
+          >
+            <For each={lenses}>
+              {(lens) => (
+                <PopupOption value={lens}>{text(LENS_NAMES[lens])}</PopupOption>
+              )}
+            </For>
+          </PopupChoice>
+        </PopupMenu>
+        <Whole class="flex-1 justify-end font-mono text-xs text-muted-foreground">
+          {note() && text(note()!)}
+        </Whole>
+        <Shadows />
+      </div>
     </div>
   );
 }
