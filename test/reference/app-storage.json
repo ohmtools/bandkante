@@ -1,0 +1,676 @@
+{
+  "about": "What the app takes from its storage. `given`: the stored texts by their keys; `params` lies in the session storage, all others in the local one. `expected`: what counts, after checking. constants: changed ones. lens, chart: of every simulation. tempo, shadows: only where not the default; `set`: parameters that differ from the initial state. panels: with a first visit on a wide screen, elsewhere none. params: of the simulations that the link does not name (#sim=junction&U=0.1), and only with a link. language: `languages` and `language` are what the browser says.",
+  "units": {
+    "ND, NA, NE, NB, NC, NK": "cm^-3",
+    "length, Wp, Wn, WE, WB, WC, dox, L": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U, UBE, UCE, UGS, UDS, UBS": "V",
+    "hnu": "eV",
+    "light, lamp, cut": "0 to 1",
+    "c.<key>": "as `value` in constants.json"
+  },
+  "cases": [
+    {
+      "name": "constants: nothing stored",
+      "given": {},
+      "expected": { "constants": {} }
+    },
+    {
+      "name": "constants: no JSON",
+      "given": { "bandkante:constants": "{\"cut off" },
+      "expected": { "constants": {} }
+    },
+    {
+      "name": "constants: null",
+      "given": { "bandkante:constants": "null" },
+      "expected": { "constants": {} }
+    },
+    {
+      "name": "constants: a list",
+      "given": { "bandkante:constants": "[1]" },
+      "expected": { "constants": {} }
+    },
+    {
+      "name": "constants: a number",
+      "given": { "bandkante:constants": "7" },
+      "expected": { "constants": {} }
+    },
+    {
+      "name": "sim: nothing stored",
+      "given": {},
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "sim: no JSON",
+      "given": { "bandkante:sim": "{\"cut off" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "sim: null",
+      "given": { "bandkante:sim": "null" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "sim: a list",
+      "given": { "bandkante:sim": "[1]" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "sim: a number",
+      "given": { "bandkante:sim": "7" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "lens: nothing stored",
+      "given": {},
+      "expected": {
+        "lens": {
+          "crystal": "bands",
+          "junction": "bands",
+          "bipolar": "bands",
+          "mosfet": "cross"
+        }
+      }
+    },
+    {
+      "name": "lens: no JSON",
+      "given": { "bandkante:lens": "{\"cut off" },
+      "expected": {
+        "lens": {
+          "crystal": "bands",
+          "junction": "bands",
+          "bipolar": "bands",
+          "mosfet": "cross"
+        }
+      }
+    },
+    {
+      "name": "lens: null",
+      "given": { "bandkante:lens": "null" },
+      "expected": {
+        "lens": {
+          "crystal": "bands",
+          "junction": "bands",
+          "bipolar": "bands",
+          "mosfet": "cross"
+        }
+      }
+    },
+    {
+      "name": "lens: a list",
+      "given": { "bandkante:lens": "[1]" },
+      "expected": {
+        "lens": {
+          "crystal": "bands",
+          "junction": "bands",
+          "bipolar": "bands",
+          "mosfet": "cross"
+        }
+      }
+    },
+    {
+      "name": "lens: a number",
+      "given": { "bandkante:lens": "7" },
+      "expected": {
+        "lens": {
+          "crystal": "bands",
+          "junction": "bands",
+          "bipolar": "bands",
+          "mosfet": "cross"
+        }
+      }
+    },
+    {
+      "name": "chart: nothing stored",
+      "given": {},
+      "expected": {
+        "chart": {
+          "crystal": "densityT",
+          "junction": "iv",
+          "bipolar": "output",
+          "mosfet": "output"
+        }
+      }
+    },
+    {
+      "name": "chart: no JSON",
+      "given": { "bandkante:chart": "{\"cut off" },
+      "expected": {
+        "chart": {
+          "crystal": "densityT",
+          "junction": "iv",
+          "bipolar": "output",
+          "mosfet": "output"
+        }
+      }
+    },
+    {
+      "name": "chart: null",
+      "given": { "bandkante:chart": "null" },
+      "expected": {
+        "chart": {
+          "crystal": "densityT",
+          "junction": "iv",
+          "bipolar": "output",
+          "mosfet": "output"
+        }
+      }
+    },
+    {
+      "name": "chart: a list",
+      "given": { "bandkante:chart": "[1]" },
+      "expected": {
+        "chart": {
+          "crystal": "densityT",
+          "junction": "iv",
+          "bipolar": "output",
+          "mosfet": "output"
+        }
+      }
+    },
+    {
+      "name": "chart: a number",
+      "given": { "bandkante:chart": "7" },
+      "expected": {
+        "chart": {
+          "crystal": "densityT",
+          "junction": "iv",
+          "bipolar": "output",
+          "mosfet": "output"
+        }
+      }
+    },
+    {
+      "name": "tempo: nothing stored",
+      "given": {},
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "tempo: no JSON",
+      "given": { "bandkante:tempo": "{\"cut off" },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "tempo: null",
+      "given": { "bandkante:tempo": "null" },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "tempo: a list",
+      "given": { "bandkante:tempo": "[1]" },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "tempo: a number",
+      "given": { "bandkante:tempo": "7" },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "shadows: nothing stored",
+      "given": {},
+      "expected": { "shadows": {} }
+    },
+    {
+      "name": "shadows: no JSON",
+      "given": { "bandkante:shadows": "{\"cut off" },
+      "expected": { "shadows": {} }
+    },
+    {
+      "name": "shadows: null",
+      "given": { "bandkante:shadows": "null" },
+      "expected": { "shadows": {} }
+    },
+    {
+      "name": "shadows: a list",
+      "given": { "bandkante:shadows": "[1]" },
+      "expected": { "shadows": {} }
+    },
+    {
+      "name": "shadows: a number",
+      "given": { "bandkante:shadows": "7" },
+      "expected": { "shadows": {} }
+    },
+    {
+      "name": "panels: nothing stored",
+      "given": {},
+      "expected": { "panels": ["measure"] }
+    },
+    {
+      "name": "panels: no JSON",
+      "given": { "bandkante:panels": "{\"cut off" },
+      "expected": { "panels": ["measure"] }
+    },
+    {
+      "name": "panels: null",
+      "given": { "bandkante:panels": "null" },
+      "expected": { "panels": ["measure"] }
+    },
+    {
+      "name": "panels: an object",
+      "given": { "bandkante:panels": "{}" },
+      "expected": { "panels": ["measure"] }
+    },
+    {
+      "name": "panels: a number",
+      "given": { "bandkante:panels": "7" },
+      "expected": { "panels": ["measure"] }
+    },
+    {
+      "name": "params: nothing stored",
+      "given": {},
+      "expected": { "params": { "crystal": {}, "bipolar": {}, "mosfet": {} } }
+    },
+    {
+      "name": "params: no JSON",
+      "given": { "bandkante:params": "{\"cut off" },
+      "expected": { "params": { "crystal": {}, "bipolar": {}, "mosfet": {} } }
+    },
+    {
+      "name": "params: null",
+      "given": { "bandkante:params": "null" },
+      "expected": { "params": { "crystal": {}, "bipolar": {}, "mosfet": {} } }
+    },
+    {
+      "name": "params: a list",
+      "given": { "bandkante:params": "[1]" },
+      "expected": { "params": { "crystal": {}, "bipolar": {}, "mosfet": {} } }
+    },
+    {
+      "name": "params: a number",
+      "given": { "bandkante:params": "7" },
+      "expected": { "params": { "crystal": {}, "bipolar": {}, "mosfet": {} } }
+    },
+    {
+      "name": "constants: valid",
+      "given": { "bandkante:constants": "{\"Wg_Si\":1.1,\"q\":1.6e-19}" },
+      "expected": { "constants": { "Wg_Si": 1.1, "q": 1.6e-19 } }
+    },
+    {
+      "name": "constants: the bad ones go, one by one",
+      "given": {
+        "bandkante:constants": "{\"Wg_Si\":1e9,\"foo\":3,\"epsr_Si\":11.5,\"Wg_Ge\":\"0.7\",\"Wg_GaN\":null,\"toString\":1}"
+      },
+      "expected": { "constants": { "epsr_Si": 11.5 } }
+    },
+    {
+      "name": "constants: a default is no change",
+      "given": {
+        "bandkante:constants": "{\"Wg_Si\":1.12,\"NL_Si\":28000000000000000000}"
+      },
+      "expected": { "constants": {} }
+    },
+    {
+      "name": "sim: crystal",
+      "given": { "bandkante:sim": "\"crystal\"" },
+      "expected": { "sim": "crystal" }
+    },
+    {
+      "name": "sim: junction",
+      "given": { "bandkante:sim": "\"junction\"" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "sim: bipolar",
+      "given": { "bandkante:sim": "\"bipolar\"" },
+      "expected": { "sim": "bipolar" }
+    },
+    {
+      "name": "sim: mosfet",
+      "given": { "bandkante:sim": "\"mosfet\"" },
+      "expected": { "sim": "mosfet" }
+    },
+    {
+      "name": "sim: unknown",
+      "given": { "bandkante:sim": "\"laser\"" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "sim: without quotes",
+      "given": { "bandkante:sim": "mosfet" },
+      "expected": { "sim": "junction" }
+    },
+    {
+      "name": "lens: valid",
+      "given": {
+        "bandkante:lens": "{\"crystal\":\"densities\",\"junction\":\"field\",\"bipolar\":\"currents\",\"mosfet\":\"along\"}"
+      },
+      "expected": {
+        "lens": {
+          "crystal": "densities",
+          "junction": "field",
+          "bipolar": "currents",
+          "mosfet": "along"
+        }
+      }
+    },
+    {
+      "name": "lens: one unknown, one of another simulation, one missing",
+      "given": {
+        "bandkante:lens": "{\"junction\":\"gone\",\"mosfet\":\"bands\",\"crystal\":\"densities\"}"
+      },
+      "expected": {
+        "lens": {
+          "crystal": "densities",
+          "junction": "bands",
+          "bipolar": "bands",
+          "mosfet": "cross"
+        }
+      }
+    },
+    {
+      "name": "chart: valid",
+      "given": {
+        "bandkante:chart": "{\"crystal\":\"gaps\",\"junction\":\"freq\",\"bipolar\":\"betaF\",\"mosfet\":\"cv\"}"
+      },
+      "expected": {
+        "chart": {
+          "crystal": "gaps",
+          "junction": "freq",
+          "bipolar": "betaF",
+          "mosfet": "cv"
+        }
+      }
+    },
+    {
+      "name": "chart: one unknown, one of another simulation",
+      "given": {
+        "bandkante:chart": "{\"junction\":\"gone\",\"mosfet\":\"iv\",\"crystal\":\"drift\"}"
+      },
+      "expected": {
+        "chart": {
+          "crystal": "drift",
+          "junction": "iv",
+          "bipolar": "output",
+          "mosfet": "output"
+        }
+      }
+    },
+    {
+      "name": "tempo: valid",
+      "given": {
+        "bandkante:tempo": "{\"junction\":{\"slow\":100,\"step\":0.1,\"particles\":2,\"auto\":false},\"mosfet\":{\"slow\":1e13,\"step\":1,\"particles\":0.25,\"auto\":true}}"
+      },
+      "expected": {
+        "tempo": {
+          "junction": {
+            "slow": 100,
+            "step": 0.1,
+            "particles": 2,
+            "auto": false
+          },
+          "mosfet": { "slow": 1e13, "step": 1, "particles": 0.25, "auto": true }
+        }
+      }
+    },
+    {
+      "name": "tempo: at the ends",
+      "given": {
+        "bandkante:tempo": "{\"crystal\":{\"slow\":1,\"step\":0.01,\"particles\":4,\"auto\":true}}"
+      },
+      "expected": {
+        "tempo": {
+          "crystal": { "slow": 1, "step": 0.01, "particles": 4, "auto": true }
+        }
+      }
+    },
+    {
+      "name": "tempo: a slow motion of 0 would divide by 0",
+      "given": {
+        "bandkante:tempo": "{\"junction\":{\"slow\":0,\"step\":0.1,\"particles\":2,\"auto\":false}}"
+      },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "tempo: one bad value drops all of that simulation",
+      "given": {
+        "bandkante:tempo": "{\"junction\":{\"slow\":100,\"step\":2,\"particles\":2,\"auto\":false},\"mosfet\":{\"slow\":100,\"step\":0.1,\"particles\":5,\"auto\":false},\"crystal\":{\"slow\":100,\"step\":0.1,\"particles\":2,\"auto\":1},\"bipolar\":{\"slow\":\"100\",\"step\":0.1,\"particles\":2,\"auto\":false}}"
+      },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "tempo: one missing",
+      "given": {
+        "bandkante:tempo": "{\"junction\":{\"slow\":100,\"step\":0.1,\"particles\":2}}"
+      },
+      "expected": { "tempo": {} }
+    },
+    {
+      "name": "panels: none open",
+      "given": { "bandkante:panels": "[]" },
+      "expected": { "panels": [] }
+    },
+    {
+      "name": "panels: in the order they were opened",
+      "given": { "bandkante:panels": "[\"guide\",\"measure\"]" },
+      "expected": { "panels": ["guide", "measure"] }
+    },
+    {
+      "name": "panels: all three",
+      "given": { "bandkante:panels": "[\"measure\",\"map\",\"guide\"]" },
+      "expected": { "panels": ["measure", "map", "guide"] }
+    },
+    {
+      "name": "panels: one unknown drops all",
+      "given": { "bandkante:panels": "[\"measure\",\"gone\"]" },
+      "expected": { "panels": ["measure"] }
+    },
+    {
+      "name": "shadows: valid",
+      "given": {
+        "bandkante:shadows": "{\"junction\":[{\"id\":\"a\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.4,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"grey\"},{\"id\":\"b\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.4,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{\"Wg_Si\":1},\"color\":\"teal\"}],\"mosfet\":[{\"id\":\"a\",\"params\":{\"type\":\"nfet\",\"NA\":1e17,\"NK\":0,\"dox\":2.6e-7,\"L\":0.001,\"T\":300,\"UGS\":2,\"UDS\":1,\"UBS\":0,\"cut\":0.5},\"constants\":{},\"color\":\"orange\"}]}"
+      },
+      "expected": {
+        "shadows": {
+          "junction": [
+            {
+              "id": "a",
+              "constants": {},
+              "color": "grey",
+              "set": { "U": 0.4 }
+            },
+            {
+              "id": "b",
+              "constants": { "Wg_Si": 1 },
+              "color": "teal",
+              "set": { "U": 0.4 }
+            }
+          ],
+          "mosfet": [
+            {
+              "id": "a",
+              "constants": {},
+              "color": "orange",
+              "set": { "UGS": 2 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "shadows: values are checked as in a link, with the constants of the shadow",
+      "given": {
+        "bandkante:shadows": "{\"junction\":[{\"id\":\"a\",\"params\":{\"material\":\"Si\",\"NA\":null,\"ND\":-5,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":\"x\",\"T\":0,\"U\":0.3,\"light\":0,\"hnu\":1.5,\"lamp\":0.5,\"foo\":1},\"constants\":{\"foo\":3,\"Wg_Si\":1.3},\"color\":\"grey\"},{\"id\":\"b\",\"params\":{\"material\":\"GaAs\",\"NA\":1e18,\"ND\":1e16,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":1.55,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{\"Wg_GaAs\":1.5},\"color\":\"grey\"}]}"
+      },
+      "expected": {
+        "shadows": {
+          "junction": [
+            {
+              "id": "a",
+              "constants": { "Wg_Si": 1.3 },
+              "color": "grey",
+              "set": { "U": 0.3 }
+            },
+            {
+              "id": "b",
+              "constants": { "Wg_GaAs": 1.5 },
+              "color": "grey",
+              "set": { "material": "GaAs", "ND": 1e16, "U": 1.55 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "shadows: broken ones go",
+      "given": {
+        "bandkante:shadows": "{\"junction\":[null,3,{},{\"id\":\"a\",\"params\":null,\"constants\":{},\"color\":\"grey\"},{\"id\":\"a\",\"params\":{\"U\":0.1},\"constants\":{},\"color\":\"pink\"},{\"id\":5,\"params\":{\"U\":0.1},\"constants\":{},\"color\":\"grey\"},{\"id\":\"a\",\"params\":{\"U\":0.1},\"constants\":{\"Wg_Si\":\"1\"},\"color\":\"grey\"},{\"id\":\"a\",\"params\":{\"U\":0.2},\"constants\":{},\"color\":\"blue\"}]}"
+      },
+      "expected": {
+        "shadows": {
+          "junction": [
+            { "id": "a", "constants": {}, "color": "blue", "set": { "U": 0.2 } }
+          ]
+        }
+      }
+    },
+    {
+      "name": "shadows: never two with the same settings, the first stays",
+      "given": {
+        "bandkante:shadows": "{\"junction\":[{\"id\":\"a\",\"params\":{\"NA\":-1},\"constants\":{},\"color\":\"grey\"},{\"id\":\"b\",\"params\":{\"NA\":-2},\"constants\":{},\"color\":\"grey\"},{\"id\":\"c\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":1e-15,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"grey\"}]}"
+      },
+      "expected": {
+        "shadows": {
+          "junction": [
+            { "id": "a", "constants": {}, "color": "grey", "set": {} }
+          ]
+        }
+      }
+    },
+    {
+      "name": "shadows: six at most",
+      "given": {
+        "bandkante:shadows": "{\"junction\":[{\"id\":\"s0\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"grey\"},{\"id\":\"s1\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.1,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"teal\"},{\"id\":\"s2\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.2,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"lime\"},{\"id\":\"s3\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.3,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"amber\"},{\"id\":\"s4\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.4,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"violet\"},{\"id\":\"s5\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.5,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"blue\"},{\"id\":\"s6\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.6,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"orange\"},{\"id\":\"s7\",\"params\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.7,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"constants\":{},\"color\":\"grey\"}]}"
+      },
+      "expected": {
+        "shadows": {
+          "junction": [
+            { "id": "s0", "constants": {}, "color": "grey", "set": {} },
+            {
+              "id": "s1",
+              "constants": {},
+              "color": "teal",
+              "set": { "U": 0.1 }
+            },
+            {
+              "id": "s2",
+              "constants": {},
+              "color": "lime",
+              "set": { "U": 0.2 }
+            },
+            {
+              "id": "s3",
+              "constants": {},
+              "color": "amber",
+              "set": { "U": 0.3 }
+            },
+            {
+              "id": "s4",
+              "constants": {},
+              "color": "violet",
+              "set": { "U": 0.4 }
+            },
+            {
+              "id": "s5",
+              "constants": {},
+              "color": "blue",
+              "set": { "U": 0.5 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "shadows: no list",
+      "given": {
+        "bandkante:shadows": "{\"junction\":{\"0\":{\"id\":\"a\",\"params\":{\"U\":0.2},\"constants\":{},\"color\":\"grey\"}}}"
+      },
+      "expected": { "shadows": {} }
+    },
+    {
+      "name": "shadows: beyond the limits: voltages go back",
+      "given": {
+        "bandkante:shadows": "{\"mosfet\":[{\"id\":\"a\",\"params\":{\"type\":\"nfet\",\"NA\":1e17,\"NK\":0,\"dox\":2e-7,\"L\":0.001,\"T\":300,\"UGS\":3,\"UDS\":0,\"UBS\":0,\"cut\":0.5},\"constants\":{},\"color\":\"grey\"}]}"
+      },
+      "expected": {
+        "shadows": {
+          "mosfet": [
+            {
+              "id": "a",
+              "constants": {},
+              "color": "grey",
+              "set": { "dox": 2e-7, "UGS": 2.4722442626953125, "UDS": 0 }
+            }
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "params: the other simulations of this tab",
+      "given": {
+        "bandkante:params": "{\"crystal\":{\"material\":\"Si\",\"ND\":1e16,\"NA\":0,\"length\":0.03,\"tau0\":0.00001,\"T\":400,\"U\":0,\"light\":0,\"hnu\":1.5,\"lamp\":0.5},\"mosfet\":{\"type\":\"nfet\",\"NA\":1e17,\"NK\":0,\"dox\":2.6e-7,\"L\":0.001,\"T\":300,\"UGS\":2,\"UDS\":1,\"UBS\":0,\"cut\":0.2},\"junction\":{\"material\":\"Si\",\"NA\":1e18,\"ND\":450000000000000,\"Wp\":0.03,\"Wn\":0.03,\"tau0\":0.00001,\"metal\":false,\"T\":300,\"U\":0.9,\"light\":0,\"hnu\":1.5,\"lamp\":0.5}}"
+      },
+      "expected": {
+        "params": {
+          "crystal": { "T": 400 },
+          "bipolar": {},
+          "mosfet": { "UGS": 2, "cut": 0.2 }
+        }
+      }
+    },
+    {
+      "name": "params: checked like a link",
+      "given": {
+        "bandkante:params": "{\"crystal\":{\"material\":\"Sn\",\"T\":9999,\"U\":3,\"lamp\":7},\"bipolar\":\"x\",\"mosfet\":{\"UGS\":\"2\",\"UDS\":3}}"
+      },
+      "expected": {
+        "params": {
+          "crystal": { "U": 3 },
+          "bipolar": {},
+          "mosfet": { "UDS": 3 }
+        }
+      }
+    },
+    {
+      "name": "language: stored",
+      "given": { "bandkante-locale": "en", "languages": ["de-DE"] },
+      "expected": { "language": "en" }
+    },
+    {
+      "name": "language: stored, the other way",
+      "given": { "bandkante-locale": "de", "languages": ["en-US"] },
+      "expected": { "language": "de" }
+    },
+    {
+      "name": "language: stored, but unknown",
+      "given": { "bandkante-locale": "fr", "languages": ["de-DE"] },
+      "expected": { "language": "de" }
+    },
+    {
+      "name": "language: stored as JSON is unknown",
+      "given": { "bandkante-locale": "\"en\"", "languages": ["de"] },
+      "expected": { "language": "de" }
+    },
+    {
+      "name": "language: first of the browser that the app speaks",
+      "given": { "languages": ["fr-FR", "de-AT", "en-US"] },
+      "expected": { "language": "de" }
+    },
+    {
+      "name": "language: region and capitals do not count",
+      "given": { "languages": ["DE-ch"] },
+      "expected": { "language": "de" }
+    },
+    {
+      "name": "language: none that it speaks",
+      "given": { "languages": ["fr-FR", "es"] },
+      "expected": { "language": "en" }
+    },
+    {
+      "name": "language: empty list of a web view, with a single language beside it",
+      "given": { "languages": [], "language": "de-DE" },
+      "expected": { "language": "de" }
+    }
+  ]
+}
