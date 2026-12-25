@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { expectClose } from "../../../test/reference";
-import { type Given, solved } from "./testing";
+import { relativeCapacitance } from "./capacitance";
+import { constantsWith, type Given, settingsWith, solved } from "./testing";
+import { transistorOf } from "./transistor";
 
 const TYPES = ["nfet", "pfet"] as const;
 
@@ -86,7 +88,17 @@ describe("junctions to the substrate", () => {
   });
 });
 
-it("C_GB is that of C(V), nearly C_ox in accumulation, and falls steadily up to the threshold", () => {
+it("C_GB is that of C(V) as long as no electrons count", () => {
+  const fet = transistorOf(settingsWith({}), constantsWith());
+  for (let i = 0; i <= 30; i++) {
+    const UGS = -3 + i / 10;
+    const { capacitances, values } = solved({ UGS });
+    const C = relativeCapacitance(fet, UGS);
+    expectClose(capacitances.CGB / values.CoxTotal, C, 0.01);
+  }
+});
+
+it("C_GB is nearly C_ox in accumulation, and falls steadily up to the threshold", () => {
   const share = (given: Given) => {
     const { capacitances, values } = solved({ UDS: 0, ...given });
     return capacitances.CGB / values.CoxTotal;

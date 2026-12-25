@@ -53,8 +53,12 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
   const isPfet = type === "pfet";
   const sign = isPfet ? -1 : 1;
   const WVBulk = -UT * Math.log(NVT / NA);
-  /** Shown band edges for bands that are bent by ψ */
   const [WL0, WV0] = isPfet ? [-WVBulk, -WVBulk - Wg] : [WVBulk + Wg, WVBulk];
+  /** The edges as shown where the bands are bent by ψ */
+  const bandsAt = (psi: Float64Array) => ({
+    WL: psi.map((value) => WL0 - sign * value),
+    WV: psi.map((value) => WV0 - sign * value),
+  });
 
   const zone =
     psiCut > 0
@@ -111,8 +115,7 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
         U: U.map((value) => sign * value),
         QK: U.map((value) => channel.chargeAt(value - Math.min(UDS, 0))),
         psi: psi.map((value) => sign * value),
-        WL: psi.map((value) => WL0 - sign * value),
-        WV: psi.map((value) => WV0 - sign * value),
+        ...bandsAt(psi),
       };
     },
     across: {
@@ -127,8 +130,7 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
         return {
           n: isPfet ? holes : electrons,
           p: isPfet ? electrons : holes,
-          WL: psi.map((value) => WL0 - sign * value),
-          WV: psi.map((value) => WV0 - sign * value),
+          ...bandsAt(psi),
         };
       },
     },
