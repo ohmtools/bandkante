@@ -87,8 +87,26 @@ export const apart = (a: Box, b: Box, slack = 0.5) =>
 export const percent = async (slider: Locator) =>
   Number(await slider.getAttribute("aria-valuenow"));
 
+/** A handle moves on with its region after a change: waits until it has stood still for some frames. */
+export const atRest = (one: Locator) =>
+  one.evaluate(
+    (element) =>
+      new Promise<void>((done) => {
+        let [last, still] = [NaN, 0];
+        const look = () => {
+          const { x } = element.getBoundingClientRect();
+          still = x === last ? still + 1 : 0;
+          last = x;
+          if (still < 15) requestAnimationFrame(look);
+          else done();
+        };
+        look();
+      }),
+  );
+
 /** Drags with the mouse from the middle of `from` */
 export async function drag(page: Page, from: Locator, by: number, steps = 4) {
+  await atRest(from);
   const { x, y } = middle(await boxOf(from));
   await page.mouse.move(x, y);
   await page.mouse.down();
