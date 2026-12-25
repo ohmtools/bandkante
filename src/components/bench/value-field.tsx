@@ -103,7 +103,7 @@ export function ValueField(props: {
             event.stopPropagation();
             close();
           }}
-          class="h-6 min-h-6 w-28 bg-background px-1.5 font-mono shadow-none [anchor-name:--typed] compact:not-short:text-xs"
+          class="h-6 min-h-6 w-28 bg-background px-1.5 font-mono shadow-none [anchor-name:--typed] compact:text-xs md:text-xs short:text-base"
         />
         <span
           ref={range}

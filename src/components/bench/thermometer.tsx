@@ -25,7 +25,7 @@ export function Thermometer(props: { isVertical: boolean }) {
         "@container isolate",
         props.isVertical
           ? "flex min-h-0 flex-1 flex-col items-center"
-          : "compact:not-short:max-w-52 compact:not-short:min-w-34 compact:not-short:flex-1",
+          : "compact:max-w-52 compact:min-w-34 compact:flex-1 short:max-w-none short:flex-none",
       ]}
     >
       <div

@@ -39,7 +39,7 @@ export function Source(props: { parameter: Parameter; hasSigns: boolean }) {
           <Control parameter={props.parameter} isCentred />
           <div
             aria-hidden="true"
-            class="hidden grid-cols-3 font-mono text-[0.6875rem]/4 text-muted-foreground compact:not-short:grid"
+            class="hidden grid-cols-3 font-mono text-[0.6875rem]/4 text-muted-foreground compact:grid short:hidden"
           >
             <For each={ends()} keyed={false}>
               {(end) => (

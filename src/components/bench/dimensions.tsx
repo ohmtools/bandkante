@@ -73,7 +73,7 @@ function Value(props: { of: Dimension }) {
       </Show>
       <Show when={props.of.quantity}>
         {(quantity) => (
-          <span class={props.of.parameter ? "hidden @[32rem]:inline" : ""}>
+          <span class={props.of.parameter ? "hidden @[32rem]:flex" : "flex"}>
             <Computed quantity={quantity()} hasSymbol />
           </span>
         )}

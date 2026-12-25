@@ -35,10 +35,10 @@ export function Head(props: { gate?: JSX.Element }) {
     <div
       data-setup=""
       class={[
-        "bench-head grid content-center items-center gap-4",
+        "bench-head grid content-center items-center gap-4 short:content-start",
         hasLamp
-          ? "compact:not-short:grid-cols-[1fr_0.7fr_1fr]"
-          : "compact:not-short:auto-cols-fr compact:not-short:grid-flow-col",
+          ? "compact:grid-cols-[1fr_0.7fr_1fr] short:grid-cols-1"
+          : "compact:auto-cols-fr compact:grid-flow-col short:grid-flow-row",
       ]}
     >
       <For each={head}>

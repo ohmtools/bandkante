@@ -2,8 +2,11 @@ import { Wrench } from "@lucide/solid";
 import { Portal } from "@solidjs/web";
 import { createMemo, createSignal, lazy, Loading, Show } from "solid-js";
 
+import { Device } from "~/components/device/device";
+import { Lens } from "~/components/lens/lens";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
+import { Wires } from "~/components/wires/wires";
 import { createStep } from "~/lib/ohmtools/steps";
 import { placesOf } from "~/lib/places";
 import { useApp } from "~/state/app";
@@ -21,7 +24,6 @@ import { Links } from "./links";
 import { keepFocus } from "./moving";
 import { SimulationContext, useSimulation } from "./simulation";
 import { Source } from "./sources";
-import { Device, Lens } from "./stand-ins";
 import { createBenchStep } from "./step";
 import { Thermometer } from "./thermometer";
 import { Tiles } from "./tiles";
@@ -61,7 +63,7 @@ function BenchOfOne() {
   const environment = (
     <div
       data-setup=""
-      class="flex gap-3 narrow:contents short:flex-col short:gap-4 compact:not-short:flex-[1_1_min-content] compact:not-short:items-center wide:not-short:min-h-0 wide:not-short:flex-col wide:not-short:items-stretch"
+      class="flex gap-3 narrow:contents compact:flex-[1_1_min-content] compact:items-center wide:min-h-0 wide:flex-col wide:items-stretch short:flex-none short:flex-col short:items-stretch short:gap-4"
     >
       <Thermometer isVertical={step() === "wide"} />
       <Tiles />
@@ -88,6 +90,7 @@ function BenchOfOne() {
 
   return (
     <div ref={bench} class="bench">
+      <Wires />
       <div class="bench-bar @container/bar">
         <Show when={isBehindButton()} fallback={environment}>
           <PopupPopover
@@ -128,7 +131,9 @@ function BenchOfOne() {
       </Show>
       <div class="bench-device relative">
         <Device />
-        <Handles regions={regions()} />
+        <Show when={app.thought() === null}>
+          <Handles regions={regions()} />
+        </Show>
       </div>
       <Dimensions regions={regions()} />
       <LensRow />

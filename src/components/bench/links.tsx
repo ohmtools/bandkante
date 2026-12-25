@@ -5,7 +5,7 @@ import { toast } from "~/lib/ohmtools/toasts";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
-const SIZE = "size-11 compact:not-short:size-10";
+const SIZE = "size-11 compact:size-10 short:size-11";
 
 export function Links() {
   const app = useApp();
@@ -23,7 +23,7 @@ export function Links() {
     });
   }
   return (
-    <div class="flex gap-1 narrow:order-last wide:not-short:justify-center">
+    <div class="flex gap-1 narrow:order-last narrow:-ml-3.5 wide:justify-center short:-ml-3.5 short:justify-start">
       <IconButton
         name={text("copyLink")}
         variant="ghost"

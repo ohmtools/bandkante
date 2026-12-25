@@ -1,5 +1,5 @@
 import { Dynamic } from "@solidjs/web";
-import { type Component, Show } from "solid-js";
+import { type Component, Match, Show, Switch } from "solid-js";
 
 import { Tex } from "~/components/formula";
 import type { Parameter } from "~/lib/parameters";
@@ -24,8 +24,10 @@ export function Control(props: {
     <div class="@container isolate min-w-0">
       <div
         class={[
-          "flex h-6 items-center gap-1.5 text-sm",
-          props.isCentred && "justify-center",
+          "flex h-6 items-center gap-x-1.5 text-sm",
+          // The value stands in the last line, the name above it only if both fit into one.
+          props.isCentred &&
+            "flex-wrap-reverse content-end justify-center [clip-path:inset(-4px)]",
         ]}
       >
         <Show when={props.swatch}>
@@ -40,13 +42,11 @@ export function Control(props: {
             />
           )}
         </Show>
-        <Show
-          when={props.title}
+        <Switch
           fallback={
             <Whole
               class={cn(
-                "font-medium",
-                !props.isCentred && "flex-1",
+                "flex-1 font-medium",
                 !props.swatch && "@max-[9.5rem]:hidden",
               )}
             >
@@ -54,20 +54,27 @@ export function Control(props: {
             </Whole>
           }
         >
-          {(title) => (
-            <span class="flex min-w-0 flex-1">
-              <Dynamic component={title()} />
-            </span>
-          )}
-        </Show>
+          <Match when={props.title}>
+            {(title) => (
+              <span class="flex min-w-0 flex-1">
+                <Dynamic component={title()} />
+              </span>
+            )}
+          </Match>
+          <Match when={props.isCentred}>
+            <span class="font-medium whitespace-nowrap">{shown.name()}</span>
+          </Match>
+        </Switch>
         <Show when={!props.isIdle}>
-          <span
-            class={["text-sm", props.swatch && "hidden @[9.5rem]:inline"]}
-            aria-hidden="true"
-          >
-            <Tex tex={shown.symbol()} />
+          <span class="flex shrink-0 items-center gap-1.5">
+            <span
+              class={props.swatch && "hidden @[9.5rem]:inline"}
+              aria-hidden="true"
+            >
+              <Tex tex={shown.symbol()} />
+            </span>
+            <ParameterField parameter={props.parameter} />
           </span>
-          <ParameterField parameter={props.parameter} />
         </Show>
       </div>
       <Show when={!props.isIdle}>

@@ -30,7 +30,7 @@
   --guide: "guide" auto;
 }
 
-.bench-bar {
+.bench > .bench-bar {
   grid-area: bar;
   display: flex;
   flex-wrap: wrap;
@@ -38,25 +38,25 @@
   justify-content: space-between;
   gap: 0.5rem 0.25rem;
 }
-.bench-head {
+.bench > .bench-head {
   grid-area: head;
 }
-.bench-guide {
+.bench > .bench-guide {
   grid-area: guide;
 }
-.bench-device {
+.bench > .bench-device {
   grid-area: device;
 }
-.bench-dimensions {
+.bench > .bench-dimensions {
   grid-area: dimensions;
 }
-.bench-picker {
+.bench > .bench-picker {
   grid-area: picker;
 }
-.bench-lens {
+.bench > .bench-lens {
   grid-area: lens;
 }
-.bench-badges {
+.bench > .bench-badges {
   grid-area: badges;
 }
 
@@ -149,13 +149,10 @@
     justify-content: flex-start;
     padding-bottom: var(--below);
   }
+  /* The wires run behind it. */
   .bench-sources {
     grid-column: 3;
-  }
-  /* From above the device to below the sources, with a lane at either side */
-  .bench-wires {
-    grid-area: head / 3 / sources / 4;
-    margin-inline: -1rem;
+    background: none;
   }
 }
 
