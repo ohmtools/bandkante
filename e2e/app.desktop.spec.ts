@@ -69,9 +69,7 @@ test.describe("without motion", () => {
       if (name !== "Messung") await app.openPanel(name);
       const width = async () =>
         Math.round((await boxOf(app.panel(name))).width);
-      const edge = app
-        .panel(name)
-        .getByRole("separator", { name: "Breite der Seitenleiste" });
+      const edge = app.panel(name).getByRole("separator", { name: /^Breite/ });
       expect(Math.abs((await width()) - start)).toBeLessThanOrEqual(1);
       await drag(page, edge, -60);
       await expect
