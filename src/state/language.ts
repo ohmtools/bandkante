@@ -10,6 +10,10 @@ import { en } from "~/lib/texts/en";
 const storage = createLocalStorage("bandkante-locale");
 const [chosen, setChosen] = createRoot(() => createSignal(storage.get()));
 storage.subscribe(setChosen);
+// Another tab may have chosen one while this page slept in the history.
+addEventListener("pageshow", ({ persisted }) => {
+  if (persisted) setChosen(storage.get());
+});
 
 /** Some web views leave the list empty. */
 const ofDevice = () =>
