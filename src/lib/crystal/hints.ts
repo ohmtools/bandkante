@@ -1,7 +1,7 @@
 import type { Limit, Mark } from "~/lib/device";
 
 import { caseInEquilibrium, equilibriumOf } from "./equilibrium";
-import { conductivityInTheDark, isVoltage } from "./solve";
+import { conductivityInTheDark, isLit, isVoltage } from "./solve";
 import type { CrystalState } from "./state";
 
 export type CrystalHint =
@@ -27,19 +27,19 @@ export function hints(state: CrystalState): readonly CrystalHint[] {
   const equilibriumAt = (kelvins: number) =>
     equilibriumOf({ ...settings, T: kelvins }, constants);
   const [here, colder, warmer] = [T, T - 5, T + 5].map(equilibriumAt);
-  const isLit = state.light?.isStrongEnough ?? false;
+  const lit = isLit(state);
   const toContact = length * Math.min(lamp, 1 - lamp);
   const isPtc = conductivityInTheDark(warmer) < conductivityInTheDark(colder);
   const carrier = here.p * here.mup > here.n * here.mun ? "mup" : "mun";
 
   const all: [CrystalHint, boolean][] = [
     ["electronHole", isVoltage(U)],
-    ["shortSample", isLit && !isVoltage(U) && toContact < thShort * L],
-    ["longSample", isLit && !isVoltage(U) && toContact > thLong * L],
-    ["lifetime", isLit],
+    ["shortSample", lit && !isVoltage(U) && toContact < thShort * L],
+    ["longSample", lit && !isVoltage(U) && toContact > thLong * L],
+    ["lifetime", lit],
     [
       "minorities",
-      !isLit &&
+      !lit &&
         caseInEquilibrium(here) !== "intrinsic" &&
         Math.min(here.n, here.p) < thMinor * (values.ni ?? 0),
     ],

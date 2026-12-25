@@ -30,14 +30,19 @@ export function lightOn(
   };
 }
 
-/** σ without light */
+/** Light that creates pairs */
+export const isLit = ({ light }: Pick<CrystalState, "light">) =>
+  light?.isStrongEnough ?? false;
+
 export const conductivityInTheDark = ({
   material: { q },
   n,
   p,
   mun,
   mup,
-}: Equilibrium) => q * (n * mun + p * mup);
+}: Pick<Equilibrium, "n" | "p" | "mun" | "mup"> & {
+  material: { q: number };
+}) => q * (n * mun + p * mup);
 
 export const steadyExcessOf = (equilibrium: Equilibrium): Excess =>
   excessOfLight(
