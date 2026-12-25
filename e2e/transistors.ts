@@ -123,7 +123,7 @@ export async function chart(app: App, name: string) {
 export const stopped = (app: App, reason: string | RegExp) =>
   expect(
     app.page
-      .getByRole("region", { name: /^Notifications/ })
+      .getByRole("region", { name: /^Benachrichtigungen/ })
       .getByRole("listitem")
       .filter({ hasText: "Grenze erreicht" })
       .filter({ hasText: reason }),
