@@ -1,4 +1,4 @@
-import { describe, test } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import { expectClose, reference } from "../../../test/reference";
 
@@ -39,4 +39,17 @@ describe.each(["crystal-equilibrium", "crystal-field-light"])("%s", (file) => {
       expectClose(state.WF, WF, tolerance!, 1e-6);
     },
   );
+});
+
+test("silicon dioxide has no carriers, no ions, and conducts nothing", () => {
+  const { values, ionised, levels } = solved({
+    material: "SiO2",
+    NA: 1e15,
+    U: 5,
+    light: 0.5,
+  });
+  const { n, p, ni, NDp, NAm, sigma, j, dnMean } = values;
+  expect([n, p, ni, NDp, NAm, sigma, j, dnMean]).toEqual(Array(8).fill(0));
+  expect(ionised).toBe(1);
+  expect(levels).toEqual({ donor: null, acceptor: null });
 });

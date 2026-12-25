@@ -100,7 +100,8 @@ export function equilibriumOf(
       : lnSum(ln.lnP, ln.lnDonors) - lnSum(ln.lnN, ln.lnAcceptors);
   };
 
-  const WF = NLT > 0 ? root(charge, -40 * UT, Wg + 40 * UT, 1e-12) : Wg / 2;
+  const hasCarriers = NLT > 0;
+  const WF = hasCarriers ? root(charge, -40 * UT, Wg + 40 * UT, 1e-12) : Wg / 2;
   const { lnN, lnP, lnDonors, lnAcceptors } = at(WF);
   const N = ND + NA;
   return {
@@ -112,8 +113,8 @@ export function equilibriumOf(
     p: Math.exp(lnP),
     lnN,
     lnP,
-    donors: Math.exp(lnDonors),
-    acceptors: Math.exp(lnAcceptors),
+    donors: hasCarriers ? Math.exp(lnDonors) : 0,
+    acceptors: hasCarriers ? Math.exp(lnAcceptors) : 0,
     levels: { donor: donors.depth, acceptor: acceptors.depth },
     mun: mobility(electrons, N),
     mup: mobility(holes, N),
