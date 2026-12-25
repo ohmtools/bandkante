@@ -4,7 +4,7 @@ import { DEFAULTS } from "~/lib/constants";
 import { INITIAL } from "~/lib/parameters";
 import type { SettingsOf } from "~/lib/settings";
 import { EFFECTS } from "~/lib/texts/effects";
-import { begun, momentOf, type Run } from "~/lib/time";
+import { begun, type Run } from "~/lib/time";
 
 import { effectOf } from "./effect";
 
@@ -33,26 +33,6 @@ describe("the effect", () => {
       expect(effectOf(after(run, taus))).toBe("storage");
     expect(effectOf({ ...run, t: run.change.duration })).toBe("reverse");
     expect(effectOf({ ...run, t: Infinity })).toBe("reverse");
-  });
-
-  it.each<[string, Given, Given, number, Given?]>([
-    ["switched into reverse", { U: 0.6 }, { U: -5 }, 0],
-    ["again, while charge is stored", { U: 0.6 }, { U: -5 }, 0.05, { U: -6 }],
-    ["back, while charge is stored", { U: 0.6 }, { U: -5 }, 0.05, { U: 0.4 }],
-    ["further, once it is gone", { U: 0.6 }, { U: -5 }, 5, { U: -6 }],
-    ["more reverse voltage", { U: -1 }, { U: -5 }, 0],
-    ["from none", { U: 0 }, { U: -5 }, 0],
-    ["less forward voltage", { U: 0.6 }, { U: 0.3 }, 0],
-    ["cooler in reverse", { U: -5 }, { T: 250 }, 0],
-    ["with a metal", { U: 0.2, metal: true }, { U: -5 }, 0],
-  ])("says the same as the states of the process: %s", (_, ...way) => {
-    const [from, to, taus, next] = way;
-    let run = changed(at(from), to);
-    if (next) run = changed(after(run, taus), next);
-    const soon = momentOf(after(run, 1e-3));
-    expect(effectOf(run) === "storage").toBe(
-      "isStoring" in soon && soon.isStoring,
-    );
   });
 
   it("is the case of the settings in the other simulations", () => {

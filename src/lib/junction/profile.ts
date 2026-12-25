@@ -73,7 +73,9 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
     const { width } = part;
     // Over m₀ and as logarithms nothing is lost, however deep in reverse.
     const lnRise = lnAtZone(region, part, material, point.Uj) - lnMinority;
-    return (delta: number) => {
+    return (from: number) => {
+      // A rounding behind the contact there would be less than none.
+      const delta = Math.min(from, width);
       const share = excessAlong(delta, 1, 0, width, L);
       const times = 1 - share + share * Math.exp(lnRise);
       const dark = lnMinority + Math.max(Math.min(0, lnRise), Math.log(times));

@@ -164,3 +164,14 @@ describe("densities and Fermi levels", () => {
     expect([...inside.WL, ...inside.WV].every(Number.isNaN)).toBe(true);
   });
 });
+
+test("no rounding at the contact leaves a density without a number", () => {
+  for (let k = 0; k < 60; k++) {
+    const widths = { Wp: 0.0103 * (1 + k / 97), Wn: 5.6e-4 * (1 + k / 89) };
+    const given = { material: "GaN", U: 3.16, NA: 8e14, ND: 7e14 } as const;
+    const { settings, profile } = solved({ ...given, ...widths });
+    const end = settings.Wp + settings.Wn;
+    const { n, p, WFn, WFp } = profile([0, end / 2, end]);
+    expect([...n, ...p, ...WFn, ...WFp].every(Number.isFinite)).toBe(true);
+  }
+});

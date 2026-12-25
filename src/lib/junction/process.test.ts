@@ -369,16 +369,40 @@ describe("switched into reverse", () => {
     expect(four.process.storage! / tau).toBeCloseTo(0.24, 2);
   });
 
-  test.each([
-    { before: { U: 0 }, change: { U: -5 } },
-    { before: { U: -1 }, change: { U: -5 } },
-    { before: { U: 0.6 }, change: { U: 0 } },
-    { before: { U: 0.3, metal: true }, change: { U: -5 } },
+  test.each<[string, Given, Change, boolean]>([
+    ["from forward", { U: 0.6 }, { U: -5 }, true],
+    ["from none", { U: 0 }, { U: -5 }, false],
+    ["from reverse", { U: -1 }, { U: -5 }, false],
+    ["only down to 0 V", { U: 0.6 }, { U: 0 }, false],
+    ["with a metal", { U: 0.3, metal: true }, { U: -5 }, false],
     // Light lifts U_j above 0 there, and no source is switched.
-    { before: { U: -1e-3, light: 1 }, change: { light: 0.9 } },
-  ])("nothing holds it up: $before → $change", (one) => {
-    const { process } = begun(one);
-    expect(process.storage).toBeUndefined();
-    expect(process.at(1e-9).isStoring).toBe(false);
+    ["in light", { U: -1e-3, light: 1 }, { light: 0.9 }, false],
+  ])("charge holds it up or not: %s", (_, before, change, isHeldUp) => {
+    const { process } = begun({ before, change });
+    expect(process.storage !== undefined).toBe(isHeldUp);
+    expect(process.at(1e-9).isStoring).toBe(isHeldUp);
   });
+
+  test.each<[string, number, Change, boolean]>([
+    ["again, while charge is stored", 0.02, { U: -6 }, true],
+    ["warmer, while charge is stored", 0.02, { T: 320 }, true],
+    ["back, while charge is stored", 0.02, { U: 0.4 }, false],
+    ["further, once it is gone", 5, { U: -6 }, false],
+  ])("on the way: %s", (_, at, change, isHeldUp) => {
+    const next = changed(process.at(at * tau), { U: -5, ...change });
+    expect(next.storage !== undefined).toBe(isHeldUp);
+    expect(next.at(1e-9).isStoring).toBe(isHeldUp);
+  });
+});
+
+test("a junction that heated itself up cools within the voltages that are applied", () => {
+  const before: Given = { material: "Ge", NA: 1e15, ND: 1.25e14, U: -12 };
+  const hot = { ...before, Wn: 6.7e-5, light: 0.15, tau0: 4.5e-5 };
+  const { process, shown, tau } = begun({
+    before: hot,
+    change: { T: 260, U: -7.6, light: 0, tau0: 5e-6 },
+  });
+  expect(shown.case).toBe("thermal");
+  for (const t of [0.01, 0.05, 0.1, 0.2, 0.5, 1, 3])
+    expect(UjOf(process.at(t * tau))).toBeGreaterThan(-12);
 });

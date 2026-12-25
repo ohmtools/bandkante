@@ -7,6 +7,7 @@ import {
   stepAfter,
 } from "~/lib/diffusion";
 import { effectiveLength, root } from "~/lib/physics";
+import type { SettingsOf } from "~/lib/settings";
 import { LASTS } from "~/lib/time/glide";
 
 import { describe } from "./describe";
@@ -44,6 +45,8 @@ const FADE = 0.85;
 
 /** Below it a number loses its digits. */
 const LEAST_DENSITY = 1e-290;
+
+const NOTHING = new Float64Array(PLACES);
 
 type Side = "p" | "n";
 
@@ -88,9 +91,11 @@ function stepIn(
 ) {
   const { D, tau, L, minority } = region;
   const x = places.map((share) => share * width);
-  const pairs = sharesWithin(x, from, to).map(
-    (share) => share * g + minority / tau,
-  );
+  const thermal = minority / tau;
+  const pairs =
+    g > 0
+      ? sharesWithin(x, from, to).map((share) => share * g + thermal)
+      : new Float64Array(PLACES).fill(thermal);
   const rest = diffuse(
     x,
     { D, tau, g: pairs, left: { value: 0 }, right: { value: minority } },
@@ -100,7 +105,7 @@ function stepIn(
   const byEdge = diffuse(
     x,
     { D, tau, left: { value: 1 }, right: { value: 0 } },
-    new Float64Array(PLACES),
+    NOTHING,
     dt,
   );
   // Where the zone nearly fills the region the steady state counts more than is left of it.
@@ -155,11 +160,7 @@ function advance(
   };
   const left = (Uj: number) => Uj - U + R * flowing(Uj).j;
   const guess = last.point.Uj;
-  const Uj = rootFrom(
-    left,
-    guess,
-    Math.min(Math.abs(left(guess)), Math.abs(U) + 1),
-  );
+  const Uj = rootFrom(left, guess, Math.min(Math.abs(left(guess)), 1));
   const { point, edgeOfP, edgeOfN, jn, jp, j } = flowing(Uj);
   const parts = { p: withFlow(point.p!, jn), n: withFlow(point.n, jp) };
   const jph = point.jphZone + parts.p.jph + parts.n.jph;
@@ -237,6 +238,12 @@ function between(
   return { p: of("p"), n: of("n") };
 }
 
+/** Charge is stored that has to flow off first. */
+export const isSwitchedIntoReverse = (
+  { values, settings, isStoring }: JunctionState,
+  { U, metal }: SettingsOf["junction"],
+) => !metal && U < 0 && values.Uj! > 0 && (isStoring || settings.U >= 0);
+
 /** A change of a pn junction: the minorities follow the diffusion equation, and the circuit tells the voltage. */
 export function begin(
   shown: JunctionState,
@@ -251,31 +258,37 @@ export function begin(
 
   const { Uj, Tj, j } = shown.values as Record<"Uj" | "Tj" | "j", number>;
   // The source switches at once, and the resistor of the circuit limits the current.
-  const isReversing =
-    to.U < 0 && Uj > 0 && (shown.isStoring || shown.settings.U >= 0);
-  const R = isReversing ? constants.RV : steady.R;
-  const across = isReversing ? to.U : Uj + R * j;
-  const circuitAt = (t: number) => ({
-    U: mix(across, to.U, glide.share(t)),
-    R,
-  });
-  // While charge is stored the source has another voltage than the junction and its bulk.
-  const U = isReversing || shown.isStoring ? across : shown.settings.U;
-  const junctionOn = (t: number) => {
+  const isReversing = isSwitchedIntoReverse(shown, to);
+  // The bulk is that of the new steady state. One that heated itself up has to cool first: with the
+  // resistance of the cold one its current would ask for a voltage that nobody applied.
+  const isHot = Tj - shown.settings.T > 1;
+  const resistanceOf = (junction: Junction) => {
+    if (isReversing) return constants.RV;
+    return isHot ? bulkResistance(junction, to.U) : steady.R;
+  };
+  const junctionOn = (t: number, U = to.U) => {
     const k = glide.share(t);
     return junctionAt(
-      { ...glide.at(t), U: mix(U, to.U, k) },
+      { ...glide.at(t), U },
       constants,
       1 / mix(1 / Tj, 1 / steady.junction.material.T, k),
     );
   };
+  const across = isReversing ? to.U : Uj + resistanceOf(junctionOn(0)) * j;
+  // While charge is stored the source has another voltage than the junction and its bulk.
+  const U = isReversing || shown.isStoring ? across : shown.settings.U;
 
   const ends = [junctionOn(0), steady.junction];
   const shortest = Math.min(...ends.flatMap(({ p, n }) => [p!.tau, n.tau]));
   const places = placesFor(ends);
   const after = (last: Moment, dt: number) => {
     const t = last.t + dt;
-    return advance(last, dt, junctionOn(t), circuitAt(t), places);
+    const junction = junctionOn(t);
+    const circuit = {
+      U: mix(across, to.U, glide.share(t)),
+      R: resistanceOf(junction),
+    };
+    return advance(last, dt, junction, circuit, places);
   };
   const march = marching<Moment>(firstOf(shown, ends[0], places), (last) => {
     const dt = stepAfter(last.t - (last.storage ?? 0), shortest, tau);
@@ -322,7 +335,7 @@ export function begin(
       if (t <= 0) return shown;
       const fade = fadeAt(t);
       if (fade >= 1) return end;
-      const junction = junctionOn(t);
+      const junction = junctionOn(t, mix(U, glide.to.U, glide.share(t)));
       const { from, to, share } = march.around(t);
       const solved = withCurrents(
         pointAt(junction, mix(from.point.Uj, to.point.Uj, share)),
