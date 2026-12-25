@@ -222,6 +222,17 @@ describe("the current over time", () => {
     expectClose([y[0], y[y.length - 1]], [60.765, 71.521], 0.001);
   });
 
+  test.each<[string, Given, Change]>([
+    ["light on", { U: 1 }, { light: 0.5 }],
+    ["more light", { U: 1, light: 0.1 }, { light: 0.5 }],
+    ["the lamp moves", { U: 1, light: 0.5, lamp: 0.1 }, { lamp: 0.5 }],
+  ])("%s with a shorter lifetime: no peak", (_, before, change) => {
+    const { y } = currentAfter(before, { ...change, tau0: 1e-7 })!;
+    const [from, to] = [y[0], y[y.length - 1]];
+    const beyond = Math.max(...y) - Math.max(from, to);
+    expect(beyond).toBeLessThan(0.2 * Math.abs(to - from));
+  });
+
   test("not without pairs or without a voltage", () => {
     expect(currentAfter({ U: 1 }, { U: 2 })).toBeUndefined();
     expect(currentAfter({ U: 1, hnu: 1 }, { light: 0.5 })).toBeUndefined();

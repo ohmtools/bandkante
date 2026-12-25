@@ -5,7 +5,7 @@ import type { Line } from "~/lib/chart";
 import { isSameValue, type Settings } from "~/lib/parameters";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
-import { glideOf, LASTS } from "./glide";
+import { glideOf, LASTS, LIGHT } from "./glide";
 
 /** The last change and all that follows from it */
 export interface Change {
@@ -42,7 +42,6 @@ const MAKING: Readonly<Record<Simulation, readonly string[]>> = {
   bipolar: ["type", "NE", "NB", "NC", "WE", "WC"],
   mosfet: ["type", "NA", "NK", "dox", "L"],
 };
-const LIGHT = ["light", "hnu", "lamp"];
 
 const isPairing = (state: State) =>
   "light" in state && !!state.light?.isStrongEnough;

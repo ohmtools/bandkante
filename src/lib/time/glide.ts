@@ -17,6 +17,8 @@ const byLogarithm: Way = (from, to, share) => from * (to / from) ** share;
 /** So does ln n_i. */
 const byInverse: Way = (from, to, share) => 1 / evenly(1 / from, 1 / to, share);
 
+export const LIGHT: readonly string[] = ["light", "hnu", "lamp"];
+
 /** What is not here has its new value at once. */
 const WAYS: Readonly<Record<string, Way>> = {
   T: byInverse,
@@ -36,8 +38,12 @@ export function glideOf<S extends Simulation>(
   tau: number,
 ): Glide<S> {
   const [before, after] = [from, to] as unknown as Record<string, number>[];
+  const isNew = (name: string) => before[name] !== after[name];
+  // New light with the old lifetime would give a current that neither state has.
+  const isAtOnce = (name: string) =>
+    !(name in WAYS) || (name === "tau0" && LIGHT.some(isNew));
   const gliding = Object.keys(after).filter(
-    (name) => name in WAYS && before[name] !== after[name],
+    (name) => isNew(name) && !isAtOnce(name),
   );
   const share = (t: number) => shareAt(t, tau);
   return {
