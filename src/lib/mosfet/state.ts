@@ -6,15 +6,22 @@ export type MosfetCase =
 export type Surface =
   "accumulation" | "flatband" | "depletion" | "weak" | "threshold" | "strong";
 
-/** Signs of all profiles as shown (pFET mirrored) */
+/** Everything but `values` has the signs that are shown: for a pFET U, ψ and energies turn, n and p swap. */
 export interface MosfetState extends DeviceState<"mosfet", MosfetCase> {
   /** Under the oxide at the cut */
   surface: { state: Surface; psi: number; n: number; p: number };
-  /** Length that is pinched off, cm */
+  /** Length that is pinched off at the drain, cm */
   pinchedOff: number;
+  /** Gate voltage per decade of current below the threshold, V */
+  swing: number;
+  /** Current of the junction between source and substrate, A: into the substrate flows IBS + IBD, out of the source Ich + IBS. */
+  IBS: number;
+  /** Of 1 µm of width, F; gate to source and drain with their overlap */
+  capacitances: { CGS: number; CGD: number; CGB: number; CDB: number };
   /** At any places along the channel, 0 at the source, 1 at the drain */
   along(place: ArrayLike<number>): {
     U: Float64Array;
+    /** Of the carriers, positive for both types */
     QK: Float64Array;
     psi: Float64Array;
     WL: Float64Array;
