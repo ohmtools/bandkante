@@ -147,9 +147,7 @@ export function recording(width: number, height: number) {
       const { page } = ink;
       ink.page = { ...page, by: page.by.map((one, i) => one * by[i]) };
     },
-    clearRect: () => {
-      all.length = 0;
-    },
+    clearRect: () => {},
     setLineDash: (dash: number[]) => void (ink.dash = dash.join(" ")),
     beginPath: () => void (ways = []),
     closePath: () => void last().push([...last()[0]]),

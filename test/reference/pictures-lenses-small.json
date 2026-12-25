@@ -29,7 +29,8 @@
             "x1": 102.6,
             "y": 31.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -37,7 +38,8 @@
             "x1": 102.6,
             "y": 184.7,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_F",
@@ -117,7 +119,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "crystal, Bands, material SiO2",
@@ -133,7 +136,8 @@
             "x1": 102.6,
             "y": 31.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -141,7 +145,8 @@
             "x1": 102.6,
             "y": 184.7,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_F",
@@ -203,7 +208,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "crystal, Bands, U 5",
@@ -219,7 +225,8 @@
             "x1": 102.6,
             "y": 61.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -227,7 +234,8 @@
             "x1": 102.6,
             "y": 174.6,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_F",
@@ -298,7 +306,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "crystal, Bands, light 0.6, shadow: initial",
@@ -315,7 +324,8 @@
             "x1": 102.6,
             "y": 31.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -323,7 +333,8 @@
             "x1": 102.6,
             "y": 184.7,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_Fn",
@@ -412,7 +423,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "crystal, Densities, initial",
@@ -781,7 +793,8 @@
             "x1": 21,
             "y": 31.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -789,7 +802,8 @@
             "x1": 21,
             "y": 134.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_F",
@@ -845,7 +859,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "junction, Bands, U -5, shadow: initial; U 0.5",
@@ -862,7 +877,8 @@
             "x1": 21,
             "y": 31.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -870,7 +886,8 @@
             "x1": 21,
             "y": 78.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_Fn",
@@ -926,7 +943,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "junction, Bands, metal true",
@@ -942,7 +960,8 @@
             "x1": 171.4,
             "y": 47.9,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -950,7 +969,8 @@
             "x1": 171.4,
             "y": 168.2,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_F",
@@ -1006,7 +1026,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "junction, Field and charge, initial",
@@ -1824,7 +1845,8 @@
             "x1": 21,
             "y": 37.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -1832,7 +1854,8 @@
             "x1": 21,
             "y": 86.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_Fn",
@@ -1906,7 +1929,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "bipolar, Bands, type pnp",
@@ -1922,7 +1946,8 @@
             "x1": 21,
             "y": 129.9,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -1930,7 +1955,8 @@
             "x1": 21,
             "y": 178.9,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_Fn",
@@ -2004,7 +2030,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "bipolar, Bands, UBE 0, UCE 5, shadow: initial",
@@ -2021,7 +2048,8 @@
             "x1": 21,
             "y": 48.6,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -2029,7 +2057,8 @@
             "x1": 21,
             "y": 95.5,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_Fn",
@@ -2085,7 +2114,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
     },
     {
       "name": "bipolar, Field and charge, initial",

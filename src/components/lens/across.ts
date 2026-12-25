@@ -104,6 +104,8 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
     context.setLineDash([]);
     context.strokeRect(x + 0.5, y + 0.5, wide - 1, high - 1);
   };
+  // The gate is not opaque: the grid would show through it.
+  context.clearRect(0, 0, gate, upper);
   context.fillStyle = ink("ring", 0.35);
   context.fillRect(0, 0, gate, upper);
   context.fillStyle = ink("card");
