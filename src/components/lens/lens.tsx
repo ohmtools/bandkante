@@ -4,6 +4,7 @@ import { SHADOW_TOKENS } from "~/components/canvas/paper";
 import { Picture } from "~/components/canvas/picture";
 import { placeOfCut } from "~/components/device/cut";
 import { Subscripted } from "~/components/formula";
+import { LENS_NAMES } from "~/lib/names";
 import { readOff, trimmed } from "~/lib/numbers";
 import { type Carrier, dotScale } from "~/lib/particles";
 
@@ -12,7 +13,6 @@ import { useApp } from "~/state/app";
 import { language, text } from "~/state/language";
 
 import { drawLens } from "./draw";
-import { LENS_NAMES } from "./names";
 import { pointed } from "./pointed";
 import { valuesAt } from "./read-off";
 
