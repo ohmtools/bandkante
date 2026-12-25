@@ -22,7 +22,7 @@ export interface Change {
   readonly duration: number;
   /** Until the stored charge is used up, s */
   readonly storage?: number;
-  /** Current density over time, A/cm² */
+  /** Current density over time, A/cm²; not where none flows */
   readonly current?: Line;
 }
 
@@ -66,8 +66,12 @@ function processOf<S extends Simulation>(
   );
 }
 
-function begin(shown: State, end: State, tellsCurrent: boolean): Change {
-  const tau = Math.max(shown.tau, end.tau);
+function begin(
+  shown: State,
+  end: State,
+  tau: number,
+  tellsCurrent: boolean,
+): Change {
   // Of several values of a dragged slider within one frame only the last one is computed.
   let begun: Process<Simulation> | undefined;
   const process = () => (begun ??= processOf(end.simulation, shown, end, tau));
@@ -168,8 +172,12 @@ export function changeOf(
   const tellsCurrent =
     (simulation === "junction" && changed.includes("U")) ||
     (isPaired && changed.some((name) => LIGHT.includes(name)));
+  const shown = before.at(t);
+  // One that replaces another process is no faster, or a tiny change would hurry it.
+  const running = before.hasEnded(t) ? 0 : before.tau;
+  const tau = Math.max(shown.tau, next.tau, running);
   return {
     begins: "process",
-    change: begin(before.at(t), next, tellsCurrent),
+    change: begin(shown, next, tau, tellsCurrent),
   };
 }

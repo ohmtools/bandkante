@@ -1,0 +1,257 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULTS } from "~/lib/constants";
+import type { State } from "~/lib/device";
+import { solved } from "~/lib/devices";
+import { INITIAL } from "~/lib/parameters";
+import type { SettingsOf, Simulation } from "~/lib/settings";
+
+import { expectClose, reference } from "../../../test/reference";
+import { atRest, type Change, changeOf } from "./change";
+
+type Given<S extends Simulation = Simulation> = Partial<SettingsOf[S]>;
+
+const settingsWith = <S extends Simulation>(simulation: S, given: Given<S>) =>
+  ({
+    ...INITIAL[simulation],
+    ...given,
+    ...("metal" in given && { metal: !!given.metal }),
+  }) as SettingsOf[S];
+
+const resting = <S extends Simulation>(simulation: S, given: Given<S> = {}) =>
+  atRest(solved(simulation, settingsWith(simulation, given), DEFAULTS));
+
+/** The settings after some more of them have changed */
+const changed = (before: Change, t: number, given: Given) =>
+  changeOf(
+    before,
+    t,
+    { ...before.end.settings, ...given } as SettingsOf[Simulation],
+    DEFAULTS,
+  );
+
+const { cases, t: times } = reference<
+  { sim: Simulation; before: Given; after: Given },
+  {
+    begins: string;
+    tau: number | null;
+    settings?: Record<string, number[]>;
+    jC?: number[];
+    jB?: number[];
+    ID?: number[];
+  }
+>("time-changes") as unknown as {
+  t: number[];
+  cases: ReturnType<
+    typeof reference<
+      { sim: Simulation; before: Given; after: Given },
+      {
+        begins: string;
+        tau: number | null;
+        settings?: Record<string, number[]>;
+      } & Record<string, unknown>
+    >
+  >["cases"];
+};
+
+describe("what a change begins, and the settings on their way", () => {
+  it.each(cases)("$name", ({ given, expected, tolerance }) => {
+    const { sim, before, after } = given;
+    const { begins, tau, settings, ...currents } = expected;
+    const found = changeOf(
+      resting(sim, before),
+      0,
+      settingsWith(sim, { ...before, ...after }),
+      DEFAULTS,
+    );
+    expect(found.begins).toBe(begins);
+    if (tau !== null) expectClose(found.change.tau, tau, tolerance!);
+
+    const moments = times.map((t) => found.change.at(t * tau!));
+    for (const [name, values] of Object.entries(settings ?? {}))
+      expectClose(
+        moments.map(
+          (state) =>
+            (state.settings as unknown as Record<string, number>)[name],
+        ),
+        values,
+        tolerance!,
+      );
+    for (const [name, values] of Object.entries(currents))
+      expectClose(
+        moments.map(({ values }) => values[name as keyof typeof values]),
+        values,
+        tolerance!,
+      );
+  });
+});
+
+const CHANGES: [Simulation, Given, Given][] = [
+  ["crystal", {}, { T: 400, U: 3, light: 0.5 }],
+  ["crystal", { light: 1, U: 5 }, { light: 0, T: 80 }],
+  ["crystal", { material: "SiO2" }, { U: 5, T: 500 }],
+  ["junction", { U: 0.6 }, { U: -5, T: 350 }],
+  ["junction", { U: 0.6, metal: true }, { U: -5, light: 1 }],
+  ["junction", { U: -5 }, { U: 0.5, tau0: 1e-7, light: 0.3 }],
+  ["bipolar", {}, { UCE: 0.1, T: 350, WB: 3e-4 }],
+  ["mosfet", {}, { UGS: 0, UDS: 3, T: 250 }],
+];
+
+const plain = ({ settings, values, case: name, tau }: State) => ({
+  settings,
+  values,
+  name,
+  tau,
+});
+
+describe("any process", () => {
+  it.each(CHANGES)(
+    "in the %s from %o to %o begins at what was shown and ends in the steady state",
+    (simulation, before, after) => {
+      const from = resting(simulation, before);
+      const { change } = changed(from, 0, after);
+      const steady = resting(simulation, { ...before, ...after }).end;
+      expect(change.at(-1)).toBe(from.end);
+      expect(change.at(0)).toBe(from.end);
+      expect(change.at(Infinity)).toBe(change.end);
+      // At a metal all is at its end at once: there the duration is 0.
+      const { tau, duration } = change;
+      expect(change.at(tau === 0 ? 1e-12 : duration)).toBe(change.end);
+      expect(plain(change.end)).toEqual(plain(steady));
+    },
+  );
+
+  it.each(CHANGES)(
+    "in the %s from %o to %o ends without a jump",
+    (simulation, before, after) => {
+      const { change } = changed(resting(simulation, before), 0, after);
+      if (change.tau === 0) return;
+      const last = change.at(change.duration * (1 - 1e-6));
+      expect(last).not.toBe(change.end);
+      expectClose(last.settings, change.end.settings, 1e-3, 1e-3);
+      expectClose(last.values, change.end.values, 1e-3, 1e-12);
+    },
+  );
+
+  it.each(CHANGES)(
+    "in the %s from %o to %o is not altered by a change that alters nothing",
+    (simulation, before, after) => {
+      const { change } = changed(resting(simulation, before), 0, after);
+      const t = 0.7 * change.tau;
+      const same = changed(change, t, {});
+      expect(same).toEqual({ begins: "nothing", change });
+      expect(same.change.at(t)).toBe(change.at(t));
+    },
+  );
+
+  it.each(CHANGES)(
+    "in the %s from %o to %o goes on from the moment when another one comes",
+    (simulation, before, after) => {
+      const { change } = changed(resting(simulation, before), 0, after);
+      const t = 0.7 * change.tau;
+      const next = changed(change, t, { T: 330 });
+      expect(next.begins).toBe("process");
+      expect(next.change.at(0)).toBe(change.at(t));
+    },
+  );
+
+  it.each([
+    ["bipolar", { UBE: 0.6 }, { UBE: 0.7 }, "UBE", "jC"],
+    ["bipolar", {}, { UCE: 0.1 }, "UCE", "jC"],
+    ["mosfet", {}, { UGS: 1.5 }, "UGS", "ID"],
+    ["junction", { U: 0.6 }, { U: -5 }, "U", "j"],
+    ["junction", {}, { U: 0.6 }, "U", "j"],
+    ["crystal", { light: 1, U: 5 }, { U: 1 }, "U", "j"],
+  ] as const)(
+    "in the %s from %o to %o hardly notices a change of 10 nV",
+    (simulation, before, after, voltage, current) => {
+      const { change } = changed(resting(simulation, before), 0, after);
+      const { tau } = change;
+      const end = change.end.settings as unknown as Record<string, number>;
+      const jOf = (state: State) => state.values[current]!;
+      const later = Array.from({ length: 24 }, (_, i) => (i * tau) / 4);
+      const greatest = Math.max(
+        ...later.map((t) => Math.abs(jOf(change.at(t)))),
+      );
+      for (const at of [0.02, 0.3, 1, 2].map((part) => part * tau)) {
+        const nudge = { [voltage]: end[voltage] + 1e-8 };
+        const nudged = changed(change, at, nudge).change;
+        for (const t of later) {
+          const off = jOf(nudged.at(t)) - jOf(change.at(at + t));
+          expect(Math.abs(off)).toBeLessThan(0.02 * greatest);
+        }
+      }
+    },
+  );
+});
+
+describe("what is there at once", () => {
+  it("the cut moves while a process waits or runs, and does not hold it up", () => {
+    const { change } = changed(resting("mosfet"), 0, { UDS: 3 });
+    const moved = changed(change, 1e-9, { cut: 0.9 });
+    expect(moved.begins).toBe("nothing");
+    for (const t of [0, 1e-9, Infinity]) {
+      const [before, after] = [change.at(t), moved.change.at(t)];
+      expect(after.settings).toEqual({ ...before.settings, cut: 0.9 });
+      expect(after.values).toEqual(before.values);
+      expect(moved.change.at(t)).toBe(after);
+    }
+    expect(moved.change.duration).toBe(change.duration);
+  });
+
+  it("light that creates no pairs shows its new cone, whatever runs", () => {
+    const { change } = changed(resting("crystal"), 0, { U: 5 });
+    const t = change.tau;
+    const lit = changed(change, t, { light: 1, hnu: 0.8, lamp: 0.2 });
+    expect(lit.begins).toBe("nothing");
+    const state = lit.change.at(t);
+    expect(state).toMatchObject({
+      light: { isStrongEnough: false },
+      values: change.at(t).values,
+    });
+    expect(changed(lit.change, t, { lamp: 0.7 }).begins).toBe("nothing");
+    expect(changed(lit.change, t, { hnu: 1.5 }).begins).toBe("process");
+  });
+
+  it("the picture before a process keeps the light it had", () => {
+    const { change } = changed(resting("crystal", { light: 1 }), 0, {
+      light: 0,
+    });
+    const { change: moved } = changed(change, 0, { lamp: 0.1 });
+    expect(moved.at(0)).toBe(change.at(0));
+  });
+
+  it("another constant is another device", () => {
+    const { end } = resting("junction");
+    const constants = { ...DEFAULTS, RV: 40 };
+    const { begins, change } = changeOf(
+      atRest(end),
+      0,
+      end.settings,
+      constants,
+    );
+    expect(begins).toBe("fade");
+    expect(change.end.constants).toBe(constants);
+  });
+});
+
+it.each<[Simulation, Given, Given, boolean]>([
+  ["junction", {}, { U: 0.4 }, true],
+  ["junction", { light: 0.2 }, { light: 0.5, T: 320 }, true],
+  ["junction", { light: 0.2 }, { lamp: 0.2 }, true],
+  ["junction", { U: 0.4 }, { T: 310 }, false],
+  ["junction", { U: 0.4 }, { tau0: 1e-6 }, false],
+  ["junction", {}, { ND: 1e16, U: 0.4 }, false],
+  ["crystal", { U: 1 }, { light: 0.5 }, true],
+  ["crystal", { U: 1, light: 0.5 }, { light: 0 }, true],
+  ["crystal", {}, { U: 5 }, false],
+  ["bipolar", {}, { UBE: 0.7 }, false],
+  ["mosfet", {}, { UGS: 2 }, false],
+])(
+  "in the %s from %o to %o the current over time tells something: %s",
+  (simulation, before, after, tells) => {
+    const { change } = changed(resting(simulation, before), 0, after);
+    expect(change.tellsCurrent).toBe(tells);
+    if (tells) expect(change.current).toBeDefined();
+  },
+);
