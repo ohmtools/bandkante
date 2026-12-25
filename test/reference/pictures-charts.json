@@ -905,7 +905,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
         "description": "Kennlinie. U = 450 mV, j = 0,00309 A/cm²",
-        "note": "r′_d = 9,04 Ω·cm² im Vergleich zu U/I = 145 Ω·cm²",
+        "note": "r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -957,7 +957,8 @@
         "legend": [],
         "point": { "x": 223.8, "y": 48.8, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
     },
     {
       "name": "junction, iv, linear, U 0.45",
@@ -969,7 +970,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
         "description": "Kennlinie. U = 450 mV, j = 0,00309 A/cm²",
-        "note": "r′_d = 9,04 Ω·cm² im Vergleich zu U/I = 145 Ω·cm²",
+        "note": "r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1001,7 +1002,8 @@
         "legend": [],
         "point": { "x": 223.8, "y": 144.9, "foot": 145 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
     },
     {
       "name": "junction, caps, U 0.45",
@@ -1183,7 +1185,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 111 mS/cm², C′D = 978 nF/cm², τ = 8,65 µs",
+        "description": "CD und gd über f. g′d = 110 mS/cm², C′D = 978 nF/cm², τ = 8,65 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -1233,7 +1235,8 @@
         "legend": ["g'_d", "C'_D"],
         "point": null
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
     },
     {
       "name": "junction, iv, logarithmic, U -5",
@@ -1858,7 +1861,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 56,3 mS/cm², C′D = 501 nF/cm², τ = 9,04 µs",
+        "description": "CD und gd über f. g′d = 56,2 mS/cm², C′D = 501 nF/cm², τ = 9,04 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -1908,7 +1911,8 @@
         "legend": ["g'_d", "C'_D"],
         "point": null
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
     },
     {
       "name": "bipolar, output, logarithmic, initial",

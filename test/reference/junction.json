@@ -6886,8 +6886,9 @@
         "ND": 10000000000000000000,
         "U": 0.1
       },
-      "expected": { "gd": 0.8347502, "rd": 1.197963 },
-      "tolerance": 0.01
+      "expected": { "gd": 0.8605683, "rd": 1.162023 },
+      "tolerance": 0.01,
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
     },
     {
       "name": "tunnel diode, 0.2 V",

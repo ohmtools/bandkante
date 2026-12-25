@@ -1,16 +1,17 @@
 import type { Device } from "~/lib/device";
 
 import { hints, hintsOnCard, limits } from "./cases";
-import { describe } from "./describe";
-import { operateAt } from "./steady";
+import { charts } from "./charts";
+import { marks } from "./marks";
+import { solve } from "./solve";
 
 export type { JunctionHint } from "./cases";
 
 export const junction: Device<"junction"> = {
-  solve: (settings, constants) => describe(operateAt(settings, constants)),
+  solve,
   hints,
   hintsOnCard,
   limits,
-  marks: () => [],
-  charts: {},
+  marks,
+  charts,
 };

@@ -225,7 +225,7 @@ const NOTES: { rule: string; link: string[]; shown?: string }[] = [
   {
     rule: "forward: the differential resistance beside the one of the line to the origin",
     link: ["U=0.35"],
-    shown: "r′d = 353 Ω·cm² im Vergleich zu U/I = 4 430 Ω·cm²",
+    shown: "r′d = 354 Ω·cm² im Vergleich zu U/I = 4 430 Ω·cm²",
   },
   {
     rule: "breakdown: the breakdown voltage",

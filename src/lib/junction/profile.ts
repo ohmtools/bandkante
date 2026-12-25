@@ -1,7 +1,7 @@
 import { excessAlong } from "~/lib/physics";
 import type { ChargeBlock, Profile, Region } from "~/lib/profile";
 
-import { excessByLight, shareLight, type Stretch } from "./light";
+import { excessByLight, shareLight } from "./light";
 import type { Doped, Junction, Neutral, Point } from "./model";
 
 /** ln of the density of the minorities in the neutral regions, by the distance from the zone in cm */
