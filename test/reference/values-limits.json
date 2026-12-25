@@ -41,7 +41,8 @@
         },
         "patch": { "light": 1 }
       },
-      "expected": { "params": { "light": 0.448566437 }, "limit": "current" },
+      "expected": { "params": { "light": 0.457678 }, "limit": "current" },
+      "corrected": "The old version counted the cone of light in whole cells of its grid, one too wide",
       "tolerance": 0.0001
     },
     {
