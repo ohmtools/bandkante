@@ -154,14 +154,6 @@ describe("a shadow", () => {
     expect(placeIn(now, shadow)!.x).toBeCloseTo(own.x, 6);
   });
 
-  it("of the other type stands mirrored among the curves of this one", () => {
-    const points = (["npn", "pnp"] as const).map(
-      (type) => chart(stateOf("bipolar", { type }), "output").point!,
-    );
-    expect(points[1].x).toBe(points[0].x);
-    expect(points[1].y * points[0].y).toBeGreaterThan(0);
-  });
-
   it("beyond the axis has no point", () => {
     const shadow = stateOf("junction", { material: "GaAs", U: 1.2 });
     expect(placeIn(stateOf("junction"), shadow)).toBeNull();

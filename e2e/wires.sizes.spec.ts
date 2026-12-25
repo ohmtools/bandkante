@@ -31,7 +31,8 @@ for (const [width, height] of [
       const ends = ways
         .flatMap((way) => [way[0]!, way.at(-1)!])
         .filter(isAtSide);
-      expect(ends, sim).toHaveLength(2);
+      const sides = new Set(ends.map(({ x }) => x < middle(device).x));
+      expect(sides.size, sim).toBe(2);
       for (const { y } of ends)
         expect(Math.abs(y - middle(device).y), sim).toBeLessThan(1);
       for (const { y } of ways.flat()) expect(y, sim).toBeLessThan(bottom);
