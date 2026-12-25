@@ -98,16 +98,26 @@ function swayAt(time: number, group: number, slot: number, what: number) {
 }
 
 /**
- * Where the carrier with a number belongs in its group, without the sway. It drifts from one contact to the other;
- * `since`: on a leg it leaves at the contact, and comes in at the other one only when it stands again.
+ * How far the group had drifted when the last leg of a carrier began and ended. Whoever would meanwhile have come to
+ * the contact leaves there after the leg, and comes in at the other one within a second.
  */
+interface Leaving {
+  from: number | null;
+  /** null: it is still on the leg. */
+  to: number | null;
+  /** From 0 to 1 */
+  opened: number;
+}
+const STANDING: Leaving = { from: null, to: 0, opened: 1 };
+
+/** Where the carrier with a number belongs in its group, without the sway; it drifts from one contact to the other. */
 function seatOf(
   { from, to, top, bottom, aside }: Group,
   index: number,
   slot: number,
   { u0, u1 }: Span,
   drifted: number,
-  driftedSince = drifted,
+  { from: left, to: come, opened }: Leaving = STANDING,
 ) {
   const width = (u1 - u0) * (to - from);
   const margin = Math.min(MARGIN, width / 4);
@@ -115,8 +125,12 @@ function seatOf(
   // Partners in the bar have the same seat, side by side.
   const series = aside === undefined ? index : 0;
   const first = START + 0.37 * series + slot * STEP_U + (aside ?? 0) / inner;
-  const lap = Math.floor(first + driftedSince);
-  const share = clamp(first + drifted - lap, 0, 1);
+  const lapAt = (drifted: number) => Math.floor(first + drifted);
+  const lap = lapAt(come === null ? left! : drifted);
+  let share = clamp(first + drifted - lap, 0, 1);
+  if (left !== null && come !== null && lap === lapAt(come))
+    if (lap > lapAt(left)) share *= opened;
+    else if (lap < lapAt(left)) share = 1 - (1 - share) * opened;
   const height =
     0.05 +
     0.9 * ((0.3 + 0.21 * series + slot * STEP_V) % 1) +
@@ -144,11 +158,14 @@ export function carriersIn(
   time: number,
   regions: readonly Span[],
 ): Carrier[] {
+  const drifted = (index: number, time: number) =>
+    driftedAt(drifts[index], time);
+
   function placeOf(
     index: number,
     slot: number,
     time: number,
-    since = time,
+    leaving = STANDING,
   ): Point {
     const group = groups[index];
     const { u, v, lap, sway } = seatOf(
@@ -156,8 +173,8 @@ export function carriersIn(
       index,
       slot,
       group.region === null ? DEVICE : regions[group.region],
-      driftedAt(drifts[index], time),
-      driftedAt(drifts[index], since),
+      drifted(index, time),
+      leaving,
     );
     return {
       u: u + sway * swayAt(time, index, slot, 0),
@@ -170,11 +187,15 @@ export function carriersIn(
   /** Where it is at `time` if nothing comes after the first `count` legs */
   function pointOf(standing: Standing, count: number, time: number): Point {
     const { group, slot, origin, legs } = standing;
+    /** The goal of a leg from `since` on */
+    const goalFrom = (since: number) =>
+      placeOf(group, slot!, time, {
+        from: drifted(group, since),
+        to: null,
+        opened: 0,
+      });
     const atGate = (gate: Gate, since: number): Point => {
-      const place =
-        slot === null
-          ? { u: 0, v: 0, lap: 0 }
-          : placeOf(group, slot, time, since);
+      const place = slot === null ? { u: 0, v: 0, lap: 0 } : goalFrom(since);
       return gate.by === "impurity"
         ? { ...place, opacity: 0 }
         : { ...place, u: uOf(gate.at, regions), v: gate.at.v, opacity: 1 };
@@ -182,10 +203,16 @@ export function carriersIn(
     if (count === 0)
       return origin ? atGate(origin, time) : placeOf(group, slot!, time);
     const { since, to } = legs[count - 1];
+    const end = since + LEG;
+    if (to === null && time >= end)
+      return placeOf(group, slot!, time, {
+        from: drifted(group, since),
+        to: drifted(group, end),
+        opened: smooth((time - end) / LEG),
+      });
     const share = smooth((time - since) / LEG);
-    if (to === null && share === 1) return placeOf(group, slot!, time);
     const before = pointOf(standing, count - 1, since);
-    const goal = to ? atGate(to, since) : placeOf(group, slot!, time, since);
+    const goal = to ? atGate(to, since) : goalFrom(since);
     return {
       u: mix(before.u, goal.u, share),
       v: mix(before.v, goal.v, share),
