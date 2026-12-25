@@ -192,13 +192,22 @@ export const WITHOUT_MOTION = {
   contextOptions: { reducedMotion: "reduce" },
 } as const;
 
-/** The pixels of a canvas as one short value: the same picture gives the same one, an empty canvas 0. */
-export const picture = (canvas: Locator) =>
-  canvas.evaluate((element) => {
-    const { width, height } = element as HTMLCanvasElement;
-    const { data } = (element as HTMLCanvasElement)
+/** What moves and what stands lie on canvases of their own: all in the box of this one as they are seen together. */
+export const wholeOf = (canvas: Locator) =>
+  canvas.evaluateHandle((top) => {
+    const { width, height } = top as HTMLCanvasElement;
+    const whole = new OffscreenCanvas(width, height);
+    for (const layer of top.parentElement!.querySelectorAll(":scope > canvas"))
+      whole.getContext("2d")!.drawImage(layer as HTMLCanvasElement, 0, 0);
+    return whole;
+  });
+
+/** The pixels of a picture as one short value: the same one gives the same value, an empty one 0. */
+export const picture = async (canvas: Locator) =>
+  (await wholeOf(canvas)).evaluate((whole) => {
+    const { data } = whole
       .getContext("2d")!
-      .getImageData(0, 0, width, height);
+      .getImageData(0, 0, whole.width, whole.height);
     return new Uint32Array(data.buffer).reduce(
       (hash, pixel) => (Math.imul(hash, 31) + pixel) | 0,
       0,

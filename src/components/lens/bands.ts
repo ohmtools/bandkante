@@ -8,6 +8,7 @@ import type { Carrier } from "~/lib/particles";
 import { drawCarrier } from "../device/carriers";
 import { drawOccupancy, insetOf } from "./occupancy";
 import {
+  areaOf,
   createSheet,
   drawEdges,
   drawGrid,
@@ -30,12 +31,35 @@ const ROOM_BELOW = 28;
 const isOneLevel = (WFn: ArrayLike<number>, WFp: ArrayLike<number>) =>
   Array.from(WFn).every((W, i) => !(Math.abs(W - WFp[i]) >= ONE_LEVEL));
 
-/** On its band, those of the lower half of the device farther away */
-function drawOnBands(
-  paper: Paper,
-  carriers: readonly Carrier[],
-  { WL, WV }: { WL: Way; WV: Way },
-) {
+type Bands<S extends State = LayeredState> = Pick<View<S>, "state" | "shadows">;
+/** What moves on the bands in every frame */
+export type OnBands<S extends State = LayeredState> = Bands<S> & {
+  carriers: readonly Carrier[];
+};
+
+/** The energies from the lowest to the highest of all that is shown */
+const scaleOf = (paper: Paper, { state, shadows }: Bands) => {
+  const now = sampled(state);
+  const others = shadows.map(({ state }) => sampled(state));
+  const { from, to } = widened(
+    extentOf([
+      now.WL,
+      now.WV,
+      now.WFn,
+      now.WFp,
+      ...others.flatMap(({ WL, WV }) => [WL, WV]),
+    ]),
+    0.12,
+  );
+  return scaleOver(from, to, areaOf(paper));
+};
+
+/** Carriers on their bands, those of the lower half of the device farther away */
+export function drawOnBands(paper: Paper, { carriers, ...bands }: OnBands) {
+  const { u, ...now } = sampled(bands.state);
+  const scale = scaleOf(paper, bands);
+  const x = u.map((u) => u * paper.width);
+  const [WL, WV] = [now.WL, now.WV].map((W): Way => ({ x, y: W.map(scale.y) }));
   for (const carrier of carriers) {
     const isElectron = carrier.kind === "electron";
     const x = carrier.u * paper.width;
@@ -52,7 +76,7 @@ const impurityLevels = (state: State) =>
     : { donor: null, acceptor: null };
 
 export function drawBands(paper: Paper, view: View<LayeredState>) {
-  const { state, shadows, head, carriers } = view;
+  const { state, shadows, head } = view;
   const { width, ink } = paper;
   const sheet = createSheet(paper, view);
   const now = sampled(state);
@@ -67,17 +91,8 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
     colour,
     ...sampled(state),
   }));
-  const { from, to } = widened(
-    extentOf([
-      now.WL,
-      now.WV,
-      now.WFn,
-      now.WFp,
-      ...others.flatMap(({ WL, WV }) => [WL, WV]),
-    ]),
-    0.12,
-  );
-  const scale = scaleOver(from, to, sheet.area);
+  const scale = scaleOf(paper, view);
+  const { from, to } = scale;
   const x = now.u.map((u) => u * width);
   const way = (W: Float64Array): Way => ({ x, y: W.map(scale.y) });
   const [WL, WV, WFn, WFp] = [now.WL, now.WV, now.WFn, now.WFp].map(way);
@@ -121,7 +136,6 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
   for (const W of isOne ? [WFn] : [WFn, WFp])
     curve(paper, W, { colour: ink("kind-s-border"), dash: [6, 4] });
   for (const W of [WL, WV]) curve(paper, W, { colour: ink("foreground") });
-  drawOnBands(paper, carriers, { WL, WV });
 
   // Symbols: the bands at the left, the Fermi levels at the right
   const x0 = metal ? metal.u1 * width + 6 : left;

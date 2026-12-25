@@ -40,7 +40,6 @@ export function drawnLens(
       state: stateWith(simulation, given),
     })),
     head: state.simulation === "mosfet" ? 0.2 + 0.6 * state.settings.cut : head,
-    carriers: [],
     language: "de",
   });
   return { state, ...drawn() };

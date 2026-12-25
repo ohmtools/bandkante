@@ -53,10 +53,12 @@ export function widened(
 
 /** Height of a line at x px */
 export function heightAt({ x, y }: Way, at: number) {
-  const i = Math.max(
-    1,
-    Array.from(x).findIndex((one) => one >= at),
-  );
+  let [before, i] = [0, x.length - 1];
+  while (i - before > 1) {
+    const middle = (before + i) >> 1;
+    if (x[middle] < at) before = middle;
+    else i = middle;
+  }
   const share = Math.max(0, (at - x[i - 1]) / (x[i] - x[i - 1]));
   // At the edge of a metal the line has just begun.
   return Number.isNaN(y[i - 1]) ? y[i] : y[i - 1] + share * (y[i] - y[i - 1]);
@@ -107,7 +109,11 @@ interface Name extends Omit<Written, "x" | "y"> {
 
 /** Width of the edge around letters, half of it outside them */
 const HALO = 3;
-const AREA = { top: 24, bottom: 18 };
+/** For the curves */
+export const areaOf = ({ height }: Pick<Paper, "height">): Span => ({
+  top: 24,
+  bottom: height - 18,
+});
 /** Base lines of the title above and the one below */
 const TITLE = 14;
 const TITLE_BELOW = 5;
@@ -116,7 +122,7 @@ const TITLE_BELOW = 5;
 export function createSheet(paper: Paper, { language }: View) {
   const { width, height } = paper;
   const taken: Taken[] = [];
-  const area: Span = { top: AREA.top, bottom: height - AREA.bottom };
+  const area = areaOf(paper);
 
   const boxOf = (
     text: string,

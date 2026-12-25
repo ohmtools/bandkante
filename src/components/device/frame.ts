@@ -8,14 +8,18 @@ const outline = ({ context, width, height }: Paper) => {
   context.roundRect(0.5, 0.5, width - 1, height - 1, CORNERS);
 };
 
-/** Draws inside the rounded edge of the device, and the edge over it */
-export function framed(paper: Paper, draw: () => void) {
-  const { context, ink } = paper;
+/** Draws inside the rounded edge of the device */
+export function within(paper: Paper, draw: () => void) {
+  const { context } = paper;
   context.save();
   outline(paper);
   context.clip();
   draw();
   context.restore();
+}
+
+export function drawOutline(paper: Paper) {
+  const { context, ink } = paper;
   context.strokeStyle = ink("ring");
   context.lineWidth = 1;
   context.setLineDash([]);

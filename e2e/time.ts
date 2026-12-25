@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, frames, picture, type App } from "./app";
+import { expect, frames, picture, wholeOf, type App } from "./app";
 
 /** The junction at the start, without the thought experiment that takes the place of the device at the first visit */
 const noFirstVisit = () => localStorage.setItem("bandkante:intro", "true");
@@ -138,9 +138,9 @@ export async function standsStill(app: App) {
 }
 
 /** How many pixels of a canvas have the colour of a token, from its left edge to a share of its width */
-export const pixelsOf = (canvas: Locator, token: string, to = 1) =>
-  canvas.evaluate(
-    (element, [name, share]) => {
+export const pixelsOf = async (canvas: Locator, token: string, to = 1) =>
+  (await wholeOf(canvas)).evaluate(
+    (whole, [name, share]) => {
       const probe = document.createElement("canvas");
       probe.width = probe.height = 1;
       const one = probe.getContext("2d")!;
@@ -149,8 +149,8 @@ export const pixelsOf = (canvas: Locator, token: string, to = 1) =>
         .trim();
       one.fillRect(0, 0, 1, 1);
       const [r, g, b] = one.getImageData(0, 0, 1, 1).data;
-      const { width, height } = element as HTMLCanvasElement;
-      const { data } = (element as HTMLCanvasElement)
+      const { width, height } = whole;
+      const { data } = whole
         .getContext("2d")!
         .getImageData(0, 0, width, height);
       let count = 0;

@@ -6,19 +6,17 @@ import { placeOfCut } from "~/components/device/cut";
 import { Subscripted } from "~/components/formula";
 import { LENS_NAMES } from "~/lib/names";
 import { readOff, trimmed } from "~/lib/numbers";
-import { type Carrier, dotScale } from "~/lib/particles";
+import { dotScale } from "~/lib/particles";
 
 import { cn } from "~/lib/utils";
 import { useApp } from "~/state/app";
 import { language, text } from "~/state/language";
 
-import { drawLens } from "./draw";
+import { drawCarriers, drawLens } from "./draw";
 import { pointed } from "./pointed";
 import { valuesAt } from "./read-off";
 
 import "./lens.css";
-
-const NOBODY: readonly Carrier[] = [];
 
 /** What happens in the device at each of its places, with the values at one of them */
 export function Lens() {
@@ -30,18 +28,16 @@ export function Lens() {
       ? placeOfCut(state.settings.cut)
       : app.readHead();
   });
-  // Only the bands show them: the other lenses need no new picture for each frame.
-  const carriers = createMemo(() =>
-    app.lens() === "bands" ? app.particles().carriers : NOBODY,
+  const shadows = createMemo(() =>
+    app.shadows
+      .states()
+      .map(({ colour, state }) => ({ colour: SHADOW_TOKENS[colour], state })),
   );
   const shows = createMemo(() => ({
     lens: app.lens(),
     state: app.moment(),
-    shadows: app.shadows
-      .states()
-      .map(({ colour, state }) => ({ colour: SHADOW_TOKENS[colour], state })),
+    shadows: shadows(),
     head: head(),
-    carriers: carriers(),
     language: language(),
   }));
   const place = createMemo(() =>
@@ -50,6 +46,16 @@ export function Lens() {
   return (
     <div class="lens relative">
       <div class="relative min-h-0 flex-1 overflow-hidden rounded-lg border bg-card">
+        <Show when={app.lens() === "bands"}>
+          <Picture
+            shows={{
+              state: app.moment(),
+              shadows: shadows(),
+              carriers: app.particles().carriers,
+            }}
+            draw={drawCarriers}
+          />
+        </Show>
         <Picture
           label={`${text("lens")}: ${text(LENS_NAMES[app.lens()])}`}
           shows={shows()}

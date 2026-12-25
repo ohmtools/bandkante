@@ -14,7 +14,9 @@ import { useApp } from "~/state/app";
 import { inLanguage, language, text } from "~/state/language";
 
 import { cutAt, placeOfCut } from "./cut";
-import { drawDevice } from "./draw";
+import { drawDevice, drawOnDevice } from "./draw";
+import { drawParticles } from "./particles";
+import { drawThought } from "./thought";
 
 import "./device.css";
 
@@ -43,13 +45,19 @@ export function Device() {
       ? placeOfCut(state.settings.cut)
       : app.readHead();
   });
-  const shows = createMemo(() => ({
+  const over = createMemo(() => ({
     state: app.moment(),
-    particles: app.particles(),
     head: head(),
-    thought: app.thought(),
     language: language(),
   }));
+  /** Stands in place of the device */
+  const thought = createMemo(() => {
+    const [state, seconds] = [app.moment(), app.thought()];
+    return state.simulation === "junction" && seconds !== null
+      ? { state, seconds }
+      : null;
+  });
+  const label = () => `${text("effect")}: ${title()}`;
   let surface!: HTMLDivElement;
 
   const moveHead = (u: number) =>
@@ -102,11 +110,20 @@ export function Device() {
 
   return (
     <div class="device relative size-full select-none">
-      <Picture
-        label={`${text("effect")}: ${title()}`}
-        shows={shows()}
-        draw={drawDevice}
-      />
+      <Show
+        when={thought()}
+        fallback={
+          <>
+            <Picture shows={app.moment()} draw={drawDevice} />
+            <Picture shows={app.particles()} draw={drawParticles} />
+            <Picture label={label()} shows={over()} draw={drawOnDevice} />
+          </>
+        }
+      >
+        {(thought) => (
+          <Picture label={label()} shows={thought()} draw={drawThought} />
+        )}
+      </Show>
       <div
         ref={surface}
         role="group"
@@ -132,7 +149,7 @@ export function Device() {
           else stepHead(way);
         }}
       >
-        <Show when={app.thought() === null}>
+        <Show when={!thought()}>
           <Overlays
             title={title()}
             places={places()}

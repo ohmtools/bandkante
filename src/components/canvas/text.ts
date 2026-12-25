@@ -63,11 +63,11 @@ interface Part {
 }
 
 /** `W_L` with a small L: its parts from x = 0 on, and how wide all of it is */
-function partsOf(
+function measured(
   { context }: Paper,
   text: string,
   style: Style,
-  size: number = STYLES[style].size,
+  size: number,
 ) {
   const parts: Part[] = [];
   let x = 0;
@@ -88,6 +88,24 @@ function partsOf(
     parts.push(one);
   }
   return { parts, width: x };
+}
+
+type Measured = ReturnType<typeof measured>;
+const known = new WeakMap<Paper, Map<string, Measured>>();
+
+/** To set a font may lay out the whole page: each text is measured once for a paper. */
+function partsOf(
+  paper: Paper,
+  text: string,
+  style: Style,
+  size: number = STYLES[style].size,
+) {
+  let texts = known.get(paper);
+  if (!texts) known.set(paper, (texts = new Map<string, Measured>()));
+  const key = `${style} ${size} ${text}`;
+  let parts = texts.get(key);
+  if (!parts) texts.set(key, (parts = measured(paper, text, style, size)));
+  return parts;
 }
 
 export const widthOf = (

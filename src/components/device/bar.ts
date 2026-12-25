@@ -4,10 +4,9 @@ import type { Region } from "~/lib/profile";
 
 import type { LayeredState } from "../lens/view";
 import { drawLength } from "./diffusion";
-import { drawHead, framed } from "./frame";
+import { drawHead, drawOutline, within } from "./frame";
 import { drawGlow } from "./glow";
 import { drawIons, ionsInBar } from "./ions";
-import { drawParticles } from "./particles";
 import type { View } from "./view";
 
 /** The depletion zone shows the page, so that its ions stand out. */
@@ -56,16 +55,18 @@ function drawLight(
 }
 
 /** Crystal, pn junction or bipolar transistor from contact to contact */
-export function drawBar(paper: Paper, view: View<LayeredState>) {
-  const { state, particles, head } = view;
+export function drawBar(paper: Paper, state: LayeredState) {
   const places = placesOf(state);
-  framed(paper, () => {
+  within(paper, () => {
     drawRegions(paper, places);
     drawIons(paper, ionsInBar(state, places, paper));
     drawLight(paper, state, places);
     if (state.simulation === "junction") drawGlow(paper, state);
-    drawParticles(paper, particles);
-    if (state.simulation === "bipolar") drawLength(paper, state, places);
   });
+}
+
+export function drawOnBar(paper: Paper, { state, head }: View<LayeredState>) {
+  if (state.simulation === "bipolar") drawLength(paper, state, placesOf(state));
+  drawOutline(paper);
   drawHead(paper, head);
 }

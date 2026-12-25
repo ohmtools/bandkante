@@ -1,7 +1,6 @@
 import type { Token } from "~/components/canvas/paper";
 import type { State } from "~/lib/device";
 import type { Language } from "~/lib/language";
-import type { Carrier } from "~/lib/particles";
 import { type Places, placesOf } from "~/lib/places";
 import type { Layered, Profile } from "~/lib/profile";
 
@@ -11,7 +10,6 @@ export interface View<S extends State = State> {
   shadows: readonly { colour: Token; state: S }[];
   /** Read head or cut, 0 to 1 over the device */
   head: number | null;
-  carriers: readonly Carrier[];
   language: Language;
 }
 

@@ -4,9 +4,8 @@ import type { MosfetState } from "~/lib/mosfet/state";
 import { WELL } from "~/lib/places";
 import { say } from "~/lib/texts";
 
-import { drawHead, framed } from "./frame";
+import { drawHead, drawOutline, within } from "./frame";
 import { drawIons, gridOf, type Ion } from "./ions";
-import { drawParticles } from "./particles";
 import type { View } from "./view";
 
 const NARROWEST_OXIDE = 2e-7;
@@ -27,44 +26,69 @@ function depthOn([[x0, y0], [x1, y1], [x2, y2]]: Curve, x: number) {
   return (1 - t) ** 2 * y0 + 2 * t * (1 - t) * y1 + t ** 2 * y2;
 }
 
-/** Where the parts of the picture lie, in px */
-export function layoutOf(
-  state: MosfetState,
+/** Where the parts lie that no voltage moves, and the end of the channel, in px */
+export function partsOf(
+  { settings, values, pinchedOff }: MosfetState,
   { width, height }: Pick<Paper, "width" | "height">,
 ) {
-  const { settings, values } = state;
   const surface = height / 3;
-  const depth = height - surface;
   const [left, right] = [WELL * width, (1 - WELL) * width];
-
-  const sign = settings.type === "nfet" ? 1 : -1;
-  const [atSource, atDrain] = Array.from(state.along([0, 1]).psi, (psi) =>
-    Math.sqrt(Math.max(0, sign * psi) / 1.5),
-  );
-  const pull = Math.sqrt(Math.max(0, settings.UDS)) * Math.min(1, atDrain);
   const oxide =
     4 +
     (10 * (settings.dox - NARROWEST_OXIDE)) / (WIDEST_OXIDE - NARROWEST_OXIDE);
   const gate = Math.min(26, surface - oxide - 10);
-  const { QK } = state.along(
-    Float64Array.from(
-      { length: CHANNEL_STEPS + 1 },
-      (_, i) => i / CHANNEL_STEPS,
-    ),
-  );
   const contact = (from: number) => ({
     x: from * width,
     y: surface - 18,
     w: 0.12 * width,
     h: 18,
   });
-  /** Depth of the depletion zone below source and drain, shares of `depth` */
-  const [dS, dD] = [0.42 * atSource, 0.42 * atDrain + 0.08 * pull];
-  const down = (share: number, more = 0) => surface + share * depth + more;
   return {
     surface,
     left,
     right,
+    /** Heights of the names of the wells */
+    names: [0.25, 0.3].map((share) => surface + share * (height - surface)),
+    oxide: { x: left - 4, y: surface - oxide, w: right - left + 8, h: oxide },
+    gate: { x: left, y: surface - oxide - gate, w: right - left, h: gate },
+    contacts: [contact(0.03), contact(0.85)],
+    /** Where the channel ends before the drain, a share of its length */
+    pinch:
+      (values.a ?? 0) > 0 && pinchedOff > 0
+        ? 1 - pinchedOff / settings.L
+        : null,
+  };
+}
+
+type Parts = ReturnType<typeof partsOf>;
+
+/** Where everything lies, in px */
+export function layoutOf(
+  state: MosfetState,
+  paper: Pick<Paper, "width" | "height">,
+) {
+  const { settings, values } = state;
+  const { width, height } = paper;
+  const parts = partsOf(state, paper);
+  const { surface, left, right } = parts;
+  const depth = height - surface;
+
+  const sign = settings.type === "nfet" ? 1 : -1;
+  const [atSource, atDrain] = Array.from(state.along([0, 1]).psi, (psi) =>
+    Math.sqrt(Math.max(0, sign * psi) / 1.5),
+  );
+  const pull = Math.sqrt(Math.max(0, settings.UDS)) * Math.min(1, atDrain);
+  const { QK } = state.along(
+    Float64Array.from(
+      { length: CHANNEL_STEPS + 1 },
+      (_, i) => i / CHANNEL_STEPS,
+    ),
+  );
+  /** Depth of the depletion zone below source and drain, shares of `depth` */
+  const [dS, dD] = [0.42 * atSource, 0.42 * atDrain + 0.08 * pull];
+  const down = (share: number, more = 0) => surface + share * depth + more;
+  return {
+    ...parts,
     dS,
     dD,
     /** Lower edges of the n⁺ regions, from the surface to the edge of the device */
@@ -93,20 +117,10 @@ export function layoutOf(
         [width, down(0.6, 14)],
       ],
     ] as const satisfies Curve[],
-    /** Heights of the names of the wells */
-    names: [down(0.25), down(0.3)],
     /** Depth of the channel at even places. By the charge: the density would bring it late. */
     channel: QK.map((charge) =>
       Math.min(14, (14 * Math.abs(charge)) / (1.5 * values.Cox)),
     ),
-    oxide: { x: left - 4, y: surface - oxide, w: right - left + 8, h: oxide },
-    gate: { x: left, y: surface - oxide - gate, w: right - left, h: gate },
-    contacts: [contact(0.03), contact(0.85)],
-    /** Where the channel ends before the drain, a share of its length */
-    pinch:
-      (values.a ?? 0) > 0 && state.pinchedOff > 0
-        ? 1 - state.pinchedOff / settings.L
-        : null,
   };
 }
 
@@ -200,7 +214,7 @@ function drawChannel(
   context.fill();
 }
 
-function drawGate({ context, ink }: Paper, { oxide, gate, contacts }: Layout) {
+function drawGate({ context, ink }: Paper, { oxide, gate, contacts }: Parts) {
   context.fillStyle = ink("card");
   context.strokeStyle = ink("ring");
   context.lineWidth = 1;
@@ -216,7 +230,7 @@ function drawGate({ context, ink }: Paper, { oxide, gate, contacts }: Layout) {
 function drawNames(
   paper: Paper,
   { state, language }: View<MosfetState>,
-  { gate, contacts, names }: Layout,
+  { gate, contacts, names }: Parts,
 ) {
   const { width, height } = paper;
   const isN = state.settings.type === "nfet";
@@ -264,7 +278,7 @@ function drawNames(
 
 function drawPinch(
   { context, ink }: Paper,
-  { surface, left, right, pinch }: Layout,
+  { surface, left, right, pinch }: Parts,
 ) {
   if (pinch === null) return;
   context.fillStyle = ink("foreground");
@@ -274,16 +288,15 @@ function drawPinch(
 }
 
 /** Cut from the source to the drain, the surface of the semiconductor at a third of the height */
-export function drawMosfet(paper: Paper, view: View<MosfetState>) {
-  const { state, particles, head } = view;
+export function drawMosfet(paper: Paper, state: MosfetState) {
   const { context, width, height, ink } = paper;
   const layout = layoutOf(state, paper);
-  const { surface, gate } = layout;
+  const { surface } = layout;
   const [well, substrate, carrier]: Token[] =
     state.settings.type === "nfet"
       ? ["kind-ue", "kind-pr", "kind-ue-border"]
       : ["kind-pr", "kind-ue", "kind-pr-border"];
-  framed(paper, () => {
+  within(paper, () => {
     context.fillStyle = ink(substrate);
     context.fillRect(0, surface, width, height - surface);
     drawZone(paper, layout);
@@ -291,11 +304,18 @@ export function drawMosfet(paper: Paper, view: View<MosfetState>) {
     drawIons(paper, ionsInMosfet(state, layout, paper));
     drawChannel(paper, layout, carrier);
     drawGate(paper, layout);
-    drawParticles(paper, particles);
-    drawNames(paper, view, layout);
-    drawPinch(paper, layout);
   });
+}
+
+export function drawOnMosfet(paper: Paper, view: View<MosfetState>) {
+  const { context, width, ink } = paper;
+  const parts = partsOf(view.state, paper);
+  drawNames(paper, view, parts);
+  drawPinch(paper, parts);
+  drawOutline(paper);
+  const { head } = view;
   if (head === null) return;
+  const { gate } = parts;
   // Held by its dot in the gate
   const top = gate.y + gate.h / 2;
   drawHead(paper, head, top);

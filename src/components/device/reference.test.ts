@@ -10,7 +10,7 @@ import type { Simulation } from "~/lib/settings";
 
 import { expectClose, reference } from "../../../test/reference";
 import { type Given, stateWith } from "../lens/testing";
-import { drawDevice } from "./draw";
+import { drawDevice, drawOnDevice } from "./draw";
 import { layoutOf } from "./mosfet";
 
 type Counts = [faint: number, bare: number];
@@ -82,13 +82,8 @@ describe("what stands where in the picture of the device", () => {
     const { paper, drawn } = recording(width, height);
     const head =
       state.simulation === "mosfet" ? 0.2 + 0.6 * state.settings.cut : null;
-    drawDevice(paper, {
-      state,
-      particles: { carriers: [], flashes: [] },
-      head,
-      thought: null,
-      language: "de",
-    });
+    drawDevice(paper, state);
+    drawOnDevice(paper, { state, head, language: "de" });
     const drawing = drawn();
     const { areas, lines, texts } = drawing;
     for (const kind of ["donor", "acceptor", "neutral"] as const)

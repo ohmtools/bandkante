@@ -4,7 +4,7 @@ import { recording } from "~/components/canvas/testing";
 import { WELL } from "~/lib/places";
 
 import { type Given, stateWith } from "../lens/testing";
-import { drawDevice } from "./draw";
+import { drawDevice, drawOnDevice } from "./draw";
 import { ionsInMosfet, layoutOf } from "./mosfet";
 
 const SIZE = { width: 900, height: 234 };
@@ -28,29 +28,12 @@ describe("The MOSFET", () => {
     },
   );
 
-  it("has its names over the carriers", () => {
-    const { paper, drawn } = recording(900, 234);
-    const carriers = [0.1, 0.5, 0.9].map((u) => ({
-      key: String(u),
-      kind: "electron" as const,
-      u,
-      v: 0.5,
-      opacity: 1,
-    }));
-    drawDevice(paper, {
-      state: stateWith("mosfet", {}),
-      particles: { carriers, flashes: [] },
-      head: 0.5,
-      thought: null,
-      language: "de",
-    });
-    const { all } = drawn();
-    const last = all.findLastIndex(
-      (one) => one.kind === "area" && one.colour === "kind-ue-border",
-    );
-    const names = all.flatMap((one, i) => (one.kind === "text" ? [i] : []));
-    expect(last).toBeGreaterThan(0);
-    expect(names).toHaveLength(6);
-    expect(Math.min(...names)).toBeGreaterThan(last);
+  it("has its names over the carriers, everything else below them", () => {
+    const state = stateWith("mosfet", {});
+    const [below, over] = [recording(900, 234), recording(900, 234)];
+    drawDevice(below.paper, state);
+    drawOnDevice(over.paper, { state, head: 0.5, language: "de" });
+    expect(below.drawn().texts).toEqual([]);
+    expect(over.drawn().texts).toHaveLength(6);
   });
 });

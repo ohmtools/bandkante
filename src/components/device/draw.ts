@@ -1,14 +1,19 @@
 import type { Paper } from "~/components/canvas/paper";
+import type { State } from "~/lib/device";
 
-import { drawBar } from "./bar";
-import { drawMosfet } from "./mosfet";
-import { drawThought } from "./thought";
+import { drawBar, drawOnBar } from "./bar";
+import { drawMosfet, drawOnMosfet } from "./mosfet";
 import type { View } from "./view";
 
-export function drawDevice(paper: Paper, view: View) {
-  const { state, thought } = view;
-  if (state.simulation === "junction" && thought !== null)
-    drawThought(paper, { state, seconds: thought });
-  else if (state.simulation === "mosfet") drawMosfet(paper, { ...view, state });
-  else drawBar(paper, { ...view, state });
+/** The device without its carriers */
+export function drawDevice(paper: Paper, state: State) {
+  if (state.simulation === "mosfet") drawMosfet(paper, state);
+  else drawBar(paper, state);
+}
+
+/** What lies over the carriers: names, the edge of the device, read head or cut */
+export function drawOnDevice(paper: Paper, view: View) {
+  const { state } = view;
+  if (state.simulation === "mosfet") drawOnMosfet(paper, { ...view, state });
+  else drawOnBar(paper, { ...view, state });
 }

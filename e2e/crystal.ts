@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 
-import { expect, type App } from "./app";
+import { expect, wholeOf, type App } from "./app";
 
 export type Given = Record<string, unknown> & {
   constants?: Record<string, number>;
@@ -79,10 +79,9 @@ export async function read(app: App, u: number) {
 }
 
 /** Rows of the canvas (0 top, 1 bottom) with the colour of a token: in the column at u, or the share of all pixels */
-const pixels = (canvas: Locator, name: string, u?: number) =>
-  canvas.evaluate(
-    (element, { name, u }) => {
-      const canvas = element as HTMLCanvasElement;
+const pixels = async (picture: Locator, name: string, u?: number) =>
+  (await wholeOf(picture)).evaluate(
+    (canvas, { name, u }) => {
       const probe = new OffscreenCanvas(1, 1).getContext("2d")!;
       probe.fillStyle = getComputedStyle(document.documentElement)
         .getPropertyValue(`--${name}`)

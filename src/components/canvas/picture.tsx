@@ -5,9 +5,12 @@ import { cn } from "~/lib/utils";
 import { createPaper } from "./create-paper";
 import { begin, type Paper } from "./paper";
 
-/** Fills the box around it with what `draw` makes of `shows`, anew whenever that changes */
+/**
+ * Fills the box around it with what `draw` makes of `shows`, anew whenever that changes. Several lie on each
+ * other so that only what moves is drawn in every frame: the one on top has the label, and all texts.
+ */
 export function Picture<Shown>(props: {
-  label: string;
+  label?: string;
   shows: Shown;
   draw: (paper: Paper, shown: Shown) => void;
   class?: string;
@@ -25,8 +28,9 @@ export function Picture<Shown>(props: {
   return (
     <canvas
       ref={setCanvas}
-      role="img"
+      role={props.label ? "img" : undefined}
       aria-label={props.label}
+      aria-hidden={props.label ? undefined : "true"}
       class={cn("absolute top-0 left-0 select-none", props.class)}
     />
   );
