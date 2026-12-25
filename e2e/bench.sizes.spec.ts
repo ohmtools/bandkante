@@ -9,9 +9,11 @@ import {
   steps,
   surface,
   touchables,
+  withoutOldNoise,
 } from "./bench";
 
 test.use(WITHOUT_MOTION);
+test.beforeEach(withoutOldNoise);
 
 const OLD = !!process.env.OLD;
 

@@ -1,8 +1,16 @@
 import type { Page } from "@playwright/test";
 import { expect, test, WITHOUT_MOTION } from "./app";
-import { boxesOf, boxOf, middle, percent, surface } from "./bench";
+import {
+  boxesOf,
+  boxOf,
+  middle,
+  percent,
+  surface,
+  withoutOldNoise,
+} from "./bench";
 
 test.use(WITHOUT_MOTION);
+test.beforeEach(withoutOldNoise);
 
 type Finger = { id: number; x: number; y: number };
 

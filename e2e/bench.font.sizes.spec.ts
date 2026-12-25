@@ -6,6 +6,7 @@ import {
   openAnew,
   steps,
   touchables,
+  withoutOldNoise,
 } from "./bench";
 
 // The font someone sets in the browser, which the media queries follow, too: only Chromium lets a test set it.
@@ -13,6 +14,7 @@ test.use({
   ...WITHOUT_MOTION,
   launchOptions: { args: ["--blink-settings=defaultFontSize=24"] },
 });
+test.beforeEach(withoutOldNoise);
 test.skip(({ browserName }) => browserName !== "chromium", "no such setting");
 
 for (const size of [
