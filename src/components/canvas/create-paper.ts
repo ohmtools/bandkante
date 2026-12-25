@@ -70,14 +70,15 @@ const useScreen = createSingletonRoot(() => {
   return { density: createDensity(), fonts: createFonts(), ink };
 });
 
-/** As large as the box around the canvas, undefined while that has no size; another one when size, density, colours or fonts change */
+/** As large as the box around the canvas in whole px, undefined while that has no size; another one when size, density, colours or fonts change */
 export function createPaper(
   canvas: Accessor<HTMLCanvasElement | undefined>,
 ): Accessor<Paper | undefined> {
   const [size, setSize] = createSignal({ width: 0, height: 0 });
   createResizeObserver(
     () => canvas()?.parentElement,
-    ({ width, height }) => setSize({ width, height }),
+    ({ width, height }) =>
+      setSize({ width: Math.round(width), height: Math.round(height) }),
   );
   const { density, fonts, ink } = useScreen();
   return createMemo(() => {
