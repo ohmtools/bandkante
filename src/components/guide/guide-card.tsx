@@ -1,0 +1,105 @@
+import { ChartLine, SlidersVertical, X } from "@lucide/solid";
+import { createMediaQuery } from "@solid-primitives/media";
+import { createEffect, createUniqueId, Show, useContext } from "solid-js";
+
+import { Whole } from "~/components/bench/whole";
+import { IconButton } from "~/components/ohmtools/icon-button";
+import { QUERIES } from "~/lib/ohmtools/steps";
+import { WordsContext } from "~/lib/ohmtools/words-context";
+import { useApp } from "~/state/app";
+import { inLanguage, text } from "~/state/language";
+
+import {
+  BackAndNext,
+  Body,
+  Count,
+  createShowChart,
+  Moving,
+  Title,
+  Warning,
+} from "./parts";
+
+const BUTTON = "short:size-8";
+
+/** The guide below 64rem, in the bench: what it sets has to stay in sight. */
+export default function GuideCard() {
+  const { guide, panels } = useApp();
+  const words = useContext(WordsContext);
+  const isShort = createMediaQuery(QUERIES.short);
+  const showChart = createShowChart();
+  const heading = createUniqueId();
+  let scroller!: HTMLDivElement;
+  createEffect(guide.step, () => void scroller.scrollTo(0, 0));
+  return (
+    <section
+      aria-labelledby={heading}
+      class="rounded-lg border bg-card p-3 text-card-foreground short:py-1.5"
+    >
+      <h2 id={heading} class="sr-only">
+        {text("guide")}
+      </h2>
+      <div class="flex items-center gap-1">
+        <Show
+          when={isShort()}
+          fallback={
+            <Whole class="flex-1">
+              <Count />
+            </Whole>
+          }
+        >
+          <span class="sr-only">
+            <Count />
+          </span>
+          <Moving class="min-w-0 flex-1 truncate">
+            <Title />
+          </Moving>
+        </Show>
+        <Show when={guide.offersChart()}>
+          <IconButton
+            name={text("guideShowChart")}
+            variant="ghost"
+            class={BUTTON}
+            onClick={showChart}
+          >
+            <ChartLine />
+          </IconButton>
+        </Show>
+        <IconButton
+          name={text("guideApply")}
+          variant="ghost"
+          class={BUTTON}
+          onClick={guide.apply}
+        >
+          <SlidersVertical />
+        </IconButton>
+        <IconButton
+          name={words().close}
+          variant="ghost"
+          class={BUTTON}
+          onClick={() => panels.hide("guide")}
+        >
+          <X />
+        </IconButton>
+        <BackAndNext class={BUTTON} />
+      </div>
+      {/* With the focus on it the arrow keys scroll it. */}
+      <div
+        ref={scroller}
+        tabindex={0}
+        role="group"
+        aria-label={inLanguage(guide.step().title)}
+        class="mt-2 max-h-28 overflow-y-auto rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 compact:max-h-40 short:mt-1 short:max-h-10"
+      >
+        <Show when={!isShort()}>
+          <Warning />
+        </Show>
+        <Moving>
+          <Show when={!isShort()}>
+            <Title />
+          </Show>
+          <Body atomsHeight={90} />
+        </Moving>
+      </div>
+    </section>
+  );
+}
