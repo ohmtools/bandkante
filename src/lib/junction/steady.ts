@@ -64,8 +64,16 @@ function resistance({ material: { q }, p, n }: Junction, point: Point) {
 export const bulkResistance = (junction: Junction, U: number) =>
   resistance(junction, pointAt(junction, Math.min(U, 0.9 * junction.UD)));
 
-/** In the avalanche U_j sticks to −U_BR, and only the rest of the voltage tells the current. */
 const LEAST_ACROSS_BULK = 1e-6;
+
+/** In the avalanche U_j sticks to −U_BR: only the voltage that is left for the bulk tells the current. */
+export function withBreakdown(point: Point, U: number, R: number): Point {
+  const others = thermalCurrent(point) + point.jT + point.jph;
+  const isMuch = Math.abs(point.jBR) > 1e-3 * Math.abs(others);
+  if (!isMuch || point.Uj - U < LEAST_ACROSS_BULK) return point;
+  const j = (U - point.Uj) / R;
+  return { ...point, j, jBR: j - others };
+}
 
 /** The junction and its bulk at the voltage U, at a temperature that is known */
 function operate(junction: Junction, U: number) {
@@ -78,12 +86,7 @@ function operate(junction: Junction, U: number) {
   const Uj = rootFrom(left, U, Math.min(Math.abs(left(U)), Math.abs(U) + 1));
   const point = pointAt(junction, Uj);
   const R = resistanceAt(point);
-  if (junction.breakdown.avalanche > 0 && Uj - U > LEAST_ACROSS_BULK) {
-    const j = (U - Uj) / R;
-    const jBR = j - thermalCurrent(point) - point.jT - point.jph;
-    return { point: { ...point, j, jBR }, R };
-  }
-  return { point, R };
+  return { point: withBreakdown(point, U, R), R };
 }
 
 /** dj/dU at the terminals, for the junction as it is and its bulk */

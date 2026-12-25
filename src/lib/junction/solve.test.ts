@@ -76,3 +76,16 @@ describe("case and hints on both sides of every border", () => {
     }).toEqual(expected);
   });
 });
+
+describe("breakdown current", () => {
+  test.each([0, 0.2, 0.45, 0.7])("none in light at %f V", (U) => {
+    expect(solved({ U, light: 0.7 }).values.jBR).toBe(0);
+  });
+
+  test("in light the same as in the dark, not what rounding leaves", () => {
+    const lit = solved({ U: -2, light: 0.7 }).values.jBR!;
+    const dark = solved({ U: -2 }).values.jBR!;
+    expect(dark).toBeLessThan(0);
+    expect(lit / dark).toBeCloseTo(1, 1);
+  });
+});
