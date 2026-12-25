@@ -2,7 +2,7 @@ import type { Constants } from "~/lib/constants";
 
 import type { Channel } from "./channel";
 import type { MosfetState } from "./state";
-import { seriesCapacitance } from "./surface";
+import { bendingBy, seriesCapacitance } from "./surface";
 import type { Transistor } from "./transistor";
 
 /** `psi`: bending at the end that conducts; UDB: drain against the substrate */
@@ -30,3 +30,9 @@ export function capacitancesOf(
     CDB: eps * AD * Math.sqrt((q * NA) / (2 * eps * barrier)),
   };
 }
+
+/** C(V): C′/C′_ox without source and drain at the voltage U_GB */
+export const relativeCapacitance = (fet: Transistor, UGB: number) => {
+  const phi = 2 * fet.phib;
+  return seriesCapacitance(bendingBy(UGB - fet.UFB, phi, fet), phi, fet);
+};

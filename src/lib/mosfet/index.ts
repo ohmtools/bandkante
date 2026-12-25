@@ -1,5 +1,6 @@
 import type { Device } from "~/lib/device";
 
+import { charts } from "./charts";
 import { hints, hintsOnCard } from "./hints";
 import { limits } from "./limits";
 import { marks } from "./marks";
@@ -11,5 +12,5 @@ export const mosfet: Device<"mosfet"> = {
   hintsOnCard,
   limits,
   marks,
-  charts: {},
+  charts,
 };

@@ -23,13 +23,13 @@ const currentAt = ({ settings, constants }: MosfetState, T: number) =>
 const changeOverT = (state: MosfetState) => {
   const { T } = state.settings;
   const change = currentAt(state, T + 5) - currentAt(state, T - 5);
-  return Math.abs(change) / (10 * Math.abs(state.values.Ich!));
+  return Math.abs(change) / (10 * Math.abs(state.values.Ich));
 };
 
 export function hints(state: MosfetState): readonly Hint[] {
   const { settings, constants } = state;
   const { type, NA, UDS, UBS, cut } = settings;
-  const { Uth, a, sigmaD, Eox } = state.values as Record<string, number>;
+  const { Uth, a = 0, sigmaD, Eox } = state.values;
   const { byChannelDoping } = transistorOf(settings, constants);
   const isForward = ["triode", "saturation", "pinch"].includes(state.case);
   const holds: Record<Hint, boolean> = {

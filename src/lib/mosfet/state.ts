@@ -6,8 +6,32 @@ export type MosfetCase =
 export type Surface =
   "accumulation" | "flatband" | "depletion" | "weak" | "threshold" | "strong";
 
+type Always =
+  | "UT"
+  | "Cox"
+  | "CoxTotal"
+  | "phib300"
+  | "gammaBody"
+  | "sigmaD"
+  | "Ut0"
+  | "Uth"
+  | "UDSsat"
+  | "m"
+  | "K"
+  | "lambdaM"
+  | "Ich"
+  | "IBD"
+  | "ID"
+  | "gm"
+  | "Uox"
+  | "Eox"
+  | "jG";
+
 /** Everything but `values` has the signs that are shown: for a pFET U, ψ and energies turn, n and p swap. */
 export interface MosfetState extends DeviceState<"mosfet", MosfetCase> {
+  /** Beside them the overdrive: `a`, or `aRev` where source and drain have swapped */
+  values: DeviceState<"mosfet", MosfetCase>["values"] &
+    Readonly<Record<Always, number>>;
   /** Under the oxide at the cut */
   surface: { state: Surface; psi: number; n: number; p: number };
   /** Length that is pinched off at the drain, cm */

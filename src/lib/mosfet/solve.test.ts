@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { expectClose, reference } from "../../../test/reference";
 import { mosfet } from ".";
+import { relativeCapacitance } from "./capacitance";
 import type { MosfetState } from "./state";
 import { constantsWith, type Given, settingsWith, solved } from "./testing";
 import { transistorOf } from "./transistor";
@@ -76,5 +77,76 @@ describe("steady states", () => {
       { ...others, surface: surfaceThere },
       tolerance!,
     );
+  });
+});
+
+/** Within `tolerance` of the span of all; the reference has seven digits. */
+const expectNear = (
+  actual: ArrayLike<number>,
+  expected: readonly number[],
+  tolerance: number,
+  floor = 0,
+) => {
+  const [least, most] = [Math.min(...expected), Math.max(...expected)];
+  const rounding = 5e-7 * Math.max(-least, most);
+  const room = Math.max(tolerance * (most - least), rounding, floor);
+  expectClose(Array.from(actual), expected, 0, room);
+};
+
+type Curves = Record<string, number[]>;
+
+describe("profiles", () => {
+  const { cases } = reference<
+    Given,
+    { along: Curves; down: Curves & Record<"WFn" | "WFgate" | "Uox", number> }
+  >("mosfet-profiles");
+
+  it.each(cases)("$name", ({ given, expected, tolerance }) => {
+    const state = solved(given);
+    const { sign, turned, swapped, bands } = asNfet(state);
+
+    const { x, ...ofChannel } = expected.along;
+    const along = state.along(x);
+    expectNear(turned(along.U), ofChannel.U, tolerance!);
+    expectNear(along.QK, ofChannel.QK, tolerance!);
+    expectNear(turned(along.psi), ofChannel.psiS, tolerance!, 1e-9);
+    expectNear(bands(along).WL, ofChannel.WL, tolerance!);
+
+    const { y, n, p, rho, psi, WL, WFn, WFgate, Uox } = expected.down;
+    const { across, constants, settings } = state;
+    const down = { ...across.at(y), ...bands(across.at(y)) };
+    const carriers = swapped(down);
+    expectClose(Array.from(carriers.n), n, tolerance!);
+    expectClose(Array.from(carriers.p), p, tolerance!);
+    const charge = y.map(
+      (_, i) => constants.q * (carriers.p[i] - carriers.n[i] - settings.NA),
+    );
+    expectNear(charge, rho, tolerance!);
+    expectNear(down.WL, WL, tolerance!);
+    const bulk = bands(across.at([1])).WL[0];
+    expectNear(
+      down.WL.map((value) => bulk - value),
+      psi,
+      tolerance!,
+    );
+    expectClose(
+      [sign * across.WFn, sign * across.WFGate, sign * across.Uox],
+      [WFn, WFgate, Uox],
+      tolerance!,
+      1e-6,
+    );
+    expect(across.WF).toBe(0);
+    expect(across.depth).toBeGreaterThanOrEqual(y.at(-1)! * 0.999);
+  });
+});
+
+describe("C(V)", () => {
+  const { cases } = reference<Given, { UGB: number[]; C: number[] }>(
+    "mosfet-capacitance",
+  );
+  it.each(cases)("$name", ({ given, expected, tolerance }) => {
+    const fet = transistorOf(settingsWith(given), constantsWith());
+    const C = expected.UGB.map((UGB) => relativeCapacitance(fet, UGB));
+    expectClose(C, expected.C, tolerance!);
   });
 });
