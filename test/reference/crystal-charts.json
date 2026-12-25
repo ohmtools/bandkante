@@ -1,29 +1,448 @@
 {
   "about": "What each chart holds: its description for screen readers, the note, the point of the present state [x, y], values on the curves. x of densityT and sigmaT is 1000 K/T.",
-  "units": {"ND":"cm^-3","NA":"cm^-3","length":"cm","tau0":"s","T":"K","U":"V","light":"1","hnu":"eV","lamp":"share of the length","E":"V/cm","N":"cm^-3","n":"cm^-3","p":"cm^-3","ni":"cm^-3","sigma":"S/cm","vn":"cm/s","vp":"cm/s","mun":"cm^2/(V s)","mup":"cm^2/(V s)"},
+  "units": {
+    "ND": "cm^-3",
+    "NA": "cm^-3",
+    "length": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length",
+    "E": "V/cm",
+    "N": "cm^-3",
+    "n": "cm^-3",
+    "p": "cm^-3",
+    "ni": "cm^-3",
+    "sigma": "S/cm",
+    "vn": "cm/s",
+    "vp": "cm/s",
+    "mun": "cm^2/(V s)",
+    "mup": "cm^2/(V s)"
+  },
   "cases": [
-    {"name":"densityT, the initial state","given":{},"expected":{"description":{"de":"Dichte über T. T = 300 K, n = 9,99·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³","en":"Density over T. T = 300 K, n = 9,99·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³"},"point":[3.3333,9.9882e15],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"n":[1.7668e15,7.3757e15,9.0564e15,9.8593e15,9.9552e15,9.9882e15,9.9947e15,1e16,1.2483e16,5.4821e16],"ni":[9.2733e-39,2.7679e-17,4.4031e-10,2.0712,161360,1.5e10,5.1949e12,1.8715e14,5.5693e15,4.9573e16]}},"tolerance":0.001},
-    {"name":"densityT, p, light, voltage","given":{"ND":0,"NA":3e17,"T":350,"light":0.3,"U":5},"expected":{"description":{"de":"Dichte über T. T = 350 K, p = 2,85·10¹⁷ cm⁻³, n_i = 4,17·10¹¹ cm⁻³ (ohne Licht)","en":"Density over T. T = 350 K, p = 2,85·10¹⁷ cm⁻³, n_i = 4,17·10¹¹ cm⁻³ (without light)"},"note":{"de":"ohne Licht","en":"without light"},"point":[2.8571,2.854e17],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"p":[2.2811e16,8.649e16,1.3152e17,2.1158e17,2.5076e17,2.7965e17,2.8898e17,2.9301e17,2.9591e17,3.0513e17],"ni":[9.2733e-39,2.7679e-17,4.4031e-10,2.0712,161360,1.5e10,5.1949e12,1.8715e14,5.5693e15,4.9573e16]}},"tolerance":0.001},
-    {"name":"densityT, both dopings, negative voltage","given":{"ND":3e15,"NA":1e15,"U":-5,"length":0.001},"expected":{"description":{"de":"Dichte über T. T = 300 K, n = 2·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³","en":"Density over T. T = 300 K, n = 2·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³"},"point":[3.3333,1.9992e15],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"n":[2.9578e14,1.69e15,1.9145e15,1.9894e15,1.9968e15,1.9992e15,1.9997e15,2.0172e15,6.6584e15,5.0584e16],"ni":[9.2733e-39,2.7679e-17,4.4031e-10,2.0712,161360,1.5e10,5.1949e12,1.8715e14,5.5693e15,4.9573e16]}},"tolerance":0.001},
-    {"name":"densityT, undoped GaAs","given":{"material":"GaAs","ND":0},"expected":{"description":{"de":"Dichte über T. T = 300 K, n = 1,8·10⁶ cm⁻³, n_i = 1,8·10⁶ cm⁻³","en":"Density over T. T = 300 K, n = 1,8·10⁶ cm⁻³, n_i = 1,8·10⁶ cm⁻³"},"point":[3.3333,1800100],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"n":[1.0617e-55,2.2914e-28,3.2717e-19,6.1848e-7,0.96592,1800100,2.7912e9,2.4719e11,1.6873e13,2.5235e14],"ni":[1.0617e-55,2.2914e-28,3.2717e-19,6.1848e-7,0.96592,1800100,2.7912e9,2.4719e11,1.6873e13,2.5235e14]}},"tolerance":0.001},
-    {"name":"densityT, SiO2","given":{"material":"SiO2","U":5},"expected":{"description":{"de":"Dichte über T. T = 300 K, n = 0 cm⁻³, n_i = 0 cm⁻³","en":"Density over T. T = 300 K, n = 0 cm⁻³, n_i = 0 cm⁻³"},"point":[3.3333,0]},"tolerance":0.001},
-    {"name":"sigmaT, the initial state","given":{},"expected":{"description":{"de":"Leitfähigkeit über T. σ = 1,82 S/cm","en":"Conductivity over T. σ = 1,82 S/cm"},"point":[3.3333,1.823],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"sigma":[0.11732,0.97075,1.6108,2.6423,2.7966,1.823,1.0459,0.6384,0.46265,1.4891]}},"tolerance":0.001},
-    {"name":"sigmaT, p, light, voltage","given":{"ND":0,"NA":3e17,"T":350,"light":0.3,"U":5},"expected":{"description":{"de":"Leitfähigkeit über T. σ = 11,1 S/cm (ohne Licht)","en":"Conductivity over T. σ = 11,1 S/cm (without light)"},"note":{"de":"ohne Licht","en":"without light"},"point":[2.8571,11.1],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"sigma":[0.17866,1.361,2.8585,7.8357,12.025,12.899,9.1527,6.0609,3.4485,2.3624]}},"tolerance":0.001},
-    {"name":"sigmaT, both dopings, negative voltage","given":{"ND":3e15,"NA":1e15,"U":-5,"length":0.001},"expected":{"description":{"de":"Leitfähigkeit über T. σ = 0,396 S/cm","en":"Conductivity over T. σ = 0,396 S/cm"},"point":[3.3333,0.39595],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"sigma":[0.033838,0.37758,0.56504,0.79093,0.72088,0.39595,0.21556,0.13081,0.28788,1.4291]}},"tolerance":0.001},
-    {"name":"sigmaT, undoped GaAs","given":{"material":"GaAs","ND":0},"expected":{"description":{"de":"Leitfähigkeit über T. σ = 2,36·10⁻⁹ S/cm","en":"Conductivity over T. σ = 2,36·10⁻⁹ S/cm"},"point":[3.3333,2.359e-9],"curves":{"T":[50,80,100,150,200,300,400,500,650,800],"sigma":[1.0256e-68,7.1648e-42,5.9882e-33,4.2779e-21,3.3496e-15,2.359e-9,0.0000018339,0.000095065,0.0034572,0.031413]}},"tolerance":0.001},
-    {"name":"sigmaT, SiO2","given":{"material":"SiO2","U":5},"expected":{"description":{"de":"Leitfähigkeit über T. σ = 0 S/cm","en":"Conductivity over T. σ = 0 S/cm"},"point":[3.3333,0]},"tolerance":0.001},
-    {"name":"drift, the initial state","given":{},"expected":{"description":{"de":"Driftgeschwindigkeit über Feld. E = 0 V/cm, v_n = 0 cm/s","en":"Drift velocity over field. E = 0 V/cm, v_n = 0 cm/s"},"point":[10,11392],"curves":{"E":[10,100,1000,1e4,1e5,1e6],"vn":[11392,113920,1131900,7515400,9961700,9999600],"vp":[4467,44491,427780,3088700,8171500,9781100]}},"tolerance":0.001},
-    {"name":"drift, p, light, voltage","given":{"ND":0,"NA":3e17,"T":350,"light":0.3,"U":5},"expected":{"description":{"de":"Driftgeschwindigkeit über Feld. E = 167 V/cm, v_p = 40 300 cm/s","en":"Drift velocity over field. E = 167 V/cm, v_p = 40 300 cm/s"},"point":[166.67,40300],"curves":{"E":[10,100,1000,1e4,1e5,1e6],"vn":[5026.3,50263,502000,4490900,9807800,9998000],"vp":[2427.2,24219,237020,1953500,7082700,9604400]}},"tolerance":0.001},
-    {"name":"drift, both dopings, negative voltage","given":{"ND":3e15,"NA":1e15,"U":-5,"length":0.001},"expected":{"description":{"de":"Driftgeschwindigkeit über Feld. E = −5,00 kV/cm, v_n = −5,26·10⁶ cm/s","en":"Drift velocity over field. E = −5,00 kV/cm, v_n = −5,26·10⁶ cm/s"},"point":[5000,5257800],"curves":{"E":[10,100,1000,1e4,1e5,1e6],"vn":[12362,123610,1226900,7774800,9967400,9999700],"vp":[4612.1,45930,441070,3157400,8218800,9787900]}},"tolerance":0.001},
-    {"name":"drift, undoped GaAs","given":{"material":"GaAs","ND":0},"expected":{"description":{"de":"Driftgeschwindigkeit über Feld. E = 0 V/cm, v_n = 0 cm/s","en":"Drift velocity over field. E = 0 V/cm, v_n = 0 cm/s"},"point":[10,77998],"curves":{"E":[10,100,1000,1e4,1e5,1e6],"vn":[77998,777640,6150300,9918800,9999200,1e7],"vp":[3798.6,37856,366090,2753600,7916700,9743600]}},"tolerance":0.001},
-    {"name":"drift, SiO2","given":{"material":"SiO2","U":5},"expected":{"description":{"de":"Driftgeschwindigkeit über Feld. E = 167 V/cm, v_n = 0 cm/s","en":"Drift velocity over field. E = 167 V/cm, v_n = 0 cm/s"},"point":[166.67,1000]},"tolerance":0.001},
-    {"name":"mobility, the initial state","given":{},"expected":{"description":{"de":"Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μ_n = 1 140, μ_p = 447 cm²/(V·s)","en":"Mobility over doping. N = 10¹⁶ cm⁻³, μ_n = 1 140, μ_p = 447 cm²/(V·s)"},"note":{"de":"bei 300 K","en":"at 300 K"},"point":[1e16,1139.2],"curves":{"N":[1e13,1e15,1e16,1e17,1e18,1e20],"mun":[1394.9,1323.5,1139.2,739.44,325.73,62.446],"mup":[479.65,472.46,446.9,359.65,204.25,65.26]}},"tolerance":0.001},
-    {"name":"mobility, p, light, voltage","given":{"ND":0,"NA":3e17,"T":350,"light":0.3,"U":5},"expected":{"description":{"de":"Beweglichkeit über Dotierung. N = 3·10¹⁷ cm⁻³, μ_p = 243, μ_n = 503 cm²/(V·s)","en":"Mobility over doping. N = 3·10¹⁷ cm⁻³, μ_p = 243, μ_n = 503 cm²/(V·s)"},"note":{"de":"bei 350 K","en":"at 350 K"},"point":[3e17,242.78],"curves":{"N":[1e13,1e15,1e16,1e17,1e18,1e20],"mun":[965.13,937.37,859.25,649.17,344.41,75.901],"mup":[331.43,328.69,318.63,280.18,190.55,73.95]}},"tolerance":0.001},
-    {"name":"mobility, both dopings, negative voltage","given":{"ND":3e15,"NA":1e15,"U":-5,"length":0.001},"expected":{"description":{"de":"Beweglichkeit über Dotierung. N = 4·10¹⁵ cm⁻³, μ_n = 1 240, μ_p = 461 cm²/(V·s)","en":"Mobility over doping. N = 4·10¹⁵ cm⁻³, μ_n = 1 240, μ_p = 461 cm²/(V·s)"},"note":{"de":"bei 300 K","en":"at 300 K"},"point":[4e15,1236.2],"curves":{"N":[1e13,1e15,1e16,1e17,1e18,1e20],"mun":[1394.9,1323.5,1139.2,739.44,325.73,62.446],"mup":[479.65,472.46,446.9,359.65,204.25,65.26]}},"tolerance":0.001},
-    {"name":"mobility, undoped GaAs","given":{"material":"GaAs","ND":0},"expected":{"description":{"de":"Beweglichkeit über Dotierung. N = 0 cm⁻³, μ_n = 7 800, μ_p = 380 cm²/(V·s)","en":"Mobility over doping. N = 0 cm⁻³, μ_n = 7 800, μ_p = 380 cm²/(V·s)"},"note":{"de":"bei 300 K","en":"at 300 K"},"point":[1e13,7544.6],"curves":{"N":[1e13,1e15,1e16,1e17,1e18,1e20],"mun":[7544.6,6714.8,5767.7,4419.2,2947.5,966.08],"mup":[378.37,363.7,332.51,263.74,169.56,66.983]}},"tolerance":0.001},
-    {"name":"mobility, SiO2","given":{"material":"SiO2","U":5},"expected":{"description":{"de":"Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μ_n = 0, μ_p = 0 cm²/(V·s)","en":"Mobility over doping. N = 10¹⁶ cm⁻³, μ_n = 0, μ_p = 0 cm²/(V·s)"},"note":{"de":"bei 300 K","en":"at 300 K"},"point":[1e16,1]},"tolerance":0.001},
-    {"name":"gaps, Si","given":{},"expected":{"description":{"de":"Bandlücken im Vergleich. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV","en":"Band gaps compared. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV"},"bars":{"Si":1.12,"Ge":0.67,"GaAs":1.43,"GaN":3.44,"AlN":6.2,"Si₃N₄":5.1,"SiO₂":8},"highlighted":"Si"},"tolerance":0.001},
-    {"name":"gaps, SiO2","given":{"material":"SiO2"},"expected":{"description":{"de":"Bandlücken im Vergleich. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV","en":"Band gaps compared. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV"},"bars":{"Si":1.12,"Ge":0.67,"GaAs":1.43,"GaN":3.44,"AlN":6.2,"Si₃N₄":5.1,"SiO₂":8},"highlighted":"SiO₂"},"tolerance":0.001},
-    {"name":"gaps, constant","given":{"constants":{"Wg_Ge":0.8}},"expected":{"description":{"de":"Bandlücken im Vergleich. Si 1,12 eV, Ge 0,800 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV","en":"Band gaps compared. Si 1,12 eV, Ge 0,800 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV"},"bars":{"Si":1.12,"Ge":0.8,"GaAs":1.43,"GaN":3.44,"AlN":6.2,"Si₃N₄":5.1,"SiO₂":8},"highlighted":"Si"},"tolerance":0.001}
+    {
+      "name": "densityT, the initial state",
+      "given": {},
+      "expected": {
+        "description": {
+          "de": "Dichte über T. T = 300 K, n = 9,99·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³",
+          "en": "Density over T. T = 300 K, n = 9,99·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³"
+        },
+        "point": [3.3333, 9.9882e15],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "n": [
+            1.7668e15, 7.3757e15, 9.0564e15, 9.8593e15, 9.9552e15, 9.9882e15,
+            9.9947e15, 1e16, 1.2483e16, 5.4821e16
+          ],
+          "ni": [
+            9.2733e-39, 2.7679e-17, 4.4031e-10, 2.0712, 161360, 1.5e10,
+            5.1949e12, 1.8715e14, 5.5693e15, 4.9573e16
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "densityT, p, light, voltage",
+      "given": { "ND": 0, "NA": 3e17, "T": 350, "light": 0.3, "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Dichte über T. T = 350 K, p = 2,85·10¹⁷ cm⁻³, n_i = 4,17·10¹¹ cm⁻³ (ohne Licht)",
+          "en": "Density over T. T = 350 K, p = 2,85·10¹⁷ cm⁻³, n_i = 4,17·10¹¹ cm⁻³ (without light)"
+        },
+        "note": { "de": "ohne Licht", "en": "without light" },
+        "point": [2.8571, 2.854e17],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "p": [
+            2.2811e16, 8.649e16, 1.3152e17, 2.1158e17, 2.5076e17, 2.7965e17,
+            2.8898e17, 2.9301e17, 2.9591e17, 3.0513e17
+          ],
+          "ni": [
+            9.2733e-39, 2.7679e-17, 4.4031e-10, 2.0712, 161360, 1.5e10,
+            5.1949e12, 1.8715e14, 5.5693e15, 4.9573e16
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "densityT, both dopings, negative voltage",
+      "given": { "ND": 3e15, "NA": 1e15, "U": -5, "length": 0.001 },
+      "expected": {
+        "description": {
+          "de": "Dichte über T. T = 300 K, n = 2·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³",
+          "en": "Density over T. T = 300 K, n = 2·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³"
+        },
+        "point": [3.3333, 1.9992e15],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "n": [
+            2.9578e14, 1.69e15, 1.9145e15, 1.9894e15, 1.9968e15, 1.9992e15,
+            1.9997e15, 2.0172e15, 6.6584e15, 5.0584e16
+          ],
+          "ni": [
+            9.2733e-39, 2.7679e-17, 4.4031e-10, 2.0712, 161360, 1.5e10,
+            5.1949e12, 1.8715e14, 5.5693e15, 4.9573e16
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "densityT, undoped GaAs",
+      "given": { "material": "GaAs", "ND": 0 },
+      "expected": {
+        "description": {
+          "de": "Dichte über T. T = 300 K, n = 1,8·10⁶ cm⁻³, n_i = 1,8·10⁶ cm⁻³",
+          "en": "Density over T. T = 300 K, n = 1,8·10⁶ cm⁻³, n_i = 1,8·10⁶ cm⁻³"
+        },
+        "point": [3.3333, 1800100],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "n": [
+            1.0617e-55, 2.2914e-28, 3.2717e-19, 6.1848e-7, 0.96592, 1800100,
+            2.7912e9, 2.4719e11, 1.6873e13, 2.5235e14
+          ],
+          "ni": [
+            1.0617e-55, 2.2914e-28, 3.2717e-19, 6.1848e-7, 0.96592, 1800100,
+            2.7912e9, 2.4719e11, 1.6873e13, 2.5235e14
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "densityT, SiO2",
+      "given": { "material": "SiO2", "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Dichte über T. T = 300 K, n = 0 cm⁻³, n_i = 0 cm⁻³",
+          "en": "Density over T. T = 300 K, n = 0 cm⁻³, n_i = 0 cm⁻³"
+        },
+        "point": [3.3333, 0]
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "sigmaT, the initial state",
+      "given": {},
+      "expected": {
+        "description": {
+          "de": "Leitfähigkeit über T. σ = 1,82 S/cm",
+          "en": "Conductivity over T. σ = 1,82 S/cm"
+        },
+        "point": [3.3333, 1.823],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "sigma": [
+            0.11732, 0.97075, 1.6108, 2.6423, 2.7966, 1.823, 1.0459, 0.6384,
+            0.46265, 1.4891
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "sigmaT, p, light, voltage",
+      "given": { "ND": 0, "NA": 3e17, "T": 350, "light": 0.3, "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Leitfähigkeit über T. σ = 11,1 S/cm (ohne Licht)",
+          "en": "Conductivity over T. σ = 11,1 S/cm (without light)"
+        },
+        "note": { "de": "ohne Licht", "en": "without light" },
+        "point": [2.8571, 11.1],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "sigma": [
+            0.17866, 1.361, 2.8585, 7.8357, 12.025, 12.899, 9.1527, 6.0609,
+            3.4485, 2.3624
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "sigmaT, both dopings, negative voltage",
+      "given": { "ND": 3e15, "NA": 1e15, "U": -5, "length": 0.001 },
+      "expected": {
+        "description": {
+          "de": "Leitfähigkeit über T. σ = 0,396 S/cm",
+          "en": "Conductivity over T. σ = 0,396 S/cm"
+        },
+        "point": [3.3333, 0.39595],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "sigma": [
+            0.033838, 0.37758, 0.56504, 0.79093, 0.72088, 0.39595, 0.21556,
+            0.13081, 0.28788, 1.4291
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "sigmaT, undoped GaAs",
+      "given": { "material": "GaAs", "ND": 0 },
+      "expected": {
+        "description": {
+          "de": "Leitfähigkeit über T. σ = 2,36·10⁻⁹ S/cm",
+          "en": "Conductivity over T. σ = 2,36·10⁻⁹ S/cm"
+        },
+        "point": [3.3333, 2.359e-9],
+        "curves": {
+          "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
+          "sigma": [
+            1.0256e-68, 7.1648e-42, 5.9882e-33, 4.2779e-21, 3.3496e-15,
+            2.359e-9, 0.0000018339, 0.000095065, 0.0034572, 0.031413
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "sigmaT, SiO2",
+      "given": { "material": "SiO2", "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Leitfähigkeit über T. σ = 0 S/cm",
+          "en": "Conductivity over T. σ = 0 S/cm"
+        },
+        "point": [3.3333, 0]
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "drift, the initial state",
+      "given": {},
+      "expected": {
+        "description": {
+          "de": "Driftgeschwindigkeit über Feld. E = 0 V/cm, v_n = 0 cm/s",
+          "en": "Drift velocity over field. E = 0 V/cm, v_n = 0 cm/s"
+        },
+        "point": [10, 11392],
+        "curves": {
+          "E": [10, 100, 1000, 1e4, 1e5, 1e6],
+          "vn": [11392, 113920, 1131900, 7515400, 9961700, 9999600],
+          "vp": [4467, 44491, 427780, 3088700, 8171500, 9781100]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "drift, p, light, voltage",
+      "given": { "ND": 0, "NA": 3e17, "T": 350, "light": 0.3, "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Driftgeschwindigkeit über Feld. E = 167 V/cm, v_p = 40 300 cm/s",
+          "en": "Drift velocity over field. E = 167 V/cm, v_p = 40 300 cm/s"
+        },
+        "point": [166.67, 40300],
+        "curves": {
+          "E": [10, 100, 1000, 1e4, 1e5, 1e6],
+          "vn": [5026.3, 50263, 502000, 4490900, 9807800, 9998000],
+          "vp": [2427.2, 24219, 237020, 1953500, 7082700, 9604400]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "drift, both dopings, negative voltage",
+      "given": { "ND": 3e15, "NA": 1e15, "U": -5, "length": 0.001 },
+      "expected": {
+        "description": {
+          "de": "Driftgeschwindigkeit über Feld. E = −5,00 kV/cm, v_n = −5,26·10⁶ cm/s",
+          "en": "Drift velocity over field. E = −5,00 kV/cm, v_n = −5,26·10⁶ cm/s"
+        },
+        "point": [5000, 5257800],
+        "curves": {
+          "E": [10, 100, 1000, 1e4, 1e5, 1e6],
+          "vn": [12362, 123610, 1226900, 7774800, 9967400, 9999700],
+          "vp": [4612.1, 45930, 441070, 3157400, 8218800, 9787900]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "drift, undoped GaAs",
+      "given": { "material": "GaAs", "ND": 0 },
+      "expected": {
+        "description": {
+          "de": "Driftgeschwindigkeit über Feld. E = 0 V/cm, v_n = 0 cm/s",
+          "en": "Drift velocity over field. E = 0 V/cm, v_n = 0 cm/s"
+        },
+        "point": [10, 77998],
+        "curves": {
+          "E": [10, 100, 1000, 1e4, 1e5, 1e6],
+          "vn": [77998, 777640, 6150300, 9918800, 9999200, 1e7],
+          "vp": [3798.6, 37856, 366090, 2753600, 7916700, 9743600]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "drift, SiO2",
+      "given": { "material": "SiO2", "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Driftgeschwindigkeit über Feld. E = 167 V/cm, v_n = 0 cm/s",
+          "en": "Drift velocity over field. E = 167 V/cm, v_n = 0 cm/s"
+        },
+        "point": [166.67, 1000]
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "mobility, the initial state",
+      "given": {},
+      "expected": {
+        "description": {
+          "de": "Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μ_n = 1 140, μ_p = 447 cm²/(V·s)",
+          "en": "Mobility over doping. N = 10¹⁶ cm⁻³, μ_n = 1 140, μ_p = 447 cm²/(V·s)"
+        },
+        "note": { "de": "bei 300 K", "en": "at 300 K" },
+        "point": [1e16, 1139.2],
+        "curves": {
+          "N": [1e13, 1e15, 1e16, 1e17, 1e18, 1e20],
+          "mun": [1394.9, 1323.5, 1139.2, 739.44, 325.73, 62.446],
+          "mup": [479.65, 472.46, 446.9, 359.65, 204.25, 65.26]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "mobility, p, light, voltage",
+      "given": { "ND": 0, "NA": 3e17, "T": 350, "light": 0.3, "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Beweglichkeit über Dotierung. N = 3·10¹⁷ cm⁻³, μ_p = 243, μ_n = 503 cm²/(V·s)",
+          "en": "Mobility over doping. N = 3·10¹⁷ cm⁻³, μ_p = 243, μ_n = 503 cm²/(V·s)"
+        },
+        "note": { "de": "bei 350 K", "en": "at 350 K" },
+        "point": [3e17, 242.78],
+        "curves": {
+          "N": [1e13, 1e15, 1e16, 1e17, 1e18, 1e20],
+          "mun": [965.13, 937.37, 859.25, 649.17, 344.41, 75.901],
+          "mup": [331.43, 328.69, 318.63, 280.18, 190.55, 73.95]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "mobility, both dopings, negative voltage",
+      "given": { "ND": 3e15, "NA": 1e15, "U": -5, "length": 0.001 },
+      "expected": {
+        "description": {
+          "de": "Beweglichkeit über Dotierung. N = 4·10¹⁵ cm⁻³, μ_n = 1 240, μ_p = 461 cm²/(V·s)",
+          "en": "Mobility over doping. N = 4·10¹⁵ cm⁻³, μ_n = 1 240, μ_p = 461 cm²/(V·s)"
+        },
+        "note": { "de": "bei 300 K", "en": "at 300 K" },
+        "point": [4e15, 1236.2],
+        "curves": {
+          "N": [1e13, 1e15, 1e16, 1e17, 1e18, 1e20],
+          "mun": [1394.9, 1323.5, 1139.2, 739.44, 325.73, 62.446],
+          "mup": [479.65, 472.46, 446.9, 359.65, 204.25, 65.26]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "mobility, undoped GaAs",
+      "given": { "material": "GaAs", "ND": 0 },
+      "expected": {
+        "description": {
+          "de": "Beweglichkeit über Dotierung. N = 0 cm⁻³, μ_n = 7 800, μ_p = 380 cm²/(V·s)",
+          "en": "Mobility over doping. N = 0 cm⁻³, μ_n = 7 800, μ_p = 380 cm²/(V·s)"
+        },
+        "note": { "de": "bei 300 K", "en": "at 300 K" },
+        "point": [1e13, 7544.6],
+        "curves": {
+          "N": [1e13, 1e15, 1e16, 1e17, 1e18, 1e20],
+          "mun": [7544.6, 6714.8, 5767.7, 4419.2, 2947.5, 966.08],
+          "mup": [378.37, 363.7, 332.51, 263.74, 169.56, 66.983]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "mobility, SiO2",
+      "given": { "material": "SiO2", "U": 5 },
+      "expected": {
+        "description": {
+          "de": "Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μ_n = 0, μ_p = 0 cm²/(V·s)",
+          "en": "Mobility over doping. N = 10¹⁶ cm⁻³, μ_n = 0, μ_p = 0 cm²/(V·s)"
+        },
+        "note": { "de": "bei 300 K", "en": "at 300 K" },
+        "point": [1e16, 1]
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "gaps, Si",
+      "given": {},
+      "expected": {
+        "description": {
+          "de": "Bandlücken im Vergleich. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV",
+          "en": "Band gaps compared. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV"
+        },
+        "bars": {
+          "Si": 1.12,
+          "Ge": 0.67,
+          "GaAs": 1.43,
+          "GaN": 3.44,
+          "AlN": 6.2,
+          "Si₃N₄": 5.1,
+          "SiO₂": 8
+        },
+        "highlighted": "Si"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "gaps, SiO2",
+      "given": { "material": "SiO2" },
+      "expected": {
+        "description": {
+          "de": "Bandlücken im Vergleich. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV",
+          "en": "Band gaps compared. Si 1,12 eV, Ge 0,670 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV"
+        },
+        "bars": {
+          "Si": 1.12,
+          "Ge": 0.67,
+          "GaAs": 1.43,
+          "GaN": 3.44,
+          "AlN": 6.2,
+          "Si₃N₄": 5.1,
+          "SiO₂": 8
+        },
+        "highlighted": "SiO₂"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "gaps, constant",
+      "given": { "constants": { "Wg_Ge": 0.8 } },
+      "expected": {
+        "description": {
+          "de": "Bandlücken im Vergleich. Si 1,12 eV, Ge 0,800 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV",
+          "en": "Band gaps compared. Si 1,12 eV, Ge 0,800 eV, GaAs 1,43 eV, GaN 3,44 eV, AlN 6,20 eV, Si₃N₄ 5,10 eV, SiO₂ 8,00 eV"
+        },
+        "bars": {
+          "Si": 1.12,
+          "Ge": 0.8,
+          "GaAs": 1.43,
+          "GaN": 3.44,
+          "AlN": 6.2,
+          "Si₃N₄": 5.1,
+          "SiO₂": 8
+        },
+        "highlighted": "Si"
+      },
+      "tolerance": 0.001
+    }
   ]
 }
