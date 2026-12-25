@@ -58,7 +58,8 @@ jobs:
               exit 1
             fi
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
-            raise patch
+            # patch would turn 2.3.0-rc.1 into 2.3.0, with the image tagged latest.
+            if [[ "$tag" == *-* ]]; then raise prerelease; else raise patch; fi
             tag="$(current)"
             at="$(commit_of_tag "$tag")"
           fi
