@@ -1,0 +1,180 @@
+{
+  "about": "A setting from a link, the storage or after a change of constants: what differs from the initial state, before (`from`) and after (`params`). `wanted`: the limits that `from` violates, in order; `left`: those that `params` still violates.",
+  "cases": [
+    {
+      "name": "allowed: untouched",
+      "given": { "sim": "bipolar", "from": { "UBE": 0.7, "UCE": 5 } },
+      "expected": { "params": { "UBE": 0.7 }, "wanted": [], "left": [] },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "too much current",
+      "given": { "sim": "bipolar", "from": { "UBE": 0.9 } },
+      "expected": {
+        "params": { "UBE": 0.875641251, "UCE": 4.73300988 },
+        "wanted": ["current"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "both voltages move together",
+      "given": { "sim": "bipolar", "from": { "UBE": 0.9, "UCE": 8 } },
+      "expected": {
+        "params": { "UBE": 0.875112534, "UCE": 7.56367354 },
+        "wanted": ["current"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "punch-through",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NB": 1e15, "NC": 3e15, "UBE": 0.6, "UCE": 10 }
+      },
+      "expected": { "params": {}, "wanted": ["punch"], "left": [] },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "doping: no voltage helps, the initial state",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e17, "NB": 1e18, "UBE": 0.3 }
+      },
+      "expected": { "params": {}, "wanted": ["doping"], "left": [] },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "Zener effect: the initial state",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e20, "NB": 1e18, "NC": 1e18, "UBE": 0.65, "UCE": 5 }
+      },
+      "expected": { "params": {}, "wanted": ["current", "zener"], "left": [] },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "oxide",
+      "given": { "sim": "mosfet", "from": { "dox": 2e-7, "UGS": 3 } },
+      "expected": {
+        "params": { "dox": 2e-7, "UGS": 2.47224426, "UDS": 0.679110188 },
+        "wanted": ["oxide"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "oxide, pFET",
+      "given": {
+        "sim": "mosfet",
+        "from": { "type": "pfet", "dox": 2e-7, "UGS": 3, "UDS": 2 }
+      },
+      "expected": {
+        "params": {
+          "type": "pfet",
+          "dox": 2e-7,
+          "UGS": 2.47224426,
+          "UDS": 1.35822038
+        },
+        "wanted": ["oxide"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "substrate",
+      "given": { "sim": "mosfet", "from": { "UGS": 0, "UDS": -1 } },
+      "expected": {
+        "params": { "UGS": 0, "UDS": -0.599994863 },
+        "wanted": ["substrate"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "beyond the slider of the material",
+      "given": {
+        "sim": "junction",
+        "from": { "material": "Si", "ND": 1e16, "U": 1.3 }
+      },
+      "expected": {
+        "params": { "ND": 1e16, "U": 1 },
+        "wanted": [],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "light alone is too much",
+      "given": {
+        "sim": "crystal",
+        "from": {
+          "ND": 0,
+          "length": 0.1,
+          "tau0": 0.0001,
+          "U": 20,
+          "light": 1,
+          "material": "GaN",
+          "T": 50,
+          "hnu": 3.5
+        }
+      },
+      "expected": {
+        "params": {
+          "material": "GaN",
+          "ND": 0,
+          "length": 0.1,
+          "tau0": 0.0001,
+          "T": 50,
+          "U": 3.28326172,
+          "light": 1,
+          "hnu": 3.5
+        },
+        "wanted": ["current"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "a lower limit for the current",
+      "given": { "sim": "crystal", "from": { "U": 20 } },
+      "constants": { "jMax": 100 },
+      "expected": {
+        "params": { "U": 1.64565817 },
+        "wanted": ["current"],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "a smaller band gap ends the slider earlier",
+      "given": { "sim": "junction", "from": { "material": "GaN", "U": 2.6 } },
+      "constants": { "Wg_GaN": 2 },
+      "expected": {
+        "params": { "material": "GaN", "U": 2.1 },
+        "wanted": [],
+        "left": []
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "the initial state is forbidden: as it is",
+      "given": { "sim": "mosfet", "from": { "L": 0.0002 } },
+      "constants": { "EoxBD": 1e4 },
+      "expected": {
+        "params": { "L": 0.0002 },
+        "wanted": ["oxide"],
+        "left": ["oxide"]
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "W_g,0 = 11 eV: every setting is forbidden",
+      "given": { "sim": "bipolar", "from": {} },
+      "constants": { "WgBR": 11, "q": 1.7e-19 },
+      "expected": { "params": {}, "wanted": ["zener"], "left": ["zener"] },
+      "tolerance": 0.0001
+    }
+  ]
+}

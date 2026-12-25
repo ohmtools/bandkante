@@ -1,0 +1,414 @@
+{
+  "about": "A change by hand: from the initial state with `from`, `patch` is wanted. `params`: what holds then, of all that changed or was wanted; `limit`: the reason named, null if none stopped it. Voltages as in links. Tolerance: a stop is found by halving; relative to the value, at least 1e-6. 0 is exactly 0, and what equals the wanted value is exactly that.",
+  "cases": [
+    {
+      "name": "allowed: exactly",
+      "given": { "sim": "junction", "from": {}, "patch": { "U": 0.45 } },
+      "expected": { "params": { "U": 0.45 }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "current, junction",
+      "given": {
+        "sim": "junction",
+        "from": { "NA": 1e19, "ND": 1e19, "Wp": 0.00001, "Wn": 0.00001 },
+        "patch": { "U": 1 }
+      },
+      "expected": { "params": { "U": 0.933921814 }, "limit": "current" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "current, crystal",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e18, "length": 0.0001 },
+        "patch": { "U": 20 }
+      },
+      "expected": { "params": { "U": 0.0195455577 }, "limit": "current" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "current of the light, crystal",
+      "given": {
+        "sim": "crystal",
+        "from": {
+          "ND": 0,
+          "length": 0.1,
+          "tau0": 0.0001,
+          "U": 20,
+          "material": "GaAs",
+          "hnu": 1.6
+        },
+        "patch": { "light": 1 }
+      },
+      "expected": { "params": { "light": 0.448566437 }, "limit": "current" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "current, bipolar",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0.65 },
+        "patch": { "UBE": 0.9 }
+      },
+      "expected": { "params": { "UBE": 0.875586891 }, "limit": "current" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "current, pnp alike",
+      "given": {
+        "sim": "bipolar",
+        "from": { "type": "pnp", "UBE": 0.65 },
+        "patch": { "UBE": 0.9 }
+      },
+      "expected": { "params": { "UBE": 0.9 }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "allowed, bipolar",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0.65 },
+        "patch": { "UBE": 0.7 }
+      },
+      "expected": { "params": { "UBE": 0.7 }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "current of the drain",
+      "given": {
+        "sim": "mosfet",
+        "from": { "L": 0.0001, "UDS": 2 },
+        "patch": { "UGS": 3, "L": 0.000005 }
+      },
+      "expected": {
+        "params": { "L": 0.0000243158171, "UGS": 1.94403839 },
+        "limit": "current"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "gate current, once d_ox,0 is changed",
+      "given": {
+        "sim": "mosfet",
+        "from": { "dox": 4e-7 },
+        "patch": { "dox": 2e-7 }
+      },
+      "constants": { "dox0": 3.6e-7 },
+      "expected": { "params": { "dox": 2.51204681e-7 }, "limit": "current" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "punch-through over U_CE",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NB": 1e16, "WB": 0.00006 },
+        "patch": { "UCE": 10 }
+      },
+      "expected": { "params": { "UCE": 6.05792559 }, "limit": "punch" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "punch-through over the base width",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NB": 1e16, "UCE": 5 },
+        "patch": { "WB": 0.000005 }
+      },
+      "expected": { "params": { "WB": 0.0000560810075 }, "limit": "punch" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "doping: as heavy as the emitter is allowed",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e18 },
+        "patch": { "NB": 1e18 }
+      },
+      "expected": { "params": { "NB": 1e18 }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "doping: more is not",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 5e17 },
+        "patch": { "NB": 1e18 }
+      },
+      "expected": { "params": { "NB": 4.99996518e17 }, "limit": "doping" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "doping, both at once",
+      "given": {
+        "sim": "bipolar",
+        "from": {},
+        "patch": { "NB": 1e18, "NE": 1e17 }
+      },
+      "expected": {
+        "params": { "NE": 4.64164319e17, "NB": 4.64156165e17 },
+        "limit": "doping"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "Zener effect at the collector",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e20, "NC": 1e18, "UCE": 1 },
+        "patch": { "NB": 1e18 }
+      },
+      "expected": { "params": { "NB": 3.98231678e17 }, "limit": "zener" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "Zener effect at the collector over N_C",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e20, "NB": 1e18, "UCE": 1 },
+        "patch": { "NC": 1e18 }
+      },
+      "expected": { "params": { "NC": 3.98227868e17 }, "limit": "zener" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "breakdown of the base-emitter junction",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e19, "NB": 1e18 },
+        "patch": { "UBE": -5, "UCE": 0 }
+      },
+      "expected": {
+        "params": { "UBE": -2.09377038, "UCE": 0.209925478 },
+        "limit": "breakdown"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "oxide",
+      "given": {
+        "sim": "mosfet",
+        "from": { "dox": 2e-7 },
+        "patch": { "UGS": 3 }
+      },
+      "expected": { "params": { "UGS": 2.47224426 }, "limit": "oxide" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "oxide, thickness",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UGS": 3, "dox": 0.000001 },
+        "patch": { "dox": 2e-7 }
+      },
+      "expected": { "params": { "dox": 2.527771e-7 }, "limit": "oxide" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "oxide, two values on their line",
+      "given": {
+        "sim": "mosfet",
+        "from": { "dox": 5e-7, "UGS": 1 },
+        "patch": { "dox": 2e-7, "UGS": 3 }
+      },
+      "expected": {
+        "params": { "dox": 2.31665802e-7, "UGS": 2.78889465 },
+        "limit": "oxide"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "oxide, negative",
+      "given": {
+        "sim": "mosfet",
+        "from": { "dox": 2e-7 },
+        "patch": { "UGS": -3 }
+      },
+      "expected": { "params": { "UGS": -2.83233643 }, "limit": "oxide" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "substrate diode at the drain",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UGS": 0 },
+        "patch": { "UDS": -1 }
+      },
+      "expected": { "params": { "UDS": -0.599999095 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "substrate diode at the source",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UBS": -1 },
+        "patch": { "UBS": 1 }
+      },
+      "expected": { "params": { "UBS": 0.499996991 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "limit exactly at 0 V",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UDS": -0.6, "UBS": -1 },
+        "patch": { "UBS": 0.5 }
+      },
+      "expected": { "params": { "UBS": 0 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "limit exactly at 0 V, pFET",
+      "given": {
+        "sim": "mosfet",
+        "from": { "type": "pfet", "UDS": -0.6, "UBS": -3 },
+        "patch": { "UBS": 0.1 }
+      },
+      "expected": { "params": { "UBS": 0 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "limit exactly at 0 V, already there",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UDS": -0.6, "UBS": 0 },
+        "patch": { "UBS": 0.5 }
+      },
+      "expected": { "params": { "UBS": 0 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "limit exactly at 0 V, with a second value",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UDS": -0.6, "UBS": -1, "UGS": 1 },
+        "patch": { "UBS": 0.5, "UGS": 2 }
+      },
+      "expected": {
+        "params": { "UGS": 1.36602402, "UBS": 0 },
+        "limit": "substrate"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "limit exactly at 0 V, other threshold",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UBS": 0.3, "UDS": 1 },
+        "patch": { "UDS": -1 }
+      },
+      "constants": { "thSubDiode": 0.3 },
+      "expected": { "params": { "UDS": 0 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "limit beside 0 V",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UDS": -0.5, "UBS": -1 },
+        "patch": { "UBS": 0.5 }
+      },
+      "expected": { "params": { "UBS": 0.0999973201 }, "limit": "substrate" },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "another material, the end of its slider: no limit",
+      "given": {
+        "sim": "junction",
+        "from": { "material": "GaAs", "ND": 1e16, "U": 1.3 },
+        "patch": { "material": "Si" }
+      },
+      "expected": { "params": { "material": "Si", "U": 1 }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "another material, the same voltage",
+      "given": {
+        "sim": "junction",
+        "from": { "U": 0.4 },
+        "patch": { "material": "GaN" }
+      },
+      "expected": { "params": { "material": "GaN" }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "another material, then too much current",
+      "given": {
+        "sim": "junction",
+        "from": {
+          "NA": 1e19,
+          "ND": 1e19,
+          "Wp": 0.00001,
+          "Wn": 0.00001,
+          "U": 0.9
+        },
+        "patch": { "material": "Ge" }
+      },
+      "expected": {
+        "params": { "material": "Ge", "U": 0.526430511 },
+        "limit": "current"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "metal, too much current",
+      "given": {
+        "sim": "junction",
+        "from": { "ND": 1e19, "Wn": 0.00001, "U": 0.9 },
+        "patch": { "metal": true }
+      },
+      "expected": {
+        "params": { "metal": true, "U": 0.522169876 },
+        "limit": "current"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "another type",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0.7 },
+        "patch": { "type": "pnp" }
+      },
+      "expected": { "params": { "type": "pnp" }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "every setting forbidden: sliders still move, whatever they set",
+      "given": {
+        "sim": "mosfet",
+        "from": {},
+        "patch": { "L": 0.0002, "UGS": 2 }
+      },
+      "constants": { "EoxBD": 1e4 },
+      "expected": { "params": { "L": 0.0002, "UGS": 2 }, "limit": null },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "map with U_BC: stops at the end of U_CE",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0.3, "UCE": 0.116 },
+        "patch": { "UBE": -3, "UCE": -3.184 }
+      },
+      "expected": {
+        "params": { "UBE": -1.81598062, "UCE": -1.99998062 },
+        "limit": "range"
+      },
+      "tolerance": 0.0001
+    },
+    {
+      "name": "map with U_BC: stops at the breakdown",
+      "given": {
+        "sim": "bipolar",
+        "from": { "NE": 1e19, "NB": 1e18, "UBE": 0, "UCE": 3 },
+        "patch": { "UBE": -5, "UCE": -2 }
+      },
+      "expected": {
+        "params": { "UBE": -2.09378135, "UCE": 0.906218649 },
+        "limit": "breakdown"
+      },
+      "tolerance": 0.0001
+    }
+  ]
+}
