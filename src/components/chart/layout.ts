@@ -27,6 +27,7 @@ export interface PlacedNumber {
 export interface PlacedGuide {
   text: string;
   line: readonly [x1: number, y1: number, x2: number, y2: number];
+  isUpright: boolean;
   /** Base line of the text; `end`: it ends there. */
   at: readonly [x: number, y: number];
   end?: boolean;
@@ -182,6 +183,7 @@ function placedGuides(
     if (axis === "y")
       return {
         text,
+        isUpright: false,
         line: [area.left, at, area.right, at],
         at: [area.left + GAP, at - GAP],
       };
@@ -195,6 +197,7 @@ function placedGuides(
     const isLeft = fitsLeft && (prefersLeft || !fitsRight);
     return {
       text,
+      isUpright: true,
       line: [at, area.top, at, area.bottom],
       at: [isLeft ? at - GAP : fitsRight ? at + GAP : area.left, y],
       ...(isLeft && { end: true }),

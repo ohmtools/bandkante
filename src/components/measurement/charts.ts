@@ -23,8 +23,7 @@ export const isLogAtFirst = (chart: string) => LOG_AT_FIRST[chart] ?? false;
 /** `undefined` if this device has no such chart */
 export const chartOf = (
   state: State,
-  chart: string,
-  options: { language: Language; log: boolean },
+  { chart, ...options }: { chart: string; language: Language; log: boolean },
 ): Chart | undefined =>
   (DEVICES[state.simulation] as Device<Simulation>).charts[chart]?.(
     state,

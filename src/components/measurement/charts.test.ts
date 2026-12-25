@@ -21,7 +21,7 @@ const stateOf = (
 ): State => solved(simulation, settingsWith(simulation, given), constants);
 
 const chart = (state: State, key: string, log = isLogAtFirst(key)) =>
-  chartOf(state, key, { language: "de", log })!;
+  chartOf(state, { chart: key, language: "de", log })!;
 
 const SIZE = { width: 300, height: 190 };
 
