@@ -25,12 +25,10 @@ test("the card tells the effect with number and page, then two hints", async () 
   );
   now(() => app.setSimulation("bipolar"));
   expect(card()).toMatch(
-    /^Aktiv-normalBE in Durchlass.*Gezeichnet rekombiniert 1 von 20 der Elektronen, in Wirklichkeit 25 von 100.000\./,
+    /^Aktiv-normalBE in Durchlass.*Gezeichnet rekombiniert 1 von 20 Elektronen, in Wirklichkeit 25 von 100.000\./,
   );
   now(() => app.change({ type: "pnp", tau0: 1e-8, WB: 20e-4 }));
-  expect(card()).toMatch(
-    /Es kommen 16 von 10.000 der Löcher am Kollektor an\./,
-  );
+  expect(card()).toMatch(/16 von 10.000 der Löcher kommen am Kollektor an\./);
 });
 
 test("each device lists its own values, the crystal under light those of equilibrium", async () => {
@@ -82,4 +80,21 @@ test("while stored charge flows off, the current over time and the name of what 
   for (let i = 0; i < 20; i++) now(() => app.clock.step(1));
   expect(current.elements()).toHaveLength(0);
   expect(card()).toMatch(/^Sperrbetrieb/);
+});
+
+test("a process moves the parts of the charts, it makes no new ones", async () => {
+  const app = shown("#sim=junction&U=0.6");
+  now(() => {
+    app.clock.toggle();
+    app.change({ U: -5 });
+  });
+  await expect.poll(() => document.querySelectorAll("circle").length).toBe(1);
+  const parts = () => [...document.querySelectorAll("path, circle, dt")];
+  const [before, place] = [
+    parts(),
+    document.querySelector("circle")!.outerHTML,
+  ];
+  for (let i = 0; i < 20; i++) now(() => app.clock.step(1));
+  expect(parts()).toEqual(before);
+  expect(document.querySelector("circle")!.outerHTML).not.toBe(place);
 });

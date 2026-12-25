@@ -35,17 +35,18 @@ function quantitiesOf(state: State): readonly Quantity[] {
 function noteOn(state: State) {
   const note = state.simulation === "bipolar" && noteOf(state);
   if (!note) return;
-  const carriers = text(
-    isMirrored(state.settings) ? "holesWord" : "electronsWord",
-  );
+  const areHoles = isMirrored(state.settings);
   const share = writtenShare(note.share, language());
   return note.kind === "drawn"
     ? text("recombinedShown", {
         shown: text("oneIn", { n: 20 }),
-        carriers,
+        carriers: text(areHoles ? "holesDative" : "electronsDative"),
         real: share,
       })
-    : text("arriveShown", { share, carriers });
+    : text("arriveShown", {
+        share,
+        carriers: text(areHoles ? "holesWord" : "electronsWord"),
+      });
 }
 
 /** Panel "Messung": the device in curves, words and numbers */
