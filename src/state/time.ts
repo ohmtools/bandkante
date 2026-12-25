@@ -54,8 +54,10 @@ export function createTime(options: {
   simulation: Accessor<Simulation>;
   settings: Accessor<Settings>;
   constants: Accessor<Constants>;
+  /** Changes begin no process then: a step of the guide shows its own. */
+  isPreparing: Accessor<boolean>;
 }) {
-  const { simulation, settings, constants } = options;
+  const { simulation, settings, constants, isPreparing } = options;
   const stored = createStored("bandkante:tempo", temposIn);
   const lessMotion = createMediaQuery("(prefers-reduced-motion: reduce)");
   const [isPaused, setPaused] = createSignal(false);
@@ -76,11 +78,12 @@ export function createTime(options: {
     const tempos =
       place?.tempos ?? ofEach((one) => stored.value()[one] ?? TEMPO[one]);
     const last = before && withLessMotion(before.run, lessMotion());
-    const run = begun(last, settings(), constants(), {
+    const next = begun(last, settings(), constants(), {
       simulation: shown,
       lessMotion: lessMotion(),
     });
-    const isChange = last !== undefined && run.change !== last.change;
+    const isChange = last !== undefined && next.change !== last.change;
+    const run = isChange && isPreparing() ? { ...next, t: Infinity } : next;
     const tempo = isChange
       ? adjusted(tempos[shown], run.change.tau, isRunning(last))
       : tempos[shown];

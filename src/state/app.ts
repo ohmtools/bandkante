@@ -66,7 +66,12 @@ export function createApp() {
     start: settingsAtStart(link),
   });
   const { settings } = parameters;
-  const time = createTime({ simulation, settings, constants: constants.all });
+  const time = createTime({
+    simulation,
+    settings,
+    constants: constants.all,
+    isPreparing: parameters.isPreparing,
+  });
 
   const lenses = createStored("bandkante:lens", lensesIn, {
     start: link?.lens

@@ -63,7 +63,9 @@ export function createGuide(options: {
   createEffect(panels.open, (open) => {
     if (!isReplaced || (open.length === 1 && open[0] === "measure")) return;
     isReplaced = false;
-    if (!open.length) panels.show("guide", { still: true });
+    // An effect cannot show it: showing flushes.
+    if (!open.length)
+      queueMicrotask(() => panels.show("guide", { still: true }));
   });
 
   return {

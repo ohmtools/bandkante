@@ -40,6 +40,8 @@ export interface SettingsState {
   open: (simulation: Simulation, settings: Settings) => void;
   /** As a step of the guide does; `before` holds for a moment first */
   glideTo: (settings: Settings, before?: Settings) => void;
+  /** On the way to what a step sets first, and while that holds */
+  isPreparing: Accessor<boolean>;
   /** Where a glide leads counts at once. */
   finish: () => void;
 }
@@ -61,6 +63,7 @@ export function createSettings(options: {
   let way: { from: Settings; to: Settings; began: number } | undefined;
   let after: Settings | undefined;
   let hold = 0;
+  const [isPreparing, setPreparing] = createSignal(false);
   const [, addFrame, removeFrame] = useGlobalRAF()((now) => {
     if (!way) return;
     // The first frame's time can be earlier than the call.
@@ -80,17 +83,17 @@ export function createSettings(options: {
     after = undefined;
     removeFrame();
     clearTimeout(hold);
+    setPreparing(false);
   }
   function finish() {
     const [first, last] = [way?.to, after];
-    stop();
     if (first) open(simulation(), first);
-    if (!last) return;
     // The process of the step begins at what holds before it.
-    flush();
-    open(simulation(), last);
+    if (first && last) flush();
+    stop();
+    if (last) open(simulation(), last);
   }
-  onCleanup(stop);
+  onCleanup(() => clearTimeout(hold));
 
   return {
     settings,
@@ -117,9 +120,11 @@ export function createSettings(options: {
       stop();
       way = { from: settings(), to: before ?? to, began: performance.now() };
       after = before && to;
+      setPreparing(before !== undefined);
       if (wantsLessMotion()) finish();
       else addFrame();
     },
+    isPreparing,
     finish,
   };
 }
