@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Curve } from "~/lib/chart";
 import { withoutSubscripts } from "~/lib/subscripts";
+import { formulaOf } from "~/lib/formulas";
 import { say, type TextKey } from "~/lib/texts";
 
 import { expectClose, reference } from "../../../test/reference";
@@ -10,8 +11,6 @@ import { type Given, solved } from "./testing";
 
 const chart = (name: string, given: Given = {}, log = false) =>
   bipolar.charts[name](solved(given), { language: "de", log });
-
-const NAMES = Object.keys(bipolar.charts);
 
 describe("texts and looks", () => {
   type Look = Pick<Curve, "name" | "colour" | "width" | "dashed">;
@@ -49,4 +48,79 @@ describe("texts and looks", () => {
       ]);
     },
   );
+});
+
+const SETTINGS: Given[] = [
+  {},
+  { UBE: 0.86 },
+  { UBE: 0.8, UCE: 0.1 },
+  { UBE: 0.7, UCE: 0 },
+  { UCE: -0.6 },
+  { UBE: 0 },
+  { UBE: -3 },
+  { UBE: 0.3, UCE: 8 },
+  { NB: 5e17, NC: 5e17, UCE: 5.5 },
+  { NB: 1e16, WB: 5e-5, UCE: 3 },
+].flatMap((given) =>
+  (["npn", "pnp"] as const).map((type) => ({ type, ...given })),
+);
+
+describe("the operating point", () => {
+  const DRAWN = { output: 2, transfer: 0, betaIc: 0 } as const;
+
+  it.each(
+    SETTINGS.flatMap((given) =>
+      [false, true].map((log) => ({ log, ...given })),
+    ),
+  )("lies on its curve: %o", ({ log, ...given }) => {
+    for (const [name, index] of Object.entries(DRAWN)) {
+      const { curves, point } = chart(name, given, log);
+      if (!point) continue;
+      const { x, y } = curves.filter(({ dashed }) => !dashed)[index];
+      const own = Array.from(x).indexOf(point.x);
+      expect(own, name).toBeGreaterThanOrEqual(0);
+      expectClose(point.y, y[own], 1e-9);
+    }
+  });
+});
+
+it.each(SETTINGS)(
+  "B, its chart, that over f and the formula at j_C agree on a gain: %o",
+  (given) => {
+    const state = solved(given);
+    const hasGain = state.values.B !== undefined;
+    expect(formulaOf(state, "jC") === "jCgain").toBe(hasGain);
+    const { point, note } = chart("betaIc", given);
+    expect({ point: point !== null, note: !note }).toEqual({
+      point: hasGain,
+      note: hasGain,
+    });
+    const overF = chart("betaF", given);
+    expect({ curves: overF.curves.length, note: !overF.note }).toEqual({
+      curves: hasGain ? 1 : 0,
+      note: hasGain,
+    });
+  },
+);
+
+describe("the line of the Early voltage", () => {
+  const STRONG: Given = { NB: 1e15, NC: 1e17, WB: 5e-4 };
+  const dashed = (given: Given, log?: boolean) =>
+    chart("output", given, log).curves.filter(({ dashed }) => dashed);
+
+  it("meets the axis at −U_ea and the operating point", () => {
+    const { Uea, jnC } = solved(STRONG).values;
+    expect(Uea).toBeLessThan(60);
+    const { x, guides } = chart("output", STRONG);
+    expect(x.from).toBeLessThanOrEqual(-Uea!);
+    expect(guides).toMatchObject([{ axis: "x", at: -Uea! }]);
+    const [line] = dashed(STRONG);
+    expect(line).toMatchObject({ x: [-Uea!, 5], y: [0, jnC] });
+  });
+
+  it("is missing on a logarithmic scale and where U_ea is large", () => {
+    expect(dashed(STRONG, true)).toEqual([]);
+    expect(solved({ NB: 1e18 }).values.Uea).toBeGreaterThan(60);
+    expect(dashed({ NB: 1e18 })).toEqual([]);
+  });
 });

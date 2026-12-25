@@ -1,0 +1,48 @@
+import { expect, it } from "vitest";
+
+import effects from "~/lib/texts/effects.json";
+import guide from "~/lib/texts/guide.json";
+
+import { bipolar } from ".";
+import { type Given, solved } from "./testing";
+
+const hintsIn = (given: Given) => bipolar.hints(solved(given));
+
+it("lowCurrent comes first at a low current, but not where only the avalanche turns j_B", () => {
+  for (const UBE of [0.1, 0.3]) expect(hintsIn({ UBE })[0]).toBe("lowCurrent");
+  const reversed = { NB: 5e17, NC: 5e17, UCE: 6.1 };
+  expect(solved(reversed).case).toBe("active");
+  expect(solved(reversed).values.jB).toBeLessThan(0);
+  expect(hintsIn(reversed)).not.toContain("lowCurrent");
+});
+
+it("emitterDoping speaks of the doping alone, not of what else lowers γ", () => {
+  for (const given of [{ UBE: 0.3 }, { UCE: 0 }] satisfies Given[])
+    for (const other of [{}, { NE: 1e20 }, { type: "pnp" }] satisfies Given[])
+      expect(hintsIn({ ...given, ...other })).not.toContain("emitterDoping");
+  expect(hintsIn({ NE: 1e17, NB: 1e17 })).toContain("emitterDoping");
+});
+
+it("a base that is not doped more than the collector tells of the Early effect on the card", () => {
+  for (const given of [{ NC: 1e17 }, { NC: 1e18 }, { NB: 3e15, WB: 3e-4 }])
+    expect(bipolar.hintsOnCard(solved(given))).toContain("earlyStrong");
+});
+
+it("every step of the guide shows what it is about, and is allowed", () => {
+  const known = Object.entries(effects.bipolar);
+  // Its chart is what the step is about.
+  const steps = guide.bipolar.filter(({ key }) => key !== "fastSlow");
+  for (const { key, set, effect } of steps) {
+    const state = solved(set as Given);
+    expect(bipolar.limits(state), key).toEqual([]);
+    if (!effect) continue;
+    const names = known
+      .filter(([, entry]) => "id" in entry && entry.id === effect)
+      .map(([name]) => name);
+    const shown = [state.case, ...bipolar.hintsOnCard(state)];
+    expect(
+      shown.some((name) => names.includes(name)),
+      `${key}: ${shown.join()}`,
+    ).toBe(true);
+  }
+});
