@@ -1,0 +1,339 @@
+{
+  "about": "Small-signal values of the bipolar transistor per cm² of junction, npn convention. `tau`: the time scale of a process, tau_B in saturation, else the transit time. null: no value.",
+  "units": {
+    "gm": "A/(V*cm^2)",
+    "rBE": "Ohm*cm^2",
+    "rCE": "Ohm*cm^2",
+    "C": "F/cm^2",
+    "f": "Hz",
+    "U": "V",
+    "tau": "s"
+  },
+  "cases": [
+    {
+      "name": "initial state",
+      "given": {},
+      "expected": {
+        "gm": 246.575,
+        "rBE": 0.4536232,
+        "beta": 111.8521,
+        "Uea": 201.095,
+        "rCE": 31.4531,
+        "CD": 5.171007e-8,
+        "CSBE": 1.723309e-7,
+        "CSBC": 6.962101e-9,
+        "fbeta": 1518823,
+        "fT": 169883600,
+        "tau": 2.172805e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "pnp",
+      "given": { "type": "pnp" },
+      "expected": {
+        "gm": 119.9208,
+        "rBE": 0.3646427,
+        "beta": 43.72826,
+        "Uea": 201.0585,
+        "rCE": 64.66045,
+        "CD": 5.170546e-8,
+        "CSBE": 1.723309e-7,
+        "CSBC": 6.962101e-9,
+        "fbeta": 1889485,
+        "fT": 82623890,
+        "tau": 4.387305e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "U_BE = 0.05 V",
+      "given": { "UBE": 0.05 },
+      "expected": {
+        "gm": 2.179157e-8,
+        "rBE": 1281601,
+        "beta": 0.02792809,
+        "Uea": 200.991,
+        "rCE": 1.03502e9,
+        "CD": 4.082158e-18,
+        "CSBE": 9.737136e-8,
+        "CSBC": 6.583555e-9,
+        "fbeta": 1.194599,
+        "fT": 0.03336288,
+        "tau": 1.953296e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "U_BE = 0.2 V",
+      "given": { "UBE": 0.2 },
+      "expected": {
+        "gm": 0.000007130531,
+        "rBE": 78274.79,
+        "beta": 0.5581408,
+        "Uea": 200.6779,
+        "rCE": 534583300,
+        "CD": 1.368018e-15,
+        "CSBE": 1.06891e-7,
+        "CSBC": 6.672379e-9,
+        "fbeta": 17.90441,
+        "fT": 9.993183,
+        "tau": 1.997492e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "U_BE = 0.4 V",
+      "given": { "UBE": 0.4 },
+      "expected": {
+        "gm": 0.01604863,
+        "rBE": 1544.542,
+        "beta": 24.78778,
+        "Uea": 200.5161,
+        "rCE": 482929.6,
+        "CD": 3.189605e-12,
+        "CSBE": 1.254034e-7,
+        "CSBC": 6.796603e-9,
+        "fbeta": 779.4326,
+        "fT": 19320.41,
+        "tau": 2.064976e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "U_BE = 0.75 V",
+      "given": { "UBE": 0.75 },
+      "expected": {
+        "gm": 10013.17,
+        "rBE": 0.009685719,
+        "beta": 96.98471,
+        "Uea": 201.8732,
+        "rCE": 0.7227396,
+        "CD": 0.000002158315,
+        "CSBE": 2.146409e-7,
+        "CSBC": 7.03177e-9,
+        "fbeta": 6904201,
+        "fT": 669601900,
+        "tau": 2.230399e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "U_BE = 0.86 V",
+      "given": { "UBE": 0.86 },
+      "expected": {
+        "gm": 156212.6,
+        "rBE": 0.0001404474,
+        "beta": 21.93966,
+        "Uea": 203.764,
+        "rCE": 0.02988034,
+        "CD": 0.00003506512,
+        "CSBE": 3.421434e-7,
+        "CSBC": 7.110874e-9,
+        "fbeta": 31998290,
+        "fT": 702031500,
+        "tau": 2.318793e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "saturation",
+      "given": { "UCE": 0.1 },
+      "expected": {
+        "gm": 237.0937,
+        "rBE": 0.4530774,
+        "beta": 107.4218,
+        "Uea": null,
+        "rCE": null,
+        "CD": 5.379686e-8,
+        "CSBE": 1.723309e-7,
+        "CSBC": 3.783854e-8,
+        "fbeta": 1330759,
+        "fT": 142952500,
+        "tau": 8.333333e-7
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "edge of saturation",
+      "given": { "UCE": 0.65 },
+      "expected": {
+        "gm": 239.2608,
+        "rBE": 0.4531998,
+        "beta": 108.433,
+        "Uea": null,
+        "rCE": null,
+        "CD": 5.330013e-8,
+        "CSBE": 1.723309e-7,
+        "CSBC": 1.845607e-8,
+        "fbeta": 1438751,
+        "fT": 156008000,
+        "tau": 8.333333e-7
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "strong Early effect",
+      "given": { "NB": 1e15, "NC": 1e17, "WB": 0.0005 },
+      "expected": {
+        "gm": 2232.291,
+        "rBE": 0.2686543,
+        "beta": 599.7145,
+        "Uea": 2.76417,
+        "rCE": 0.02583137,
+        "CD": 0.000001272611,
+        "CSBE": 2.280013e-8,
+        "CSBC": 4.070586e-9,
+        "fbeta": 455886.1,
+        "fT": 273401500,
+        "tau": 5.830342e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "before the avalanche",
+      "given": { "NB": 5e17, "NC": 5e17, "UCE": 4 },
+      "expected": {
+        "gm": 33.38265,
+        "rBE": -0.4176865,
+        "beta": -13.94348,
+        "Uea": 97.90169,
+        "rCE": 113.5178,
+        "CD": 1.205661e-8,
+        "CSBE": 3.527532e-7,
+        "CSBC": 7.04982e-8,
+        "fbeta": -875332.6,
+        "fT": 12205180,
+        "tau": 3.619112e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "shortly before punch-through there is no Early voltage",
+      "given": { "NB": 2e16, "WB": 0.00004, "UCE": 5 },
+      "expected": {
+        "gm": 19206.35,
+        "rBE": 0.4570824,
+        "beta": 8778.883,
+        "Uea": null,
+        "rCE": null,
+        "CD": 1.594285e-8,
+        "CSBE": 8.382004e-8,
+        "CSBC": 6.616048e-9,
+        "fbeta": 3273180,
+        "fT": 2.873487e10,
+        "tau": 8.793006e-12
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "thin base",
+      "given": { "WB": 0.00002 },
+      "expected": {
+        "gm": 2254.135,
+        "rBE": 0.4656305,
+        "beta": 1049.594,
+        "Uea": 16.94956,
+        "rCE": 0.282389,
+        "CD": 5.364539e-9,
+        "CSBE": 1.723309e-7,
+        "CSBC": 6.962101e-9,
+        "fbeta": 1851022,
+        "fT": 1942822000,
+        "tau": 9.94699e-12
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "thin base, pnp",
+      "given": { "WB": 0.00002, "type": "pnp" },
+      "expected": {
+        "gm": 1096.387,
+        "rBE": 0.3722734,
+        "beta": 408.1557,
+        "Uea": 16.94952,
+        "rCE": 0.580581,
+        "CD": 5.364533e-9,
+        "CSBE": 1.723309e-7,
+        "CSBC": 6.962101e-9,
+        "fbeta": 2315214,
+        "fT": 944967600,
+        "tau": 1.246004e-11
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "long base",
+      "given": { "WB": 0.002, "tau0": 1e-8 },
+      "expected": {
+        "gm": 0.75869,
+        "rBE": 0.01536279,
+        "beta": 0.01165559,
+        "Uea": 913.7548,
+        "rCE": 46518.35,
+        "CD": 7.855561e-8,
+        "CSBE": 1.723309e-7,
+        "CSBC": 6.962101e-9,
+        "fbeta": 40177730,
+        "fT": 468295.2,
+        "tau": 1.035487e-7
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "hot",
+      "given": { "T": 400 },
+      "expected": {
+        "gm": 24437.65,
+        "rBE": 0.003158789,
+        "beta": 77.19337,
+        "Uea": 200.4096,
+        "rCE": 0.190735,
+        "CD": 0.000005364277,
+        "CSBE": 2.10402e-7,
+        "CSBC": 7.076399e-9,
+        "fbeta": 9026693,
+        "fT": 696800900,
+        "tau": 2.269537e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "cold",
+      "given": { "T": 250 },
+      "expected": {
+        "gm": 3.951237,
+        "rBE": 20.47585,
+        "beta": 80.90491,
+        "Uea": 201.5524,
+        "rCE": 2367.642,
+        "CD": 9.455305e-10,
+        "CSBE": 1.604491e-7,
+        "CSBC": 6.909062e-9,
+        "fbeta": 46183.26,
+        "fT": 3736453,
+        "tau": 2.469251e-10
+      },
+      "tolerance": 0.005
+    },
+    {
+      "name": "lower saturation velocity",
+      "given": {},
+      "constants": { "c.vsat_Si": 5e6 },
+      "expected": {
+        "gm": 246.575,
+        "rBE": 0.4536232,
+        "beta": 111.8521,
+        "Uea": 201.095,
+        "rCE": 31.4531,
+        "CD": 5.171007e-8,
+        "CSBE": 1.723309e-7,
+        "CSBC": 6.962101e-9,
+        "fbeta": 1518823,
+        "fT": 169883600,
+        "tau": 2.248476e-10
+      },
+      "tolerance": 0.005
+    }
+  ]
+}
