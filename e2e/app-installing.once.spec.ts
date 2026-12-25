@@ -62,17 +62,17 @@ test.describe("with a service worker", () => {
     await app.effect("Gleichgewicht");
     isUpdated = true;
     await page.reload();
-    await expect(page.getByText(UPDATE)).toBeVisible();
+    await expect(page.getByText(UPDATE, { exact: true })).toBeVisible();
     await app.type("Spannung", "0,45");
     await expect.poll(() => page.url()).toContain("U=0.45");
-    await expect(page.getByText(UPDATE)).toBeVisible();
+    await expect(page.getByText(UPDATE, { exact: true })).toBeVisible();
 
     await Promise.all([
       page.waitForEvent("load"),
       app.press(app.button("Neu laden")),
     ]);
     await expect(app.value("Spannung")).toHaveText("450 mV");
-    await expect(page.getByText(UPDATE)).toHaveCount(0);
+    await expect(page.getByText(UPDATE, { exact: true })).toHaveCount(0);
     expect(
       await page.evaluate(
         async () => !(await navigator.serviceWorker.ready).waiting,

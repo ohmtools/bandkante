@@ -150,6 +150,10 @@ export class App {
       await expect(this.panel("Einstellungen")).toBeVisible();
       await this.press(this.button("Zurück"));
       await expect(this.panel("Einstellungen")).toBeHidden();
+      // The browser still goes back an entry; to navigate meanwhile would be called off.
+      await this.page.waitForFunction(
+        () => !window.navigation.currentEntry?.getState(),
+      );
     } else {
       await this.page.keyboard.press("Escape");
       await expect(this.page.getByRole("dialog")).toHaveCount(0);
