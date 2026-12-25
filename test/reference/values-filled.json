@@ -1,85 +1,3228 @@
 {
   "about": "What stands in the popover for given numbers: `numbers` of the legend in the units of the model, `result` the value shown. `latex`, `filled`, `result` and `legend` (German names) exactly. No model is needed for it.",
   "cases": [
-    {"name":"sigma, crystal: initial state","given":{"formula":"sigma","quantity":"sigma","mirrored":false,"material":"Si","numbers":{"q":1.60206e-19,"n":9988206575052510,"dnMean":0,"mun":1139.23226423788,"p":22526.2265942708,"mup":446.902313849669},"result":1.82296600151085},"expected":{"latex":"\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)","digits":3,"filled":"\\begin{aligned}\\sigma &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot 1\\,140\\,\\mathrm{cm^{2}/(V\\cdot s)} \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot 447\\,\\mathrm{cm^{2}/(V\\cdot s)}\\bigr]\\end{aligned}","result":"1,82 S/cm","legend":[{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"n","name":"Elektronendichte","value":"9,99·10¹⁵ cm⁻³"},{"symbol":"\\overline{\\Delta n}","name":"Mittlerer Überschuss durch Licht","value":"0 cm⁻³"},{"symbol":"\\mu_n","name":"Beweglichkeit der Elektronen","value":"1 140 cm²/(V·s)"},{"symbol":"p","name":"Löcherdichte","value":"22 500 cm⁻³"},{"symbol":"\\mu_p","name":"Beweglichkeit der Löcher","value":"447 cm²/(V·s)"}]}},
-    {"name":"jCrystal, crystal: initial state","given":{"formula":"jCrystal","quantity":"j","mirrored":false,"material":"Si","numbers":{"q":1.60206e-19,"n":9988206575052510,"dnMean":0,"vn":0,"p":22526.2265942708,"vp":0},"result":0},"expected":{"latex":"j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)","digits":3,"filled":"\\begin{aligned}j &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s}) \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s})\\bigr]\\end{aligned}","result":"0 A/cm²","legend":[{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"n","name":"Elektronendichte","value":"9,99·10¹⁵ cm⁻³"},{"symbol":"\\overline{\\Delta n}","name":"Mittlerer Überschuss durch Licht","value":"0 cm⁻³"},{"symbol":"v_n","name":"Driftgeschwindigkeit der Elektronen","value":"0 cm/s"},{"symbol":"p","name":"Löcherdichte","value":"22 500 cm⁻³"},{"symbol":"v_p","name":"Driftgeschwindigkeit der Löcher","value":"0 cm/s"}]}},
-    {"name":"nMaj, crystal: initial state","given":{"formula":"nMaj","quantity":"n","mirrored":false,"material":"Si","numbers":{"NDp":9988206574946060,"NAm":0,"ni":14999886818.907},"result":9988206575052510},"expected":{"latex":"n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}","digits":3,"filled":"\\begin{aligned}n &= \\bigl(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 0\\,\\mathrm{cm^{-3}}\\bigr)/2 \\\\ &\\quad + \\Bigl[\\bigl(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 0\\,\\mathrm{cm^{-3}}\\bigr)^2/4 \\\\ &\\quad + (1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2\\Bigr]^{1/2}\\end{aligned}","result":"9,99·10¹⁵ cm⁻³","legend":[{"symbol":"N_D^+","name":"Ionisierte Donatoren","value":"9,99·10¹⁵ cm⁻³"},{"symbol":"N_A^-","name":"Ionisierte Akzeptoren","value":"0 cm⁻³"},{"symbol":"n_i","name":"Eigenleitungsdichte","value":"1,5·10¹⁰ cm⁻³"}]}},
-    {"name":"pMin, crystal: initial state","given":{"formula":"pMin","quantity":"p","mirrored":false,"material":"Si","numbers":{"ni":14999886818.907,"n":9988206575052510},"result":22526.2265942708},"expected":{"latex":"p = \\frac{n_i^2}{n}","digits":3,"filled":"p = \\frac{(1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2}{9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}}}","result":"22 500 cm⁻³","legend":[{"symbol":"n_i","name":"Eigenleitungsdichte","value":"1,5·10¹⁰ cm⁻³"},{"symbol":"n","name":"Elektronendichte","value":"9,99·10¹⁵ cm⁻³"}]}},
-    {"name":"ni, crystal: initial state","given":{"formula":"ni","quantity":"ni","mirrored":false,"material":"Si","numbers":{"NLT":6.30196e19,"NVT":2.340728e19,"Wg":1.12,"kT":0.0258499681659863},"result":14999886818.907},"expected":{"latex":"n_i = \\sqrt{N_L N_V}\\;e^{-W_g/2kT}","digits":5,"filled":"\\begin{aligned}n_i &= \\sqrt{6{,}302 \\cdot 10^{19}\\,\\mathrm{cm^{-3}} \\cdot 2{,}3407 \\cdot 10^{19}\\,\\mathrm{cm^{-3}}} \\\\ &\\quad \\cdot e^{-1{,}12\\,\\mathrm{eV}/(2 \\cdot 0{,}02585\\,\\mathrm{eV})}\\end{aligned}","result":"1,5·10¹⁰ cm⁻³","legend":[{"symbol":"N_L","name":"Effektive Zustandsdichte im Leitungsband bei T","value":"6,3·10¹⁹ cm⁻³"},{"symbol":"N_V","name":"Effektive Zustandsdichte im Valenzband bei T","value":"2,34·10¹⁹ cm⁻³"},{"symbol":"W_g","name":"Bandlücke","constant":"Wg_Si","value":"1,12 eV"},{"symbol":"kT","name":"Thermische Energie","value":"0,0258 eV"}]}},
-    {"name":"nMin, crystal: ND 1e15, NA 3e16, U 1","given":{"formula":"nMin","quantity":"n","mirrored":false,"material":"Si","numbers":{"ni":14999886818.907,"p":28537363081214400},"result":7884.28152733322},"expected":{"latex":"n = \\frac{n_i^2}{p}","digits":3,"filled":"n = \\frac{(1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2}{2{,}85 \\cdot 10^{16}\\,\\mathrm{cm^{-3}}}","result":"7 880 cm⁻³","legend":[{"symbol":"n_i","name":"Eigenleitungsdichte","value":"1,5·10¹⁰ cm⁻³"},{"symbol":"p","name":"Löcherdichte","value":"2,85·10¹⁶ cm⁻³"}]}},
-    {"name":"pMaj, crystal: ND 1e15, NA 3e16, U 1","given":{"formula":"pMaj","quantity":"p","mirrored":false,"material":"Si","numbers":{"NAm":29537363080888800,"NDp":999999999999999,"ni":14999886818.907},"result":28537363081214400},"expected":{"latex":"p = \\frac{N_A^--N_D^+}{2}+\\sqrt{\\left(\\frac{N_A^--N_D^+}{2}\\right)^2+n_i^2}","digits":3,"filled":"\\begin{aligned}p &= \\bigl(2{,}95 \\cdot 10^{16}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 1 \\cdot 10^{15}\\,\\mathrm{cm^{-3}}\\bigr)/2 \\\\ &\\quad + \\Bigl[\\bigl(2{,}95 \\cdot 10^{16}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 1 \\cdot 10^{15}\\,\\mathrm{cm^{-3}}\\bigr)^2/4 \\\\ &\\quad + (1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2\\Bigr]^{1/2}\\end{aligned}","result":"2,85·10¹⁶ cm⁻³","legend":[{"symbol":"N_A^-","name":"Ionisierte Akzeptoren","value":"2,95·10¹⁶ cm⁻³"},{"symbol":"N_D^+","name":"Ionisierte Donatoren","value":"10¹⁵ cm⁻³"},{"symbol":"n_i","name":"Eigenleitungsdichte","value":"1,5·10¹⁰ cm⁻³"}]}},
-    {"name":"pFermi AlN, crystal: material AlN, ND 1e16, NA 1e17","given":{"formula":"pFermi","quantity":"p","mirrored":false,"material":"AlN","numbers":{"NVT":4.8e20,"WFV":0.410922327650715,"kT":0.0258499681659863},"result":59911117530386.4},"expected":{"latex":"p = N_V\\,e^{-(W_F-W_V)/kT}","digits":5,"filled":"\\begin{aligned}p &= 4{,}8 \\cdot 10^{20}\\,\\mathrm{cm^{-3}} \\\\ &\\quad \\cdot e^{-0{,}41092\\,\\mathrm{eV}/0{,}02585\\,\\mathrm{eV}}\\end{aligned}","result":"5,99·10¹³ cm⁻³","legend":[{"symbol":"N_V","name":"Effektive Zustandsdichte im Valenzband bei T","value":"4,8·10²⁰ cm⁻³"},{"symbol":"W_F-W_V","name":"Abstand des Ferminiveaus zum Valenzband","value":"0,411 eV"},{"symbol":"kT","name":"Thermische Energie","value":"0,0258 eV"}]}},
-    {"name":"nFermi AlN, crystal: material AlN, ND 1e17, NA 3.234567e16, T 183.4567","given":{"formula":"nFermi","quantity":"n","mirrored":false,"material":"AlN","numbers":{"NLT":3.01272182190839e18,"WLF":0.189636943289615,"kT":0.0158078328494563},"result":18577729329024.4},"expected":{"latex":"n = N_L\\,e^{-(W_L-W_F)/kT}","digits":5,"filled":"\\begin{aligned}n &= 3{,}0127 \\cdot 10^{18}\\,\\mathrm{cm^{-3}} \\\\ &\\quad \\cdot e^{-0{,}18964\\,\\mathrm{eV}/0{,}015808\\,\\mathrm{eV}}\\end{aligned}","result":"1,86·10¹³ cm⁻³","legend":[{"symbol":"N_L","name":"Effektive Zustandsdichte im Leitungsband bei T","value":"3,01·10¹⁸ cm⁻³"},{"symbol":"W_L-W_F","name":"Abstand des Ferminiveaus zum Leitungsband","value":"0,190 eV"},{"symbol":"kT","name":"Thermische Energie","value":"0,0158 eV"}]}},
-    {"name":"j, junction: initial state","given":{"formula":"j","quantity":"j","mirrored":false,"material":"Si","numbers":{"q":1.60206e-19,"Dp":12.2930231544778,"pEdge":0,"LpEff":0.0109815070620898,"Dn":8.42001901787718,"nEdge":0,"LnEff":0.00529767644469746,"jRLZ":0,"jBR":0,"jT":0,"jph":0},"result":0},"expected":{"latex":"\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}","digits":3,"filled":"\\begin{aligned} j &= \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}{110\\,\\mathrm{\\mu m}} \\\\ &\\quad \\cdot 12{,}3\\,\\mathrm{cm^{2}/s} \\cdot (0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad + \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}{53\\,\\mathrm{\\mu m}} \\\\ &\\quad \\cdot 8{,}42\\,\\mathrm{cm^{2}/s} \\cdot (0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\end{aligned}","result":"0 A/cm²","legend":[{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"D_p","name":"Diffusionskonstante der Löcher","value":"12,3 cm²/s"},{"symbol":"p'_n","name":"Überschuss der Löcher am Rand des n-Gebiets","value":"0 cm⁻³"},{"symbol":"L'_p","name":"Wirksame Länge im n-Gebiet, L_p·tanh(W′_n/L_p)","value":"110 µm"},{"symbol":"D_n","name":"Diffusionskonstante der Elektronen","value":"8,42 cm²/s"},{"symbol":"n'_p","name":"Überschuss der Elektronen am Rand des p-Gebiets","value":"0 cm⁻³"},{"symbol":"L'_n","name":"Wirksame Länge im p-Gebiet, L_n·tanh(W′_p/L_n)","value":"53,0 µm"},{"symbol":"j_{RLZ}","name":"Strom der RLZ (Generation, Rekombination)","value":"0 A/cm²"},{"symbol":"j_{BR}","name":"Durchbruchstrom","value":"0 A/cm²"},{"symbol":"j_T","name":"Tunnelstrom","value":"0 A/cm²"},{"symbol":"j_{ph}","name":"Photostrom","value":"0 A/cm²"}]}},
-    {"name":"UD, junction: initial state","given":{"formula":"UD","quantity":"UD","mirrored":false,"material":"Si","numbers":{"UT":0.0258499681659863,"pp0":1e18,"nn0":450000000499993,"ni":14999886818.907},"result":0.732179238919479},"expected":{"latex":"U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}","digits":3,"filled":"\\begin{aligned}U_D &= 25{,}8\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\Bigl(\\frac{1 \\cdot 10^{18}\\,\\mathrm{cm^{-3}}}{(1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2} \\\\ &\\quad \\cdot 4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}\\Bigr)\\end{aligned}","result":"732 mV","legend":[{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"},{"symbol":"p_{p0}","name":"Löcher im p-Gebiet im Gleichgewicht","value":"10¹⁸ cm⁻³"},{"symbol":"n_{n0}","name":"Elektronen im n-Gebiet im Gleichgewicht","value":"4,5·10¹⁴ cm⁻³"},{"symbol":"n_i","name":"Eigenleitungsdichte","value":"1,5·10¹⁰ cm⁻³"}]}},
-    {"name":"barrier, junction: initial state","given":{"formula":"barrier","quantity":"barrier","mirrored":false,"material":"Si","numbers":{"UD":0.732179238919479,"Uj":0},"result":0.732179238919479},"expected":{"latex":"\\max(U_D - U,\\ 1\\,\\mathrm{mV})","digits":3,"filled":"\\max\\big(732\\,\\mathrm{mV} - (0\\,\\mathrm{V}),\\ 1\\,\\mathrm{mV}\\big)","result":"732 mV","legend":[{"symbol":"U_D","name":"Diffusionsspannung","value":"732 mV"},{"symbol":"U","name":"Spannung am Übergang","value":"0 V"}]}},
-    {"name":"Emax, junction: initial state","given":{"formula":"Emax","quantity":"Emax","mirrored":false,"material":"Si","numbers":{"q":1.60206e-19,"ND":4.5e14,"wn":0.000146261815604872,"eps0":8.8543e-14,"epsr":11.9},"result":10007.395346967},"expected":{"latex":"|E|_{max} = \\frac{q N_D w_n}{\\varepsilon_0\\varepsilon_r}","digits":3,"filled":"\\begin{aligned}|E|_{max} &= \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\cdot 4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}}{8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9} \\\\ &\\quad \\cdot 1{,}46\\,\\mathrm{\\mu m}\\end{aligned}","result":"10,0 kV/cm","legend":[{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"N_D","name":"Donatoren","value":"4,5·10¹⁴ cm⁻³"},{"symbol":"w_n","name":"Anteil der RLZ im n-Gebiet","value":"1,46 µm"},{"symbol":"\\varepsilon_0","name":"Elektrische Feldkonstante","constant":"eps0","value":"8,85·10⁻¹⁴ A·s/(V·cm)"},{"symbol":"\\varepsilon_r","name":"Relative Permittivität","constant":"epsr_Si","value":"11,9"}]}},
-    {"name":"w, junction: initial state","given":{"formula":"w","quantity":"w","mirrored":false,"material":"Si","numbers":{"eps0":8.8543e-14,"epsr":11.9,"q":1.60206e-19,"barrier":0.732179238919479,"ND":4.5e14,"NA":1e18},"result":0.000146327633421894},"expected":{"latex":"w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q}\\,(U_D-U)\\left(\\frac1{N_D}+\\frac1{N_A}\\right)}","digits":3,"filled":"\\begin{aligned}w &= \\Bigl[\\frac{2 \\cdot 8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9}{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}} \\\\ &\\quad \\cdot 732\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\Bigl(\\frac1{4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}} \\\\ &\\quad + \\frac1{1 \\cdot 10^{18}\\,\\mathrm{cm^{-3}}}\\Bigr)\\Bigr]^{1/2}\\end{aligned}","result":"1,46 µm","legend":[{"symbol":"\\varepsilon_0","name":"Elektrische Feldkonstante","constant":"eps0","value":"8,85·10⁻¹⁴ A·s/(V·cm)"},{"symbol":"\\varepsilon_r","name":"Relative Permittivität","constant":"epsr_Si","value":"11,9"},{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"U_D - U","name":"Barriere","value":"732 mV"},{"symbol":"N_D","name":"Donatoren","value":"4,5·10¹⁴ cm⁻³"},{"symbol":"N_A","name":"Akzeptoren","value":"10¹⁸ cm⁻³"}]}},
-    {"name":"EmaxReach, junction: U -12, ND 1e14, Wn 0.0001","given":{"formula":"EmaxReach","quantity":"Emax","mirrored":false,"material":"Si","numbers":{"barrier":12.6932988735277,"w":0.0000998446076045307,"q":1.60206e-19,"NA":1e18,"wp":8.44607604530648e-7,"ND":1e14,"wn":0.000099,"eps0":8.8543e-14,"epsr":11.9},"result":128419.971886078},"expected":{"latex":"|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,(N_A w_p^2 + N_D w_n^2)}{2\\varepsilon_0\\varepsilon_r\\,w}","digits":3,"filled":"\\begin{aligned}|E|_{max} &= \\frac{12{,}7\\,\\mathrm{V}}{998\\,\\mathrm{nm}} \\\\ &\\quad + \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}{8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9} \\\\ &\\quad \\cdot \\bigl[1 \\cdot 10^{18}\\,\\mathrm{cm^{-3}} \\cdot (8{,}45\\,\\mathrm{nm})^2 \\\\ &\\quad + 1 \\cdot 10^{14}\\,\\mathrm{cm^{-3}} \\cdot (990\\,\\mathrm{nm})^2\\bigr] \\\\ &\\quad \\cdot \\frac{1}{2 \\cdot 998\\,\\mathrm{nm}}\\end{aligned}","result":"128 kV/cm","legend":[{"symbol":"U_D - U","name":"Barriere","value":"12,7 V"},{"symbol":"w","name":"Weite der RLZ","value":"998 nm"},{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"N_A","name":"Akzeptoren","value":"10¹⁸ cm⁻³"},{"symbol":"w_p","name":"Anteil der RLZ im p-Gebiet","value":"8,45 nm"},{"symbol":"N_D","name":"Donatoren","value":"10¹⁴ cm⁻³"},{"symbol":"w_n","name":"Anteil der RLZ im n-Gebiet","value":"990 nm"},{"symbol":"\\varepsilon_0","name":"Elektrische Feldkonstante","constant":"eps0","value":"8,85·10⁻¹⁴ A·s/(V·cm)"},{"symbol":"\\varepsilon_r","name":"Relative Permittivität","constant":"epsr_Si","value":"11,9"}]}},
-    {"name":"wReach, junction: U -12, ND 1e14, Wn 0.0001","given":{"formula":"wReach","quantity":"w","mirrored":false,"material":"Si","numbers":{"wp":8.44607604530648e-7,"wn":0.000099},"result":0.0000998446076045307},"expected":{"latex":"w = w_p + w_n","digits":3,"filled":"w = 8{,}45\\,\\mathrm{nm} + 990\\,\\mathrm{nm}","result":"998 nm","legend":[{"symbol":"w_p","name":"Anteil der RLZ im p-Gebiet","value":"8,45 nm"},{"symbol":"w_n","name":"Anteil der RLZ im n-Gebiet","value":"990 nm"}]}},
-    {"name":"lambda GaAs, junction: material GaAs, ND 1e16, U 1.3","given":{"formula":"lambda","quantity":"lambda","mirrored":false,"material":"GaAs","numbers":{"h":6.62517e-34,"c":2.99793e10,"Wg":1.43,"q":1.60206e-19},"result":0.0000866969262131823},"expected":{"latex":"\\lambda = \\frac{h\\,c}{W_g}","digits":3,"filled":"\\lambda = \\frac{6{,}63 \\cdot 10^{-34}\\,\\mathrm{W\\cdot s^{2}} \\cdot 3 \\cdot 10^{10}\\,\\mathrm{cm/s}}{1{,}43\\,\\mathrm{eV} \\cdot 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}","result":"867 nm","legend":[{"symbol":"h","name":"Planck-Konstante","constant":"h","value":"6,63·10⁻³⁴ W·s²"},{"symbol":"c","name":"Lichtgeschwindigkeit","constant":"c","value":"3·10¹⁰ cm/s"},{"symbol":"W_g","name":"Bandlücke","constant":"Wg_GaAs","value":"1,43 eV"},{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"}]}},
-    {"name":"UD Ge, junction: material Ge, NA 1.58e14, ND 3.39e14, T 405.57, U -15","given":{"formula":"UD","quantity":"UD","mirrored":false,"material":"Ge","numbers":{"UT":0.04787155604659,"pp0":24536006084028500,"nn0":24626965850823700,"ni":24456878492444700},"result":0.000486407541662793},"expected":{"latex":"U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}","digits":6,"filled":"\\begin{aligned}U_D &= 47{,}8716\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\Bigl(\\frac{2{,}4536 \\cdot 10^{16}\\,\\mathrm{cm^{-3}}}{(2{,}44569 \\cdot 10^{16}\\,\\mathrm{cm^{-3}})^2} \\\\ &\\quad \\cdot 2{,}4627 \\cdot 10^{16}\\,\\mathrm{cm^{-3}}\\Bigr)\\end{aligned}","result":"486 µV","legend":[{"symbol":"U_T","name":"Temperaturspannung","value":"47,9 mV"},{"symbol":"p_{p0}","name":"Löcher im p-Gebiet im Gleichgewicht","value":"2,45·10¹⁶ cm⁻³"},{"symbol":"n_{n0}","name":"Elektronen im n-Gebiet im Gleichgewicht","value":"2,46·10¹⁶ cm⁻³"},{"symbol":"n_i","name":"Eigenleitungsdichte","value":"2,45·10¹⁶ cm⁻³"}]}},
-    {"name":"jS, junction: metal true, U 0.3","given":{"formula":"jS","quantity":"j","mirrored":false,"material":"Si","numbers":{"Astar":110,"Tj":300,"PhiB":0.7,"UT":0.0258499681659863,"Uj":0.240971149993129,"jpS":0.00000100229023591618,"jRLZ":8.41565642038445e-7,"jBR":0,"jph":0},"result":0.192153888531208},"expected":{"latex":"\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}","digits":5,"filled":"\\begin{aligned} j &= 110\\,\\mathrm{A/(cm^{2}\\cdot K^{2})} \\cdot (300\\,\\mathrm{K})^2 \\\\ &\\quad \\cdot e^{-0{,}7\\,\\mathrm{V}/25{,}85\\,\\mathrm{mV}} \\\\ &\\quad \\cdot \\left(e^{240{,}97\\,\\mathrm{mV}/25{,}85\\,\\mathrm{mV}}-1\\right) \\\\ &\\quad + (1{,}0023 \\cdot 10^{-6}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (8{,}4157 \\cdot 10^{-7}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\end{aligned}","result":"0,192 A/cm²","legend":[{"symbol":"A^{**}","name":"Richardson-Konstante (Schottky)","constant":"Astar_Si","value":"110 A/(cm²·K²)"},{"symbol":"T_j","name":"Temperatur des Übergangs","value":"300 K"},{"symbol":"\\Phi_B","name":"Barrierenhöhe (Schottky)","constant":"PhiB_Si","value":"0,700 V"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"},{"symbol":"U","name":"Spannung am Übergang","value":"241 mV"},{"symbol":"j_p","name":"Löcherstrom ins n-Gebiet","value":"10⁻⁶ A/cm²"},{"symbol":"j_{RLZ}","name":"Strom der RLZ (Generation, Rekombination)","value":"8,42·10⁻⁷ A/cm²"},{"symbol":"j_{BR}","name":"Durchbruchstrom","value":"0 A/cm²"},{"symbol":"j_{ph}","name":"Photostrom","value":"0 A/cm²"}]}},
-    {"name":"UDs, junction: metal true, U 0.3","given":{"formula":"UDs","quantity":"UD","mirrored":false,"material":"Si","numbers":{"PhiB":0.7,"UT":0.0258499681659863,"NLT":6.30196e19,"nn0":450000000499993},"result":0.393685405694905},"expected":{"latex":"U_D = \\Phi_B-\\frac{W_L-W_F}{q}","digits":3,"filled":"U_D = 0{,}7\\,\\mathrm{V} - 25{,}8\\,\\mathrm{mV} \\cdot \\ln\\frac{6{,}3 \\cdot 10^{19}\\,\\mathrm{cm^{-3}}}{4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}}","result":"394 mV","legend":[{"symbol":"\\Phi_B","name":"Barrierenhöhe (Schottky)","constant":"PhiB_Si","value":"0,700 V"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"},{"symbol":"N_L","name":"Effektive Zustandsdichte im Leitungsband bei T","value":"6,3·10¹⁹ cm⁻³"},{"symbol":"n_{n0}","name":"Elektronen im n-Gebiet im Gleichgewicht","value":"4,5·10¹⁴ cm⁻³"}]}},
-    {"name":"wS, junction: metal true, U 0.3","given":{"formula":"wS","quantity":"w","mirrored":false,"material":"Si","numbers":{"eps0":8.8543e-14,"epsr":11.9,"q":1.60206e-19,"barrier":0.152714255701776,"ND":4.5e14},"result":0.000066812810256974},"expected":{"latex":"w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}","digits":3,"filled":"\\begin{aligned}w &= \\Bigl[\\frac{2 \\cdot 8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9}{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\cdot 4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}} \\\\ &\\quad \\cdot 153\\,\\mathrm{mV}\\Bigr]^{1/2}\\end{aligned}","result":"668 nm","legend":[{"symbol":"\\varepsilon_0","name":"Elektrische Feldkonstante","constant":"eps0","value":"8,85·10⁻¹⁴ A·s/(V·cm)"},{"symbol":"\\varepsilon_r","name":"Relative Permittivität","constant":"epsr_Si","value":"11,9"},{"symbol":"q","name":"Elementarladung","constant":"q","value":"1,6·10⁻¹⁹ A·s"},{"symbol":"U_D - U","name":"Barriere","value":"153 mV"},{"symbol":"N_D","name":"Donatoren","value":"4,5·10¹⁴ cm⁻³"}]}},
-    {"name":"jS, junction: metal true, light 1, U 0.1749","given":{"formula":"jS","quantity":"j","mirrored":false,"material":"Si","numbers":{"Astar":110,"Tj":300,"PhiB":0.7,"UT":0.0258499681659863,"Uj":0.174901477142354,"jpS":7.77207589762629e-8,"jRLZ":2.73703366011239e-7,"jBR":0,"jph":-0.0149047505076823},"result":-0.00000481109995932073},"expected":{"latex":"\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}","digits":9,"filled":"\\begin{aligned} j &= 110\\,\\mathrm{A/(cm^{2}\\cdot K^{2})} \\cdot (300\\,\\mathrm{K})^2 \\\\ &\\quad \\cdot e^{-0{,}7\\,\\mathrm{V}/25{,}8499682\\,\\mathrm{mV}} \\\\ &\\quad \\cdot \\left(e^{174{,}901477\\,\\mathrm{mV}/25{,}8499682\\,\\mathrm{mV}}-1\\right) \\\\ &\\quad + (7{,}7720759 \\cdot 10^{-8}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (2{,}73703366 \\cdot 10^{-7}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (-0{,}0149047505\\,\\mathrm{A/cm^{2}}) \\end{aligned}","result":"−4,81·10⁻⁶ A/cm²","legend":[{"symbol":"A^{**}","name":"Richardson-Konstante (Schottky)","constant":"Astar_Si","value":"110 A/(cm²·K²)"},{"symbol":"T_j","name":"Temperatur des Übergangs","value":"300 K"},{"symbol":"\\Phi_B","name":"Barrierenhöhe (Schottky)","constant":"PhiB_Si","value":"0,700 V"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"},{"symbol":"U","name":"Spannung am Übergang","value":"175 mV"},{"symbol":"j_p","name":"Löcherstrom ins n-Gebiet","value":"7,77·10⁻⁸ A/cm²"},{"symbol":"j_{RLZ}","name":"Strom der RLZ (Generation, Rekombination)","value":"2,74·10⁻⁷ A/cm²"},{"symbol":"j_{BR}","name":"Durchbruchstrom","value":"0 A/cm²"},{"symbol":"j_{ph}","name":"Photostrom","value":"−0,0149 A/cm²"}]}},
-    {"name":"jEsum, bipolar: type npn","given":{"formula":"jEsum","quantity":"jE","mirrored":false,"material":"Si","numbers":{"jC":6.39348719278283,"jB":0.0582630535466536},"result":6.45175024632949},"expected":{"latex":"j_E = j_C + j_B","digits":3,"filled":"\\begin{aligned}j_E &= 6{,}39\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (0{,}0583\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"6,45 A/cm²","legend":[{"symbol":"j_C","name":"Kollektorstromdichte","value":"6,39 A/cm²"},{"symbol":"j_B","name":"Basisstromdichte","value":"0,0583 A/cm²"}]}},
-    {"name":"jBdiff, bipolar: type npn","given":{"formula":"jBdiff","quantity":"jB","mirrored":false,"material":"Si","numbers":{"jE":6.45175024632949,"jC":6.39348719278283},"result":0.0582630535466536},"expected":{"latex":"j_B = j_E - j_C","digits":6,"filled":"\\begin{aligned}j_B &= 6{,}45175\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (6{,}39349\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"0,0583 A/cm²","legend":[{"symbol":"j_E","name":"Emitterstromdichte","value":"6,45 A/cm²"},{"symbol":"j_C","name":"Kollektorstromdichte","value":"6,39 A/cm²"}]}},
-    {"name":"jCgain, bipolar: type npn","given":{"formula":"jCgain","quantity":"jC","mirrored":false,"material":"Si","numbers":{"B":109.734845731409,"jB":0.0582630535466536},"result":6.39348719278283},"expected":{"latex":"j_C = B\\,j_B","digits":3,"filled":"j_C = 110 \\cdot (0{,}0583\\,\\mathrm{A/cm^{2}})","result":"6,39 A/cm²","legend":[{"symbol":"B","name":"Stromverstärkung","value":"110"},{"symbol":"j_B","name":"Basisstromdichte","value":"0,0583 A/cm²"}]}},
-    {"name":"B, bipolar: type npn","given":{"formula":"B","quantity":"B","mirrored":false,"material":"Si","numbers":{"jC":6.39348719278283,"jB":0.0582630535466536},"result":109.734845731409},"expected":{"latex":"B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}","digits":3,"filled":"B = \\frac{6{,}39\\,\\mathrm{A/cm^{2}}}{0{,}0583\\,\\mathrm{A/cm^{2}}}","result":"110","legend":[{"symbol":"j_C","name":"Kollektorstromdichte","value":"6,39 A/cm²"},{"symbol":"j_B","name":"Basisstromdichte","value":"0,0583 A/cm²"}]}},
-    {"name":"gamma, bipolar: type npn","given":{"formula":"gamma","quantity":"gamma","mirrored":false,"material":"Si","numbers":{"jnE":6.3950921186833,"jE":6.45175024632949},"result":0.991218177163876},"expected":{"latex":"\\gamma = \\frac{j_{nE}}{j_E}","digits":3,"filled":"\\gamma = \\frac{6{,}4\\,\\mathrm{A/cm^{2}}}{6{,}45\\,\\mathrm{A/cm^{2}}}","result":"0,991","legend":[{"symbol":"j_{nE}","name":"Elektronenstrom am Emitter","value":"6,40 A/cm²"},{"symbol":"j_E","name":"Emitterstromdichte","value":"6,45 A/cm²"}]}},
-    {"name":"alphaT, bipolar: type npn","given":{"formula":"alphaT","quantity":"alphaT","mirrored":false,"material":"Si","numbers":{"jnC":6.39348309234829,"jnE":6.3950921186833},"result":0.999748396691533},"expected":{"latex":"\\alpha_T = \\frac{j_{nC}}{j_{nE}} \\approx \\frac{1}{\\cosh(w_B/L_n)}","digits":3,"filled":"\\alpha_T = \\frac{6{,}39\\,\\mathrm{A/cm^{2}}}{6{,}4\\,\\mathrm{A/cm^{2}}}","result":"1,00","legend":[{"symbol":"j_{nC}","name":"Elektronenstrom am Kollektor","value":"6,39 A/cm²"},{"symbol":"j_{nE}","name":"Elektronenstrom am Emitter","value":"6,40 A/cm²"}]}},
-    {"name":"wB, bipolar: type npn","given":{"formula":"wB","quantity":"wB","mirrored":false,"material":"Si","numbers":{"WB":0.0001,"bBE":0.00000605364122568548,"bBC":0.00000440803376893444},"result":0.0000895383250053801},"expected":{"latex":"w_B = W_B - w_{BE,B} - w_{BC,B}","digits":3,"filled":"\\begin{aligned}w_B &= 1\\,\\mathrm{\\mu m} \\\\ &\\quad - 60{,}5\\,\\mathrm{nm} \\\\ &\\quad - 44{,}1\\,\\mathrm{nm}\\end{aligned}","result":"895 nm","legend":[{"symbol":"W_B","name":"Weite der Basis","value":"1,00 µm"},{"symbol":"w_{BE,B}","name":"Anteil der BE-RLZ in der Basis","value":"60,5 nm"},{"symbol":"w_{BC,B}","name":"Anteil der BC-RLZ in der Basis","value":"44,1 nm"}]}},
-    {"name":"LB, bipolar: type npn","given":{"formula":"LB","quantity":"Ln","mirrored":false,"material":"Si","numbers":{"DB":19.1144482362981,"tauBase":8.33333333333333e-7},"result":0.00399107840859858},"expected":{"latex":"L_n = \\sqrt{D_n\\,\\tau_n}","digits":3,"filled":"L_n = \\sqrt{19{,}1\\,\\mathrm{cm^{2}/s} \\cdot 833\\,\\mathrm{ns}}","result":"39,9 µm","legend":[{"symbol":"D_n","name":"Diffusionskonstante in der Basis","value":"19,1 cm²/s"},{"symbol":"\\tau_n","name":"Lebensdauer in der Basis","value":"833 ns"}]}},
-    {"name":"jBdiff, bipolar: type npn, UBE 0.65, UCE 0","given":{"formula":"jBdiff","quantity":"jB","mirrored":false,"material":"Si","numbers":{"jE":1.41639314420132,"jC":-3.88405377536072},"result":5.30044691956203},"expected":{"latex":"j_B = j_E - j_C","digits":3,"filled":"\\begin{aligned}j_B &= 1{,}42\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-3{,}88\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"5,30 A/cm²","legend":[{"symbol":"j_E","name":"Emitterstromdichte","value":"1,42 A/cm²"},{"symbol":"j_C","name":"Kollektorstromdichte","value":"−3,88 A/cm²"}]}},
-    {"name":"jCdiff, bipolar: type npn, UBE 0.65, UCE 0","given":{"formula":"jCdiff","quantity":"jC","mirrored":false,"material":"Si","numbers":{"jE":1.41639314420132,"jB":5.30044691956203},"result":-3.88405377536072},"expected":{"latex":"j_C = j_E - j_B","digits":3,"filled":"\\begin{aligned}j_C &= 1{,}42\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (5{,}3\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"−3,88 A/cm²","legend":[{"symbol":"j_E","name":"Emitterstromdichte","value":"1,42 A/cm²"},{"symbol":"j_B","name":"Basisstromdichte","value":"5,30 A/cm²"}]}},
-    {"name":"jEparts, bipolar: type npn, UBE 0","given":{"formula":"jEparts","quantity":"jE","mirrored":false,"material":"Si","numbers":{"jnE":8.17210741584246e-11,"jpE":0,"jRLZ":0},"result":8.17210741584246e-11},"expected":{"latex":"j_E = j_{nE} + j_{pE} + j_{RLZ}","digits":3,"filled":"\\begin{aligned}j_E &= 8{,}17 \\cdot 10^{-11}\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"8,17·10⁻¹¹ A/cm²","legend":[{"symbol":"j_{nE}","name":"Elektronenstrom am Emitter","value":"8,17·10⁻¹¹ A/cm²"},{"symbol":"j_{pE}","name":"Löcherstrom am Emitter","value":"0 A/cm²"},{"symbol":"j_{RLZ}","name":"Strom der RLZ (Generation, Rekombination)","value":"0 A/cm²"}]}},
-    {"name":"jEsum mirrored, bipolar: type pnp","given":{"formula":"jEsum","quantity":"jE","mirrored":true,"material":"Si","numbers":{"jC":-3.10945071965186,"jB":-0.0721418501876879},"result":-3.18159256983954},"expected":{"latex":"j_E = j_C + j_B","digits":3,"filled":"\\begin{aligned}j_E &= -3{,}11\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (-0{,}0721\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"−3,18 A/cm²","legend":[{"symbol":"j_C","name":"Kollektorstromdichte","value":"−3,11 A/cm²"},{"symbol":"j_B","name":"Basisstromdichte","value":"−0,0721 A/cm²"}]}},
-    {"name":"jBdiff mirrored, bipolar: type pnp","given":{"formula":"jBdiff","quantity":"jB","mirrored":true,"material":"Si","numbers":{"jE":-3.18159256983954,"jC":-3.10945071965186},"result":-0.0721418501876879},"expected":{"latex":"j_B = j_E - j_C","digits":5,"filled":"\\begin{aligned}j_B &= -3{,}1816\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-3{,}1095\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"−0,0721 A/cm²","legend":[{"symbol":"j_E","name":"Emitterstromdichte","value":"−3,18 A/cm²"},{"symbol":"j_C","name":"Kollektorstromdichte","value":"−3,11 A/cm²"}]}},
-    {"name":"jCgain mirrored, bipolar: type pnp","given":{"formula":"jCgain","quantity":"jC","mirrored":true,"material":"Si","numbers":{"B":43.1018987115266,"jB":-0.0721418501876879},"result":-3.10945071965186},"expected":{"latex":"j_C = B\\,j_B","digits":3,"filled":"j_C = 43{,}1 \\cdot (-0{,}0721\\,\\mathrm{A/cm^{2}})","result":"−3,11 A/cm²","legend":[{"symbol":"B","name":"Stromverstärkung","value":"43,1"},{"symbol":"j_B","name":"Basisstromdichte","value":"−0,0721 A/cm²"}]}},
-    {"name":"B mirrored, bipolar: type pnp","given":{"formula":"B","quantity":"B","mirrored":true,"material":"Si","numbers":{"jC":-3.10945071965186,"jB":-0.0721418501876879},"result":43.1018987115266},"expected":{"latex":"B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}","digits":3,"filled":"B = \\frac{-3{,}11\\,\\mathrm{A/cm^{2}}}{-0{,}0721\\,\\mathrm{A/cm^{2}}}","result":"43,1","legend":[{"symbol":"j_C","name":"Kollektorstromdichte","value":"−3,11 A/cm²"},{"symbol":"j_B","name":"Basisstromdichte","value":"−0,0721 A/cm²"}]}},
-    {"name":"gamma mirrored, bipolar: type pnp","given":{"formula":"gamma","quantity":"gamma","mirrored":true,"material":"Si","numbers":{"jnE":-3.11105758615574,"jE":-3.18159256983954},"result":0.977830290291582},"expected":{"latex":"\\gamma = \\frac{j_{pE}}{j_E}","digits":3,"filled":"\\gamma = \\frac{-3{,}11\\,\\mathrm{A/cm^{2}}}{-3{,}18\\,\\mathrm{A/cm^{2}}}","result":"0,978","legend":[{"symbol":"j_{pE}","name":"Löcherstrom am Emitter","value":"−3,11 A/cm²"},{"symbol":"j_E","name":"Emitterstromdichte","value":"−3,18 A/cm²"}]}},
-    {"name":"alphaT mirrored, bipolar: type pnp","given":{"formula":"alphaT","quantity":"alphaT","mirrored":true,"material":"Si","numbers":{"jnC":-3.10944863107652,"jnE":-3.11105758615574},"result":0.999482826969717},"expected":{"latex":"\\alpha_T = \\frac{j_{pC}}{j_{pE}} \\approx \\frac{1}{\\cosh(w_B/L_p)}","digits":3,"filled":"\\alpha_T = \\frac{-3{,}11\\,\\mathrm{A/cm^{2}}}{-3{,}11\\,\\mathrm{A/cm^{2}}}","result":"0,999","legend":[{"symbol":"j_{pC}","name":"Löcherstrom am Kollektor","value":"−3,11 A/cm²"},{"symbol":"j_{pE}","name":"Löcherstrom am Emitter","value":"−3,11 A/cm²"}]}},
-    {"name":"wB mirrored, bipolar: type pnp","given":{"formula":"wB","quantity":"wB","mirrored":true,"material":"Si","numbers":{"WB":0.0001,"bBE":0.00000605364122568548,"bBC":0.00000440803376893444},"result":0.0000895383250053801},"expected":{"latex":"w_B = W_B - w_{BE,B} - w_{BC,B}","digits":3,"filled":"\\begin{aligned}w_B &= 1\\,\\mathrm{\\mu m} \\\\ &\\quad - 60{,}5\\,\\mathrm{nm} \\\\ &\\quad - 44{,}1\\,\\mathrm{nm}\\end{aligned}","result":"895 nm","legend":[{"symbol":"W_B","name":"Weite der Basis","value":"1,00 µm"},{"symbol":"w_{BE,B}","name":"Anteil der BE-RLZ in der Basis","value":"60,5 nm"},{"symbol":"w_{BC,B}","name":"Anteil der BC-RLZ in der Basis","value":"44,1 nm"}]}},
-    {"name":"LB mirrored, bipolar: type pnp","given":{"formula":"LB","quantity":"Ln","mirrored":true,"material":"Si","numbers":{"DB":9.29706996843872,"tauBase":8.33333333333333e-7},"result":0.00278344360586527},"expected":{"latex":"L_p = \\sqrt{D_p\\,\\tau_p}","digits":3,"filled":"L_p = \\sqrt{9{,}3\\,\\mathrm{cm^{2}/s} \\cdot 833\\,\\mathrm{ns}}","result":"27,8 µm","legend":[{"symbol":"D_p","name":"Diffusionskonstante in der Basis","value":"9,30 cm²/s"},{"symbol":"\\tau_p","name":"Lebensdauer in der Basis","value":"833 ns"}]}},
-    {"name":"jCdiff mirrored, bipolar: type pnp, UBE 0.65, UCE 0","given":{"formula":"jCdiff","quantity":"jC","mirrored":true,"material":"Si","numbers":{"jE":-2.00266503012412,"jB":-8.00983849978352},"result":6.0071734696594},"expected":{"latex":"j_C = j_E - j_B","digits":3,"filled":"\\begin{aligned}j_C &= -2\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-8{,}01\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"6,01 A/cm²","legend":[{"symbol":"j_E","name":"Emitterstromdichte","value":"−2,00 A/cm²"},{"symbol":"j_B","name":"Basisstromdichte","value":"−8,01 A/cm²"}]}},
-    {"name":"jEparts mirrored, bipolar: type pnp, UBE 0","given":{"formula":"jEparts","quantity":"jE","mirrored":true,"material":"Si","numbers":{"jnE":-3.97451643891176e-11,"jpE":0,"jRLZ":0},"result":-3.97451643891176e-11},"expected":{"latex":"j_E = j_{pE} + j_{nE} + j_{RLZ}","digits":3,"filled":"\\begin{aligned}j_E &= -3{,}97 \\cdot 10^{-11}\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"−3,97·10⁻¹¹ A/cm²","legend":[{"symbol":"j_{pE}","name":"Löcherstrom am Emitter","value":"−3,97·10⁻¹¹ A/cm²"},{"symbol":"j_{nE}","name":"Elektronenstrom am Emitter","value":"0 A/cm²"},{"symbol":"j_{RLZ}","name":"Strom der RLZ (Generation, Rekombination)","value":"0 A/cm²"}]}},
-    {"name":"jBdiff mirrored, bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4","given":{"formula":"jBdiff","quantity":"jB","mirrored":true,"material":"Si","numbers":{"jE":-362.061276918532,"jC":-361.98619391811},"result":-0.0750830004222764},"expected":{"latex":"j_B = j_E - j_C","digits":7,"filled":"\\begin{aligned}j_B &= -362{,}0613\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-361{,}9862\\,\\mathrm{A/cm^{2}})\\end{aligned}","result":"−0,0751 A/cm²","legend":[{"symbol":"j_E","name":"Emitterstromdichte","value":"−362 A/cm²"},{"symbol":"j_C","name":"Kollektorstromdichte","value":"−362 A/cm²"}]}},
-    {"name":"ID, mosfet: type nfet","given":{"formula":"ID","quantity":"ID","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"a":0.64913954501269,"UDS":1,"lambdaM":0.005,"IBD":-1.57592528781908e-20,"m":1.34674674024461,"UT":0.0258499681659863},"result":0.00000562465385537024},"expected":{"latex":"\\begin{aligned}I_D ={}& \\frac K2\\bigl[F(U_{GS}-U_{th})^2 \\\\ &-F(U_{GS}-U_{th}-U_{DS})^2\\bigr] \\\\ &\\cdot (1+\\lambda U_{DS})-I_{BD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}","digits":5,"filled":"\\begin{aligned}I_D ={}& \\frac{2{,}6563 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(649{,}14\\,\\mathrm{mV})^2 \\\\ &- F(649{,}14\\,\\mathrm{mV} \\\\ &\\quad - (1\\,\\mathrm{V}))^2\\bigr] \\\\ &\\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot 1\\,\\mathrm{V}) \\\\ &- (-1{,}5759 \\cdot 10^{-8}\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}","result":"5,62 µA","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"U_{GS}-U_{th}","name":"Gatespannung über der Schwelle","value":"649 mV"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"1,00 V"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"I_{BD}","name":"Strom der Substratdiode","value":"−1,58·10⁻⁸ pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,35"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"Uth, mosfet: type nfet","given":{"formula":"Uth","quantity":"Uth","mirrored":false,"material":"Si","numbers":{"Ut0":0.35086045498731,"gammaBody":0.138343733466132,"phib300":0.406171194385827,"UBS":0,"sigmaD":3.72007597602084e-45,"UDS":1,"cT":-0.002,"T":300},"result":0.35086045498731},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":3,"filled":"\\begin{aligned}U_{th} &= 351\\,\\mathrm{mV} \\\\ &\\quad + 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} - (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 1\\,\\mathrm{V} \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"351 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"351 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,138 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"406 mV"},{"symbol":"U_{BS}","name":"Substrat-Source-Spannung","value":"0 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"1,00 V"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"300 K"}]}},
-    {"name":"UDSsat, mosfet: type nfet","given":{"formula":"UDSsat","quantity":"UDSsat","mirrored":false,"material":"Si","numbers":{"UGS":1,"Uth":0.35086045498731},"result":0.64913954501269},"expected":{"latex":"U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)","digits":3,"filled":"\\begin{aligned}U_{DSsat} &= \\max(1\\,\\mathrm{V} \\\\ &\\quad - (351\\,\\mathrm{mV}),\\,0)\\end{aligned}","result":"649 mV","legend":[{"symbol":"U_{GS}","name":"Gate-Source-Spannung","value":"1,00 V"},{"symbol":"U_{th}","name":"Schwellspannung","value":"351 mV"}]}},
-    {"name":"gmSat, mosfet: type nfet","given":{"formula":"gmSat","quantity":"gm","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"a":0.64913954501269,"lambdaM":0.005,"UDS":1},"result":0.0000173291203229258},"expected":{"latex":"\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}","digits":3,"filled":"\\begin{aligned}g_m &\\approx 2{,}66 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot 649\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |1\\,\\mathrm{V}|)\\end{aligned}","result":"17,3 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"U_{GS}-U_{th}","name":"Gatespannung über der Schwelle","value":"649 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"1,00 V"}]}},
-    {"name":"jG, mosfet: type nfet","given":{"formula":"jG","quantity":"jG","mirrored":false,"material":"Si","numbers":{"jG0":0.1,"Uox":0.604429823090441,"UG0":1,"dox0":2.6e-7,"dox":2.6e-7,"ddox":2e-8},"result":0.0365335411041142},"expected":{"latex":"|j_G| = j_{G,0}\\left(\\frac{U_{ox}}{U_{ox,0}}\\right)^2 \\cdot 10^{(d_{ox,0}-d_{ox})/\\Delta d_{ox}}","digits":5,"filled":"\\begin{aligned}|j_G| &= 0{,}1\\,\\mathrm{A/cm^{2}} \\\\ &\\quad \\cdot \\left(\\frac{604{,}43\\,\\mathrm{mV}}{1\\,\\mathrm{V}}\\right)^2 \\\\ &\\quad \\cdot 10^{(2{,}6\\,\\mathrm{nm} - 2{,}6\\,\\mathrm{nm})/0{,}2\\,\\mathrm{nm}}\\end{aligned}","result":"0,0365 A/cm²","legend":[{"symbol":"j_{G,0}","name":"Gatestrom bei d_ox,0","constant":"jG0","value":"0,100 A/cm²"},{"symbol":"U_{ox}","name":"Spannung über dem Oxid","value":"604 mV"},{"symbol":"U_{ox,0}","name":"Bezugsspannung des Gatestroms","constant":"UG0","value":"1,00 V"},{"symbol":"d_{ox,0}","name":"Bezugsdicke des Gatestroms","constant":"dox0","value":"2,60 nm"},{"symbol":"d_{ox}","name":"Oxiddicke","value":"2,60 nm"},{"symbol":"\\Delta d_{ox}","name":"Dicke je Dekade des Gatestroms","constant":"ddox","value":"0,200 nm"}]}},
-    {"name":"Eox, mosfet: type nfet","given":{"formula":"Eox","quantity":"Eox","mirrored":false,"material":"Si","numbers":{"Uox":0.604429823090441,"dox":2.6e-7},"result":2324730.08880939},"expected":{"latex":"|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}","digits":3,"filled":"|E_{ox}| = \\frac{|604\\,\\mathrm{mV}|}{2{,}6\\,\\mathrm{nm}}","result":"2,32 MV/cm","legend":[{"symbol":"U_{ox}","name":"Spannung über dem Oxid","value":"604 mV"},{"symbol":"d_{ox}","name":"Oxiddicke","value":"2,60 nm"}]}},
-    {"name":"gmNear, mosfet: type nfet, UGS 0.35","given":{"formula":"gmNear","quantity":"gm","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"a":-0.000860454987310355,"UDS":1,"lambdaM":0.005,"m":1.34674674024461,"UT":0.0258499681659863},"result":6.35077616798043e-7},"expected":{"latex":"\\begin{aligned}g_m &= K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{GS}-U_{th} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}","digits":4,"filled":"\\begin{aligned}g_m &= 2{,}656 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-860{,}5\\,\\mathrm{\\mu V}) \\cdot F'(-860{,}5\\,\\mathrm{\\mu V}) \\\\ &\\quad - F(-860{,}5\\,\\mathrm{\\mu V} - |1\\,\\mathrm{V}|) \\\\ &\\quad \\cdot F'(-860{,}5\\,\\mathrm{\\mu V} - |1\\,\\mathrm{V}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |1\\,\\mathrm{V}|) \\\\ F(u) &= 2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}","result":"0,635 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"U_{GS}-U_{th}","name":"Gatespannung über der Schwelle","value":"−860 µV"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"1,00 V"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,35"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"gmSub, mosfet: type nfet, UGS -0.5","given":{"formula":"gmSub","quantity":"gm","mirrored":false,"material":"Si","numbers":{"Ich":1.57228260862645e-18,"m":1.34674674024461,"UT":0.0258499681659863},"result":4.52280109321305e-17},"expected":{"latex":"g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}","digits":3,"filled":"g_m \\approx \\frac{|1{,}57 \\cdot 10^{-6}\\,\\mathrm{pA}|}{1{,}35 \\cdot 25{,}8\\,\\mathrm{mV}}","result":"4,52·10⁻¹¹ µS","legend":[{"symbol":"I_K","name":"Kanalstrom (ohne Substratdiode)","value":"1,57·10⁻⁶ pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,35"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"gmTri, mosfet: type nfet, UDS 0.1, T 350","given":{"formula":"gmTri","quantity":"gm","mirrored":false,"material":"Si","numbers":{"K":0.0000210792571956414,"UDS":0.1,"lambdaM":0.005},"result":0.00000211163844223931},"expected":{"latex":"g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)","digits":3,"filled":"\\begin{aligned}g_m &\\approx 2{,}11 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot |100\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |100\\,\\mathrm{mV}|)\\end{aligned}","result":"2,11 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,11·10⁻⁵ A/V²"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"100 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"}]}},
-    {"name":"IDrev, mosfet: type nfet, UDS -0.4","given":{"formula":"IDrev","quantity":"ID","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"aRev":1.08499291042757,"UDS":-0.4,"lambdaM":0.005,"IBD":8.27499819201878e-14,"m":1.37772103184836,"UT":0.0258499681659863},"result":-0.00000942191175837174},"expected":{"latex":"\\begin{aligned}I_D ={}& {-}\\frac K2\\bigl[F(a)^2 \\\\ &-F(a+U_{DS})^2\\bigr] \\\\ &\\cdot (1-\\lambda U_{DS})-I_{BD} \\\\ a ={}& U_{GD}-U_{th}(U_{BD},U_{SD}) \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}","digits":5,"filled":"\\begin{aligned}I_D ={}& {-}\\frac{2{,}6563 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(1{,}085\\,\\mathrm{V})^2 \\\\ &- F(1{,}085\\,\\mathrm{V} \\\\ &\\quad + (-400\\,\\mathrm{mV}))^2\\bigr] \\\\ &\\cdot (1 - 0{,}005\\,\\mathrm{1/V} \\cdot (-400\\,\\mathrm{mV})) \\\\ &- (0{,}08275\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}","result":"−9,42 µA","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"1,08 V"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−400 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"I_{BD}","name":"Strom der Substratdiode","value":"0,0827 pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,38"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"Uth0, mosfet: type nfet, UDS -0.4","given":{"formula":"Uth0","quantity":"Uth","mirrored":false,"material":"Si","numbers":{"Ut0":0.35086045498731,"gammaBody":0.138343733466132,"phib300":0.406171194385827,"UBS":0,"sigmaD":3.72007597602084e-45,"cT":-0.002,"T":300},"result":0.35086045498731},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":3,"filled":"\\begin{aligned}U_{th} &= 351\\,\\mathrm{mV} \\\\ &\\quad + 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} - (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"351 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"351 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,138 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"406 mV"},{"symbol":"U_{BS}","name":"Substrat-Source-Spannung","value":"0 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"300 K"}]}},
-    {"name":"UDSsatRev, mosfet: type nfet, UDS -0.4","given":{"formula":"UDSsatRev","quantity":"UDSsat","mirrored":false,"material":"Si","numbers":{"aRev":1.08499291042757},"result":1.08499291042757},"expected":{"latex":"U_{DSsat} = \\max(a,\\,0)","digits":3,"filled":"U_{DSsat} = \\max(1{,}08\\,\\mathrm{V},\\,0)","result":"1,08 V","legend":[{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"1,08 V"}]}},
-    {"name":"gmTriRev, mosfet: type nfet, UDS -0.4","given":{"formula":"gmTriRev","quantity":"gm","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"UDS":-0.4,"lambdaM":0.005},"result":-0.0000106474909224592},"expected":{"latex":"g_m \\approx -K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)","digits":3,"filled":"\\begin{aligned}g_m &\\approx -2{,}66 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot |-400\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-400\\,\\mathrm{mV}|)\\end{aligned}","result":"−10,6 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−400 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"}]}},
-    {"name":"gmNearRev, mosfet: type nfet, UDS -0.4, UGS -0.1","given":{"formula":"gmNearRev","quantity":"gm","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"aRev":-0.015007089572431,"UDS":-0.4,"lambdaM":0.005,"m":1.37772103184836,"UT":0.0258499681659863},"result":-5.03844383635686e-7},"expected":{"latex":"\\begin{aligned}g_m &= -K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{GD}-U_{th}(U_{BD},U_{SD}) \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}","digits":4,"filled":"\\begin{aligned}g_m &= -2{,}656 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-15{,}01\\,\\mathrm{mV}) \\cdot F'(-15{,}01\\,\\mathrm{mV}) \\\\ &\\quad - F(-15{,}01\\,\\mathrm{mV} - |-400\\,\\mathrm{mV}|) \\\\ &\\quad \\cdot F'(-15{,}01\\,\\mathrm{mV} - |-400\\,\\mathrm{mV}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-400\\,\\mathrm{mV}|) \\\\ F(u) &= 2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}","result":"−0,504 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"−15,0 mV"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−400 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,38"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"gmSatRev, mosfet: type nfet, UDS -0.9, UGS 0.2","given":{"formula":"gmSatRev","quantity":"gm","mirrored":false,"material":"Si","numbers":{"K":0.0000265629,"aRev":0.473373565103072,"lambdaM":0.005,"UDS":-0.599996189250669},"result":-0.0000125477864918252},"expected":{"latex":"\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}","digits":3,"filled":"\\begin{aligned}g_m &\\approx -2{,}66 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot 473\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-600\\,\\mathrm{mV}|)\\end{aligned}","result":"−12,5 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"2,66·10⁻⁵ A/V²"},{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"473 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−600 mV"}]}},
-    {"name":"gmSubRev, mosfet: type nfet, UDS -0.4, UGS -0.5","given":{"formula":"gmSubRev","quantity":"gm","mirrored":false,"material":"Si","numbers":{"Ich":-5.85246243505968e-13,"m":1.37772103184836,"UT":0.0258499681659863},"result":-1.64318583425131e-11},"expected":{"latex":"g_m \\approx -\\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}","digits":3,"filled":"g_m \\approx -\\frac{|-0{,}585\\,\\mathrm{pA}|}{1{,}38 \\cdot 25{,}8\\,\\mathrm{mV}}","result":"−1,64·10⁻⁵ µS","legend":[{"symbol":"I_K","name":"Kanalstrom (ohne Substratdiode)","value":"−0,585 pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,38"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"UthMin0, mosfet: type nfet, NA 1e15, UBS 0.495, UDS -0.05","given":{"formula":"UthMin0","quantity":"Uth","mirrored":false,"material":"Si","numbers":{"Ut0":0.11761132999881,"gammaBody":0.0138343733466133,"phib300":0.287127691684901,"Umin":0.1,"sigmaD":3.72007597602084e-45,"cT":-0.002,"T":300},"result":0.111502504662544},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":4,"filled":"\\begin{aligned}U_{th} &= 117{,}6\\,\\mathrm{mV} \\\\ &\\quad + 0{,}01383\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 287{,}1\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"112 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"118 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,0138 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"287 mV"},{"symbol":"U_{min}","name":"Kleinste Spannung unter einer Wurzel","constant":"Umin","value":"0,100 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"300 K"}]}},
-    {"name":"UthMin, mosfet: type nfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495","given":{"formula":"UthMin","quantity":"Uth","mirrored":false,"material":"Si","numbers":{"Ut0":0.142342361443794,"gammaBody":0.07375811089045,"phib300":0.292267980051334,"Umin":0.1,"sigmaD":3.72007597602084e-45,"UDS":2.2,"cT":-0.002,"T":309.7},"result":0.0898749962055136},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":4,"filled":"\\begin{aligned}U_{th} &= 142{,}3\\,\\mathrm{mV} \\\\ &\\quad + 0{,}07376\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 292{,}3\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 2{,}2\\,\\mathrm{V} \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (309{,}7\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"89,9 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"142 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,0738 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"292 mV"},{"symbol":"U_{min}","name":"Kleinste Spannung unter einer Wurzel","constant":"Umin","value":"0,100 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"2,20 V"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"310 K"}]}},
-    {"name":"IDP mirrored, mosfet: type pfet","given":{"formula":"IDP","quantity":"ID","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"a":0.64913954501269,"UDS":-1,"lambdaM":0.005,"IBD":1.09907616854906e-20,"m":1.34674674024461,"UT":0.0258499681659863},"result":-0.00000196862884937959},"expected":{"latex":"\\begin{aligned}I_D ={}& {-}\\frac K2\\bigl[F(U_{th}-U_{GS})^2 \\\\ &-F(U_{th}-U_{GS}+U_{DS})^2\\bigr] \\\\ &\\cdot (1-\\lambda U_{DS})-I_{BD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}","digits":5,"filled":"\\begin{aligned}I_D ={}& {-}\\frac{9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(649{,}14\\,\\mathrm{mV})^2 \\\\ &- F(649{,}14\\,\\mathrm{mV} \\\\ &\\quad + (-1\\,\\mathrm{V}))^2\\bigr] \\\\ &\\cdot (1 - 0{,}005\\,\\mathrm{1/V} \\cdot (-1\\,\\mathrm{V})) \\\\ &- (1{,}0991 \\cdot 10^{-8}\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}","result":"−1,97 µA","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"U_{th}-U_{GS}","name":"Gatespannung über der Schwelle","value":"649 mV"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−1,00 V"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"I_{BD}","name":"Strom der Substratdiode","value":"1,1·10⁻⁸ pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,35"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"UthP mirrored, mosfet: type pfet","given":{"formula":"UthP","quantity":"Uth","mirrored":true,"material":"Si","numbers":{"Ut0":-0.35086045498731,"gammaBody":0.138343733466132,"phib300":0.406171194385827,"UBS":0,"sigmaD":3.72007597602084e-45,"UDS":-1,"cT":-0.002,"T":300},"result":-0.35086045498731},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":3,"filled":"\\begin{aligned}U_{th} &= -351\\,\\mathrm{mV} \\\\ &\\quad - 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} + (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot (-1\\,\\mathrm{V}) \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"−351 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"−351 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,138 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"406 mV"},{"symbol":"U_{BS}","name":"Substrat-Source-Spannung","value":"0 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−1,00 V"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"300 K"}]}},
-    {"name":"UDSsatP mirrored, mosfet: type pfet","given":{"formula":"UDSsatP","quantity":"UDSsat","mirrored":true,"material":"Si","numbers":{"UGS":-1,"Uth":-0.35086045498731},"result":-0.64913954501269},"expected":{"latex":"U_{DSsat} = \\min(U_{GS}-U_{th},\\,0)","digits":3,"filled":"\\begin{aligned}U_{DSsat} &= \\min(-1\\,\\mathrm{V} \\\\ &\\quad - (-351\\,\\mathrm{mV}),\\,0)\\end{aligned}","result":"−649 mV","legend":[{"symbol":"U_{GS}","name":"Gate-Source-Spannung","value":"−1,00 V"},{"symbol":"U_{th}","name":"Schwellspannung","value":"−351 mV"}]}},
-    {"name":"gmSat mirrored, mosfet: type pfet","given":{"formula":"gmSat","quantity":"gm","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"a":0.64913954501269,"lambdaM":0.005,"UDS":-1},"result":0.00000606519211302191},"expected":{"latex":"\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}","digits":3,"filled":"\\begin{aligned}g_m &\\approx 9{,}3 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot 649\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-1\\,\\mathrm{V}|)\\end{aligned}","result":"6,07 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"U_{th}-U_{GS}","name":"Gatespannung über der Schwelle","value":"649 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−1,00 V"}]}},
-    {"name":"jG mirrored, mosfet: type pfet","given":{"formula":"jG","quantity":"jG","mirrored":true,"material":"Si","numbers":{"jG0":0.1,"Uox":-0.604429823090441,"UG0":1,"dox0":2.6e-7,"dox":2.6e-7,"ddox":2e-8},"result":0.0365335411041142},"expected":{"latex":"|j_G| = j_{G,0}\\left(\\frac{U_{ox}}{U_{ox,0}}\\right)^2 \\cdot 10^{(d_{ox,0}-d_{ox})/\\Delta d_{ox}}","digits":5,"filled":"\\begin{aligned}|j_G| &= 0{,}1\\,\\mathrm{A/cm^{2}} \\\\ &\\quad \\cdot \\left(\\frac{-604{,}43\\,\\mathrm{mV}}{1\\,\\mathrm{V}}\\right)^2 \\\\ &\\quad \\cdot 10^{(2{,}6\\,\\mathrm{nm} - 2{,}6\\,\\mathrm{nm})/0{,}2\\,\\mathrm{nm}}\\end{aligned}","result":"0,0365 A/cm²","legend":[{"symbol":"j_{G,0}","name":"Gatestrom bei d_ox,0","constant":"jG0","value":"0,100 A/cm²"},{"symbol":"U_{ox}","name":"Spannung über dem Oxid","value":"−604 mV"},{"symbol":"U_{ox,0}","name":"Bezugsspannung des Gatestroms","constant":"UG0","value":"1,00 V"},{"symbol":"d_{ox,0}","name":"Bezugsdicke des Gatestroms","constant":"dox0","value":"2,60 nm"},{"symbol":"d_{ox}","name":"Oxiddicke","value":"2,60 nm"},{"symbol":"\\Delta d_{ox}","name":"Dicke je Dekade des Gatestroms","constant":"ddox","value":"0,200 nm"}]}},
-    {"name":"Eox mirrored, mosfet: type pfet","given":{"formula":"Eox","quantity":"Eox","mirrored":true,"material":"Si","numbers":{"Uox":-0.604429823090441,"dox":2.6e-7},"result":2324730.08880939},"expected":{"latex":"|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}","digits":3,"filled":"|E_{ox}| = \\frac{|-604\\,\\mathrm{mV}|}{2{,}6\\,\\mathrm{nm}}","result":"2,32 MV/cm","legend":[{"symbol":"U_{ox}","name":"Spannung über dem Oxid","value":"−604 mV"},{"symbol":"d_{ox}","name":"Oxiddicke","value":"2,60 nm"}]}},
-    {"name":"gmNear mirrored, mosfet: type pfet, UGS 0.35","given":{"formula":"gmNear","quantity":"gm","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"a":-0.000860454987310355,"UDS":-1,"lambdaM":0.005,"m":1.34674674024461,"UT":0.0258499681659863},"result":2.22277165879309e-7},"expected":{"latex":"\\begin{aligned}g_m &= K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{th}-U_{GS} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}","digits":4,"filled":"\\begin{aligned}g_m &= 9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-860{,}5\\,\\mathrm{\\mu V}) \\cdot F'(-860{,}5\\,\\mathrm{\\mu V}) \\\\ &\\quad - F(-860{,}5\\,\\mathrm{\\mu V} - |-1\\,\\mathrm{V}|) \\\\ &\\quad \\cdot F'(-860{,}5\\,\\mathrm{\\mu V} - |-1\\,\\mathrm{V}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-1\\,\\mathrm{V}|) \\\\ F(u) &= 2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}","result":"0,222 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"U_{th}-U_{GS}","name":"Gatespannung über der Schwelle","value":"−860 µV"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−1,00 V"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,35"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"gmSub mirrored, mosfet: type pfet, UGS -0.5","given":{"formula":"gmSub","quantity":"gm","mirrored":true,"material":"Si","numbers":{"Ich":-5.50298913019257e-19,"m":1.34674674024461,"UT":0.0258499681659863},"result":1.58298038262461e-17},"expected":{"latex":"g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}","digits":3,"filled":"g_m \\approx \\frac{|-5{,}5 \\cdot 10^{-7}\\,\\mathrm{pA}|}{1{,}35 \\cdot 25{,}8\\,\\mathrm{mV}}","result":"1,58·10⁻¹¹ µS","legend":[{"symbol":"I_K","name":"Kanalstrom (ohne Substratdiode)","value":"−5,5·10⁻⁷ pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,35"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"gmTri mirrored, mosfet: type pfet, UDS 0.1, T 350","given":{"formula":"gmTri","quantity":"gm","mirrored":true,"material":"Si","numbers":{"K":0.00000737774001847449,"UDS":-0.1,"lambdaM":0.005},"result":7.39073454784924e-7},"expected":{"latex":"g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)","digits":3,"filled":"\\begin{aligned}g_m &\\approx 7{,}38 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot |-100\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-100\\,\\mathrm{mV}|)\\end{aligned}","result":"0,739 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"7,38·10⁻⁶ A/V²"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−100 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"}]}},
-    {"name":"IDPrev mirrored, mosfet: type pfet, UDS -0.4","given":{"formula":"IDPrev","quantity":"ID","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"aRev":1.08499291042757,"UDS":0.4,"lambdaM":0.005,"IBD":-5.77111959979048e-14,"m":1.37772103184836,"UT":0.0258499681659863},"result":0.00000329766914417881},"expected":{"latex":"\\begin{aligned}I_D ={}& \\frac K2\\bigl[F(a)^2 \\\\ &-F(a-U_{DS})^2\\bigr] \\\\ &\\cdot (1+\\lambda U_{DS})-I_{BD} \\\\ a ={}& U_{th}(U_{BD},U_{SD})-U_{GD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}","digits":5,"filled":"\\begin{aligned}I_D ={}& \\frac{9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(1{,}085\\,\\mathrm{V})^2 \\\\ &- F(1{,}085\\,\\mathrm{V} \\\\ &\\quad - 400\\,\\mathrm{mV})^2\\bigr] \\\\ &\\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot 400\\,\\mathrm{mV}) \\\\ &- (-0{,}057711\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}","result":"3,30 µA","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"1,08 V"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"400 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"I_{BD}","name":"Strom der Substratdiode","value":"−0,0577 pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,38"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"UthP0 mirrored, mosfet: type pfet, UDS -0.4","given":{"formula":"UthP0","quantity":"Uth","mirrored":true,"material":"Si","numbers":{"Ut0":-0.35086045498731,"gammaBody":0.138343733466132,"phib300":0.406171194385827,"UBS":0,"sigmaD":3.72007597602084e-45,"cT":-0.002,"T":300},"result":-0.35086045498731},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":3,"filled":"\\begin{aligned}U_{th} &= -351\\,\\mathrm{mV} \\\\ &\\quad - 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} + (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"−351 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"−351 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,138 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"406 mV"},{"symbol":"U_{BS}","name":"Substrat-Source-Spannung","value":"0 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"300 K"}]}},
-    {"name":"UDSsatRevP mirrored, mosfet: type pfet, UDS -0.4","given":{"formula":"UDSsatRevP","quantity":"UDSsat","mirrored":true,"material":"Si","numbers":{"aRev":1.08499291042757},"result":-1.08499291042757},"expected":{"latex":"U_{DSsat} = -\\max(a,\\,0)","digits":3,"filled":"U_{DSsat} = -\\max(1{,}08\\,\\mathrm{V},\\,0)","result":"−1,08 V","legend":[{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"1,08 V"}]}},
-    {"name":"gmTriRev mirrored, mosfet: type pfet, UDS -0.4","given":{"formula":"gmTriRev","quantity":"gm","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"UDS":0.4,"lambdaM":0.005},"result":-0.00000372662182286325},"expected":{"latex":"g_m \\approx -K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)","digits":3,"filled":"\\begin{aligned}g_m &\\approx -9{,}3 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot |400\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |400\\,\\mathrm{mV}|)\\end{aligned}","result":"−3,73 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"400 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"}]}},
-    {"name":"gmNearRev mirrored, mosfet: type pfet, UDS -0.4, UGS -0.1","given":{"formula":"gmNearRev","quantity":"gm","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"aRev":-0.015007089572431,"UDS":0.4,"lambdaM":0.005,"m":1.37772103184836,"UT":0.0258499681659863},"result":-1.76345534272499e-7},"expected":{"latex":"\\begin{aligned}g_m &= -K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{th}(U_{BD},U_{SD})-U_{GD} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}","digits":4,"filled":"\\begin{aligned}g_m &= -9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-15{,}01\\,\\mathrm{mV}) \\cdot F'(-15{,}01\\,\\mathrm{mV}) \\\\ &\\quad - F(-15{,}01\\,\\mathrm{mV} - |400\\,\\mathrm{mV}|) \\\\ &\\quad \\cdot F'(-15{,}01\\,\\mathrm{mV} - |400\\,\\mathrm{mV}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |400\\,\\mathrm{mV}|) \\\\ F(u) &= 2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}","result":"−0,176 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"−15,0 mV"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"400 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,38"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"gmSatRev mirrored, mosfet: type pfet, UDS -0.9, UGS 0.2","given":{"formula":"gmSatRev","quantity":"gm","mirrored":true,"material":"Si","numbers":{"K":0.000009297015,"aRev":0.473373565103072,"lambdaM":0.005,"UDS":0.599996189250669},"result":-0.00000439172527214095},"expected":{"latex":"\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}","digits":3,"filled":"\\begin{aligned}g_m &\\approx -9{,}3 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot 473\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |600\\,\\mathrm{mV}|)\\end{aligned}","result":"−4,39 µS","legend":[{"symbol":"K","name":"Steilheitsparameter","value":"9,3·10⁻⁶ A/V²"},{"symbol":"a","name":"Gatespannung über der Schwelle, vom Drain aus","value":"473 mV"},{"symbol":"\\lambda","name":"Kanallängenmodulation","value":"0,00500 1/V"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"600 mV"}]}},
-    {"name":"gmSubRev mirrored, mosfet: type pfet, UDS -0.4, UGS -0.5","given":{"formula":"gmSubRev","quantity":"gm","mirrored":true,"material":"Si","numbers":{"Ich":2.04836185227089e-13,"m":1.37772103184836,"UT":0.0258499681659863},"result":-5.75115041987934e-12},"expected":{"latex":"g_m \\approx -\\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}","digits":3,"filled":"g_m \\approx -\\frac{|0{,}205\\,\\mathrm{pA}|}{1{,}38 \\cdot 25{,}8\\,\\mathrm{mV}}","result":"−5,75·10⁻⁶ µS","legend":[{"symbol":"I_K","name":"Kanalstrom (ohne Substratdiode)","value":"0,205 pA"},{"symbol":"m","name":"Faktor der Unterschwelle","value":"1,38"},{"symbol":"U_T","name":"Temperaturspannung","value":"25,8 mV"}]}},
-    {"name":"UthPMin0 mirrored, mosfet: type pfet, NA 1e15, UBS 0.495, UDS -0.05","given":{"formula":"UthPMin0","quantity":"Uth","mirrored":true,"material":"Si","numbers":{"Ut0":-0.11761132999881,"gammaBody":0.0138343733466133,"phib300":0.287127691684901,"Umin":0.1,"sigmaD":3.72007597602084e-45,"cT":-0.002,"T":300},"result":-0.111502504662544},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":4,"filled":"\\begin{aligned}U_{th} &= -117{,}6\\,\\mathrm{mV} \\\\ &\\quad - 0{,}01383\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 287{,}1\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"−112 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"−118 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,0138 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"287 mV"},{"symbol":"U_{min}","name":"Kleinste Spannung unter einer Wurzel","constant":"Umin","value":"0,100 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"300 K"}]}},
-    {"name":"UthPMin mirrored, mosfet: type pfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495","given":{"formula":"UthPMin","quantity":"Uth","mirrored":true,"material":"Si","numbers":{"Ut0":-0.142342361443794,"gammaBody":0.07375811089045,"phib300":0.292267980051334,"Umin":0.1,"sigmaD":3.72007597602084e-45,"UDS":-2.2,"cT":-0.002,"T":309.7},"result":-0.0898749962055136},"expected":{"latex":"\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}","digits":4,"filled":"\\begin{aligned}U_{th} &= -142{,}3\\,\\mathrm{mV} \\\\ &\\quad - 0{,}07376\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 292{,}3\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot (-2{,}2\\,\\mathrm{V}) \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (309{,}7\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}","result":"−89,9 mV","legend":[{"symbol":"U_{t0}","name":"Schwellspannung ohne Substratvorspannung","value":"−142 mV"},{"symbol":"\\gamma","name":"Substratsteuerfaktor","value":"0,0738 √V"},{"symbol":"\\varphi_{b,300}","name":"Fermi-Potential des Substrats bei 300 K","value":"292 mV"},{"symbol":"U_{min}","name":"Kleinste Spannung unter einer Wurzel","constant":"Umin","value":"0,100 V"},{"symbol":"\\sigma","name":"DIBL-Faktor","value":"3,72·10⁻⁴⁵"},{"symbol":"U_{DS}","name":"Drain-Source-Spannung","value":"−2,20 V"},{"symbol":"c_T","name":"Temperaturkoeffizient der Schwellspannung","constant":"cT","value":"−2,00 mV/K"},{"symbol":"T","name":"Temperatur","value":"310 K"}]}}
+    {
+      "name": "sigma, crystal: initial state",
+      "given": {
+        "formula": "sigma",
+        "quantity": "sigma",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "q": 1.60206e-19,
+          "n": 9988206575052510,
+          "dnMean": 0,
+          "mun": 1139.23226423788,
+          "p": 22526.2265942708,
+          "mup": 446.902313849669
+        },
+        "result": 1.82296600151085
+      },
+      "expected": {
+        "latex": "\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)",
+        "digits": 3,
+        "filled": "\\begin{aligned}\\sigma &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot 1\\,140\\,\\mathrm{cm^{2}/(V\\cdot s)} \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot 447\\,\\mathrm{cm^{2}/(V\\cdot s)}\\bigr]\\end{aligned}",
+        "result": "1,82 S/cm",
+        "legend": [
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          {
+            "symbol": "n",
+            "name": "Elektronendichte",
+            "value": "9,99·10¹⁵ cm⁻³"
+          },
+          {
+            "symbol": "\\overline{\\Delta n}",
+            "name": "Mittlerer Überschuss durch Licht",
+            "value": "0 cm⁻³"
+          },
+          {
+            "symbol": "\\mu_n",
+            "name": "Beweglichkeit der Elektronen",
+            "value": "1 140 cm²/(V·s)"
+          },
+          { "symbol": "p", "name": "Löcherdichte", "value": "22 500 cm⁻³" },
+          {
+            "symbol": "\\mu_p",
+            "name": "Beweglichkeit der Löcher",
+            "value": "447 cm²/(V·s)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jCrystal, crystal: initial state",
+      "given": {
+        "formula": "jCrystal",
+        "quantity": "j",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "q": 1.60206e-19,
+          "n": 9988206575052510,
+          "dnMean": 0,
+          "vn": 0,
+          "p": 22526.2265942708,
+          "vp": 0
+        },
+        "result": 0
+      },
+      "expected": {
+        "latex": "j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
+        "digits": 3,
+        "filled": "\\begin{aligned}j &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s}) \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s})\\bigr]\\end{aligned}",
+        "result": "0 A/cm²",
+        "legend": [
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          {
+            "symbol": "n",
+            "name": "Elektronendichte",
+            "value": "9,99·10¹⁵ cm⁻³"
+          },
+          {
+            "symbol": "\\overline{\\Delta n}",
+            "name": "Mittlerer Überschuss durch Licht",
+            "value": "0 cm⁻³"
+          },
+          {
+            "symbol": "v_n",
+            "name": "Driftgeschwindigkeit der Elektronen",
+            "value": "0 cm/s"
+          },
+          { "symbol": "p", "name": "Löcherdichte", "value": "22 500 cm⁻³" },
+          {
+            "symbol": "v_p",
+            "name": "Driftgeschwindigkeit der Löcher",
+            "value": "0 cm/s"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nMaj, crystal: initial state",
+      "given": {
+        "formula": "nMaj",
+        "quantity": "n",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "NDp": 9988206574946060, "NAm": 0, "ni": 14999886818.907 },
+        "result": 9988206575052510
+      },
+      "expected": {
+        "latex": "n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}",
+        "digits": 3,
+        "filled": "\\begin{aligned}n &= \\bigl(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 0\\,\\mathrm{cm^{-3}}\\bigr)/2 \\\\ &\\quad + \\Bigl[\\bigl(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 0\\,\\mathrm{cm^{-3}}\\bigr)^2/4 \\\\ &\\quad + (1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2\\Bigr]^{1/2}\\end{aligned}",
+        "result": "9,99·10¹⁵ cm⁻³",
+        "legend": [
+          {
+            "symbol": "N_D^+",
+            "name": "Ionisierte Donatoren",
+            "value": "9,99·10¹⁵ cm⁻³"
+          },
+          {
+            "symbol": "N_A^-",
+            "name": "Ionisierte Akzeptoren",
+            "value": "0 cm⁻³"
+          },
+          {
+            "symbol": "n_i",
+            "name": "Eigenleitungsdichte",
+            "value": "1,5·10¹⁰ cm⁻³"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pMin, crystal: initial state",
+      "given": {
+        "formula": "pMin",
+        "quantity": "p",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "ni": 14999886818.907, "n": 9988206575052510 },
+        "result": 22526.2265942708
+      },
+      "expected": {
+        "latex": "p = \\frac{n_i^2}{n}",
+        "digits": 3,
+        "filled": "p = \\frac{(1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2}{9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}}}",
+        "result": "22 500 cm⁻³",
+        "legend": [
+          {
+            "symbol": "n_i",
+            "name": "Eigenleitungsdichte",
+            "value": "1,5·10¹⁰ cm⁻³"
+          },
+          {
+            "symbol": "n",
+            "name": "Elektronendichte",
+            "value": "9,99·10¹⁵ cm⁻³"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ni, crystal: initial state",
+      "given": {
+        "formula": "ni",
+        "quantity": "ni",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "NLT": 6.30196e19,
+          "NVT": 2.340728e19,
+          "Wg": 1.12,
+          "kT": 0.0258499681659863
+        },
+        "result": 14999886818.907
+      },
+      "expected": {
+        "latex": "n_i = \\sqrt{N_L N_V}\\;e^{-W_g/2kT}",
+        "digits": 5,
+        "filled": "\\begin{aligned}n_i &= \\sqrt{6{,}302 \\cdot 10^{19}\\,\\mathrm{cm^{-3}} \\cdot 2{,}3407 \\cdot 10^{19}\\,\\mathrm{cm^{-3}}} \\\\ &\\quad \\cdot e^{-1{,}12\\,\\mathrm{eV}/(2 \\cdot 0{,}02585\\,\\mathrm{eV})}\\end{aligned}",
+        "result": "1,5·10¹⁰ cm⁻³",
+        "legend": [
+          {
+            "symbol": "N_L",
+            "name": "Effektive Zustandsdichte im Leitungsband bei T",
+            "value": "6,3·10¹⁹ cm⁻³"
+          },
+          {
+            "symbol": "N_V",
+            "name": "Effektive Zustandsdichte im Valenzband bei T",
+            "value": "2,34·10¹⁹ cm⁻³"
+          },
+          {
+            "symbol": "W_g",
+            "name": "Bandlücke",
+            "constant": "Wg_Si",
+            "value": "1,12 eV"
+          },
+          { "symbol": "kT", "name": "Thermische Energie", "value": "0,0258 eV" }
+        ]
+      }
+    },
+    {
+      "name": "nMin, crystal: ND 1e15, NA 3e16, U 1",
+      "given": {
+        "formula": "nMin",
+        "quantity": "n",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "ni": 14999886818.907, "p": 28537363081214400 },
+        "result": 7884.28152733322
+      },
+      "expected": {
+        "latex": "n = \\frac{n_i^2}{p}",
+        "digits": 3,
+        "filled": "n = \\frac{(1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2}{2{,}85 \\cdot 10^{16}\\,\\mathrm{cm^{-3}}}",
+        "result": "7 880 cm⁻³",
+        "legend": [
+          {
+            "symbol": "n_i",
+            "name": "Eigenleitungsdichte",
+            "value": "1,5·10¹⁰ cm⁻³"
+          },
+          { "symbol": "p", "name": "Löcherdichte", "value": "2,85·10¹⁶ cm⁻³" }
+        ]
+      }
+    },
+    {
+      "name": "pMaj, crystal: ND 1e15, NA 3e16, U 1",
+      "given": {
+        "formula": "pMaj",
+        "quantity": "p",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "NAm": 29537363080888800,
+          "NDp": 999999999999999,
+          "ni": 14999886818.907
+        },
+        "result": 28537363081214400
+      },
+      "expected": {
+        "latex": "p = \\frac{N_A^--N_D^+}{2}+\\sqrt{\\left(\\frac{N_A^--N_D^+}{2}\\right)^2+n_i^2}",
+        "digits": 3,
+        "filled": "\\begin{aligned}p &= \\bigl(2{,}95 \\cdot 10^{16}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 1 \\cdot 10^{15}\\,\\mathrm{cm^{-3}}\\bigr)/2 \\\\ &\\quad + \\Bigl[\\bigl(2{,}95 \\cdot 10^{16}\\,\\mathrm{cm^{-3}} \\\\ &\\quad - 1 \\cdot 10^{15}\\,\\mathrm{cm^{-3}}\\bigr)^2/4 \\\\ &\\quad + (1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2\\Bigr]^{1/2}\\end{aligned}",
+        "result": "2,85·10¹⁶ cm⁻³",
+        "legend": [
+          {
+            "symbol": "N_A^-",
+            "name": "Ionisierte Akzeptoren",
+            "value": "2,95·10¹⁶ cm⁻³"
+          },
+          {
+            "symbol": "N_D^+",
+            "name": "Ionisierte Donatoren",
+            "value": "10¹⁵ cm⁻³"
+          },
+          {
+            "symbol": "n_i",
+            "name": "Eigenleitungsdichte",
+            "value": "1,5·10¹⁰ cm⁻³"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pFermi AlN, crystal: material AlN, ND 1e16, NA 1e17",
+      "given": {
+        "formula": "pFermi",
+        "quantity": "p",
+        "mirrored": false,
+        "material": "AlN",
+        "numbers": {
+          "NVT": 4.8e20,
+          "WFV": 0.410922327650715,
+          "kT": 0.0258499681659863
+        },
+        "result": 59911117530386.4
+      },
+      "expected": {
+        "latex": "p = N_V\\,e^{-(W_F-W_V)/kT}",
+        "digits": 5,
+        "filled": "\\begin{aligned}p &= 4{,}8 \\cdot 10^{20}\\,\\mathrm{cm^{-3}} \\\\ &\\quad \\cdot e^{-0{,}41092\\,\\mathrm{eV}/0{,}02585\\,\\mathrm{eV}}\\end{aligned}",
+        "result": "5,99·10¹³ cm⁻³",
+        "legend": [
+          {
+            "symbol": "N_V",
+            "name": "Effektive Zustandsdichte im Valenzband bei T",
+            "value": "4,8·10²⁰ cm⁻³"
+          },
+          {
+            "symbol": "W_F-W_V",
+            "name": "Abstand des Ferminiveaus zum Valenzband",
+            "value": "0,411 eV"
+          },
+          { "symbol": "kT", "name": "Thermische Energie", "value": "0,0258 eV" }
+        ]
+      }
+    },
+    {
+      "name": "nFermi AlN, crystal: material AlN, ND 1e17, NA 3.234567e16, T 183.4567",
+      "given": {
+        "formula": "nFermi",
+        "quantity": "n",
+        "mirrored": false,
+        "material": "AlN",
+        "numbers": {
+          "NLT": 3.01272182190839e18,
+          "WLF": 0.189636943289615,
+          "kT": 0.0158078328494563
+        },
+        "result": 18577729329024.4
+      },
+      "expected": {
+        "latex": "n = N_L\\,e^{-(W_L-W_F)/kT}",
+        "digits": 5,
+        "filled": "\\begin{aligned}n &= 3{,}0127 \\cdot 10^{18}\\,\\mathrm{cm^{-3}} \\\\ &\\quad \\cdot e^{-0{,}18964\\,\\mathrm{eV}/0{,}015808\\,\\mathrm{eV}}\\end{aligned}",
+        "result": "1,86·10¹³ cm⁻³",
+        "legend": [
+          {
+            "symbol": "N_L",
+            "name": "Effektive Zustandsdichte im Leitungsband bei T",
+            "value": "3,01·10¹⁸ cm⁻³"
+          },
+          {
+            "symbol": "W_L-W_F",
+            "name": "Abstand des Ferminiveaus zum Leitungsband",
+            "value": "0,190 eV"
+          },
+          { "symbol": "kT", "name": "Thermische Energie", "value": "0,0158 eV" }
+        ]
+      }
+    },
+    {
+      "name": "j, junction: initial state",
+      "given": {
+        "formula": "j",
+        "quantity": "j",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "q": 1.60206e-19,
+          "Dp": 12.2930231544778,
+          "pEdge": 0,
+          "LpEff": 0.0109815070620898,
+          "Dn": 8.42001901787718,
+          "nEdge": 0,
+          "LnEff": 0.00529767644469746,
+          "jRLZ": 0,
+          "jBR": 0,
+          "jT": 0,
+          "jph": 0
+        },
+        "result": 0
+      },
+      "expected": {
+        "latex": "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned} j &= \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}{110\\,\\mathrm{\\mu m}} \\\\ &\\quad \\cdot 12{,}3\\,\\mathrm{cm^{2}/s} \\cdot (0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad + \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}{53\\,\\mathrm{\\mu m}} \\\\ &\\quad \\cdot 8{,}42\\,\\mathrm{cm^{2}/s} \\cdot (0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\end{aligned}",
+        "result": "0 A/cm²",
+        "legend": [
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          {
+            "symbol": "D_p",
+            "name": "Diffusionskonstante der Löcher",
+            "value": "12,3 cm²/s"
+          },
+          {
+            "symbol": "p'_n",
+            "name": "Überschuss der Löcher am Rand des n-Gebiets",
+            "value": "0 cm⁻³"
+          },
+          {
+            "symbol": "L'_p",
+            "name": "Wirksame Länge im n-Gebiet, L_p·tanh(W′_n/L_p)",
+            "value": "110 µm"
+          },
+          {
+            "symbol": "D_n",
+            "name": "Diffusionskonstante der Elektronen",
+            "value": "8,42 cm²/s"
+          },
+          {
+            "symbol": "n'_p",
+            "name": "Überschuss der Elektronen am Rand des p-Gebiets",
+            "value": "0 cm⁻³"
+          },
+          {
+            "symbol": "L'_n",
+            "name": "Wirksame Länge im p-Gebiet, L_n·tanh(W′_p/L_n)",
+            "value": "53,0 µm"
+          },
+          {
+            "symbol": "j_{RLZ}",
+            "name": "Strom der RLZ (Generation, Rekombination)",
+            "value": "0 A/cm²"
+          },
+          { "symbol": "j_{BR}", "name": "Durchbruchstrom", "value": "0 A/cm²" },
+          { "symbol": "j_T", "name": "Tunnelstrom", "value": "0 A/cm²" },
+          { "symbol": "j_{ph}", "name": "Photostrom", "value": "0 A/cm²" }
+        ]
+      }
+    },
+    {
+      "name": "UD, junction: initial state",
+      "given": {
+        "formula": "UD",
+        "quantity": "UD",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "UT": 0.0258499681659863,
+          "pp0": 1e18,
+          "nn0": 450000000499993,
+          "ni": 14999886818.907
+        },
+        "result": 0.732179238919479
+      },
+      "expected": {
+        "latex": "U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_D &= 25{,}8\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\Bigl(\\frac{1 \\cdot 10^{18}\\,\\mathrm{cm^{-3}}}{(1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}})^2} \\\\ &\\quad \\cdot 4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}\\Bigr)\\end{aligned}",
+        "result": "732 mV",
+        "legend": [
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" },
+          {
+            "symbol": "p_{p0}",
+            "name": "Löcher im p-Gebiet im Gleichgewicht",
+            "value": "10¹⁸ cm⁻³"
+          },
+          {
+            "symbol": "n_{n0}",
+            "name": "Elektronen im n-Gebiet im Gleichgewicht",
+            "value": "4,5·10¹⁴ cm⁻³"
+          },
+          {
+            "symbol": "n_i",
+            "name": "Eigenleitungsdichte",
+            "value": "1,5·10¹⁰ cm⁻³"
+          }
+        ]
+      }
+    },
+    {
+      "name": "barrier, junction: initial state",
+      "given": {
+        "formula": "barrier",
+        "quantity": "barrier",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "UD": 0.732179238919479, "Uj": 0 },
+        "result": 0.732179238919479
+      },
+      "expected": {
+        "latex": "\\max(U_D - U,\\ 1\\,\\mathrm{mV})",
+        "digits": 3,
+        "filled": "\\max\\big(732\\,\\mathrm{mV} - (0\\,\\mathrm{V}),\\ 1\\,\\mathrm{mV}\\big)",
+        "result": "732 mV",
+        "legend": [
+          { "symbol": "U_D", "name": "Diffusionsspannung", "value": "732 mV" },
+          { "symbol": "U", "name": "Spannung am Übergang", "value": "0 V" }
+        ]
+      }
+    },
+    {
+      "name": "Emax, junction: initial state",
+      "given": {
+        "formula": "Emax",
+        "quantity": "Emax",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "q": 1.60206e-19,
+          "ND": 4.5e14,
+          "wn": 0.000146261815604872,
+          "eps0": 8.8543e-14,
+          "epsr": 11.9
+        },
+        "result": 10007.395346967
+      },
+      "expected": {
+        "latex": "|E|_{max} = \\frac{q N_D w_n}{\\varepsilon_0\\varepsilon_r}",
+        "digits": 3,
+        "filled": "\\begin{aligned}|E|_{max} &= \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\cdot 4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}}{8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9} \\\\ &\\quad \\cdot 1{,}46\\,\\mathrm{\\mu m}\\end{aligned}",
+        "result": "10,0 kV/cm",
+        "legend": [
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          { "symbol": "N_D", "name": "Donatoren", "value": "4,5·10¹⁴ cm⁻³" },
+          {
+            "symbol": "w_n",
+            "name": "Anteil der RLZ im n-Gebiet",
+            "value": "1,46 µm"
+          },
+          {
+            "symbol": "\\varepsilon_0",
+            "name": "Elektrische Feldkonstante",
+            "constant": "eps0",
+            "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
+          },
+          {
+            "symbol": "\\varepsilon_r",
+            "name": "Relative Permittivität",
+            "constant": "epsr_Si",
+            "value": "11,9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "w, junction: initial state",
+      "given": {
+        "formula": "w",
+        "quantity": "w",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "eps0": 8.8543e-14,
+          "epsr": 11.9,
+          "q": 1.60206e-19,
+          "barrier": 0.732179238919479,
+          "ND": 4.5e14,
+          "NA": 1e18
+        },
+        "result": 0.000146327633421894
+      },
+      "expected": {
+        "latex": "w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q}\\,(U_D-U)\\left(\\frac1{N_D}+\\frac1{N_A}\\right)}",
+        "digits": 3,
+        "filled": "\\begin{aligned}w &= \\Bigl[\\frac{2 \\cdot 8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9}{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}} \\\\ &\\quad \\cdot 732\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\Bigl(\\frac1{4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}} \\\\ &\\quad + \\frac1{1 \\cdot 10^{18}\\,\\mathrm{cm^{-3}}}\\Bigr)\\Bigr]^{1/2}\\end{aligned}",
+        "result": "1,46 µm",
+        "legend": [
+          {
+            "symbol": "\\varepsilon_0",
+            "name": "Elektrische Feldkonstante",
+            "constant": "eps0",
+            "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
+          },
+          {
+            "symbol": "\\varepsilon_r",
+            "name": "Relative Permittivität",
+            "constant": "epsr_Si",
+            "value": "11,9"
+          },
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          { "symbol": "U_D - U", "name": "Barriere", "value": "732 mV" },
+          { "symbol": "N_D", "name": "Donatoren", "value": "4,5·10¹⁴ cm⁻³" },
+          { "symbol": "N_A", "name": "Akzeptoren", "value": "10¹⁸ cm⁻³" }
+        ]
+      }
+    },
+    {
+      "name": "EmaxReach, junction: U -12, ND 1e14, Wn 0.0001",
+      "given": {
+        "formula": "EmaxReach",
+        "quantity": "Emax",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "barrier": 12.6932988735277,
+          "w": 0.0000998446076045307,
+          "q": 1.60206e-19,
+          "NA": 1e18,
+          "wp": 8.44607604530648e-7,
+          "ND": 1e14,
+          "wn": 0.000099,
+          "eps0": 8.8543e-14,
+          "epsr": 11.9
+        },
+        "result": 128419.971886078
+      },
+      "expected": {
+        "latex": "|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,(N_A w_p^2 + N_D w_n^2)}{2\\varepsilon_0\\varepsilon_r\\,w}",
+        "digits": 3,
+        "filled": "\\begin{aligned}|E|_{max} &= \\frac{12{,}7\\,\\mathrm{V}}{998\\,\\mathrm{nm}} \\\\ &\\quad + \\frac{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}{8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9} \\\\ &\\quad \\cdot \\bigl[1 \\cdot 10^{18}\\,\\mathrm{cm^{-3}} \\cdot (8{,}45\\,\\mathrm{nm})^2 \\\\ &\\quad + 1 \\cdot 10^{14}\\,\\mathrm{cm^{-3}} \\cdot (990\\,\\mathrm{nm})^2\\bigr] \\\\ &\\quad \\cdot \\frac{1}{2 \\cdot 998\\,\\mathrm{nm}}\\end{aligned}",
+        "result": "128 kV/cm",
+        "legend": [
+          { "symbol": "U_D - U", "name": "Barriere", "value": "12,7 V" },
+          { "symbol": "w", "name": "Weite der RLZ", "value": "998 nm" },
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          { "symbol": "N_A", "name": "Akzeptoren", "value": "10¹⁸ cm⁻³" },
+          {
+            "symbol": "w_p",
+            "name": "Anteil der RLZ im p-Gebiet",
+            "value": "8,45 nm"
+          },
+          { "symbol": "N_D", "name": "Donatoren", "value": "10¹⁴ cm⁻³" },
+          {
+            "symbol": "w_n",
+            "name": "Anteil der RLZ im n-Gebiet",
+            "value": "990 nm"
+          },
+          {
+            "symbol": "\\varepsilon_0",
+            "name": "Elektrische Feldkonstante",
+            "constant": "eps0",
+            "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
+          },
+          {
+            "symbol": "\\varepsilon_r",
+            "name": "Relative Permittivität",
+            "constant": "epsr_Si",
+            "value": "11,9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wReach, junction: U -12, ND 1e14, Wn 0.0001",
+      "given": {
+        "formula": "wReach",
+        "quantity": "w",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "wp": 8.44607604530648e-7, "wn": 0.000099 },
+        "result": 0.0000998446076045307
+      },
+      "expected": {
+        "latex": "w = w_p + w_n",
+        "digits": 3,
+        "filled": "w = 8{,}45\\,\\mathrm{nm} + 990\\,\\mathrm{nm}",
+        "result": "998 nm",
+        "legend": [
+          {
+            "symbol": "w_p",
+            "name": "Anteil der RLZ im p-Gebiet",
+            "value": "8,45 nm"
+          },
+          {
+            "symbol": "w_n",
+            "name": "Anteil der RLZ im n-Gebiet",
+            "value": "990 nm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "lambda GaAs, junction: material GaAs, ND 1e16, U 1.3",
+      "given": {
+        "formula": "lambda",
+        "quantity": "lambda",
+        "mirrored": false,
+        "material": "GaAs",
+        "numbers": {
+          "h": 6.62517e-34,
+          "c": 2.99793e10,
+          "Wg": 1.43,
+          "q": 1.60206e-19
+        },
+        "result": 0.0000866969262131823
+      },
+      "expected": {
+        "latex": "\\lambda = \\frac{h\\,c}{W_g}",
+        "digits": 3,
+        "filled": "\\lambda = \\frac{6{,}63 \\cdot 10^{-34}\\,\\mathrm{W\\cdot s^{2}} \\cdot 3 \\cdot 10^{10}\\,\\mathrm{cm/s}}{1{,}43\\,\\mathrm{eV} \\cdot 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s}}",
+        "result": "867 nm",
+        "legend": [
+          {
+            "symbol": "h",
+            "name": "Planck-Konstante",
+            "constant": "h",
+            "value": "6,63·10⁻³⁴ W·s²"
+          },
+          {
+            "symbol": "c",
+            "name": "Lichtgeschwindigkeit",
+            "constant": "c",
+            "value": "3·10¹⁰ cm/s"
+          },
+          {
+            "symbol": "W_g",
+            "name": "Bandlücke",
+            "constant": "Wg_GaAs",
+            "value": "1,43 eV"
+          },
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UD Ge, junction: material Ge, NA 1.58e14, ND 3.39e14, T 405.57, U -15",
+      "given": {
+        "formula": "UD",
+        "quantity": "UD",
+        "mirrored": false,
+        "material": "Ge",
+        "numbers": {
+          "UT": 0.04787155604659,
+          "pp0": 24536006084028500,
+          "nn0": 24626965850823700,
+          "ni": 24456878492444700
+        },
+        "result": 0.000486407541662793
+      },
+      "expected": {
+        "latex": "U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}",
+        "digits": 6,
+        "filled": "\\begin{aligned}U_D &= 47{,}8716\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\Bigl(\\frac{2{,}4536 \\cdot 10^{16}\\,\\mathrm{cm^{-3}}}{(2{,}44569 \\cdot 10^{16}\\,\\mathrm{cm^{-3}})^2} \\\\ &\\quad \\cdot 2{,}4627 \\cdot 10^{16}\\,\\mathrm{cm^{-3}}\\Bigr)\\end{aligned}",
+        "result": "486 µV",
+        "legend": [
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "47,9 mV" },
+          {
+            "symbol": "p_{p0}",
+            "name": "Löcher im p-Gebiet im Gleichgewicht",
+            "value": "2,45·10¹⁶ cm⁻³"
+          },
+          {
+            "symbol": "n_{n0}",
+            "name": "Elektronen im n-Gebiet im Gleichgewicht",
+            "value": "2,46·10¹⁶ cm⁻³"
+          },
+          {
+            "symbol": "n_i",
+            "name": "Eigenleitungsdichte",
+            "value": "2,45·10¹⁶ cm⁻³"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jS, junction: metal true, U 0.3",
+      "given": {
+        "formula": "jS",
+        "quantity": "j",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Astar": 110,
+          "Tj": 300,
+          "PhiB": 0.7,
+          "UT": 0.0258499681659863,
+          "Uj": 0.240971149993129,
+          "jpS": 0.00000100229023591618,
+          "jRLZ": 8.41565642038445e-7,
+          "jBR": 0,
+          "jph": 0
+        },
+        "result": 0.192153888531208
+      },
+      "expected": {
+        "latex": "\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}",
+        "digits": 5,
+        "filled": "\\begin{aligned} j &= 110\\,\\mathrm{A/(cm^{2}\\cdot K^{2})} \\cdot (300\\,\\mathrm{K})^2 \\\\ &\\quad \\cdot e^{-0{,}7\\,\\mathrm{V}/25{,}85\\,\\mathrm{mV}} \\\\ &\\quad \\cdot \\left(e^{240{,}97\\,\\mathrm{mV}/25{,}85\\,\\mathrm{mV}}-1\\right) \\\\ &\\quad + (1{,}0023 \\cdot 10^{-6}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (8{,}4157 \\cdot 10^{-7}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\end{aligned}",
+        "result": "0,192 A/cm²",
+        "legend": [
+          {
+            "symbol": "A^{**}",
+            "name": "Richardson-Konstante (Schottky)",
+            "constant": "Astar_Si",
+            "value": "110 A/(cm²·K²)"
+          },
+          {
+            "symbol": "T_j",
+            "name": "Temperatur des Übergangs",
+            "value": "300 K"
+          },
+          {
+            "symbol": "\\Phi_B",
+            "name": "Barrierenhöhe (Schottky)",
+            "constant": "PhiB_Si",
+            "value": "0,700 V"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" },
+          { "symbol": "U", "name": "Spannung am Übergang", "value": "241 mV" },
+          {
+            "symbol": "j_p",
+            "name": "Löcherstrom ins n-Gebiet",
+            "value": "10⁻⁶ A/cm²"
+          },
+          {
+            "symbol": "j_{RLZ}",
+            "name": "Strom der RLZ (Generation, Rekombination)",
+            "value": "8,42·10⁻⁷ A/cm²"
+          },
+          { "symbol": "j_{BR}", "name": "Durchbruchstrom", "value": "0 A/cm²" },
+          { "symbol": "j_{ph}", "name": "Photostrom", "value": "0 A/cm²" }
+        ]
+      }
+    },
+    {
+      "name": "UDs, junction: metal true, U 0.3",
+      "given": {
+        "formula": "UDs",
+        "quantity": "UD",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "PhiB": 0.7,
+          "UT": 0.0258499681659863,
+          "NLT": 6.30196e19,
+          "nn0": 450000000499993
+        },
+        "result": 0.393685405694905
+      },
+      "expected": {
+        "latex": "U_D = \\Phi_B-\\frac{W_L-W_F}{q}",
+        "digits": 3,
+        "filled": "U_D = 0{,}7\\,\\mathrm{V} - 25{,}8\\,\\mathrm{mV} \\cdot \\ln\\frac{6{,}3 \\cdot 10^{19}\\,\\mathrm{cm^{-3}}}{4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}}",
+        "result": "394 mV",
+        "legend": [
+          {
+            "symbol": "\\Phi_B",
+            "name": "Barrierenhöhe (Schottky)",
+            "constant": "PhiB_Si",
+            "value": "0,700 V"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" },
+          {
+            "symbol": "N_L",
+            "name": "Effektive Zustandsdichte im Leitungsband bei T",
+            "value": "6,3·10¹⁹ cm⁻³"
+          },
+          {
+            "symbol": "n_{n0}",
+            "name": "Elektronen im n-Gebiet im Gleichgewicht",
+            "value": "4,5·10¹⁴ cm⁻³"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wS, junction: metal true, U 0.3",
+      "given": {
+        "formula": "wS",
+        "quantity": "w",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "eps0": 8.8543e-14,
+          "epsr": 11.9,
+          "q": 1.60206e-19,
+          "barrier": 0.152714255701776,
+          "ND": 4.5e14
+        },
+        "result": 0.000066812810256974
+      },
+      "expected": {
+        "latex": "w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}",
+        "digits": 3,
+        "filled": "\\begin{aligned}w &= \\Bigl[\\frac{2 \\cdot 8{,}85 \\cdot 10^{-14}\\,\\mathrm{A\\cdot s/(V\\cdot cm)} \\cdot 11{,}9}{1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\cdot 4{,}5 \\cdot 10^{14}\\,\\mathrm{cm^{-3}}} \\\\ &\\quad \\cdot 153\\,\\mathrm{mV}\\Bigr]^{1/2}\\end{aligned}",
+        "result": "668 nm",
+        "legend": [
+          {
+            "symbol": "\\varepsilon_0",
+            "name": "Elektrische Feldkonstante",
+            "constant": "eps0",
+            "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
+          },
+          {
+            "symbol": "\\varepsilon_r",
+            "name": "Relative Permittivität",
+            "constant": "epsr_Si",
+            "value": "11,9"
+          },
+          {
+            "symbol": "q",
+            "name": "Elementarladung",
+            "constant": "q",
+            "value": "1,6·10⁻¹⁹ A·s"
+          },
+          { "symbol": "U_D - U", "name": "Barriere", "value": "153 mV" },
+          { "symbol": "N_D", "name": "Donatoren", "value": "4,5·10¹⁴ cm⁻³" }
+        ]
+      }
+    },
+    {
+      "name": "jS, junction: metal true, light 1, U 0.1749",
+      "given": {
+        "formula": "jS",
+        "quantity": "j",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Astar": 110,
+          "Tj": 300,
+          "PhiB": 0.7,
+          "UT": 0.0258499681659863,
+          "Uj": 0.174901477142354,
+          "jpS": 7.77207589762629e-8,
+          "jRLZ": 2.73703366011239e-7,
+          "jBR": 0,
+          "jph": -0.0149047505076823
+        },
+        "result": -0.00000481109995932073
+      },
+      "expected": {
+        "latex": "\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}",
+        "digits": 9,
+        "filled": "\\begin{aligned} j &= 110\\,\\mathrm{A/(cm^{2}\\cdot K^{2})} \\cdot (300\\,\\mathrm{K})^2 \\\\ &\\quad \\cdot e^{-0{,}7\\,\\mathrm{V}/25{,}8499682\\,\\mathrm{mV}} \\\\ &\\quad \\cdot \\left(e^{174{,}901477\\,\\mathrm{mV}/25{,}8499682\\,\\mathrm{mV}}-1\\right) \\\\ &\\quad + (7{,}7720759 \\cdot 10^{-8}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (2{,}73703366 \\cdot 10^{-7}\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (-0{,}0149047505\\,\\mathrm{A/cm^{2}}) \\end{aligned}",
+        "result": "−4,81·10⁻⁶ A/cm²",
+        "legend": [
+          {
+            "symbol": "A^{**}",
+            "name": "Richardson-Konstante (Schottky)",
+            "constant": "Astar_Si",
+            "value": "110 A/(cm²·K²)"
+          },
+          {
+            "symbol": "T_j",
+            "name": "Temperatur des Übergangs",
+            "value": "300 K"
+          },
+          {
+            "symbol": "\\Phi_B",
+            "name": "Barrierenhöhe (Schottky)",
+            "constant": "PhiB_Si",
+            "value": "0,700 V"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" },
+          { "symbol": "U", "name": "Spannung am Übergang", "value": "175 mV" },
+          {
+            "symbol": "j_p",
+            "name": "Löcherstrom ins n-Gebiet",
+            "value": "7,77·10⁻⁸ A/cm²"
+          },
+          {
+            "symbol": "j_{RLZ}",
+            "name": "Strom der RLZ (Generation, Rekombination)",
+            "value": "2,74·10⁻⁷ A/cm²"
+          },
+          { "symbol": "j_{BR}", "name": "Durchbruchstrom", "value": "0 A/cm²" },
+          { "symbol": "j_{ph}", "name": "Photostrom", "value": "−0,0149 A/cm²" }
+        ]
+      }
+    },
+    {
+      "name": "jEsum, bipolar: type npn",
+      "given": {
+        "formula": "jEsum",
+        "quantity": "jE",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jC": 6.39348719278283, "jB": 0.0582630535466536 },
+        "result": 6.45175024632949
+      },
+      "expected": {
+        "latex": "j_E = j_C + j_B",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_E &= 6{,}39\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (0{,}0583\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "6,45 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "6,39 A/cm²"
+          },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "0,0583 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jBdiff, bipolar: type npn",
+      "given": {
+        "formula": "jBdiff",
+        "quantity": "jB",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jE": 6.45175024632949, "jC": 6.39348719278283 },
+        "result": 0.0582630535466536
+      },
+      "expected": {
+        "latex": "j_B = j_E - j_C",
+        "digits": 6,
+        "filled": "\\begin{aligned}j_B &= 6{,}45175\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (6{,}39349\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "0,0583 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "6,45 A/cm²"
+          },
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "6,39 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jCgain, bipolar: type npn",
+      "given": {
+        "formula": "jCgain",
+        "quantity": "jC",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "B": 109.734845731409, "jB": 0.0582630535466536 },
+        "result": 6.39348719278283
+      },
+      "expected": {
+        "latex": "j_C = B\\,j_B",
+        "digits": 3,
+        "filled": "j_C = 110 \\cdot (0{,}0583\\,\\mathrm{A/cm^{2}})",
+        "result": "6,39 A/cm²",
+        "legend": [
+          { "symbol": "B", "name": "Stromverstärkung", "value": "110" },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "0,0583 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "B, bipolar: type npn",
+      "given": {
+        "formula": "B",
+        "quantity": "B",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jC": 6.39348719278283, "jB": 0.0582630535466536 },
+        "result": 109.734845731409
+      },
+      "expected": {
+        "latex": "B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}",
+        "digits": 3,
+        "filled": "B = \\frac{6{,}39\\,\\mathrm{A/cm^{2}}}{0{,}0583\\,\\mathrm{A/cm^{2}}}",
+        "result": "110",
+        "legend": [
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "6,39 A/cm²"
+          },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "0,0583 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gamma, bipolar: type npn",
+      "given": {
+        "formula": "gamma",
+        "quantity": "gamma",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jnE": 6.3950921186833, "jE": 6.45175024632949 },
+        "result": 0.991218177163876
+      },
+      "expected": {
+        "latex": "\\gamma = \\frac{j_{nE}}{j_E}",
+        "digits": 3,
+        "filled": "\\gamma = \\frac{6{,}4\\,\\mathrm{A/cm^{2}}}{6{,}45\\,\\mathrm{A/cm^{2}}}",
+        "result": "0,991",
+        "legend": [
+          {
+            "symbol": "j_{nE}",
+            "name": "Elektronenstrom am Emitter",
+            "value": "6,40 A/cm²"
+          },
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "6,45 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "alphaT, bipolar: type npn",
+      "given": {
+        "formula": "alphaT",
+        "quantity": "alphaT",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jnC": 6.39348309234829, "jnE": 6.3950921186833 },
+        "result": 0.999748396691533
+      },
+      "expected": {
+        "latex": "\\alpha_T = \\frac{j_{nC}}{j_{nE}} \\approx \\frac{1}{\\cosh(w_B/L_n)}",
+        "digits": 3,
+        "filled": "\\alpha_T = \\frac{6{,}39\\,\\mathrm{A/cm^{2}}}{6{,}4\\,\\mathrm{A/cm^{2}}}",
+        "result": "1,00",
+        "legend": [
+          {
+            "symbol": "j_{nC}",
+            "name": "Elektronenstrom am Kollektor",
+            "value": "6,39 A/cm²"
+          },
+          {
+            "symbol": "j_{nE}",
+            "name": "Elektronenstrom am Emitter",
+            "value": "6,40 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wB, bipolar: type npn",
+      "given": {
+        "formula": "wB",
+        "quantity": "wB",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "WB": 0.0001,
+          "bBE": 0.00000605364122568548,
+          "bBC": 0.00000440803376893444
+        },
+        "result": 0.0000895383250053801
+      },
+      "expected": {
+        "latex": "w_B = W_B - w_{BE,B} - w_{BC,B}",
+        "digits": 3,
+        "filled": "\\begin{aligned}w_B &= 1\\,\\mathrm{\\mu m} \\\\ &\\quad - 60{,}5\\,\\mathrm{nm} \\\\ &\\quad - 44{,}1\\,\\mathrm{nm}\\end{aligned}",
+        "result": "895 nm",
+        "legend": [
+          { "symbol": "W_B", "name": "Weite der Basis", "value": "1,00 µm" },
+          {
+            "symbol": "w_{BE,B}",
+            "name": "Anteil der BE-RLZ in der Basis",
+            "value": "60,5 nm"
+          },
+          {
+            "symbol": "w_{BC,B}",
+            "name": "Anteil der BC-RLZ in der Basis",
+            "value": "44,1 nm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LB, bipolar: type npn",
+      "given": {
+        "formula": "LB",
+        "quantity": "Ln",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "DB": 19.1144482362981, "tauBase": 8.33333333333333e-7 },
+        "result": 0.00399107840859858
+      },
+      "expected": {
+        "latex": "L_n = \\sqrt{D_n\\,\\tau_n}",
+        "digits": 3,
+        "filled": "L_n = \\sqrt{19{,}1\\,\\mathrm{cm^{2}/s} \\cdot 833\\,\\mathrm{ns}}",
+        "result": "39,9 µm",
+        "legend": [
+          {
+            "symbol": "D_n",
+            "name": "Diffusionskonstante in der Basis",
+            "value": "19,1 cm²/s"
+          },
+          {
+            "symbol": "\\tau_n",
+            "name": "Lebensdauer in der Basis",
+            "value": "833 ns"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jBdiff, bipolar: type npn, UBE 0.65, UCE 0",
+      "given": {
+        "formula": "jBdiff",
+        "quantity": "jB",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jE": 1.41639314420132, "jC": -3.88405377536072 },
+        "result": 5.30044691956203
+      },
+      "expected": {
+        "latex": "j_B = j_E - j_C",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_B &= 1{,}42\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-3{,}88\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "5,30 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "1,42 A/cm²"
+          },
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "−3,88 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jCdiff, bipolar: type npn, UBE 0.65, UCE 0",
+      "given": {
+        "formula": "jCdiff",
+        "quantity": "jC",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jE": 1.41639314420132, "jB": 5.30044691956203 },
+        "result": -3.88405377536072
+      },
+      "expected": {
+        "latex": "j_C = j_E - j_B",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_C &= 1{,}42\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (5{,}3\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "−3,88 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "1,42 A/cm²"
+          },
+          { "symbol": "j_B", "name": "Basisstromdichte", "value": "5,30 A/cm²" }
+        ]
+      }
+    },
+    {
+      "name": "jEparts, bipolar: type npn, UBE 0",
+      "given": {
+        "formula": "jEparts",
+        "quantity": "jE",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "jnE": 8.17210741584246e-11, "jpE": 0, "jRLZ": 0 },
+        "result": 8.17210741584246e-11
+      },
+      "expected": {
+        "latex": "j_E = j_{nE} + j_{pE} + j_{RLZ}",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_E &= 8{,}17 \\cdot 10^{-11}\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "8,17·10⁻¹¹ A/cm²",
+        "legend": [
+          {
+            "symbol": "j_{nE}",
+            "name": "Elektronenstrom am Emitter",
+            "value": "8,17·10⁻¹¹ A/cm²"
+          },
+          {
+            "symbol": "j_{pE}",
+            "name": "Löcherstrom am Emitter",
+            "value": "0 A/cm²"
+          },
+          {
+            "symbol": "j_{RLZ}",
+            "name": "Strom der RLZ (Generation, Rekombination)",
+            "value": "0 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jEsum mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "jEsum",
+        "quantity": "jE",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jC": -3.10945071965186, "jB": -0.0721418501876879 },
+        "result": -3.18159256983954
+      },
+      "expected": {
+        "latex": "j_E = j_C + j_B",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_E &= -3{,}11\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (-0{,}0721\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "−3,18 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "−3,11 A/cm²"
+          },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "−0,0721 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jBdiff mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "jBdiff",
+        "quantity": "jB",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jE": -3.18159256983954, "jC": -3.10945071965186 },
+        "result": -0.0721418501876879
+      },
+      "expected": {
+        "latex": "j_B = j_E - j_C",
+        "digits": 5,
+        "filled": "\\begin{aligned}j_B &= -3{,}1816\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-3{,}1095\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "−0,0721 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "−3,18 A/cm²"
+          },
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "−3,11 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jCgain mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "jCgain",
+        "quantity": "jC",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "B": 43.1018987115266, "jB": -0.0721418501876879 },
+        "result": -3.10945071965186
+      },
+      "expected": {
+        "latex": "j_C = B\\,j_B",
+        "digits": 3,
+        "filled": "j_C = 43{,}1 \\cdot (-0{,}0721\\,\\mathrm{A/cm^{2}})",
+        "result": "−3,11 A/cm²",
+        "legend": [
+          { "symbol": "B", "name": "Stromverstärkung", "value": "43,1" },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "−0,0721 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "B mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "B",
+        "quantity": "B",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jC": -3.10945071965186, "jB": -0.0721418501876879 },
+        "result": 43.1018987115266
+      },
+      "expected": {
+        "latex": "B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}",
+        "digits": 3,
+        "filled": "B = \\frac{-3{,}11\\,\\mathrm{A/cm^{2}}}{-0{,}0721\\,\\mathrm{A/cm^{2}}}",
+        "result": "43,1",
+        "legend": [
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "−3,11 A/cm²"
+          },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "−0,0721 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gamma mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "gamma",
+        "quantity": "gamma",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jnE": -3.11105758615574, "jE": -3.18159256983954 },
+        "result": 0.977830290291582
+      },
+      "expected": {
+        "latex": "\\gamma = \\frac{j_{pE}}{j_E}",
+        "digits": 3,
+        "filled": "\\gamma = \\frac{-3{,}11\\,\\mathrm{A/cm^{2}}}{-3{,}18\\,\\mathrm{A/cm^{2}}}",
+        "result": "0,978",
+        "legend": [
+          {
+            "symbol": "j_{pE}",
+            "name": "Löcherstrom am Emitter",
+            "value": "−3,11 A/cm²"
+          },
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "−3,18 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "alphaT mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "alphaT",
+        "quantity": "alphaT",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jnC": -3.10944863107652, "jnE": -3.11105758615574 },
+        "result": 0.999482826969717
+      },
+      "expected": {
+        "latex": "\\alpha_T = \\frac{j_{pC}}{j_{pE}} \\approx \\frac{1}{\\cosh(w_B/L_p)}",
+        "digits": 3,
+        "filled": "\\alpha_T = \\frac{-3{,}11\\,\\mathrm{A/cm^{2}}}{-3{,}11\\,\\mathrm{A/cm^{2}}}",
+        "result": "0,999",
+        "legend": [
+          {
+            "symbol": "j_{pC}",
+            "name": "Löcherstrom am Kollektor",
+            "value": "−3,11 A/cm²"
+          },
+          {
+            "symbol": "j_{pE}",
+            "name": "Löcherstrom am Emitter",
+            "value": "−3,11 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wB mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "wB",
+        "quantity": "wB",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "WB": 0.0001,
+          "bBE": 0.00000605364122568548,
+          "bBC": 0.00000440803376893444
+        },
+        "result": 0.0000895383250053801
+      },
+      "expected": {
+        "latex": "w_B = W_B - w_{BE,B} - w_{BC,B}",
+        "digits": 3,
+        "filled": "\\begin{aligned}w_B &= 1\\,\\mathrm{\\mu m} \\\\ &\\quad - 60{,}5\\,\\mathrm{nm} \\\\ &\\quad - 44{,}1\\,\\mathrm{nm}\\end{aligned}",
+        "result": "895 nm",
+        "legend": [
+          { "symbol": "W_B", "name": "Weite der Basis", "value": "1,00 µm" },
+          {
+            "symbol": "w_{BE,B}",
+            "name": "Anteil der BE-RLZ in der Basis",
+            "value": "60,5 nm"
+          },
+          {
+            "symbol": "w_{BC,B}",
+            "name": "Anteil der BC-RLZ in der Basis",
+            "value": "44,1 nm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LB mirrored, bipolar: type pnp",
+      "given": {
+        "formula": "LB",
+        "quantity": "Ln",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "DB": 9.29706996843872, "tauBase": 8.33333333333333e-7 },
+        "result": 0.00278344360586527
+      },
+      "expected": {
+        "latex": "L_p = \\sqrt{D_p\\,\\tau_p}",
+        "digits": 3,
+        "filled": "L_p = \\sqrt{9{,}3\\,\\mathrm{cm^{2}/s} \\cdot 833\\,\\mathrm{ns}}",
+        "result": "27,8 µm",
+        "legend": [
+          {
+            "symbol": "D_p",
+            "name": "Diffusionskonstante in der Basis",
+            "value": "9,30 cm²/s"
+          },
+          {
+            "symbol": "\\tau_p",
+            "name": "Lebensdauer in der Basis",
+            "value": "833 ns"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jCdiff mirrored, bipolar: type pnp, UBE 0.65, UCE 0",
+      "given": {
+        "formula": "jCdiff",
+        "quantity": "jC",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jE": -2.00266503012412, "jB": -8.00983849978352 },
+        "result": 6.0071734696594
+      },
+      "expected": {
+        "latex": "j_C = j_E - j_B",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_C &= -2\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-8{,}01\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "6,01 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "−2,00 A/cm²"
+          },
+          {
+            "symbol": "j_B",
+            "name": "Basisstromdichte",
+            "value": "−8,01 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jEparts mirrored, bipolar: type pnp, UBE 0",
+      "given": {
+        "formula": "jEparts",
+        "quantity": "jE",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jnE": -3.97451643891176e-11, "jpE": 0, "jRLZ": 0 },
+        "result": -3.97451643891176e-11
+      },
+      "expected": {
+        "latex": "j_E = j_{pE} + j_{nE} + j_{RLZ}",
+        "digits": 3,
+        "filled": "\\begin{aligned}j_E &= -3{,}97 \\cdot 10^{-11}\\,\\mathrm{A/cm^{2}} \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}}) \\\\ &\\quad + (0\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "−3,97·10⁻¹¹ A/cm²",
+        "legend": [
+          {
+            "symbol": "j_{pE}",
+            "name": "Löcherstrom am Emitter",
+            "value": "−3,97·10⁻¹¹ A/cm²"
+          },
+          {
+            "symbol": "j_{nE}",
+            "name": "Elektronenstrom am Emitter",
+            "value": "0 A/cm²"
+          },
+          {
+            "symbol": "j_{RLZ}",
+            "name": "Strom der RLZ (Generation, Rekombination)",
+            "value": "0 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jBdiff mirrored, bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4",
+      "given": {
+        "formula": "jBdiff",
+        "quantity": "jB",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "jE": -362.061276918532, "jC": -361.98619391811 },
+        "result": -0.0750830004222764
+      },
+      "expected": {
+        "latex": "j_B = j_E - j_C",
+        "digits": 7,
+        "filled": "\\begin{aligned}j_B &= -362{,}0613\\,\\mathrm{A/cm^{2}} \\\\ &\\quad - (-361{,}9862\\,\\mathrm{A/cm^{2}})\\end{aligned}",
+        "result": "−0,0751 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_E",
+            "name": "Emitterstromdichte",
+            "value": "−362 A/cm²"
+          },
+          {
+            "symbol": "j_C",
+            "name": "Kollektorstromdichte",
+            "value": "−362 A/cm²"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ID, mosfet: type nfet",
+      "given": {
+        "formula": "ID",
+        "quantity": "ID",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "K": 0.0000265629,
+          "a": 0.64913954501269,
+          "UDS": 1,
+          "lambdaM": 0.005,
+          "IBD": -1.57592528781908e-20,
+          "m": 1.34674674024461,
+          "UT": 0.0258499681659863
+        },
+        "result": 0.00000562465385537024
+      },
+      "expected": {
+        "latex": "\\begin{aligned}I_D ={}& \\frac K2\\bigl[F(U_{GS}-U_{th})^2 \\\\ &-F(U_{GS}-U_{th}-U_{DS})^2\\bigr] \\\\ &\\cdot (1+\\lambda U_{DS})-I_{BD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+        "digits": 5,
+        "filled": "\\begin{aligned}I_D ={}& \\frac{2{,}6563 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(649{,}14\\,\\mathrm{mV})^2 \\\\ &- F(649{,}14\\,\\mathrm{mV} \\\\ &\\quad - (1\\,\\mathrm{V}))^2\\bigr] \\\\ &\\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot 1\\,\\mathrm{V}) \\\\ &- (-1{,}5759 \\cdot 10^{-8}\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}",
+        "result": "5,62 µA",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "U_{GS}-U_{th}",
+            "name": "Gatespannung über der Schwelle",
+            "value": "649 mV"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "1,00 V"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "I_{BD}",
+            "name": "Strom der Substratdiode",
+            "value": "−1,58·10⁻⁸ pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,35"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "Uth, mosfet: type nfet",
+      "given": {
+        "formula": "Uth",
+        "quantity": "Uth",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Ut0": 0.35086045498731,
+          "gammaBody": 0.138343733466132,
+          "phib300": 0.406171194385827,
+          "UBS": 0,
+          "sigmaD": 3.72007597602084e-45,
+          "UDS": 1,
+          "cT": -0.002,
+          "T": 300
+        },
+        "result": 0.35086045498731
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_{th} &= 351\\,\\mathrm{mV} \\\\ &\\quad + 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} - (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 1\\,\\mathrm{V} \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "351 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "351 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,138 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "406 mV"
+          },
+          {
+            "symbol": "U_{BS}",
+            "name": "Substrat-Source-Spannung",
+            "value": "0 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "1,00 V"
+          },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "300 K" }
+        ]
+      }
+    },
+    {
+      "name": "UDSsat, mosfet: type nfet",
+      "given": {
+        "formula": "UDSsat",
+        "quantity": "UDSsat",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "UGS": 1, "Uth": 0.35086045498731 },
+        "result": 0.64913954501269
+      },
+      "expected": {
+        "latex": "U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_{DSsat} &= \\max(1\\,\\mathrm{V} \\\\ &\\quad - (351\\,\\mathrm{mV}),\\,0)\\end{aligned}",
+        "result": "649 mV",
+        "legend": [
+          {
+            "symbol": "U_{GS}",
+            "name": "Gate-Source-Spannung",
+            "value": "1,00 V"
+          },
+          { "symbol": "U_{th}", "name": "Schwellspannung", "value": "351 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmSat, mosfet: type nfet",
+      "given": {
+        "formula": "gmSat",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "K": 0.0000265629,
+          "a": 0.64913954501269,
+          "lambdaM": 0.005,
+          "UDS": 1
+        },
+        "result": 0.0000173291203229258
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx 2{,}66 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot 649\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |1\\,\\mathrm{V}|)\\end{aligned}",
+        "result": "17,3 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "U_{GS}-U_{th}",
+            "name": "Gatespannung über der Schwelle",
+            "value": "649 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "1,00 V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jG, mosfet: type nfet",
+      "given": {
+        "formula": "jG",
+        "quantity": "jG",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "jG0": 0.1,
+          "Uox": 0.604429823090441,
+          "UG0": 1,
+          "dox0": 2.6e-7,
+          "dox": 2.6e-7,
+          "ddox": 2e-8
+        },
+        "result": 0.0365335411041142
+      },
+      "expected": {
+        "latex": "|j_G| = j_{G,0}\\left(\\frac{U_{ox}}{U_{ox,0}}\\right)^2 \\cdot 10^{(d_{ox,0}-d_{ox})/\\Delta d_{ox}}",
+        "digits": 5,
+        "filled": "\\begin{aligned}|j_G| &= 0{,}1\\,\\mathrm{A/cm^{2}} \\\\ &\\quad \\cdot \\left(\\frac{604{,}43\\,\\mathrm{mV}}{1\\,\\mathrm{V}}\\right)^2 \\\\ &\\quad \\cdot 10^{(2{,}6\\,\\mathrm{nm} - 2{,}6\\,\\mathrm{nm})/0{,}2\\,\\mathrm{nm}}\\end{aligned}",
+        "result": "0,0365 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_{G,0}",
+            "name": "Gatestrom bei d_ox,0",
+            "constant": "jG0",
+            "value": "0,100 A/cm²"
+          },
+          {
+            "symbol": "U_{ox}",
+            "name": "Spannung über dem Oxid",
+            "value": "604 mV"
+          },
+          {
+            "symbol": "U_{ox,0}",
+            "name": "Bezugsspannung des Gatestroms",
+            "constant": "UG0",
+            "value": "1,00 V"
+          },
+          {
+            "symbol": "d_{ox,0}",
+            "name": "Bezugsdicke des Gatestroms",
+            "constant": "dox0",
+            "value": "2,60 nm"
+          },
+          { "symbol": "d_{ox}", "name": "Oxiddicke", "value": "2,60 nm" },
+          {
+            "symbol": "\\Delta d_{ox}",
+            "name": "Dicke je Dekade des Gatestroms",
+            "constant": "ddox",
+            "value": "0,200 nm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Eox, mosfet: type nfet",
+      "given": {
+        "formula": "Eox",
+        "quantity": "Eox",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "Uox": 0.604429823090441, "dox": 2.6e-7 },
+        "result": 2324730.08880939
+      },
+      "expected": {
+        "latex": "|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}",
+        "digits": 3,
+        "filled": "|E_{ox}| = \\frac{|604\\,\\mathrm{mV}|}{2{,}6\\,\\mathrm{nm}}",
+        "result": "2,32 MV/cm",
+        "legend": [
+          {
+            "symbol": "U_{ox}",
+            "name": "Spannung über dem Oxid",
+            "value": "604 mV"
+          },
+          { "symbol": "d_{ox}", "name": "Oxiddicke", "value": "2,60 nm" }
+        ]
+      }
+    },
+    {
+      "name": "gmNear, mosfet: type nfet, UGS 0.35",
+      "given": {
+        "formula": "gmNear",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "K": 0.0000265629,
+          "a": -0.000860454987310355,
+          "UDS": 1,
+          "lambdaM": 0.005,
+          "m": 1.34674674024461,
+          "UT": 0.0258499681659863
+        },
+        "result": 6.35077616798043e-7
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &= K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{GS}-U_{th} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}g_m &= 2{,}656 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-860{,}5\\,\\mathrm{\\mu V}) \\cdot F'(-860{,}5\\,\\mathrm{\\mu V}) \\\\ &\\quad - F(-860{,}5\\,\\mathrm{\\mu V} - |1\\,\\mathrm{V}|) \\\\ &\\quad \\cdot F'(-860{,}5\\,\\mathrm{\\mu V} - |1\\,\\mathrm{V}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |1\\,\\mathrm{V}|) \\\\ F(u) &= 2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}",
+        "result": "0,635 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "U_{GS}-U_{th}",
+            "name": "Gatespannung über der Schwelle",
+            "value": "−860 µV"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "1,00 V"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,35"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmSub, mosfet: type nfet, UGS -0.5",
+      "given": {
+        "formula": "gmSub",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Ich": 1.57228260862645e-18,
+          "m": 1.34674674024461,
+          "UT": 0.0258499681659863
+        },
+        "result": 4.52280109321305e-17
+      },
+      "expected": {
+        "latex": "g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}",
+        "digits": 3,
+        "filled": "g_m \\approx \\frac{|1{,}57 \\cdot 10^{-6}\\,\\mathrm{pA}|}{1{,}35 \\cdot 25{,}8\\,\\mathrm{mV}}",
+        "result": "4,52·10⁻¹¹ µS",
+        "legend": [
+          {
+            "symbol": "I_K",
+            "name": "Kanalstrom (ohne Substratdiode)",
+            "value": "1,57·10⁻⁶ pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,35"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmTri, mosfet: type nfet, UDS 0.1, T 350",
+      "given": {
+        "formula": "gmTri",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "K": 0.0000210792571956414, "UDS": 0.1, "lambdaM": 0.005 },
+        "result": 0.00000211163844223931
+      },
+      "expected": {
+        "latex": "g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx 2{,}11 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot |100\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |100\\,\\mathrm{mV}|)\\end{aligned}",
+        "result": "2,11 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,11·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "100 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IDrev, mosfet: type nfet, UDS -0.4",
+      "given": {
+        "formula": "IDrev",
+        "quantity": "ID",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "K": 0.0000265629,
+          "aRev": 1.08499291042757,
+          "UDS": -0.4,
+          "lambdaM": 0.005,
+          "IBD": 8.27499819201878e-14,
+          "m": 1.37772103184836,
+          "UT": 0.0258499681659863
+        },
+        "result": -0.00000942191175837174
+      },
+      "expected": {
+        "latex": "\\begin{aligned}I_D ={}& {-}\\frac K2\\bigl[F(a)^2 \\\\ &-F(a+U_{DS})^2\\bigr] \\\\ &\\cdot (1-\\lambda U_{DS})-I_{BD} \\\\ a ={}& U_{GD}-U_{th}(U_{BD},U_{SD}) \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+        "digits": 5,
+        "filled": "\\begin{aligned}I_D ={}& {-}\\frac{2{,}6563 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(1{,}085\\,\\mathrm{V})^2 \\\\ &- F(1{,}085\\,\\mathrm{V} \\\\ &\\quad + (-400\\,\\mathrm{mV}))^2\\bigr] \\\\ &\\cdot (1 - 0{,}005\\,\\mathrm{1/V} \\cdot (-400\\,\\mathrm{mV})) \\\\ &- (0{,}08275\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}",
+        "result": "−9,42 µA",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "1,08 V"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−400 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "I_{BD}",
+            "name": "Strom der Substratdiode",
+            "value": "0,0827 pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,38"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "Uth0, mosfet: type nfet, UDS -0.4",
+      "given": {
+        "formula": "Uth0",
+        "quantity": "Uth",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Ut0": 0.35086045498731,
+          "gammaBody": 0.138343733466132,
+          "phib300": 0.406171194385827,
+          "UBS": 0,
+          "sigmaD": 3.72007597602084e-45,
+          "cT": -0.002,
+          "T": 300
+        },
+        "result": 0.35086045498731
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_{th} &= 351\\,\\mathrm{mV} \\\\ &\\quad + 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} - (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "351 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "351 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,138 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "406 mV"
+          },
+          {
+            "symbol": "U_{BS}",
+            "name": "Substrat-Source-Spannung",
+            "value": "0 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "300 K" }
+        ]
+      }
+    },
+    {
+      "name": "UDSsatRev, mosfet: type nfet, UDS -0.4",
+      "given": {
+        "formula": "UDSsatRev",
+        "quantity": "UDSsat",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "aRev": 1.08499291042757 },
+        "result": 1.08499291042757
+      },
+      "expected": {
+        "latex": "U_{DSsat} = \\max(a,\\,0)",
+        "digits": 3,
+        "filled": "U_{DSsat} = \\max(1{,}08\\,\\mathrm{V},\\,0)",
+        "result": "1,08 V",
+        "legend": [
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "1,08 V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmTriRev, mosfet: type nfet, UDS -0.4",
+      "given": {
+        "formula": "gmTriRev",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": { "K": 0.0000265629, "UDS": -0.4, "lambdaM": 0.005 },
+        "result": -0.0000106474909224592
+      },
+      "expected": {
+        "latex": "g_m \\approx -K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx -2{,}66 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot |-400\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-400\\,\\mathrm{mV}|)\\end{aligned}",
+        "result": "−10,6 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−400 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmNearRev, mosfet: type nfet, UDS -0.4, UGS -0.1",
+      "given": {
+        "formula": "gmNearRev",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "K": 0.0000265629,
+          "aRev": -0.015007089572431,
+          "UDS": -0.4,
+          "lambdaM": 0.005,
+          "m": 1.37772103184836,
+          "UT": 0.0258499681659863
+        },
+        "result": -5.03844383635686e-7
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &= -K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{GD}-U_{th}(U_{BD},U_{SD}) \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}g_m &= -2{,}656 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-15{,}01\\,\\mathrm{mV}) \\cdot F'(-15{,}01\\,\\mathrm{mV}) \\\\ &\\quad - F(-15{,}01\\,\\mathrm{mV} - |-400\\,\\mathrm{mV}|) \\\\ &\\quad \\cdot F'(-15{,}01\\,\\mathrm{mV} - |-400\\,\\mathrm{mV}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-400\\,\\mathrm{mV}|) \\\\ F(u) &= 2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}",
+        "result": "−0,504 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "−15,0 mV"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−400 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,38"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmSatRev, mosfet: type nfet, UDS -0.9, UGS 0.2",
+      "given": {
+        "formula": "gmSatRev",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "K": 0.0000265629,
+          "aRev": 0.473373565103072,
+          "lambdaM": 0.005,
+          "UDS": -0.599996189250669
+        },
+        "result": -0.0000125477864918252
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx -2{,}66 \\cdot 10^{-5}\\,\\mathrm{A/V^{2}} \\cdot 473\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-600\\,\\mathrm{mV}|)\\end{aligned}",
+        "result": "−12,5 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "2,66·10⁻⁵ A/V²"
+          },
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "473 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−600 mV"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmSubRev, mosfet: type nfet, UDS -0.4, UGS -0.5",
+      "given": {
+        "formula": "gmSubRev",
+        "quantity": "gm",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Ich": -5.85246243505968e-13,
+          "m": 1.37772103184836,
+          "UT": 0.0258499681659863
+        },
+        "result": -1.64318583425131e-11
+      },
+      "expected": {
+        "latex": "g_m \\approx -\\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}",
+        "digits": 3,
+        "filled": "g_m \\approx -\\frac{|-0{,}585\\,\\mathrm{pA}|}{1{,}38 \\cdot 25{,}8\\,\\mathrm{mV}}",
+        "result": "−1,64·10⁻⁵ µS",
+        "legend": [
+          {
+            "symbol": "I_K",
+            "name": "Kanalstrom (ohne Substratdiode)",
+            "value": "−0,585 pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,38"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "UthMin0, mosfet: type nfet, NA 1e15, UBS 0.495, UDS -0.05",
+      "given": {
+        "formula": "UthMin0",
+        "quantity": "Uth",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Ut0": 0.11761132999881,
+          "gammaBody": 0.0138343733466133,
+          "phib300": 0.287127691684901,
+          "Umin": 0.1,
+          "sigmaD": 3.72007597602084e-45,
+          "cT": -0.002,
+          "T": 300
+        },
+        "result": 0.111502504662544
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}U_{th} &= 117{,}6\\,\\mathrm{mV} \\\\ &\\quad + 0{,}01383\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 287{,}1\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "112 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "118 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,0138 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "287 mV"
+          },
+          {
+            "symbol": "U_{min}",
+            "name": "Kleinste Spannung unter einer Wurzel",
+            "constant": "Umin",
+            "value": "0,100 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "300 K" }
+        ]
+      }
+    },
+    {
+      "name": "UthMin, mosfet: type nfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495",
+      "given": {
+        "formula": "UthMin",
+        "quantity": "Uth",
+        "mirrored": false,
+        "material": "Si",
+        "numbers": {
+          "Ut0": 0.142342361443794,
+          "gammaBody": 0.07375811089045,
+          "phib300": 0.292267980051334,
+          "Umin": 0.1,
+          "sigmaD": 3.72007597602084e-45,
+          "UDS": 2.2,
+          "cT": -0.002,
+          "T": 309.7
+        },
+        "result": 0.0898749962055136
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}U_{th} &= 142{,}3\\,\\mathrm{mV} \\\\ &\\quad + 0{,}07376\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 292{,}3\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 2{,}2\\,\\mathrm{V} \\\\ &\\quad + (-2\\,\\mathrm{mV/K}) \\cdot (309{,}7\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "89,9 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "142 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,0738 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "292 mV"
+          },
+          {
+            "symbol": "U_{min}",
+            "name": "Kleinste Spannung unter einer Wurzel",
+            "constant": "Umin",
+            "value": "0,100 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "2,20 V"
+          },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "310 K" }
+        ]
+      }
+    },
+    {
+      "name": "IDP mirrored, mosfet: type pfet",
+      "given": {
+        "formula": "IDP",
+        "quantity": "ID",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.000009297015,
+          "a": 0.64913954501269,
+          "UDS": -1,
+          "lambdaM": 0.005,
+          "IBD": 1.09907616854906e-20,
+          "m": 1.34674674024461,
+          "UT": 0.0258499681659863
+        },
+        "result": -0.00000196862884937959
+      },
+      "expected": {
+        "latex": "\\begin{aligned}I_D ={}& {-}\\frac K2\\bigl[F(U_{th}-U_{GS})^2 \\\\ &-F(U_{th}-U_{GS}+U_{DS})^2\\bigr] \\\\ &\\cdot (1-\\lambda U_{DS})-I_{BD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+        "digits": 5,
+        "filled": "\\begin{aligned}I_D ={}& {-}\\frac{9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(649{,}14\\,\\mathrm{mV})^2 \\\\ &- F(649{,}14\\,\\mathrm{mV} \\\\ &\\quad + (-1\\,\\mathrm{V}))^2\\bigr] \\\\ &\\cdot (1 - 0{,}005\\,\\mathrm{1/V} \\cdot (-1\\,\\mathrm{V})) \\\\ &- (1{,}0991 \\cdot 10^{-8}\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3467 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}",
+        "result": "−1,97 µA",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "U_{th}-U_{GS}",
+            "name": "Gatespannung über der Schwelle",
+            "value": "649 mV"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−1,00 V"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "I_{BD}",
+            "name": "Strom der Substratdiode",
+            "value": "1,1·10⁻⁸ pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,35"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "UthP mirrored, mosfet: type pfet",
+      "given": {
+        "formula": "UthP",
+        "quantity": "Uth",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "Ut0": -0.35086045498731,
+          "gammaBody": 0.138343733466132,
+          "phib300": 0.406171194385827,
+          "UBS": 0,
+          "sigmaD": 3.72007597602084e-45,
+          "UDS": -1,
+          "cT": -0.002,
+          "T": 300
+        },
+        "result": -0.35086045498731
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_{th} &= -351\\,\\mathrm{mV} \\\\ &\\quad - 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} + (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot (-1\\,\\mathrm{V}) \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "−351 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "−351 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,138 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "406 mV"
+          },
+          {
+            "symbol": "U_{BS}",
+            "name": "Substrat-Source-Spannung",
+            "value": "0 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−1,00 V"
+          },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "300 K" }
+        ]
+      }
+    },
+    {
+      "name": "UDSsatP mirrored, mosfet: type pfet",
+      "given": {
+        "formula": "UDSsatP",
+        "quantity": "UDSsat",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "UGS": -1, "Uth": -0.35086045498731 },
+        "result": -0.64913954501269
+      },
+      "expected": {
+        "latex": "U_{DSsat} = \\min(U_{GS}-U_{th},\\,0)",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_{DSsat} &= \\min(-1\\,\\mathrm{V} \\\\ &\\quad - (-351\\,\\mathrm{mV}),\\,0)\\end{aligned}",
+        "result": "−649 mV",
+        "legend": [
+          {
+            "symbol": "U_{GS}",
+            "name": "Gate-Source-Spannung",
+            "value": "−1,00 V"
+          },
+          { "symbol": "U_{th}", "name": "Schwellspannung", "value": "−351 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmSat mirrored, mosfet: type pfet",
+      "given": {
+        "formula": "gmSat",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.000009297015,
+          "a": 0.64913954501269,
+          "lambdaM": 0.005,
+          "UDS": -1
+        },
+        "result": 0.00000606519211302191
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx 9{,}3 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot 649\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-1\\,\\mathrm{V}|)\\end{aligned}",
+        "result": "6,07 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "U_{th}-U_{GS}",
+            "name": "Gatespannung über der Schwelle",
+            "value": "649 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−1,00 V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jG mirrored, mosfet: type pfet",
+      "given": {
+        "formula": "jG",
+        "quantity": "jG",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "jG0": 0.1,
+          "Uox": -0.604429823090441,
+          "UG0": 1,
+          "dox0": 2.6e-7,
+          "dox": 2.6e-7,
+          "ddox": 2e-8
+        },
+        "result": 0.0365335411041142
+      },
+      "expected": {
+        "latex": "|j_G| = j_{G,0}\\left(\\frac{U_{ox}}{U_{ox,0}}\\right)^2 \\cdot 10^{(d_{ox,0}-d_{ox})/\\Delta d_{ox}}",
+        "digits": 5,
+        "filled": "\\begin{aligned}|j_G| &= 0{,}1\\,\\mathrm{A/cm^{2}} \\\\ &\\quad \\cdot \\left(\\frac{-604{,}43\\,\\mathrm{mV}}{1\\,\\mathrm{V}}\\right)^2 \\\\ &\\quad \\cdot 10^{(2{,}6\\,\\mathrm{nm} - 2{,}6\\,\\mathrm{nm})/0{,}2\\,\\mathrm{nm}}\\end{aligned}",
+        "result": "0,0365 A/cm²",
+        "legend": [
+          {
+            "symbol": "j_{G,0}",
+            "name": "Gatestrom bei d_ox,0",
+            "constant": "jG0",
+            "value": "0,100 A/cm²"
+          },
+          {
+            "symbol": "U_{ox}",
+            "name": "Spannung über dem Oxid",
+            "value": "−604 mV"
+          },
+          {
+            "symbol": "U_{ox,0}",
+            "name": "Bezugsspannung des Gatestroms",
+            "constant": "UG0",
+            "value": "1,00 V"
+          },
+          {
+            "symbol": "d_{ox,0}",
+            "name": "Bezugsdicke des Gatestroms",
+            "constant": "dox0",
+            "value": "2,60 nm"
+          },
+          { "symbol": "d_{ox}", "name": "Oxiddicke", "value": "2,60 nm" },
+          {
+            "symbol": "\\Delta d_{ox}",
+            "name": "Dicke je Dekade des Gatestroms",
+            "constant": "ddox",
+            "value": "0,200 nm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Eox mirrored, mosfet: type pfet",
+      "given": {
+        "formula": "Eox",
+        "quantity": "Eox",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "Uox": -0.604429823090441, "dox": 2.6e-7 },
+        "result": 2324730.08880939
+      },
+      "expected": {
+        "latex": "|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}",
+        "digits": 3,
+        "filled": "|E_{ox}| = \\frac{|-604\\,\\mathrm{mV}|}{2{,}6\\,\\mathrm{nm}}",
+        "result": "2,32 MV/cm",
+        "legend": [
+          {
+            "symbol": "U_{ox}",
+            "name": "Spannung über dem Oxid",
+            "value": "−604 mV"
+          },
+          { "symbol": "d_{ox}", "name": "Oxiddicke", "value": "2,60 nm" }
+        ]
+      }
+    },
+    {
+      "name": "gmNear mirrored, mosfet: type pfet, UGS 0.35",
+      "given": {
+        "formula": "gmNear",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.000009297015,
+          "a": -0.000860454987310355,
+          "UDS": -1,
+          "lambdaM": 0.005,
+          "m": 1.34674674024461,
+          "UT": 0.0258499681659863
+        },
+        "result": 2.22277165879309e-7
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &= K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{th}-U_{GS} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}g_m &= 9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-860{,}5\\,\\mathrm{\\mu V}) \\cdot F'(-860{,}5\\,\\mathrm{\\mu V}) \\\\ &\\quad - F(-860{,}5\\,\\mathrm{\\mu V} - |-1\\,\\mathrm{V}|) \\\\ &\\quad \\cdot F'(-860{,}5\\,\\mathrm{\\mu V} - |-1\\,\\mathrm{V}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-1\\,\\mathrm{V}|) \\\\ F(u) &= 2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}347 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}",
+        "result": "0,222 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "U_{th}-U_{GS}",
+            "name": "Gatespannung über der Schwelle",
+            "value": "−860 µV"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−1,00 V"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,35"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmSub mirrored, mosfet: type pfet, UGS -0.5",
+      "given": {
+        "formula": "gmSub",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "Ich": -5.50298913019257e-19,
+          "m": 1.34674674024461,
+          "UT": 0.0258499681659863
+        },
+        "result": 1.58298038262461e-17
+      },
+      "expected": {
+        "latex": "g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}",
+        "digits": 3,
+        "filled": "g_m \\approx \\frac{|-5{,}5 \\cdot 10^{-7}\\,\\mathrm{pA}|}{1{,}35 \\cdot 25{,}8\\,\\mathrm{mV}}",
+        "result": "1,58·10⁻¹¹ µS",
+        "legend": [
+          {
+            "symbol": "I_K",
+            "name": "Kanalstrom (ohne Substratdiode)",
+            "value": "−5,5·10⁻⁷ pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,35"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmTri mirrored, mosfet: type pfet, UDS 0.1, T 350",
+      "given": {
+        "formula": "gmTri",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.00000737774001847449,
+          "UDS": -0.1,
+          "lambdaM": 0.005
+        },
+        "result": 7.39073454784924e-7
+      },
+      "expected": {
+        "latex": "g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx 7{,}38 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot |-100\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |-100\\,\\mathrm{mV}|)\\end{aligned}",
+        "result": "0,739 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "7,38·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−100 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IDPrev mirrored, mosfet: type pfet, UDS -0.4",
+      "given": {
+        "formula": "IDPrev",
+        "quantity": "ID",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.000009297015,
+          "aRev": 1.08499291042757,
+          "UDS": 0.4,
+          "lambdaM": 0.005,
+          "IBD": -5.77111959979048e-14,
+          "m": 1.37772103184836,
+          "UT": 0.0258499681659863
+        },
+        "result": 0.00000329766914417881
+      },
+      "expected": {
+        "latex": "\\begin{aligned}I_D ={}& \\frac K2\\bigl[F(a)^2 \\\\ &-F(a-U_{DS})^2\\bigr] \\\\ &\\cdot (1+\\lambda U_{DS})-I_{BD} \\\\ a ={}& U_{th}(U_{BD},U_{SD})-U_{GD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+        "digits": 5,
+        "filled": "\\begin{aligned}I_D ={}& \\frac{9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}}}{2} \\\\ &\\cdot \\bigl[F(1{,}085\\,\\mathrm{V})^2 \\\\ &- F(1{,}085\\,\\mathrm{V} \\\\ &\\quad - 400\\,\\mathrm{mV})^2\\bigr] \\\\ &\\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot 400\\,\\mathrm{mV}) \\\\ &- (-0{,}057711\\,\\mathrm{pA}) \\\\ F(u) ={}& 2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}3777 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr)\\end{aligned}",
+        "result": "3,30 µA",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "1,08 V"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "400 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "I_{BD}",
+            "name": "Strom der Substratdiode",
+            "value": "−0,0577 pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,38"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "UthP0 mirrored, mosfet: type pfet, UDS -0.4",
+      "given": {
+        "formula": "UthP0",
+        "quantity": "Uth",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "Ut0": -0.35086045498731,
+          "gammaBody": 0.138343733466132,
+          "phib300": 0.406171194385827,
+          "UBS": 0,
+          "sigmaD": 3.72007597602084e-45,
+          "cT": -0.002,
+          "T": 300
+        },
+        "result": -0.35086045498731
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}U_{th} &= -351\\,\\mathrm{mV} \\\\ &\\quad - 0{,}138\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot 406\\,\\mathrm{mV} + (0\\,\\mathrm{V})} \\\\ &\\quad - \\sqrt{2 \\cdot 406\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "−351 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "−351 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,138 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "406 mV"
+          },
+          {
+            "symbol": "U_{BS}",
+            "name": "Substrat-Source-Spannung",
+            "value": "0 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "300 K" }
+        ]
+      }
+    },
+    {
+      "name": "UDSsatRevP mirrored, mosfet: type pfet, UDS -0.4",
+      "given": {
+        "formula": "UDSsatRevP",
+        "quantity": "UDSsat",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "aRev": 1.08499291042757 },
+        "result": -1.08499291042757
+      },
+      "expected": {
+        "latex": "U_{DSsat} = -\\max(a,\\,0)",
+        "digits": 3,
+        "filled": "U_{DSsat} = -\\max(1{,}08\\,\\mathrm{V},\\,0)",
+        "result": "−1,08 V",
+        "legend": [
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "1,08 V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmTriRev mirrored, mosfet: type pfet, UDS -0.4",
+      "given": {
+        "formula": "gmTriRev",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": { "K": 0.000009297015, "UDS": 0.4, "lambdaM": 0.005 },
+        "result": -0.00000372662182286325
+      },
+      "expected": {
+        "latex": "g_m \\approx -K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx -9{,}3 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot |400\\,\\mathrm{mV}| \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |400\\,\\mathrm{mV}|)\\end{aligned}",
+        "result": "−3,73 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "400 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmNearRev mirrored, mosfet: type pfet, UDS -0.4, UGS -0.1",
+      "given": {
+        "formula": "gmNearRev",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.000009297015,
+          "aRev": -0.015007089572431,
+          "UDS": 0.4,
+          "lambdaM": 0.005,
+          "m": 1.37772103184836,
+          "UT": 0.0258499681659863
+        },
+        "result": -1.76345534272499e-7
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &= -K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{th}(U_{BD},U_{SD})-U_{GD} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}g_m &= -9{,}297 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\\\ &\\quad \\cdot \\bigl[F(-15{,}01\\,\\mathrm{mV}) \\cdot F'(-15{,}01\\,\\mathrm{mV}) \\\\ &\\quad - F(-15{,}01\\,\\mathrm{mV} - |400\\,\\mathrm{mV}|) \\\\ &\\quad \\cdot F'(-15{,}01\\,\\mathrm{mV} - |400\\,\\mathrm{mV}|)\\bigr] \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |400\\,\\mathrm{mV}|) \\\\ F(u) &= 2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV} \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot 1{,}378 \\cdot 25{,}85\\,\\mathrm{mV})}}\\end{aligned}",
+        "result": "−0,176 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "−15,0 mV"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "400 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,38"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "gmSatRev mirrored, mosfet: type pfet, UDS -0.9, UGS 0.2",
+      "given": {
+        "formula": "gmSatRev",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "K": 0.000009297015,
+          "aRev": 0.473373565103072,
+          "lambdaM": 0.005,
+          "UDS": 0.599996189250669
+        },
+        "result": -0.00000439172527214095
+      },
+      "expected": {
+        "latex": "\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}",
+        "digits": 3,
+        "filled": "\\begin{aligned}g_m &\\approx -9{,}3 \\cdot 10^{-6}\\,\\mathrm{A/V^{2}} \\cdot 473\\,\\mathrm{mV} \\\\ &\\quad \\cdot (1 + 0{,}005\\,\\mathrm{1/V} \\cdot |600\\,\\mathrm{mV}|)\\end{aligned}",
+        "result": "−4,39 µS",
+        "legend": [
+          {
+            "symbol": "K",
+            "name": "Steilheitsparameter",
+            "value": "9,3·10⁻⁶ A/V²"
+          },
+          {
+            "symbol": "a",
+            "name": "Gatespannung über der Schwelle, vom Drain aus",
+            "value": "473 mV"
+          },
+          {
+            "symbol": "\\lambda",
+            "name": "Kanallängenmodulation",
+            "value": "0,00500 1/V"
+          },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "600 mV"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmSubRev mirrored, mosfet: type pfet, UDS -0.4, UGS -0.5",
+      "given": {
+        "formula": "gmSubRev",
+        "quantity": "gm",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "Ich": 2.04836185227089e-13,
+          "m": 1.37772103184836,
+          "UT": 0.0258499681659863
+        },
+        "result": -5.75115041987934e-12
+      },
+      "expected": {
+        "latex": "g_m \\approx -\\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}",
+        "digits": 3,
+        "filled": "g_m \\approx -\\frac{|0{,}205\\,\\mathrm{pA}|}{1{,}38 \\cdot 25{,}8\\,\\mathrm{mV}}",
+        "result": "−5,75·10⁻⁶ µS",
+        "legend": [
+          {
+            "symbol": "I_K",
+            "name": "Kanalstrom (ohne Substratdiode)",
+            "value": "0,205 pA"
+          },
+          {
+            "symbol": "m",
+            "name": "Faktor der Unterschwelle",
+            "value": "1,38"
+          },
+          { "symbol": "U_T", "name": "Temperaturspannung", "value": "25,8 mV" }
+        ]
+      }
+    },
+    {
+      "name": "UthPMin0 mirrored, mosfet: type pfet, NA 1e15, UBS 0.495, UDS -0.05",
+      "given": {
+        "formula": "UthPMin0",
+        "quantity": "Uth",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "Ut0": -0.11761132999881,
+          "gammaBody": 0.0138343733466133,
+          "phib300": 0.287127691684901,
+          "Umin": 0.1,
+          "sigmaD": 3.72007597602084e-45,
+          "cT": -0.002,
+          "T": 300
+        },
+        "result": -0.111502504662544
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}U_{th} &= -117{,}6\\,\\mathrm{mV} \\\\ &\\quad - 0{,}01383\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 287{,}1\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot 0 \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (300\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "−112 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "−118 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,0138 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "287 mV"
+          },
+          {
+            "symbol": "U_{min}",
+            "name": "Kleinste Spannung unter einer Wurzel",
+            "constant": "Umin",
+            "value": "0,100 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "300 K" }
+        ]
+      }
+    },
+    {
+      "name": "UthPMin mirrored, mosfet: type pfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495",
+      "given": {
+        "formula": "UthPMin",
+        "quantity": "Uth",
+        "mirrored": true,
+        "material": "Si",
+        "numbers": {
+          "Ut0": -0.142342361443794,
+          "gammaBody": 0.07375811089045,
+          "phib300": 0.292267980051334,
+          "Umin": 0.1,
+          "sigmaD": 3.72007597602084e-45,
+          "UDS": -2.2,
+          "cT": -0.002,
+          "T": 309.7
+        },
+        "result": -0.0898749962055136
+      },
+      "expected": {
+        "latex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+        "digits": 4,
+        "filled": "\\begin{aligned}U_{th} &= -142{,}3\\,\\mathrm{mV} \\\\ &\\quad - 0{,}07376\\,\\mathrm{√V} \\\\ &\\quad \\cdot \\bigl[\\sqrt{0{,}1\\,\\mathrm{V}} \\\\ &\\quad - \\sqrt{2 \\cdot 292{,}3\\,\\mathrm{mV}}\\bigr] \\\\ &\\quad - 3{,}72 \\cdot 10^{-45} \\cdot (-2{,}2\\,\\mathrm{V}) \\\\ &\\quad - (-2\\,\\mathrm{mV/K}) \\cdot (309{,}7\\,\\mathrm{K} - 300\\,\\mathrm K)\\end{aligned}",
+        "result": "−89,9 mV",
+        "legend": [
+          {
+            "symbol": "U_{t0}",
+            "name": "Schwellspannung ohne Substratvorspannung",
+            "value": "−142 mV"
+          },
+          {
+            "symbol": "\\gamma",
+            "name": "Substratsteuerfaktor",
+            "value": "0,0738 √V"
+          },
+          {
+            "symbol": "\\varphi_{b,300}",
+            "name": "Fermi-Potential des Substrats bei 300 K",
+            "value": "292 mV"
+          },
+          {
+            "symbol": "U_{min}",
+            "name": "Kleinste Spannung unter einer Wurzel",
+            "constant": "Umin",
+            "value": "0,100 V"
+          },
+          { "symbol": "\\sigma", "name": "DIBL-Faktor", "value": "3,72·10⁻⁴⁵" },
+          {
+            "symbol": "U_{DS}",
+            "name": "Drain-Source-Spannung",
+            "value": "−2,20 V"
+          },
+          {
+            "symbol": "c_T",
+            "name": "Temperaturkoeffizient der Schwellspannung",
+            "constant": "cT",
+            "value": "−2,00 mV/K"
+          },
+          { "symbol": "T", "name": "Temperatur", "value": "310 K" }
+        ]
+      }
+    }
   ]
 }
