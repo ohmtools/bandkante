@@ -39,6 +39,12 @@
   [data-popup]:is([data-starting-style], [data-ending-style])::backdrop {
     opacity: 0;
   }
+  /* They leave neither its ring nor its shadow. */
+  @media (forced-colors: active) {
+    [data-popup] {
+      border-width: 1px;
+    }
+  }
   /* What lies under it is dark already. */
   [data-popup][data-over="dark"]::backdrop {
     background-color: transparent;

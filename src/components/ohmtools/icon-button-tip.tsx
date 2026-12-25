@@ -16,7 +16,8 @@ export function Tip(
 ) {
   const button = omit(props, "tip", "renderTrigger");
   return (
-    <Tooltip>
+    // Its own popup says enough, and the first Esc is for that.
+    <Tooltip disabled={String(props["aria-expanded"]) === "true"}>
       <TooltipTrigger {...button} render={props.renderTrigger} />
       <TooltipContent>{props.tip}</TooltipContent>
     </Tooltip>
