@@ -1,28 +1,350 @@
 {
   "about": "Where the names stand in a map of 357 x 297 px (cells of 7 x 9 px) in which each character is 7px wide: middle of the name from the upper left, the largest area first. With a point (radius 9): the names stood as without it, then the point covers the first one, which gives way. Order of the cells: [column, row from below]; coarse: cells known after each round.",
-  "units": {"N":"cm^-3","length":"cm","W":"cm","L":"cm","dox":"cm","tau0":"s","T":"K","U":"V","light":"1","hnu":"eV","lamp":"share of the length","cut":"share of the channel"},
+  "units": {
+    "N": "cm^-3",
+    "length": "cm",
+    "W": "cm",
+    "L": "cm",
+    "dox": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length",
+    "cut": "share of the channel"
+  },
   "cases": [
-    {"name":"crystal, ND over T","sim":"crystal","axes":["T","ND"],"given":{},"size":[357,297],"expected":[{"name":"Störstellenerschöpfung","x":192.5,"y":85.5},{"name":"Eigenleitung","x":276.5,"y":247.5},{"name":"Ausfrieren","x":10.5,"y":103.5,"vertical":true}],"tolerance":0.5},
-    {"name":"crystal, ND over T, point at 192.5,85.5","sim":"crystal","axes":["T","ND"],"given":{},"point":[192.5,85.5],"size":[357,297],"expected":[{"name":"Störstellenerschöpfung","x":157.5,"y":130.5},{"name":"Eigenleitung","x":276.5,"y":247.5},{"name":"Ausfrieren","x":10.5,"y":103.5,"vertical":true}],"tolerance":0.5},
-    {"name":"crystal, NA over ND","sim":"crystal","axes":["ND","NA"],"given":{},"size":[357,297],"expected":[{"name":"Störstellenerschöpfung","x":136.5,"y":58.5}],"tolerance":0.5},
-    {"name":"crystal, NA over ND, point at 136.5,58.5","sim":"crystal","axes":["ND","NA"],"given":{},"point":[136.5,58.5],"size":[357,297],"expected":[{"name":"Störstellenerschöpfung","x":220.5,"y":238.5}],"tolerance":0.5},
-    {"name":"crystal, length over U","sim":"crystal","axes":["U","length"],"given":{},"size":[357,297],"expected":[{"name":"Ohmsches Verhalten","x":87.5,"y":112.5},{"name":"Ohmsches Verhalten","x":269.5,"y":112.5}],"tolerance":0.5},
-    {"name":"crystal, length over U, point at 87.5,112.5","sim":"crystal","axes":["U","length"],"given":{},"point":[87.5,112.5],"size":[357,297],"expected":[{"name":"Ohmsches Verhalten","x":87.5,"y":67.5},{"name":"Ohmsches Verhalten","x":269.5,"y":112.5}],"tolerance":0.5},
-    {"name":"junction, ND over U","sim":"junction","axes":["U","ND"],"given":{},"size":[357,297],"expected":[{"name":"Sperrbetrieb","x":87.5,"y":175.5},{"name":"Ideale Diode","x":283.5,"y":103.5,"vertical":true},{"name":"Starke Injektion","x":318.5,"y":211.5,"vertical":true},{"name":"Rekombination in der RLZ","x":220.5,"y":121.5,"vertical":true},{"name":"Gleichgewicht","x":178.5,"y":148.5,"vertical":true},{"name":"Zener-Effekt","x":52.5,"y":40.5}],"tolerance":0.5},
-    {"name":"junction, ND over U, point at 87.5,175.5","sim":"junction","axes":["U","ND"],"given":{},"point":[87.5,175.5],"size":[357,297],"expected":[{"name":"Sperrbetrieb","x":87.5,"y":220.5},{"name":"Ideale Diode","x":283.5,"y":103.5,"vertical":true},{"name":"Starke Injektion","x":318.5,"y":211.5,"vertical":true},{"name":"Rekombination in der RLZ","x":220.5,"y":121.5,"vertical":true},{"name":"Gleichgewicht","x":178.5,"y":148.5,"vertical":true},{"name":"Zener-Effekt","x":52.5,"y":40.5}],"tolerance":0.5},
-    {"name":"junction, hnu over light","sim":"junction","axes":["light","hnu"],"given":{},"size":[357,297],"expected":[{"name":"Fotodiode","x":185.5,"y":121.5},{"name":"Gleichgewicht","x":150.5,"y":265.5}],"tolerance":0.5},
-    {"name":"junction, hnu over light, point at 185.5,121.5","sim":"junction","axes":["light","hnu"],"given":{},"point":[185.5,121.5],"size":[357,297],"expected":[{"name":"Fotodiode","x":234.5,"y":85.5},{"name":"Gleichgewicht","x":150.5,"y":265.5}],"tolerance":0.5},
-    {"name":"bipolar, UBC over UBE","sim":"bipolar","axes":["UBE","UBC"],"given":{},"size":[357,297],"expected":[{"name":"Sättigung","x":269.5,"y":76.5},{"name":"Gesperrt","x":94.5,"y":238.5},{"name":"Aktiv-normal","x":262.5,"y":220.5},{"name":"Hier nicht simulierbar","x":24.5,"y":103.5,"vertical":true},{"name":"Aktiv-invers","x":129.5,"y":76.5}],"tolerance":0.5},
-    {"name":"bipolar, UBC over UBE, point at 269.5,76.5","sim":"bipolar","axes":["UBE","UBC"],"given":{},"point":[269.5,76.5],"size":[357,297],"expected":[{"name":"Sättigung","x":269.5,"y":31.5},{"name":"Gesperrt","x":94.5,"y":238.5},{"name":"Aktiv-normal","x":262.5,"y":220.5},{"name":"Hier nicht simulierbar","x":24.5,"y":103.5,"vertical":true},{"name":"Aktiv-invers","x":129.5,"y":76.5}],"tolerance":0.5},
-    {"name":"bipolar, NC over UCE","sim":"bipolar","axes":["UCE","NC"],"given":{},"size":[357,297],"expected":[{"name":"Sättigung","x":115.5,"y":157.5},{"name":"Aktiv-normal","x":290.5,"y":148.5}],"tolerance":0.5},
-    {"name":"bipolar, NC over UCE, point at 115.5,157.5","sim":"bipolar","axes":["UCE","NC"],"given":{},"point":[115.5,157.5],"size":[357,297],"expected":[{"name":"Sättigung","x":115.5,"y":202.5},{"name":"Aktiv-normal","x":290.5,"y":148.5}],"tolerance":0.5},
-    {"name":"mosfet, UDS over UGS","sim":"mosfet","axes":["UGS","UDS"],"given":{},"size":[357,297],"expected":[{"name":"Sperrbereich, Unterschwelle","x":94.5,"y":130.5,"vertical":true},{"name":"Hier nicht simulierbar","x":192.5,"y":274.5},{"name":"Sättigung","x":262.5,"y":31.5},{"name":"Triode","x":290.5,"y":112.5}],"tolerance":0.5},
-    {"name":"mosfet, UDS over UGS, point at 94.5,130.5","sim":"mosfet","axes":["UGS","UDS"],"given":{},"point":[94.5,130.5],"size":[357,297],"expected":[{"name":"Sperrbereich, Unterschwelle","x":136.5,"y":130.5,"vertical":true},{"name":"Hier nicht simulierbar","x":192.5,"y":274.5},{"name":"Sättigung","x":262.5,"y":31.5},{"name":"Triode","x":290.5,"y":112.5}],"tolerance":0.5},
-    {"name":"edges of 51 cells on 200 pixels","given":{"n":51,"pixels":200},"expected":[0,4,8,12,16,20,24,27,31,35,39,43,47,51,55,59,63,67,71,75,78,82,86,90,94,98,102,106,110,114,118,122,125,129,133,137,141,145,149,153,157,161,165,169,173,176,180,184,188,192,196,200],"tolerance":0},
-    {"name":"edges of 51 cells on 357 pixels","given":{"n":51,"pixels":357},"expected":[0,7,14,21,28,35,42,49,56,63,70,77,84,91,98,105,112,119,126,133,140,147,154,161,168,175,182,189,196,203,210,217,224,231,238,245,252,259,266,273,280,287,294,301,308,315,322,329,336,343,350,357],"tolerance":0},
-    {"name":"edges of 51 cells on 670 pixels","given":{"n":51,"pixels":670},"expected":[0,13,26,39,53,66,79,92,105,118,131,145,158,171,184,197,210,223,236,250,263,276,289,302,315,328,342,355,368,381,394,407,420,434,447,460,473,486,499,512,525,539,552,565,578,591,604,617,631,644,657,670],"tolerance":0},
-    {"name":"edges of 33 cells on 297 pixels","given":{"n":33,"pixels":297},"expected":[0,9,18,27,36,45,54,63,72,81,90,99,108,117,126,135,144,153,162,171,180,189,198,207,216,225,234,243,252,261,270,279,288,297],"tolerance":0},
-    {"name":"edges of 33 cells on 557 pixels","given":{"n":33,"pixels":557},"expected":[0,17,34,51,68,84,101,118,135,152,169,186,203,219,236,253,270,287,304,321,338,354,371,388,405,422,439,456,473,489,506,523,540,557],"tolerance":0},
-    {"name":"order in which the cells are computed","given":{},"expected":{"first":[[0,0],[8,0],[16,0],[24,0],[32,0],[40,0],[48,0],[0,8],[8,8],[16,8],[24,8],[32,8]],"coarse":[35,117,442,1683]},"tolerance":0}
+    {
+      "name": "crystal, ND over T",
+      "sim": "crystal",
+      "axes": ["T", "ND"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        { "name": "Störstellenerschöpfung", "x": 192.5, "y": 85.5 },
+        { "name": "Eigenleitung", "x": 276.5, "y": 247.5 },
+        { "name": "Ausfrieren", "x": 10.5, "y": 103.5, "vertical": true }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "crystal, ND over T, point at 192.5,85.5",
+      "sim": "crystal",
+      "axes": ["T", "ND"],
+      "given": {},
+      "point": [192.5, 85.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Störstellenerschöpfung", "x": 157.5, "y": 130.5 },
+        { "name": "Eigenleitung", "x": 276.5, "y": 247.5 },
+        { "name": "Ausfrieren", "x": 10.5, "y": 103.5, "vertical": true }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "crystal, NA over ND",
+      "sim": "crystal",
+      "axes": ["ND", "NA"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [{ "name": "Störstellenerschöpfung", "x": 136.5, "y": 58.5 }],
+      "tolerance": 0.5
+    },
+    {
+      "name": "crystal, NA over ND, point at 136.5,58.5",
+      "sim": "crystal",
+      "axes": ["ND", "NA"],
+      "given": {},
+      "point": [136.5, 58.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Störstellenerschöpfung", "x": 220.5, "y": 238.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "crystal, length over U",
+      "sim": "crystal",
+      "axes": ["U", "length"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        { "name": "Ohmsches Verhalten", "x": 87.5, "y": 112.5 },
+        { "name": "Ohmsches Verhalten", "x": 269.5, "y": 112.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "crystal, length over U, point at 87.5,112.5",
+      "sim": "crystal",
+      "axes": ["U", "length"],
+      "given": {},
+      "point": [87.5, 112.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Ohmsches Verhalten", "x": 87.5, "y": 67.5 },
+        { "name": "Ohmsches Verhalten", "x": 269.5, "y": 112.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "junction, ND over U",
+      "sim": "junction",
+      "axes": ["U", "ND"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        { "name": "Sperrbetrieb", "x": 87.5, "y": 175.5 },
+        { "name": "Ideale Diode", "x": 283.5, "y": 103.5, "vertical": true },
+        {
+          "name": "Starke Injektion",
+          "x": 318.5,
+          "y": 211.5,
+          "vertical": true
+        },
+        {
+          "name": "Rekombination in der RLZ",
+          "x": 220.5,
+          "y": 121.5,
+          "vertical": true
+        },
+        { "name": "Gleichgewicht", "x": 178.5, "y": 148.5, "vertical": true },
+        { "name": "Zener-Effekt", "x": 52.5, "y": 40.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "junction, ND over U, point at 87.5,175.5",
+      "sim": "junction",
+      "axes": ["U", "ND"],
+      "given": {},
+      "point": [87.5, 175.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Sperrbetrieb", "x": 87.5, "y": 220.5 },
+        { "name": "Ideale Diode", "x": 283.5, "y": 103.5, "vertical": true },
+        {
+          "name": "Starke Injektion",
+          "x": 318.5,
+          "y": 211.5,
+          "vertical": true
+        },
+        {
+          "name": "Rekombination in der RLZ",
+          "x": 220.5,
+          "y": 121.5,
+          "vertical": true
+        },
+        { "name": "Gleichgewicht", "x": 178.5, "y": 148.5, "vertical": true },
+        { "name": "Zener-Effekt", "x": 52.5, "y": 40.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "junction, hnu over light",
+      "sim": "junction",
+      "axes": ["light", "hnu"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        { "name": "Fotodiode", "x": 185.5, "y": 121.5 },
+        { "name": "Gleichgewicht", "x": 150.5, "y": 265.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "junction, hnu over light, point at 185.5,121.5",
+      "sim": "junction",
+      "axes": ["light", "hnu"],
+      "given": {},
+      "point": [185.5, 121.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Fotodiode", "x": 234.5, "y": 85.5 },
+        { "name": "Gleichgewicht", "x": 150.5, "y": 265.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "bipolar, UBC over UBE",
+      "sim": "bipolar",
+      "axes": ["UBE", "UBC"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        { "name": "Sättigung", "x": 269.5, "y": 76.5 },
+        { "name": "Gesperrt", "x": 94.5, "y": 238.5 },
+        { "name": "Aktiv-normal", "x": 262.5, "y": 220.5 },
+        {
+          "name": "Hier nicht simulierbar",
+          "x": 24.5,
+          "y": 103.5,
+          "vertical": true
+        },
+        { "name": "Aktiv-invers", "x": 129.5, "y": 76.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "bipolar, UBC over UBE, point at 269.5,76.5",
+      "sim": "bipolar",
+      "axes": ["UBE", "UBC"],
+      "given": {},
+      "point": [269.5, 76.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Sättigung", "x": 269.5, "y": 31.5 },
+        { "name": "Gesperrt", "x": 94.5, "y": 238.5 },
+        { "name": "Aktiv-normal", "x": 262.5, "y": 220.5 },
+        {
+          "name": "Hier nicht simulierbar",
+          "x": 24.5,
+          "y": 103.5,
+          "vertical": true
+        },
+        { "name": "Aktiv-invers", "x": 129.5, "y": 76.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "bipolar, NC over UCE",
+      "sim": "bipolar",
+      "axes": ["UCE", "NC"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        { "name": "Sättigung", "x": 115.5, "y": 157.5 },
+        { "name": "Aktiv-normal", "x": 290.5, "y": 148.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "bipolar, NC over UCE, point at 115.5,157.5",
+      "sim": "bipolar",
+      "axes": ["UCE", "NC"],
+      "given": {},
+      "point": [115.5, 157.5],
+      "size": [357, 297],
+      "expected": [
+        { "name": "Sättigung", "x": 115.5, "y": 202.5 },
+        { "name": "Aktiv-normal", "x": 290.5, "y": 148.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "mosfet, UDS over UGS",
+      "sim": "mosfet",
+      "axes": ["UGS", "UDS"],
+      "given": {},
+      "size": [357, 297],
+      "expected": [
+        {
+          "name": "Sperrbereich, Unterschwelle",
+          "x": 94.5,
+          "y": 130.5,
+          "vertical": true
+        },
+        { "name": "Hier nicht simulierbar", "x": 192.5, "y": 274.5 },
+        { "name": "Sättigung", "x": 262.5, "y": 31.5 },
+        { "name": "Triode", "x": 290.5, "y": 112.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "mosfet, UDS over UGS, point at 94.5,130.5",
+      "sim": "mosfet",
+      "axes": ["UGS", "UDS"],
+      "given": {},
+      "point": [94.5, 130.5],
+      "size": [357, 297],
+      "expected": [
+        {
+          "name": "Sperrbereich, Unterschwelle",
+          "x": 136.5,
+          "y": 130.5,
+          "vertical": true
+        },
+        { "name": "Hier nicht simulierbar", "x": 192.5, "y": 274.5 },
+        { "name": "Sättigung", "x": 262.5, "y": 31.5 },
+        { "name": "Triode", "x": 290.5, "y": 112.5 }
+      ],
+      "tolerance": 0.5
+    },
+    {
+      "name": "edges of 51 cells on 200 pixels",
+      "given": { "n": 51, "pixels": 200 },
+      "expected": [
+        0, 4, 8, 12, 16, 20, 24, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63, 67, 71,
+        75, 78, 82, 86, 90, 94, 98, 102, 106, 110, 114, 118, 122, 125, 129, 133,
+        137, 141, 145, 149, 153, 157, 161, 165, 169, 173, 176, 180, 184, 188,
+        192, 196, 200
+      ],
+      "tolerance": 0
+    },
+    {
+      "name": "edges of 51 cells on 357 pixels",
+      "given": { "n": 51, "pixels": 357 },
+      "expected": [
+        0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119,
+        126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217,
+        224, 231, 238, 245, 252, 259, 266, 273, 280, 287, 294, 301, 308, 315,
+        322, 329, 336, 343, 350, 357
+      ],
+      "tolerance": 0
+    },
+    {
+      "name": "edges of 51 cells on 670 pixels",
+      "given": { "n": 51, "pixels": 670 },
+      "expected": [
+        0, 13, 26, 39, 53, 66, 79, 92, 105, 118, 131, 145, 158, 171, 184, 197,
+        210, 223, 236, 250, 263, 276, 289, 302, 315, 328, 342, 355, 368, 381,
+        394, 407, 420, 434, 447, 460, 473, 486, 499, 512, 525, 539, 552, 565,
+        578, 591, 604, 617, 631, 644, 657, 670
+      ],
+      "tolerance": 0
+    },
+    {
+      "name": "edges of 33 cells on 297 pixels",
+      "given": { "n": 33, "pixels": 297 },
+      "expected": [
+        0, 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108, 117, 126, 135, 144,
+        153, 162, 171, 180, 189, 198, 207, 216, 225, 234, 243, 252, 261, 270,
+        279, 288, 297
+      ],
+      "tolerance": 0
+    },
+    {
+      "name": "edges of 33 cells on 557 pixels",
+      "given": { "n": 33, "pixels": 557 },
+      "expected": [
+        0, 17, 34, 51, 68, 84, 101, 118, 135, 152, 169, 186, 203, 219, 236, 253,
+        270, 287, 304, 321, 338, 354, 371, 388, 405, 422, 439, 456, 473, 489,
+        506, 523, 540, 557
+      ],
+      "tolerance": 0
+    },
+    {
+      "name": "order in which the cells are computed",
+      "given": {},
+      "expected": {
+        "first": [
+          [0, 0],
+          [8, 0],
+          [16, 0],
+          [24, 0],
+          [32, 0],
+          [40, 0],
+          [48, 0],
+          [0, 8],
+          [8, 8],
+          [16, 8],
+          [24, 8],
+          [32, 8]
+        ],
+        "coarse": [35, 117, 442, 1683]
+      },
+      "tolerance": 0
+    }
   ]
 }

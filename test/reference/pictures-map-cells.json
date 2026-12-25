@@ -1,38 +1,305 @@
 {
   "about": "Single cells of maps. \"under the point\": the cell [ix, iy], counted from the lower left, in which the point stands, has the case of the state itself. \"rare neighbours\": in this row or column (counted from below or from the left) both cases stand side by side, so they have to look different.",
-  "units": {"N":"cm^-3","length":"cm","W":"cm","L":"cm","dox":"cm","tau0":"s","T":"K","U":"V","light":"1","hnu":"eV","lamp":"share of the length","cut":"share of the channel"},
+  "units": {
+    "N": "cm^-3",
+    "length": "cm",
+    "W": "cm",
+    "L": "cm",
+    "dox": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length",
+    "cut": "share of the channel"
+  },
   "cases": [
-    {"name":"under the point: crystal, length over U, U 0","sim":"crystal","axes":["U","length"],"given":{"U":0},"expected":{"cell":[25,27],"case":"exhaustion"},"tolerance":0},
-    {"name":"under the point: junction, ND over U, U 0","sim":"junction","axes":["U","ND"],"given":{"U":0},"expected":{"cell":[25,4],"case":"equilibrium"},"tolerance":0},
-    {"name":"under the point: junction, T over U, U 0, material Ge, T 260","sim":"junction","axes":["U","T"],"given":{"U":0,"material":"Ge","T":260},"expected":{"cell":[25,1],"case":"equilibrium"},"tolerance":0},
-    {"name":"under the point: bipolar, UBC over UBE, UBE 0, UCE 0","sim":"bipolar","axes":["UBE","UBC"],"given":{"UBE":0,"UCE":0},"expected":{"cell":[25,16],"case":"equilibrium"},"tolerance":0},
-    {"name":"under the point: bipolar, UCE over UBE, UBE 0, UCE 0","sim":"bipolar","axes":["UBE","UCE"],"given":{"UBE":0,"UCE":0},"expected":{"cell":[25,16],"case":"equilibrium"},"tolerance":0},
-    {"name":"under the point: mosfet, UDS over UGS, UDS 0","sim":"mosfet","axes":["UGS","UDS"],"given":{"UDS":0},"expected":{"cell":[34,16],"case":"triode"},"tolerance":0},
-    {"name":"under the point: mosfet, UDS over UGS, UGS 0, NK 1e18","sim":"mosfet","axes":["UGS","UDS"],"given":{"UGS":0,"NK":1000000000000000000},"expected":{"cell":[25,23],"case":"saturation"},"tolerance":0},
-    {"name":"under the point: crystal, hnu over light, light 0","sim":"crystal","axes":["light","hnu"],"given":{"light":0},"expected":{"cell":[0,11],"case":"exhaustion"},"tolerance":0},
-    {"name":"under the point: crystal, hnu over light, light 0.01","sim":"crystal","axes":["light","hnu"],"given":{"light":0.01},"expected":{"cell":[3,11],"case":"weakInjection"},"tolerance":0},
-    {"name":"under the point: crystal, ND over light, light 0","sim":"crystal","axes":["light","ND"],"given":{"light":0},"expected":{"cell":[0,17],"case":"exhaustion"},"tolerance":0},
-    {"name":"under the point: crystal, ND over light, light 0.01","sim":"crystal","axes":["light","ND"],"given":{"light":0.01},"expected":{"cell":[3,17],"case":"weakInjection"},"tolerance":0},
-    {"name":"under the point: crystal, NA over light, light 0","sim":"crystal","axes":["light","NA"],"given":{"light":0},"expected":{"cell":[0,0],"case":"exhaustion"},"tolerance":0},
-    {"name":"under the point: crystal, NA over light, light 0.01","sim":"crystal","axes":["light","NA"],"given":{"light":0.01},"expected":{"cell":[3,0],"case":"weakInjection"},"tolerance":0},
-    {"name":"under the point: crystal, tau0 over light, light 0","sim":"crystal","axes":["light","tau0"],"given":{"light":0},"expected":{"cell":[0,24],"case":"exhaustion"},"tolerance":0},
-    {"name":"under the point: crystal, tau0 over light, light 0.01","sim":"crystal","axes":["light","tau0"],"given":{"light":0.01},"expected":{"cell":[3,24],"case":"weakInjection"},"tolerance":0},
-    {"name":"under the point: junction, light over U, light 0","sim":"junction","axes":["U","light"],"given":{"light":0},"expected":{"cell":[25,0],"case":"equilibrium"},"tolerance":0},
-    {"name":"under the point: junction, light over U, light 0.01","sim":"junction","axes":["U","light"],"given":{"light":0.01},"expected":{"cell":[25,2],"case":"photodiode"},"tolerance":0},
-    {"name":"under the point: junction, hnu over light, light 0","sim":"junction","axes":["light","hnu"],"given":{"light":0},"expected":{"cell":[0,11],"case":"equilibrium"},"tolerance":0},
-    {"name":"under the point: junction, hnu over light, light 0.01","sim":"junction","axes":["light","hnu"],"given":{"light":0.01},"expected":{"cell":[3,11],"case":"photodiode"},"tolerance":0},
-    {"name":"rare neighbours: compensation and photonWeak","sim":"crystal","axes":["light","hnu"],"given":{"NA":10000000000000000},"expected":{"row":0,"neighbours":["compensation","photonWeak"]},"tolerance":0},
-    {"name":"rare neighbours: compensation and saturation","sim":"crystal","axes":["U","length"],"given":{"material":"Ge","ND":40000000000000,"NA":40000000000000,"T":80},"expected":{"row":0,"neighbours":["compensation","saturation"]},"tolerance":0},
-    {"name":"rare neighbours: freezeout and saturation","sim":"crystal","axes":["U","length"],"given":{"ND":0,"NA":10000000000000,"T":50},"expected":{"row":0,"neighbours":["freezeout","saturation"]},"tolerance":0},
-    {"name":"rare neighbours: fieldLight and freezeout","sim":"crystal","axes":["U","length"],"given":{"material":"GaAs","ND":400000000000000000,"T":770,"light":0.03,"hnu":3,"tau0":2e-8},"expected":{"row":4,"neighbours":["fieldLight","freezeout"]},"tolerance":0},
-    {"name":"rare neighbours: intrinsic and weakInjection","sim":"crystal","axes":["T","ND"],"given":{"material":"GaAs","light":0.005,"hnu":1.47,"length":0.0001},"expected":{"column":26,"neighbours":["intrinsic","weakInjection"]},"tolerance":0},
-    {"name":"rare neighbours: photodiode and recombination","sim":"junction","axes":["U","ND"],"given":{"material":"GaN","light":0.01,"hnu":3.46,"tau0":1e-8,"Wp":0.0001,"T":270},"expected":{"row":16,"neighbours":["photodiode","recombination"]},"tolerance":0},
-    {"name":"rare neighbours: solar and vanish","sim":"junction","axes":["ND","NA"],"given":{"material":"Ge","T":380,"U":0.0035,"light":0.4},"expected":{"column":18,"neighbours":["solar","vanish"]},"tolerance":0},
-    {"name":"rare neighbours: zener and zenerAvalanche","sim":"junction","axes":["ND","NA"],"given":{"U":-16},"expected":{"column":46,"neighbours":["zener","zenerAvalanche"]},"tolerance":0},
-    {"name":"rare neighbours: avalanche and zenerAvalanche","sim":"junction","axes":["ND","NA"],"given":{"U":-16},"expected":{"column":46,"neighbours":["avalanche","zenerAvalanche"]},"tolerance":0},
-    {"name":"rare neighbours: avalanche and thermal","sim":"junction","axes":["T","ND"],"given":{"material":"Ge","U":-8,"tau0":1e-8},"expected":{"column":26,"neighbours":["avalanche","thermal"]},"tolerance":0},
-    {"name":"rare neighbours: thermal and zenerAvalanche","sim":"junction","axes":["T","ND"],"given":{"material":"Ge","U":-8,"tau0":1e-8},"expected":{"column":27,"neighbours":["thermal","zenerAvalanche"]},"tolerance":0},
-    {"name":"rare neighbours: thermal and zener","sim":"junction","axes":["T","ND"],"given":{"material":"Ge","U":-8,"tau0":1e-8},"expected":{"column":28,"neighbours":["thermal","zener"]},"tolerance":0},
-    {"name":"rare neighbours: active and equilibrium","sim":"bipolar","axes":["UCE","NC"],"given":{"UBE":0.01},"expected":{"row":8,"neighbours":["active","equilibrium"]},"tolerance":0}
+    {
+      "name": "under the point: crystal, length over U, U 0",
+      "sim": "crystal",
+      "axes": ["U", "length"],
+      "given": { "U": 0 },
+      "expected": { "cell": [25, 27], "case": "exhaustion" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: junction, ND over U, U 0",
+      "sim": "junction",
+      "axes": ["U", "ND"],
+      "given": { "U": 0 },
+      "expected": { "cell": [25, 4], "case": "equilibrium" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: junction, T over U, U 0, material Ge, T 260",
+      "sim": "junction",
+      "axes": ["U", "T"],
+      "given": { "U": 0, "material": "Ge", "T": 260 },
+      "expected": { "cell": [25, 1], "case": "equilibrium" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: bipolar, UBC over UBE, UBE 0, UCE 0",
+      "sim": "bipolar",
+      "axes": ["UBE", "UBC"],
+      "given": { "UBE": 0, "UCE": 0 },
+      "expected": { "cell": [25, 16], "case": "equilibrium" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: bipolar, UCE over UBE, UBE 0, UCE 0",
+      "sim": "bipolar",
+      "axes": ["UBE", "UCE"],
+      "given": { "UBE": 0, "UCE": 0 },
+      "expected": { "cell": [25, 16], "case": "equilibrium" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: mosfet, UDS over UGS, UDS 0",
+      "sim": "mosfet",
+      "axes": ["UGS", "UDS"],
+      "given": { "UDS": 0 },
+      "expected": { "cell": [34, 16], "case": "triode" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: mosfet, UDS over UGS, UGS 0, NK 1e18",
+      "sim": "mosfet",
+      "axes": ["UGS", "UDS"],
+      "given": { "UGS": 0, "NK": 1000000000000000000 },
+      "expected": { "cell": [25, 23], "case": "saturation" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, hnu over light, light 0",
+      "sim": "crystal",
+      "axes": ["light", "hnu"],
+      "given": { "light": 0 },
+      "expected": { "cell": [0, 11], "case": "exhaustion" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, hnu over light, light 0.01",
+      "sim": "crystal",
+      "axes": ["light", "hnu"],
+      "given": { "light": 0.01 },
+      "expected": { "cell": [3, 11], "case": "weakInjection" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, ND over light, light 0",
+      "sim": "crystal",
+      "axes": ["light", "ND"],
+      "given": { "light": 0 },
+      "expected": { "cell": [0, 17], "case": "exhaustion" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, ND over light, light 0.01",
+      "sim": "crystal",
+      "axes": ["light", "ND"],
+      "given": { "light": 0.01 },
+      "expected": { "cell": [3, 17], "case": "weakInjection" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, NA over light, light 0",
+      "sim": "crystal",
+      "axes": ["light", "NA"],
+      "given": { "light": 0 },
+      "expected": { "cell": [0, 0], "case": "exhaustion" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, NA over light, light 0.01",
+      "sim": "crystal",
+      "axes": ["light", "NA"],
+      "given": { "light": 0.01 },
+      "expected": { "cell": [3, 0], "case": "weakInjection" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, tau0 over light, light 0",
+      "sim": "crystal",
+      "axes": ["light", "tau0"],
+      "given": { "light": 0 },
+      "expected": { "cell": [0, 24], "case": "exhaustion" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: crystal, tau0 over light, light 0.01",
+      "sim": "crystal",
+      "axes": ["light", "tau0"],
+      "given": { "light": 0.01 },
+      "expected": { "cell": [3, 24], "case": "weakInjection" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: junction, light over U, light 0",
+      "sim": "junction",
+      "axes": ["U", "light"],
+      "given": { "light": 0 },
+      "expected": { "cell": [25, 0], "case": "equilibrium" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: junction, light over U, light 0.01",
+      "sim": "junction",
+      "axes": ["U", "light"],
+      "given": { "light": 0.01 },
+      "expected": { "cell": [25, 2], "case": "photodiode" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: junction, hnu over light, light 0",
+      "sim": "junction",
+      "axes": ["light", "hnu"],
+      "given": { "light": 0 },
+      "expected": { "cell": [0, 11], "case": "equilibrium" },
+      "tolerance": 0
+    },
+    {
+      "name": "under the point: junction, hnu over light, light 0.01",
+      "sim": "junction",
+      "axes": ["light", "hnu"],
+      "given": { "light": 0.01 },
+      "expected": { "cell": [3, 11], "case": "photodiode" },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: compensation and photonWeak",
+      "sim": "crystal",
+      "axes": ["light", "hnu"],
+      "given": { "NA": 10000000000000000 },
+      "expected": { "row": 0, "neighbours": ["compensation", "photonWeak"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: compensation and saturation",
+      "sim": "crystal",
+      "axes": ["U", "length"],
+      "given": {
+        "material": "Ge",
+        "ND": 40000000000000,
+        "NA": 40000000000000,
+        "T": 80
+      },
+      "expected": { "row": 0, "neighbours": ["compensation", "saturation"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: freezeout and saturation",
+      "sim": "crystal",
+      "axes": ["U", "length"],
+      "given": { "ND": 0, "NA": 10000000000000, "T": 50 },
+      "expected": { "row": 0, "neighbours": ["freezeout", "saturation"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: fieldLight and freezeout",
+      "sim": "crystal",
+      "axes": ["U", "length"],
+      "given": {
+        "material": "GaAs",
+        "ND": 400000000000000000,
+        "T": 770,
+        "light": 0.03,
+        "hnu": 3,
+        "tau0": 2e-8
+      },
+      "expected": { "row": 4, "neighbours": ["fieldLight", "freezeout"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: intrinsic and weakInjection",
+      "sim": "crystal",
+      "axes": ["T", "ND"],
+      "given": {
+        "material": "GaAs",
+        "light": 0.005,
+        "hnu": 1.47,
+        "length": 0.0001
+      },
+      "expected": {
+        "column": 26,
+        "neighbours": ["intrinsic", "weakInjection"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: photodiode and recombination",
+      "sim": "junction",
+      "axes": ["U", "ND"],
+      "given": {
+        "material": "GaN",
+        "light": 0.01,
+        "hnu": 3.46,
+        "tau0": 1e-8,
+        "Wp": 0.0001,
+        "T": 270
+      },
+      "expected": { "row": 16, "neighbours": ["photodiode", "recombination"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: solar and vanish",
+      "sim": "junction",
+      "axes": ["ND", "NA"],
+      "given": { "material": "Ge", "T": 380, "U": 0.0035, "light": 0.4 },
+      "expected": { "column": 18, "neighbours": ["solar", "vanish"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: zener and zenerAvalanche",
+      "sim": "junction",
+      "axes": ["ND", "NA"],
+      "given": { "U": -16 },
+      "expected": { "column": 46, "neighbours": ["zener", "zenerAvalanche"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: avalanche and zenerAvalanche",
+      "sim": "junction",
+      "axes": ["ND", "NA"],
+      "given": { "U": -16 },
+      "expected": {
+        "column": 46,
+        "neighbours": ["avalanche", "zenerAvalanche"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: avalanche and thermal",
+      "sim": "junction",
+      "axes": ["T", "ND"],
+      "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
+      "expected": { "column": 26, "neighbours": ["avalanche", "thermal"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: thermal and zenerAvalanche",
+      "sim": "junction",
+      "axes": ["T", "ND"],
+      "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
+      "expected": { "column": 27, "neighbours": ["thermal", "zenerAvalanche"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: thermal and zener",
+      "sim": "junction",
+      "axes": ["T", "ND"],
+      "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
+      "expected": { "column": 28, "neighbours": ["thermal", "zener"] },
+      "tolerance": 0
+    },
+    {
+      "name": "rare neighbours: active and equilibrium",
+      "sim": "bipolar",
+      "axes": ["UCE", "NC"],
+      "given": { "UBE": 0.01 },
+      "expected": { "row": 8, "neighbours": ["active", "equilibrium"] },
+      "tolerance": 0
+    }
   ]
 }

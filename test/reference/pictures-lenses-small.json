@@ -1,45 +1,3625 @@
 {
   "about": "Lenses as they are drawn, without particles, on something that records and in whose fonts each character is 7px wide. `texts`: from, to and base line in px, font by its size and kind, halo; \"W_L\" is a symbol with a subscript. `lines` and `areas` in the order in which they are drawn: a curve by its y at x = W·k/20 (null: not there, or outside the picture), short lines as [x, y, x, y] or as lists of points, areas by the box around them; a colour is a token with its opacity. `shadows`: settings of the shadows; their colours are \"shadow\" and \"shadow 2\". Here only the texts, as on a phone.",
-  "units": {"N":"cm^-3","length":"cm","W":"cm","L":"cm","dox":"cm","tau0":"s","T":"K","U":"V","light":"1","hnu":"eV","lamp":"share of the length","cut":"share of the channel"},
+  "units": {
+    "N": "cm^-3",
+    "length": "cm",
+    "W": "cm",
+    "L": "cm",
+    "dox": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length",
+    "cut": "share of the channel"
+  },
   "cases": [
-    {"name":"crystal, Bands, initial","sim":"crystal","lens":"Bands","size":[358,200],"given":{},"expected":{"texts":[{"text":"W_L","x0":87.6,"x1":102.6,"y":31.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":87.6,"x1":102.6,"y":184.7,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_F","x0":303,"x1":318,"y":59,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−1","x0":340,"x1":354,"y":175.8,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"−0,5","x0":326,"x1":354,"y":118.9,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":62,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":87.6,"x1":304.6,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"},{"text":"f","x0":63.6,"x1":70.6,"y":24,"font":"13 symbol","colour":"muted-foreground"},{"text":"0","x0":18,"x1":25,"y":188,"font":"12 mono","colour":"hour"},{"text":"1","x0":60.6,"x1":67.6,"y":188,"font":"12 mono","colour":"hour"}]},"tolerance":0.6},
-    {"name":"crystal, Bands, material SiO2","sim":"crystal","lens":"Bands","size":[358,200],"given":{"material":"SiO2"},"expected":{"texts":[{"text":"W_L","x0":87.6,"x1":102.6,"y":31.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":87.6,"x1":102.6,"y":184.7,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_F","x0":303,"x1":318,"y":97,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":100,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":87.6,"x1":304.6,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"},{"text":"f","x0":63.6,"x1":70.6,"y":24,"font":"13 symbol","colour":"muted-foreground"},{"text":"0","x0":18,"x1":25,"y":188,"font":"12 mono","colour":"hour"},{"text":"1","x0":60.6,"x1":67.6,"y":188,"font":"12 mono","colour":"hour"}]},"tolerance":0.6},
-    {"name":"crystal, Bands, U 5","sim":"crystal","lens":"Bands","size":[358,200],"given":{"U":5},"expected":{"texts":[{"text":"W_L","x0":87.6,"x1":102.6,"y":61.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":87.6,"x1":102.6,"y":174.6,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_F","x0":303,"x1":318,"y":56.6,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−1","x0":340,"x1":354,"y":172,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":93.9,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":87.6,"x1":304.6,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"},{"text":"f","x0":63.6,"x1":70.6,"y":24,"font":"13 symbol","colour":"muted-foreground"},{"text":"0","x0":18,"x1":25,"y":188,"font":"12 mono","colour":"hour"},{"text":"1","x0":60.6,"x1":67.6,"y":188,"font":"12 mono","colour":"hour"}]},"tolerance":0.6},
-    {"name":"crystal, Bands, light 0.6, shadow: initial","sim":"crystal","lens":"Bands","size":[358,200],"given":{"light":0.6},"shadows":[{}],"expected":{"texts":[{"text":"W_L","x0":87.6,"x1":102.6,"y":31.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":87.6,"x1":102.6,"y":184.7,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_Fn","x0":296,"x1":318,"y":58.3,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"W_Fp","x0":296,"x1":318,"y":156.2,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−1","x0":340,"x1":354,"y":175.8,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"−0,5","x0":326,"x1":354,"y":118.9,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":62,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":87.6,"x1":304.6,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"},{"text":"f","x0":63.6,"x1":70.6,"y":24,"font":"13 symbol","colour":"muted-foreground"},{"text":"0","x0":18,"x1":25,"y":188,"font":"12 mono","colour":"hour"},{"text":"1","x0":60.6,"x1":67.6,"y":188,"font":"12 mono","colour":"hour"}]},"tolerance":0.6},
-    {"name":"crystal, Densities, initial","sim":"crystal","lens":"Densities","size":[358,200],"given":{},"expected":{"texts":[{"text":"10⁴","x0":333,"x1":354,"y":167.7,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":122.6,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":77.4,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":32.3,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":96,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":51.3,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":160.7,"font":"13 symbol","colour":"foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"crystal, Densities, light 0.6, shadow: initial","sim":"crystal","lens":"Densities","size":[358,200],"given":{"light":0.6},"shadows":[{}],"expected":{"texts":[{"text":"10⁴","x0":333,"x1":354,"y":167.7,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":122.6,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":77.4,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":32.3,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":96,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":36,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":69.4,"font":"13 symbol","colour":"foreground"},{"text":"L","x0":244.3,"x1":251.3,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"crystal, Densities, material SiO2","sim":"crystal","lens":"Densities","size":[358,200],"given":{"material":"SiO2"},"expected":{"texts":[{"text":"10⁰","x0":333,"x1":354,"y":164.6,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":135.9,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":107.2,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":78.5,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":49.7,"font":"12 mono","colour":"hour"},{"text":"10²⁰","x0":326,"x1":354,"y":21,"font":"12 mono","colour":"hour"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"crystal, Densities, material GaN","sim":"crystal","lens":"Densities","size":[358,200],"given":{"material":"GaN"},"expected":{"texts":[{"text":"10⁻⁸","x0":326,"x1":354,"y":162.1,"font":"12 mono","colour":"hour"},{"text":"10⁻⁴","x0":326,"x1":354,"y":139.5,"font":"12 mono","colour":"hour"},{"text":"10⁰","x0":333,"x1":354,"y":116.9,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":94.4,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":71.8,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":49.2,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":26.6,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":170.7,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":45.7,"font":"13 symbol","colour":"foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Bands, initial","sim":"junction","lens":"Bands","size":[358,200],"given":{},"expected":{"texts":[{"text":"W_L","x0":6,"x1":21,"y":31.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":6,"x1":21,"y":134.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_F","x0":303,"x1":318,"y":104.7,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−1","x0":340,"x1":354,"y":176.5,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":107.7,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"1","x0":347,"x1":354,"y":38.9,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Bands, U -5, shadow: initial; U 0.5","sim":"junction","lens":"Bands","size":[358,200],"given":{"U":-5},"shadows":[{},{"U":0.5}],"expected":{"texts":[{"text":"W_L","x0":6,"x1":21,"y":31.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":6,"x1":21,"y":78.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_Fn","x0":296,"x1":318,"y":145.6,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"W_Fp","x0":296,"x1":318,"y":167.4,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−5","x0":340,"x1":354,"y":148.6,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":55.6,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Bands, metal true","sim":"junction","lens":"Bands","size":[358,200],"given":{"metal":true},"expected":{"texts":[{"text":"W_L","x0":156.4,"x1":171.4,"y":47.9,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":156.4,"x1":171.4,"y":168.2,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_F","x0":303,"x1":318,"y":92.2,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−0,5","x0":326,"x1":354,"y":137.3,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":95.2,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0,5","x0":333,"x1":354,"y":53.1,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Field and charge, initial","sim":"junction","lens":"Field and charge","size":[358,200],"given":{},"expected":{"texts":[{"text":"Raumladung ϱ in As/cm³","x0":6,"x1":160,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"+0,16","x0":319,"x1":354,"y":38,"font":"12 mono","colour":"hour"},{"text":"−0,16","x0":319,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Feldstärke E in kV/cm","x0":6,"x1":153,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"+10","x0":333,"x1":354,"y":90.7,"font":"12 mono","colour":"hour"},{"text":"−10","x0":333,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Potential φ in V","x0":6,"x1":118,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"+0,73","x0":319,"x1":354,"y":143.3,"font":"12 mono","colour":"hour"},{"text":"−0,73","x0":319,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Field and charge, initial, shadow: NA 1e19, U -2","sim":"junction","lens":"Field and charge","size":[358,200],"given":{},"shadows":[{"NA":10000000000000000000,"U":-2}],"expected":{"texts":[{"text":"Raumladung ϱ in As/cm³","x0":6,"x1":160,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"+1,6","x0":326,"x1":354,"y":38,"font":"12 mono","colour":"hour"},{"text":"−1,6","x0":326,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Feldstärke E in kV/cm","x0":6,"x1":153,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"+20","x0":333,"x1":354,"y":90.7,"font":"12 mono","colour":"hour"},{"text":"−20","x0":333,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Potential φ in V","x0":6,"x1":118,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"+2,8","x0":326,"x1":354,"y":143.3,"font":"12 mono","colour":"hour"},{"text":"−2,8","x0":326,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Field and charge, metal true, U -5","sim":"junction","lens":"Field and charge","size":[358,200],"given":{"metal":true,"U":-5},"expected":{"texts":[{"text":"Raumladung ϱ in As/cm³","x0":6,"x1":160,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"+7,2·10⁻⁵","x0":291,"x1":354,"y":38,"font":"12 mono","colour":"hour"},{"text":"−7,2·10⁻⁵","x0":291,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Feldstärke E in kV/cm","x0":6,"x1":153,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"+27","x0":333,"x1":354,"y":90.7,"font":"12 mono","colour":"hour"},{"text":"−27","x0":333,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Potential φ in V","x0":6,"x1":118,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"+5,4","x0":326,"x1":354,"y":143.3,"font":"12 mono","colour":"hour"},{"text":"−5,4","x0":326,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Field and charge, ND 1e19, NA 1e19","sim":"junction","lens":"Field and charge","size":[358,200],"given":{"ND":10000000000000000000,"NA":10000000000000000000},"expected":{"texts":[{"text":"Raumladung ϱ in As/cm³","x0":6,"x1":160,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"+1,6","x0":326,"x1":354,"y":38,"font":"12 mono","colour":"hour"},{"text":"−1,6","x0":326,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Feldstärke E in kV/cm","x0":6,"x1":153,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"+1 300","x0":312,"x1":354,"y":90.7,"font":"12 mono","colour":"hour"},{"text":"−1 300","x0":312,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Potential φ in V","x0":6,"x1":118,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"+1,1","x0":326,"x1":354,"y":143.3,"font":"12 mono","colour":"hour"},{"text":"−1,1","x0":326,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Densities, initial","sim":"junction","lens":"Densities","size":[358,200],"given":{},"expected":{"texts":[{"text":"10⁴","x0":333,"x1":354,"y":152.7,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":117.6,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":82.4,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":47.3,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":96.5,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":164.1,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":48.8,"font":"13 symbol","colour":"foreground"},{"text":"L_n","x0":131.1,"x1":146.1,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"L_p","x0":217.9,"x1":232.9,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Densities, U -5, shadow: initial","sim":"junction","lens":"Densities","size":[358,200],"given":{"U":-5},"shadows":[{}],"expected":{"texts":[{"text":"10⁰","x0":333,"x1":354,"y":179,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":145.7,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":112.5,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":79.2,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":45.9,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":92.4,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":156.4,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":48.3,"font":"13 symbol","colour":"foreground"},{"text":"L_n","x0":131,"x1":146,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"L_p","x0":281,"x1":296,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Densities, material GaN, U -8","sim":"junction","lens":"Densities","size":[358,200],"given":{"material":"GaN","U":-8},"expected":{"texts":[{"text":"10⁻⁸","x0":326,"x1":354,"y":163.2,"font":"12 mono","colour":"hour"},{"text":"10⁻⁴","x0":326,"x1":354,"y":142.1,"font":"12 mono","colour":"hour"},{"text":"10⁰","x0":333,"x1":354,"y":121.1,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":100,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":78.9,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":57.9,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":36.8,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":171.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":279,"x1":286,"y":62.9,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":45.3,"font":"13 symbol","colour":"foreground"},{"text":"L_n","x0":131.8,"x1":146.8,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"L_p","x0":276.3,"x1":291.3,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"junction, Densities, metal true, U -5","sim":"junction","lens":"Densities","size":[358,200],"given":{"metal":true,"U":-5},"expected":{"texts":[{"text":"10⁰","x0":333,"x1":354,"y":179,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":139.5,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":100,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":60.5,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":21,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":76.5,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":274.5,"x1":281.5,"y":53.3,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":274.5,"x1":281.5,"y":127.6,"font":"13 symbol","colour":"foreground"},{"text":"L_p","x0":278.1,"x1":293.1,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Bands, initial","sim":"bipolar","lens":"Bands","size":[358,200],"given":{},"expected":{"texts":[{"text":"W_L","x0":6,"x1":21,"y":37.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":6,"x1":21,"y":86.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_Fn","x0":296,"x1":318,"y":143,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"W_Fp","x0":296,"x1":318,"y":164.7,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−6","x0":340,"x1":354,"y":166.5,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"−4","x0":340,"x1":354,"y":125.4,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"−2","x0":340,"x1":354,"y":84.2,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":43.1,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Bands, type pnp","sim":"bipolar","lens":"Bands","size":[358,200],"given":{"type":"pnp"},"expected":{"texts":[{"text":"W_L","x0":6,"x1":21,"y":129.9,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":6,"x1":21,"y":178.9,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_Fn","x0":264,"x1":286,"y":51.3,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"W_Fp","x0":296,"x1":318,"y":51,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":156.9,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"2","x0":347,"x1":354,"y":115.8,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"4","x0":347,"x1":354,"y":74.6,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"6","x0":347,"x1":354,"y":33.5,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Bands, UBE 0, UCE 5, shadow: initial","sim":"bipolar","lens":"Bands","size":[358,200],"given":{"UBE":0,"UCE":5},"shadows":[{}],"expected":{"texts":[{"text":"W_L","x0":6,"x1":21,"y":48.6,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":6,"x1":21,"y":95.5,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_Fn","x0":296,"x1":318,"y":144.6,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"W_Fp","x0":296,"x1":318,"y":166.4,"font":"13 symbol","colour":"muted-foreground","halo":"card 85 %"},{"text":"−5","x0":340,"x1":354,"y":147.6,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"0","x0":347,"x1":354,"y":54.5,"font":"12 mono","colour":"hour","halo":"card 85 %"},{"text":"Energie W in eV, 0 bei W_F links","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Field and charge, initial","sim":"bipolar","lens":"Field and charge","size":[358,200],"given":{},"expected":{"texts":[{"text":"Raumladung ϱ in As/cm³","x0":6,"x1":160,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"+1,6","x0":326,"x1":354,"y":38,"font":"12 mono","colour":"hour"},{"text":"−1,6","x0":326,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Feldstärke E in kV/cm","x0":6,"x1":153,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"+92","x0":333,"x1":354,"y":90.7,"font":"12 mono","colour":"hour"},{"text":"−92","x0":333,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Potential φ in V","x0":6,"x1":118,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"+4,8","x0":326,"x1":354,"y":143.3,"font":"12 mono","colour":"hour"},{"text":"−4,8","x0":326,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Field and charge, type pnp, UCE 1","sim":"bipolar","lens":"Field and charge","size":[358,200],"given":{"type":"pnp","UCE":1},"expected":{"texts":[{"text":"Raumladung ϱ in As/cm³","x0":6,"x1":160,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"+1,6","x0":326,"x1":354,"y":38,"font":"12 mono","colour":"hour"},{"text":"−1,6","x0":326,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Feldstärke E in kV/cm","x0":6,"x1":153,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"+92","x0":333,"x1":354,"y":90.7,"font":"12 mono","colour":"hour"},{"text":"−92","x0":333,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Potential φ in V","x0":6,"x1":118,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"+0,79","x0":319,"x1":354,"y":143.3,"font":"12 mono","colour":"hour"},{"text":"−0,79","x0":319,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Densities, initial","sim":"bipolar","lens":"Densities","size":[358,200],"given":{},"expected":{"texts":[{"text":"10⁰","x0":333,"x1":354,"y":164.6,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":135.9,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":107.2,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":78.5,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":49.7,"font":"12 mono","colour":"hour"},{"text":"10²⁰","x0":326,"x1":354,"y":21,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":89.6,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":47.2,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":82.8,"font":"13 symbol","colour":"foreground"},{"text":"L_n","x0":199,"x1":214,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Densities, type pnp, UBE 0.6, UCE 0.1","sim":"bipolar","lens":"Densities","size":[358,200],"given":{"type":"pnp","UBE":0.6,"UCE":0.1},"expected":{"texts":[{"text":"10⁰","x0":333,"x1":354,"y":179,"font":"12 mono","colour":"hour"},{"text":"10⁴","x0":333,"x1":354,"y":147.4,"font":"12 mono","colour":"hour"},{"text":"10⁸","x0":333,"x1":354,"y":115.8,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":84.2,"font":"12 mono","colour":"hour"},{"text":"10¹⁶","x0":326,"x1":354,"y":52.6,"font":"12 mono","colour":"hour"},{"text":"10²⁰","x0":326,"x1":354,"y":21,"font":"12 mono","colour":"hour"},{"text":"n_i","x0":303,"x1":318,"y":96.6,"font":"13 symbol","colour":"muted-foreground"},{"text":"n","x0":6,"x1":13,"y":95.9,"font":"13 symbol","colour":"foreground"},{"text":"p","x0":6,"x1":13,"y":47.9,"font":"13 symbol","colour":"foreground"},{"text":"L_p","x0":200,"x1":215,"y":173,"font":"13 symbol","colour":"muted-foreground"},{"text":"Dichten n, p in cm⁻³","x0":6,"x1":146,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Currents, initial","sim":"bipolar","lens":"Currents","size":[358,200],"given":{},"expected":{"texts":[{"text":"①","x0":8,"x1":15,"y":30.4,"font":"12 sans","colour":"foreground"},{"text":"②","x0":8,"x1":15,"y":154,"font":"12 sans","colour":"foreground"},{"text":"③","x0":149.2,"x1":156.2,"y":140,"font":"12 sans","colour":"foreground"},{"text":"④","x0":343,"x1":350,"y":154,"font":"12 sans","colour":"foreground"},{"text":"Breite der Bänder ∝ Stromdichte","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Currents, type pnp","sim":"bipolar","lens":"Currents","size":[358,200],"given":{"type":"pnp"},"expected":{"texts":[{"text":"①","x0":8,"x1":15,"y":30.4,"font":"12 sans","colour":"foreground"},{"text":"②","x0":8,"x1":15,"y":154,"font":"12 sans","colour":"foreground"},{"text":"③","x0":149.2,"x1":156.2,"y":140,"font":"12 sans","colour":"foreground"},{"text":"④","x0":343,"x1":350,"y":154,"font":"12 sans","colour":"foreground"},{"text":"Breite der Bänder ∝ Stromdichte","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Currents, UBE 0, UCE -0.65","sim":"bipolar","lens":"Currents","size":[358,200],"given":{"UBE":0,"UCE":-0.65},"expected":{"texts":[{"text":"①","x0":343,"x1":350,"y":61.4,"font":"12 sans","colour":"foreground"},{"text":"②","x0":343,"x1":350,"y":154,"font":"12 sans","colour":"foreground"},{"text":"③","x0":118.9,"x1":125.9,"y":140,"font":"12 sans","colour":"foreground"},{"text":"④","x0":8,"x1":15,"y":154,"font":"12 sans","colour":"foreground"},{"text":"Breite der Bänder ∝ Stromdichte","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"bipolar, Currents, UBE 0, UCE 5","sim":"bipolar","lens":"Currents","size":[358,200],"given":{"UBE":0,"UCE":5},"expected":{"texts":[{"text":"①","x0":8,"x1":15,"y":75,"font":"12 sans","colour":"foreground"},{"text":"②","x0":8,"x1":15,"y":154,"font":"12 sans","colour":"foreground"},{"text":"③","x0":152.1,"x1":159.1,"y":140,"font":"12 sans","colour":"foreground"},{"text":"④","x0":343,"x1":350,"y":154,"font":"12 sans","colour":"foreground"},{"text":"Breite der Bänder ∝ Stromdichte","x0":6,"x1":223,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"Ort x →","x0":303,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Across, initial","sim":"mosfet","lens":"Across","size":[358,200],"given":{},"expected":{"texts":[{"text":"W_L","x0":298,"x1":313,"y":26.9,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":298,"x1":313,"y":85.5,"font":"13 symbol","colour":"muted-foreground"},{"text":"−1","x0":340,"x1":354,"y":94.5,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":61.9,"font":"12 mono","colour":"hour"},{"text":"1","x0":347,"x1":354,"y":29.2,"font":"12 mono","colour":"hour"},{"text":"Energie W in eV","x0":70.4,"x1":175.4,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"10⁶","x0":333,"x1":354,"y":176.8,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":161.2,"font":"12 mono","colour":"hour"},{"text":"Dichten n, p in cm⁻³ (log)","x0":70.4,"x1":252.4,"y":146,"font":"11 sans","colour":"muted-foreground"},{"text":"Tiefe y →","x0":289,"x1":352,"y":190,"font":"11 sans","colour":"muted-foreground"},{"text":"Gate","x0":3.9,"x1":31.9,"y":192,"font":"12 sans","colour":"muted-foreground"},{"text":"Substrat · Starke Inversion","x0":70.4,"x1":259.4,"y":118,"font":"12 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Across, UGS -2, UDS 0","sim":"mosfet","lens":"Across","size":[358,200],"given":{"UGS":-2,"UDS":0},"expected":{"texts":[{"text":"W_L","x0":298,"x1":313,"y":68.3,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":298,"x1":313,"y":123.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"0","x0":347,"x1":354,"y":100,"font":"12 mono","colour":"hour"},{"text":"1","x0":347,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"2","x0":347,"x1":354,"y":41.4,"font":"12 mono","colour":"hour"},{"text":"Energie W in eV","x0":70.4,"x1":175.4,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"10⁶","x0":333,"x1":354,"y":177.5,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":162.6,"font":"12 mono","colour":"hour"},{"text":"Dichten n, p in cm⁻³ (log)","x0":70.4,"x1":252.4,"y":146,"font":"11 sans","colour":"muted-foreground"},{"text":"Tiefe y →","x0":289,"x1":352,"y":190,"font":"11 sans","colour":"muted-foreground"},{"text":"Gate","x0":3.9,"x1":31.9,"y":192,"font":"12 sans","colour":"muted-foreground"},{"text":"Substrat · Akkumulation","x0":70.4,"x1":231.4,"y":118,"font":"12 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Across, type pfet, cut 0.2","sim":"mosfet","lens":"Across","size":[358,200],"given":{"type":"pfet","cut":0.2},"expected":{"texts":[{"text":"W_L","x0":298,"x1":313,"y":70.4,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":298,"x1":313,"y":123.1,"font":"13 symbol","colour":"muted-foreground"},{"text":"−1","x0":340,"x1":354,"y":104.7,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":77.3,"font":"12 mono","colour":"hour"},{"text":"1","x0":347,"x1":354,"y":49.8,"font":"12 mono","colour":"hour"},{"text":"2","x0":347,"x1":354,"y":22.4,"font":"12 mono","colour":"hour"},{"text":"Energie W in eV","x0":70.4,"x1":175.4,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"10⁶","x0":333,"x1":354,"y":177,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":161.5,"font":"12 mono","colour":"hour"},{"text":"Dichten n, p in cm⁻³ (log)","x0":70.4,"x1":252.4,"y":146,"font":"11 sans","colour":"muted-foreground"},{"text":"Tiefe y →","x0":289,"x1":352,"y":190,"font":"11 sans","colour":"muted-foreground"},{"text":"Gate","x0":3.9,"x1":31.9,"y":192,"font":"12 sans","colour":"muted-foreground"},{"text":"Substrat · Starke Inversion","x0":70.4,"x1":259.4,"y":118,"font":"12 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Across, NA 1e16, shadow: initial","sim":"mosfet","lens":"Across","size":[358,200],"given":{"NA":10000000000000000},"shadows":[{}],"expected":{"texts":[{"text":"W_L","x0":298,"x1":313,"y":28.8,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":298,"x1":313,"y":86.7,"font":"13 symbol","colour":"muted-foreground"},{"text":"−1","x0":340,"x1":354,"y":93.4,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":61.3,"font":"12 mono","colour":"hour"},{"text":"1","x0":347,"x1":354,"y":29.2,"font":"12 mono","colour":"hour"},{"text":"Energie W in eV","x0":70.4,"x1":175.4,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"10⁶","x0":333,"x1":354,"y":176.8,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":161.1,"font":"12 mono","colour":"hour"},{"text":"Dichten n, p in cm⁻³ (log)","x0":70.4,"x1":252.4,"y":146,"font":"11 sans","colour":"muted-foreground"},{"text":"Tiefe y →","x0":289,"x1":352,"y":190,"font":"11 sans","colour":"muted-foreground"},{"text":"Gate","x0":3.9,"x1":31.9,"y":192,"font":"12 sans","colour":"muted-foreground"},{"text":"Substrat · Starke Inversion","x0":70.4,"x1":259.4,"y":118,"font":"12 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Across, UBS -2","sim":"mosfet","lens":"Across","size":[358,200],"given":{"UBS":-2},"expected":{"texts":[{"text":"W_L","x0":298,"x1":313,"y":26.9,"font":"13 symbol","colour":"muted-foreground"},{"text":"W_V","x0":298,"x1":313,"y":68.5,"font":"13 symbol","colour":"muted-foreground"},{"text":"−2","x0":340,"x1":354,"y":82,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":47,"font":"12 mono","colour":"hour"},{"text":"Energie W in eV","x0":70.4,"x1":175.4,"y":14,"font":"11 sans","colour":"muted-foreground"},{"text":"10⁶","x0":333,"x1":354,"y":176.8,"font":"12 mono","colour":"hour"},{"text":"10¹²","x0":326,"x1":354,"y":161.1,"font":"12 mono","colour":"hour"},{"text":"Dichten n, p in cm⁻³ (log)","x0":70.4,"x1":252.4,"y":146,"font":"11 sans","colour":"muted-foreground"},{"text":"Tiefe y →","x0":289,"x1":352,"y":190,"font":"11 sans","colour":"muted-foreground"},{"text":"Gate","x0":3.9,"x1":31.9,"y":192,"font":"12 sans","colour":"muted-foreground"},{"text":"Substrat · Starke Inversion","x0":70.4,"x1":259.4,"y":118,"font":"12 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Along the channel, initial","sim":"mosfet","lens":"Along the channel","size":[358,200],"given":{},"expected":{"texts":[{"text":"Spannung im Kanal U in V","x0":6,"x1":174,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"1","x0":347,"x1":354,"y":37.2,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Kanalladung Q_K in As/cm²","x0":6,"x1":174,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"8,6·10⁻⁷","x0":298,"x1":354,"y":90.5,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Leitungsband W_L in eV","x0":6,"x1":153,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"−0,0028","x0":305,"x1":354,"y":142.5,"font":"12 mono","colour":"hour"},{"text":"−0,44","x0":319,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x im Kanal, Source → Drain","x0":142,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Along the channel, UGS 3, UDS 0.1, shadow: initial","sim":"mosfet","lens":"Along the channel","size":[358,200],"given":{"UGS":3,"UDS":0.1},"shadows":[{}],"expected":{"texts":[{"text":"Spannung im Kanal U in V","x0":6,"x1":174,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"1","x0":347,"x1":354,"y":37.2,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Kanalladung Q_K in As/cm²","x0":6,"x1":174,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"3,5·10⁻⁶","x0":298,"x1":354,"y":90.5,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Leitungsband W_L in eV","x0":6,"x1":153,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"−0,0028","x0":305,"x1":354,"y":142.5,"font":"12 mono","colour":"hour"},{"text":"−0,44","x0":319,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x im Kanal, Source → Drain","x0":142,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Along the channel, UGS 0","sim":"mosfet","lens":"Along the channel","size":[358,200],"given":{"UGS":0},"expected":{"texts":[{"text":"Spannung im Kanal U in V","x0":6,"x1":174,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"1","x0":347,"x1":354,"y":37.2,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Kanalladung Q_K in As/cm²","x0":6,"x1":174,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"6·10⁻¹⁰","x0":305,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Leitungsband W_L in eV","x0":6,"x1":153,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"0,49","x0":326,"x1":354,"y":159.7,"font":"12 mono","colour":"hour"},{"text":"Ort x im Kanal, Source → Drain","x0":142,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6},
-    {"name":"mosfet, Along the channel, type pfet","sim":"mosfet","lens":"Along the channel","size":[358,200],"given":{"type":"pfet"},"expected":{"texts":[{"text":"Spannung im Kanal U in V","x0":6,"x1":174,"y":36,"font":"11 sans","colour":"muted-foreground"},{"text":"0","x0":347,"x1":354,"y":37.2,"font":"12 mono","colour":"hour"},{"text":"−1","x0":340,"x1":354,"y":70.7,"font":"12 mono","colour":"hour"},{"text":"Kanalladung Q_K in As/cm²","x0":6,"x1":174,"y":88.7,"font":"11 sans","colour":"muted-foreground"},{"text":"8,6·10⁻⁷","x0":298,"x1":354,"y":90.5,"font":"12 mono","colour":"hour"},{"text":"0","x0":347,"x1":354,"y":123.3,"font":"12 mono","colour":"hour"},{"text":"Valenzband W_V in eV","x0":6,"x1":139,"y":141.3,"font":"11 sans","colour":"muted-foreground"},{"text":"0,44","x0":326,"x1":354,"y":142.5,"font":"12 mono","colour":"hour"},{"text":"0,0028","x0":312,"x1":354,"y":176,"font":"12 mono","colour":"hour"},{"text":"Ort x im Kanal, Source → Drain","x0":142,"x1":352,"y":195,"font":"11 sans","colour":"muted-foreground"}]},"tolerance":0.6}
+    {
+      "name": "crystal, Bands, initial",
+      "sim": "crystal",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 31.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 184.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_F",
+            "x0": 303,
+            "x1": 318,
+            "y": 59,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 175.8,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−0,5",
+            "x0": 326,
+            "x1": 354,
+            "y": 118.9,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 62,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 87.6,
+            "x1": 304.6,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "f",
+            "x0": 63.6,
+            "x1": 70.6,
+            "y": 24,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0",
+            "x0": 18,
+            "x1": 25,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 60.6,
+            "x1": 67.6,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Bands, material SiO2",
+      "sim": "crystal",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "material": "SiO2" },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 31.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 184.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_F",
+            "x0": 303,
+            "x1": 318,
+            "y": 97,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 100,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 87.6,
+            "x1": 304.6,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "f",
+            "x0": 63.6,
+            "x1": 70.6,
+            "y": 24,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0",
+            "x0": 18,
+            "x1": 25,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 60.6,
+            "x1": 67.6,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Bands, U 5",
+      "sim": "crystal",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "U": 5 },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 61.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 174.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_F",
+            "x0": 303,
+            "x1": 318,
+            "y": 56.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 172,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 93.9,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 87.6,
+            "x1": 304.6,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "f",
+            "x0": 63.6,
+            "x1": 70.6,
+            "y": 24,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0",
+            "x0": 18,
+            "x1": 25,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 60.6,
+            "x1": 67.6,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Bands, light 0.6, shadow: initial",
+      "sim": "crystal",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "light": 0.6 },
+      "shadows": [{}],
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 31.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 87.6,
+            "x1": 102.6,
+            "y": 184.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_Fn",
+            "x0": 296,
+            "x1": 318,
+            "y": 58.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "W_Fp",
+            "x0": 296,
+            "x1": 318,
+            "y": 156.2,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 175.8,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−0,5",
+            "x0": 326,
+            "x1": 354,
+            "y": 118.9,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 62,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 87.6,
+            "x1": 304.6,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "f",
+            "x0": 63.6,
+            "x1": 70.6,
+            "y": 24,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0",
+            "x0": 18,
+            "x1": 25,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 60.6,
+            "x1": 67.6,
+            "y": 188,
+            "font": "12 mono",
+            "colour": "hour"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Densities, initial",
+      "sim": "crystal",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 167.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 122.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 77.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 32.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 96,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 51.3,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 160.7,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Densities, light 0.6, shadow: initial",
+      "sim": "crystal",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "light": 0.6 },
+      "shadows": [{}],
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 167.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 122.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 77.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 32.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 96,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 36,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 69.4,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L",
+            "x0": 244.3,
+            "x1": 251.3,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Densities, material SiO2",
+      "sim": "crystal",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "material": "SiO2" },
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 164.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 135.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 107.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 78.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 49.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10²⁰",
+            "x0": 326,
+            "x1": 354,
+            "y": 21,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "crystal, Densities, material GaN",
+      "sim": "crystal",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "material": "GaN" },
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁻⁸",
+            "x0": 326,
+            "x1": 354,
+            "y": 162.1,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁻⁴",
+            "x0": 326,
+            "x1": 354,
+            "y": 139.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 116.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 94.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 71.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 49.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 26.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 170.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 45.7,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Bands, initial",
+      "sim": "junction",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 6,
+            "x1": 21,
+            "y": 31.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 6,
+            "x1": 21,
+            "y": 134.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_F",
+            "x0": 303,
+            "x1": 318,
+            "y": 104.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 176.5,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 107.7,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 38.9,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Bands, U -5, shadow: initial; U 0.5",
+      "sim": "junction",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "U": -5 },
+      "shadows": [{}, { "U": 0.5 }],
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 6,
+            "x1": 21,
+            "y": 31.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 6,
+            "x1": 21,
+            "y": 78.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_Fn",
+            "x0": 296,
+            "x1": 318,
+            "y": 145.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "W_Fp",
+            "x0": 296,
+            "x1": 318,
+            "y": 167.4,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−5",
+            "x0": 340,
+            "x1": 354,
+            "y": 148.6,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 55.6,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Bands, metal true",
+      "sim": "junction",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "metal": true },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 156.4,
+            "x1": 171.4,
+            "y": 47.9,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 156.4,
+            "x1": 171.4,
+            "y": 168.2,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_F",
+            "x0": 303,
+            "x1": 318,
+            "y": 92.2,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−0,5",
+            "x0": 326,
+            "x1": 354,
+            "y": 137.3,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 95.2,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0,5",
+            "x0": 333,
+            "x1": 354,
+            "y": 53.1,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Field and charge, initial",
+      "sim": "junction",
+      "lens": "Field and charge",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "Raumladung ϱ in As/cm³",
+            "x0": 6,
+            "x1": 160,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+0,16",
+            "x0": 319,
+            "x1": 354,
+            "y": 38,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−0,16",
+            "x0": 319,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Feldstärke E in kV/cm",
+            "x0": 6,
+            "x1": 153,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+10",
+            "x0": 333,
+            "x1": 354,
+            "y": 90.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−10",
+            "x0": 333,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Potential φ in V",
+            "x0": 6,
+            "x1": 118,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+0,73",
+            "x0": 319,
+            "x1": 354,
+            "y": 143.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−0,73",
+            "x0": 319,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Field and charge, initial, shadow: NA 1e19, U -2",
+      "sim": "junction",
+      "lens": "Field and charge",
+      "size": [358, 200],
+      "given": {},
+      "shadows": [{ "NA": 10000000000000000000, "U": -2 }],
+      "expected": {
+        "texts": [
+          {
+            "text": "Raumladung ϱ in As/cm³",
+            "x0": 6,
+            "x1": 160,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 38,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Feldstärke E in kV/cm",
+            "x0": 6,
+            "x1": 153,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+20",
+            "x0": 333,
+            "x1": 354,
+            "y": 90.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−20",
+            "x0": 333,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Potential φ in V",
+            "x0": 6,
+            "x1": 118,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+2,8",
+            "x0": 326,
+            "x1": 354,
+            "y": 143.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−2,8",
+            "x0": 326,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Field and charge, metal true, U -5",
+      "sim": "junction",
+      "lens": "Field and charge",
+      "size": [358, 200],
+      "given": { "metal": true, "U": -5 },
+      "expected": {
+        "texts": [
+          {
+            "text": "Raumladung ϱ in As/cm³",
+            "x0": 6,
+            "x1": 160,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+7,2·10⁻⁵",
+            "x0": 291,
+            "x1": 354,
+            "y": 38,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−7,2·10⁻⁵",
+            "x0": 291,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Feldstärke E in kV/cm",
+            "x0": 6,
+            "x1": 153,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+27",
+            "x0": 333,
+            "x1": 354,
+            "y": 90.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−27",
+            "x0": 333,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Potential φ in V",
+            "x0": 6,
+            "x1": 118,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+5,4",
+            "x0": 326,
+            "x1": 354,
+            "y": 143.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−5,4",
+            "x0": 326,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Field and charge, ND 1e19, NA 1e19",
+      "sim": "junction",
+      "lens": "Field and charge",
+      "size": [358, 200],
+      "given": { "ND": 10000000000000000000, "NA": 10000000000000000000 },
+      "expected": {
+        "texts": [
+          {
+            "text": "Raumladung ϱ in As/cm³",
+            "x0": 6,
+            "x1": 160,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 38,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Feldstärke E in kV/cm",
+            "x0": 6,
+            "x1": 153,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+1 300",
+            "x0": 312,
+            "x1": 354,
+            "y": 90.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1 300",
+            "x0": 312,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Potential φ in V",
+            "x0": 6,
+            "x1": 118,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+1,1",
+            "x0": 326,
+            "x1": 354,
+            "y": 143.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1,1",
+            "x0": 326,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Densities, initial",
+      "sim": "junction",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 152.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 117.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 82.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 47.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 96.5,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 164.1,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 48.8,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L_n",
+            "x0": 131.1,
+            "x1": 146.1,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "L_p",
+            "x0": 217.9,
+            "x1": 232.9,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Densities, U -5, shadow: initial",
+      "sim": "junction",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "U": -5 },
+      "shadows": [{}],
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 179,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 145.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 112.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 79.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 45.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 92.4,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 156.4,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 48.3,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L_n",
+            "x0": 131,
+            "x1": 146,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "L_p",
+            "x0": 281,
+            "x1": 296,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Densities, material GaN, U -8",
+      "sim": "junction",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "material": "GaN", "U": -8 },
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁻⁸",
+            "x0": 326,
+            "x1": 354,
+            "y": 163.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁻⁴",
+            "x0": 326,
+            "x1": 354,
+            "y": 142.1,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 121.1,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 100,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 78.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 57.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 36.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 171.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 279,
+            "x1": 286,
+            "y": 62.9,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 45.3,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L_n",
+            "x0": 131.8,
+            "x1": 146.8,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "L_p",
+            "x0": 276.3,
+            "x1": 291.3,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "junction, Densities, metal true, U -5",
+      "sim": "junction",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "metal": true, "U": -5 },
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 179,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 139.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 100,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 60.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 21,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 76.5,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 274.5,
+            "x1": 281.5,
+            "y": 53.3,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 274.5,
+            "x1": 281.5,
+            "y": 127.6,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L_p",
+            "x0": 278.1,
+            "x1": 293.1,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Bands, initial",
+      "sim": "bipolar",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 6,
+            "x1": 21,
+            "y": 37.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 6,
+            "x1": 21,
+            "y": 86.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_Fn",
+            "x0": 296,
+            "x1": 318,
+            "y": 143,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "W_Fp",
+            "x0": 296,
+            "x1": 318,
+            "y": 164.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−6",
+            "x0": 340,
+            "x1": 354,
+            "y": 166.5,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−4",
+            "x0": 340,
+            "x1": 354,
+            "y": 125.4,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−2",
+            "x0": 340,
+            "x1": 354,
+            "y": 84.2,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 43.1,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Bands, type pnp",
+      "sim": "bipolar",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "type": "pnp" },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 6,
+            "x1": 21,
+            "y": 129.9,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 6,
+            "x1": 21,
+            "y": 178.9,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_Fn",
+            "x0": 264,
+            "x1": 286,
+            "y": 51.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "W_Fp",
+            "x0": 296,
+            "x1": 318,
+            "y": 51,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 156.9,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "2",
+            "x0": 347,
+            "x1": 354,
+            "y": 115.8,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "4",
+            "x0": 347,
+            "x1": 354,
+            "y": 74.6,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "6",
+            "x0": 347,
+            "x1": 354,
+            "y": 33.5,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Bands, UBE 0, UCE 5, shadow: initial",
+      "sim": "bipolar",
+      "lens": "Bands",
+      "size": [358, 200],
+      "given": { "UBE": 0, "UCE": 5 },
+      "shadows": [{}],
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 6,
+            "x1": 21,
+            "y": 48.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 6,
+            "x1": 21,
+            "y": 95.5,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_Fn",
+            "x0": 296,
+            "x1": 318,
+            "y": 144.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "W_Fp",
+            "x0": 296,
+            "x1": 318,
+            "y": 166.4,
+            "font": "13 symbol",
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−5",
+            "x0": 340,
+            "x1": 354,
+            "y": 147.6,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 54.5,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "Energie W in eV, 0 bei W_F links",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Field and charge, initial",
+      "sim": "bipolar",
+      "lens": "Field and charge",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "Raumladung ϱ in As/cm³",
+            "x0": 6,
+            "x1": 160,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 38,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Feldstärke E in kV/cm",
+            "x0": 6,
+            "x1": 153,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+92",
+            "x0": 333,
+            "x1": 354,
+            "y": 90.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−92",
+            "x0": 333,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Potential φ in V",
+            "x0": 6,
+            "x1": 118,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+4,8",
+            "x0": 326,
+            "x1": 354,
+            "y": 143.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−4,8",
+            "x0": 326,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Field and charge, type pnp, UCE 1",
+      "sim": "bipolar",
+      "lens": "Field and charge",
+      "size": [358, 200],
+      "given": { "type": "pnp", "UCE": 1 },
+      "expected": {
+        "texts": [
+          {
+            "text": "Raumladung ϱ in As/cm³",
+            "x0": 6,
+            "x1": 160,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 38,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1,6",
+            "x0": 326,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Feldstärke E in kV/cm",
+            "x0": 6,
+            "x1": 153,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+92",
+            "x0": 333,
+            "x1": 354,
+            "y": 90.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−92",
+            "x0": 333,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Potential φ in V",
+            "x0": 6,
+            "x1": 118,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "+0,79",
+            "x0": 319,
+            "x1": 354,
+            "y": 143.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−0,79",
+            "x0": 319,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Densities, initial",
+      "sim": "bipolar",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 164.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 135.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 107.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 78.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 49.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10²⁰",
+            "x0": 326,
+            "x1": 354,
+            "y": 21,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 89.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 47.2,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 82.8,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L_n",
+            "x0": 199,
+            "x1": 214,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Densities, type pnp, UBE 0.6, UCE 0.1",
+      "sim": "bipolar",
+      "lens": "Densities",
+      "size": [358, 200],
+      "given": { "type": "pnp", "UBE": 0.6, "UCE": 0.1 },
+      "expected": {
+        "texts": [
+          {
+            "text": "10⁰",
+            "x0": 333,
+            "x1": 354,
+            "y": 179,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁴",
+            "x0": 333,
+            "x1": 354,
+            "y": 147.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10⁸",
+            "x0": 333,
+            "x1": 354,
+            "y": 115.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 84.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹⁶",
+            "x0": 326,
+            "x1": 354,
+            "y": 52.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10²⁰",
+            "x0": 326,
+            "x1": 354,
+            "y": 21,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "n_i",
+            "x0": 303,
+            "x1": 318,
+            "y": 96.6,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "n",
+            "x0": 6,
+            "x1": 13,
+            "y": 95.9,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "p",
+            "x0": 6,
+            "x1": 13,
+            "y": 47.9,
+            "font": "13 symbol",
+            "colour": "foreground"
+          },
+          {
+            "text": "L_p",
+            "x0": 200,
+            "x1": 215,
+            "y": 173,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³",
+            "x0": 6,
+            "x1": 146,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Currents, initial",
+      "sim": "bipolar",
+      "lens": "Currents",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "①",
+            "x0": 8,
+            "x1": 15,
+            "y": 30.4,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "②",
+            "x0": 8,
+            "x1": 15,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "③",
+            "x0": 149.2,
+            "x1": 156.2,
+            "y": 140,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "④",
+            "x0": 343,
+            "x1": 350,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "Breite der Bänder ∝ Stromdichte",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Currents, type pnp",
+      "sim": "bipolar",
+      "lens": "Currents",
+      "size": [358, 200],
+      "given": { "type": "pnp" },
+      "expected": {
+        "texts": [
+          {
+            "text": "①",
+            "x0": 8,
+            "x1": 15,
+            "y": 30.4,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "②",
+            "x0": 8,
+            "x1": 15,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "③",
+            "x0": 149.2,
+            "x1": 156.2,
+            "y": 140,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "④",
+            "x0": 343,
+            "x1": 350,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "Breite der Bänder ∝ Stromdichte",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Currents, UBE 0, UCE -0.65",
+      "sim": "bipolar",
+      "lens": "Currents",
+      "size": [358, 200],
+      "given": { "UBE": 0, "UCE": -0.65 },
+      "expected": {
+        "texts": [
+          {
+            "text": "①",
+            "x0": 343,
+            "x1": 350,
+            "y": 61.4,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "②",
+            "x0": 343,
+            "x1": 350,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "③",
+            "x0": 118.9,
+            "x1": 125.9,
+            "y": 140,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "④",
+            "x0": 8,
+            "x1": 15,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "Breite der Bänder ∝ Stromdichte",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "bipolar, Currents, UBE 0, UCE 5",
+      "sim": "bipolar",
+      "lens": "Currents",
+      "size": [358, 200],
+      "given": { "UBE": 0, "UCE": 5 },
+      "expected": {
+        "texts": [
+          {
+            "text": "①",
+            "x0": 8,
+            "x1": 15,
+            "y": 75,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "②",
+            "x0": 8,
+            "x1": 15,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "③",
+            "x0": 152.1,
+            "x1": 159.1,
+            "y": 140,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "④",
+            "x0": 343,
+            "x1": 350,
+            "y": 154,
+            "font": "12 sans",
+            "colour": "foreground"
+          },
+          {
+            "text": "Breite der Bänder ∝ Stromdichte",
+            "x0": 6,
+            "x1": 223,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x →",
+            "x0": 303,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Across, initial",
+      "sim": "mosfet",
+      "lens": "Across",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 298,
+            "x1": 313,
+            "y": 26.9,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 298,
+            "x1": 313,
+            "y": 85.5,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 94.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 61.9,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 29.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Energie W in eV",
+            "x0": 70.4,
+            "x1": 175.4,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "10⁶",
+            "x0": 333,
+            "x1": 354,
+            "y": 176.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 161.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³ (log)",
+            "x0": 70.4,
+            "x1": 252.4,
+            "y": 146,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Tiefe y →",
+            "x0": 289,
+            "x1": 352,
+            "y": 190,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Gate",
+            "x0": 3.9,
+            "x1": 31.9,
+            "y": 192,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Substrat · Starke Inversion",
+            "x0": 70.4,
+            "x1": 259.4,
+            "y": 118,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Across, UGS -2, UDS 0",
+      "sim": "mosfet",
+      "lens": "Across",
+      "size": [358, 200],
+      "given": { "UGS": -2, "UDS": 0 },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 298,
+            "x1": 313,
+            "y": 68.3,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 298,
+            "x1": 313,
+            "y": 123.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 100,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "2",
+            "x0": 347,
+            "x1": 354,
+            "y": 41.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Energie W in eV",
+            "x0": 70.4,
+            "x1": 175.4,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "10⁶",
+            "x0": 333,
+            "x1": 354,
+            "y": 177.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 162.6,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³ (log)",
+            "x0": 70.4,
+            "x1": 252.4,
+            "y": 146,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Tiefe y →",
+            "x0": 289,
+            "x1": 352,
+            "y": 190,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Gate",
+            "x0": 3.9,
+            "x1": 31.9,
+            "y": 192,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Substrat · Akkumulation",
+            "x0": 70.4,
+            "x1": 231.4,
+            "y": 118,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Across, type pfet, cut 0.2",
+      "sim": "mosfet",
+      "lens": "Across",
+      "size": [358, 200],
+      "given": { "type": "pfet", "cut": 0.2 },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 298,
+            "x1": 313,
+            "y": 70.4,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 298,
+            "x1": 313,
+            "y": 123.1,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 104.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 77.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 49.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "2",
+            "x0": 347,
+            "x1": 354,
+            "y": 22.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Energie W in eV",
+            "x0": 70.4,
+            "x1": 175.4,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "10⁶",
+            "x0": 333,
+            "x1": 354,
+            "y": 177,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 161.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³ (log)",
+            "x0": 70.4,
+            "x1": 252.4,
+            "y": 146,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Tiefe y →",
+            "x0": 289,
+            "x1": 352,
+            "y": 190,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Gate",
+            "x0": 3.9,
+            "x1": 31.9,
+            "y": 192,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Substrat · Starke Inversion",
+            "x0": 70.4,
+            "x1": 259.4,
+            "y": 118,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Across, NA 1e16, shadow: initial",
+      "sim": "mosfet",
+      "lens": "Across",
+      "size": [358, 200],
+      "given": { "NA": 10000000000000000 },
+      "shadows": [{}],
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 298,
+            "x1": 313,
+            "y": 28.8,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 298,
+            "x1": 313,
+            "y": 86.7,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 93.4,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 61.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 29.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Energie W in eV",
+            "x0": 70.4,
+            "x1": 175.4,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "10⁶",
+            "x0": 333,
+            "x1": 354,
+            "y": 176.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 161.1,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³ (log)",
+            "x0": 70.4,
+            "x1": 252.4,
+            "y": 146,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Tiefe y →",
+            "x0": 289,
+            "x1": 352,
+            "y": 190,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Gate",
+            "x0": 3.9,
+            "x1": 31.9,
+            "y": 192,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Substrat · Starke Inversion",
+            "x0": 70.4,
+            "x1": 259.4,
+            "y": 118,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Across, UBS -2",
+      "sim": "mosfet",
+      "lens": "Across",
+      "size": [358, 200],
+      "given": { "UBS": -2 },
+      "expected": {
+        "texts": [
+          {
+            "text": "W_L",
+            "x0": 298,
+            "x1": 313,
+            "y": 26.9,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "W_V",
+            "x0": 298,
+            "x1": 313,
+            "y": 68.5,
+            "font": "13 symbol",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "−2",
+            "x0": 340,
+            "x1": 354,
+            "y": 82,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 47,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Energie W in eV",
+            "x0": 70.4,
+            "x1": 175.4,
+            "y": 14,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "10⁶",
+            "x0": 333,
+            "x1": 354,
+            "y": 176.8,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "10¹²",
+            "x0": 326,
+            "x1": 354,
+            "y": 161.1,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Dichten n, p in cm⁻³ (log)",
+            "x0": 70.4,
+            "x1": 252.4,
+            "y": 146,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Tiefe y →",
+            "x0": 289,
+            "x1": 352,
+            "y": 190,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Gate",
+            "x0": 3.9,
+            "x1": 31.9,
+            "y": 192,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Substrat · Starke Inversion",
+            "x0": 70.4,
+            "x1": 259.4,
+            "y": 118,
+            "font": "12 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Along the channel, initial",
+      "sim": "mosfet",
+      "lens": "Along the channel",
+      "size": [358, 200],
+      "given": {},
+      "expected": {
+        "texts": [
+          {
+            "text": "Spannung im Kanal U in V",
+            "x0": 6,
+            "x1": 174,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 37.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "8,6·10⁻⁷",
+            "x0": 298,
+            "x1": 354,
+            "y": 90.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Leitungsband W_L in eV",
+            "x0": 6,
+            "x1": 153,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "−0,0028",
+            "x0": 305,
+            "x1": 354,
+            "y": 142.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−0,44",
+            "x0": 319,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 142,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Along the channel, UGS 3, UDS 0.1, shadow: initial",
+      "sim": "mosfet",
+      "lens": "Along the channel",
+      "size": [358, 200],
+      "given": { "UGS": 3, "UDS": 0.1 },
+      "shadows": [{}],
+      "expected": {
+        "texts": [
+          {
+            "text": "Spannung im Kanal U in V",
+            "x0": 6,
+            "x1": 174,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 37.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "3,5·10⁻⁶",
+            "x0": 298,
+            "x1": 354,
+            "y": 90.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Leitungsband W_L in eV",
+            "x0": 6,
+            "x1": 153,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "−0,0028",
+            "x0": 305,
+            "x1": 354,
+            "y": 142.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−0,44",
+            "x0": 319,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 142,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Along the channel, UGS 0",
+      "sim": "mosfet",
+      "lens": "Along the channel",
+      "size": [358, 200],
+      "given": { "UGS": 0 },
+      "expected": {
+        "texts": [
+          {
+            "text": "Spannung im Kanal U in V",
+            "x0": 6,
+            "x1": 174,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "1",
+            "x0": 347,
+            "x1": 354,
+            "y": 37.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "6·10⁻¹⁰",
+            "x0": 305,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Leitungsband W_L in eV",
+            "x0": 6,
+            "x1": 153,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0,49",
+            "x0": 326,
+            "x1": 354,
+            "y": 159.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 142,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    },
+    {
+      "name": "mosfet, Along the channel, type pfet",
+      "sim": "mosfet",
+      "lens": "Along the channel",
+      "size": [358, 200],
+      "given": { "type": "pfet" },
+      "expected": {
+        "texts": [
+          {
+            "text": "Spannung im Kanal U in V",
+            "x0": 6,
+            "x1": 174,
+            "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 37.2,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "−1",
+            "x0": 340,
+            "x1": 354,
+            "y": 70.7,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 88.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "8,6·10⁻⁷",
+            "x0": 298,
+            "x1": 354,
+            "y": 90.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0",
+            "x0": 347,
+            "x1": 354,
+            "y": 123.3,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Valenzband W_V in eV",
+            "x0": 6,
+            "x1": 139,
+            "y": 141.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "0,44",
+            "x0": 326,
+            "x1": 354,
+            "y": 142.5,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "0,0028",
+            "x0": 312,
+            "x1": 354,
+            "y": 176,
+            "font": "12 mono",
+            "colour": "hour"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 142,
+            "x1": 352,
+            "y": 195,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          }
+        ]
+      },
+      "tolerance": 0.6
+    }
   ]
 }
