@@ -30,6 +30,15 @@ export function lightOn(
   };
 }
 
+/** σ without light */
+export const conductivityInTheDark = ({
+  material: { q },
+  n,
+  p,
+  mun,
+  mup,
+}: Equilibrium) => q * (n * mun + p * mup);
+
 export const steadyExcessOf = (equilibrium: Equilibrium): Excess =>
   excessOfLight(
     equilibrium,

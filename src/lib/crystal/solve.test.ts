@@ -1,19 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 
-import { DEFAULTS, type Constants } from "~/lib/constants";
-import { INITIAL } from "~/lib/parameters";
-import type { SettingsOf } from "~/lib/settings";
 import { expectClose, reference } from "../../../test/reference";
 
-import { solve } from "./solve";
 import type { CrystalState } from "./state";
-
-type Given = Partial<SettingsOf["crystal"]> & {
-  constants?: Partial<Constants>;
-};
-
-const solved = ({ constants, ...given }: Given) =>
-  solve({ ...INITIAL.crystal, ...given }, { ...DEFAULTS, ...constants });
+import { type Given, solved } from "./testing";
 
 interface Numbers {
   n: number;
