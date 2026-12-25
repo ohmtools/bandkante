@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import data from "~/lib/data/constants.json";
+
 import { expectClose, reference } from "../../../test/reference";
 import { mosfet } from ".";
 import { relativeCapacitance } from "./capacitance";
@@ -149,4 +151,100 @@ describe("C(V)", () => {
     const C = expected.UGB.map((UGB) => relativeCapacitance(fet, UGB));
     expectClose(C, expected.C, tolerance!);
   });
+});
+
+describe("the example of the lecture notes", () => {
+  const { cases } = reference<Given & { mu?: number }, Numbers>(
+    "junction-notes",
+  );
+  const example = cases.filter(({ given }) => given.dox !== undefined);
+
+  it.each(example)(
+    "$name",
+    ({ given: { mu = 200, ...given }, expected, tolerance }) => {
+      const { dox, L, UGS } = given;
+      const state = solved({ dox, L, ...(UGS && { UGS }) }, { muChN: mu });
+      const { CoxTotal, ID } = state.values;
+      expectClose({ C: CoxTotal, ID }, expected, tolerance!);
+    },
+  );
+
+  it("are two of them", () => {
+    expect(example).toHaveLength(2);
+  });
+});
+
+it("the threshold of a pFET, as shown, falls with a reverse voltage and more doping, rises with |U_DS| and T", () => {
+  const given: Given = { type: "pfet", NK: 1e18, L: 1e-5, UGS: 0.3 };
+  const shown = (changed: Given = {}) =>
+    -solved({ ...given, ...changed }).values.Uth;
+  expect(shown()).toBeGreaterThan(0);
+  expect(shown({ UBS: -1 })).toBeLessThan(shown());
+  expect(shown({ NA: 2e17 })).toBeLessThan(shown());
+  expect(shown({ UDS: 2 })).toBeGreaterThan(shown());
+  expect(shown({ T: 350 })).toBeGreaterThan(shown());
+});
+
+describe("every constant", () => {
+  const SETTINGS = (["nfet", "pfet"] as const).flatMap((type) =>
+    [
+      {},
+      { UGS: 3, UDS: 5 },
+      { UGS: -3, UDS: 5 },
+      { UGS: -3, UDS: 0, UBS: -3 },
+      { UGS: 0.2, UDS: -0.5, UBS: 0.1, NK: 1e18, cut: 1 },
+      { UGS: 3, UDS: -1, UBS: 0.5, cut: 1 },
+      { NA: 1e15, T: 450, dox: 2e-6, L: 5e-6 },
+      { NA: 1e18, T: 250, UGS: 0, UDS: 0 },
+    ].map((given): Given => ({ ...given, type })),
+  );
+  const { constants } = data;
+  type Name = keyof typeof constants;
+  const ofSiliconOrOxide = (Object.keys(constants) as Name[]).filter((key) => {
+    const { group, ...entry } = constants[key];
+    return "material" in entry
+      ? ["Si", "SiO2"].includes(entry.material)
+      : ["natural", "transport", "mosfet"].includes(group);
+  });
+
+  /** All numbers that a state shows */
+  const numbersOf = (state: MosfetState) => {
+    const { values, surface, capacitances, across } = state;
+    const { depth, WFn, WFGate, Uox } = across;
+    const lines = [
+      ...Object.values(state.along([0, 0.3, 1])),
+      ...Object.values(across.at([0, depth / 9, depth])),
+    ];
+    return [
+      ...Object.values({ ...values, ...capacitances }),
+      ...[surface.psi, surface.n, surface.p, state.tau, state.pinchedOff],
+      ...[state.swing, state.IBS, depth, WFn, WFGate, Uox],
+      ...lines.flatMap((line) => Array.from(line)),
+    ];
+  };
+
+  it.each(ofSiliconOrOxide)("%s leaves all finite at its limits", (key) => {
+    for (const value of [constants[key].min, constants[key].max])
+      for (const given of SETTINGS) {
+        const state = solved(given, { [key]: value });
+        const numbers = numbersOf(state);
+        expect(numbers.some(Number.isNaN)).toBe(false);
+        if (!mosfet.limits(state).length)
+          expect(numbers.every(Number.isFinite)).toBe(true);
+      }
+  });
+
+  it.each(ofSiliconOrOxide.filter((key) => constants[key].group === "mosfet"))(
+    "%s changes something that is shown",
+    (key) => {
+      const outcome = (changes = {}) =>
+        SETTINGS.flatMap((given) => numbersOf(solved(given, changes)));
+      const before = outcome();
+      const after = outcome({ [key]: constants[key].value * 1.3 });
+      const isSeen = after.some(
+        (value, i) => Math.abs(value - before[i]) > 1e-3 * Math.abs(before[i]),
+      );
+      expect(isSeen).toBe(true);
+    },
+  );
 });

@@ -8,7 +8,7 @@ export function limits({
   constants,
 }: MosfetState): readonly Limit[] {
   const { ID, IBD, Uth, Eox, jG } = values;
-  if (![ID, Uth, Eox].every(Number.isFinite)) return ["solver"];
+  if (![ID, Uth, Eox, jG].every(Number.isFinite)) return ["solver"];
   const { IDmax, jMax, EoxBD, thSubDiode } = constants;
   const { UBS, UDS } = settings;
   const found: Limit[] = [];
