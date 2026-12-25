@@ -12,8 +12,6 @@ export interface Step {
   text: Both;
   /** Number of the effect it shows; `key` is the key of the effect then. */
   effect?: string;
-  /** Pages of the lecture notes, for an effect */
-  ref?: string;
   /** What differs from the initial state */
   set: Patch;
   /** Holds for a moment first, so that a process begins from there */
