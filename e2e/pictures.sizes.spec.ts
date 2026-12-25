@@ -89,8 +89,10 @@ const PHONE = { hasTouch: true, isMobile: true };
 
 for (const { width, height, ...device } of [
   { width: 360, height: 640, ...PHONE },
+  { width: 667, height: 331, ...PHONE },
   { width: 844, height: 390, ...PHONE },
   { width: 820, height: 1180, ...PHONE },
+  { width: 1024, height: 600 },
   { width: 1920, height: 1080 },
 ])
   test.describe(() => {
@@ -99,15 +101,17 @@ for (const { width, height, ...device } of [
       page,
     }) => {
       test.fail(
-        !!process.env.OLD && height === 640,
-        "in a low picture of the currents ① lay on the title",
+        !!process.env.OLD && [331, 600, 640].includes(height),
+        "in a low picture ① lay on the title, powers of ten on each other",
       );
       const app = new App(page, "isMobile" in device);
       await noteWriting(page);
       const found: string[] = [];
       for (const [sim, lenses] of Object.entries(LENSES))
         for (const lens of lenses)
-          for (const given of sim === "junction" ? [{}, { U: -5 }] : [{}]) {
+          for (const given of sim === "junction"
+            ? [{}, { U: -5 }, { material: "GaN", U: -8 }]
+            : [{}]) {
             await page.goto("about:blank");
             await app.open(link(sim, { ...given, lens }));
             await expect.poll(() => picture(app.lens)).not.toBe(0);
