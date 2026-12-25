@@ -109,7 +109,7 @@ export function Body(props: { atomsHeight: number }) {
         )}
       </Show>
       <p class="text-xs text-muted-foreground">
-        {text("guideLook")} {place()}
+        {text("guideLook")} <Subscripted text={place()} />
       </p>
       <Show when={guide.step().atoms}>
         <Atoms

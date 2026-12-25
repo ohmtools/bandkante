@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -29,6 +30,17 @@ test("a value says its name and its number, with its own symbol, too, and never 
     )
     .toBeVisible();
   expect(document.body.textContent).toContain("UCE = 5 V");
+});
+
+test("another text in the same place has its own indices", async () => {
+  const [text, setText] = createSignal("W_F links");
+  renderInApp("", () => <Subscripted text={text()} />);
+  const lowered = () =>
+    [...document.querySelectorAll("sub")].map((one) => one.textContent);
+  expect(lowered()).toEqual(["F"]);
+  now(() => setText("U_BE und I_C"));
+  expect(document.body.textContent).toContain("UBE und IC");
+  expect(lowered()).toEqual(["BE", "C"]);
 });
 
 test("a formula is set as mathematics", async () => {
