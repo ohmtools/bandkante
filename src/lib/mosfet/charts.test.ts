@@ -71,6 +71,14 @@ describe("the operating point lies on its curve", () => {
   });
 });
 
+it("the curve of g_m goes below 0 where source and drain are swapped", () => {
+  const { settings, values } = solved({ UDS: -0.4 });
+  const [, { name, x, y }] = chart("transfer", { UDS: -0.4 }).curves;
+  expect(name).toBe("g_m · 0,5 V");
+  expect(values.gm).toBeLessThan(0);
+  expect(y[Array.from(x).indexOf(settings.UGS)]).toBe(0.5 * values.gm);
+});
+
 describe("the line of U_DSsat", () => {
   it("does not depend on the operating point's U_DS", () => {
     const { x, y } = line({ UDS: 1 });

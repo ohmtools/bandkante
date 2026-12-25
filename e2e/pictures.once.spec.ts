@@ -342,6 +342,15 @@ test("in forced colours the pictures keep the colours that carry a meaning", asy
   expect(
     along(device, await token(page, "kind-pr"), [14, 3], [100, 3]),
   ).toBeGreaterThan(0.6);
+  const lamp = await seen(page.locator(".device-lamp"));
+  const [r, , b] = lamp.at(lamp.width / 2, lamp.height / 2);
+  expect(r - b, "the lamp is yellow").toBeGreaterThan(80);
+  // The legend of a chart
+  await app.pick(/^Diagramm wählen/, "Kapazitäten über U");
+  const label = app.panel("Messung").getByText("C'D", { exact: true }).first();
+  const row = await seen(label.locator(".."));
+  const teal = await token(page, "kind-s-border");
+  expect(spot(row, teal, 20).size).toBeGreaterThan(12);
   // The point of the map
   const { map } = await openMap(app);
   expect(spot(await seen(map), red, 30).size).toBeGreaterThan(80);

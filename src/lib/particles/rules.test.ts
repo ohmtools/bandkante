@@ -304,6 +304,24 @@ describe("where passing carriers begin and end", () => {
     }
   });
 
+  it.each([0, 1])(
+    "no field carries the pairs of a lamp at %d beyond the end of the bar",
+    (lamp) => {
+      for (const U of [-50, 50])
+        for (const { u } of flashesOf(solved("crystal", { light: 1, lamp, U })))
+          expect(Math.abs(u - 0.5)).toBeLessThanOrEqual(0.5);
+    },
+  );
+
+  it.each<[Flash["kind"], Given<"mosfet">]>([
+    ["generation", { UDS: 5, T: 450, NA: 1e15 }],
+    ["recombination", { UGS: -1, UDS: -0.6 }],
+  ])("the diode at the drain has only pairs of %s for %o", (kind, given) => {
+    const flashes = flashesOf(solved("mosfet", given));
+    expect(new Set(flashes.map(({ kind }) => kind))).toEqual(new Set([kind]));
+    for (const { u } of flashes) expect(u).toBeGreaterThan(0.83);
+  });
+
   it("a pass ends as it began when nothing flows any more", () => {
     const flowing = solved("junction", { U: 0.6 });
     const still = solved("junction", { U: 0 });

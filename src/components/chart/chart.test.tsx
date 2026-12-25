@@ -93,6 +93,11 @@ test("a shadow lies behind the curves in its colour, with its own operating poin
   expect(Number(shadow.getAttribute("cx"))).toBeGreaterThan(
     Number(own.getAttribute("cx")),
   );
+  // Dashed where the curve is, or one could not tell which of them it belongs to
+  const dashes = all("path").map((path) =>
+    path.getAttribute("stroke-dasharray"),
+  );
+  expect(dashes).toEqual(["4 3", null, "4 3", null]);
   const inks = all("path").map((path) =>
     path.closest("[stroke]")!.getAttribute("stroke")!,
   );

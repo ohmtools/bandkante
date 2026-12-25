@@ -76,6 +76,7 @@ describe("marks", () => {
     { light: 0.6 },
     { metal: true, ND: 1e17 },
     { material: "Ge", metal: true, ND: 5e16 },
+    { material: "Ge", ND: 1e16, T: 450 },
     ...[300, 310].map((T) => ({
       material: "Ge" as const,
       metal: true,
@@ -102,6 +103,9 @@ describe("marks", () => {
     expect(marksOf({ NA: 1e19, ND: 1e19 })).not.toHaveProperty("breakdown");
     expect(marksOf({})).toHaveProperty("ideal");
     expect(marksOf({ ND: 1e17 })).toHaveProperty("breakdown");
+    // Far from U_BR, but its own current heats it without an end.
+    const hot = { material: "Ge", ND: 1e16, T: 450 } as const;
+    expect(marksOf(hot).breakdown).toBeGreaterThan(-4);
   });
 
   test("the breakdown stands still while the voltage moves", () => {

@@ -212,6 +212,22 @@ describe("Bands", () => {
   );
 });
 
+it("In the bands a shadow of the other type has its real sign: the collector of a pnp lies higher", () => {
+  const { lines } = drawnLens(
+    "bipolar",
+    "bands",
+    {},
+    { shadows: [{ type: "pnp" }] },
+  );
+  const step = (colour: string) => {
+    const [left, right] = endsOf(
+      lines.find((line) => line.colour === colour && line.ways[0].length > 20)!,
+    );
+    return Math.sign(right - left);
+  };
+  expect([step("foreground"), step("shadow")]).toEqual([1, -1]);
+});
+
 describe("Densities", () => {
   const cases: [Simulation, Given][] = [
     ...[300, 500, 700].flatMap((T): [Simulation, Given][] => [

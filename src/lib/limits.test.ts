@@ -35,6 +35,9 @@ describe("a change by hand", () => {
     );
     expectClose(settings, expected.params, tolerance, 1e-6);
     expect(limit ?? null).toBe(expected.limit);
+    // A limit at 0 V stops the slider there, not 1 µV beside it.
+    for (const [name, value] of Object.entries(expected.params))
+      if (value === 0) expect(settings).toHaveProperty(name, 0);
   });
 
   it("takes an allowed setting exactly, and says nothing", () => {
@@ -43,6 +46,13 @@ describe("a change by hand", () => {
       changeByHand("junction", INITIAL.junction, wanted, DEFAULTS),
     ).toEqual({ settings: wanted });
   });
+});
+
+it("a rounding beyond the end of U_CE, as the difference of two voltages leaves it, is no limit", () => {
+  for (const UCE of [10 + 2e-15, -2 - 1e-15])
+    expect(
+      limitOf("bipolar", { ...INITIAL.bipolar, UBE: 0.3, UCE }, DEFAULTS),
+    ).toBeUndefined();
 });
 
 describe("a setting from elsewhere", () => {

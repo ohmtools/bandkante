@@ -70,6 +70,19 @@ describe.each([
     expect(frames.at(-1)!.flashes).toEqual([]);
   });
 
+  it("both partners of a pair are at their flash when it begins", () => {
+    const begin = frames.findIndex(({ flashes }) => flashes.length > 0);
+    for (const flash of frames[begin].flashes)
+      for (const kind of ["electron", "hole"]) {
+        const isThere = ({ u, v }: Carrier) =>
+          Math.abs(u - flash.u) < 0.01 && Math.abs(v - flash.v) < 0.01;
+        const partners = frames[begin - 1].carriers.filter(
+          (one) => one.kind === kind && isThere(one),
+        );
+        expect(partners, `${kind} at ${flash.v}`).toHaveLength(1);
+      }
+  });
+
   it("nobody who remains stands in the zone, and all stand where the device has them", () => {
     const { carriers } = frames.at(-1)!;
     const fresh = carriersIn(crowdOf(state), 0, regions);

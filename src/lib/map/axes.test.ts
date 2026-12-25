@@ -109,3 +109,17 @@ it("a step along one axis keeps the exact value of the other, also at the edge o
   expect(UCE).toBeLessThan(4.6);
   expect(others).toEqual({ ...settings, UCE: undefined });
 });
+
+it.each<[AxisName, AxisName]>([
+  ["UBE", "UBC"],
+  ["UBC", "UBE"],
+])("steps along %s beside %s and back leave 0 V between them", (...pair) => {
+  const settings = settingsWith("bipolar", { UBE: 0.46, UCE: 0 });
+  const [axis] = axesOf("bipolar", pair, settings, DEFAULTS);
+  for (const count of [1, 2, 7]) {
+    let now = settings;
+    for (let i = 0; i < 2 * count; i++)
+      now = stepped(axis, now, i < count ? -1 : 1);
+    expect((now as Values).UCE).toBe(0);
+  }
+});
