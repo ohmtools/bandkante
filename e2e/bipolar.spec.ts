@@ -117,16 +117,13 @@ test("the note says how many carriers really recombine in the base", async ({
   for (const [given, note] of [
     [
       {},
-      "Gezeichnet rekombiniert 1 von 20 der Elektronen, in Wirklichkeit 25 von 100 000.",
+      "Gezeichnet rekombiniert 1 von 20 Elektronen, in Wirklichkeit 25 von 100 000.",
     ],
     [
       { type: "pnp" },
-      "Gezeichnet rekombiniert 1 von 20 der Löcher, in Wirklichkeit 52 von 100 000.",
+      "Gezeichnet rekombiniert 1 von 20 Löchern, in Wirklichkeit 52 von 100 000.",
     ],
-    [
-      { WB: 20e-4, tau0: 1e-8 },
-      /^Es kommen .* der Elektronen am Kollektor an\.$/,
-    ],
+    [{ WB: 20e-4, tau0: 1e-8 }, /der Elektronen kommen am Kollektor an\.$/],
   ] as const) {
     await openAnew(app, bipolar(given));
     const panel = await measurement(app);

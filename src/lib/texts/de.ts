@@ -26,8 +26,7 @@ export const de = {
     "Die neutrale Basis verschwände: Beide Raumladungszonen berührten sich (Durchgriff).",
   "limitReasons.oxide":
     "Das Oxid bräche durch (Durchbruchfeldstärke in den Einstellungen).",
-  "limitReasons.doping":
-    "Der Emitter ist mindestens so stark dotiert wie die Basis.",
+  "limitReasons.doping": "Der Emitter wäre schwächer dotiert als die Basis.",
   "limitReasons.substrate":
     "Eine Substratdiode käme in Durchlass; das Skript kennt sie nur gesperrt.",
   "limitReasons.range":
@@ -104,12 +103,15 @@ export const de = {
   log: "log",
   chartDescription: "{{ name }}. {{ values }}",
   recombinedShown:
-    "Gezeichnet rekombiniert {{ shown }} der {{ carriers }}, in Wirklichkeit {{ real }}.",
-  arriveShown: "Es kommen {{ share }} der {{ carriers }} am Kollektor an.",
+    "Gezeichnet rekombiniert {{ shown }} {{ carriers }}, in Wirklichkeit {{ real }}.",
+  arriveShown: "{{ share }} der {{ carriers }} kommen am Kollektor an.",
   oneIn: "1 von {{ n }}",
   nIn: "{{ k }} von {{ n }}",
   electronsWord: "Elektronen",
   holesWord: "Löcher",
+  /** "1 von 20 Löchern" */
+  electronsDative: "Elektronen",
+  holesDative: "Löchern",
   "charts.densityT": "Dichte über T",
   "charts.sigmaT": "Leitfähigkeit über T",
   "charts.drift": "Driftgeschwindigkeit über Feld",

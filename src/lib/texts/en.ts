@@ -28,8 +28,7 @@ export const en: Record<keyof typeof de, string> = {
     "The neutral base would vanish: both depletion zones would touch (punch-through).",
   "limitReasons.oxide":
     "The oxide would break down (breakdown field in the settings).",
-  "limitReasons.doping":
-    "The emitter is doped at least as heavily as the base.",
+  "limitReasons.doping": "The emitter would be doped less than the base.",
   "limitReasons.substrate":
     "A substrate diode would be forward biased; the lecture notes only treat it reverse biased.",
   "limitReasons.range":
@@ -111,6 +110,8 @@ export const en: Record<keyof typeof de, string> = {
   nIn: "{{ k }} in {{ n }}",
   electronsWord: "electrons",
   holesWord: "holes",
+  electronsDative: "electrons",
+  holesDative: "holes",
   "charts.densityT": "Density over T",
   "charts.sigmaT": "Conductivity over T",
   "charts.drift": "Drift velocity over field",
@@ -178,7 +179,7 @@ export const en: Record<keyof typeof de, string> = {
   youAreHere: "You are here",
   mapPoint: "State on the map",
   mapDescription: "Map over {{ x }} and {{ y }}. Current state: {{ state }}.",
-  mapForbidden: "Not simulated here",
+  mapForbidden: "Cannot be simulated here",
   guideStep: "Step {{ i }} of {{ n }}",
   guidePrevious: "Back",
   guideNext: "Next",
