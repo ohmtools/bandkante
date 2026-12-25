@@ -25,6 +25,8 @@ const LAMP = { near: 0.04, high: 40 };
 const within = (value: number) => Math.min(1, Math.max(0, value));
 /** Three digits are finer than a pixel, and the link stays short. */
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
+/** The lamp needs more of them: a depletion zone is drawn far too wide, and a pixel in it is a tiny part of the length. */
+const nearlyExact = (value: number) => Number(value.toPrecision(9));
 
 /** The device with its carriers. A press or the arrow keys say where the lens reads off. */
 export function Device() {
@@ -60,23 +62,29 @@ export function Device() {
       app.change({ cut: rounded(within(settings.cut + by)) });
     else moveHead((app.readHead() ?? 0.5) + by);
   };
-  const moveLamp = (u: number) => {
-    const { regions, xOf } = places();
-    app.change({ lamp: rounded(within(xOf(within(u)) / regions.at(-1)!.to)) });
+  const moveLamp = (u: number, { regions, xOf } = places()) => {
+    const share = xOf(within(u)) / regions.at(-1)!.to;
+    app.change({ lamp: nearlyExact(within(share)) });
+  };
+
+  const stepLamp = (by: number) => {
+    // What is shown may still be on its way to where the last step has led.
+    const places = placesOf(app.steady());
+    if (places.lamp !== null) moveLamp(places.lamp + by, places);
   };
 
   const placeOf = ({ clientX, clientY }: PointerEvent) => {
     const { left, top, width } = surface.getBoundingClientRect();
     return { u: (clientX - left) / width, y: clientY - top };
   };
-  let move = moveHead;
+  let move: (u: number) => void = moveHead;
   const pull = followPointer({
     onPress: (event) => {
       const { u, y } = placeOf(event);
       const { lamp } = places();
       const isOnLamp =
         lamp !== null && Math.abs(u - lamp) <= LAMP.near && y <= LAMP.high;
-      move = isOnLamp ? moveLamp : moveHead;
+      move = isOnLamp ? (u) => moveLamp(u) : moveHead;
       if (!isOnLamp) moveHead(u);
     },
     onMove: (event) => move(placeOf(event).u),
@@ -120,9 +128,8 @@ export function Device() {
           if (event.altKey || event.ctrlKey || event.metaKey) return;
           event.preventDefault();
           setPointed(null);
-          const { lamp } = places();
-          if (!event.shiftKey) stepHead(way);
-          else if (lamp !== null) moveLamp(lamp + way);
+          if (event.shiftKey) stepLamp(way);
+          else stepHead(way);
         }}
       >
         <Show when={app.thought() === null}>

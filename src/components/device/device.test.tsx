@@ -74,3 +74,18 @@ test("the arrow keys lead to both ends and not beyond, with Alt they are not for
   await remove().click();
   await expect.element(surface()).toHaveFocus();
 });
+
+test("Shift and an arrow key move the lamp by as much inside a depletion zone as beside it", async () => {
+  const app = shown("#sim=junction&light=0.5&U=-5");
+  const lamp = () =>
+    page.getByRole("img", { name: "Lampe seitlich ziehen" }).element();
+  const at = () => {
+    const { left, width } = lamp().getBoundingClientRect();
+    return left + width / 2;
+  };
+  now(() => (surface().element() as HTMLElement).focus());
+  const before = at();
+  await userEvent.keyboard("{Shift>}{ArrowRight}{ArrowRight}{/Shift}");
+  await expect.poll(() => at() - before).toBeCloseTo(18, 0);
+  expect(app.readHead()).toBeNull();
+});
