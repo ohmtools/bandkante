@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { Chart, Line } from "~/lib/chart";
+import type { Chart } from "~/lib/chart";
 
 import { expectClose, reference } from "../../../test/reference";
-import { type Layout, layoutOf } from "./layout";
+import { layoutOf } from "./layout";
+import { scaleOf } from "./scale";
+import { heightsOf, inWords } from "./testing";
 
 type Numbers = [text: string, at: number][];
 
@@ -13,38 +15,6 @@ interface Expected {
   legend: string[];
   curves: (number | null)[][];
 }
-
-/** Height of a curve at 21 even places over the area, `null` where it has none in there */
-function heightsOf(layout: Layout, line: Line) {
-  const { area } = layout;
-  const { x, y } = layout.wayOf(line);
-  const HAIR = 1e-6;
-  return Array.from({ length: 21 }, (_, k) => {
-    const at = area.left + (k / 20) * (area.right - area.left);
-    const i = x.findIndex(
-      (from, i) =>
-        from <= at + HAIR &&
-        x[i + 1] >= at - HAIR &&
-        !Number.isNaN(y[i] + y[i + 1]),
-    );
-    if (i < 0) return null;
-    const share = (at - x[i]) / (x[i + 1] - x[i] || 1);
-    const height = y[i] + (y[i + 1] - y[i]) * share;
-    const isInside = height > area.top - 0.5 && height < area.bottom + 0.5;
-    return isInside ? height : null;
-  });
-}
-
-const inWords = ({ area, zero, guides, below, legend, ...rest }: Layout) => ({
-  area: [area.left, area.top, area.right, area.bottom],
-  x: rest.x.map(({ text, at }) => [text, at]),
-  y: rest.y.map(({ text, at }) => [text, at]),
-  zero,
-  guides,
-  below,
-  legend: legend.map(({ name }) => name),
-  point: rest.point && { ...rest.point, foot: rest.foot },
-});
 
 describe("a chart puts what it gets where the reference has it", () => {
   type Given = {
@@ -95,5 +65,39 @@ describe("a chart puts what it gets where the reference has it", () => {
         tolerance,
       );
     },
+  );
+});
+
+describe("numbers at an axis", () => {
+  type Given = { from: number; to: number; log?: boolean };
+  const { cases } = reference<Given, string[]>("pictures-chart-layout");
+
+  // From 5 to 5 has no numbers: such an axis gets an extent, as "flat" says above.
+  it.each(
+    cases.filter(({ given }) => "from" in given && given.from !== given.to),
+  )("$name", ({ given: { from, to, log = false }, expected }) => {
+    const ends = log ? { from: 10 ** from, to: 10 ** to } : { from, to };
+    const { ticks } = scaleOf({ title: "", log, ...ends }, [], NaN);
+    expect(ticks.map(({ text }) => text)).toEqual(expected);
+  });
+});
+
+it("a curve that leaves the axes is steep: it never runs along their edge", () => {
+  const chart: Chart = {
+    x: { title: "", from: 0, to: 4 },
+    y: { title: "", log: true, from: 1, to: 100 },
+    curves: [
+      { x: [0, 1, 2, 3, 4], y: [10, 1e5, 1e9, 1e-3, 1e-5], colour: "ring" },
+    ],
+    point: null,
+    guides: [],
+    values: "",
+  };
+  const layout = layoutOf(chart, { width: 300, height: 190 });
+  const [inside, ...outside] = layout.wayOf(chart.curves[0]).y;
+  const { top, bottom } = layout.area;
+  expect(inside).toBe((top + bottom) / 2);
+  expect(outside.map((y) => (y < top ? top - y : y - bottom))).toEqual(
+    outside.map(() => expect.toSatisfy((beyond: number) => beyond > 100)),
   );
 });

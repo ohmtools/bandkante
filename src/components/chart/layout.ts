@@ -1,5 +1,4 @@
 import type { Chart, Curve, Guide, Line } from "~/lib/chart";
-import { subscripts } from "~/lib/subscripts";
 
 import { isInside, type Scale, scaleOf } from "./scale";
 
@@ -58,22 +57,12 @@ export interface Layout {
 const MARGIN = { left: 44, top: 22, right: 8, bottom: 38 };
 /** Width of a character of the mono font with 11 px */
 const CHARACTER = 6.6;
-const LOWERED = 0.8;
 const GAP = 4;
 const LINE = 16;
 /** From this share of the width on, a text beside a line has more room at its left. */
 const MORE_AT_THE_LEFT = 0.6;
 /** Nothing lies farther out: there no curve is in view, and a line that leaves is steep. */
 const FAR = 1e5;
-
-const widthOf = (text: string) =>
-  CHARACTER *
-  subscripts(text).reduce(
-    (width, part) =>
-      width +
-      (typeof part === "string" ? part.length : LOWERED * part.lowered.length),
-    0,
-  );
 
 export function layoutOf(chart: Chart, { width, height }: Size): Layout {
   const { curves, point, bars = [] } = chart;
@@ -84,7 +73,9 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
   );
   const y = scaleOf(
     chart.y,
-    curves.flatMap((curve) => Array.from(curve.y)),
+    curves.flatMap((curve) =>
+      chart.y.log ? withoutDips(curve.y) : Array.from(curve.y),
+    ),
     point?.y ?? NaN,
     { isUpright: true },
   );
@@ -154,6 +145,14 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
   };
 }
 
+/** Where a current passes 0, its magnitude falls as deep as a place happens to lie near: that must not decide where the axis begins. */
+const withoutDips = (y: ArrayLike<number>) =>
+  Array.from(y, (value, i) =>
+    i > 0 && i < y.length - 1
+      ? Math.max(value, Math.min(y[i - 1], y[i + 1]))
+      : value,
+  );
+
 function placeOfZero(scale: Scale, toPx: (share: number) => number) {
   const share = scale.shareOf(0);
   return share > 1e-9 && share < 1 - 1e-9 ? toPx(share) : null;
@@ -189,7 +188,7 @@ function placedGuides(
     const y = isLow
       ? area.bottom - 10 - LINE * (low.length - 1 - low.indexOf(guide))
       : area.top + 10 + LINE * high.indexOf(guide);
-    const room = widthOf(text) + GAP;
+    const room = CHARACTER * text.length + GAP;
     const fitsLeft = at - room >= area.left;
     const fitsRight = at + room <= width;
     const prefersLeft = isLow || at >= MORE_AT_THE_LEFT * width;

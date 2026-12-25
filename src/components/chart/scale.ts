@@ -48,18 +48,20 @@ function linearEnds(
   return [low, high];
 }
 
-/** Whole powers of ten */
+/** Exponents; upright whole ones */
 function logarithmicEnds(
   { from, to }: Ends,
   values: readonly number[],
   point: number,
+  isUpright: boolean,
 ): [from: number, to: number] {
   const [low, high] = extentOf(values.map(Math.log10), Math.log10(point), {
     from: from && Math.log10(from),
     to: to && Math.log10(to),
   });
-  const begin = Math.floor(low + HAIR);
-  const end = Math.max(Math.ceil(high - HAIR), begin + 1);
+  const begin = isUpright ? Math.floor(low + HAIR) : low;
+  const end = isUpright ? Math.ceil(high - HAIR) : high;
+  if (end - begin < HAIR) return [begin, begin + 1];
   return [Math.max(begin, end - MOST_DECADES), end];
 }
 
@@ -82,7 +84,7 @@ export function scaleOf(
 ): Scale {
   const placeOf = axis.log ? Math.log10 : (axis.scale ?? ((value) => value));
   const [from, to] = axis.log
-    ? logarithmicEnds(axis, values, point)
+    ? logarithmicEnds(axis, values, point, isUpright)
     : linearEnds(axis, values, point, isUpright);
   const [first, last] = axis.log ? [from, to] : [placeOf(from), placeOf(to)];
 
