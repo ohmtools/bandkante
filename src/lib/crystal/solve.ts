@@ -17,7 +17,7 @@ export const isVoltage = (U: number) => Math.abs(U) > 1e-6;
 
 export const fieldIn = ({ U, length }: Settings) => U / length;
 
-export function lightOn(
+function lightOn(
   { light, hnu, lamp, length, material }: Settings,
   constants: Constants,
 ): LitPart | null {
@@ -43,13 +43,6 @@ export const conductivityInTheDark = ({
 }: Pick<Equilibrium, "n" | "p" | "mun" | "mup"> & {
   material: { q: number };
 }) => q * (n * mun + p * mup);
-
-export const steadyExcessOf = (equilibrium: Equilibrium): Excess =>
-  excessOfLight(
-    equilibrium,
-    fieldIn(equilibrium.settings),
-    lightOn(equilibrium.settings, equilibrium.constants),
-  );
 
 function caseOf(
   equilibrium: Equilibrium,
@@ -181,5 +174,9 @@ export function stateWith(
 
 export function solve(settings: Settings, constants: Constants): CrystalState {
   const equilibrium = equilibriumOf(settings, constants);
-  return stateWith(equilibrium, steadyExcessOf(equilibrium));
+  const light = lightOn(settings, constants);
+  return stateWith(
+    equilibrium,
+    excessOfLight(equilibrium, fieldIn(settings), light),
+  );
 }
