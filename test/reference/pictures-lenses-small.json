@@ -2971,7 +2971,7 @@
             "text": "−1",
             "x0": 340,
             "x1": 354,
-            "y": 104.7,
+            "y": 105.4,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -2979,7 +2979,7 @@
             "text": "0",
             "x0": 347,
             "x1": 354,
-            "y": 77.3,
+            "y": 78,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -2987,7 +2987,7 @@
             "text": "1",
             "x0": 347,
             "x1": 354,
-            "y": 49.8,
+            "y": 50.5,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -2995,7 +2995,7 @@
             "text": "2",
             "x0": 347,
             "x1": 354,
-            "y": 22.4,
+            "y": 23.1,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3057,7 +3057,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
     },
     {
       "name": "mosfet, Across, NA 1e16, shadow: initial",
@@ -3594,7 +3595,7 @@
             "colour": "muted-foreground"
           },
           {
-            "text": "0,44",
+            "text": "0,47",
             "x0": 326,
             "x1": 354,
             "y": 142.5,
@@ -3602,8 +3603,8 @@
             "colour": "hour"
           },
           {
-            "text": "0,0028",
-            "x0": 312,
+            "text": "0,028",
+            "x0": 319,
             "x1": 354,
             "y": 176,
             "font": "12 mono",
@@ -3619,7 +3620,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
     }
   ]
 }

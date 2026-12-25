@@ -1,0 +1,52 @@
+import type { Token } from "~/components/canvas/paper";
+import type { State } from "~/lib/device";
+import type { Language } from "~/lib/language";
+import type { Carrier } from "~/lib/particles";
+import { type Places, placesOf } from "~/lib/places";
+import type { Layered, Profile } from "~/lib/profile";
+
+/** What a lens shows */
+export interface View<S extends State = State> {
+  state: S;
+  shadows: readonly { colour: Token; state: S }[];
+  /** Read head or cut, 0 to 1 over the device */
+  head: number | null;
+  carriers: readonly Carrier[];
+  language: Language;
+}
+
+export type LayeredState = Extract<State, Layered>;
+
+export interface Sampled extends Profile {
+  places: Places;
+  /** From 0 to 1 over the screen */
+  u: Float64Array;
+}
+
+const STEPS = 240;
+const evenly = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
+const known = new WeakMap<LayeredState, Sampled>();
+
+/** The first even place from there on, and `more` places farther */
+export const evenFrom = (u: number, more = 0) =>
+  (Math.ceil(u * STEPS - 1e-9) + more) / STEPS;
+
+/** At even places of the screen, not of the device: its zones are drawn far too wide and need them. The edge of a metal is a place, too: the bands beside it are highest there. */
+export function sampled(state: LayeredState): Sampled {
+  const before = known.get(state);
+  if (before) return before;
+  const places = placesOf(state);
+  const metal = places.regions.filter(({ kind }) => kind === "metal");
+  const u = Float64Array.from([...evenly, ...metal.map(({ u1 }) => u1)]).sort();
+  const now = {
+    ...state.profile(u.map(places.xOf)),
+    places: {
+      ...places,
+      // A zone that has met the other one leaves a block without a width.
+      blocks: places.blocks.filter(({ u0, u1 }) => u1 - u0 > 1e-9),
+    },
+    u,
+  };
+  known.set(state, now);
+  return now;
+}

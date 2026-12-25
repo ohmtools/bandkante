@@ -6306,7 +6306,7 @@
             "text": "−1",
             "x0": 882,
             "x1": 896,
-            "y": 155.4,
+            "y": 156.6,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -6314,7 +6314,7 @@
             "text": "0",
             "x0": 889,
             "x1": 896,
-            "y": 111.4,
+            "y": 112.5,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -6322,7 +6322,7 @@
             "text": "1",
             "x0": 889,
             "x1": 896,
-            "y": 67.3,
+            "y": 68.5,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -6330,7 +6330,7 @@
             "text": "2",
             "x0": 889,
             "x1": 896,
-            "y": 23.3,
+            "y": 24.4,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -6402,19 +6402,19 @@
         "lines": [
           {
             "ways": [
-              [0, 158.5, 900, 158.5],
-              [0, 114.5, 900, 114.5],
-              [0, 70.5, 900, 70.5],
-              [0, 26.5, 900, 26.5]
+              [0, 160.5, 900, 160.5],
+              [0, 116.5, 900, 116.5],
+              [0, 71.5, 900, 71.5],
+              [0, 27.5, 900, 27.5]
             ],
             "colour": "grid"
           },
           { "box": [90.5, 0.5, 161.5, 179.3], "colour": "border" },
           {
             "ways": [
-              [4, 70.3, 86, 70.3],
-              [162, 114.4, 900, 114.4],
-              [162, 111.4, 900, 111.4]
+              [4, 71.5, 86, 71.5],
+              [162, 115.5, 900, 115.5],
+              [162, 112.5, 900, 112.5]
             ],
             "colour": "kind-s-border",
             "width": 2,
@@ -6548,7 +6548,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "the grid lies below the curves, and the frame around the densities is 1 wide, not 2"
+      "corrected": "the grid lies below the curves, and the frame around the densities is 1 wide, not 2; the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
     },
     {
       "name": "mosfet, Across, NA 1e16, shadow: initial",
@@ -7870,7 +7870,7 @@
             "colour": "muted-foreground"
           },
           {
-            "text": "0,44",
+            "text": "0,47",
             "x0": 868,
             "x1": 896,
             "y": 205.9,
@@ -7878,8 +7878,8 @@
             "colour": "hour"
           },
           {
-            "text": "0,0028",
-            "x0": 854,
+            "text": "0,028",
+            "x0": 861,
             "x1": 896,
             "y": 263.4,
             "font": "12 mono",
@@ -8002,11 +8002,12 @@
           { "box": [887, 173.3, 898, 186.3], "colour": "card 80 %" },
           { "box": [4, 191.3, 141, 205.3], "colour": "card 80 %" },
           { "box": [866, 195.9, 898, 208.9], "colour": "card 80 %" },
-          { "box": [852, 253.4, 898, 266.4], "colour": "card 80 %" },
+          { "box": [859, 253.4, 898, 266.4], "colour": "card 80 %" },
           { "box": [682, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
     }
   ]
 }

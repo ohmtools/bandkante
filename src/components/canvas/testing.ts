@@ -74,6 +74,8 @@ export function recording(width: number, height: number) {
     textAlign: "left",
     textBaseline: "alphabetic",
     globalAlpha: 1,
+    /** What `translate` and `scale` have made of it: x · by + to */
+    page: { by: [1, 1], to: [0, 0] },
   };
   const kept: (typeof ink)[] = [];
   /** Base line of a text whose last part is lowered: what follows on it belongs to it. */
@@ -91,15 +93,24 @@ export function recording(width: number, height: number) {
   const curveTo = (to: Point, points: (t: number) => Point) =>
     void last().push(...between(end(), to, points).slice(1));
 
-  const noteLine = (ways: Point[][]) =>
-    void all.push({
+  const onPage = (way: Point[]) =>
+    way.map((point) => {
+      const { by, to } = ink.page;
+      return point.map((at, i) => at * by[i] + to[i]) as Point;
+    });
+
+  const noteLine = (ways: Point[][]) => {
+    if (ways.length === 0) return;
+    all.push({
       kind: "line",
       colour: named(ink.strokeStyle),
       width: ink.lineWidth,
       dash: ink.dash,
-      ways,
+      ways: ways.map(onPage),
     });
-  const noteArea = (ways: Point[][]) => {
+  };
+  const noteArea = (inside: Point[][]) => {
+    const ways = inside.map(onPage);
     const points = ways.flat();
     if (points.length === 0) return;
     const [x, y] = [points.map(([x]) => x), points.map(([, y]) => y)];
@@ -125,6 +136,17 @@ export function recording(width: number, height: number) {
     save: () => void kept.push({ ...ink }),
     restore: () => void (ink = kept.pop()!),
     setTransform: () => {},
+    translate: (...by: Point) => {
+      const { page } = ink;
+      ink.page = {
+        ...page,
+        to: page.to.map((at, i) => at + by[i] * page.by[i]),
+      };
+    },
+    scale: (...by: Point) => {
+      const { page } = ink;
+      ink.page = { ...page, by: page.by.map((one, i) => one * by[i]) };
+    },
     clearRect: () => {
       all.length = 0;
     },
