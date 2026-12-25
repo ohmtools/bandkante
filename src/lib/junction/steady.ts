@@ -70,10 +70,10 @@ const LEAST_ACROSS_BULK = 1e-6;
 
 /** In the avalanche U_j sticks to −U_BR: only the voltage that is left for the bulk tells the current. */
 export function withBreakdown(point: Point, U: number, R: number): Point {
-  const others = thermalCurrent(point) + point.jT + point.jph;
-  const isMuch = Math.abs(point.jBR) > 1e-3 * Math.abs(others);
-  if (!isMuch || point.Uj - U < LEAST_ACROSS_BULK) return point;
+  if (point.Uj >= 0 || point.Uj - U < LEAST_ACROSS_BULK) return point;
   const j = (U - point.Uj) / R;
+  if (Math.abs(j - point.j) <= 1e-6 * Math.abs(j)) return point;
+  const others = thermalCurrent(point) + point.jT + point.jph;
   return { ...point, j, jBR: j - others };
 }
 
