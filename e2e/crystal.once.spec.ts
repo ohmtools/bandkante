@@ -103,16 +103,11 @@ for (const [key, chart] of Object.entries(CHARTS))
     }
   });
 
-test("the crystal has five charts, density over T first", async ({
-  app,
-  page,
-}) => {
+test("the crystal has five charts, density over T first", async ({ app }) => {
   await open(app);
   await measurement(app);
   await app.press(app.button(/^Diagramm wählen: Dichte über T$/));
-  await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText(
-    Object.values(CHARTS),
-  );
+  await expect(app.entry(/./)).toHaveText(Object.values(CHARTS));
 });
 
 test("only the bands under a voltage are called not to scale", async ({
@@ -151,14 +146,13 @@ test("the thermometer has marks only where the case changes with the temperature
 
 test("the map of effects starts with the donors over T and knows eight pairs", async ({
   app,
-  page,
 }) => {
   await open(app);
   const map = await app.openPanel("Landkarte der Effekte");
   const axes = map.getByRole("button", { name: "Achsen" });
   await expect(axes).toHaveText("ND über T");
   await app.press(axes);
-  await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([
+  await expect(app.entry(/./)).toHaveText([
     "ND über T",
     "NA über T",
     "NA über ND",

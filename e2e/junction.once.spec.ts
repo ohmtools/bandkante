@@ -239,7 +239,9 @@ for (const { rule, link, shown } of NOTES)
   test(`Note below the characteristic, ${rule}`, async ({ app }) => {
     await app.open(junction(...link));
     const panel = await measurement(app);
-    await expect(panel).toContainText("Kennlinie. U = ");
+    await expect(
+      panel.getByRole("img", { name: /^Kennlinie\. U = / }),
+    ).toBeVisible();
     if (shown) await expect(panel).toContainText(shown);
     else await expect(panel).not.toHaveText(/r′d|Durchbruchspannung/);
   });
