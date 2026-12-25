@@ -319,7 +319,7 @@ test("turned: a control that goes behind “Aufbau” gives the focus to that bu
   await expect(app.button("Aufbau")).toBeFocused();
 });
 
-test("turned: what is open in the setup stays open with it", async ({
+test("turned: with a popup of the setup open, the setup opens behind its button, and the popup of the way back stays", async ({
   app,
   page,
 }) => {
@@ -328,9 +328,13 @@ test("turned: what is open in the setup stays open with it", async ({
   const photon = app.slider("Photonenenergie");
   await expect(photon).toBeVisible();
   await page.setViewportSize(MINI_TURNED);
+  const setup = page.getByRole("dialog", { name: "Aufbau" });
+  await expect(setup).toBeVisible();
+  await setup.getByRole("button", { name: "Licht, Photonenenergie" }).click();
   await expect(photon).toBeVisible();
   await page.setViewportSize(MINI);
   await expect(photon).toBeVisible();
+  await expect(setup).toBeHidden();
 });
 
 test("the lens menu hands its focus to the tabs and takes it back", async ({

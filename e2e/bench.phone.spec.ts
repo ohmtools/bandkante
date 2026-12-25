@@ -176,6 +176,7 @@ test("a popup of the setup closes alone, and the setup stays open", async ({
 
 test("the gate stands with the sources on the phone, not in the setup", async ({
   app,
+  page,
 }) => {
   await app.open("#sim=mosfet");
   const gate = await boxOf(app.slider("Gate"));
@@ -188,8 +189,9 @@ test("the gate stands with the sources on the phone, not in the setup", async ({
   expect(bulk.y).toBeCloseTo(drain.y, 0);
   expect(bulk.x + bulk.width).toBeLessThan(drain.x);
   await app.setup(async () => {
-    await expect(app.slider("Gate")).toHaveCount(0);
-    await expect(app.slider("Substrat")).toBeVisible();
+    const inSetup = page.getByRole("dialog").getByRole("slider");
+    await expect(inSetup.and(app.slider("Substrat"))).toBeVisible();
+    await expect(inSetup.and(app.slider("Gate"))).toHaveCount(0);
   });
 });
 
