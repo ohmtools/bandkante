@@ -15,7 +15,7 @@ const pwa = VitePWA({
     globPatterns: [
       "{index.html,dark.js,favicon.svg,manifest.webmanifest}",
       "assets/*.{js,css}",
-      "assets/{KaTeX_*,geist-latin-wght-*,geist-mono-latin-wght-*}.woff2",
+      "assets/{KaTeX_*,geist-{latin,extra}-wght-*,geist-mono-{latin,extra}-wght-*}.woff2",
     ],
   },
 });

@@ -5,14 +5,14 @@
     "": {
       "name": "bandkante",
       "dependencies": {
-        "@fontsource-variable/geist": "^5.3.1",
-        "@fontsource-variable/geist-mono": "^5.3.1",
+        "@fontsource-variable/geist": "^6.0.0",
+        "@fontsource-variable/geist-mono": "^6.0.0",
         "@lucide/solid": "^1.96.0",
         "@solid-primitives/clipboard": "^2.2.1",
-        "@solid-primitives/event-listener": "^3.0.1",
+        "@solid-primitives/event-listener": "^3.0.2",
         "@solid-primitives/i18n": "^3.0.1",
         "@solid-primitives/media": "^4.0.1",
-        "@solid-primitives/raf": "^4.0.0",
+        "@solid-primitives/raf": "^4.0.1",
         "@solid-primitives/resize-observer": "^4.1.2",
         "@solid-primitives/rootless": "^2.0.1",
         "@solid-primitives/scheduled": "^2.1.0",
@@ -22,7 +22,7 @@
         "@ui-sdk/solid": "0.1.0-beta.26",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
-        "katex": "^0.19.0",
+        "katex": "^0.19.2",
         "solid-js": "^2.0.6",
         "tailwind-merge": "^3.7.3",
         "tw-animate-css": "^1.5.0",
@@ -36,7 +36,7 @@
         "@tailwindcss/vite": "^4.3.5",
         "@types/node": "^26.6.12",
         "@vitest/browser-playwright": "5.1.2",
-        "sharp": "^0.35.5",
+        "sharp": "^0.35.6",
         "tailwindcss": "^4.3.5",
         "vite": "^8.4.6",
         "vite-plugin-pwa": "^2.0.0",
@@ -241,9 +241,9 @@
 
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g=="],
 
-    "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
+    "@fontsource-variable/geist": ["@fontsource-variable/geist@6.0.0", "", {}, "sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg=="],
 
-    "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.1", "", {}, "sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw=="],
+    "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@6.0.0", "", {}, "sha512-xdi6aauEbw+BpLHJbgjR3Q1nV1cuCeXMmYW+UWIGYGjFFPd4/dRkLJsQrRS5i2Oz/8wpGs+He7+KM2KcvAWMQw=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
@@ -421,7 +421,7 @@
 
     "@solid-primitives/clipboard": ["@solid-primitives/clipboard@2.2.1", "", { "dependencies": { "@solid-primitives/utils": "^7.1.1" }, "peerDependencies": { "@solidjs/web": "^2.0.0", "solid-js": "^2.0.0" } }, "sha512-xQZ8B1dC+gMRIVF6b6U9rdX14X1aJnw/Fz0rzI8YmJm0P03mr8e27EMpkiw1B8ALJHUicynhJyj9/B5Lne7P4w=="],
 
-    "@solid-primitives/event-listener": ["@solid-primitives/event-listener@3.0.1", "", { "dependencies": { "@solid-primitives/utils": "^7.1.1" }, "peerDependencies": { "@solidjs/web": "^2.0.0", "solid-js": "^2.0.0" } }, "sha512-tB9j8gOAYnTL0ngqzzwWN/mYkOQss7usybvK3eWLQ7xSkl9DSMn3gqLeTx9mKDSiwwUbuYnqzvmatnm60bimpQ=="],
+    "@solid-primitives/event-listener": ["@solid-primitives/event-listener@3.0.2", "", { "dependencies": { "@solid-primitives/utils": "^7.1.1" }, "peerDependencies": { "@solidjs/web": "^2.0.0", "solid-js": "^2.0.0" } }, "sha512-k+dMoLRL99PghIBhJNe5UJwuhxKeq85Q0R7FnuFRX6BbEgMoiQu1YR6ekYdEGwPshh5TT05OkZPoyccmdS0Tsg=="],
 
     "@solid-primitives/i18n": ["@solid-primitives/i18n@3.0.1", "", { "peerDependencies": { "@solidjs/web": "^2.0.0", "solid-js": "^2.0.0" } }, "sha512-fUn9eL6ysI01nKKtWm+xuJDyMl2zWX9sRyfEq7uJAYB9/JbBgibVRyXefP1lifir8A5zujQdhHXOiHnsC8QlTw=="],
 
