@@ -12,6 +12,7 @@ import type { Constants } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { effectOf } from "~/lib/effect";
 import type { Settings } from "~/lib/parameters";
+import { THOUGHT } from "~/lib/particles";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach, temposIn } from "~/lib/storage";
 import {
@@ -31,7 +32,6 @@ import {
 
 import { createStored } from "./stored";
 
-const THOUGHT = 3.6;
 /** At the first visit of the junction, too */
 const introduced = createLocalStorage("bandkante:intro");
 
