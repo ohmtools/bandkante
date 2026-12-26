@@ -29,14 +29,14 @@ export function hints(state: CrystalState): readonly CrystalHint[] {
     equilibriumOf({ ...settings, T: kelvins }, constants);
   const [here, colder, warmer] = [T, T - 5, T + 5].map(equilibriumAt);
   const lit = isLit(state);
-  const toContact = length * Math.min(lamp, 1 - lamp);
+  const behindLight = length * Math.max(lamp, 1 - lamp);
   const isPtc = conductivityInTheDark(warmer) < conductivityInTheDark(colder);
   const carrier = here.p * here.mup > here.n * here.mun ? "mup" : "mun";
 
   const all: [CrystalHint, boolean][] = [
     ["electronHole", isVoltage(U)],
-    ["shortSample", lit && !isVoltage(U) && toContact < thShort * L],
-    ["longSample", lit && !isVoltage(U) && toContact > thLong * L],
+    ["shortSample", lit && !isVoltage(U) && behindLight < thShort * L],
+    ["longSample", lit && !isVoltage(U) && behindLight > thLong * L],
     ["lifetime", lit],
     [
       "minorities",

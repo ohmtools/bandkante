@@ -1895,9 +1895,10 @@
         "sigma": 1.8479,
         "j": 0,
         "case": "weakInjection",
-        "hints": ["shortSample", "lifetime", "ptc"]
+        "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "lamp at 0, 1 V",
@@ -1978,9 +1979,10 @@
         "sigma": 1.862,
         "j": 0,
         "case": "weakInjection",
-        "hints": ["shortSample", "lifetime", "ptc"]
+        "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "lamp at 0.03, 1 V",
@@ -2061,9 +2063,10 @@
         "sigma": 1.9012,
         "j": 0,
         "case": "strongInjection",
-        "hints": ["lifetime", "ptc"]
+        "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "lamp at 0.1, 1 V",
@@ -2142,9 +2145,10 @@
         "sigma": 1.9591,
         "j": 0,
         "case": "strongInjection",
-        "hints": ["lifetime", "ptc"]
+        "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "lamp at 0.3, 1 V",
@@ -2223,9 +2227,10 @@
         "sigma": 1.8479,
         "j": 0,
         "case": "weakInjection",
-        "hints": ["shortSample", "lifetime", "ptc"]
+        "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "lamp at 1, 1 V",

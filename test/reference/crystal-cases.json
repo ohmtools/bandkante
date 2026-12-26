@@ -377,26 +377,30 @@
       "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.033362 },
       "expected": {
         "case": "weakInjection",
-        "hints": ["shortSample", "lifetime", "ptc"]
-      }
+        "hints": ["longSample", "lifetime", "ptc"]
+      },
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "short sample by the lamp, above",
       "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.035425 },
-      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+      "expected": { "case": "weakInjection", "hints": ["longSample", "lifetime", "ptc"] },
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "short sample by the lamp on the right, below",
       "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.94629 },
-      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+      "expected": { "case": "weakInjection", "hints": ["longSample", "lifetime", "ptc"] },
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "short sample by the lamp on the right, above",
       "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.98492 },
       "expected": {
         "case": "weakInjection",
-        "hints": ["shortSample", "lifetime", "ptc"]
-      }
+        "hints": ["longSample", "lifetime", "ptc"]
+      },
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
     },
     {
       "name": "minorities, doping, below",

@@ -38,6 +38,25 @@ describe("the list of effects", () => {
   });
 });
 
+test("a sample is short where the excess falls straight to the farther contact, long where it decays before", () => {
+  const seen = new Set<string>();
+  for (const length of [10e-4, 60e-4, 0.03])
+    for (const lamp of [0, 0.03, 0.3, 0.5, 0.97, 1]) {
+      const state = solved({ length, lamp, light: 0.3, tau0: 1e-6 });
+      const { from, to } = state.light!;
+      const [edge, contact] = lamp <= 0.5 ? [to, length] : [from, 0];
+      const left = (share: number) =>
+        state.excess(edge + share * (contact - edge)) / state.excess(edge);
+      const named = hints(state).filter((hint) => hint.endsWith("Sample"));
+      for (const hint of named) seen.add(`${hint} ${lamp}`);
+      if (named.includes("shortSample")) expect(left(0.5)).toBeCloseTo(0.5, 1);
+      if (named.includes("longSample")) expect(left(0.8)).toBeLessThan(0.15);
+    }
+  for (const lamp of [0, 0.5, 1])
+    for (const hint of ["shortSample", "longSample"])
+      expect(seen).toContain(`${hint} ${lamp}`);
+});
+
 describe("the maps", () => {
   const LETTERS: Record<string, CrystalCase> = {
     e: "exhaustion",
