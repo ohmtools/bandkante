@@ -182,6 +182,16 @@ describe("the limits of the gain over f", () => {
 });
 
 describe("current over time", () => {
+  it("reaches the present moment, also between two computed ones", () => {
+    const { curves } = currentOverTime(
+      { x: [0, 1e-6, 2e-6], y: [80, -2, -1] },
+      { until: 1.5e-6, now: -1.4, duration: 2e-6 },
+      "de",
+    );
+    expectClose(curves[0].x, [0, 1, 1.5], 1e-9);
+    expect(curves[0].y).toEqual([80, -2, -1.4]);
+  });
+
   type Given = { t: number[]; j: number[]; until: number; ts: number | null };
   type Expected = { x: number[]; y: number[]; from: number; to: number };
   const { cases } = reference<Given, Expected>("pictures-chart-layout");

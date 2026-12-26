@@ -102,6 +102,7 @@ export function CurrentCard() {
         change.current,
         {
           until: app.clock.t(),
+          now: app.clock.isRunning() ? app.moment().values.j : undefined,
           duration: change.duration,
           storage: change.storage,
         },

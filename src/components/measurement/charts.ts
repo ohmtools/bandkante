@@ -34,14 +34,18 @@ const MARGIN = 1.05;
 /** The current before the change must not flatten all that follows: at most so many times the largest reverse one */
 const MOST = 3;
 
-/** The current of a process as far as it has come, on axes for all of it */
+/**
+ * The current of a process as far as it has come, on axes for all of it. `now`: the current at this very
+ * moment, or in strong slow motion the curve would grow in leaps from one computed moment to the next
+ */
 export function currentOverTime(
   { x, y }: Line,
   {
     until,
+    now,
     duration,
     storage,
-  }: { until: number; duration: number; storage?: number },
+  }: { until: number; now?: number; duration: number; storage?: number },
   language: Language,
 ): Chart {
   const MICRO = 1e6;
@@ -49,6 +53,11 @@ export function currentOverTime(
   const least = Math.min(0, ...currents);
   const most = Math.max(0, ...currents);
   const isSeen = (_: number, i: number) => times[i] <= until;
+  const [seenTimes, seen] = [times.filter(isSeen), currents.filter(isSeen)];
+  if (now !== undefined && until > 0) {
+    seenTimes.push(until);
+    seen.push(now);
+  }
   return {
     x: {
       title: `${say(language, "axis.time")} t in µs`,
@@ -62,8 +71,8 @@ export function currentOverTime(
     },
     curves: [
       {
-        x: times.filter(isSeen).map((t) => t * MICRO),
-        y: currents.filter(isSeen),
+        x: seenTimes.map((t) => t * MICRO),
+        y: seen,
         colour: "foreground",
       },
     ],
