@@ -2552,8 +2552,8 @@
       "max": 2e21,
       "trust": [1e18, 4e18],
       "source": "model",
-      "de": "Tunneldiode: kleinste wirksame Dotierung",
-      "en": "Tunnel diode: smallest effective doping"
+      "de": "Tunneldiode sperrt nicht: kleinste wirksame Dotierung",
+      "en": "Tunnel diode does not block: smallest effective doping"
     },
     "thStrong": {
       "group": "detection",

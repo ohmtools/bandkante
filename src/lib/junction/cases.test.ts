@@ -145,6 +145,34 @@ describe("hints", () => {
   });
 });
 
+describe("heavily doped on both sides", () => {
+  const every = (["Si", "Ge", "GaAs", "GaN"] as const).flatMap((material) =>
+    [1e18, 2e18, 3e18, 3.9e18, 1e19].flatMap((N) =>
+      [-1, -0.5, -0.1, 0.1, 0.2, 0.3].map((U) =>
+        solved({ material, NA: N, ND: N, U }),
+      ),
+    ),
+  );
+
+  test("the current that falls as U rises is that of a tunnel diode", () => {
+    const falling = every.filter(({ values }) => values.rd! < 0);
+    expect(falling.length).toBeGreaterThan(10);
+    for (const state of falling) expect(state.case).toBe("tunnel");
+  });
+
+  test("generation or diffusion is named only where it carries the current", () => {
+    for (const state of every) {
+      const { jRLZ, jpS, j } = state.values;
+      const hints = junction.hints(state);
+      const least = 0.49 * Math.abs(j!);
+      if (hints.includes("reverseGen"))
+        expect(Math.abs(jRLZ!)).toBeGreaterThan(least);
+      if (hints.includes("reverseDiff"))
+        expect(Math.abs(state.jn + jpS!)).toBeGreaterThan(least);
+    }
+  });
+});
+
 describe("light from the junction", () => {
   const colourOf = (given: Given) => solved(given).colour;
 

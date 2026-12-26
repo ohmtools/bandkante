@@ -34,10 +34,7 @@ export function caseOf({
   const { n, jRLZ, jT, j } = point;
   const isLit = lit !== null && lit.isStrongEnough;
   const injected = (point.p?.j ?? 0) + n.j;
-  const isTunnel =
-    p !== null &&
-    Math.abs(jT) > Math.abs(injected + jRLZ) &&
-    effectiveDoping(NA, ND) > thTunnelN;
+  const isTunnel = p !== null && Math.abs(jT) > Math.abs(injected + jRLZ);
   const isStrong =
     n.excess > thStrong * ND ||
     (point.p !== null && point.p.excess > thStrong * NA);
@@ -55,7 +52,11 @@ export function caseOf({
   if (isLit && U <= 0) return "photodiode";
   if (isLit && j < 0) return "solar";
   if (Math.abs(U) <= thEq) return "equilibrium";
-  if (U < 0) return isTunnel ? "zener" : "reverse";
+  if (U < 0) {
+    // With less doping so little tunnels that the diode still blocks.
+    const isOpen = isTunnel && effectiveDoping(NA, ND) > thTunnelN;
+    return isOpen ? "zener" : "reverse";
+  }
   if (isTunnel) return "tunnel";
   if (!p) return "schottky";
   if (isStrong) return "strong";
@@ -72,12 +73,15 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
   const width = weaker.to - weaker.from;
   const L = (isP ? values.Ln : values.Lp)!;
   const isReverse = state.case === "reverse" || state.case === "photodiode";
-  const isGenerating = Math.abs(values.jRLZ!) > Math.abs(jn + values.jpS!);
+  const generated = Math.abs(values.jRLZ!);
+  const diffused = Math.abs(jn + values.jpS!);
+  // The avalanche, the Zener effect and the tunnel current grow in other ways.
+  const others = Math.abs(values.jBR! + values.jT!);
   const doesGlow = U > thEq && state.case !== "tunnel";
 
   const holds: Record<JunctionHint, boolean> = {
-    reverseGen: !metal && isReverse && isGenerating,
-    reverseDiff: !metal && isReverse && !isGenerating,
+    reverseGen: !metal && isReverse && generated > diffused + others,
+    reverseDiff: !metal && isReverse && diffused > generated + others,
     led: !metal && doesGlow && givesLight(settings),
     heat: !metal && doesGlow && !givesLight(settings),
     asymmetric: !metal && Math.max(NA / ND, ND / NA) >= thAsym,

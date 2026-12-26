@@ -5138,11 +5138,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "asymmetric", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "avalanche in Si, just behind U_BR",
@@ -5280,11 +5281,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "avalanche in Ge, just behind U_BR",
@@ -5422,11 +5424,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "avalanche in GaAs, just behind U_BR",
@@ -5564,11 +5567,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "both effects, just behind U_BR",
@@ -5706,11 +5710,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "Zener effect, just behind U_BR",
@@ -5852,11 +5857,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "both, N_A = N_D, just behind U_BR",
@@ -6307,17 +6313,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": [
-          "reverseGen",
-          "asymmetric",
-          "capReverse",
-          "longRegion",
-          "temperature"
-        ],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse", "longRegion", "temperature"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "avalanche, 400 K, just behind U_BR",
@@ -6455,11 +6456,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion", "temperature"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["capReverse", "longRegion", "temperature"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "Zener effect, 400 K, just behind U_BR",
@@ -7766,12 +7768,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there"
+      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there; the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "N_eff below the border of the tunnel diode, 0.1 V",
@@ -7806,12 +7808,13 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "recombination",
-        "hints": ["heat", "longRegion"],
-        "card": ["longRegion", "heat"],
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "N_eff above the border of the tunnel diode, -0.2 V",
@@ -9371,12 +9374,13 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "recombination",
-        "hints": ["heat", "longRegion"],
-        "card": ["longRegion", "heat"],
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "changed: g_max, b_Licht",
@@ -9686,11 +9690,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "asymmetric", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "changed: U_GG",

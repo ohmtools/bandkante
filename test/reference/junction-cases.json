@@ -206,14 +206,15 @@
       "given": {
         "NA": 10000000000000000000,
         "U": 0.1,
-        "ND": 2497500000000000000
+        "ND": 1244600000000000000
       },
       "expected": {
         "case": "recombination",
         "hints": ["heat", "longRegion"],
         "card": ["longRegion", "heat"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "recombination | tunnel, by doping, behind",
@@ -238,10 +239,11 @@
       },
       "expected": {
         "case": "reverse",
-        "hints": ["reverseGen", "capReverse", "longRegion"],
-        "card": ["reverseGen", "capReverse"]
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
     },
     {
       "name": "reverse | zener of the tunnel diode, behind",

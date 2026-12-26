@@ -1659,10 +1659,10 @@
       "given": { "material": "GaAs" },
       "expected": {
         "rows": [
-          "-zzzzzzzzzzzzzbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
-          ".zzzzzzzzzzzzzbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
-          "zzzzzzzzzzzzzzbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
-          "zzzzzzzzzzzzzzbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
+          "-zzzzzzzzzzzzzbbbbbbbbbbeeeuuurrrrrrrrrrriiiiiiiiih",
+          ".zzzzzzzzzzzzzbbbbbbbbbbeeeuuurrrrrrrrrrriiiiiiiiih",
+          "zzzzzzzzzzzzzzbbbbbbbbbbeeeuurrrrrrrrrrrriiiiiiiiih",
+          "zzzzzzzzzzzzzzbbbbbbbbbbeee.rrrrrrrrrrrrriiiiiiiiih",
           "zzzzzzzzzzzzzbbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
           "zzzzzzzzzzzz.bbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
           "zzzzzzzzzzzzbbbbbbbbbbbbeeerrrrrrrrrrrrrriiiiiiiiih",
@@ -1694,7 +1694,8 @@
           "bbbbbbbbbbbbbbbbbbbbbbbbeeerrrrrrrrrriiihhhhhhhhhhh"
         ]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "where the tunnel current is greater than all others the case is the tunnel diode, at any doping; the old version called it recombination up to N_eff = 2e18"
     },
     {
       "name": "junction, ND over U, material Ge, T 380",
@@ -1795,8 +1796,8 @@
           "----------zzzzzzzzzzzzzzeee.uuuuuuuuuuuuuuuiiiiiiii",
           "---------zzzzzzzzzzzzzzzeee.uuuuuuuuuuuuuiiiiiiiiii",
           "-------.zzzzzzzzzzzzzzzzeee.uuuuuuuuuuuriiiiiiiiiii",
-          "------zzzzzzzzzzzzbbbbbbeee.rrrrrrrrrrriiiiiiiiiiih",
-          "----zzzzzzzzzzzzzbbbbbbbeee.rrrrrrrrrrriiiiiiiiiihh",
+          "------zzzzzzzzzzzzbbbbbbeee.uuuuuuu.rrriiiiiiiiiiih",
+          "----zzzzzzzzzzzzzbbbbbbbeee.uuurrrrrrrriiiiiiiiiihh",
           "--zzzzzzzzzzzzzzbbbbbbbbeee.rrrrrrrrrriiiiiiiiiiihh",
           "zzzzzzzzzzzzzzzbbbbbbbbbeee.rrrrrrrrrriiiiiiiiiihhh",
           "zzzzzzzzzzzzzzbbbbbbbbbbeee.rrrrrrrrriiiiiiiiiihhhh",
@@ -1827,7 +1828,7 @@
         ]
       },
       "tolerance": 0,
-      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there"
+      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there; where the tunnel current is greater than all others the case is the tunnel diode, at any doping"
     },
     {
       "name": "junction, NA over ND, U -16",
