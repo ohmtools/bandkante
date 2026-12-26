@@ -82,12 +82,18 @@ describe("the excess of the light", () => {
     },
     { ND: 1e14, U: 5, light: 0.05 },
   ];
+  const short = { ND: 0, NA: 1.4e13, length: 1e-4, tau0: 1e-4 };
+  const sweptOut: Given[] = [
+    { ...short, T: 167, U: -15, light: 1 },
+    { ...short, T: 167, U: 15, light: 1, lamp: 0.2 },
+    { ...short, material: "GaN", T: 111, U: 14, light: 0.34, hnu: 3.46 },
+  ];
 
   test("solves the equation, with the D and the drift that belong to its greatest value", () => {
     const STEPS = 20_000;
     const places = evenPlaces(1, STEPS + 1);
     const diffuse = diffusionAt(places);
-    for (const given of [...slowToAgree, ...lit]) {
+    for (const given of [...slowToAgree, ...sweptOut, ...lit]) {
       const state = solved(given);
       const { length, light } = state.settings;
       const { from, to } = state.light!;

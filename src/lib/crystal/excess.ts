@@ -82,18 +82,17 @@ function steadyExcess({ D, v, tau, g, from, to, length }: Steady): Excess {
     (Math.log((a * right) / (b * left)) + left * to + right * from) /
     (left + right);
 
-  const integral = (rate: number, near: number, far: number) =>
-    to - from - (Math.exp(-rate * near) - Math.exp(-rate * far)) / rate;
-  const ofLight =
-    partRight * integral(right, length - to, length - from) +
-    partLeft * integral(left, from, to);
-  const ofContacts =
-    (fromStart * -Math.expm1(-right * length)) / right +
-    (fromEnd * -Math.expm1(-left * length)) / left;
+  // The time that each pair of the light stays, not c, is added up: where strong drift sweeps the pairs out,
+  // the terms of c cancel to rounding noise.
+  const lit = to - from;
+  const share = (rate: number, width: number) => -Math.expm1(-rate * width);
+  const leaving =
+    (share(right, length) * toLeft(-from) * share(left, lit)) / left +
+    (share(left, length) * toRight(length - to) * share(right, lit)) / right;
   return {
     at,
     max: at(clamp(highest, from, to)),
-    mean: Math.max(0, ofLight - ofContacts) / length,
+    mean: (g * tau * Math.max(0, lit - leaving / across)) / length,
   };
 }
 
