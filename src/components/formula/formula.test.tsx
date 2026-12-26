@@ -68,6 +68,15 @@ test("a number and its unit stay on one line, however narrow the text is", () =>
   }
 });
 
+test("a line may break between a number and a word that is no unit", () => {
+  renderInApp("", () => (
+    <Subscripted text="Zwischen 5 und 6 V, bei 3 Schritten: 4 mal 10⁻³ cm/s, 5 %, 2 As/cm³" />
+  ));
+  expect(document.body.textContent).toContain(
+    "Zwischen 5 und 6\u00a0V, bei 3 Schritten: 4 mal 10⁻³\u00a0cm/s, 5\u00a0%, 2\u00a0As/cm³",
+  );
+});
+
 test("a formula is set as mathematics", async () => {
   renderInApp("", () => <Tex tex="U_D" />);
   await expect.poll(() => page.getByRole("math").elements()).toHaveLength(1);

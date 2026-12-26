@@ -11,6 +11,7 @@ import {
   showsHints,
   type Hint,
 } from "./junction";
+import { anySpace } from "./spaces";
 
 test.use(WITHOUT_MOTION);
 
@@ -214,9 +215,13 @@ test("The hump of the tunnel diode has a negative differential resistance", asyn
 }) => {
   await app.open(junction(...TUNNEL, "U=0.2"));
   await app.effect("Tunneldiode");
-  await expect(await measurement(app)).toHaveText(/r′d = −0,\d+ Ω·cm²/);
+  await expect(await measurement(app)).toHaveText(
+    anySpace(/r′d = −0,\d+ Ω·cm²/),
+  );
   await app.type("Spannung", "90m");
-  await expect(await measurement(app)).toHaveText(/r′d = 0,\d+ Ω·cm²/);
+  await expect(await measurement(app)).toHaveText(
+    anySpace(/r′d = 0,\d+ Ω·cm²/),
+  );
 });
 
 const NOTES: { rule: string; link: string[]; shown?: string }[] = [

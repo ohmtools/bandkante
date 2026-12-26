@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, type App } from "./app";
+import { anySpace } from "./spaces";
 
 /** The link of a setting of the pn junction, such as "U=0.45", "metal=1" */
 export const junction = (...settings: string[]) =>
@@ -15,9 +16,13 @@ export async function measurement(app: App) {
 
 /** A text with these parts in this order */
 export const inOrder = (...parts: string[]) =>
-  new RegExp(
-    parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*"),
-    "s",
+  anySpace(
+    new RegExp(
+      parts
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join(".*"),
+      "s",
+    ),
   );
 
 /** The hints of the junction by how their texts begin */
