@@ -164,3 +164,23 @@ test("the lines below the device that span its regions are there", async ({
     expect(share(lines, isInk), simulation).toBeGreaterThan(0.05);
   }
 });
+
+for (const [sim, name] of [
+  ["bipolar", "Weite der Basis ziehen"],
+  ["mosfet", "Kanallänge ziehen"],
+])
+  test(`${sim}: the handle of the main width is seen on the device`, async ({
+    app,
+  }) => {
+    await app.open(`#sim=${sim}`);
+    const [bar, ground] = await app
+      .slider(name)
+      .locator("css=*")
+      .first()
+      .evaluate((bar) =>
+        [bar, document.body].map(
+          (one) => getComputedStyle(one).backgroundColor,
+        ),
+      );
+    expect(bar).not.toBe(ground);
+  });
