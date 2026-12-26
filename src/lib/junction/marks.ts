@@ -1,4 +1,5 @@
 import type { Mark } from "~/lib/device";
+import { remembered } from "~/lib/remembered";
 import { scaleOf } from "~/lib/scales";
 
 import { atVoltage, borderBetween } from "./solve";
@@ -32,7 +33,17 @@ export function breakdownVoltage(state: JunctionState): number | undefined {
 
 const PLACES = 60;
 
-export function marks(state: JunctionState): readonly Mark<"junction">[] {
+/** Of the voltage: they are the same wherever it stands. */
+export const marks = remembered(({ settings, constants }: JunctionState) => {
+  const { material, metal, NA, ND, Wp, Wn, T, tau0 } = settings;
+  const { light, hnu, lamp } = settings;
+  return [
+    ...[material, metal, NA, ND, Wp, Wn, T, tau0],
+    ...[light, hnu, lamp, constants],
+  ];
+}, marksOf);
+
+function marksOf(state: JunctionState): readonly Mark<"junction">[] {
   const { settings, constants } = state;
   const { max } = scaleOf("junction", "U", settings, constants);
   const found = new Map<string, number>();

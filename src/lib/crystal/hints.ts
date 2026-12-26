@@ -1,4 +1,5 @@
 import type { Limit, Mark } from "~/lib/device";
+import { remembered } from "~/lib/remembered";
 
 import { caseInEquilibrium, equilibriumOf } from "./equilibrium";
 import { conductivityInTheDark, isLit, isVoltage } from "./solve";
@@ -72,7 +73,17 @@ const COLDEST = 50;
 const HOTTEST = 800;
 
 /** Where the thermometer leaves freeze-out, and where it reaches intrinsic conduction */
-export function marks({
+export const marks = remembered(
+  ({ settings: { material, ND, NA }, constants }: CrystalState) => [
+    material,
+    ND,
+    NA,
+    constants,
+  ],
+  marksOf,
+);
+
+function marksOf({
   settings,
   constants,
 }: CrystalState): readonly Mark<"crystal">[] {

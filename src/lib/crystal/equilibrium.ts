@@ -6,6 +6,7 @@ import {
   mobility,
   root,
 } from "~/lib/physics";
+import { remembered } from "~/lib/remembered";
 import type { SettingsOf } from "~/lib/settings";
 
 import type { CrystalCase } from "./state";
@@ -53,10 +54,33 @@ function impurities(N: number, depthAlone: number, g: number, Nion: number) {
   };
 }
 
-export function equilibriumOf(
+interface Given {
+  settings: SettingsOf["crystal"];
+  constants: Constants;
+}
+
+/** Voltage and light do not count, so all steps of most processes have the same one. */
+const inTheDark = remembered(
+  ({ settings: { material, ND, NA, T, tau0 }, constants }: Given) => [
+    material,
+    ND,
+    NA,
+    T,
+    tau0,
+    constants,
+  ],
+  compute,
+);
+
+export const equilibriumOf = (
   settings: SettingsOf["crystal"],
   constants: Constants,
-): Equilibrium {
+): Equilibrium => ({ ...inTheDark({ settings, constants }), settings });
+
+function compute({
+  settings,
+  constants,
+}: Given): Omit<Equilibrium, "settings"> {
   const { ND, NA, T, tau0 } = settings;
   const { gD, gA, Nion } = constants;
   const material = materialAt(settings.material, T, constants);
@@ -84,8 +108,8 @@ export function equilibriumOf(
       lnP: lnNV - WF / UT,
       lnDonors: donors.ionised(beyondDonors),
       lnAcceptors: acceptors.ionised(beyondAcceptors),
-      lnNeutralDonors: donors.neutral(beyondDonors),
-      lnNeutralAcceptors: acceptors.neutral(beyondAcceptors),
+      lnNeutralDonors: () => donors.neutral(beyondDonors),
+      lnNeutralAcceptors: () => acceptors.neutral(beyondAcceptors),
     };
   };
   const lnMoreDonors = Math.log(Math.max(0, ND - NA));
@@ -95,8 +119,8 @@ export function equilibriumOf(
   const charge = (WF: number) => {
     const ln = at(WF);
     return isBalanced
-      ? lnSum(lnSum(ln.lnP, ln.lnNeutralAcceptors), lnMoreDonors) -
-          lnSum(lnSum(ln.lnN, ln.lnNeutralDonors), lnMoreAcceptors)
+      ? lnSum(lnSum(ln.lnP, ln.lnNeutralAcceptors()), lnMoreDonors) -
+          lnSum(lnSum(ln.lnN, ln.lnNeutralDonors()), lnMoreAcceptors)
       : lnSum(ln.lnP, ln.lnDonors) - lnSum(ln.lnN, ln.lnAcceptors);
   };
 
@@ -105,7 +129,6 @@ export function equilibriumOf(
   const { lnN, lnP, lnDonors, lnAcceptors } = at(WF);
   const N = ND + NA;
   return {
-    settings,
     constants,
     material,
     WF,
