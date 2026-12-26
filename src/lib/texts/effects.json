@@ -391,8 +391,8 @@
         "en": "Generation current"
       },
       "text": {
-        "de": "Der Generationsstrom aus der RLZ überwiegt; er wächst mit der Wurzel der Sperrspannung.",
-        "en": "The generation current from the depletion zone dominates; it grows with the square root of the reverse voltage."
+        "de": "Der Generationsstrom aus der RLZ überwiegt; er wächst mit der Wurzel der Sperrspannung, bis die RLZ einen Kontakt erreicht.",
+        "en": "The generation current from the depletion zone dominates; it grows with the square root of the reverse voltage until the zone reaches a contact."
       }
     },
     "reverseDiff": {
@@ -519,8 +519,8 @@
         "en": "Junction capacitance"
       },
       "text": {
-        "de": "In Sperrrichtung dominiert C_s und fällt mit der Wurzel der Spannung (Kapazitätsdiode).",
-        "en": "In reverse bias C_s dominates and falls with the square root of the voltage (varactor)."
+        "de": "In Sperrrichtung dominiert C_s und fällt mit der Wurzel der Spannung (Kapazitätsdiode), bis die RLZ einen Kontakt erreicht.",
+        "en": "In reverse bias C_s dominates and falls with the square root of the voltage (varactor) until the depletion zone reaches a contact."
       }
     },
     "highFrequency": {

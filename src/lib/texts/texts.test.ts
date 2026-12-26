@@ -107,6 +107,28 @@ describe("the effects", () => {
       expect(text).not.toMatch(/\b(Si|Ge|GaAs|GaN)\b/);
   });
 
+  const shownAt = <S extends Simulation>(simulation: S, given: object) => {
+    const { solve, hints } = DEVICES[simulation] as Device<S>;
+    const state = solve({ ...INITIAL[simulation], ...given }, DEFAULTS);
+    const values = state.values as Record<string, number>;
+    return { state, values, hints: hints(state) as readonly string[] };
+  };
+
+  it("let the zone of a diode grow only up to a contact", () => {
+    const thin = { ND: 1e14, Wn: 3e-4, tau0: 1e-9 };
+    const [less, more] = [-5, -10].map((U) =>
+      shownAt("junction", { ...thin, U }),
+    );
+    for (const name of ["Cs", "jRLZ"])
+      expect(more.values[name] / less.values[name]).toBeCloseTo(1, 1);
+    for (const hint of ["reverseGen", "capReverse"] as const) {
+      expect(more.hints).toContain(hint);
+      const { de, en } = EFFECTS.junction[hint].text;
+      expect(de).toContain("bis die RLZ einen Kontakt erreicht");
+      expect(en).toMatch(/until the (depletion )?zone reaches a contact/);
+    }
+  });
+
   it("have a reference if they have a number", () => {
     for (const simulation of SIMULATIONS)
       for (const [key, effect] of Object.entries(EFFECTS[simulation]))
