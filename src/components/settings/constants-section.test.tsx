@@ -57,3 +57,17 @@ test("a prefix takes the place of that of the unit, until the field is left", as
   await expect.element(row.getByRole("textbox")).toHaveValue("20");
   await expect.element(row.getByText("meV", { exact: true })).toBeVisible();
 });
+
+test("a pair of mobilities in the wrong order is warned of at both, until their group closes", async () => {
+  const app = renderInApp("", () => <ConstantsSection />);
+  const group = page.getByRole("button", { name: /^Material/ });
+  await userEvent.click(group);
+  const warnings = page.getByText(/^μ_?min liegt nicht unter μ_?max/);
+  expect(warnings.elements()).toHaveLength(0);
+  now(() => app.constants.set("muMinN_Si", 300));
+  now(() => app.constants.set("muMaxN_Si", 300));
+  await expect.poll(() => warnings.elements().length).toBe(2);
+  await userEvent.click(group);
+  await expect.element(group).toHaveAttribute("aria-expanded", "false");
+  expect(warnings.elements()).toHaveLength(0);
+});
