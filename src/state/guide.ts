@@ -16,7 +16,7 @@ import { EFFECTS } from "~/lib/texts/effects";
 import { writtenReference } from "~/lib/texts/references";
 
 import { language } from "./language";
-import type { SettingsState } from "./settings";
+import type { Glide, SettingsState } from "./settings";
 
 const FIELDS = "input:not([type=range]), textarea, select, [contenteditable]";
 
@@ -26,8 +26,8 @@ export function createGuide(options: {
   panels: Panels<PanelName>;
   setLens: (lens: Lens) => void;
   setChart: (chart: string) => void;
-  /** Starts the thought experiment */
-  think: () => void;
+  /** Starts the thought experiment, as part of a glide */
+  think: (glide: Glide) => void;
 }) {
   const { simulation, settings, panels } = options;
   const [places, setPlaces] = createSignal<OfEach<number>>(ofEach(() => 0));
@@ -38,10 +38,10 @@ export function createGuide(options: {
   /** Everything: what the step does not name returns to its start. */
   function apply({ key, set, before, lens, chart }: Step) {
     const of = (set: Step["set"]) => settingsWith(simulation(), set);
-    settings.glideTo(of(set), before && of(before));
+    const glide = settings.glideTo(of(set), before && of(before));
     if (lens) options.setLens(lens);
     if (chart) options.setChart(chart);
-    if (key === "thoughtExperiment") options.think();
+    if (key === "thoughtExperiment") options.think(glide);
   }
   const go = (index: number) => {
     if (index < 0 || index >= steps().length) return;

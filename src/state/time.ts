@@ -33,6 +33,7 @@ import {
   withTexts,
 } from "~/lib/time";
 
+import type { Glide } from "./settings";
 import { createStored } from "./stored";
 
 /** A tab that was hidden does not jump, s. */
@@ -45,8 +46,8 @@ interface Place {
   simulation: Simulation;
   run: Run;
   tempos: OfEach<Tempo>;
-  /** Seconds into the thought experiment, after its end, too; wished until the guide has taken a metal away */
-  thought: number | "wished" | null;
+  /** Seconds into the thought experiment, after its end, too; or the glide that has to take a metal away first */
+  thought: number | Glide | null;
   /** Moment and time as they are read, about ten times a second */
   numbers: State;
   t: number;
@@ -67,8 +68,10 @@ export function createTime(options: {
   constants: Accessor<Constants>;
   /** Changes begin no process then: a step of the guide shows its own. */
   isPreparing: Accessor<boolean>;
+  /** Null once something else has set the settings */
+  glide: Accessor<Glide | null>;
 }) {
-  const { simulation, settings, constants, isPreparing } = options;
+  const { simulation, settings, constants, isPreparing, glide } = options;
   const stored = createStored("bandkante:tempo", temposIn);
   const lessMotion = createMediaQuery("(prefers-reduced-motion: reduce)");
   const [isPaused, setPaused] = createSignal(false);
@@ -78,8 +81,9 @@ export function createTime(options: {
   const thoughtNow = (thought: Place["thought"]) => {
     if (lessMotion()) return null;
     const { metal } = settings() as { metal?: boolean };
-    if (thought === "wished") return metal ? thought : 0;
-    return metal === false ? thought : null;
+    if (typeof thought !== "object") return metal === false ? thought : null;
+    if (thought === null || thought !== glide()) return null;
+    return metal ? thought : 0;
   };
 
   /** Where frames and steps have led; no signal, for a frame often changes nothing but the particles. */
@@ -208,7 +212,11 @@ export function createTime(options: {
     effect,
     /** Seconds into the thought experiment, while it stands in place of the device */
     thought,
-    think: () => move(() => ({ thought: thoughtNow("wished") })),
+    /** Once no metal is there; `glide` is the one that takes it away. */
+    think: (glide: Glide) => {
+      const { metal } = settings() as { metal?: boolean };
+      move(() => ({ thought: metal ? glide : thoughtNow(0) }));
+    },
     clock: {
       isPaused,
       toggle: () => {

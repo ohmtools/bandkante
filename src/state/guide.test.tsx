@@ -71,6 +71,19 @@ describe("a step", () => {
     expect(app.thought()).toBeNull();
   });
 
+  it("whose way from a metal was stopped by hand shows no thought experiment when the metal goes much later", () => {
+    const app = open();
+    now(() => app.change({ metal: true }));
+    now(app.guide.apply);
+    run(0);
+    run(100);
+    now(() => app.change({ U: 0.2 }));
+    run(2000);
+    expect(app.settings()).toMatchObject({ metal: true, U: 0.2 });
+    now(() => app.change({ metal: false }));
+    expect(app.thought()).toBeNull();
+  });
+
   it("names the pages of the effect it shows, others none", () => {
     const app = open();
     expect(app.guide.reference()).toBeUndefined();
@@ -94,6 +107,23 @@ describe("a step", () => {
     run(0);
     expect(app.settings()).toEqual(stopped);
     run(800);
+    expect(app.settings()).toEqual(settingsOf(app.guide.step().key));
+  });
+
+  it("is complete also if a link opens another simulation on the way", async () => {
+    const app = open();
+    now(() => app.change({ T: 350, U: -3 }));
+    now(app.guide.next);
+    run(0);
+    run(350);
+    const heard = new Promise((done) =>
+      addEventListener("hashchange", done, { once: true }),
+    );
+    location.hash = "#sim=mosfet";
+    await heard;
+    now(() => {});
+    expect(app.simulation()).toBe("mosfet");
+    now(() => app.setSimulation("junction"));
     expect(app.settings()).toEqual(settingsOf(app.guide.step().key));
   });
 
