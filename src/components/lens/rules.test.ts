@@ -217,6 +217,27 @@ describe("In every lens", () => {
   );
 });
 
+it.each([
+  [326, 196],
+  [390, 195],
+] as const)(
+  "The peak of the field at the emitter does not run through the title of its row, there is room below it: %d × %d",
+  (...size) => {
+    const { texts, lines } = drawnLens("bipolar", "field", {}, { size });
+    const { x0, x1, y } = texts.find(({ text }) => /^Feldst/.test(text))!;
+    const field = lines.find(
+      ({ colour, width }) => colour === "kind-tu-border" && width === 2,
+    )!;
+    const isThrough = (base: number) =>
+      field.ways[0].some(
+        ([x, at]) => x0 < x && x < x1 && at > base - 9 && at < base + 2,
+      );
+    const height = (size[1] - 24 - 18) / 3;
+    expect(isThrough(24 + 2 * height - 5), "below").toBe(false);
+    expect(isThrough(y), "where it stands").toBe(false);
+  },
+);
+
 describe("Field and charge", () => {
   it("names the largest charge, field and voltage", () => {
     const { areas, ...drawn } = drawnLens("junction", "field", {});

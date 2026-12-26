@@ -1298,6 +1298,7 @@
     },
     {
       "name": "junction, Field and charge, metal true, U -5",
+      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row.",
       "sim": "junction",
       "lens": "Field and charge",
       "size": [358, 200],
@@ -1308,7 +1309,7 @@
             "text": "Raumladung ϱ in As/cm³",
             "x0": 6,
             "x1": 160,
-            "y": 36,
+            "y": 71.7,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -2245,6 +2246,7 @@
     },
     {
       "name": "bipolar, Field and charge, initial",
+      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row.",
       "sim": "bipolar",
       "lens": "Field and charge",
       "size": [358, 200],
@@ -2255,7 +2257,7 @@
             "text": "Raumladung ϱ in As/cm³",
             "x0": 6,
             "x1": 160,
-            "y": 36,
+            "y": 71.7,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -2279,7 +2281,7 @@
             "text": "Feldstärke E in kV/cm",
             "x0": 6,
             "x1": 153,
-            "y": 88.7,
+            "y": 124.3,
             "font": "11 sans",
             "colour": "muted-foreground"
           },

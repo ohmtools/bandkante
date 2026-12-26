@@ -1,4 +1,10 @@
-import { areaTo, curve, segments, sharp } from "~/components/canvas/lines";
+import {
+  areaTo,
+  curve,
+  segments,
+  sharp,
+  type Way,
+} from "~/components/canvas/lines";
 import type { Paper, Token } from "~/components/canvas/paper";
 import { trimmed } from "~/lib/numbers";
 import type { Places } from "~/lib/places";
@@ -77,9 +83,6 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
     { colour: null, thick: 2, ...now },
   ].map((one) => ({ ...one, field: fieldLine(one) }));
   const [first, second, third] = threeRows(sheet);
-  titleRow(sheet, "axis.charge", first);
-  titleRow(sheet, "axis.fieldRow", second);
-  titleRow(sheet, "axis.potential", third);
   const charge = rowOf(
     first,
     all.map(({ places }) => places.blocks.map(({ rho }) => rho)),
@@ -99,46 +102,54 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
     ),
     { colour: ink("border") },
   );
+
+  /** Open at the 0 line */
+  const outlineOf = (block: Block): Way => {
+    const [left, right] = sidesOf(block, width);
+    const [zero, y] = [charge.y(0), charge.y(block.rho)];
+    return { x: [left, left, right, right], y: [zero, y, y, zero] };
+  };
+  const across = (u: Float64Array) => u.map((u) => u * width);
+  const drawn = all.map(({ colour, thick, places, field: line, u, phi }) => ({
+    colour,
+    thick,
+    outlines: places.blocks.map(outlineOf),
+    field: wayOver(across(line.u), line.E, field.y),
+    potential: wayOver(across(u), phi, potential.y),
+  }));
+  for (const [title, row, lines] of [
+    ["axis.charge", first, drawn.flatMap(({ outlines }) => outlines)],
+    ["axis.fieldRow", second, drawn.map(({ field }) => field)],
+    ["axis.potential", third, drawn.map(({ potential }) => potential)],
+  ] as const)
+    titleRow(sheet, title, row, lines);
   sheet.titleBelow("axis.position");
   // On phones they would hide the field at the emitter.
   sheet.writeTitles();
 
-  /** Open at the 0 line */
-  const outline = (block: Block, colour: Token) => {
-    const [left, right] = sidesOf(block, width);
-    const [zero, y] = [charge.y(0), charge.y(block.rho)];
-    curve(
-      paper,
-      { x: [left, left, right, right], y: [zero, y, y, zero] },
-      { colour: ink(colour), width: 1.5 },
-    );
-  };
+  const outline = (way: Way, colour: Token) =>
+    curve(paper, way, { colour: ink(colour), width: 1.5 });
   for (const block of now.places.blocks) {
     const kind = block.rho > 0 ? "kind-pr" : "kind-ue";
     const [left, right] = sidesOf(block, width);
     const [zero, y] = [charge.y(0), charge.y(block.rho)];
     context.fillStyle = ink(kind);
     context.fillRect(left, Math.min(y, zero), right - left, Math.abs(y - zero));
-    outline(block, `${kind}-border`);
+    outline(outlineOf(block), `${kind}-border`);
   }
   // Over the fills: a wide box would hide a narrow one.
-  for (const { colour, places } of all)
-    if (colour) for (const block of places.blocks) outline(block, colour);
+  for (const { colour, outlines } of drawn)
+    if (colour) for (const way of outlines) outline(way, colour);
 
-  const across = (u: Float64Array) => u.map((u) => u * width);
-  for (const { colour, thick, field: line } of all) {
-    const way = wayOver(across(line.u), line.E, field.y);
+  for (const { colour, thick, field: way } of drawn) {
     if (!colour) areaTo(paper, way, field.y(0), ink("kind-tu-border", 0.15));
     curve(paper, way, {
       colour: ink(colour ?? "kind-tu-border"),
       width: thick,
     });
   }
-  for (const { colour, thick, u, phi } of all)
-    curve(paper, wayOver(across(u), phi, potential.y), {
-      colour: ink(colour ?? "foreground"),
-      width: thick,
-    });
+  for (const { colour, thick, potential: way } of drawn)
+    curve(paper, way, { colour: ink(colour ?? "foreground"), width: thick });
 
   for (const [{ row, largest, y }, unit] of [
     [charge, 1],
