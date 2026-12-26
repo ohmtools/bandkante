@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { type Way, segments, sharp } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import {
@@ -70,7 +71,7 @@ function passes({ x, y }: Way, left: number, right: number, span: Span) {
     if (x[i] < left || x[i - 1] > right) continue;
     const at = (place: number) => {
       const share = (place - x[i - 1]) / (x[i] - x[i - 1] || 1);
-      return y[i - 1] + Math.min(1, Math.max(0, share)) * (y[i] - y[i - 1]);
+      return y[i - 1] + clamp(share) * (y[i] - y[i - 1]);
     };
     const [a, b] = [at(left), at(right)];
     if (Math.min(a, b) < span.bottom && Math.max(a, b) > span.top) return true;

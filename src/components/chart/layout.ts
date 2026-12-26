@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Chart, Curve, Guide, Line } from "~/lib/chart";
 
 import { isInside, type Scale, scaleOf } from "./scale";
@@ -93,7 +94,7 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
     area.left + share * (area.right - area.left);
   const up = (share: number) => {
     const at = area.bottom - share * (area.bottom - area.top);
-    return Math.min(FAR, Math.max(-FAR, at));
+    return clamp(at, -FAR, FAR);
   };
   const zero = {
     x: chart.x.log ? null : placeOfZero(x, across),

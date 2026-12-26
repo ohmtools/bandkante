@@ -1,3 +1,5 @@
+import { clamp } from "~/lib/clamp";
+
 /**
  * The place between `from` and `to` where `f` changes its sign, within `tolerance`; without a
  * change the end where it is nearer to 0. Chandrupatla's method: a handful of steps for smooth
@@ -43,6 +45,6 @@ export function root(
       ? (f1 / (f2 - f1)) * (f3 / (f2 - f3)) +
         ((x3 - x1) / (x2 - x1)) * (f1 / (f3 - f1)) * (f2 / (f3 - f2))
       : 0.5;
-    share = Math.min(Math.max(share, least), 1 - least);
+    share = clamp(share, least, 1 - least);
   }
 }

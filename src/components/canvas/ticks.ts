@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { clean } from "~/lib/numbers";
 
 const MOST_STEPS = 4;
@@ -9,7 +10,7 @@ export function ticks(
   { length = Infinity, least = 14 } = {},
 ): number[] {
   const span = to - from;
-  const steps = Math.min(MOST_STEPS, Math.max(1, length / least));
+  const steps = clamp(length / least, 1, MOST_STEPS);
   const smallest = (span / steps) * (1 - 1e-9);
   const power = 10 ** Math.floor(Math.log10(smallest));
   const step = [1, 2, 5, 10].find((one) => one * power >= smallest)! * power;

@@ -1,8 +1,9 @@
+import { clamp } from "~/lib/clamp";
 import type { JunctionState } from "~/lib/junction/state";
 import { JUNCTION, placesOf, type Span } from "~/lib/places";
 
 import { carriersIn, crowdFrom } from "./crowd";
-import { clamp, mix } from "./mix";
+import { mix } from "./mix";
 import { type Carrier, FLASH, type Flash, type Kind } from "./spot";
 import { type Group, groupsOf } from "./standing";
 

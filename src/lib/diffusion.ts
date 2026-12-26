@@ -1,3 +1,5 @@
+import { clamp } from "~/lib/clamp";
+
 /**
  * Carriers in a neutral region: ∂c/∂t = −∂F/∂x − c/τ + g with F = v·c − D·∂c/∂x. What is given at the left
  * end comes last, see `Step`.
@@ -124,8 +126,7 @@ const [AT_ONCE, FIRST, LONGEST] = [1e-5, 1 / 200, 1 / 30];
  * the first frame of a process takes some ten steps, each later one a few.
  */
 export const stepAfter = (passed: number, tau: number) =>
-  tau *
-  (passed > 0 ? Math.min(Math.max(FIRST, passed / tau / 3), LONGEST) : AT_ONCE);
+  tau * (passed > 0 ? clamp(passed / tau / 3, FIRST, LONGEST) : AT_ONCE);
 
 /** Moments one after the other, each from the last one and only as far as somebody asks */
 export function marching<Moment extends { t: number }>(
@@ -145,7 +146,7 @@ export function marching<Moment extends { t: number }>(
       }
       const [from, to] = [moments[before], moments[after]];
       const share = after === before ? 0 : (t - from.t) / (to.t - from.t);
-      return { from, to, share: Math.min(1, Math.max(0, share)) };
+      return { from, to, share: clamp(share) };
     },
     /** All up to `end` */
     until(end: number): readonly Moment[] {

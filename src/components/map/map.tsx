@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import {
   createEffect,
   createMemo,
@@ -95,8 +96,6 @@ function createNames(
   return () => names().all;
 }
 
-const within = (share: number) => Math.min(1, Math.max(0, share));
-
 const KEYS: Readonly<Record<string, readonly [axis: 0 | 1, by: 1 | -1]>> = {
   ArrowLeft: [0, -1],
   ArrowRight: [0, 1],
@@ -120,9 +119,7 @@ export function EffectsMap(props: { pair: Pair }) {
   });
   /** Shares from the lower left */
   const point = createMemo(() =>
-    axes().map(({ scale, read }) =>
-      within(scale.shareOf(read(app.settings()))),
-    ),
+    axes().map(({ scale, read }) => clamp(scale.shareOf(read(app.settings())))),
   );
 
   const [sheet, setSheet] = createSignal<HTMLCanvasElement>();
@@ -143,8 +140,8 @@ export function EffectsMap(props: { pair: Pair }) {
       event.currentTarget.getBoundingClientRect();
     app.change(
       settingsAt<Settings>(axes(), app.settings(), [
-        within((event.clientX - left) / width),
-        1 - within((event.clientY - top) / height),
+        clamp((event.clientX - left) / width),
+        1 - clamp((event.clientY - top) / height),
       ]),
     );
   };
@@ -198,7 +195,7 @@ export function EffectsMap(props: { pair: Pair }) {
         </div>
         <div
           class="absolute -top-3 -translate-x-1/2 rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground"
-          style={{ left: percent(Math.min(0.88, Math.max(0.12, point()[0]))) }}
+          style={{ left: percent(clamp(point()[0], 0.12, 0.88)) }}
         >
           {values()[0]}
         </div>

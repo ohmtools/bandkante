@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { createMemo, Show } from "solid-js";
 
 import { followPointer } from "~/components/bench/dragging";
@@ -24,7 +25,6 @@ const STEP = 0.01;
 /** Around the lamp a press takes hold of it: a share of the width, and px from the upper edge. */
 const LAMP = { near: 0.04, high: 40 };
 
-const within = (value: number) => Math.min(1, Math.max(0, value));
 /** Three digits are finer than a pixel, and the link stays short. */
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
 /** The lamp needs more of them: a depletion zone is drawn far too wide, and a pixel in it is a tiny part of the length. */
@@ -63,16 +63,16 @@ export function Device() {
   const moveHead = (u: number) =>
     app.simulation() === "mosfet"
       ? app.change({ cut: rounded(cutAt(u)) })
-      : app.setReadHead(rounded(within(u)));
+      : app.setReadHead(rounded(clamp(u)));
   const stepHead = (by: number) => {
     const settings = app.settings();
     if ("cut" in settings)
-      app.change({ cut: rounded(within(settings.cut + by)) });
+      app.change({ cut: rounded(clamp(settings.cut + by)) });
     else moveHead((app.readHead() ?? 0.5) + by);
   };
   const moveLamp = (u: number, { regions, xOf } = places()) => {
-    const share = xOf(within(u)) / regions.at(-1)!.to;
-    app.change({ lamp: nearlyExact(within(share)) });
+    const share = xOf(clamp(u)) / regions.at(-1)!.to;
+    app.change({ lamp: nearlyExact(clamp(share)) });
   };
 
   const stepLamp = (by: number) => {
@@ -135,7 +135,7 @@ export function Device() {
         }}
         onPointerMove={(event) => {
           if (event.pointerType === "mouse")
-            setPointed(isOnSurface(event) ? within(placeOf(event).u) : null);
+            setPointed(isOnSurface(event) ? clamp(placeOf(event).u) : null);
           pull.onPointerMove(event);
         }}
         onPointerLeave={() => setPointed(null)}

@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { BipolarState } from "~/lib/bipolar/state";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
@@ -31,10 +32,7 @@ export interface Group {
 /** By the logarithm: majorities and minorities differ by up to 10¹². `area`: how much room they have */
 export const dots = (density: number, area: number) =>
   density > 0
-    ? Math.max(
-        1,
-        area * Math.min(40, Math.max(1, 1.6 * (Math.log10(density) - 8))),
-      )
+    ? Math.max(1, area * clamp(1.6 * (Math.log10(density) - 8), 1, 40))
     : 0;
 
 const PLACES_OF_THE_MEAN = 32;

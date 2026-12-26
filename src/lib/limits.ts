@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { between } from "~/lib/between";
 import type { Constants } from "~/lib/constants";
 import type { Limit } from "~/lib/device";
@@ -56,7 +57,7 @@ const onTheirSliders = <T extends Settings>(
 ) =>
   withVoltages(simulation, settings, (voltage, name) => {
     const { min, max } = rangeOf(simulation, name, settings, constants);
-    return Math.min(max, Math.max(min, voltage));
+    return clamp(voltage, min, max);
   });
 
 /** All voltages together towards 0 V until nothing forbids them; `undefined` where not even 0 V is allowed */

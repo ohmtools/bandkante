@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { solved } from "~/lib/devices";
@@ -166,9 +167,7 @@ const FADE = 0.5;
 const FAINT = 0.25;
 
 const opacityOf = ({ shownFor, lessMotion }: Run) =>
-  lessMotion
-    ? 1
-    : Math.min(1, Math.max(FAINT, FAINT + ((1 - FAINT) * shownFor) / FADE));
+  lessMotion ? 1 : clamp(FAINT + ((1 - FAINT) * shownFor) / FADE, FAINT);
 
 /** Everybody on the device at this moment */
 export function particlesOf(run: Run): Particles {

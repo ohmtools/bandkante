@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import {
   diffusionWidth,
   effectiveLength,
@@ -99,7 +100,7 @@ export function operate(
   const behindBase = (UjBC: number) => {
     const barrier = UDBC - acrossJunction(UjBC, UDBC, UT);
     // Near U_D the barrier vanishes: what is left of its zone must not fill a thin collector.
-    const share = Math.min(1, Math.max(0.1, barrier / UT));
+    const share = clamp(barrier / UT, 0.1);
     const zoneBC = zoneBetween(
       material,
       barrier,

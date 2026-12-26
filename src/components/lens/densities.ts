@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { curve, segments, type Way } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import { decades } from "~/components/canvas/ticks";
@@ -124,7 +125,7 @@ function nameCarriers(
     const isUpper = y < across || (y === across && text === "n");
     const isBetween = Math.abs(y - across) > FAR_APART;
     const [above, below] = [y - 6, y + 16].map((y) =>
-      Math.max(area.top + 12, Math.min(area.bottom, y)),
+      clamp(y, area.top + 12, area.bottom),
     );
     name(text, {
       style: "symbol",

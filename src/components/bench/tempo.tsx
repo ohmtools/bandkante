@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { RotateCcw } from "@lucide/solid";
 import type { JSX } from "@solidjs/web";
 import { createUniqueId, Show } from "solid-js";
@@ -163,7 +164,7 @@ function Part(props: {
     const { min, max } = scale;
     if (value < min * (1 - ROOM) || value > max * (1 + ROOM))
       return "outOfRange";
-    props.onChange(Math.min(max, Math.max(min, value)));
+    props.onChange(clamp(value, min, max));
     return undefined;
   }
   return (

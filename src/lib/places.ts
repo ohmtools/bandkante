@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { BipolarState } from "~/lib/bipolar/state";
 import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";
@@ -23,9 +24,6 @@ export interface Places {
   uOf(x: number): number;
   xOf(u: number): number;
 }
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
 
 /** Metallurgical junction of the pn junction, and the one between emitter and base */
 export const JUNCTION = 0.42;

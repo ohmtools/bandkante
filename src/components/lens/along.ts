@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import { areaTo, curve } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import type { MosfetState } from "~/lib/mosfet/state";
@@ -100,7 +101,7 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
     }
     const { from, to } = extentOf(all.map(({ [key]: values }) => values));
     const beside = (value: number) =>
-      Math.min(row.bottom - 6, Math.max(row.top + 13, scale.y(value) + 4));
+      clamp(scale.y(value) + 4, row.top + 13, row.bottom - 6);
     const [largest, smallest] = [trimmed(to, 2), trimmed(from, 2)];
     numberAt(sheet, largest, beside(to));
     if (beside(from) - beside(to) >= 12 && smallest !== largest)

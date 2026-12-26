@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import type { Language } from "~/lib/language";
 import { isMirrored, mirrorOf } from "~/lib/mirror";
@@ -180,7 +181,7 @@ export function stepped<T extends Settings>(
   direction: 1 | -1,
 ): T {
   const share = scale.shareOf(read(settings));
-  const next = Math.min(1, Math.max(0, share + direction * STEP));
+  const next = clamp(share + direction * STEP);
   if (next >= scale.none) return set(settings, scale.valueAt(next));
   const isLeast = share <= scale.none + 1e-9;
   return set(settings, direction < 0 && isLeast ? 0 : scale.min);

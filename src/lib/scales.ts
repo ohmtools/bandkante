@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import type { Language } from "~/lib/language";
 import { isMirrored } from "~/lib/mirror";
@@ -29,9 +30,6 @@ const NONE = 0.04;
 /** Steps reach the middle and the ends only up to rounding. */
 const HAIR = 1e-9;
 
-const within = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
-
 /** Without the rounding of the way there: 0.01 V, not 0.010000000000000009 V */
 const settled = (value: number) => Number(value.toPrecision(12));
 
@@ -56,7 +54,7 @@ function directions({ scale, power, min, max }: Track) {
           value <= 0 && none
             ? 0
             : none +
-              ((1 - none) * Math.log(within(value, min, max) / min)) / range,
+              ((1 - none) * Math.log(clamp(value, min, max) / min)) / range,
       };
     }
     case "power": {
@@ -94,8 +92,7 @@ export function scaleFrom(track: Track): Scale {
       if (share >= 1 - HAIR) return max;
       return share < HAIR ? (none ? 0 : min) : settled(valueAt(share));
     },
-    shareOf: (value) =>
-      within(shareOf(within(value, none ? 0 : min, max)), 0, 1),
+    shareOf: (value) => clamp(shareOf(clamp(value, none ? 0 : min, max))),
   };
 }
 
@@ -181,7 +178,7 @@ export function afterKey(
     at = isPast(stop, at) && isPast(next, stop) ? stop : next;
   }
   if (at === stop) return last;
-  const share = within(at * scale.step, 0, 1);
+  const share = clamp(at * scale.step);
   const isBetweenNoneAndLeast = share > HAIR && share < scale.none - HAIR;
   if (isBetweenNoneAndLeast) return direction > 0 ? scale.min : 0;
   return scale.valueAt(share);
@@ -219,7 +216,7 @@ export function readParameter(
   const room = HAIR * Math.max(Math.abs(min), Math.abs(max));
   return value >= Math.min(min, asShown(min)) - room &&
     value <= Math.max(max, asShown(max)) + room
-    ? { value: within(value, min, max) }
+    ? { value: clamp(value, min, max) }
     : { error: "outOfRange" };
 }
 

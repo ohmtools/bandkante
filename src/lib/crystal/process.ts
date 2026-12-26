@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Line } from "~/lib/chart";
 import type { Glide, Process } from "~/lib/device";
 import { diffusionAt, evenPlaces, marching, stepAfter } from "~/lib/diffusion";
@@ -32,7 +33,7 @@ const meanIn = ({ values }: CrystalState) => values.dnMean ?? 0;
 
 /** Straight between the places of the grid */
 const onGrid = (excess: Float64Array, length: number) => (x: number) => {
-  const place = Math.min(Math.max((x / length) * STEPS, 0), STEPS);
+  const place = clamp((x / length) * STEPS, 0, STEPS);
   const i = Math.min(Math.floor(place), STEPS - 1);
   return mix(excess[i], excess[i + 1], place - i);
 };

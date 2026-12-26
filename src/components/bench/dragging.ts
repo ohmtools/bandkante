@@ -1,17 +1,17 @@
+import { clamp } from "~/lib/clamp";
+
 /** The way of a thumb begins and ends half a thumb inside its track. */
 const INSET = 8;
 /** Share of the device's width that is the whole way of a handle */
 const WAY = 0.6;
 
-const share = (value: number) => Math.min(1, Math.max(0, value));
-
 /** 0 to 1, for a pointer at `at` px from the beginning of a track */
 export const placeOn = (at: number, length: number) =>
-  share((at - INSET) / (length - 2 * INSET));
+  clamp((at - INSET) / (length - 2 * INSET));
 
 /** Where a handle comes to from `start` after a pull of `by` px outwards */
 export const placeAfterPull = (start: number, by: number, width: number) =>
-  share(start + by / (WAY * width));
+  clamp(start + by / (WAY * width));
 
 type Press = PointerEvent & { currentTarget: HTMLElement };
 

@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Language } from "~/lib/language";
 import { factorOf, QUANTITIES, type Quantity } from "~/lib/quantities";
 
@@ -175,7 +176,7 @@ const PREFIXES = ["", "k", "M", "G", "T"];
 export function writtenTempo(value: number): string {
   const rounded = Number(value.toPrecision(3));
   const thousands = Math.floor(Math.log10(rounded) / 3 + 1e-9);
-  const prefix = Math.min(Math.max(thousands, 0), PREFIXES.length - 1);
+  const prefix = clamp(thousands, 0, PREFIXES.length - 1);
   return trimmed(rounded / 1000 ** prefix) + PREFIXES[prefix];
 }
 

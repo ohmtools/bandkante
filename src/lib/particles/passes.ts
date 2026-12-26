@@ -1,8 +1,8 @@
+import { clamp } from "~/lib/clamp";
 import type { State } from "~/lib/device";
 import { placesOf, type Span } from "~/lib/places";
 
 import { type Flow, FLOWS, flowsOf, type Pass } from "./flows";
-import { clamp } from "./mix";
 import { chance } from "./random";
 import {
   type Carrier,

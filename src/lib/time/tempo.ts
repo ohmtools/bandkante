@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Simulation } from "~/lib/settings";
 
 /** How fast time passes on the screen */
@@ -64,7 +65,7 @@ export function isDefault(tempo: Tempo, simulation: Simulation) {
 /** Set by hand it stays. */
 export const withSlow = (tempo: Tempo, slow: number): Tempo => ({
   ...tempo,
-  slow: Math.min(SLOWEST, Math.max(1, slow)),
+  slow: clamp(slow, 1, SLOWEST),
   auto: false,
 });
 

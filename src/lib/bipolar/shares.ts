@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { OperatingPoint } from "./operate";
 import type { Shares } from "./state";
 
@@ -21,7 +22,7 @@ export function sharesOf(point: OperatingPoint): Shares {
   );
   const share = (j: number) =>
     largest === 0 ? 0 : Math.min(1, Math.abs(j) / largest);
-  const lost = injected === 0 ? 1 : Math.min(1, Math.max(0, jLost / injected));
+  const lost = injected === 0 ? 1 : clamp(jLost / injected);
   const isExaggerated = lost < LEAST_LOST;
   const recombined = Math.max(lost, LEAST_LOST) * share(injected);
   return {

@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { BipolarState } from "~/lib/bipolar/state";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
@@ -5,7 +6,6 @@ import type { JunctionState } from "~/lib/junction/state";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { JUNCTION, placesOf, type Places, WELL } from "~/lib/places";
 
-import { clamp } from "./mix";
 import { inRegion, type Kind, onDevice, type Spot } from "./spot";
 import { BASE_CONTACT, BULK, DRAIN_PAD, kindsOf, SOURCE_PAD } from "./standing";
 

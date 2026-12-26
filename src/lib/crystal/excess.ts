@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { LitPart } from "~/lib/light";
 import { root, velocity } from "~/lib/physics";
 
@@ -91,7 +92,7 @@ function steadyExcess({ D, v, tau, g, from, to, length }: Steady): Excess {
     (fromEnd * -Math.expm1(-left * length)) / left;
   return {
     at,
-    max: at(Math.min(to, Math.max(from, highest))),
+    max: at(clamp(highest, from, to)),
     mean: Math.max(0, ofLight - ofContacts) / length,
   };
 }
