@@ -8,18 +8,18 @@ const PORT = Number(process.env.PORT ?? 4173);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
 const PHONE: ViewportSize = { width: 390, height: 844 };
 
-// `<area>.desktop.spec.ts` and `<area>.phone.spec.ts` hold what differs, `<area>.once.spec.ts`
-// what is the same on every device, `<area>.sizes.spec.ts` sets its own sizes.
+// The name of a file says where its tests run: `<area>.once.spec.ts` holds what neither a browser
+// nor a device changes, `<area>.sizes.spec.ts` sets its own sizes.
 const DEVICES: PlaywrightTestProject[] = [
   {
     name: "desktop",
     use: { viewport: DESKTOP },
-    testIgnore: ["**/*.phone.spec.ts", "**/*.sizes.spec.ts"],
+    testIgnore: "**/*.{once,phone,sizes}.spec.ts",
   },
   {
     name: "phone",
     use: { viewport: PHONE, isMobile: true, hasTouch: true },
-    testIgnore: ["**/*.{desktop,once,sizes}.spec.ts"],
+    testIgnore: "**/*.{once,desktop,sizes}.spec.ts",
   },
   { name: "sizes", testMatch: "**/*.sizes.spec.ts" },
 ];
@@ -44,11 +44,21 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },
-  projects: (["chromium", "webkit"] as const).flatMap((browserName) =>
-    DEVICES.map((device) => ({
-      ...device,
-      name: `${browserName}-${device.name}`,
-      use: { browserName, ...device.use },
-    })),
-  ),
+  projects: [
+    {
+      name: "once",
+      use: { viewport: DESKTOP },
+      testMatch: "**/*.once.spec.ts",
+    },
+    ...(["chromium", "webkit", "firefox"] as const).flatMap((browserName) =>
+      DEVICES
+        // Playwright has no phone with Firefox.
+        .filter(({ name }) => browserName !== "firefox" || name !== "phone")
+        .map((device) => ({
+          ...device,
+          name: `${browserName}-${device.name}`,
+          use: { browserName, ...device.use },
+        })),
+    ),
+  ],
 });

@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, type App } from "./app";
+import { type App, expect } from "./app";
 
 /** Another link in an open page only changes the hash: this loads the app anew. */
 export async function openAnew(app: App, hash: string) {
@@ -99,7 +99,9 @@ export async function drag(page: Page, from: Locator, by: number, steps = 4) {
   const { x, y } = middle(await boxOf(from));
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + by, y, { steps });
+  // Outside of the window Firefox loses the mouse of a test.
+  const end = Math.min(Math.max(x + by, 0), page.viewportSize()!.width - 1);
+  await page.mouse.move(end, y, { steps });
   await page.mouse.up();
 }
 
@@ -167,3 +169,15 @@ export function expectApart(all: Touchable[]) {
   );
   expect(pairs, "on top of each other").toEqual([]);
 }
+
+/** Where the bench has another form each time */
+export const SIZES = [
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 834, height: 1194 },
+  { width: 1194, height: 834 },
+  { width: 1194, height: 667 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+];

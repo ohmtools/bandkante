@@ -220,3 +220,20 @@ test("a width's value stands below its region, and no two lie on each other", as
     }
   }
 });
+
+test("keys with Alt, Ctrl or ⌘ do not move a slider or a handle", async ({
+  app,
+}) => {
+  await app.open("#sim=bipolar");
+  for (const [slider, value] of [
+    [app.slider("Kollektor–Emitter"), app.value("Kollektor–Emitter")],
+    [app.slider("Weite der Basis ziehen"), app.value("Weite der Basis")],
+  ]) {
+    const before = await value.innerText();
+    for (const key of ["Control+ArrowUp", "Alt+PageUp", "Meta+ArrowUp"])
+      await slider.press(key);
+    await expect(value).toHaveText(before);
+    await slider.press("ArrowDown");
+    await expect(value).not.toHaveText(before);
+  }
+});

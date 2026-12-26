@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { expect, type App } from "./app";
-import { boxOf, type Box } from "./bench";
+import { type App, expect } from "./app";
+import { type Box, boxOf } from "./bench";
 
 export type Rgb = [number, number, number];
 
@@ -352,3 +352,21 @@ async function computed(map: Locator) {
     )
     .toBe(true);
 }
+
+export const MAPS = reference<Record<string, unknown>, { rows: string[] }>(
+  "pictures-map",
+);
+
+export const mapOf = (name: string) =>
+  MAPS.cases.find((one) => one.name.startsWith(name))!;
+
+type Region = { kind: string; u0: number; u1: number };
+type Place = { regions: Region[]; effect: number };
+const PLACES = reference<Record<string, unknown>, Place>(
+  "pictures-places",
+).cases.filter(({ sim, expected }) => sim && expected.regions);
+export const place = (name: string) => {
+  const found = PLACES.find((one) => one.name === name);
+  if (!found) throw new Error(name);
+  return found;
+};

@@ -1,11 +1,17 @@
-import { expect, test, WITHOUT_MOTION } from "./app";
+import {
+  changesFrom,
+  drawn,
+  expect,
+  picture,
+  test,
+  WITHOUT_MOTION,
+} from "./app";
+import { height, share } from "./crystal";
 import {
   chart,
   link,
   measurement,
   MOSFET,
-  numbersOnCard,
-  onCard,
   openAnew,
   row,
   stopped,
@@ -15,162 +21,245 @@ test.use(WITHOUT_MOTION);
 
 const mosfet = (given = {}, lens?: string) => link("mosfet", given, lens);
 
-const SHOWN = [
-  [{}, "saturation", ["interface"]],
-  [{ UDS: 0.2 }, "triode", ["interface"]],
-  [{ UDS: 0.65 }, "pinch", ["interface"]],
-  [{ UGS: 0.2 }, "cutoff", []],
-  [{ UDS: -0.4 }, "swapped", []],
-  [{ NA: 1e18, UGS: 1.5 }, "saturation", ["tempCross", "substrate"]],
-  [{ dox: 2e-7, UGS: 2 }, "triode", ["oxide"]],
-  [{ L: 0.05e-4, UGS: 0.8 }, "saturation", ["shortChannel", "interface"]],
-  [{ UBS: -2 }, "saturation", ["bodyEffect", "interface"]],
-  [{ UGS: 1.15 }, "saturation", ["tempCross", "interface"]],
-  [{ type: "pfet" }, "saturation", ["pfet", "interface"]],
-  [{ NK: 1e18, UGS: 0 }, "saturation", ["depletionType", "interface"]],
-  [{ cut: 0.9 }, "saturation", ["quasiFermi", "interface"]],
-] as const;
+const THRESHOLD = "Schwellspannung: Regler dorthin setzen";
+const PINCH_OFF = "Abschnürung (UDSsat): Regler dorthin setzen";
 
-for (const [given, found, hints] of SHOWN)
-  test(`the card of the measurement for ${JSON.stringify(given)}: ${[found, ...hints].join(", ")}`, async ({
-    app,
-  }) => {
-    await app.open(mosfet(given));
-    await app.effect(MOSFET[found][1]);
+test("the MOSFET starts as an nFET of the enhancement type in saturation", async ({
+  app,
+  page,
+}) => {
+  await app.open();
+  await app.simulation("MOSFET");
+  await app.effect(MOSFET.saturation[1]);
+  await expect(app.computed("Drainstrom je µm Weite")).toHaveText("5,62 µA");
+  await expect(app.computed("Feldstärke im Oxid")).toHaveText("2,32 MV/cm");
+  await expect(app.value("Gate")).toHaveText("1,00 V");
+  await expect(app.value("Drain–Source")).toHaveText("1,00 V");
+  await expect(app.value("Substrat–Source")).toHaveText("0 V");
+  await expect(app.value("Kanallänge")).toHaveText("10,0 µm");
+  await expect(
+    page.getByText("ψs = 1,15 V · n = 3,35·10¹⁹ cm⁻³ · p = 0,00422 cm⁻³"),
+  ).toBeVisible();
+  await app.setup(async () => {
+    await expect(app.value("Substrat")).toHaveText("10¹⁷ cm⁻³");
+    await expect(app.value("Oxid")).toHaveText("2,60 nm");
+    await expect(app.value("Temperatur")).toHaveText("300 K");
+    await expect(app.button("Typ: nFET")).toBeVisible();
+    await expect(app.button("ohne Kanaldotierung")).toBeVisible();
+  });
+});
+
+test("the measurement lists threshold, saturation voltage, transconductance and gate current", async ({
+  app,
+}) => {
+  for (const [given, shown] of [
+    [{}, ["351 mV", "649 mV", "17,3 µS", "0,0365 A/cm²"]],
+    [{ type: "pfet" }, ["−351 mV", "−649 mV", /^6,0[67] µS$/, "0,0365 A/cm²"]],
+    [{ NK: 1e18, UGS: 0 }, ["−252 mV", "252 mV", "6,61 µS", "0,00666 A/cm²"]],
+    // swapped: the threshold of the source stays that without U_DS
+    [{ UDS: -0.4 }, ["351 mV", "1,08 V", /^−/, /A\/cm²$/]],
+    [{ UGS: 0 }, ["351 mV", "0 V", /S$/, /A\/cm²$/]],
+  ] as const) {
+    await openAnew(app, mosfet(given));
     const panel = await measurement(app);
-    await onCard(
-      panel,
-      [found, ...hints].map((key) => MOSFET[key]),
+    for (const [i, name] of [
+      "Schwellspannung",
+      "Sättigungsspannung",
+      "Steilheit",
+      "Gatestromdichte",
+    ].entries())
+      await expect(row(panel, name)).toHaveText(shown[i]!);
+  }
+});
+
+test("the pFET shows voltages, current and surface potential with the other sign, its link those of the nFET", async ({
+  app,
+  page,
+}) => {
+  await app.open(mosfet());
+  await app.setup(async () => {
+    await app.press(app.button("Typ: nFET"));
+    await expect(app.button("Typ: pFET")).toBeVisible();
+  });
+  await expect(app.value("Gate")).toHaveText("−1,00 V");
+  await expect(app.value("Drain–Source")).toHaveText("−1,00 V");
+  await expect(app.computed("Drainstrom je µm Weite")).toHaveText("−1,97 µA");
+  await expect(app.computed("Feldstärke im Oxid")).toHaveText("2,32 MV/cm");
+  await expect(
+    page.getByText("ψs = −1,15 V · n = 0,00422 cm⁻³ · p = 3,35·10¹⁹ cm⁻³"),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/type=pfet.*UGS=1&UDS=1&/);
+  await app.type("Gate", "-1,5");
+  await expect(page).toHaveURL(/UGS=1\.5&/);
+});
+
+test("gate and drain voltage decide on the case", async ({ app }) => {
+  await app.open(mosfet());
+  for (const [source, volts, key] of [
+    ["Drain–Source", "0,2", "triode"],
+    ["Drain–Source", "0,65", "pinch"],
+    ["Gate", "0,3", "cutoff"],
+    ["Drain–Source", "-0,4", "swapped"],
+    ["Gate", "-0,5", "cutoff"],
+    ["Drain–Source", "2", "cutoff"],
+    ["Gate", "2", "saturation"],
+  ] as const) {
+    await app.type(source, volts);
+    await app.effect(MOSFET[key][1]);
+  }
+});
+
+test("the marks lead to the threshold and to pinch-off, also with source and drain swapped", async ({
+  app,
+}) => {
+  await app.open(mosfet());
+  await app.press(app.button(PINCH_OFF));
+  await expect(app.value("Drain–Source")).toHaveText("649 mV");
+  await app.effect(MOSFET.pinch[1]);
+  await app.press(app.button(THRESHOLD));
+  await expect(app.value("Gate")).toHaveText("351 mV");
+  // no channel, nothing to pinch off
+  await app.type("Gate", "0,2");
+  await expect(app.button(PINCH_OFF)).toHaveCount(0);
+  // the threshold seen from the drain
+  await app.type("Drain–Source", "-0,4");
+  await app.press(app.button(THRESHOLD));
+  await expect(app.value("Gate")).toHaveText("−85,0 mV");
+});
+
+test("channel doping makes the depletion type, which conducts without gate voltage", async ({
+  app,
+  page,
+}) => {
+  await app.open(mosfet({ UGS: 0 }));
+  await app.effect(MOSFET.cutoff[1]);
+  await app.setup(async () => {
+    await app.press(app.button("ohne Kanaldotierung"));
+    await app.type("Kanaldotierung", "1e18");
+    await page.keyboard.press("Escape");
+    await expect(app.button("10¹⁸ cm⁻³ Kanaldotierung")).toBeVisible();
+  });
+  await app.effect(MOSFET.saturation[1]);
+  await expect(app.computed("Drainstrom je µm Weite")).toHaveText("862 nA");
+});
+
+test("the arrow keys move the cut, and the surface there is read off", async ({
+  app,
+  page,
+}) => {
+  const device = page.getByRole("group", {
+    name: "Tippen, Ziehen oder Pfeiltasten verschieben den Schnitt.",
+  });
+  await app.open(mosfet({ UGS: 2 }));
+  const read = page.getByText(/^ψs = /);
+  const [before, lens] = [await read.innerText(), await picture(app.lens)];
+  await device.press("ArrowRight");
+  await expect(page).toHaveURL(/cut=0\.51&/);
+  await expect(read).not.toHaveText(before);
+  await changesFrom(app.lens, lens);
+  await device.press("ArrowLeft");
+  await expect(read).toHaveText(before);
+});
+
+test("the cut goes where one presses, at most to the ends of the channel", async ({
+  app,
+  page,
+}) => {
+  const device = page.getByRole("group", { name: /^Tippen, Ziehen oder/ });
+  await app.open(mosfet());
+  for (const [u, cut] of [
+    [0.35, /cut=0\.2(4|5)\d*&/],
+    [0.05, /cut=0&/],
+    [0.95, /cut=1&/],
+  ] as const) {
+    const { width, height } = (await device.boundingBox())!;
+    await device.click({ position: { x: width * u, y: height * 0.8 } });
+    await expect(page).toHaveURL(cut);
+  }
+});
+
+test("the bands bend down below a positive gate, up below a negative one; the pFET the other way", async ({
+  app,
+}) => {
+  /** The conduction band around u; a single column can be too pale to have the colour */
+  const band = async (u: number) => {
+    const heights = await Promise.all(
+      [-3, -2, -1, 0, 1, 2, 3].map((step) =>
+        height(app.lens, "foreground", u + step / 200),
+      ),
     );
-    expect(await numbersOnCard(panel)).toBeLessThanOrEqual(3);
-  });
+    return heights.map((h) => h || 0).sort((a, b) => a - b)[3]!;
+  };
+  // the substrate begins at a good sixth of the width
+  const deeper = async () =>
+    Math.sign((await band(0.255)) - (await band(0.215)));
+  for (const [type, UGS, direction] of [
+    ["nfet", 1, 1],
+    ["nfet", -2, -1],
+    ["pfet", 1, -1],
+    ["pfet", -2, 1],
+  ] as const) {
+    await app.open(mosfet({ type, UGS, UDS: 0 }));
+    await drawn(app.lens);
+    await expect.poll(deeper, `${type}, ${UGS} V`).toBe(direction);
+  }
+});
 
-test("the depletion type is blamed on the channel doping only", async ({
+test("along the channel the charge has the colour of its carrier, and without a channel lies at 0", async ({
   app,
 }) => {
-  // hot and lightly doped, U_th is negative by itself
-  await app.open(mosfet({ NA: 1e15, NK: 1e15, T: 450, UGS: 0 }));
+  const line = (token: string) => share(app.lens, token);
+  await app.open(mosfet({}, "along"));
+  await drawn(app.lens);
+  await expect.poll(() => line("kind-ue-border")).toBeGreaterThan(0);
+  expect(await line("kind-pr-border")).toBe(0);
+  const start = () => height(app.lens, "kind-ue-border", 0.25);
+  const end = () => height(app.lens, "kind-ue-border", 0.75);
+  expect((await start()) - (await end())).toBeGreaterThan(0.05);
+
+  await app.open(mosfet({ type: "pfet" }, "along"));
+  await expect.poll(() => line("kind-pr-border")).toBeGreaterThan(0);
+  expect(await line("kind-ue-border")).toBe(0);
+
+  await app.open(mosfet({ UGS: 0 }, "along"));
+  await expect.poll(() => line("kind-ue-border")).toBeGreaterThan(0);
+  expect(Math.abs((await start()) - (await end()))).toBeLessThan(0.01);
+});
+
+test("the charts of the MOSFET and what each one reads out", async ({
+  app,
+}) => {
+  await app.open(mosfet());
   const panel = await measurement(app);
-  await expect(row(panel, "Schwellspannung")).toHaveText(/^−/);
-  await expect(panel).not.toContainText("Verarmungstyp");
-});
-
-test("output characteristics start linear, the transfer characteristic logarithmic", async ({
-  app,
-  page,
-}) => {
-  const scale = (name: string) => page.getByRole("tab", { name, exact: true });
-  await app.open(mosfet());
-  await expect(scale("linear")).toHaveAttribute("aria-selected", "true");
-  await chart(app, "Übertragungskennlinie");
-  await expect(scale("log")).toHaveAttribute("aria-selected", "true");
-  for (const name of ["C(V)", "Gate-Kapazität über UDS"]) {
-    await chart(app, name);
-    await expect(scale("linear")).toHaveCount(0);
-  }
-});
-
-test("the line of U_DSsat is named only where it can be seen", async ({
-  app,
-}) => {
-  const panel = app.panel("Messung");
-  for (const [given, named] of [
-    [{}, 1],
-    [{ L: 0.05e-4, UGS: 0.8 }, 1],
-    // no channel over the whole family of curves
-    [{ UGS: -0.6 }, 0],
+  for (const [name, values, note] of [
+    ["Ausgangskennlinien", "UDS = 1,00 V, ID = 5,62 µA", ""],
+    [
+      "Übertragungskennlinie",
+      "Uth = 351 mV, S = 80,2 mV/dec, gm = 17,3 µS",
+      "MOSFET 17,3 µS, Bipolartransistor bei gleichem Strom 218 µS (IC/UT).",
+    ],
+    ["C(V)", /^C′ox = 1,33 µF\/cm²$/, ""],
+    [
+      "Gate-Kapazität über UDS",
+      /^CGS = .*F, CGD = .*F$/,
+      /Ciss = .*F, Crss = .*F, Coss = .*F/,
+    ],
   ] as const) {
-    await openAnew(app, mosfet(given));
-    await chart(app, "Ausgangskennlinien");
-    await expect(panel.getByText(/^U_?DSsat$/)).toHaveCount(named);
+    const shown = await chart(app, name);
+    const label = (await shown.getAttribute("aria-label"))!;
+    expect(label.slice(name.length + 2)).toMatch(values);
+    if (note) await expect(panel.getByText(note)).toBeVisible();
   }
 });
 
-test("the transfer characteristic shows g_m beside I_D on the linear scale only", async ({
+test("the substrate diodes stay blocked: U_DS stops at −0.6 V, U_BS at 0.5 V", async ({
   app,
-  page,
 }) => {
-  const panel = app.panel("Messung");
-  const gm = panel.getByText("gm · 0,5 V", { exact: true });
   await app.open(mosfet());
-  await chart(app, "Übertragungskennlinie");
-  await expect(gm).toHaveCount(0);
-  await app.press(page.getByRole("tab", { name: "linear", exact: true }));
-  await expect(gm).toBeVisible();
-});
-
-test("the pFET's charts name the voltages and currents that are positive on their axes", async ({
-  app,
-}) => {
-  await app.open(mosfet({ type: "pfet" }));
-  const output = await chart(app, "Ausgangskennlinien");
-  await expect(output).toHaveAccessibleName(
-    "Ausgangskennlinien. UDS = −1,00 V, ID = −1,97 µA",
-  );
-  await expect(output.getByText("Spannung −UDS in V")).toBeVisible();
-  await expect(
-    output.getByText("Drainstrom je Weite −ID in A/µm"),
-  ).toBeVisible();
-  await expect(
-    (await chart(app, "C(V)")).getByText("Spannung −UGB in V"),
-  ).toBeVisible();
-});
-
-test("oxide and current have their limits, each with its reason", async ({
-  app,
-}) => {
-  for (const [given, name, typed, reason] of [
-    [{ dox: 2e-7 }, "Gate", "3", "Das Oxid bräche durch"],
-    [{ L: 0.05e-4, UDS: 5, UGS: 0 }, "Gate", "3", "Mehr Strom"],
-    [{ UDS: -0.5 }, "Substrat–Source", "0,5", "Eine Substratdiode"],
-  ] as const) {
-    await openAnew(app, mosfet(given));
-    await app.type(name, typed);
-    await stopped(app, reason);
-  }
-});
-
-test("source and drain swapped: the formula of the current counts from the drain", async ({
-  app,
-  page,
-}) => {
-  const formula = page.getByRole("dialog", {
-    name: "Formel zu Drainstrom je µm Weite",
-  });
-  for (const UDS of [1, -0.4]) {
-    await openAnew(app, mosfet({ UDS }));
-    const shown = await app.computed("Drainstrom je µm Weite").innerText();
-    await app.press(app.computed("Drainstrom je µm Weite"));
-    await expect(formula).toContainText(shown);
-  }
-});
-
-test.describe("in English", () => {
-  test.use({ locale: "en-GB" });
-
-  test("MOSFET, controls, values and charts have English names", async ({
-    page,
-  }) => {
-    await page.goto(`/${mosfet()}`);
-    await expect(
-      page.getByRole("img", { name: "Effect: Saturation", exact: true }),
-    ).toBeVisible();
-    for (const name of ["Substrate", "Gate", "Oxide", "Bulk–source"])
-      await expect(
-        page.getByRole("slider", { name, exact: true }),
-      ).toBeVisible();
-    for (const name of [
-      "Threshold voltage: move the slider there",
-      "Pinch-off (UDSsat): move the slider there",
-    ])
-      await expect(page.getByRole("button", { name })).toBeVisible();
-    await expect(
-      page.getByRole("group", {
-        name: "Tap, drag or the arrow keys move the cut.",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("img", { name: /^Output characteristics\. UDS = 1,00 V/ }),
-    ).toBeVisible();
-  });
+  await app.type("Drain–Source", "-1");
+  await stopped(app, "Eine Substratdiode käme in Durchlass");
+  await expect(app.value("Drain–Source")).toHaveText("−600 mV");
+  await app.type("Substrat–Source", "-0,4");
+  await app.type("Drain–Source", "-1");
+  await expect(app.value("Drain–Source")).toHaveText("−1,00 V");
 });

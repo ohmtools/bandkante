@@ -26,6 +26,11 @@ What the app is and how it ships: `README.md`. How the code is laid out:
 - Tests stand beside the source: `.test.ts` runs without a browser, `.test.tsx`
   in one. `e2e/` says what the whole app does and knows no file of the source.
   Any message on the console fails a test.
+- The name of a browser test says where it runs. `<area>.once.spec.ts` runs
+  once, in Chromium: values, texts, links and all else that no browser and no
+  device changes. What pointer, keyboard, layout, drawing or storage decide runs
+  in Chromium, WebKit and Firefox: `<area>.spec.ts` on desktop and phone,
+  `.desktop`, `.phone` or `.sizes`.
 
 ## Checks
 

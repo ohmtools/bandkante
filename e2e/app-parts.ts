@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, type App } from "./app";
+import { type App, expect } from "./app";
 
 /** The tabs in their order, by the names they have where there is room and on the phone */
 export const TABS = {
@@ -115,3 +115,45 @@ export const store = (page: Page, entries: Record<string, unknown>) =>
         typeof value === "string" ? value : JSON.stringify(value),
       );
   }, entries);
+
+export const address = (page: Page) =>
+  expect.poll(() => new URL(page.url()).hash);
+
+export const chartButton = /^Diagramm wählen: /;
+
+export const CHANGED = "Konstanten geändert";
+
+export const constantRow = (open: Locator, name: string) => {
+  const group = open.getByRole("group", { name, exact: true });
+  return {
+    group,
+    field: group.getByRole("textbox"),
+    back: group.getByRole("button", { name: /^Zurück zum Standard/ }),
+  };
+};
+
+export const SHADOW_COLOURS = [
+  "Grau",
+  "Türkis",
+  "Grün",
+  "Bernstein",
+  "Violett",
+  "Blau",
+  "Orange",
+];
+
+export const addShadowAt = async (app: App, voltage: string, shown: string) => {
+  await app.type("Spannung", voltage);
+  await expect(app.value("Spannung")).toHaveText(shown);
+  await app.press(app.button("Schatten"));
+};
+
+export const expectLanguage = async (page: Page, language: "de" | "en") => {
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
+  await expect(
+    page.getByRole("button", {
+      name: language === "de" ? "Voreinstellungen" : "Presets",
+      exact: true,
+    }),
+  ).toBeVisible();
+};

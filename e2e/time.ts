@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, frames, picture, wholeOf, type App } from "./app";
+import { type App, expect, frames, picture, wholeOf } from "./app";
 
 /** The junction at the start, without the thought experiment that takes the place of the device at the first visit */
 const noFirstVisit = () => localStorage.setItem("bandkante:intro", "true");
@@ -166,3 +166,11 @@ export async function changeInPause(app: App, name: string, text: string) {
   await app.type(name, text);
   await frames(app.page);
 }
+
+/** Switches the diode on, in slow motion that outlasts the test */
+export const switchOn = async (app: Parameters<typeof look>[0]) => {
+  await app.open();
+  await slowMotion(app, "2M");
+  await app.type("Spannung", "0,5");
+  await expect(current(app)).not.toHaveText("0 A/cm²");
+};

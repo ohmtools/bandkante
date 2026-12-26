@@ -14,7 +14,6 @@ test.use({
   ...WITHOUT_MOTION,
   launchOptions: { args: ["--blink-settings=defaultFontSize=24"] },
 });
-test.skip(({ browserName }) => browserName !== "chromium", "no such setting");
 
 for (const size of [
   { width: 360, height: 740 },

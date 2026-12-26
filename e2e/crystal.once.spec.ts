@@ -1,191 +1,246 @@
-import charts from "../test/reference/crystal-charts.json" with { type: "json" };
-import effects from "../test/reference/crystal-effects.json" with { type: "json" };
 import { expect, test, WITHOUT_MOTION } from "./app";
 import {
-  crystal,
-  EFFECTS,
   effectName,
+  height,
   measurement,
-  onCard,
   open,
+  read,
+  share,
+  surface,
 } from "./crystal";
 
 test.use(WITHOUT_MOTION);
 
-for (const { name, given, expected } of effects.cases)
-  test(`${name}: the device is named after the case, the card adds the first two hints`, async ({
-    app,
-  }) => {
-    await open(app, given);
-    await app.effect(effectName(expected.case));
-    const panel = await measurement(app);
-    const there = [expected.case, ...expected.shown];
-    for (const key of Object.keys(EFFECTS))
-      if (there.includes(key)) {
-        await expect(onCard(panel, key)).toBeVisible();
-        const [number, title] = EFFECTS[key]!;
-        await expect(panel).toContainText(
-          new RegExp(`${title}\\s*${number.replace(".", "\\.")}(?!\\d)`),
-        );
-      } else await expect(onCard(panel, key)).toHaveCount(0);
-    const tops = await Promise.all(
-      there.map(async (key) => (await onCard(panel, key).boundingBox())!.y),
-    );
-    expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+test("the crystal starts as n-type silicon at room temperature, without voltage and light", async ({
+  app,
+}) => {
+  await app.open();
+  await app.simulation("Halbleiter");
+  await app.effect(effectName("exhaustion"));
+  await expect(app.computed("Leitfähigkeit")).toHaveText("1,82 S/cm");
+  await expect(app.computed("Stromdichte")).toHaveText("0 A/cm²");
+  await expect(app.value("Spannung")).toHaveText("0 V");
+  await expect(app.value("Länge des Stabs")).toHaveText("300 µm");
+  await app.setup(async () => {
+    await expect(app.button(/^Si Material/)).toBeVisible();
+    await expect(app.value("Donatoren")).toHaveText("10¹⁶ cm⁻³");
+    await expect(app.value("Akzeptoren")).toHaveText("ohne");
+    await expect(app.value("Licht")).toHaveText("0 %");
+    await expect(app.value("Temperatur")).toHaveText("300 K");
+    await expect(app.button(/^10,0 µs Lebensdauer/)).toBeVisible();
   });
-
-test("the hints about a long or a short region belong to pure diffusion, not to a voltage", async ({
-  app,
-}) => {
-  await open(app, { light: 0.3, tau0: 1e-8, U: 10 });
-  await app.effect(effectName("fieldLight"));
-  const panel = await measurement(app);
-  await expect(onCard(panel, "electronHole")).toBeVisible();
-  await expect(onCard(panel, "lifetime")).toBeVisible();
 });
 
-test("with more acceptors than donors the card speaks of acceptors and holes", async ({
+test("the current follows the voltage in both directions, the conductivity does not", async ({
   app,
 }) => {
-  await open(app, { ND: 0, NA: 1e15, T: 50 });
-  const panel = await measurement(app);
-  await expect(onCard(panel, "freezeout")).toBeVisible();
-  await expect(
-    panel.getByText(/Die Löcher sitzen wieder an ihren Akzeptoren/),
-  ).toBeVisible();
-});
-
-test("in a p-type crystal the card says that the excess drifts against the field", async ({
-  app,
-}) => {
-  await open(app, { ND: 0, NA: 1e16, light: 0.1, U: 10 });
-  await expect(
-    (await measurement(app)).getByText(/gegen die Feldrichtung lang/),
-  ).toBeVisible();
-});
-
-const CHARTS: Record<string, string> = {
-  densityT: "Dichte über T",
-  sigmaT: "Leitfähigkeit über T",
-  drift: "Driftgeschwindigkeit über Feld",
-  mobility: "Beweglichkeit über Dotierung",
-  gaps: "Bandlücken im Vergleich",
-};
-
-for (const [key, chart] of Object.entries(CHARTS))
-  test(`the chart "${chart}" says where the crystal stands`, async ({
-    app,
-  }) => {
-    for (const { name, given, expected } of charts.cases) {
-      if (!name.startsWith(`${key}, `)) continue;
-      await open(app, given);
-      const panel = await measurement(app);
-      const choice = panel.getByRole("button", { name: /^Diagramm wählen: / });
-      if ((await choice.innerText()) !== chart)
-        await app.pick(/^Diagramm wählen: /, chart);
-      // Read aloud, a subscript has no mark
-      const said = expected.description.de.replaceAll("_", "");
-      await expect(
-        panel.getByRole("img", { name: said, exact: true }),
-      ).toBeVisible();
-      const note = panel.getByText("ohne Licht", { exact: true });
-      if ("note" in expected && expected.note?.de === "ohne Licht")
-        await expect(note).toBeVisible();
-      else await expect(note).toHaveCount(0);
-    }
-  });
-
-test("the crystal has five charts, density over T first", async ({ app }) => {
   await open(app);
-  await measurement(app);
-  await app.press(app.button(/^Diagramm wählen: Dichte über T$/));
-  await expect(app.entry(/./)).toHaveText(Object.values(CHARTS));
+  await app.type("Spannung", "2");
+  await app.effect(effectName("ohm"));
+  await expect(app.computed("Stromdichte")).toHaveText("122 A/cm²");
+  await app.type("Spannung", "-2");
+  await expect(app.computed("Stromdichte")).toHaveText("−122 A/cm²");
+  await expect(app.computed("Leitfähigkeit")).toHaveText("1,82 S/cm");
 });
 
-test("only the bands under a voltage are called not to scale", async ({
+test("light raises the conductivity, but not with photons below the band gap", async ({
+  app,
+}) => {
+  await open(app, { light: 0.3, hnu: 1.13 });
+  await app.effect(effectName("strongInjection"));
+  await expect(app.computed("Leitfähigkeit")).toHaveText("2,55 S/cm");
+  await open(app, { light: 0.3, hnu: 1.11 });
+  await app.effect(effectName("photonWeak"));
+  await expect(app.computed("Leitfähigkeit")).toHaveText("1,82 S/cm");
+});
+
+test("the measurement lists n, p and n_i, each behind its formula", async ({
+  app,
+}) => {
+  await open(app);
+  const panel = await measurement(app);
+  const row = (name: string) =>
+    panel.getByRole("button", { name: new RegExp(`^${name}: `) });
+  await expect(row("Elektronendichte")).toHaveText("9,99·10¹⁵ cm⁻³");
+  await expect(row("Löcherdichte")).toHaveText("22 500 cm⁻³");
+  await expect(row("Eigenleitungsdichte")).toHaveText("1,5·10¹⁰ cm⁻³");
+});
+
+test("under light the listed densities are named what they are, those of equilibrium", async ({
+  app,
+}) => {
+  await open(app, { light: 0.3, tau0: 1e-6 });
+  const panel = await measurement(app);
+  const row = (name: string) =>
+    panel.getByRole("button", { name: new RegExp(`^${name}: `) });
+  await expect(row("Elektronendichte im Gleichgewicht")).toHaveText(
+    "9,99·10¹⁵ cm⁻³",
+  );
+  await expect(row("Löcherdichte im Gleichgewicht")).toHaveText("22 500 cm⁻³");
+  await expect(row("Elektronendichte")).toHaveCount(0);
+});
+
+test("cold binds the carriers to their impurities, heat makes the doping irrelevant", async ({
+  app,
+}) => {
+  await open(app);
+  for (const [T, effect] of [
+    ["50", "freezeout"],
+    ["200", "exhaustion"],
+    ["800", "intrinsic"],
+  ] as const) {
+    await app.setup(() => app.type("Temperatur", T));
+    await app.effect(effectName(effect));
+  }
+});
+
+test("SiO₂ holds no carriers and conducts nothing, whatever acts on it", async ({
+  app,
+}) => {
+  await open(app, { material: "SiO2", ND: 1e18, U: 20, light: 1, hnu: 3.5 });
+  await app.effect(effectName("insulator"));
+  await expect(app.computed("Leitfähigkeit")).toHaveText("0 S/cm");
+  await expect(app.computed("Stromdichte")).toHaveText("0 A/cm²");
+  await read(app, 0.7);
+  await expect(
+    app.page.getByText("n = 0 cm⁻³ · p = 0 cm⁻³ · E = 667 V/cm"),
+  ).toBeVisible();
+});
+
+test("the lenses show bands and densities", async ({ app, page }) => {
+  await open(app);
+  await expect(
+    page.getByRole("tablist", { name: "Linse" }).getByRole("tab"),
+  ).toHaveText(["Bänder", "Dichten"]);
+});
+
+test("the bands rise towards the pole with less potential", async ({ app }) => {
+  for (const [U, sign] of [
+    [2, 1],
+    [-2, -1],
+  ] as const) {
+    await open(app, { U });
+    await expect
+      .poll(async () =>
+        Math.sign(
+          (await height(app.lens, "foreground", 0.8)) -
+            (await height(app.lens, "foreground", 0.45)),
+        ),
+      )
+      .toBe(sign);
+  }
+});
+
+test("under the lamp the minorities rise most, and evenly less to both sides", async ({
+  app,
+}) => {
+  await open(app, { light: 0.3, tau0: 1e-7 }, "densities");
+  const holes = (u: number) => height(app.lens, "kind-pr-border", u);
+  await expect
+    .poll(async () => (await holes(0.5)) - (await holes(0.2)))
+    .toBeGreaterThan(0.1);
+  expect((await holes(0.3)) - (await holes(0.15))).toBeGreaterThan(0.1);
+  expect(Math.abs((await holes(0.2)) - (await holes(0.8)))).toBeLessThan(0.02);
+});
+
+test("a voltage drags the excess the way of the minorities: holes along the field, electrons against it", async ({
+  app,
+}) => {
+  for (const [name, given, line, sign] of [
+    ["n", { U: 10 }, "kind-pr-border", 1],
+    ["n, reversed", { U: -10 }, "kind-pr-border", -1],
+    ["p", { ND: 0, NA: 1e16, U: 10 }, "kind-ue-border", -1],
+  ] as const) {
+    await open(app, { light: 0.1, tau0: 1e-7, ...given }, "densities");
+    await expect
+      .poll(
+        async () =>
+          sign *
+          ((await height(app.lens, line, 0.75)) -
+            (await height(app.lens, line, 0.25))),
+        name,
+      )
+      .toBeGreaterThan(0.1);
+  }
+});
+
+test("the crystal has the colour of its majorities, and none where both dopings cancel", async ({
+  app,
+}) => {
+  for (const [given, token] of [
+    [{}, "kind-ue"],
+    [{ ND: 1e15, NA: 1e16 }, "kind-pr"],
+    [{ NA: 1e16 }, "muted"],
+    [{ ND: 0 }, "muted"],
+    [{ material: "SiO2" }, "muted"],
+  ] as const) {
+    await open(app, given);
+    await expect
+      .poll(() => share(app.device, token), JSON.stringify(given))
+      .toBeGreaterThan(0.4);
+  }
+});
+
+test("the lamp hangs over a lit crystal, Shift and the arrows move it from end to end", async ({
   app,
   page,
 }) => {
-  const hint = page.getByText("nicht maßstäblich");
+  const lamp = page.getByRole("img", { name: "Lampe seitlich ziehen" });
   await open(app);
-  await expect(hint).toBeHidden();
-  await app.type("Spannung", "2");
-  await expect(hint).toBeVisible();
-  await app.pickLens("Dichten");
-  await expect(hint).toBeHidden();
+  await expect(lamp).toBeHidden();
+  await open(app, { light: 0.3, lamp: 0.95 });
+  const place = async () => {
+    const [box, around] = [
+      (await lamp.boundingBox())!,
+      (await surface(app).boundingBox())!,
+    ];
+    return (box.x + box.width / 2 - around.x) / around.width;
+  };
+  expect(await place()).toBeGreaterThan(0.9);
+  await surface(app).focus();
+  for (let i = 0; i < 45; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect.poll(place).toBeCloseTo(0.5, 2);
+  await expect(page).toHaveURL(/lamp=0\.(5|50{9}\d*|49{9}\d*)&/);
 });
 
-test("the thermometer has marks only where the case changes with the temperature", async ({
+test("the read head gives n, p, E and what the lens shows there", async ({
+  app,
+  page,
+}) => {
+  await open(app, { U: 5 });
+  await read(app, 0.7);
+  await expect(
+    page.getByText(
+      "n = 9,99·10¹⁵ cm⁻³ · p = 22 500 cm⁻³ · E = 167 V/cm · WL − WF = 0,226 eV",
+    ),
+  ).toBeVisible();
+
+  // Between lamp and contact the holes diffuse with the electrons: the electrons' current runs towards the lamp
+  await open(app, { light: 0.3, tau0: 1e-6 }, "densities");
+  await read(app, 0.3);
+  await expect(page.getByText(/jn,diff\s=\s0,\d+\sA\/cm²$/)).toBeVisible();
+  await read(app, 0.7);
+  await expect(page.getByText(/jn,diff\s=\s−0,\d+\sA\/cm²$/)).toBeVisible();
+
+  await open(app, { light: 0.3, tau0: 1e-6 });
+  await read(app, 0.5);
+  await expect(page.getByText(/WL\s−\sWFn\s=\s0,\d+\seV$/)).toBeVisible();
+});
+
+test("marks on the thermometer lead to the end of freeze-out and to intrinsic conduction", async ({
   app,
 }) => {
-  const freezeEnd = app.button("Ende des Ausfrierens: Regler dorthin setzen");
-  const intrinsic = app.button(
-    "Beginn der Eigenleitung: Regler dorthin setzen",
-  );
-  for (const [given, cold, hot] of [
-    [{}, true, true],
-    [{ ND: 1e13 }, false, true],
-    [{ ND: 1e17 }, true, false],
-    [{ NA: 1e16 }, false, true],
-    [{ ND: 0 }, false, false],
-    [{ material: "SiO2" }, false, false],
-  ] as const) {
-    await open(app, given);
-    await expect(freezeEnd).toHaveCount(cold ? 1 : 0);
-    await expect(intrinsic).toHaveCount(hot ? 1 : 0);
-  }
-});
-
-test("the map of effects starts with the donors over T and knows eight pairs", async ({
-  app,
-}) => {
   await open(app);
-  const map = await app.openPanel("Landkarte der Effekte");
-  const axes = map.getByRole("button", { name: "Achsen" });
-  await expect(axes).toHaveText("ND über T");
-  await app.press(axes);
-  await expect(app.entry(/./)).toHaveText([
-    "ND über T",
-    "NA über T",
-    "NA über ND",
-    "l über U",
-    "hν über Φ",
-    "ND über Φ",
-    "NA über Φ",
-    "τ₀ über Φ",
-  ]);
-});
-
-test("σ and j open their formulas", async ({ app, page }) => {
-  await open(app, { U: 2 });
-  for (const name of ["Leitfähigkeit", "Stromdichte"]) {
-    const value = await app.computed(name).innerText();
-    await app.press(app.computed(name));
-    const formula = page.getByRole("dialog", { name: `Formel zu ${name}` });
-    await expect(formula).toContainText(value);
-    await page.keyboard.press("Escape");
-    await expect(formula).toBeHidden();
-  }
-});
-
-test.describe("in English", () => {
-  test.use({ locale: "en-US" });
-
-  test("the crystal speaks English, too", async ({ page }) => {
-    const effect = (name: string) =>
-      page.getByRole("img", { name: `Effect: ${name}`, exact: true });
-    await page.goto(`/${crystal()}`);
-    await expect(effect("Extrinsic (saturation) range")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Conductivity: 1,82 S/cm" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("img", {
-        name: charts.cases[0]!.expected.description.en!.replaceAll("_", ""),
-        exact: true,
-      }),
-    ).toBeVisible();
-    await page.goto(`/${crystal({ light: 0.3, U: 2 })}`);
-    await expect(effect("Field plus light")).toBeVisible();
+  await app.setup(async () => {
+    await app.press(app.button("Ende des Ausfrierens: Regler dorthin setzen"));
+    await expect(app.value("Temperatur")).toHaveText("95 K");
   });
+  await app.effect(effectName("exhaustion"));
+  await app.setup(async () => {
+    await app.press(
+      app.button("Beginn der Eigenleitung: Regler dorthin setzen"),
+    );
+    await expect(app.value("Temperatur")).toHaveText("645 K");
+  });
+  await app.effect(effectName("intrinsic"));
 });

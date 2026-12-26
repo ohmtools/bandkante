@@ -1,6 +1,16 @@
-import type { Page } from "@playwright/test";
 import { expect, test, WITHOUT_MOTION } from "./app";
-import { constants, shadowList, store } from "./app-parts";
+import {
+  entriesOf,
+  expectLanguage,
+  goTo,
+  leaveMeasurement,
+  measurement,
+  PRESENT,
+  shadowList,
+  store,
+} from "./app-parts";
+import { outsideOfLandmarks } from "./look-checks";
+import { PHONES } from "./look-views";
 
 test.use(WITHOUT_MOTION);
 
@@ -17,16 +27,6 @@ const JUNCTION = {
   light: 0,
   hnu: 1.5,
   lamp: 0.5,
-};
-
-const expectLanguage = async (page: Page, language: "de" | "en") => {
-  await expect(page.locator("html")).toHaveAttribute("lang", language);
-  await expect(
-    page.getByRole("button", {
-      name: language === "de" ? "Voreinstellungen" : "Presets",
-      exact: true,
-    }),
-  ).toBeVisible();
 };
 
 test("what an earlier version has stored still counts", async ({
@@ -103,7 +103,7 @@ for (const [what, junk] of [
     await expect((await shadowList(app)).getByText(/^Noch kein/)).toBeVisible();
   });
 
-test("works where the browser stores nothing, and says that a language does not stay", async ({
+test("works where the browser stores nothing, a chosen language included", async ({
   app,
   page,
 }) => {
@@ -123,11 +123,7 @@ test("works where the browser stores nothing, and says that a language does not 
   await page.keyboard.press("Escape");
   const general = await app.settings("Allgemein");
   await app.press(general.getByRole("tab", { name: "English" }));
-  await expect(page.getByText("Sprache nicht gewechselt")).toBeVisible();
-  await expect(
-    page.getByText("Der Speicher des Browsers ist gesperrt oder voll."),
-  ).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expectLanguage(page, "en");
 });
 
 for (const [locale, language] of [
@@ -162,62 +158,6 @@ test("a chosen language of an earlier version stays", async ({ page }) => {
   await expectLanguage(page, "en");
 });
 
-test("a language chosen in one tab changes the others", async ({
-  app,
-  page,
-  context,
-}) => {
-  await app.open();
-  const other = await context.newPage();
-  await other.goto("/");
-  await other
-    .getByRole("button", { name: "Einstellungen", exact: true })
-    .click();
-  await other.getByRole("tab", { name: "English" }).click();
-  await expectLanguage(other, "en");
-  await expectLanguage(page, "en");
-});
-
-test("constants and shadows of one tab are there in the others", async ({
-  app,
-  context,
-}) => {
-  await app.open();
-  const other = await context.newPage();
-  await other.goto("/");
-  await expect(
-    other.getByRole("button", { name: "Schatten", exact: true }),
-  ).toBeEnabled();
-
-  await app.press(app.button("Schatten"));
-  await other
-    .getByRole("button", { name: "Schatten verwalten", exact: true })
-    .click();
-  await expect(other.getByText("wie jetzt")).toBeVisible();
-
-  const open = await constants(app, "Material");
-  await open
-    .getByRole("textbox", { name: "Bandlücke", exact: true })
-    .fill("1,1");
-  await expect(
-    other.getByRole("button", { name: "Konstanten geändert" }),
-  ).toBeVisible();
-  await expect(other.getByText("andere Konstanten")).toBeVisible();
-});
-
-test("light or dark follows the device, also while the app is open", async ({
-  app,
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await app.open();
-  const ground = () =>
-    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const light = await ground();
-  await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(ground).not.toBe(light);
-});
-
 test.describe("without the part that sets the formulas", () => {
   test.use({ expectedErrors: /interactive-widget|ERR_FAILED|import|Load/i });
 
@@ -229,4 +169,101 @@ test.describe("without the part that sets the formulas", () => {
     await expect(formula.getByText(/U_D/).first()).toBeVisible();
     await expect(formula.getByText("Ergebnis")).toBeVisible();
   });
+});
+
+test("every simulation keeps its settings, its lens and its chart while another is shown", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=crystal&T=400");
+  await app.pickLens("Dichten");
+  await measurement(app);
+  await app.pick(/^Diagramm wählen: /, "Leitfähigkeit über T");
+  await leaveMeasurement(app);
+
+  await goTo(app, "bipolar");
+  await app.effect("Aktiv-normal");
+  await expect(app.lens).toHaveAccessibleName("Linse: Bänder");
+  await app.type("Kollektor–Emitter", "2,5");
+
+  await goTo(app, "crystal");
+  await expect(app.lens).toHaveAccessibleName("Linse: Dichten");
+  await app.setup(() => expect(app.value("Temperatur")).toHaveText("400 K"));
+  await measurement(app);
+  await expect(app.button(/^Diagramm wählen: /)).toHaveText(
+    "Leitfähigkeit über T",
+  );
+  await leaveMeasurement(app);
+  await goTo(app, "bipolar");
+  await expect(app.value("Kollektor–Emitter")).toHaveText("2,50 V");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+for (const { hash, effect } of [
+  { hash: "#sim=crystal", effect: "Störstellenerschöpfung" },
+  { hash: "", effect: "Gleichgewicht" },
+  { hash: "#sim=bipolar", effect: "Aktiv-normal" },
+  { hash: "#sim=mosfet", effect: "Sättigung" },
+])
+  test(`${hash || "the first visit"} starts with ${effect}`, async ({
+    app,
+  }) => {
+    await app.open(hash);
+    await app.effect(effect);
+  });
+
+test("the presets: each with a line on what it sets, the present one marked", async ({
+  app,
+}) => {
+  await app.open();
+  const marked = async () => {
+    await app.press(app.button("Voreinstellungen"));
+    await expect(app.entry(/./).first()).toBeVisible();
+    const names = await app
+      .entry(/./)
+      .and(app.page.locator(PRESENT))
+      .evaluateAll((entries) => entries.map((one) => one.textContent));
+    await app.page.keyboard.press("Escape");
+    await expect(app.entry(/./)).toHaveCount(0);
+    return names;
+  };
+  expect(await entriesOf(app, app.button("Voreinstellungen"))).toEqual([
+    "Ausgangszustand Si-Diode p⁺n, ohne Spannung",
+    "Diode in Durchlass U = 0,45 V",
+    "Z-Diode hoch dotiert, im Durchbruch bei −5 V",
+    "Tunneldiode beide Seiten entartet, U = 0,1 V",
+    "Schottky-Diode Metall auf n-Si, U = 0,25 V",
+    "Solarzelle mit Licht, U = 0,4 V",
+    "Leuchtdiode GaAs, U = 1,3 V",
+  ]);
+  expect(await marked()).toEqual([expect.stringMatching(/^Ausgangszustand/)]);
+  // Set by hand it is the same one
+  await app.type("Spannung", "0,45");
+  expect(await marked()).toEqual([
+    expect.stringMatching(/^Diode in Durchlass/),
+  ]);
+  await app.type("Spannung", "0,46");
+  expect(await marked()).toEqual([]);
+});
+
+test("a preset leaves lens and chart as they are", async ({ app }) => {
+  await app.open("#sim=mosfet");
+  await app.pickLens("Längs des Kanals");
+  await measurement(app);
+  await app.pick(/^Diagramm wählen: /, "C(V)");
+  await leaveMeasurement(app);
+  await app.pick("Voreinstellungen", /^pFET/);
+  await app.setup(() => expect(app.button("Typ: pFET")).toBeVisible());
+  await expect(app.lens).toHaveAccessibleName("Linse: Längs des Kanals");
+  await measurement(app);
+  await expect(app.button(/^Diagramm wählen: /)).toHaveText("C(V)");
+});
+
+test("everything lies in a landmark, so that a screen reader can jump to it", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONES[0]);
+  await page.goto("/");
+  await expect(page.getByRole("img", { name: /^Effekt: / })).toBeVisible();
+  expect(await outsideOfLandmarks(page)).toEqual([]);
 });

@@ -1,15 +1,7 @@
-import { expect, picture, test, WITHOUT_MOTION, App } from "./app";
+import { expect, test, WITHOUT_MOTION } from "./app";
 import { boxOf, openAnew } from "./bench";
-import {
-  clashes,
-  column,
-  link,
-  noteWriting,
-  openMap,
-  seen,
-  token,
-  written,
-} from "./pictures";
+import { textsApart } from "./look-pictures";
+import { column, openMap, seen, token } from "./pictures";
 
 test.use(WITHOUT_MOTION);
 
@@ -68,49 +60,11 @@ test("a window that grows gets a picture of the new size, its edges at the same 
   expect(points).toBe(Math.round(shown));
 });
 
-const LENSES = {
-  crystal: ["bands", "densities"],
-  junction: ["bands", "field", "densities"],
-  bipolar: ["bands", "field", "densities", "currents"],
-  mosfet: ["cross", "along"],
-};
-const PHONE = { hasTouch: true, isMobile: true };
-
-for (const { width, height, ...device } of [
-  { width: 360, height: 640, ...PHONE },
-  { width: 667, height: 331, ...PHONE },
-  { width: 844, height: 390, ...PHONE },
-  { width: 820, height: 1180, ...PHONE },
-  { width: 1024, height: 600 },
-  { width: 1920, height: 1080 },
-])
-  test.describe(() => {
-    test.use({ viewport: { width, height }, ...device });
-    test(`${width} × ${height}: no text of any lens lies on another or leaves its picture`, async ({
-      page,
-    }) => {
-      const app = new App(page, "isMobile" in device);
-      await noteWriting(page);
-      const found: string[] = [];
-      for (const [sim, lenses] of Object.entries(LENSES))
-        for (const lens of lenses)
-          for (const given of sim === "junction"
-            ? [{}, { U: -5 }, { material: "GaN", U: -8 }]
-            : [{}]) {
-            await page.goto("about:blank");
-            await app.open(link(sim, { ...given, lens }));
-            await expect.poll(() => picture(app.lens)).not.toBe(0);
-            const box = await boxOf(app.lens);
-            for (const clash of clashes(
-              await written(app.lens),
-              box.width,
-              box.height,
-            ))
-              found.push(`${sim}, ${lens}, ${JSON.stringify(given)}: ${clash}`);
-          }
-      expect(found).toEqual([]);
-    });
-  });
+// Two sizes for every browser; `pictures-cases.once.spec.ts` has those between them.
+textsApart([
+  { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true },
+  { viewport: { width: 1920, height: 1080 } },
+]);
 
 test("on a narrow phone the picture keeps its height, however long the values of the MOSFET below it are", async ({
   page,

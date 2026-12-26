@@ -1,4 +1,4 @@
-import { drawn, expect, picture, test, WITHOUT_MOTION, type App } from "./app";
+import { type App, drawn, expect, picture, test, WITHOUT_MOTION } from "./app";
 import {
   apart,
   BENCHES,
@@ -7,27 +7,18 @@ import {
   middle,
   openAnew,
   steps,
-  surface,
   touchables,
+  SIZES,
 } from "./bench";
 
 test.use(WITHOUT_MOTION);
 
-const SIZES = [
-  { width: 360, height: 640 },
-  { width: 390, height: 844 },
-  { width: 844, height: 390 },
-  { width: 834, height: 1194 },
-  { width: 1194, height: 834 },
-  { width: 1194, height: 667 },
-  { width: 1440, height: 900 },
-  { width: 1920, height: 1080 },
-];
 const PHONE = { width: 390, height: 844 };
 const PHONE_TURNED = { width: 844, height: 390 };
 const TABLET = { width: 834, height: 1194 };
 const TABLET_TURNED = { width: 1194, height: 834 };
 const MINI = { width: 744, height: 1133 };
+
 /** With the bars of the browser */
 const MINI_TURNED = { width: 1133, height: 577 };
 
@@ -388,30 +379,3 @@ test("a step button that goes away while it is held stops stepping", async ({
   expect(await picture(app.device)).toBe(still);
   await page.mouse.up();
 });
-
-for (const { width, height } of SIZES)
-  test(`English, ${width} × ${height}: the names fit, too`, async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({
-      viewport: { width, height },
-      locale: "en-US",
-      baseURL: test.info().project.use.baseURL,
-      reducedMotion: "reduce",
-      serviceWorkers: "block",
-    });
-    const page = await context.newPage();
-    for (const { sim } of BENCHES) {
-      await page.goto("about:blank");
-      await page.goto(`/#sim=${sim}`);
-      await drawn(page.getByRole("img", { name: /^Effect: / }));
-      await expect(surface(page)).toBeVisible();
-      const all = await touchables(page);
-      expectApart(all);
-      for (const { name, x, width: own } of all) {
-        expect(x, name).toBeGreaterThanOrEqual(0);
-        expect(x + own, name).toBeLessThanOrEqual(width);
-      }
-    }
-    await context.close();
-  });

@@ -7,7 +7,6 @@ import { boxOf } from "./bench";
 test.use({
   contextOptions: { reducedMotion: "reduce", forcedColors: "active" },
 });
-test.skip(({ browserName }) => browserName !== "chromium", "no such setting");
 
 type Pixels = number[][];
 

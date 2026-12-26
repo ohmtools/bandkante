@@ -4,6 +4,9 @@ import {
   calculated,
   closeFormula,
   constant,
+  field,
+  limit,
+  measurement,
   openFormula,
   VALUES,
 } from "./values";
@@ -175,4 +178,200 @@ test.describe("in English", () => {
       formula.getByRole("listitem").filter({ hasText: "Elementary charge" }),
     ).toContainText(/constant\s*1,6·10⁻¹⁹ A·s/);
   });
+});
+
+test("a typed value is taken exactly: comma or point, spaces, any minus, powers of ten and prefixes", async ({
+  app,
+}) => {
+  await app.open(at("junction"));
+  for (const [typed, shown] of [
+    ["0,45", "450 mV"],
+    ["0.4", "400 mV"],
+    ["350m", "350 mV"],
+    ["35e-2", "350 mV"],
+    ["3·10^-1", "300 mV"],
+    ["-2,5", "−2,50 V"],
+    ["−1 0", "−10,0 V"],
+    ["0", "0 V"],
+  ]) {
+    await app.type("Spannung", typed!);
+    await expect(app.value("Spannung"), typed).toHaveText(shown!);
+  }
+  // In a field in µm the prefix stands for that of the unit.
+  for (const [typed, shown] of [
+    ["500n", "500 nm"],
+    ["20", "20,0 µm"],
+    ["0,2m", "200 µm"],
+  ]) {
+    await app.type("Weite des p-Gebiets", typed!);
+    await expect(app.value("Weite des p-Gebiets"), typed).toHaveText(shown!);
+  }
+});
+
+test("a beginning counts at once, but once the input leaves the range the value from before is back", async ({
+  app,
+}) => {
+  await app.open(at("bipolar", "UBE=0.5"));
+  const slider = app.slider("Basis–Emitter");
+  const typing = await field(app, "Basis–Emitter");
+  await typing.fill("");
+  await typing.pressSequentially("0,6");
+  await expect(slider).toHaveAttribute("aria-valuetext", "600 mV");
+  await typing.pressSequentially("5x");
+  await expect(slider).toHaveAttribute("aria-valuetext", "500 mV");
+  await expect(typing).toHaveAccessibleDescription(/Keine lesbare Zahl\./);
+  await typing.press("Backspace");
+  await expect(slider).toHaveAttribute("aria-valuetext", "650 mV");
+  await expect(typing).not.toHaveAttribute("aria-invalid", "true");
+  await typing.fill("65");
+  await expect(slider).toHaveAttribute("aria-valuetext", "500 mV");
+  await expect(typing).toHaveAccessibleDescription(
+    /Außerhalb des Bereichs, nicht übernommen\./,
+  );
+  await typing.press("Enter");
+  await expect(typing).toBeHidden();
+  await expect(app.value("Basis–Emitter")).toHaveText("500 mV");
+});
+
+test("the ends can be typed as the field says them, and nothing beyond", async ({
+  app,
+}) => {
+  await app.open(at("junction"));
+  for (const [typed, shown] of [
+    ["-16", "−16,0 V"],
+    ["-16,1", "−16,0 V"],
+    ["1", "1,00 V"],
+    ["1,01", "1,00 V"],
+  ]) {
+    await app.type("Spannung", typed!);
+    await expect(app.value("Spannung"), typed).toHaveText(shown!);
+  }
+});
+
+test("pnp and pFET say and take their voltages with the real sign", async ({
+  app,
+}) => {
+  await app.open(at("bipolar", "type=pnp"));
+  await expect(app.value("Basis–Emitter")).toHaveText("−650 mV");
+  const typing = await field(app, "Basis–Emitter");
+  await expect(typing).toHaveAccessibleDescription(
+    "Bereich −0,900 V bis 5,00 V",
+  );
+  await typing.fill("-0,6");
+  await typing.press("Enter");
+  await expect(app.value("Basis–Emitter")).toHaveText("−600 mV");
+  await expect(app.slider("Basis–Emitter")).toHaveAttribute(
+    "aria-valuetext",
+    "−600 mV",
+  );
+  await expect(app.page).toHaveURL(/UBE=0\.6(&|$)/);
+
+  await app.open(at("mosfet", "type=pfet"));
+  await app.type("Drain–Source", "-0,5");
+  await expect(app.value("Drain–Source")).toHaveText("−500 mV");
+  await expect(app.page).toHaveURL(/UDS=0\.5(&|$)/);
+});
+
+test("0 is no doping where that is possible, elsewhere it is out of range", async ({
+  app,
+}) => {
+  await app.open(at("crystal"));
+  await app.setup(async () => {
+    const typing = await field(app, "Donatoren");
+    await expect(typing).toHaveAccessibleDescription(
+      "„ohne“ (0) oder 10¹³ cm⁻³ bis 10¹⁹ cm⁻³",
+    );
+    await typing.fill("0");
+    await typing.press("Enter");
+    await expect(app.value("Donatoren")).toHaveText("ohne");
+    const slider = app.slider("Donatoren");
+    await expect(slider).toHaveAttribute("aria-valuetext", "ohne");
+    // The first key leads to the smallest doping, the way back to none.
+    await slider.press("ArrowRight");
+    await expect(app.value("Donatoren")).toHaveText("10¹³ cm⁻³");
+    await slider.press("ArrowLeft");
+    await expect(app.value("Donatoren")).toHaveText("ohne");
+    await app.type("Temperatur", "0");
+    await expect(app.value("Temperatur")).toHaveText("300 K");
+  });
+});
+
+test("keys there and back return to a typed value, also after a key that had nowhere left to go", async ({
+  app,
+}) => {
+  await app.open(at("junction"));
+  await app.setup(async () => {
+    const [slider, value] = [app.slider("Licht"), app.value("Licht")];
+    await slider.press("End");
+    await expect(value).toHaveText("100 %");
+    await slider.press("ArrowRight");
+    // Shown rounded, like the step after it; the one before is 33 %.
+    await app.type("Licht", "33,5");
+    await expect(value).toHaveText("34 %");
+    await slider.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuetext", "34 %");
+    await slider.press("ArrowLeft");
+    await expect(value).toHaveText("34 %");
+    await slider.press("ArrowLeft");
+    await expect(value).toHaveText("33 %");
+  });
+});
+
+test("ten keys are one Page key, and the way back to 0 V ends at exactly 0 V", async ({
+  app,
+}) => {
+  await app.open(at("crystal"));
+  const [slider, value] = [app.slider("Spannung"), app.value("Spannung")];
+  for (let i = 0; i < 10; i++) await slider.press("ArrowUp");
+  await expect(value).toHaveText("200 mV");
+  await slider.press("PageDown");
+  await expect(value).toHaveText("0 V");
+  await expect(app.computed("Stromdichte")).toHaveText("0 A/cm²");
+  await slider.press("PageUp");
+  await expect(value).toHaveText("200 mV");
+  for (let i = 0; i < 17; i++) await slider.press("ArrowDown");
+  for (let i = 0; i < 7; i++) await slider.press("ArrowRight");
+  await expect(value).toHaveText("0 V");
+});
+
+test("a control stops where the current gets too large, and the message says why", async ({
+  app,
+}) => {
+  await app.open(at("bipolar"));
+  await app.slider("Basis–Emitter").press("End");
+  await expect(limit(app)).toBeVisible();
+  await expect(
+    app.page.getByText(/^Mehr Strom verträgt das Bauelement nicht/),
+  ).toBeVisible();
+  await expect(app.value("Basis–Emitter")).toHaveText("876 mV");
+  await expect(app.computed("Emitterstromdichte")).toHaveText(
+    /^(10\s000|9\s990) A/,
+  );
+});
+
+test("a limit at 0 V is exactly 0 V", async ({ app }) => {
+  await app.open(at("mosfet", "UDS=-0.6", "UBS=-1"));
+  await app.type("Substrat–Source", "0,5");
+  await expect(limit(app)).toBeVisible();
+  await expect(
+    app.page.getByText(/^Eine Substratdiode käme in Durchlass/),
+  ).toBeVisible();
+  await expect(app.value("Substrat–Source")).toHaveText("0 V");
+});
+
+test("what a limit forbids in a link comes with the voltages it allows", async ({
+  app,
+}) => {
+  await app.open(at("mosfet", "dox=2e-7", "UGS=3"));
+  await expect(app.value("Drain–Source")).toHaveText("679 mV");
+  await expect(app.slider("Gate")).toHaveAttribute("aria-valuetext", "2,47 V");
+  await expect(limit(app)).toHaveCount(0);
+});
+
+test("the formula of a value without a number opens, too", async ({ app }) => {
+  await app.open(at("bipolar", "UBE=0", "UCE=2"));
+  await measurement(app);
+  await expect(app.computed("Emitterwirkungsgrad")).toHaveText("–");
+  const formula = await openFormula(app, "Emitterwirkungsgrad");
+  await expect(formula).toContainText("Ergebnis–");
 });

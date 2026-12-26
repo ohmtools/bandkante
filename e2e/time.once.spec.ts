@@ -1,12 +1,22 @@
-import { expect, frames, picture, returnsTo, test, type App } from "./app";
+import {
+  type App,
+  changesFrom,
+  drawn,
+  expect,
+  frames,
+  picture,
+  returnsTo,
+  test,
+} from "./app";
 import {
   changeInPause,
   current,
   currentNow,
   curve,
+  finalCurrent,
   inSpeedPanel,
-  movesOn,
   look,
+  movesOn,
   numberOf,
   pause,
   pixelsOf,
@@ -16,6 +26,7 @@ import {
   speed,
   standsStill,
   step,
+  switchOn,
 } from "./time";
 
 test.beforeEach(prepare);
@@ -23,23 +34,6 @@ test.beforeEach(prepare);
 /** The width of the depletion zone below the device, such as "w = 1,46 µm" */
 const zoneWidth = async (app: App) =>
   (await app.button(/, Weite der RLZ$/).innerText()).replace(/\s+/g, " ");
-
-test("space pauses, period and comma step", async ({ app }) => {
-  await app.open();
-  await slowMotion(app, "2M");
-  await app.type("Spannung", "0,5");
-  await expect(current(app)).not.toHaveText("0 A/cm²");
-  const slider = app.slider("Spannung");
-  await slider.press(" ");
-  await expect(app.button("Weiter")).toBeVisible();
-  const paused = await realTime(app);
-  await slider.press(".");
-  await expect.poll(() => realTime(app)).toBeGreaterThan(paused!);
-  await slider.press(",");
-  await expect.poll(() => realTime(app)).toBe(paused);
-  await slider.press(" ");
-  await expect(app.button("Pause")).toBeVisible();
-});
 
 /** Sets the lifetime from 10 µs to an end of its slider, 10 ns or 100 µs */
 async function lifetime(app: App, key: "Home" | "End") {
@@ -301,4 +295,129 @@ test("no hole runs into the metal, whatever the voltage and the light", async ({
     expect(await inMetal("kind-pr-border")).toBe(0);
     await frames(page, 10);
   }
+});
+
+test("steps forward and as many back lead to the same picture", async ({
+  app,
+}) => {
+  await switchOn(app);
+  await pause(app);
+  const paused = await standsStill(app);
+  await step(app, "vor", 3);
+  await movesOn(app, paused);
+  await step(app, "zurück", 3);
+  await expect.poll(() => look(app)).toEqual(paused);
+});
+
+test("a step pauses what runs", async ({ app }) => {
+  await switchOn(app);
+  await step(app, "vor");
+  await expect(app.button("Weiter")).toBeVisible();
+  await standsStill(app);
+});
+
+test("a change in the pause waits at its beginning", async ({ app }) => {
+  await app.open();
+  await slowMotion(app, "2M");
+  await pause(app);
+  await changeInPause(app, "Spannung", "0,5");
+  await expect(app.value("Spannung")).toHaveText("500 mV");
+  await expect(current(app)).toHaveText("0 A/cm²");
+
+  const before = await picture(app.device);
+  await step(app, "vor", 2);
+  await changesFrom(app.device, before);
+  await app.press(app.button("Weiter"));
+  await expect.poll(() => currentNow(app)).toBeGreaterThan(0);
+});
+
+test("steps back go beyond the beginning of a change and forward again", async ({
+  app,
+}) => {
+  await app.open("#sim=junction&U=0.4");
+  await slowMotion(app, "2M");
+  await pause(app);
+  const before = await picture(app.device);
+  await changeInPause(app, "Spannung", "0,5");
+  await step(app, "vor");
+  await changesFrom(app.device, before);
+  await step(app, "zurück");
+  await standsStill(app);
+  const start = await picture(app.device);
+  const text = await current(app).innerText();
+  await step(app, "zurück", 3);
+  await changesFrom(app.device, start);
+  await expect(current(app)).toHaveText(text);
+  await step(app, "vor", 3);
+  await returnsTo(app.device, start);
+});
+
+test("the carriers of another device fade in, the device is there at once", async ({
+  app,
+}) => {
+  await app.open("#sim=crystal");
+  const electrons = () => pixelsOf(app.device, "kind-ue-border");
+  await expect.poll(electrons).toBeGreaterThan(0);
+  await pause(app);
+  await app.type("Länge des Stabs", "200");
+  await expect.poll(electrons).toBe(0);
+  await app.press(app.button("Weiter"));
+  await expect.poll(electrons).toBeGreaterThan(0);
+});
+
+test("in real time a change is at its end at once", async ({ app }) => {
+  await app.open();
+  await slowMotion(app, "1");
+  await app.type("Spannung", "0,5");
+  await expect(current(app)).not.toHaveText("0 A/cm²");
+  const text = await current(app).innerText();
+  expect(text).toBe(await finalCurrent(app));
+});
+
+test("nothing moves where there are no carriers", async ({ app, page }) => {
+  await app.open("#sim=crystal&material=SiO2&U=2");
+  await drawn(app.device);
+  const still = await picture(app.device);
+  await frames(page);
+  expect(await picture(app.device)).toBe(still);
+});
+
+test.describe("with less motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("a change is at its end at once, and the steps still go through it", async ({
+    app,
+  }) => {
+    await app.open("#sim=junction");
+    await slowMotion(app, "5k");
+    await app.type("Spannung", "0,5");
+    await expect(current(app)).not.toHaveText("0 A/cm²");
+    const end = await look0(app);
+    expect(end.current).toBe(await finalCurrent(app));
+
+    await step(app, "zurück", 5);
+    await expect(current(app)).not.toHaveText(end.current);
+    await expect(curve(app)).toBeVisible();
+    await step(app, "vor", 5);
+    await expect(current(app)).toHaveText(end.current);
+    await returnsTo(app.device, end.device);
+    await expect(curve(app)).toHaveCount(0);
+  });
+
+  test("“Weiter” jumps to the end", async ({ app }) => {
+    await app.open("#sim=junction");
+    await slowMotion(app, "5k");
+    await app.type("Spannung", "0,5");
+    await expect(current(app)).not.toHaveText("0 A/cm²");
+    const end = await current(app).innerText();
+    await step(app, "zurück", 5);
+    await expect(current(app)).not.toHaveText(end);
+    await app.press(app.button("Weiter"));
+    await expect(current(app)).toHaveText(end);
+  });
+});
+
+const look0 = async (app: Parameters<typeof look>[0]) => ({
+  current: await current(app).innerText(),
+  device: await picture(app.device),
 });

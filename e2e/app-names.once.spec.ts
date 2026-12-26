@@ -35,9 +35,6 @@ for (const locale of ["de-DE", "en-GB"])
         await drawn(page.getByRole("img", { name: /^(Effekt|Effect): / }));
         expect((await said(page)).filter(isRaw)).toEqual([]);
         for (const [button, opened] of [
-          ...(app.phone
-            ? [[/^(Aufbau|Setup)$/, page.getByRole("dialog")]]
-            : []),
           ...[
             /^(Messung|Measurement)$/,
             /^(Landkarte der Effekte|Map of effects)$/,
@@ -51,10 +48,6 @@ for (const locale of ["de-DE", "en-GB"])
           if (!(await opened.isVisible())) await app.press(app.button(button));
           await expect(opened).toBeVisible();
           expect((await said(page)).filter(isRaw), String(button)).toEqual([]);
-          if (app.phone) {
-            await page.keyboard.press("Escape");
-            await expect(opened).toBeHidden();
-          }
         }
       });
   });
