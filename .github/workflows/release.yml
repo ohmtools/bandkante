@@ -72,7 +72,7 @@ jobs:
       - run: bun ci
       - run: bun lint
       - run: bun fmt --check
-      - run: bunx playwright install --with-deps --only-shell chromium webkit
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
       - run: bun run test
       - run: bun run build
         env:
