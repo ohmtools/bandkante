@@ -20,8 +20,6 @@ import {
 import type { Carrier, Flash, Particles } from "./index";
 import { FLASH } from "./spot";
 
-type Given = Partial<Settings> & Record<string, unknown>;
-
 export const distance = (
   a: { u: number; v: number },
   b: { u: number; v: number },

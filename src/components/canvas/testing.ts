@@ -275,27 +275,3 @@ export function recording(width: number, height: number) {
     }),
   };
 }
-
-/** Pairs of texts of which one lies on the other, or that leave the picture */
-function clashes(texts: readonly Text[], width: number, height: number) {
-  const heightOf = ({ font }: Text) => 0.75 * Number.parseInt(font);
-  const middle = (text: Text) =>
-    text.baseline ? text.y : text.y - heightOf(text) / 2;
-  const found = texts
-    .filter(
-      (one) =>
-        one.x0 < -0.5 ||
-        one.x1 > width + 0.5 ||
-        middle(one) < 4 ||
-        one.y > height,
-    )
-    .map(({ text }) => `${text} leaves the picture`);
-  for (const [i, a] of texts.entries())
-    for (const b of texts.slice(i + 1))
-      if (
-        Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 &&
-        Math.abs(middle(a) - middle(b)) < Math.min(heightOf(a), heightOf(b))
-      )
-        found.push(`${a.text} on ${b.text}`);
-  return found;
-}
