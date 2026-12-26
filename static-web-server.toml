@@ -17,13 +17,12 @@ max-blocking-threads = 8
 [advanced]
 
 # 'unsafe-inline' for the style attributes KaTeX writes
+# Neither Cross-Origin-Opener-Policy nor -Embedder-Policy: WebKit starts two more processes for them
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
 Cache-Control = "no-cache"
 Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
-Cross-Origin-Opener-Policy = "same-origin"
-Cross-Origin-Embedder-Policy = "require-corp"
 Cross-Origin-Resource-Policy = "same-origin"
 Permissions-Policy = "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
 Referrer-Policy = "strict-origin-when-cross-origin"
