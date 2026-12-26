@@ -145,16 +145,16 @@ function nameCarriers(
     const isUpper = y < across || (y === across && text === "n");
     const isBetween = Math.abs(y - across) > FAR_APART;
     const [above, below] = [y - 6, y + 16].map((y) =>
-      clamp(y, area.top + 12, area.bottom),
+      clamp(y, area.top + 2, area.bottom),
     );
     name(text, {
       style: "symbol",
       colour: "foreground",
-      // Between two near lines it would not be clear which one it names.
-      lines: isBetween ? [n, p] : [],
-      at: (isUpper === isBetween ? [below, above] : [above, below]).map(
-        (y) => ({ x, y }),
-      ),
+      lines: [n, p],
+      // Nearer to the other line it would name that one.
+      at: (isUpper === isBetween ? [below, above] : [above, below])
+        .filter((at) => !(Math.abs(at - 4 - y) > Math.abs(at - 4 - across)))
+        .map((y) => ({ x, y })),
     });
   }
 }

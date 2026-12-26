@@ -624,7 +624,7 @@
             "text": "n",
             "x0": 6,
             "x1": 13,
-            "y": 36,
+            "y": 29.2,
             "font": "13 symbol",
             "colour": "foreground",
             "halo": "card 85 %"
@@ -666,7 +666,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
     },
     {
       "name": "crystal, Densities, material SiO2",

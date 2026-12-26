@@ -482,6 +482,21 @@ it("In the bands a shadow of the other type has its real sign: the collector of 
   expect([step("foreground"), step("shadow")]).toEqual([1, -1]);
 });
 
+it.each([
+  [326, 212],
+  [390, 195],
+  [900, 290],
+] as const)(
+  "In a lit crystal the line of the electrons does not run through its own name: %d × %d",
+  (...size) => {
+    const given = { light: 0.5 };
+    const drawn = drawnLens("crystal", "densities", given, { size });
+    const names = drawn.texts.filter(({ text }) => /^[np]$/.test(text));
+    expect(names).toHaveLength(2);
+    expect(wordsOf({ texts: crossed({ ...drawn, texts: names }) })).toEqual([]);
+  },
+);
+
 describe("Densities", () => {
   const cases: [Simulation, Given][] = [
     ...[300, 500, 700].flatMap((T): [Simulation, Given][] => [
@@ -546,6 +561,15 @@ describe("Densities", () => {
       expect(to[0]).toBeLessThanOrEqual(900);
       expect([from[0], to[0]].map(Math.round)).toContain(900 * lamp);
       expect(wordsOf({ texts })).toContain("L");
+    }
+  });
+
+  it("of an intrinsic crystal have both names at the one line", () => {
+    const given = { NA: 0, ND: 0 };
+    for (const height of [130, 200, 290]) {
+      const size = [900, height] as const;
+      const { texts } = drawnLens("crystal", "densities", given, { size });
+      expect(wordsOf({ texts })).toEqual(expect.arrayContaining(["n", "p"]));
     }
   });
 
