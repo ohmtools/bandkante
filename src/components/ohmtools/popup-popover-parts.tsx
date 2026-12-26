@@ -1,13 +1,13 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-popover-parts.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
-import { sourceOf } from "@ui-sdk/core";
-import { createSignal, Loading, Show } from "solid-js";
+import { createSignal, Loading, onSettled, Show } from "solid-js";
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { lastInput } from "~/lib/ohmtools/last-used";
 import { cn } from "~/lib/utils";
 import { PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
@@ -37,15 +37,17 @@ export function LatePopover(
   props: PopoverProps & LateTrigger & { hasTrigger: boolean },
 ) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
+  // UI SDK gives no focus to what is open from the start, as after a press before this code was there.
+  const [isThere, setThere] = createSignal(false);
+  onSettled(() => void setThere(true));
   const popup = createPopup({
     place: "anchored",
-    open: () =>
-      (!props.hasTrigger || trigger() !== undefined) && props.isOpen(),
+    open: () => isThere() && props.isOpen(),
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
   const staysOutside = () =>
-    !props.hasTrigger && !popup.narrow() && sourceOf() !== "keyboard";
+    !props.hasTrigger && !popup.narrow() && lastInput() !== "keyboard";
   return (
     <Popover {...popup.root} modal={popup.narrow()}>
       <Show when={props.hasTrigger}>

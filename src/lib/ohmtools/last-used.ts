@@ -17,6 +17,7 @@ const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
 
 let used: readonly HTMLElement[] = [];
 let touched = false;
+let keyed = false;
 let last: { one: Element; place: HTMLElement | null } | undefined;
 
 /** Remembers what is used and keeps the focus from getting lost, for as long as its owner is there: `AppShell` */
@@ -64,6 +65,7 @@ export function followFocus() {
     "pointerdown",
     (event) => {
       touched = event.pointerType !== "mouse";
+      keyed = false;
       // Menus open on it. A finger may only begin to scroll, and they wait for its click.
       if (event.pointerType !== "touch") use(event);
     },
@@ -72,7 +74,10 @@ export function followFocus() {
   makeEventListener(
     document,
     "keydown",
-    (event) => (touched &&= event.key !== "Tab"),
+    (event) => {
+      touched &&= event.key !== "Tab";
+      keyed = true;
+    },
     true,
   );
   onCleanup(() => {
@@ -113,6 +118,13 @@ export const lastUsedIn = (
   [...(wanted ? [wanted] : []), ...used].find(
     (one) => takesFocus(one) && (place?.contains(one) ?? true),
   );
+
+/**
+ * What is worked with now. UI SDK's `sourceOf` knows nothing of a press before its code is there, and the first
+ * one opens what comes with it.
+ */
+export const lastInput = () =>
+  keyed ? "keyboard" : touched ? "touch" : "mouse";
 
 /** The controls focused or pressed last, newest first */
 export const lastUsed = () => used;
