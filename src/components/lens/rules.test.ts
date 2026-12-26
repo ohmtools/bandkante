@@ -53,6 +53,29 @@ const SIZES = [326, 530, 900].flatMap((width) =>
 );
 const HALO = "card 85 %";
 
+describe("Along the channel", () => {
+  it.each<Given>([{}, { type: "pfet" }, { UDS: 0 }, { UDS: 5 }])(
+    "no curve runs through the title of its row: %o",
+    (given) => {
+      for (const width of [326, 530, 900])
+        for (const height of [172, 200, 290]) {
+          const { texts, lines } = drawnLens("mosfet", "along", given, {
+            size: [width, height],
+          });
+          const curves = lines.filter(({ ways }) => ways[0].length > 20);
+          expect(curves).toHaveLength(3);
+          for (const { text, x0, x1, y } of texts.filter(({ x0 }) => x0 === 6))
+            for (let x = x0; x <= x1; x += 3)
+              for (const curve of curves) {
+                const at = heightAt(curve, x);
+                const isThrough = at > y - 9 && at < y + 2;
+                expect(isThrough, `${width} × ${height}: ${text}`).toBe(false);
+              }
+        }
+    },
+  );
+});
+
 describe("In every lens", () => {
   it.each(GIVEN)("no text lies on another: %s, %o", (simulation, given) => {
     for (const lens of LENSES[simulation] as readonly Lens[])
@@ -324,7 +347,9 @@ describe("Densities", () => {
           simulation,
           "densities",
           given,
-          { size: [900, height] },
+          {
+            size: [900, height],
+          },
         );
         const names = texts.filter(({ text }) => text === "n" || text === "p");
         const lineOf = (name: string) =>

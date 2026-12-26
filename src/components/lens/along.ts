@@ -6,7 +6,7 @@ import { trimmed } from "~/lib/numbers";
 import { WELL } from "~/lib/places";
 
 import { placeOfCut } from "../device/cut";
-import { numberAt, threeRows, wayOver } from "./rows";
+import { numberAt, threeRows, titleRow, wayOver } from "./rows";
 import {
   createSheet,
   drawEdges,
@@ -56,45 +56,61 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
     { ...curvesOf(state), colour: null, thick: 2 },
   ];
   const isP = state.settings.type === "pfet";
-  const [first, second, third] = threeRows(sheet, [
-    "axis.channelVoltage",
-    "axis.channelCharge",
-    isP ? "axis.channelBandV" : "axis.channelBand",
-  ]);
-  sheet.titleBelow("axis.positionChannel");
-  sheet.writeTitles();
+  const [first, second, third] = threeRows(sheet);
 
   const { Cox, UT } = state.values;
   const mostCharge = Math.max(extentOf(all.map(({ QK }) => QK)).to, Cox * UT);
   const x = channel.map((place) => placeOfCut(place) * width);
-  for (const { row, key, scale, token } of [
-    {
-      row: first,
-      key: "U",
-      scale: aroundMiddle(
-        all.map(({ U }) => U),
-        first,
-      ),
-      token: "foreground",
-    },
-    {
-      row: second,
-      key: "QK",
-      scale: scaleOver(0, 1.15 * mostCharge, inside(second)),
-      token: isP ? "kind-pr-border" : "kind-ue-border",
-    },
-    {
-      row: third,
-      key: "W",
-      scale: aroundMiddle(
-        all.map(({ W }) => W),
-        third,
-      ),
-      token: "foreground",
-    },
-  ] as const) {
-    for (const { [key]: values, colour, thick } of all) {
-      const way = wayOver(x, values, scale.y);
+  const rows = (
+    [
+      {
+        title: "axis.channelVoltage",
+        row: first,
+        key: "U",
+        scale: aroundMiddle(
+          all.map(({ U }) => U),
+          first,
+        ),
+        token: "foreground",
+      },
+      {
+        title: "axis.channelCharge",
+        row: second,
+        key: "QK",
+        scale: scaleOver(0, 1.15 * mostCharge, inside(second)),
+        token: isP ? "kind-pr-border" : "kind-ue-border",
+      },
+      {
+        title: isP ? "axis.channelBandV" : "axis.channelBand",
+        row: third,
+        key: "W",
+        scale: aroundMiddle(
+          all.map(({ W }) => W),
+          third,
+        ),
+        token: "foreground",
+      },
+    ] as const
+  ).map((one) => ({
+    ...one,
+    ways: all.map(({ [one.key]: values, colour, thick }) => ({
+      colour,
+      thick,
+      way: wayOver(x, values, one.scale.y),
+    })),
+  }));
+  for (const { title, row, ways } of rows)
+    titleRow(
+      sheet,
+      title,
+      row,
+      ways.map(({ way }) => way),
+    );
+  sheet.titleBelow("axis.positionChannel");
+  sheet.writeTitles();
+
+  for (const { row, key, scale, token, ways } of rows) {
+    for (const { way, colour, thick } of ways) {
       if (key === "QK" && !colour)
         areaTo(paper, way, scale.y(0), ink(token, 0.2));
       curve(paper, way, { colour: ink(colour ?? token), width: thick });

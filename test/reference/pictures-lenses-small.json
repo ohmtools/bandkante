@@ -3552,7 +3552,7 @@
             "text": "Kanalladung Q_K in As/cm²",
             "x0": 6,
             "x1": 174,
-            "y": 88.7,
+            "y": 124.3,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3576,7 +3576,7 @@
             "text": "Leitungsband W_L in eV",
             "x0": 6,
             "x1": 153,
-            "y": 141.3,
+            "y": 177,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3606,7 +3606,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row."
     },
     {
       "name": "mosfet, Along the channel, UGS 3, UDS 0.1, shadow: initial",
@@ -3669,7 +3670,7 @@
             "text": "Leitungsband W_L in eV",
             "x0": 6,
             "x1": 153,
-            "y": 141.3,
+            "y": 177,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3699,7 +3700,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row."
     },
     {
       "name": "mosfet, Along the channel, UGS 0",
@@ -3789,7 +3791,7 @@
             "text": "Spannung im Kanal U in V",
             "x0": 6,
             "x1": 174,
-            "y": 36,
+            "y": 71.7,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3813,7 +3815,7 @@
             "text": "Kanalladung Q_K in As/cm²",
             "x0": 6,
             "x1": 174,
-            "y": 88.7,
+            "y": 124.3,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3868,7 +3870,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; A title of a row at the top of which a curve runs through it stands at the bottom of its row."
     }
   ]
 }

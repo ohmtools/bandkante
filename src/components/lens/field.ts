@@ -3,7 +3,7 @@ import type { Paper, Token } from "~/components/canvas/paper";
 import { trimmed } from "~/lib/numbers";
 import type { Places } from "~/lib/places";
 
-import { numberAt, threeRows, wayOver } from "./rows";
+import { numberAt, threeRows, titleRow, wayOver } from "./rows";
 import {
   createSheet,
   drawEdges,
@@ -76,11 +76,10 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
     })),
     { colour: null, thick: 2, ...now },
   ].map((one) => ({ ...one, field: fieldLine(one) }));
-  const [first, second, third] = threeRows(sheet, [
-    "axis.charge",
-    "axis.fieldRow",
-    "axis.potential",
-  ]);
+  const [first, second, third] = threeRows(sheet);
+  titleRow(sheet, "axis.charge", first);
+  titleRow(sheet, "axis.fieldRow", second);
+  titleRow(sheet, "axis.potential", third);
   const charge = rowOf(
     first,
     all.map(({ places }) => places.blocks.map(({ rho }) => rho)),

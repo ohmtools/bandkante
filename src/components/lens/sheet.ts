@@ -157,7 +157,10 @@ export function createSheet(paper: Paper, { language }: View) {
         align: "right",
         lines,
         at: [y - 3, ...(isRoomy && y + 15 <= bottom ? [y + 12] : [])].map(
-          (y) => ({ x: width - 4, y }),
+          (y) => ({
+            x: width - 4,
+            y,
+          }),
         ),
       });
   }
@@ -171,15 +174,20 @@ export function createSheet(paper: Paper, { language }: View) {
       room?: number;
       /** Nothing else stands at its height. */
       isAlone?: boolean;
+      /** It stands there if one of the lines runs through it here and none there. */
+      else?: { y: number; lines: readonly Way[] };
     },
   ) {
-    const { room: wide = width, isAlone, ...at } = place;
+    const { room: wide = width, isAlone, else: other, ...at } = place;
     const whole = say(language, text);
     const fits = widthOf(paper, whole, "title") <= wide;
     const shown = fits ? whole : whole.split(",")[0];
-    const box = boxOf(shown, { style: "title", align: at.align }, at);
-    room.take(isAlone ? { ...box, right: width } : box);
-    titles.push(() => writeTitle(paper, shown, at));
+    const wishes = [at, ...(other ? [{ ...at, y: other.y }] : [])].map((at) => {
+      const box = boxOf(shown, { style: "title", align: at.align }, at);
+      return { at, box: isAlone ? { ...box, right: width } : box };
+    });
+    const found = room.first(wishes, other?.lines) ?? wishes[0];
+    titles.push(() => writeTitle(paper, shown, found.at));
   }
 
   return {
