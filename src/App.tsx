@@ -11,6 +11,7 @@ import { Views } from "~/components/ohmtools/views";
 import { Settings } from "~/components/settings/settings";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { catchOffer } from "~/lib/ohmtools/installing";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { keepOffline } from "~/lib/ohmtools/updates";
 import { SIMULATIONS } from "~/lib/parameters";
@@ -20,9 +21,13 @@ import { language, text } from "~/state/language";
 
 import "./App.css";
 
-const Measurement = lazy(() => import("~/components/measurement/measurement"));
-const MapPanel = lazy(() => import("~/components/map/map-panel"));
-const Guide = lazy(() => import("~/components/guide/guide"));
+const Measurement = lazy(() =>
+  untilLoaded(() => import("~/components/measurement/measurement")),
+);
+const MapPanel = lazy(() =>
+  untilLoaded(() => import("~/components/map/map-panel")),
+);
+const Guide = lazy(() => untilLoaded(() => import("~/components/guide/guide")));
 
 const NAMES = {
   crystal: { long: "simCrystal", short: "simCrystalShort" },

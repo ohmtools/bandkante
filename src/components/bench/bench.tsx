@@ -7,6 +7,7 @@ import { Lens } from "~/components/lens/lens";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { Wires } from "~/components/wires/wires";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { placesOf } from "~/lib/places";
 import { useApp } from "~/state/app";
@@ -32,7 +33,9 @@ import { timeSlot } from "./time-slot";
 
 import "./bench.css";
 
-const GuideCard = lazy(() => import("~/components/guide/guide-card"));
+const GuideCard = lazy(() =>
+  untilLoaded(() => import("~/components/guide/guide-card")),
+);
 
 /** The device, its lens and everything one touches there. Each simulation has a new one. */
 export default function Bench() {

@@ -9,13 +9,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import { cn } from "~/lib/utils";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
 import { Dot } from "./dot";
 
-const ShadowList = lazy(() => import("./shadow-list"));
+const ShadowList = lazy(() => untilLoaded(() => import("./shadow-list")));
 
 /** Freezes the settings, and opens the list of what is frozen. Its word shows where the container "picker" has room. */
 export function Shadows() {

@@ -13,13 +13,16 @@ import {
 } from "~/lib/ohmtools/installing";
 import { LANGUAGES } from "~/lib/ohmtools/language";
 import { languageName } from "~/lib/ohmtools/language-name";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import { useApp } from "~/state/app";
 import { chooseLanguage, language, text } from "~/state/language";
 
 import { version } from "../../../package.json";
 import { GroupHeading } from "./group-heading";
 
-const ConstantsSection = lazy(() => import("./constants-section"));
+const ConstantsSection = lazy(() =>
+  untilLoaded(() => import("./constants-section")),
+);
 
 const GROUP = "flex flex-col gap-2 py-6 narrow:py-4";
 

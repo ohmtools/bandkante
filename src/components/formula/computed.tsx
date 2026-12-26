@@ -3,6 +3,7 @@ import { createMemo, createSignal, lazy, Show } from "solid-js";
 
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { shownQuantity } from "~/lib/formulas";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import type { Quantity } from "~/lib/quantities";
 import { withoutSubscripts } from "~/lib/subscripts";
 import { cn } from "~/lib/utils";
@@ -11,7 +12,7 @@ import { inLanguage, text } from "~/state/language";
 
 import { Tex } from "./tex";
 
-const Explanation = lazy(() => import("./explanation"));
+const Explanation = lazy(() => untilLoaded(() => import("./explanation")));
 
 /** The value changes with them, and one wants to see how: `data-track` holds a slider and its marks. */
 const isOnSlider = (event?: Event) =>
