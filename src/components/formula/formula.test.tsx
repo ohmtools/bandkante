@@ -29,7 +29,7 @@ test("a value says its name and its number, with its own symbol, too, and never 
       page.getByRole("button", { name: /^wB = .* nm, Neutrale Basisweite$/ }),
     )
     .toBeVisible();
-  expect(document.body.textContent).toContain("UCE = 5 V");
+  expect(document.body.textContent).toContain("UCE = 5\u00a0V");
 });
 
 test("another text in the same place has its own indices", async () => {
@@ -41,6 +41,31 @@ test("another text in the same place has its own indices", async () => {
   now(() => setText("U_BE und I_C"));
   expect(document.body.textContent).toContain("UBE und IC");
   expect(lowered()).toEqual(["BE", "C"]);
+});
+
+test("a number and its unit stay on one line, however narrow the text is", () => {
+  const [width, setWidth] = createSignal(300);
+  renderInApp("", () => (
+    <p style={{ width: `${width()}px` }}>
+      <Subscripted text="r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm² bei 300 K" />
+    </p>
+  ));
+  const words = document.createTreeWalker(
+    document.querySelector("p")!,
+    NodeFilter.SHOW_TEXT,
+  );
+  const last = () => words.currentNode as Text;
+  while (words.nextNode());
+  for (let px = 120; px < 420; px += 5) {
+    now(() => setWidth(px));
+    for (const value of ["9,06 Ω", "145 Ω", "300 K"]) {
+      const at = last().data.replaceAll("\u00a0", " ").indexOf(value);
+      const range = document.createRange();
+      range.setStart(last(), at);
+      range.setEnd(last(), at + value.length);
+      expect(range.getClientRects(), `${value} at ${px} px`).toHaveLength(1);
+    }
+  }
 });
 
 test("a formula is set as mathematics", async () => {
