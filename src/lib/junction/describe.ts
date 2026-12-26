@@ -1,4 +1,4 @@
-import { wavelength } from "~/lib/physics";
+import { exponentAt, wavelength } from "~/lib/physics";
 
 import { caseOf, givesLight } from "./cases";
 import type { Point } from "./model";
@@ -39,7 +39,7 @@ export function describe(
   const { q, UT } = material;
 
   // dp′/dU = p·n/((M₀ + m₀ + 2p′)·U_T): with n_i² apart nothing is lost to rounding, however deep in reverse.
-  const pn = Math.exp(2 * material.lnNi + point.Uj / UT);
+  const pn = Math.exp(2 * material.lnNi + exponentAt(material, point.Uj));
   const parts = [p && point.p && { ...p, ...point.p }, { ...n, ...point.n }]
     .filter((part) => part !== null)
     .map(({ D, L, tau, LEff, diffusing, majority, minority, excess }) => ({

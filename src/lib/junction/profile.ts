@@ -1,4 +1,4 @@
-import { excessAlong, type MaterialAt } from "~/lib/physics";
+import { excessAlong, exponentAt, type MaterialAt } from "~/lib/physics";
 import type { ChargeBlock, Profile, Region } from "~/lib/profile";
 
 import { excessByLight, shareLight } from "./light";
@@ -54,11 +54,11 @@ export function blocksOf(junction: Junction, point: Point): ChargeBlock[] {
 export const lnAtZone = (
   { majority, lnMinority }: Doped,
   { excess }: Neutral,
-  { UT }: MaterialAt,
+  material: MaterialAt,
   Uj: number,
 ) =>
   lnMinority +
-  Math.min(Uj / UT, 700) +
+  exponentAt(material, Uj) +
   Math.log(majority / (majority + excess));
 
 /** In the steady state: what diffuses from the zone to the contact, and what the light creates on the way */
@@ -77,8 +77,11 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
       // A rounding behind the contact there would be less than none.
       const delta = Math.min(from, width);
       const share = excessAlong(delta, 1, 0, width, L);
-      const times = 1 - share + share * Math.exp(lnRise);
-      const dark = lnMinority + Math.max(Math.min(0, lnRise), Math.log(times));
+      const lnTimes =
+        lnRise > 700
+          ? Math.log(share) + lnRise
+          : Math.log(1 - share + share * Math.exp(lnRise));
+      const dark = lnMinority + Math.max(Math.min(0, lnRise), lnTimes);
       const byLight = stretches
         ? lit.g * excessByLight(stretches[side], delta, width, L, tau)
         : 0;

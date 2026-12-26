@@ -1,4 +1,4 @@
-import { excessAlong, excessAtEdge } from "~/lib/physics";
+import { excessAlong, excessAtEdge, exponentAt } from "~/lib/physics";
 import type { ChargeBlock, Layered, Profile, Region } from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
@@ -120,10 +120,11 @@ export function layersOf(
     const lnNVT = Math.log(NVT);
     const start = UT * (lnNLT - Math.log(emitter.majorities));
 
-    const lnSquare = 2 * material.lnNi;
+    const lnProduct = (Uj: number) =>
+      2 * material.lnNi + exponentAt(material, Uj);
     /** From n·p = n_i²·e^(U_j/U_T): in reverse the sum with the excess would be 0. */
     const atEdge = ({ majorities }: Part, excess: number, Uj: number) =>
-      Math.exp(lnSquare + Uj / UT - Math.log(majorities + excess));
+      Math.exp(lnProduct(Uj) - Math.log(majorities + excess));
     const excessInEmitter = excessAtEdge(material, emitter.N, UjBE);
     const pE = atEdge(emitter, excessInEmitter, UjBE);
     const nE = atEdge(base, point.excessE, UjBE);
@@ -143,8 +144,8 @@ export function layersOf(
       above: 0,
     };
     // The edges lie above Boltzmann where the injection is strong, so that n·p = n_i²·e^(U_j/U_T).
-    atBE.above = lnSquare + (UjBE + VBE) / UT - atBE.lnP - atBE.lnN;
-    atBC.above = lnSquare + (UjBC + VBC) / UT - atBC.lnP - atBC.lnN;
+    atBE.above = lnProduct(UjBE) + VBE / UT - atBE.lnP - atBE.lnN;
+    atBC.above = lnProduct(UjBC) + VBC / UT - atBC.lnP - atBC.lnN;
 
     // What U_jBC has beyond U_D drops along ln n in the collector, so its Fermi level stays flat.
     const beyond = Math.max(0, UjBC - UDBC + VBC);

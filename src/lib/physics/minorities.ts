@@ -4,14 +4,24 @@ import type { MaterialAt } from "./material";
 export const injection = (U: number, UT: number) =>
   Math.expm1(Math.min(U / UT, 700));
 
+/** U/U_T, but at most what leaves n·p = n_i²·e^(U/U_T) finite: with a small k that is far above e^700. */
+export const exponentAt = (
+  { lnNi, UT }: Pick<MaterialAt, "lnNi" | "UT">,
+  U: number,
+) => Math.min(U / UT, 700 - 2 * lnNi);
+
 /** Excess at the edge of a zone with the voltage U across it, however strong the injection is; N: doping there */
 export function excessAtEdge(
-  { ni, UT }: Pick<MaterialAt, "ni" | "UT">,
+  material: Pick<MaterialAt, "ni" | "lnNi" | "UT">,
   N: number,
   U: number,
 ): number {
-  const square = ni * ni;
-  const more = square * injection(U, UT);
+  const square = material.ni * material.ni;
+  const exponent = exponentAt(material, U);
+  const more =
+    exponent > 700
+      ? Math.exp(2 * material.lnNi + exponent)
+      : square * Math.expm1(exponent);
   const quarter = (N * N) / 4;
   return (
     more / (Math.sqrt(quarter + square + more) + Math.sqrt(quarter + square))

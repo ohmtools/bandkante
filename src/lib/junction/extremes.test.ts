@@ -11,6 +11,7 @@ test.each<Given>([
   { material: "Ge", T: 600, U: -1 },
   { material: "GaN", T: 50, U: 2 },
   { metal: true, U: 0.4 },
+  { NA: 1e17, ND: 1e17, U: 1 },
 ])(
   "with %o values and curves are finite with any constant at either of its limits",
   (given) => {

@@ -227,7 +227,12 @@ describe("with any constant at either limit", () => {
   it.each(TYPES)("everything is finite, %s", (type) => {
     for (const key of Object.keys(CONSTANTS) as Constant[])
       for (const value of [CONSTANTS[key].min, CONSTANTS[key].max])
-        for (const given of [{}, { UBE: 0.86, UCE: 0 }, { UBE: 0, UCE: -1 }]) {
+        for (const given of [
+          {},
+          { UBE: 0.86, UCE: 0 },
+          { UBE: 0, UCE: -1 },
+          { UBE: 1, UCE: 0.1, NC: 1e17 },
+        ]) {
           const state = solved({ type, ...given }, { [key]: value });
           const { values, shares, blocks, regions, profile, tau } = state;
           const end = regions[4].to;
