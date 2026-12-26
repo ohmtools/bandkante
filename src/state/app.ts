@@ -108,16 +108,6 @@ export function createApp() {
   const area = createArea<SettingsSection>();
   const [asked, setAsked] = createSignal<{ constant: Constant } | null>(null);
 
-  /** By hand, all at once */
-  const load = (
-    settings: Settings,
-    { lens, chart }: { lens?: Lens; chart?: string } = {},
-  ) => {
-    parameters.change(settings);
-    if (lens) setLens(lens);
-    if (chart) setChart(chart);
-  };
-
   const address = createMemo(() =>
     linkOf(simulation(), settings(), lens(), constants.changed()),
   );
@@ -147,7 +137,6 @@ export function createApp() {
     /** As the controls show them: what the limits allow of what was wished */
     settings,
     change: parameters.change,
-    load,
     constants,
     moment: time.moment,
     numbers: time.numbers,
@@ -178,10 +167,12 @@ export function createApp() {
       /** Its key, if one is set */
       present: createMemo(() => presetOf(simulation(), settings())),
       apply: (key: string) =>
-        load(settingsWith(simulation(), PRESETS[simulation()][key].set)),
+        parameters.change(
+          settingsWith(simulation(), PRESETS[simulation()][key].set),
+        ),
     },
     /** Constants, lens, chart and shadows stay. */
-    reset: () => load(INITIAL[simulation()]),
+    reset: () => parameters.change(INITIAL[simulation()]),
     panels,
     guide: createGuide({
       simulation,
