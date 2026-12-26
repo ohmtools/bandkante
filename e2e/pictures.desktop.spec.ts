@@ -130,7 +130,7 @@ test("arrow keys move the point by a fiftieth of an axis; from none one step lea
 }) => {
   await show(app, "crystal", { ND: 0, NA: 0 });
   const { point } = await openMap(app);
-  await app.pick("Achsen", "NA über ND");
+  await app.pick(/^Achsen: /, "NA über ND");
   const says = (text: string) =>
     expect(point).toHaveAttribute("aria-valuetext", text);
   await says("Donatoren ND ohne, Akzeptoren NA ohne");

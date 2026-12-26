@@ -128,7 +128,7 @@ for (const [name, given] of [
       await show(app, sim);
       if ("x" in given) {
         await app.openPanel("Landkarte der Effekte");
-        await app.pick("Achsen", "hν über Φ");
+        await app.pick(/^Achsen: /, "hν über Φ");
       }
       expect(axes).toHaveLength(2);
       // The names and the point cover some cells.
