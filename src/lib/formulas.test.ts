@@ -192,6 +192,20 @@ describe("which formula a value has, and that it gives the value", () => {
     });
   });
 
+  it("with a metal nothing of a p region is named", () => {
+    const quantities = ["j", "UD", "w", "Emax", "barrier"] as const;
+    for (const U of [-10, -1, 0, 0.3])
+      for (const Wn of [1e-4, 300e-4]) {
+        const from = { metal: true, ND: 1e14, Wn, U };
+        const state = stateOf("junction", from);
+        for (const quantity of quantities) {
+          const { legend } = FORMULAS[formulaOf(state, quantity)!];
+          for (const name of ["NA", "Wp", "wp", "pp0", "nEdge"])
+            expect(legend, quantity).not.toContain(name);
+        }
+      }
+  });
+
   it("a quantity without a formula has none", () => {
     expect(explanationOf(stateOf("junction", {}), "Tj")).toBeUndefined();
   });

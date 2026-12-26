@@ -1166,8 +1166,8 @@
           "j": "jS",
           "UD": "UDs",
           "barrier": "barrier",
-          "Emax": "EmaxReach",
-          "w": "wReach"
+          "Emax": "EmaxReachS",
+          "w": "wReachS"
         },
         "results": {
           "j": -0.000017256389,
@@ -1196,7 +1196,8 @@
           "wn": 0.000099
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a metal has no p region: the old version named w_p = 0 and an N_A that is not there"
     },
     {
       "name": "junction: metal true, light 1, U 0.1749",

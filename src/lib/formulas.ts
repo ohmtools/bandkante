@@ -161,10 +161,11 @@ function formulaInJunction(
     case "UD":
       return metal ? "UDs" : "UD";
     case "w":
-      if (isAtContact) return "wReach";
-      return metal ? "wS" : "w";
+      if (metal) return isAtContact ? "wReachS" : "wS";
+      return isAtContact ? "wReach" : "w";
     case "Emax":
-      return isAtContact ? "EmaxReach" : "Emax";
+      if (!isAtContact) return "Emax";
+      return metal ? "EmaxReachS" : "EmaxReach";
     case "barrier":
     case "lambda":
       return quantity;
