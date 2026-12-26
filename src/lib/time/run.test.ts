@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULTS } from "~/lib/constants";
 import { INITIAL, type Settings } from "~/lib/parameters";
+import { type Swarm, swarmOf } from "~/lib/particles";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import {
@@ -184,6 +185,27 @@ it("numbers, texts and flows of the carriers keep their pace while a slider is d
   expect(run.swarm).not.toBe(last);
   expect(run.followed).toBe(run.change.end);
 });
+
+it.each<[Simulation, Given<Simulation>, Given<Simulation>[]]>([
+  [
+    "crystal",
+    { light: 0.5, hnu: 1.5 },
+    [{ hnu: 1.2 }, { hnu: 1 }, { hnu: 0.9 }],
+  ],
+  ["mosfet", { UGS: 3 }, [{ UGS: 2 }, { UGS: 0 }, { cut: 0.3 }]],
+])(
+  "in the %s the carriers follow a drag also where its last move is only shown",
+  (simulation, before, moves) => {
+    const tempo = TEMPO[simulation];
+    let run = later(start(simulation, before), 1, tempo);
+    for (const move of moves) run = after(changed(run, move), FRAME, tempo);
+    const flowsIn = ({ passing }: Swarm) =>
+      passing.at(-1)!.flows.map(({ name, count }) => [name, count]);
+    expect(flowsIn(later(run, 1, tempo).swarm)).toEqual(
+      flowsIn(swarmOf(run.change.end)),
+    );
+  },
+);
 
 describe("another device", () => {
   it("is there at once, its carriers fade in within half a second at any slow motion", () => {

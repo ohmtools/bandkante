@@ -73,8 +73,12 @@ export function begun(
     tempo,
   );
   if (change === run.change) return run;
-  if (begins === "nothing")
-    return { ...run, change, followed: change.end, ...isForText };
+  if (begins === "nothing") {
+    // The carriers show nothing of it, but they may still be behind a change before.
+    const isBehind = run.followed !== run.change.end;
+    const next = { ...run, change, ...isForText };
+    return isBehind ? withTexts(next) : { ...next, followed: change.end };
+  }
   const next = { ...run, change, t: lessMotion ? Infinity : 0 };
   if (begins === "fade" || lessMotion)
     return {
