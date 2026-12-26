@@ -161,3 +161,16 @@ test("menus and formulas come up from the bottom, as wide as the screen", async 
   await expect(formula).toBeVisible();
   expect(await boxOf(formula)).toMatchObject({ x: 0, width: 390 });
 });
+
+test("the guide of the bipolar transistor sends nobody to wires that a phone does not show", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=bipolar");
+  await app.press(app.button("Anleitung"));
+  await expect(
+    page.getByRole("heading", { name: "Aufbau und Zählpfeile" }),
+  ).toBeVisible();
+  await expect(page.locator(".wires")).toBeHidden();
+  await expect(page.getByText(/auf den Drähten/)).toHaveCount(0);
+});

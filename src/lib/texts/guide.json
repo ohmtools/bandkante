@@ -547,8 +547,8 @@
         "en": "Structure and reference arrows"
       },
       "text": {
-        "de": "Drei Gebiete: hoch dotierter Emitter, dünne Basis, schwach dotierter Kollektor. U_BE steuert, U_CE liefert die Energie; die Ströme I_E, I_B, I_C stehen auf den Drähten. (S. 183)",
-        "en": "Three regions: a highly doped emitter, a thin base, a lightly doped collector. U_BE controls, U_CE supplies the energy; the currents I_E, I_B, I_C sit on the wires. (p. 183)"
+        "de": "Drei Gebiete: hoch dotierter Emitter, dünne Basis, schwach dotierter Kollektor. U_BE steuert, U_CE liefert die Energie; die Stromdichten j_E, j_B, j_C stehen unter der Linse. (S. 183)",
+        "en": "Three regions: a highly doped emitter, a thin base, a lightly doped collector. U_BE controls, U_CE supplies the energy; the current densities j_E, j_B, j_C stand below the lens. (p. 183)"
       },
       "set": {},
       "lens": "bands"
