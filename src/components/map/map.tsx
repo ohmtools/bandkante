@@ -173,7 +173,7 @@ export function EffectsMap(props: { pair: Pair }) {
     <div class="grid grid-cols-[1rem_minmax(0,1fr)] gap-1 pt-3">
       <AxisLine axis={axes()[1]} paper={paper()} isUpright />
       <div
-        class="relative aspect-[1/0.85] max-h-[420px] min-h-[220px] w-full touch-none rounded-lg bg-card outline outline-border select-none"
+        class="@container relative aspect-[1/0.85] max-h-[420px] min-h-[220px] w-full touch-none rounded-lg bg-card outline outline-border select-none"
         {...leads}
         // Else the press would take the focus from the point again.
         onMouseDown={(event) => event.preventDefault()}
@@ -194,8 +194,8 @@ export function EffectsMap(props: { pair: Pair }) {
           </Show>
         </div>
         <div
-          class="absolute -top-3 -translate-x-1/2 rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground"
-          style={{ left: percent(clamp(point()[0], 0.12, 0.88)) }}
+          class="absolute -top-3 left-0 [translate:clamp(0px,var(--x)-50%,100cqw-100%)] rounded-full bg-red px-2 py-0.5 font-mono text-xs whitespace-nowrap text-red-foreground"
+          style={{ "--x": `${100 * point()[0]}cqw` }}
         >
           {values()[0]}
         </div>
