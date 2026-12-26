@@ -173,3 +173,11 @@ test("the card does not say that a field drags an excess that stays where it is"
   ).not.toBeCloseTo(1, 1);
   expect(effectIn(doped)).toBe("fieldLight");
 });
+
+test("the card does not call a partly compensated crystal almost as empty as an undoped one", () => {
+  const state = solved({ ND: 1e16, NA: 9.2e15 });
+  const { n, ni } = state.values;
+  expect(n! / ni!).toBeGreaterThan(1e4);
+  const { en } = textOf(EFFECTS.crystal[state.case], state.settings);
+  expect(en).not.toContain("almost as few free carriers");
+});

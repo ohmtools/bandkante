@@ -127,8 +127,8 @@
         "en": "Compensation"
       },
       "text": {
-        "de": "N_A ≈ N_D: fast so wenige freie Träger wie im undotierten Kristall, aber eine schlechtere Beweglichkeit, weil doppelt so viele Ionen streuen.",
-        "en": "N_A ≈ N_D: almost as few free carriers as in the undoped crystal, but a lower mobility because twice as many ions scatter."
+        "de": "N_A ≈ N_D: Von den Trägern der Störstellen bleibt höchstens die Differenz |N_D − N_A| frei, bei N_A = N_D so wenig wie im undotierten Kristall. Die Beweglichkeit ist schlechter, weil doppelt so viele Ionen streuen.",
+        "en": "N_A ≈ N_D: of the carriers from the impurities at most the difference |N_D − N_A| stays free, with N_A = N_D as few as in the undoped crystal. The mobility is lower because twice as many ions scatter."
       }
     },
     "ohm": {
