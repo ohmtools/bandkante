@@ -37,6 +37,34 @@ describe("ticks", () => {
 });
 
 describe("texts", () => {
+  test("each one is measured once for a paper: to set a font may lay out the page", () => {
+    const { paper } = recording(900, 290);
+    const { context } = paper;
+    let count = 0;
+    const measureText = (text: string) => {
+      count++;
+      return context.measureText(text);
+    };
+    const counting = {
+      ...paper,
+      context: new Proxy(context, {
+        get: (context, key) =>
+          key === "measureText"
+            ? measureText
+            : (Reflect.get(context, key) as unknown),
+      }),
+    };
+    const draw = () => {
+      write(counting, "W_L", { style: "symbol", x: 10, y: 50, align: "right" });
+      widthOf(counting, "W_L", "symbol");
+      write(counting, "1,2", { style: "number", x: 10, y: 70 });
+    };
+    draw();
+    expect(count).toBe(3);
+    draw();
+    expect(count).toBe(3);
+  });
+
   test("an underscore lowers a smaller letter, symbols leave it 1 px", () => {
     const { paper, drawn } = recording(900, 290);
     write(paper, "W_Fn", { style: "symbol", x: 10, y: 50 });

@@ -1,5 +1,7 @@
+/* With `contain` a new text on the device lays out this box and not the page. */
 .device {
   container: device / size;
+  contain: layout;
 }
 
 /* Over its place, wholly in the device. They move with the device in every frame, and `translate` lays out

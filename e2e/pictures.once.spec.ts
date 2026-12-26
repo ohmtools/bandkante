@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import {
   changesFrom,
   drawn,
@@ -14,6 +15,7 @@ import {
   clashes,
   column,
   like,
+  link,
   mixed,
   noteWriting,
   openMap,
@@ -30,6 +32,7 @@ import {
   writtenIn,
   type Rgb,
 } from "./pictures";
+import { prepare } from "./time";
 
 test.use(WITHOUT_MOTION);
 
@@ -673,6 +676,62 @@ test.describe("with motion", () => {
     await tick(400);
     const again = await edges();
     expect(again[1]).toBeCloseTo(0.54, 2);
+  });
+
+  /** How often each canvas of device and lens is drawn from one frame to the next, in so many frames */
+  const drawnIn = (page: Page, count: number) =>
+    page.evaluate(async (count) => {
+      const canvases = [
+        ...document.querySelectorAll(".device canvas, .lens canvas"),
+      ];
+      const { timesDrawn } = window as unknown as {
+        timesDrawn: (canvas: Element) => number;
+      };
+      const all: number[][] = [];
+      for (let i = 0; i <= count; i++) {
+        await new Promise(requestAnimationFrame);
+        all.push(canvases.map(timesDrawn));
+      }
+      return canvases.map((canvas, k) => ({
+        isNamed: canvas.role === "img",
+        times: all.slice(1).map((counts, i) => counts[k]! - all[i]![k]!),
+      }));
+    }, count);
+
+  test("at rest only the carriers are drawn; a dragged slider draws every picture at most once a frame", async ({
+    app,
+    page,
+  }) => {
+    await prepare({ page });
+    await noteWriting(page);
+    await app.open(link("junction", { U: 0.45 }));
+    await drawn(app.lens);
+    await frames(page);
+    const atRest = await drawnIn(page, 40);
+    const moving = atRest.filter(({ times }) => times.some((n) => n > 0));
+    // Of five canvases: those of the carriers in the device and on the bands
+    expect([atRest.length, moving.length]).toEqual([5, 2]);
+    for (const { isNamed, times } of moving) {
+      expect(isNamed).toBe(false);
+      expect(Math.max(...times)).toBe(1);
+    }
+
+    const box = await boxOf(app.slider("Spannung"));
+    const y = middle(box).y;
+    await page.mouse.move(middle(box).x, y);
+    await page.mouse.down();
+    const [dragged] = await Promise.all([
+      drawnIn(page, 40),
+      (async () => {
+        for (let i = 1; i <= 40; i++)
+          await page.mouse.move(middle(box).x + (i % 20) * 2, y);
+      })(),
+    ]);
+    await page.mouse.up();
+    for (const { times } of dragged) {
+      expect(Math.max(...times)).toBe(1);
+      expect(times.filter((n) => n > 0).length).toBeGreaterThan(5);
+    }
   });
 
   test("while stored charge runs out the measurement draws the current over the time", async ({

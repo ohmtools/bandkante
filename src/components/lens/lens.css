@@ -1,6 +1,8 @@
-/* The picture fills the box, but for a line of text below it. Lower than 7.5rem only the picture is left. */
+/* The picture fills the box, but for a line of text below it. Lower than 7.5rem only the picture is left.
+   With `contain` a new value lays out this box and not the page. */
 .lens {
   container: lens / size;
+  contain: layout;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
