@@ -946,7 +946,7 @@
           {
             "text": "U_DSsat",
             "line": [249.9, 22, 249.9, 152],
-            "at": [245.9, 64],
+            "at": [245.9, 80],
             "end": true
           }
         ],
@@ -960,7 +960,8 @@
           ]
         ]
       },
-      "tolerance": 0.2
+      "tolerance": 0.2,
+      "corrected": "the text of a guide stands where no curve runs through it"
     },
     {
       "name": "guides outside",
@@ -1033,12 +1034,12 @@
           {
             "text": "f_B = 111 Hz",
             "line": [85.6, 22, 85.6, 152],
-            "at": [89.6, 110]
+            "at": [44, 110]
           },
           {
             "text": "f_T = 38,4 Hz",
             "line": [210.4, 22, 210.4, 152],
-            "at": [206.4, 126],
+            "at": [206.4, 62],
             "end": true
           },
           {
@@ -1058,7 +1059,8 @@
           ]
         ]
       },
-      "tolerance": 0.2
+      "tolerance": 0.2,
+      "corrected": "the text of a guide stands where no curve runs through it"
     },
     {
       "name": "guide across",

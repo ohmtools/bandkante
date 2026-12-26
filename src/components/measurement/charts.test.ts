@@ -175,6 +175,71 @@ describe("a shadow", () => {
   });
 });
 
+describe("the text of a guide", () => {
+  const tunnel = { material: "GaAs", NA: 1e19, ND: 1e19, U: -6 } as const;
+  const STATES: [Simulation, Patch, string][] = [
+    ["junction", {}, "freq"],
+    ["junction", { material: "GaAs", U: 0.9 }, "freq"],
+    ["junction", {}, "invC2"],
+    ["junction", tunnel, "invC2"],
+    ["junction", { ...tunnel, U: 0 }, "invC2"],
+    ["bipolar", {}, "betaF"],
+    ["bipolar", { type: "pnp", UCE: 1 }, "betaF"],
+    ["bipolar", { UBE: 0.75, WB: 0.2e-4 }, "output"],
+  ];
+  it.each(STATES)(
+    "lies neither on a curve nor on the operating point: %s, %o, %s",
+    (simulation, given, key) => {
+      const drawn = chart(stateOf(simulation, given), key, false);
+      expect(drawn.guides.length).toBeGreaterThan(0);
+      for (const width of [240, 262, 300, 340, 500]) {
+        const layout = layoutOf(drawn, { ...SIZE, width });
+        for (const { text, at, end } of layout.guides) {
+          const [left, right] = [end ? -1 : 0, end ? 0 : 1].map(
+            (by) => at[0] + 6.6 * text.length * by,
+          );
+          const [top, bottom] = [at[1] - 9, at[1] + 3];
+          const isOn = (x: number, y: number, room = 0) =>
+            x > left - room &&
+            x < right + room &&
+            y > top - room &&
+            y < bottom + room;
+          const where = `${text} at ${at.join()} of ${width}`;
+          expect(left, where).toBeGreaterThanOrEqual(0);
+          expect(right, where).toBeLessThanOrEqual(width);
+          if (layout.point)
+            expect(isOn(layout.point.x, layout.point.y, 6), where).toBe(false);
+          for (const curve of drawn.curves) {
+            const { x, y } = layout.wayOf(curve);
+            for (let i = 1; i < x.length; i++)
+              for (const share of [0, 0.25, 0.5, 0.75])
+                expect(
+                  isOn(
+                    x[i] + share * (x[i - 1] - x[i]),
+                    y[i] + share * (y[i - 1] - y[i]),
+                  ),
+                  where,
+                ).toBe(false);
+          }
+        }
+      }
+    },
+  );
+});
+
+it("a chart begins where its curve does: what cannot be simulated takes no room", () => {
+  const state = stateOf("junction", {
+    material: "GaAs",
+    NA: 1e19,
+    ND: 1e19,
+    U: 0,
+  });
+  const layout = layoutOf(chart(state, "invC2", false), SIZE);
+  const { x, y } = layout.wayOf(chart(state, "invC2", false).curves[0]);
+  const first = x[y.findIndex(Number.isFinite)];
+  expect(first).toBeCloseTo(layout.area.left);
+});
+
 describe("the limits of the gain over f", () => {
   it("stand as two guides, one below the other", () => {
     const { guides, below } = layoutOf(

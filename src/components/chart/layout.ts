@@ -1,3 +1,5 @@
+import type { Way } from "~/components/canvas/lines";
+import { type Box, createRoom } from "~/components/canvas/room";
 import type { Chart, Curve, Guide, Line } from "~/lib/chart";
 import { clamp } from "~/lib/clamp";
 
@@ -63,6 +65,10 @@ const GAP = 4;
 const LINE = 16;
 /** From this share of the width on, a text beside a line has more room at its left. */
 const MORE_AT_THE_LEFT = 0.6;
+/** The operating point with its edge */
+const POINT = 7;
+/** Around the letters, in the colour of the ground */
+const EDGE = 2;
 /** Nothing lies farther out: there no curve is in view, and a line that leaves is steep. */
 const FAR = 1e5;
 
@@ -70,7 +76,9 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
   const { curves, point, bars = [] } = chart;
   const x = scaleOf(
     chart.x,
-    curves.flatMap((curve) => Array.from(curve.x)),
+    curves.flatMap(({ x, y }) =>
+      Array.from(x).filter((_, i) => Number.isFinite(y[i])),
+    ),
     point?.x ?? NaN,
   );
   const y = scaleOf(
@@ -102,6 +110,15 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
   };
   const isSeen = ({ axis, at }: Guide) =>
     isInside((axis === "x" ? x : y).shareOf(at));
+  const wayOf = (line: Line) => ({
+    x: Array.from(line.x, (value) => across(x.shareOf(value))),
+    y: Array.from(line.y, (value) => up(y.shareOf(value))),
+  });
+  const place = point && {
+    x: across(x.shareOf(point.x)),
+    // On a logarithmic axis it may be 0, or below the most decades that there are.
+    y: up(Math.max(0, y.shareOf(point.y) || 0)),
+  };
 
   return {
     area,
@@ -110,19 +127,21 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
       : x.ticks.map(({ share, text }) => ({ text, at: across(share) })),
     y: y.ticks.map(({ share, text }) => ({ text, at: up(share) })),
     zero,
-    guides: placedGuides(chart.guides.filter(isSeen), area, width, {
-      x: (at) => across(x.shareOf(at)),
-      y: (at) => up(y.shareOf(at)),
+    guides: placedGuides(chart.guides.filter(isSeen), {
+      area,
+      width,
+      placeOf: {
+        x: (at) => across(x.shareOf(at)),
+        y: (at) => up(y.shareOf(at)),
+      },
+      point: place,
+      lines: curves.map(wayOf),
     }),
     below: chart.guides
       .filter((guide) => !isSeen(guide))
       .map(({ text }) => text),
     legend: curves.filter((curve) => curve.name && isInView(curve, x, y)),
-    point: point && {
-      x: across(x.shareOf(point.x)),
-      // On a logarithmic axis it may be 0, or below the most decades that there are.
-      y: up(Math.max(0, y.shareOf(point.y) || 0)),
-    },
+    point: place,
     foot: zero.y ?? area.bottom,
     bars: bars.map(({ value }, i) => {
       const share = (area.right - area.left) / bars.length;
@@ -134,10 +153,7 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
         height: area.bottom - top,
       };
     }),
-    wayOf: (line) => ({
-      x: Array.from(line.x, (value) => across(x.shareOf(value))),
-      y: Array.from(line.y, (value) => up(y.shareOf(value))),
-    }),
+    wayOf,
     placeOf: (value) => {
       const shares = [x.shareOf(value.x), y.shareOf(value.y)];
       return shares.every(isInside)
@@ -167,18 +183,56 @@ function isInView({ x, y }: Line, across: Scale, up: Scale) {
   return seen.length > 1;
 }
 
-/** The texts of upright guides stand below each other, so that none lies on another. */
+type Beside = Pick<PlacedGuide, "at" | "end">;
+
+/** The texts of guides: each in a row of its own, beside its line or over it, where neither the operating point nor another text is, best without a curve */
 function placedGuides(
   guides: readonly Guide[],
-  area: Area,
-  width: number,
-  placeOf: Record<"x" | "y", (at: number) => number>,
+  {
+    area,
+    width,
+    placeOf,
+    point,
+    lines,
+  }: {
+    area: Area;
+    width: number;
+    placeOf: Record<"x" | "y", (at: number) => number>;
+    point: Place | null;
+    lines: readonly Way[];
+  },
 ): PlacedGuide[] {
   const upright = guides.filter(({ axis }) => axis === "x");
   const low = upright.filter(({ isLow }) => isLow);
   const high = upright.filter(({ isLow }) => !isLow);
+  const rows = Math.floor((area.bottom - area.top) / LINE);
 
-  return guides.map((guide) => {
+  const room = createRoom();
+  if (point)
+    room.take({
+      left: point.x - POINT,
+      right: point.x + POINT,
+      top: point.y - POINT,
+      bottom: point.y + POINT,
+    });
+  const placed = (text: string, wishes: readonly Beside[]) => {
+    const wide = CHARACTER * text.length;
+    const boxOf = ({ at: [x, y], end }: Beside): Box => ({
+      left: end ? x - wide : x,
+      right: end ? x : x + wide,
+      top: y - 9,
+      bottom: y + 3,
+    });
+    const all = wishes.map((wish) => {
+      const box = boxOf(wish);
+      const clear = { ...box, top: box.top - EDGE, bottom: box.bottom + EDGE };
+      return { ...wish, box, clear };
+    });
+    const { at, end } = room.first(all, lines) ?? all[0];
+    return { at, ...(end && { end }) };
+  };
+
+  return guides.map((guide): PlacedGuide => {
     const { axis, text, isLow } = guide;
     const at = placeOf[axis](guide.at);
     if (axis === "y")
@@ -186,22 +240,36 @@ function placedGuides(
         text,
         isUpright: false,
         line: [area.left, at, area.right, at],
-        at: [area.left + GAP, at - GAP],
+        ...placed(text, [{ at: [area.left + GAP, at - GAP] }]),
       };
-    const y = isLow
-      ? area.bottom - 10 - LINE * (low.length - 1 - low.indexOf(guide))
-      : area.top + 10 + LINE * high.indexOf(guide);
-    const room = CHARACTER * text.length + GAP;
-    const fitsLeft = at - room >= area.left;
-    const fitsRight = at + room <= width;
-    const prefersLeft = isLow || at >= MORE_AT_THE_LEFT * width;
-    const isLeft = fitsLeft && (prefersLeft || !fitsRight);
+    const wide = CHARACTER * text.length + GAP;
+    const besideAt = (y: number) => {
+      const left: Beside = { at: [at - GAP, y], end: true };
+      const right: Beside = { at: [at + GAP, y] };
+      const over: Beside = { at: [area.left, y] };
+      const fitsLeft = at - wide >= area.left;
+      const fitsRight = at + wide <= width;
+      const prefersLeft = isLow || at >= MORE_AT_THE_LEFT * width;
+      return [
+        ...(fitsLeft && prefersLeft ? [left] : []),
+        ...(fitsRight ? [right] : []),
+        ...(fitsLeft && !prefersLeft ? [left] : []),
+        ...(fitsLeft ? [] : [over]),
+      ];
+    };
+    const own = isLow
+      ? low.length - 1 - low.indexOf(guide)
+      : high.indexOf(guide);
+    const heights = Array.from({ length: Math.max(1, rows - own) }, (_, i) =>
+      isLow
+        ? area.bottom - 10 - LINE * (own + i)
+        : area.top + 10 + LINE * (own + i),
+    );
     return {
       text,
       isUpright: true,
       line: [at, area.top, at, area.bottom],
-      at: [isLeft ? at - GAP : fitsRight ? at + GAP : area.left, y],
-      ...(isLeft && { end: true }),
+      ...placed(text, heights.flatMap(besideAt)),
     };
   });
 }
