@@ -323,3 +323,12 @@ test("the card promises the slope of the recombination only where the current ha
   for (const state of flat)
     expect(effectIn(state)).toBe("recombinationWithBulk");
 });
+
+test("a cold silicon diode is not said to have a large n_i or a high temperature", () => {
+  const cold = { T: 250, NA: 1.8e16, ND: 1.7e14, Wn: 1.2e-5, tau0: 5.6e-5 };
+  const state = solved({ ...cold, U: -1 });
+  const texts = junction
+    .hintsOnCard(state)
+    .map((hint) => textOf(EFFECTS.junction[hint], state.settings).en);
+  expect(texts.join("\n")).not.toContain("With a large n_i (Ge, high T)");
+});

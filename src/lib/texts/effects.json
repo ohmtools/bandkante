@@ -440,8 +440,8 @@
         "en": "Diffusion current"
       },
       "text": {
-        "de": "Bei großem n_i (Ge, hohe T) überwiegt der Diffusionsstrom der Minoritäten und sättigt.",
-        "en": "With a large n_i (Ge, high T) the minority diffusion current dominates and saturates."
+        "de": "Der Diffusionsstrom der Minoritäten überwiegt und sättigt. Dazu führen ein großes n_i (Ge, hohe T) oder dünne Gebiete und eine lange Lebensdauer.",
+        "en": "The minority diffusion current dominates and saturates. A large n_i (Ge, high T) leads to this, or thin regions and a long lifetime."
       }
     },
     "zener": {
