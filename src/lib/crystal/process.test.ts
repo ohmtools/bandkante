@@ -179,6 +179,23 @@ test("a long bar with a short lifetime: a τ after the light went out 1/e of the
   expectClose(values.dnMean, (shown.values.dnMean ?? 0) / Math.E, 0.02);
 });
 
+test("the last pairs fade as they are counted, and another change does not bring them back", () => {
+  const shown = solved({ length: 0.1, tau0: 1e-8, light: 0.5 });
+  const process = changed(shown, { light: 0 });
+  const shares = Array.from({ length: 241 }, (_, i) => i / 240);
+  for (const inTau of [4, 5.2, 5.5, 5.8]) {
+    const there = process.at((inTau * process.duration) / 6);
+    const next = changed(there, { tau0: 1.01e-8 });
+    for (const state of [there, next.at(1e-6 * next.duration)]) {
+      const pairs = inBar(state, shares);
+      const mean = pairs.reduce((sum, one) => sum + one) / 241;
+      expectClose(state.values.dnMean, mean, 0.02);
+      expectClose(state.excessMax, largest(pairs), 0.02);
+      expectClose(pairs, inBar(there, shares), 0.02, 0.01 * largest(pairs));
+    }
+  }
+});
+
 test("0.01 K beside another change is not seen", () => {
   for (const change of [{ U: 3 }, { light: 0.6 }]) {
     const shown = solved({ U: 1, light: 0.2 });
