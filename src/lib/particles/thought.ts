@@ -18,12 +18,12 @@ export interface Thought {
 }
 
 /** How long it lasts, s on the screen */
-export const THOUGHT = 3.6;
+export const THOUGHT = 2;
 /** Shares of it: until then the crystals come together, and then the zone grows. */
 const MEETING = 0.45;
 const GROWN = 0.9;
 /** All pairs have recombined this much earlier. */
-const HASTE = 1.4;
+const HASTE = 1.5;
 
 const WIDEST_GAP = 0.16;
 const IN_EACH = 13;

@@ -1,6 +1,8 @@
 import { clamp } from "~/lib/clamp";
 import type { Simulation } from "~/lib/settings";
 
+import { LASTS } from "./glide";
+
 /** How fast time passes on the screen */
 export interface Tempo {
   /** Slow motion: so many seconds on the screen for one of the device, 1 is real time. */
@@ -81,6 +83,16 @@ export function adjusted(tempo: Tempo, tau: number, isRunning: boolean): Tempo {
     slow *= 10;
   while (tau * slow > LONGEST && slow / 10 >= 1) slow /= 10;
   return slow === tempo.slow ? tempo : { ...tempo, slow };
+}
+
+/** What nature shows in an instant, or not in this time at all, takes no longer than this, s on the screen. */
+const LONGEST_GLIDE = 2;
+
+/** The main time of a change that only glides. In a tempo set by hand it is that of the device. */
+export function glideTime(tempo: Tempo, tau: number, isRunning: boolean) {
+  if (!tempo.auto) return tau;
+  const { slow } = adjusted(tempo, tau, isRunning);
+  return Math.min(tau, LONGEST_GLIDE / (LASTS * slow));
 }
 
 /** "Process: about …", s on the screen until 95 % of a change are done */

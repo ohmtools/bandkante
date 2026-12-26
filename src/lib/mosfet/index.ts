@@ -12,5 +12,6 @@ export const mosfet: Device<"mosfet"> = {
   hintsOnCard,
   limits,
   marks,
+  stores: (state) => state.case !== "cutoff",
   charts,
 };

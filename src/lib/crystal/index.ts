@@ -13,6 +13,7 @@ export const crystal: Device<"crystal"> = {
   hintsOnCard,
   limits,
   marks,
+  stores: ({ excessMax }) => excessMax > 0,
   charts,
   begin,
 };

@@ -12,5 +12,6 @@ export const bipolar: Device<"bipolar"> = {
   // With U_BE ≤ 0 this voltage borders on inverse operation.
   marks: ({ settings: { UBE } }) =>
     UBE > 0 ? [{ parameter: "UCE", name: "satBorder", value: UBE }] : [],
+  stores: (state) => state.case !== "cutoff" && state.case !== "equilibrium",
   charts,
 };

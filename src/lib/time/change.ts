@@ -1,11 +1,12 @@
 import type { Constants } from "~/lib/constants";
-import type { Process, State, StateOf } from "~/lib/device";
+import type { Device, Process, State, StateOf } from "~/lib/device";
 import { DEVICES, solved } from "~/lib/devices";
 import type { Line } from "~/lib/chart";
 import { isSameValue, type Settings } from "~/lib/parameters";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { glideOf, LASTS, LIGHT } from "./glide";
+import { glideTime, type Tempo } from "./tempo";
 
 /** The last change and all that follows from it */
 export interface Change {
@@ -16,6 +17,8 @@ export interface Change {
   /** The same object as long as nothing changes. `Infinity`: the end */
   at(t: number): State;
   hasEnded(t: number): boolean;
+  /** It only leads the eye from one steady state to the other: nature needs another time for it, or none. */
+  isGlide: boolean;
   /** The current over time tells something about it. */
   tellsCurrent: boolean;
   /** These three may cost the whole process: ask only for what is shown. */
@@ -31,6 +34,7 @@ export const atRest = (state: State): Change => ({
   tau: state.tau,
   duration: 0,
   tellsCurrent: false,
+  isGlide: true,
   at: () => state,
   hasEnded: () => true,
 });
@@ -46,6 +50,9 @@ const MAKING: Readonly<Record<Simulation, readonly string[]>> = {
   bipolar: ["type", "NE", "NB", "NC", "WE", "WC"],
   mosfet: ["type", "NA", "NK", "dox", "L"],
 };
+
+/** Nobody changes these within a lifetime. */
+const NEVER_SO_FAST: readonly string[] = ["T", "tau0", "WB"];
 
 const isPairing = (state: State) =>
   "light" in state && !!state.light?.isStrongEnough;
@@ -73,7 +80,7 @@ function begin(
   shown: State,
   end: State,
   tau: number,
-  tellsCurrent: boolean,
+  { tellsCurrent, isGlide }: Pick<Change, "tellsCurrent" | "isGlide">,
 ): Change {
   // Of several values of a dragged slider within one frame only the last one is computed.
   let begun: Process<Simulation> | undefined;
@@ -88,6 +95,7 @@ function begin(
     end,
     tau,
     tellsCurrent,
+    isGlide,
     hasEnded,
     at(t) {
       if (t <= 0) return shown;
@@ -141,12 +149,19 @@ function shownWith(change: Change, end: State): Change {
   };
 }
 
-/** What new settings begin, at what `before` shows at the time t: with nothing `before` goes on. */
+const stores = <S extends Simulation>(state: StateOf[S]) =>
+  (DEVICES[state.simulation as S] as Device<S>).stores(state);
+
+/**
+ * What new settings begin, at what `before` shows at the time t: with nothing `before` goes on.
+ * Without a tempo what only glides takes as long as what nature does.
+ */
 export function changeOf(
   before: Change,
   t: number,
   settings: Settings,
   constants: Constants,
+  tempo?: Tempo,
 ): { begins: "nothing" | "fade" | "process"; change: Change } {
   const { end } = before;
   const { simulation } = end;
@@ -177,10 +192,17 @@ export function changeOf(
     (isPaired && changed.some((name) => LIGHT.includes(name)));
   const shown = before.at(t);
   // One that replaces another process is no faster, or a tiny change would hurry it.
-  const running = before.hasEnded(t) ? 0 : before.tau;
-  const tau = Math.max(shown.tau, next.tau, running);
+  const isRunning = !before.hasEnded(t);
+  const isGlide =
+    (!isRunning || before.isGlide) &&
+    (changed.every(
+      (name) => isOnlyShown(name) || NEVER_SO_FAST.includes(name),
+    ) ||
+      (!stores(shown) && !stores(next)));
+  const longest = Math.max(shown.tau, next.tau, isRunning ? before.tau : 0);
+  const tau = isGlide && tempo ? glideTime(tempo, longest, isRunning) : longest;
   return {
     begins: "process",
-    change: begin(shown, next, tau, tellsCurrent),
+    change: begin(shown, next, tau, { tellsCurrent, isGlide }),
   };
 }

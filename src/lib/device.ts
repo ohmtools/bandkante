@@ -81,6 +81,8 @@ export interface Device<S extends Simulation> {
   /** All that forbid this state, the one to name first */
   limits(state: StateOf[S]): readonly Limit[];
   marks(state: StateOf[S]): readonly Mark<S>[];
+  /** Holds charge that nature needs the main time for, to bring or to remove: pairs, minorities, a channel */
+  stores(state: StateOf[S]): boolean;
   /** In the order of the menu, the first is the default */
   charts: Readonly<
     Record<

@@ -117,6 +117,103 @@ it.each([
   }
 });
 
+describe("on the screen, in the tempo that adjusts itself", () => {
+  const MARGIN = 1 + 1e-9;
+  const seconds = (
+    simulation: Simulation,
+    before: Given,
+    after: Given,
+    start = TEMPO[simulation],
+  ) => {
+    const from = resting(simulation, before);
+    const settings = { ...from.end.settings, ...after };
+    const { change } = changeOf(
+      from,
+      0,
+      settings as SettingsOf[Simulation],
+      DEFAULTS,
+      start,
+    );
+    const tempo = adjusted(start, pace(change), false);
+    return change.duration * tempo.slow;
+  };
+
+  it.each<[Simulation, Given, Given]>([
+    ["crystal", {}, { T: 350 }],
+    ["crystal", {}, { U: 5 }],
+    ["crystal", { light: 0.5 }, { T: 350 }],
+    ["crystal", { light: 0.5 }, { tau0: 1e-6 }],
+    ["junction", {}, { U: -5 }],
+    ["junction", { U: -5 }, { U: 0 }],
+    ["junction", { U: 0.7 }, { T: 350 }],
+    ["junction", { U: 0.7 }, { tau0: 3e-6 }],
+    ["bipolar", {}, { T: 350 }],
+    ["bipolar", { type: "pnp" }, { WB: 5e-5 }],
+    ["bipolar", { UBE: -1 }, { UCE: 10 }],
+    ["mosfet", {}, { T: 350 }],
+    ["mosfet", { UGS: 0 }, { UDS: 3 }],
+  ])(
+    "in the %s from %o to %o the picture only glides, for 0.6 to 2 s",
+    (...change) => {
+      expect(seconds(...change)).toBeLessThanOrEqual(2 * MARGIN);
+      expect(seconds(...change)).toBeGreaterThanOrEqual(0.6 / MARGIN);
+    },
+  );
+
+  it("a glide takes no longer whatever the lifetime and the tempo before", () => {
+    for (const tau0 of [1e-8, 3e-7, 2e-6, 1e-5, 1e-4])
+      for (const slow of [5e3, 5e4, 5e5, 5e6])
+        expect(
+          seconds(
+            "junction",
+            { tau0 },
+            { T: 350 },
+            { ...TEMPO.junction, slow },
+          ),
+        ).toBeLessThanOrEqual(2 * MARGIN);
+  });
+
+  it.each<[Simulation, Given, Given]>([
+    ["crystal", {}, { light: 0.5 }],
+    ["crystal", { light: 0.5 }, { light: 0 }],
+    ["crystal", { light: 0.5 }, { U: 5 }],
+    ["junction", {}, { U: 0.7 }],
+    ["junction", { U: 0.7 }, { U: 0 }],
+    ["junction", {}, { light: 0.5 }],
+    ["junction", {}, { U: 0.7, T: 350 }],
+    ["bipolar", {}, { UBE: 0.7 }],
+    ["mosfet", {}, { UGS: 1.5 }],
+  ])(
+    "in the %s from %o to %o charge comes or goes, and it takes its six main times",
+    (simulation, before, after) => {
+      const { change } = changed(resting(simulation, before), 0, after);
+      const { slow } = adjusted(TEMPO[simulation], pace(change), false);
+      const asLong = seconds(simulation, before, after);
+      expect(asLong).toBeCloseTo(change.duration * slow, 9);
+      expect(asLong).toBeGreaterThan(2);
+    },
+  );
+
+  it("in a tempo set by hand a glide takes the six main times, too", () => {
+    const byHand = { ...TEMPO.junction, slow: 1e6, auto: false };
+    expect(seconds("junction", {}, { T: 350 }, byHand)).toBeGreaterThan(50);
+  });
+
+  it("a glide does not hurry the charge that is still on its way", () => {
+    const lit = changed(resting("crystal", {}), 0, { light: 0.5 }).change;
+    const warmer = { ...lit.end.settings, T: 301 };
+    const { change } = changeOf(
+      lit,
+      lit.tau,
+      warmer as SettingsOf[Simulation],
+      DEFAULTS,
+      TEMPO.crystal,
+    );
+    expect(change.tau).toBeCloseTo(lit.tau, 9);
+    expect(change.isGlide).toBe(false);
+  });
+});
+
 describe("any process", () => {
   it.each(CHANGES)(
     "in the %s from %o to %o begins at what was shown and ends in the steady state",

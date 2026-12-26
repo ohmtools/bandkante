@@ -85,6 +85,7 @@ export function createTime(options: {
     const next = begun(last, settings(), constants(), {
       simulation: shown,
       lessMotion: lessMotion(),
+      tempo: tempos[shown],
     });
     const isChange = last !== undefined && next.change !== last.change;
     // In the pause no frame would bring the texts later.

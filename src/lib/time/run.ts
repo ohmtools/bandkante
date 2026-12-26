@@ -39,7 +39,11 @@ export function begun(
   before: Run | undefined,
   settings: Settings,
   constants: Constants,
-  { simulation, lessMotion }: { simulation: Simulation; lessMotion: boolean },
+  {
+    simulation,
+    lessMotion,
+    tempo,
+  }: { simulation: Simulation; lessMotion: boolean; tempo?: Tempo },
 ): Run {
   const isForText = { isForText: true, textAge: 0 };
   if (before?.change.end.simulation !== simulation) {
@@ -61,7 +65,13 @@ export function begun(
   }
 
   const run = withLessMotion(before, lessMotion);
-  const { begins, change } = changeOf(run.change, run.t, settings, constants);
+  const { begins, change } = changeOf(
+    run.change,
+    run.t,
+    settings,
+    constants,
+    tempo,
+  );
   if (change === run.change) return run;
   if (begins === "nothing")
     return { ...run, change, followed: change.end, ...isForText };

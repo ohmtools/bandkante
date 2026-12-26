@@ -105,20 +105,33 @@ it("the effect is the stored charge as long as it flows off, in the pause, too",
 });
 
 describe("the thought experiment", () => {
-  it("stands at the first visit of the junction only, for 3.6 s", () => {
+  it("stands at the first visit of the junction only, for 2 s", () => {
     localStorage.removeItem("bandkante:intro");
     let app = open("#sim=crystal");
     expect(app.thought()).toBeNull();
     now(() => app.setSimulation("junction"));
     expect(app.thought()).toBe(0);
     run(1);
-    run(220);
-    expect(app.thought()).toBeCloseTo(3.52, 5);
+    run(120);
+    expect(app.thought()).toBeCloseTo(1.92, 5);
     run(10);
     expect(app.thought()).toBeNull();
     app = open();
     expect(app.thought()).toBeNull();
   });
+});
+
+it("a change that only glides is over after 2 s, one that stores charge is not", () => {
+  const app = open("#sim=junction");
+  run(1);
+  now(() => app.change({ T: 350 }));
+  run(100);
+  expect(app.clock.isRunning()).toBe(true);
+  run(30);
+  expect(app.clock.isRunning()).toBe(false);
+  now(() => app.change({ U: 0.7 }));
+  run(130);
+  expect(app.clock.isRunning()).toBe(true);
 });
 
 describe("less motion", () => {
