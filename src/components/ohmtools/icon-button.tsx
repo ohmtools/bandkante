@@ -21,7 +21,11 @@ export type IconButtonProps = Omit<
 
 /** A button that is only an icon, with its name as a tooltip where there is a mouse */
 export function IconButton(props: IconButtonProps) {
-  const button = omit(props, "name", "tip", "children");
+  const button = merge(omit(props, "name", "tip", "children", "disabled"), {
+    get "aria-disabled"() {
+      return props.disabled ? "true" : props["aria-disabled"];
+    },
+  });
   const hover = createMediaQuery(QUERIES.hover);
   const [tipped, setTipped] = createSignal<ButtonProps>(
     {},
