@@ -83,6 +83,16 @@ test("without values it has its name alone, without curves its bars", async () =
   ]);
 });
 
+test("the curve of the state lies over those that it is compared with", async () => {
+  const [other, own] = CHART.curves;
+  const { all } = shown({ curves: [own, other] });
+  await expect.poll(() => all("path").length).toBe(2);
+  expect(all("path").map((path) => path.getAttribute("stroke"))).toEqual([
+    "var(--ring)",
+    "var(--foreground)",
+  ]);
+});
+
 test("a shadow lies behind the curves in its colour, with its own operating point", async () => {
   const { all } = shown({}, [
     { colour: "amber", chart: { ...CHART, point: { x: 3, y: 4 } } },

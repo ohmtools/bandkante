@@ -21,6 +21,15 @@ export interface ShadowChart {
 const ROOM = 1.5;
 const DASHES = "4 3";
 
+/** Those to compare with lie behind: where all run together one sees the curve of the state. */
+const fromBackToFront = (curves: readonly Curve[]) => {
+  const isBehind = ({ colour }: Curve) => colour === "ring";
+  return [
+    ...curves.filter(isBehind),
+    ...curves.filter((curve) => !isBehind(curve)),
+  ];
+};
+
 const token = (name: string) => `var(--${name})`;
 
 function pathOf(layout: Layout, line: Line) {
@@ -172,7 +181,7 @@ function Layers(props: {
         )}
       </For>
       <g clip-path={`url(#${clip})`} fill="none" stroke-linejoin="round">
-        <For each={props.chart.curves} keyed={false}>
+        <For each={fromBackToFront(props.chart.curves)} keyed={false}>
           {(curve) => <CurveOf curve={curve()} layout={props.layout} />}
         </For>
       </g>
