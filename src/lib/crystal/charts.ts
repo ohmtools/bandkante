@@ -240,7 +240,11 @@ const gaps: ChartOf = ({ settings, constants }, { language }) => {
   const all = gapsOf(constants);
   return {
     x: { title: say(language, "material") },
-    y: { title: `${say(language, "axis.bandGap")} W_g in eV`, from: 0, to: 9 },
+    y: {
+      title: `${say(language, "axis.bandGap")} W_g in eV`,
+      from: 0,
+      to: Math.max(9, ...all.map(({ value }) => value)),
+    },
     curves: [],
     bars: all.map(({ material, name, value, isInsulator }) => ({
       name,

@@ -170,3 +170,11 @@ test("the charts over T say that they are without light, only under light that w
     expect(noteOf({})).toBeUndefined();
   }
 });
+
+test("every bar of the band gaps ends inside the chart, a changed one, too", () => {
+  const state = solved({ constants: { Wg_AlN: 12 } });
+  const { bars, y } = charts.gaps(state, german);
+  const highest = Math.max(...bars!.map(({ value }) => value));
+  expect(highest).toBe(12);
+  expect(y.to ?? Infinity).toBeGreaterThanOrEqual(highest);
+});
