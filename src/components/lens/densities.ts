@@ -17,7 +17,13 @@ import {
   scaleOver,
   type Sheet,
 } from "./sheet";
-import { evenFrom, type LayeredState, sampled, type View } from "./view";
+import {
+  evenFrom,
+  type LayeredState,
+  sampled,
+  type Sampled,
+  type View,
+} from "./view";
 
 const MOST_DECADES = 22;
 /** As far as n_i may pull the axis down */
@@ -186,19 +192,21 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
   drawHead(paper, head);
   if (ni > 0) drawIntrinsic(sheet, scale, ni);
 
-  const x = now.u.map((u) => u * width);
-  const wayOf = (densities: Float64Array): Way => ({
-    x,
-    y: densities.map((one) => (one > 0 ? scale.y(Math.log10(one)) : NaN)),
-  });
-  const [n, p] = [wayOf(now.n), wayOf(now.p)];
+  const linesOf = ({ u, n, p }: Sampled) => {
+    const x = u.map((u) => u * width);
+    return [n, p].map((densities): Way => ({
+      x,
+      y: densities.map((one) => (one > 0 ? scale.y(Math.log10(one)) : NaN)),
+    }));
+  };
+  const [n, p] = linesOf(now);
   context.save();
   context.beginPath();
   context.rect(0, area.top, width, length);
   context.clip();
-  for (const { colour, n, p } of others)
-    for (const line of [n, p])
-      curve(paper, wayOf(line), { colour: ink(colour), width: 1.5 });
+  for (const { colour, ...other } of others)
+    for (const line of linesOf(other))
+      curve(paper, line, { colour: ink(colour), width: 1.5 });
   curve(paper, n, { colour: ink("kind-ue-border") });
   curve(paper, p, { colour: ink("kind-pr-border") });
   context.restore();

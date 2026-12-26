@@ -110,6 +110,26 @@ describe("Field and charge", () => {
   });
 });
 
+it.each(["bands", "densities", "field"] as const)(
+  "A shadow stands where its own picture has it, also of a metal behind a junction: %s",
+  (lens) => {
+    const ends = (given: Given, shadows: Given[], colour: string) =>
+      drawnLens("junction", lens, given, { shadows })
+        .lines.filter(
+          (line) => line.colour === colour && line.ways[0].length > 20,
+        )
+        .map(({ ways }) => [ways[0].at(-1)![0], ways[0].length]);
+    for (const metal of [true, false]) {
+      const [own, other] = [{ metal }, { metal: !metal }];
+      const shown = ends(own, [other], "shadow");
+      expect(shown.length).toBeGreaterThan(0);
+      expect(shown.map(([x]) => x)).toEqual(shown.map(() => 900));
+      expect(shown).toEqual(ends(own, [other, other], "shadow 2"));
+      expect(shown).toEqual(ends(other, [other], "shadow"));
+    }
+  },
+);
+
 describe("Along the channel", () => {
   const charge = ({ lines }: { lines: Line[] }) =>
     lines.find(

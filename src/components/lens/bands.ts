@@ -93,8 +93,11 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
   }));
   const scale = scaleOf(paper, view);
   const { from, to } = scale;
-  const x = now.u.map((u) => u * width);
-  const way = (W: Float64Array): Way => ({ x, y: W.map(scale.y) });
+  const wayOf = ({ u }: { u: Float64Array }) => {
+    const x = u.map((u) => u * width);
+    return (W: Float64Array): Way => ({ x, y: W.map(scale.y) });
+  };
+  const way = wayOf(now);
   const [WL, WV, WFn, WFp] = [now.WL, now.WV, now.WFn, now.WFp].map(way);
 
   const zero = now.WFn[0];
@@ -113,9 +116,9 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
     paper.context.fillStyle = ink("ring", 0.3);
     paper.context.fillRect(0, top, metal.u1 * width, sheet.area.bottom - top);
   }
-  for (const { colour, WL, WV } of others)
-    for (const W of [WL, WV])
-      curve(paper, way(W), { colour: ink(colour), width: 1.5 });
+  for (const { colour, ...other } of others)
+    for (const W of [other.WL, other.WV].map(wayOf(other)))
+      curve(paper, W, { colour: ink(colour), width: 1.5 });
 
   const { donor, acceptor } = impurityLevels(state);
   const level = (
