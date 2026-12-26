@@ -32,19 +32,6 @@
   }
 }
 
-/* Wide enough, it stands in the picture. */
-@container lens (width >= 32.5rem) {
-  .lens-per-dot {
-    position: absolute;
-    bottom: 9px;
-    left: 5px;
-    padding-inline: 0.25rem;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--card) 80%, transparent);
-    font-size: 11px;
-  }
-}
-
 /* Beside its place on the device, on the side with more room */
 .lens-read-off {
   position: absolute;
