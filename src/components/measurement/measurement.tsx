@@ -69,9 +69,9 @@ export default function Measurement() {
       <dl class="divide-y px-1 text-sm">
         <For each={quantitiesOf(app.numbers())}>
           {(quantity) => (
-            <div class="flex min-h-10 items-center justify-between gap-3 py-1.5">
+            <div class="flex min-h-10 flex-wrap items-center justify-between gap-x-3 py-1.5">
               <dt>{inLanguage(shownQuantity(app.numbers(), quantity).name)}</dt>
-              <dd>
+              <dd class="ml-auto">
                 <Computed quantity={quantity} />
               </dd>
             </div>

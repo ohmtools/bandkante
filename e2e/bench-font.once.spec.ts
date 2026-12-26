@@ -101,3 +101,22 @@ for (const [width, height] of [
     expect((await boxOf(app.device)).height).toBeGreaterThanOrEqual(94);
     expect((await boxOf(app.lens)).height).toBeGreaterThanOrEqual(94);
   });
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+])
+  test(`${size.width} × ${size.height} with a font of 24px: the measurement keeps the units of its values inside`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await openAnew(app, "#sim=crystal");
+    await app.press(app.button("Messung"));
+    const value = page
+      .getByRole("definition")
+      .getByRole("button", { name: /9,99·10¹⁵/ });
+    await expect(value).toBeVisible();
+    const { x, width } = await boxOf(value);
+    expect(x + width).toBeLessThanOrEqual(size.width);
+  });
