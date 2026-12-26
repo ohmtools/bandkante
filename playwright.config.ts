@@ -4,9 +4,7 @@ import {
   type ViewportSize,
 } from "@playwright/test";
 
-// The React version, as long as the descriptions are checked against it
-const OLD = process.env.OLD;
-const PORT = OLD ? 4402 : Number(process.env.PORT ?? 4173);
+const PORT = Number(process.env.PORT ?? 4173);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
 const PHONE: ViewportSize = { width: 390, height: 844 };
 
@@ -41,13 +39,11 @@ export default defineConfig({
   },
   // A picture is computed first, on a machine that may be busy
   expect: { timeout: 10_000 },
-  webServer: OLD
-    ? undefined
-    : {
-        command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
-        url: `http://127.0.0.1:${PORT}`,
-        reuseExistingServer: !process.env.CI,
-      },
+  webServer: {
+    command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
+    url: `http://127.0.0.1:${PORT}`,
+    reuseExistingServer: !process.env.CI,
+  },
   projects: (["chromium", "webkit"] as const).flatMap((browserName) =>
     DEVICES.map((device) => ({
       ...device,

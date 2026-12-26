@@ -219,10 +219,6 @@ test("a link that changes a setting counts with its own constants, not with the 
 });
 
 test("a link that changes a constant only counts, too", async ({ app }) => {
-  test.fail(
-    !!process.env.OLD,
-    "It opened such a link with the constants of the device.",
-  );
   await app.open("#sim=junction&c.Wg_Si=1.1");
   await expect(app.button("Konstanten geändert")).toBeVisible();
 });

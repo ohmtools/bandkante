@@ -298,7 +298,6 @@ test.describe("a phone turned sideways", () => {
 test("everything lies in a landmark, so that a screen reader can jump to it", async ({
   page,
 }) => {
-  test.fail(!!process.env.OLD, "The sources stood outside of all of them.");
   await page.setViewportSize(PHONES[0]);
   await page.goto("/");
   await expect(page.getByRole("img", { name: de.effect })).toBeVisible();

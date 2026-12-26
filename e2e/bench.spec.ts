@@ -7,11 +7,9 @@ import {
   percent,
   steps,
   surface,
-  withoutOldNoise,
 } from "./bench";
 
 test.use(WITHOUT_MOTION);
-test.beforeEach(withoutOldNoise);
 
 for (const bench of BENCHES)
   test(`${bench.sim}: every control is there once, under its name`, async ({

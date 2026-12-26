@@ -13,17 +13,6 @@ import {
 
 test.use(WITHOUT_MOTION);
 
-// The old version measured its layout in rounds, which the browsers report.
-if (process.env.OLD)
-  test.beforeEach(({ page }) =>
-    page.addInitScript(() =>
-      window.addEventListener("error", (event) => {
-        if (event.message.includes("ResizeObserver loop"))
-          event.preventDefault();
-      }),
-    ),
-  );
-
 for (const deviceScaleFactor of [1, 2, 2.625])
   test.describe(() => {
     test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor });
@@ -100,10 +89,6 @@ for (const { width, height, ...device } of [
     test(`${width} × ${height}: no text of any lens lies on another or leaves its picture`, async ({
       page,
     }) => {
-      test.fail(
-        !!process.env.OLD && [331, 600, 640].includes(height),
-        "in a low picture ① lay on the title, powers of ten on each other",
-      );
       const app = new App(page, "isMobile" in device);
       await noteWriting(page);
       const found: string[] = [];

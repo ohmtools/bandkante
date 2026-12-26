@@ -18,8 +18,6 @@ import {
   step,
 } from "./time";
 
-const OLD = !!process.env.OLD;
-
 test.beforeEach(prepare);
 
 /** The width of the depletion zone below the device, such as "w = 1,46 µm" */
@@ -184,7 +182,6 @@ test("from forward into reverse the charge has to flow off first", async ({
 test("while charge is stored, only the series resistor limits the reverse current: (U − U_j)/R_V", async ({
   app,
 }) => {
-  test.fail(OLD, "the old version left out the voltage of the junction");
   await app.open("#sim=junction&U=0.6");
   await slowMotion(app, "2M");
   await pause(app);
@@ -197,7 +194,6 @@ test("while charge is stored, only the series resistor limits the reverse curren
 test("after the storage time the depletion zone opens as the current decays", async ({
   app,
 }) => {
-  test.fail(OLD, "the old version opened it at once");
   await app.open("#sim=junction&U=0.6");
   await slowMotion(app, "500k");
   await pause(app);
@@ -216,7 +212,6 @@ test("after the storage time the depletion zone opens as the current decays", as
 test("switching on, the current rises with the bands and never beyond its end", async ({
   app,
 }) => {
-  test.fail(OLD, "the old version began with a peak while the bands stood");
   await app.open("#sim=junction&U=0");
   await slowMotion(app, "50k");
   await pause(app);

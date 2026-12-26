@@ -32,7 +32,6 @@ for (const { device, hash, pages } of VALUES) {
   test(`${device}: a formula names the page of its equation`, async ({
     app,
   }) => {
-    test.fail(!!process.env.OLD, "the old version names chapters, some wrong");
     await app.open(hash);
     for (const [name, page] of Object.entries(pages)) {
       const formula = await openFormula(app, name, "keyboard");

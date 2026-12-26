@@ -7,7 +7,6 @@ import {
   openAnew,
   steps,
   touchables,
-  withoutOldNoise,
 } from "./bench";
 
 // The font someone sets in the browser, which the media queries follow, too: only Chromium lets a test set it.
@@ -15,15 +14,14 @@ test.use({
   ...WITHOUT_MOTION,
   launchOptions: { args: ["--blink-settings=defaultFontSize=24"] },
 });
-test.beforeEach(withoutOldNoise);
 test.skip(({ browserName }) => browserName !== "chromium", "no such setting");
 
 for (const size of [
-  { width: 360, height: 740, old: false },
-  { width: 390, height: 844, old: false },
-  { width: 844, height: 390, old: false },
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
   { width: 834, height: 1194 },
-  { width: 1194, height: 834, old: false },
+  { width: 1194, height: 834 },
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
 ])
@@ -31,10 +29,6 @@ for (const size of [
     app,
     page,
   }) => {
-    test.fail(
-      !!process.env.OLD && "old" in size,
-      "the old one leaves out what has no room",
-    );
     await page.setViewportSize(size);
     for (const { sim, sources, widths, badges } of BENCHES) {
       await openAnew(app, `#sim=${sim}`);

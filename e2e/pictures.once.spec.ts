@@ -612,7 +612,6 @@ test("across the channel the Fermi level of the substrate shows in full, over th
   app,
   page,
 }) => {
-  test.fail(!!process.env.OLD, "the old version drew the grid over the curves");
   await noteWriting(page);
   await show(app, "mosfet");
   const zero = (await written(app.lens)).find(({ text }) => text === "0")!;

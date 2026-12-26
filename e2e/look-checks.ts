@@ -282,9 +282,6 @@ export async function violations(page: Page) {
     "landmark-one-main": { enabled: (await menu.count()) === 0 },
     // A tile says its caption first and shows it below its value
     "label-content-name-mismatch": { enabled: false },
-    // The card of the guide broke both
-    "scrollable-region-focusable": { enabled: !process.env.OLD },
-    "heading-order": { enabled: !process.env.OLD },
   };
   return found(page, { resultTypes: ["violations"], rules });
 }

@@ -4,15 +4,8 @@ import { expect, frames, picture, wholeOf, type App } from "./app";
 /** The junction at the start, without the thought experiment that takes the place of the device at the first visit */
 const noFirstVisit = () => localStorage.setItem("bandkante:intro", "true");
 
-/** The old version measures its layout, which WebKit reports when the chart over the time comes. */
-const quietOld = () =>
-  window.addEventListener("error", (event) => {
-    if (event.message.includes("ResizeObserver loop")) event.preventDefault();
-  });
-
 export async function prepare({ page }: { page: Page }) {
   await page.addInitScript(noFirstVisit);
-  if (process.env.OLD) await page.addInitScript(quietOld);
 }
 
 const UNITS: Record<string, number> = {

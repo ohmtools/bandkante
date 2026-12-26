@@ -256,10 +256,6 @@ test("works under the rules its server sends along", async ({
   page,
   baseURL,
 }) => {
-  test.fail(
-    !!process.env.OLD,
-    "Its build holds small fonts as data, which the new rules do not allow.",
-  );
   const configuration = readFileSync(
     path.resolve(import.meta.dirname, "../static-web-server.toml"),
     "utf8",

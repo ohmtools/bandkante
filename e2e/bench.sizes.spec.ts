@@ -9,13 +9,9 @@ import {
   steps,
   surface,
   touchables,
-  withoutOldNoise,
 } from "./bench";
 
 test.use(WITHOUT_MOTION);
-test.beforeEach(withoutOldNoise);
-
-const OLD = !!process.env.OLD;
 
 const SIZES = [
   { width: 360, height: 640 },
@@ -177,7 +173,6 @@ test("steps, pause and speed show at every usual size", async ({ app }) => {
 test("the step buttons never give way, not in the smallest window either", async ({
   app,
 }) => {
-  test.fail(OLD, "the old one moves them into the popup of the speed");
   await showsTime(app, [
     { width: 320, height: 568 },
     { width: 640, height: 300 },
@@ -203,7 +198,6 @@ test("the time controls end where the device ends, also in a row of their own", 
 test("phone held sideways: time controls stand on the bench, so a turn does not move them to the header", async ({
   app,
 }) => {
-  test.fail(OLD, "the old one puts them into the header where it has room");
   await openAt(app, PHONE_TURNED, "junction");
   expect((await boxOf(app.button("Pause"))).y).toBeGreaterThan(48);
 });
@@ -212,7 +206,6 @@ test("a low window scrolls the bench: pictures keep their least height, the sour
   app,
   page,
 }) => {
-  test.fail(OLD, "the old one shrinks and leaves out rows instead");
   for (const size of [
     { width: 360, height: 480 },
     { width: 640, height: 300 },

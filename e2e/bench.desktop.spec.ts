@@ -7,11 +7,9 @@ import {
   openAnew,
   percent,
   surface,
-  withoutOldNoise,
 } from "./bench";
 
 test.use(WITHOUT_MOTION);
-test.beforeEach(withoutOldNoise);
 
 test("a handle goes with the mouse: outwards makes the region wider, on the left, too", async ({
   app,

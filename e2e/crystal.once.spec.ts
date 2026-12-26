@@ -37,10 +37,6 @@ for (const { name, given, expected } of effects.cases)
 test("the hints about a long or a short region belong to pure diffusion, not to a voltage", async ({
   app,
 }) => {
-  test.fail(
-    !!process.env.OLD,
-    "the old version shows them with a voltage, too, against p. 95–96",
-  );
   await open(app, { light: 0.3, tau0: 1e-8, U: 10 });
   await app.effect(effectName("fieldLight"));
   const panel = await measurement(app);
@@ -62,10 +58,6 @@ test("with more acceptors than donors the card speaks of acceptors and holes", a
 test("in a p-type crystal the card says that the excess drifts against the field", async ({
   app,
 }) => {
-  test.fail(
-    !!process.env.OLD,
-    "the old text says along the field for p, too, against p. 88",
-  );
   await open(app, { ND: 0, NA: 1e16, light: 0.1, U: 10 });
   await expect(
     (await measurement(app)).getByText(/gegen die Feldrichtung lang/),

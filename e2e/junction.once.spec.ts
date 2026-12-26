@@ -191,7 +191,6 @@ for (const { rule, link, hints } of MORE_HINTS)
 test("The tunnel diode conducts in reverse, too: the bands overlap without a voltage", async ({
   app,
 }) => {
-  test.fail(!!process.env.OLD, "it had no tunnel current in reverse");
   await app.open(junction(...TUNNEL, "U=-0.1"));
   await app.effect("Zener-Effekt");
   // Slope e · 5 A/cm² / 0.1 V through the origin (notes p. 174), less the bulk resistance
@@ -201,7 +200,6 @@ test("The tunnel diode conducts in reverse, too: the bands overlap without a vol
 test("The tunnel diode has no breakdown voltage to go to: it conducts from 0 V on", async ({
   app,
 }) => {
-  test.fail(!!process.env.OLD, "it marked the breakdown of a usual diode");
   await app.open(junction(...TUNNEL, "U=0.1"));
   await expect(mark(app, MARKS.ideal)).toBeVisible();
   await expect(mark(app, MARKS.breakdown)).toHaveCount(0);
@@ -365,13 +363,11 @@ const WAVELENGTHS: {
     rule: "infrared from 760 nm on",
     link: ["material=GaAs", "ND=1e16", "U=1.5", "c.Wg_GaAs=1.6"],
     text: "λ = 775 nm, infrarot",
-    old: true,
   },
 ];
 
-for (const { rule, link, text, old } of WAVELENGTHS)
+for (const { rule, link, text } of WAVELENGTHS)
   test(`Wavelength of the glowing junction: ${rule}`, async ({ app }) => {
-    test.fail(!!process.env.OLD && !!old, "it called 760 to 780 nm visible");
     await app.open(junction(...link));
     await expect(app.button(/^λ = .*, Wellenlänge$/)).toHaveText(text);
   });

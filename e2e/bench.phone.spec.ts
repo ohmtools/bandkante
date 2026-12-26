@@ -1,16 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test, WITHOUT_MOTION } from "./app";
-import {
-  boxesOf,
-  boxOf,
-  middle,
-  percent,
-  surface,
-  withoutOldNoise,
-} from "./bench";
+import { boxesOf, boxOf, middle, percent, surface } from "./bench";
 
 test.use(WITHOUT_MOTION);
-test.beforeEach(withoutOldNoise);
 
 type Finger = { id: number; x: number; y: number };
 
@@ -210,7 +202,6 @@ test("the text of a value field is 16px, or iOS would zoom in", async ({
   app,
   page,
 }) => {
-  test.fail(!!process.env.OLD, "12px in the old one, against the design");
   await app.open();
   await app.press(app.value("Spannung"));
   await expect(

@@ -1,17 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, type App } from "./app";
 
-/** What the old version measures makes WebKit report a loop now and then; the new one has to do without. */
-export async function withoutOldNoise({ page }: { page: Page }) {
-  if (!process.env.OLD) return;
-  await page.addInitScript(() =>
-    addEventListener("error", (event) => {
-      if (event.message.startsWith("ResizeObserver loop"))
-        event.preventDefault();
-    }),
-  );
-}
-
 /** Another link in an open page only changes the hash: this loads the app anew. */
 export async function openAnew(app: App, hash: string) {
   await app.page.goto("about:blank");
