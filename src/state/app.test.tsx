@@ -156,6 +156,22 @@ describe("the address", () => {
     expect(location.hash).toBe(app.link());
   });
 
+  it.each(["#about", "#sim=solar", "#"])(
+    "says again what is shown where one is typed that says nothing: %s",
+    async (typed) => {
+      const app = open("#sim=junction&U=0.2");
+      wait(250);
+      const heard = new Promise((done) =>
+        addEventListener("hashchange", done, { once: true }),
+      );
+      location.hash = typed;
+      await heard;
+      wait(250);
+      expect(app.settings()).toMatchObject({ U: 0.2 });
+      expect(location.hash).toBe(app.link());
+    },
+  );
+
   it("stays as it was pasted, and counts at once", async () => {
     const app = open("#sim=junction&U=0.2");
     now(() => app.change({ U: 0.3 }));

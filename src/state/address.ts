@@ -13,11 +13,11 @@ const PAUSE = 250;
  */
 export function createAddress(options: {
   link: Accessor<string>;
-  /** `null` for an address that says nothing about the app */
-  onLink: (link: Link | null) => void;
+  onLink: (link: Link) => void;
 }) {
   let known = location.hash;
-  const write = debounce((link: string) => {
+  const write = debounce(() => {
+    const link = options.link();
     if (location.hash !== known || link === known) return;
     try {
       history.replaceState(history.state, "", link);
@@ -26,11 +26,12 @@ export function createAddress(options: {
       // The next change writes.
     }
   }, PAUSE);
-  createEffect(options.link, (link) => void write(link));
+  createEffect(options.link, () => void write());
   makeEventListener(window, "hashchange", () => {
     if (location.hash === known) return;
-    write.clear();
     known = location.hash;
-    options.onLink(readLink(known));
+    const link = readLink(known);
+    if (link) options.onLink(link);
+    void write();
   });
 }

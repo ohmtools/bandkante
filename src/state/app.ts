@@ -118,9 +118,7 @@ export function createApp() {
   createEffect(address, () => remember());
   createAddress({
     link: address,
-    onLink: (link) => {
-      if (!link) return;
-      const { simulation, settings, lens, changed } = link;
+    onLink: ({ simulation, settings, lens, changed }) => {
       constants.open(changed);
       parameters.open(simulation, settings);
       shown.set(simulation);
