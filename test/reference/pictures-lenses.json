@@ -554,10 +554,55 @@
             "y": 278,
             "font": "12 mono",
             "colour": "hour"
+          },
+          {
+            "text": "−4",
+            "x0": 882,
+            "x1": 896,
+            "y": 260,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−2",
+            "x0": 882,
+            "x1": 896,
+            "y": 195,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "2",
+            "x0": 889,
+            "x1": 896,
+            "y": 95,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "4",
+            "x0": 889,
+            "x1": 896,
+            "y": 60,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
           }
         ],
         "lines": [
-          { "ways": [[0, 148.5, 900, 148.5]], "colour": "grid" },
+          {
+            "ways": [
+              [0, 248.5, 900, 248.5],
+              [0, 198.5, 900, 198.5],
+              [0, 148.5, 900, 148.5],
+              [0, 98.5, 900, 98.5],
+              [0, 48.5, 900, 48.5]
+            ],
+            "colour": "grid"
+          },
           {
             "y": [
               148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148,
@@ -653,7 +698,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; one number alone gives no scale: a scale has at least two"
     },
     {
       "name": "crystal, Bands, U 5",

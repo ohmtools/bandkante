@@ -3,17 +3,24 @@ import { clean } from "~/lib/numbers";
 
 const MOST_STEPS = 4;
 
-/** Multiples of the smallest 1, 2 or 5 · 10ⁿ that leaves at most four steps, and `least` px between two lines on a `length` of px */
+/** …, 0.5, 1, 2, 5, 10, …: 1 for 0 */
+const roundStep = (i: number) =>
+  [1, 2, 5][((i % 3) + 3) % 3] * 10 ** Math.floor(i / 3);
+
+/** Multiples of the smallest 1, 2 or 5 · 10ⁿ that leaves at most four steps, and `least` px between two lines on a `length` of px; but at least two of them: one number alone is no scale. */
 export function ticks(
   from: number,
   to: number,
   { length = Infinity, least = 14 } = {},
 ): number[] {
   const span = to - from;
+  if (!(span > 0 && span < Infinity)) return [];
   const steps = clamp(length / least, 1, MOST_STEPS);
   const smallest = (span / steps) * (1 - 1e-9);
-  const power = 10 ** Math.floor(Math.log10(smallest));
-  const step = [1, 2, 5, 10].find((one) => one * power >= smallest)! * power;
+  let i = 3 * Math.floor(Math.log10(smallest));
+  while (roundStep(i) < smallest) i++;
+  while (multiples(from, to, roundStep(i)).length < 2) i--;
+  const step = roundStep(i);
   return multiples(from, to, step).map((at) => clean(at * step));
 }
 

@@ -205,11 +205,47 @@
             "y": 188,
             "font": "12 mono",
             "colour": "hour"
+          },
+          {
+            "text": "−4",
+            "x0": 340,
+            "x1": 354,
+            "y": 178.7,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "−2",
+            "x0": 340,
+            "x1": 354,
+            "y": 131.9,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "2",
+            "x0": 347,
+            "x1": 354,
+            "y": 68.1,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
+          },
+          {
+            "text": "4",
+            "x0": 347,
+            "x1": 354,
+            "y": 51.3,
+            "font": "12 mono",
+            "colour": "hour",
+            "halo": "card 85 %"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; one number alone gives no scale: a scale has at least two"
     },
     {
       "name": "crystal, Bands, U 5",

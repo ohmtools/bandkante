@@ -28,6 +28,17 @@ describe("ticks", () => {
     expect(ticks(0, 1, { length: 10, least: 14 })).toHaveLength(2);
   });
 
+  test("are never one number alone: it would give no scale", () => {
+    expect(ticks(-4.8, 4.7)).toEqual([-4, -2, 0, 2, 4]);
+    expect(ticks(0.6, 1.4, { length: 10 })).toEqual([0.6, 0.8, 1, 1.2, 1.4]);
+    for (let i = 0; i < 2000; i++) {
+      const [from, span] = [Math.sin(i) * 10, 10 ** (3 * Math.cos(i * i))];
+      const { length } = ticks(from, from + span, { length: 1 + (i % 100) });
+      expect(length, `${from}, ${span}`).toBeGreaterThan(1);
+      expect(length).toBeLessThan(8);
+    }
+  });
+
   test("decades double their step where the lines would be too close", () => {
     expect(decades(-1, 1, 1)).toEqual([-1, 0, 1]);
     expect(decades(0, 8, 2)).toEqual([0, 2, 4, 6, 8]);
