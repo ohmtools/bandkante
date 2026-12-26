@@ -84,7 +84,6 @@ for (const [width, height] of [
     app,
     page,
   }) => {
-    test.fail(width < 568, "“Weiter” lies beyond the card and the screen");
     await page.setViewportSize({ width, height });
     await openAnew(app, "#sim=junction");
     const card = guide(app);

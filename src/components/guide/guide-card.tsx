@@ -39,7 +39,7 @@ export default function GuideCard() {
       <h2 id={heading} class="sr-only">
         {text("guide")}
       </h2>
-      <div class="flex items-center gap-1">
+      <div class="flex flex-wrap items-center justify-end gap-1">
         <Show
           when={isShort()}
           fallback={
