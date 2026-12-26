@@ -54,7 +54,7 @@ export function Device() {
   const thought = createMemo(() => {
     const [state, seconds] = [app.moment(), app.thought()];
     return state.simulation === "junction" && seconds !== null
-      ? { state, seconds }
+      ? { state, seconds, time: app.clock.particles() }
       : null;
   });
   const label = () => `${text("effect")}: ${title()}`;

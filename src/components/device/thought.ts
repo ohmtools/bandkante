@@ -9,10 +9,14 @@ import { drawParticles } from "./particles";
 /** Two crystals come together, and between them the depletion zone grows. */
 export function drawThought(
   paper: Paper,
-  { state, seconds }: { state: JunctionState; seconds: number },
+  {
+    state,
+    seconds,
+    time,
+  }: { state: JunctionState; seconds: number; time: number },
 ) {
   const { context, width, height, ink } = paper;
-  const { gap, zone, carriers, flashes } = thoughtAt(seconds, state);
+  const { gap, zone, carriers, flashes } = thoughtAt(seconds, state, time);
   const end = (JUNCTION - gap / 2) * width;
   const start = (JUNCTION + gap / 2) * width;
   const [from, to] = [zone.u0 * width, zone.u1 * width];

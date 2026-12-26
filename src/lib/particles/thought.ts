@@ -29,8 +29,12 @@ const WIDEST_GAP = 0.16;
 const IN_EACH = 13;
 const LEAST_PAIRS = 3;
 
-/** What is there after so many seconds, on the way to the junction of `state` */
-export function thoughtAt(seconds: number, state: JunctionState): Thought {
+/** What is there after so many seconds, on the way to the junction of `state`; `time` is that of its particles. */
+export function thoughtAt(
+  seconds: number,
+  state: JunctionState,
+  time: number,
+): Thought {
   const share = clamp(seconds / THOUGHT);
   const gap = WIDEST_GAP * (1 - clamp(share / MEETING)) ** 3;
   const growth = clamp((share - MEETING) / (GROWN - MEETING));
@@ -69,7 +73,7 @@ export function thoughtAt(seconds: number, state: JunctionState): Thought {
     count: pairs,
   }));
   const at = (groups: readonly Group[]) =>
-    carriersIn(crowdFrom(groups), seconds - THOUGHT, regions);
+    carriersIn(crowdFrom(groups), time, regions);
 
   const run = growth * HASTE;
   const downwards = (group: Group) => at([group]).toSorted((a, b) => a.v - b.v);

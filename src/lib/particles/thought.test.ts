@@ -19,16 +19,18 @@ const numberOf = (
 ) => carriers.filter((carrier) => carrier.kind === kind).length;
 
 describe.each([
-  {},
-  { NA: 1e14, ND: 1e18 },
-  { U: -20 },
-  { metal: false, NA: 1e18, ND: 1e15, U: -100 },
-])("two crystals meet and become the junction %o", (given) => {
+  [{}, 0],
+  [{}, 7.3],
+  [{ NA: 1e14, ND: 1e18 }, 0],
+  [{ U: -20 }, 20],
+  [{ metal: false, NA: 1e18, ND: 1e15, U: -100 }, 3],
+])("two crystals become the junction %o after %d s", (given, began) => {
   const state = stateWith(given);
   const { regions } = placesOf(state);
-  const frames = Array.from({ length: 361 }, (_, i) =>
-    thoughtAt((i * THOUGHT) / 360, state),
-  );
+  const frames = Array.from({ length: 361 }, (_, i) => {
+    const seconds = (i * THOUGHT) / 360;
+    return thoughtAt(seconds, state, began + seconds);
+  });
 
   it("they begin apart, with as many electrons as holes", () => {
     const first = frames[0];
@@ -85,7 +87,7 @@ describe.each([
 
   it("nobody who remains stands in the zone, and all stand where the device has them", () => {
     const { carriers } = frames.at(-1)!;
-    const fresh = carriersIn(crowdOf(state), 0, regions);
+    const fresh = carriersIn(crowdOf(state), began + THOUGHT, regions);
     const common = carriers.filter((carrier) =>
       fresh.some((other) => distance(carrier, other) < 1e-6),
     );
