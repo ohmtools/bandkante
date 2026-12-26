@@ -219,6 +219,25 @@ it.each(SLIDERS)(
   },
 );
 
+it("the highest voltage is taken as the range names it and as the field shows it", () => {
+  const settings = settingsOf("junction", { material: "GaAs" });
+  for (let Wg = 1.21; Wg <= 4; Wg += 0.01) {
+    const slider = [
+      "junction",
+      "U",
+      settings,
+      constantsWith({ Wg_GaAs: Wg }),
+    ] as const;
+    const { max } = scaleOf(...slider);
+    const named = writtenRange(...slider).max.replace(" V", "");
+    for (const text of [named, toTypeOver(max)]) {
+      const read = readParameter(text, ...slider);
+      expect(read, text).toHaveProperty("value");
+      expectClose((read as { value: number }).value, max, 5.01e-3);
+    }
+  }
+});
+
 it("two values are the same within a rounding", () => {
   expect(isSameValue(0.1 + 0.2, 0.3)).toBe(true);
   expect(isSameValue(0, 1e-13)).toBe(false);

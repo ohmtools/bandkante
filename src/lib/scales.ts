@@ -210,12 +210,15 @@ export function readParameter(
     constants,
   );
   if (none && value === 0) return { value };
-  // An end typed as its field shows it, with four digits, is that end.
-  const asShown = (end: number) =>
-    clean(Number((end / factor).toPrecision(4)) * factor);
+  // An end typed as the range names it, with three digits, or as the field shows it, with four, is that end.
+  const ends = [3, 4].flatMap((digits) =>
+    [min, max].map((end) =>
+      clean(Number((end / factor).toPrecision(digits)) * factor),
+    ),
+  );
   const room = HAIR * Math.max(Math.abs(min), Math.abs(max));
-  return value >= Math.min(min, asShown(min)) - room &&
-    value <= Math.max(max, asShown(max)) + room
+  return value >= Math.min(min, ...ends) - room &&
+    value <= Math.max(max, ...ends) + room
     ? { value: clamp(value, min, max) }
     : { error: "outOfRange" };
 }
