@@ -167,12 +167,12 @@ export function createApp() {
       /** Its key, if one is set */
       present: createMemo(() => presetOf(simulation(), settings())),
       apply: (key: string) =>
-        parameters.change(
+        parameters.replace(
           settingsWith(simulation(), PRESETS[simulation()][key].set),
         ),
     },
     /** Constants, lens, chart and shadows stay. */
-    reset: () => parameters.change(INITIAL[simulation()]),
+    reset: () => parameters.replace(INITIAL[simulation()]),
     panels,
     guide: createGuide({
       simulation,

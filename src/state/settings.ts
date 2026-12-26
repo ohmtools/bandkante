@@ -10,7 +10,7 @@ import {
 import { between } from "~/lib/between";
 import type { Constants } from "~/lib/constants";
 import type { Limit } from "~/lib/device";
-import { allowed, changeByHand } from "~/lib/limits";
+import { allowed, changeByHand, limitOf } from "~/lib/limits";
 import { easeInOut, wantsLessMotion } from "~/lib/ohmtools/motion";
 import { toast } from "~/lib/ohmtools/toasts";
 import { hasSameValues, type Patch, type Settings } from "~/lib/parameters";
@@ -36,6 +36,8 @@ export interface SettingsState {
   ofAll: () => OfEach<Settings>;
   /** By hand: as far as the limits allow, and says so */
   change: (patch: Patch) => void;
+  /** From a preset or the reset: as from a link, and says what forbids it */
+  replace: (settings: Settings) => void;
   /** From a link or a shadow */
   open: (simulation: Simulation, settings: Settings) => void;
   /** As a step of the guide does; `before` holds for a moment first */
@@ -111,6 +113,12 @@ export function createSettings(options: {
       );
       if (limit) sayLimit(limit);
       open(simulation(), next);
+    },
+    replace: (settings) => {
+      stop();
+      const limit = limitOf(simulation(), settings, constants());
+      if (limit) sayLimit(limit);
+      open(simulation(), settings);
     },
     open: (simulation, settings) => {
       stop();

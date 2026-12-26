@@ -3,10 +3,13 @@ import { page } from "vitest/browser";
 
 import { type Constants, DEFAULTS } from "~/lib/constants";
 import { toast } from "~/lib/ohmtools/toasts";
-import { INITIAL } from "~/lib/parameters";
+import { INITIAL, type Patch, settingsWith } from "~/lib/parameters";
+import { PRESETS } from "~/lib/presets";
 import { scaleOf } from "~/lib/scales";
+import type { SettingsOf } from "~/lib/settings";
 
 import { text } from "./language";
+import type { AppState } from "./app";
 import { appsByHand, now, wait } from "./testing";
 
 vi.mock(import("~/lib/ohmtools/toasts"), { spy: true });
@@ -78,6 +81,28 @@ describe("the settings", () => {
     expect(app.constants.changed()).toEqual({ Wg_Si: 1.1 });
     expect([app.lens(), app.chart()]).toEqual(["field", "caps"]);
     expect(app.shadows.list()).toHaveLength(1);
+  });
+});
+
+describe("where a changed constant forbids their voltages", () => {
+  it.each<[string, (app: AppState) => void, Patch]>([
+    ["the reset", (app) => app.reset(), {}],
+    ["a preset", (app) => app.presets.apply("short"), PRESETS.mosfet.short.set],
+  ])("%s sets all else, and says so", (_, act, set) => {
+    const app = open("#sim=mosfet&T=400&NA=1e15&L=1e-2&UGS=0&c.EoxBD=1.5e6");
+    const wanted = settingsWith("mosfet", set) as SettingsOf["mosfet"];
+    const { UGS, UDS, ...others } = wanted;
+    now(() => act(app));
+    expect(app.settings()).toMatchObject(others);
+    const given = app.settings() as SettingsOf["mosfet"];
+    expect(given.UGS).toBeLessThan(UGS);
+    expect(given.UDS).toBeLessThan(UDS);
+    expect(toast).toHaveBeenCalledExactlyOnceWith(
+      text("limitReached"),
+      expect.objectContaining({ description: text("limitReasons.oxide") }),
+    );
+    now(() => app.constants.reset());
+    expect(app.settings()).toEqual(wanted);
   });
 });
 
