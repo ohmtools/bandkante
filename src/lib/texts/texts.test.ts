@@ -173,6 +173,22 @@ describe("the effects", () => {
     expect(mirrored!.en).toMatch(/positive.*U_th falls.*negative.*raises U_th/);
   });
 
+  it("name the slope below the threshold with the settings it holds for", () => {
+    const slopeAt = (given: object) => {
+      const { state } = shownAt("mosfet", { UGS: 0, ...given });
+      return 1000 * (state as { swing: number }).swing;
+    };
+    for (const NA of [1e16, 1e17, 1e18])
+      expect(Math.abs(slopeAt({ NA, dox: 1e-7 }) - 80)).toBeLessThan(8);
+    expect(slopeAt({ T: 400, dox: 1e-7 })).toBeGreaterThan(95);
+    expect(slopeAt({ NA: 1e18, dox: 2e-6 })).toBeGreaterThan(95);
+    const { text, mirrored } = EFFECTS.mosfet.cutoff;
+    for (const { de, en } of [text, mirrored!]) {
+      expect(de).toContain("bei 300 K und dünnem Oxid etwa eine Dekade je 80");
+      expect(en).toMatch(/at 300 K with a thin oxide about one decade per 80/);
+    }
+  });
+
   it("have a reference if they have a number", () => {
     for (const simulation of SIMULATIONS)
       for (const [key, effect] of Object.entries(EFFECTS[simulation]))
