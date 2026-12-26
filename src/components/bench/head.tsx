@@ -88,7 +88,7 @@ function Light() {
           aria-label={`${text("light")}, ${text("photonEnergy")}`}
         >
           <Lamp />
-          <span class="contents @max-[8.5rem]:hidden">
+          <span class="flex items-center gap-1 @max-[8.5rem]:hidden">
             {text("light")}
             <ChevronDown class="text-muted-foreground" />
           </span>

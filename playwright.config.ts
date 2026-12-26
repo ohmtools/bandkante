@@ -18,7 +18,7 @@ const DEVICES: PlaywrightTestProject[] = [
   },
   {
     name: "phone",
-    use: { viewport: PHONE, isMobile: true, hasTouch: true },
+    use: { viewport: PHONE, hasTouch: true },
     testIgnore: "**/*.{once,desktop,sizes}.spec.ts",
   },
   { name: "sizes", testMatch: "**/*.sizes.spec.ts" },
@@ -51,14 +51,16 @@ export default defineConfig({
       testMatch: "**/*.once.spec.ts",
     },
     ...(["chromium", "webkit", "firefox"] as const).flatMap((browserName) =>
-      DEVICES
-        // Playwright has no phone with Firefox.
-        .filter(({ name }) => browserName !== "firefox" || name !== "phone")
-        .map((device) => ({
-          ...device,
-          name: `${browserName}-${device.name}`,
-          use: { browserName, ...device.use },
-        })),
+      DEVICES.map((device) => ({
+        ...device,
+        name: `${browserName}-${device.name}`,
+        use: {
+          browserName,
+          ...device.use,
+          // In Firefox it leaves out the pointer events of a mouse and hangs when turned.
+          isMobile: device.name === "phone" && browserName !== "firefox",
+        },
+      })),
     ),
   ],
 });

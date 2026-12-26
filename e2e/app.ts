@@ -176,7 +176,7 @@ export const test = base.extend<{
   expectedErrors: RegExp;
   failOnErrors: void;
 }>({
-  app: async ({ page, isMobile }, provide) => provide(new App(page, isMobile)),
+  app: async ({ page, hasTouch }, provide) => provide(new App(page, hasTouch)),
   // WebKit does not know this part of the viewport yet
   expectedErrors: [/interactive-widget/, { option: true }],
   failOnErrors: [
