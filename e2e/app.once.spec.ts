@@ -388,3 +388,20 @@ test("no edge of a sheet runs through the slider of a source", async ({
   });
   expect(mayBreak).toBe(false);
 });
+
+test("printed from a wide window, the step of the open guide is on the sheets, too", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=mosfet");
+  await app.button("Anleitung").click();
+  const title = page.getByRole("heading", { name: "Aufbau", exact: true });
+  await expect(title).toBeVisible();
+  const before = await title.elementHandle();
+  const sheets = await page.pdf({ format: "A4", outline: true, tagged: true });
+  const headings = sheets.toString("latin1").match(/\/Title \([^)]+\)/g);
+  expect(headings).toContain("/Title (Aufbau)");
+  // Afterwards it is as before, not made anew.
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  expect(await before!.evaluate((title) => title.isConnected)).toBe(true);
+});
