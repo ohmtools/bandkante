@@ -39,7 +39,7 @@ All it takes is [Bun](https://bun.com) 1.5 or later.
 
 ```bash
 bun install
-bunx playwright install chromium webkit   # once, for the tests
+bunx playwright install chromium webkit firefox   # once, for the tests
 bun dev                # development server, http://localhost:3000
 bun lint && bun fmt    # check the rules, format
 bun run test           # Vitest

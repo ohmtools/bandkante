@@ -41,7 +41,7 @@ Gebraucht wird nur [Bun](https://bun.com) ab 1.5.
 
 ```bash
 bun install
-bunx playwright install chromium webkit   # einmalig, für die Tests
+bunx playwright install chromium webkit firefox   # einmalig, für die Tests
 bun dev                # Entwicklungsserver, http://localhost:3000
 bun lint && bun fmt    # Regeln prüfen, formatieren
 bun run test           # Vitest
