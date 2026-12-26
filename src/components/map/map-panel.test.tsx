@@ -91,11 +91,12 @@ test("the last map has a veil while the next one is late", async () => {
 
 test("each simulation keeps its choice of axes", async () => {
   const app = shown("#sim=mosfet");
-  const axes = page.getByRole("button", { name: "Achsen" });
+  const axes = page.getByRole("button", { name: /^Achsen: / });
   await expect.element(axes).toHaveTextContent("UDS über UGS");
   await axes.click();
   await page.getByRole("menuitemradio", { name: "T über UGS" }).click();
   await expect.element(axes).toHaveTextContent("T über UGS");
+  await expect.element(axes).toHaveAccessibleName("Achsen: T über UGS");
   await expect
     .element(point())
     .toHaveAttribute("aria-valuetext", expect.stringMatching(/300 K$/));

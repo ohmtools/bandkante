@@ -54,16 +54,16 @@ test("the map shows where the device is, moves it and stays", async ({
   await expect(cells).toHaveAccessibleName(/Ideale Diode\.$/);
 
   const before = await picture(cells);
-  await app.pick("Achsen", "NA über U");
+  await app.pick(/^Achsen: /, "NA über U");
   await changesFrom(cells, before);
-  await expect(app.button("Achsen")).toHaveText("NA über U");
+  await expect(app.button(/^Achsen: /)).toHaveText("NA über U");
 
   await app.closePanel("Landkarte der Effekte");
   await app.effect("Ideale Diode");
   await expect(app.value("Spannung")).not.toHaveText("0 V");
   // The choice of the axes is kept
   await app.openPanel("Landkarte der Effekte");
-  await expect(app.button("Achsen")).toHaveText("NA über U");
+  await expect(app.button(/^Achsen: /)).toHaveText("NA über U");
 });
 
 test("a press on the map puts the device there", async ({ app }) => {

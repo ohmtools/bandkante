@@ -164,7 +164,7 @@ test("the axes of the map, each pair by the letters of its quantities", async ({
 }) => {
   await app.open();
   await app.openPanel("Landkarte der Effekte");
-  expect(await entriesOf(app, app.button("Achsen"))).toEqual([
+  expect(await entriesOf(app, app.button(/^Achsen: /))).toEqual([
     "ND über U",
     "NA über U",
     "T über U",

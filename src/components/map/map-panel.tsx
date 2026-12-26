@@ -4,6 +4,7 @@ import { Choice } from "~/components/measurement/choice";
 import { EffectCard } from "~/components/measurement/effect-card";
 import { axesOf, PAIRS } from "~/lib/map/axes";
 import type { Simulation } from "~/lib/settings";
+import { withoutSubscripts } from "~/lib/subscripts";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
@@ -40,7 +41,7 @@ export default function MapPanel() {
         </span>
         <Choice
           title={text("mapAxesTitle")}
-          name={text("mapAxesTitle")}
+          name={`${text("mapAxesTitle")}: ${withoutSubscripts(options()[Number(pair())].text)}`}
           options={options()}
           value={pair()}
           onValueChange={(pair) =>

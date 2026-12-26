@@ -141,7 +141,7 @@ test("the map of effects starts with the donors over T and knows eight pairs", a
 }) => {
   await open(app);
   const map = await app.openPanel("Landkarte der Effekte");
-  const axes = map.getByRole("button", { name: "Achsen" });
+  const axes = map.getByRole("button", { name: /^Achsen: / });
   await expect(axes).toHaveText("ND über T");
   await app.press(axes);
   await expect(app.entry(/./)).toHaveText([
