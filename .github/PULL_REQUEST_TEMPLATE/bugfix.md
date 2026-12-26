@@ -10,6 +10,12 @@ Funde und offene Punkte: #ISSUE
 - Test: `datei`, Name (kein Test möglich: warum)
 - Geprüft: Browser, Größen und Sprachen, wenn die Änderung sichtbar ist
 
+## Nach Vorschlag entschieden
+
+<!-- Brauchte eine Entscheidung: bitte vor dem Merge prüfen. -->
+
+- **Kurztitel**: was entschieden wurde und warum, Commit, Test
+
 ## Getestet, noch nicht behoben
 
 <!-- Die Tests sind als erwarteter Fehlschlag markiert. -->
