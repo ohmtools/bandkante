@@ -38,7 +38,7 @@ export function Shadows() {
           <span class="hidden @[31rem]/picker:inline">{text("shadow")}</span>
         </TooltipTrigger>
         <TooltipContent>
-          {text(shadows.refusal() ?? "shadowTip")}
+          {shadows.refusal() ?? text("shadowTip")}
         </TooltipContent>
       </Tooltip>
       <PopupPopover

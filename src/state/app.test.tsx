@@ -313,7 +313,7 @@ describe("shadows", () => {
     now(() => app.constants.set("Wg_Si", 1.1));
     now(() => app.shadows.freeze());
     const [shadow] = app.shadows.list();
-    expect(app.shadows.refusal()).toBe("shadowExists");
+    expect(app.shadows.refusal()).toBe(text("shadowExists"));
     now(() => app.shadows.freeze());
     expect(app.shadows.list()).toHaveLength(1);
     now(() => app.constants.reset());

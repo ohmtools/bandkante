@@ -27,6 +27,19 @@ test("greyed out it still takes a press, and says why", async () => {
   );
 });
 
+test("with six the tooltip says how many there can be, as the message does", async () => {
+  const app = renderInApp("", () => <Shadows />);
+  for (const U of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) {
+    now(() => app.change({ U }));
+    now(app.shadows.freeze);
+  }
+  now(() => app.change({ U: 0 }));
+  await userEvent.hover(button("Schatten"));
+  await expect
+    .element(page.getByRole("tooltip"))
+    .toHaveTextContent("Höchstens 6 Schatten. Lösche zuerst einen alten.");
+});
+
 test("the list stays open, with the focus, while one deletes and recolours", async () => {
   const app = renderInApp("", () => <Shadows />);
   now(app.shadows.freeze);

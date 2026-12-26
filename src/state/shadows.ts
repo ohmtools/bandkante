@@ -56,7 +56,10 @@ export function createShadows(options: {
     params: settings.settings(),
     constants: constants.changed(),
   });
-  const refusal = createMemo(() => refusalOf(list(), now()));
+  const refusal = createMemo(() => {
+    const reason = refusalOf(list(), now());
+    return reason && text(reason, { n: String(MOST_SHADOWS) });
+  });
 
   return {
     /** Of the simulation shown */
@@ -67,14 +70,11 @@ export function createShadows(options: {
         state: stateOf(simulation(), shadow),
       })),
     ),
-    /** Why the present setting cannot be frozen, as the key of its text */
+    /** Why the present setting cannot be frozen */
     refusal,
     freeze: () => {
       const reason = refusal();
-      if (reason)
-        return void toast(text(reason, { n: String(MOST_SHADOWS) }), {
-          id: "shadow",
-        });
+      if (reason) return void toast(reason, { id: "shadow" });
       const id = crypto.randomUUID();
       store([...list(), { id, ...now(), color: freeColour(list()) }]);
     },
