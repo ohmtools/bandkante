@@ -290,6 +290,19 @@
         "de": "Die Drift zieht das Überschussprofil gegen die Feldrichtung lang und staucht es in Feldrichtung.",
         "en": "Drift stretches the excess profile against the field and compresses it along the field."
       }
+    },
+    "fieldLightHeld": {
+      "id": "K2.10",
+      "kind": "case",
+      "how": "beyond",
+      "title": {
+        "de": "Feld plus Licht",
+        "en": "Field plus light"
+      },
+      "text": {
+        "de": "Es gibt fast gleich viele Elektronen und Löcher. Sie ziehen in entgegengesetzte Richtungen und halten einander fest: Das Überschussprofil driftet kaum.",
+        "en": "There are almost as many electrons as holes. They pull in opposite directions and hold each other: the excess profile hardly drifts."
+      }
     }
   },
   "junction": {

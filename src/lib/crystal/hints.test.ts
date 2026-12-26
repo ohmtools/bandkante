@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 
+import { effectIn } from "~/lib/effect";
 import type { SettingsOf } from "~/lib/settings";
+import { EFFECTS, textOf } from "~/lib/texts/effects";
 import { reference } from "../../../test/reference";
 
 import { hints, hintsOnCard, limits, marks } from "./hints";
@@ -155,4 +157,19 @@ test("the card shows what is special first", () => {
   expect(hintsOnCard(solved({ T: 50 }))).toEqual(["scattering", "fermiEdge"]);
   expect(hintsOnCard(solved())).toEqual(["minorities", "ptc"]);
   expect(hintsOnCard(solved({ material: "SiO2", U: 5 }))).toEqual([]);
+});
+
+test("the card does not say that a field drags an excess that stays where it is", () => {
+  const state = solved({ ND: 0, NA: 0, U: 2, light: 0.5 });
+  const { length } = state.settings;
+  const [left, right] = [0.3, 0.7].map((x) => state.excess(x * length));
+  expect(left / right).toBeCloseTo(1, 3);
+  const { en } = textOf(EFFECTS.crystal[effectIn(state)], state.settings);
+  expect(en).not.toContain("Drift stretches the excess");
+
+  const doped = solved({ U: 2, light: 0.01 });
+  expect(
+    doped.excess(0.7 * length) / doped.excess(0.3 * length),
+  ).not.toBeCloseTo(1, 1);
+  expect(effectIn(doped)).toBe("fieldLight");
 });
