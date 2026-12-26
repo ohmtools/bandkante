@@ -1,11 +1,13 @@
-import { excessAlong, excessAtEdge, exponentAt } from "~/lib/physics";
+import {
+  excessAlong,
+  excessAtEdge,
+  exponentAt,
+  LEAST_BARRIER,
+} from "~/lib/physics";
 import type { ChargeBlock, Layered, Profile, Region } from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
 import type { Part, Transistor } from "./transistor";
-
-/** As in the widths of the zones */
-const LEAST_BARRIER = 1e-3;
 
 /** The logarithm of a density that may be too small for a number */
 const ln = (density: number) => Math.log(Math.max(density, Number.MIN_VALUE));

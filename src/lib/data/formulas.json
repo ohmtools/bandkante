@@ -104,6 +104,14 @@
       "tex": "U_D = \\Phi_B-\\frac{W_L-W_F}{q}",
       "filled": "U_D = <PhiB> - <UT> \\cdot \\ln\\frac{<NLT>}{<nn0>}"
     },
+    "UDsMin": {
+      "result": "UD",
+      "pages": "176",
+      "how": "derived",
+      "legend": ["PhiB", "UT", "NLT", "nn0"],
+      "tex": "U_D = \\max\\left(\\Phi_B-\\frac{W_L-W_F}{q},\\ 1\\,\\mathrm{mV}\\right)",
+      "filled": "\\begin{aligned}U_D &= \\max\\Bigl(<PhiB> \\\\ &\\quad - <UT> \\cdot \\ln\\frac{<NLT>}{<nn0>}, \\\\ &\\quad 1\\,\\mathrm{mV}\\Bigr)\\end{aligned}"
+    },
     "barrier": {
       "result": "barrier",
       "pages": "122",

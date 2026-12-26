@@ -11,6 +11,7 @@ import {
   written,
 } from "~/lib/numbers";
 import type { Values } from "~/lib/parameters";
+import { LEAST_BARRIER } from "~/lib/physics";
 import { QUANTITIES, type Quantity } from "~/lib/quantities";
 import type { Material } from "~/lib/settings";
 
@@ -152,14 +153,15 @@ function formulaInCrystal(
 }
 
 function formulaInJunction(
-  { settings: { metal }, isAtContact }: StateOf["junction"],
+  { settings: { metal }, values, isAtContact }: StateOf["junction"],
   quantity: Quantity,
 ): FormulaKey | undefined {
   switch (quantity) {
     case "j":
       return metal ? "jS" : "j";
     case "UD":
-      return metal ? "UDs" : "UD";
+      if (!metal) return "UD";
+      return values.UD === LEAST_BARRIER ? "UDsMin" : "UDs";
     case "w":
       if (metal) return isAtContact ? "wReachS" : "wS";
       return isAtContact ? "wReach" : "w";

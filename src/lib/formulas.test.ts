@@ -179,7 +179,8 @@ describe("which formula a value has, and that it gives the value", () => {
     const chosen = inSettings.flatMap(({ expected }) =>
       Object.values(expected.formulas),
     );
-    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual([]);
+    // Its barrier is lower than any of the reference: it has a test of its own.
+    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual(["UDsMin"]);
   });
 
   it("the emitter's parts are not its current where the bulk carries most of it", () => {
@@ -334,4 +335,12 @@ describe("the transconductance around the threshold", () => {
 
 it("the default constants are those of the register", () => {
   expect(stateOf("crystal", {}).constants).toEqual(DEFAULTS);
+});
+
+it("the built-in voltage of a metal contact is what its formula gives with a low barrier, too", () => {
+  const from = { metal: true, ND: 2e15, T: 440 };
+  const state = stateOf("junction", from, { PhiB_Si: 0.3 });
+  const { key, filled } = explanationOf(state, "UD")!;
+  expect(key).toBe("UDsMin");
+  expectClose(evaluate(filled), shownValue(state, "UD"), 0.02);
 });

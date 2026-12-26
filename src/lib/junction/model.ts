@@ -10,6 +10,7 @@ import {
   effectiveLength,
   excessAtEdge,
   injection,
+  LEAST_BARRIER,
   lifetime,
   majorities,
   type MaterialAt,
@@ -96,7 +97,6 @@ export interface Point {
   j: number;
 }
 
-const LEAST_BARRIER = 1e-3;
 /** Of each region as much stays neutral, at least. */
 const LEAST_NEUTRAL = 0.01;
 /** Without any carrier to multiply the avalanche starts from this, A/cm². */

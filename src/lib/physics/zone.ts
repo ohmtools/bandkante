@@ -18,7 +18,8 @@ export interface Side {
   room: number;
 }
 
-const LEAST_BARRIER = 1e-3;
+/** What is left of the barrier at any voltage, V */
+export const LEAST_BARRIER = 1e-3;
 
 export const builtInVoltage = (m: MaterialAt, NA: number, ND: number) =>
   m.UT *
