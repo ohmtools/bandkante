@@ -120,7 +120,7 @@ const CASES: Case[] = [
     id: "K3.12",
     pages: "S. 140, 179",
     text: "In Sperr ist der Photostrom proportional zum Licht",
-    hints: ["Generationsstrom", "Sperrschichtkapazität"],
+    hints: ["Sperrschichtkapazität", "Asymmetrischer Übergang"],
   },
   {
     title: "Solarzelle",
