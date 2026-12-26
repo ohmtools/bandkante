@@ -121,9 +121,15 @@ describe("logarithmic axes", () => {
       expect(chart("output", { UDS }, true).y.from).toBeGreaterThan(1e-9);
   });
 
-  it("have no transfer characteristic at U_DS = 0", () => {
-    const { curves } = chart("transfer", { UDS: 0 }, true);
+  it("have no transfer characteristic at U_DS = 0, but numbers that a transistor could carry", () => {
+    const { curves, y } = chart("transfer", { UDS: 0 }, true);
     expect(finite(curves[0]).every(([, current]) => current === 0)).toBe(true);
+    expect(y).toMatchObject({ from: 1e-12, to: 1e-3 });
+    expect(chart("transfer", { UDS: 0 }).y).toMatchObject({
+      from: 0,
+      to: 1e-3,
+    });
+    expect(chart("transfer", { UDS: 0.01 }, true).y.to).toBeUndefined();
   });
 });
 

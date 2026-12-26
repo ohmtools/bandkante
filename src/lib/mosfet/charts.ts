@@ -113,12 +113,19 @@ function output(state: MosfetState, options: Options): Chart {
   };
 }
 
+/** Without a voltage from source to drain nothing flows at any gate voltage: such an axis needs ends of its own, A/µm. */
+const NO_CURRENT = { from: 1e-12, to: 1e-3 };
+
 function transfer(state: MosfetState, options: Options): Chart {
   const { settings, values } = state;
   const { Uth, UT, Ich, ID, gm } = values;
   const shown = options.log ? Math.abs : (current: number) => current;
   const x = voltages(settings.UGS, [-3, 3, 91]);
   const states = x.map((UGS) => at(state, { UGS })?.values);
+  const { from, to } = NO_CURRENT;
+  const ends = states.some((values) => values?.ID)
+    ? {}
+    : { from: options.log ? from : 0, to };
   const curves: Curve[] = [
     {
       name: "I_D",
@@ -143,7 +150,7 @@ function transfer(state: MosfetState, options: Options): Chart {
       to: 3,
       ticks: [-3, -1, 0, 1, 3].map((at) => ({ at, text: trimmed(at) })),
     },
-    y: currentAxis(state, options),
+    y: { ...currentAxis(state, options), ...ends },
     curves: options.log ? curves.slice(0, 1) : curves,
     point: { x: settings.UGS, y: shown(ID) },
     guides: [],
