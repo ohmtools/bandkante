@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { App, expect, frames, test, WITHOUT_MOTION } from "./app";
 import { written } from "./app-parts";
 import { openAnew } from "./bench";
+import { misplaced, settled } from "./look-checks";
 
 test.use(WITHOUT_MOTION);
 
@@ -135,3 +136,39 @@ test("the header of a window made narrower and wider is that of one just opened"
     await expect.poll(header, `${width} px`).toEqual(fresh.get(width));
   }
 });
+
+for (const [name, least] of [
+  ["Messung", 280],
+  ["Landkarte der Effekte", 300],
+  ["Anleitung", 280],
+] as const)
+  test(`“${name}” drawn as narrow as it goes holds all it shows, without scrolling sideways`, async ({
+    page,
+  }) => {
+    const app = new App(page, false);
+    await resize(page, [1440, 900]);
+    await app.open("#sim=mosfet");
+    // The chart with the longest head: its name, linear and log
+    await app.pick(/^Diagramm wählen: /, "Übertragungskennlinie");
+    if (!(await app.panel(name).isVisible())) await app.openPanel(name);
+    const separator = app
+      .panel(name)
+      .getByRole("separator", { name: /^Breite/ });
+    await separator.press("Home");
+    await settled(page);
+    const { width } = (await app.panel(name).boundingBox())!;
+    expect(Math.round(width)).toBeLessThanOrEqual(least);
+    expect(await misplaced(page)).toEqual([]);
+    const across = await app
+      .panel(name)
+      .evaluate((panel) =>
+        [panel, ...panel.querySelectorAll("*")]
+          .filter(
+            (one) =>
+              /auto|scroll/.test(getComputedStyle(one).overflowX) &&
+              one.scrollWidth > one.clientWidth + 1,
+          )
+          .map((one) => one.className),
+      );
+    expect(across, "nothing scrolls sideways").toEqual([]);
+  });
