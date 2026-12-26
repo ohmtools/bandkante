@@ -181,3 +181,12 @@ test("the card does not call a partly compensated crystal almost as empty as an 
   const { en } = textOf(EFFECTS.crystal[state.case], state.settings);
   expect(en).not.toContain("almost as few free carriers");
 });
+
+test("the card does not speak of the plateau while donors are frozen out", () => {
+  const state = solved({ material: "GaAs", ND: 1e17 });
+  expect(state.case).toBe("freezeout");
+  const texts = hintsOnCard(state).map(
+    (hint) => textOf(EFFECTS.crystal[hint], state.settings).en,
+  );
+  expect(texts.join("\n")).not.toContain("In the plateau n stays constant");
+});

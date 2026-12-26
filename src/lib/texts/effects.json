@@ -70,12 +70,12 @@
         "en": "PTC behaviour"
       },
       "text": {
-        "de": "Im Plateau bleibt n konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.",
-        "en": "In the plateau n stays constant but μ falls with T: σ decreases as the temperature rises."
+        "de": "μ fällt mit T stärker, als n wächst: σ sinkt mit steigender Temperatur.",
+        "en": "With T μ falls more than n rises: σ decreases as the temperature rises."
       },
       "mirrored": {
-        "de": "Im Plateau bleibt p konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.",
-        "en": "In the plateau p stays constant but μ falls with T: σ decreases as the temperature rises."
+        "de": "μ fällt mit T stärker, als p wächst: σ sinkt mit steigender Temperatur.",
+        "en": "With T μ falls more than p rises: σ decreases as the temperature rises."
       }
     },
     "ntc": {
