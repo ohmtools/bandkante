@@ -30,6 +30,15 @@ X-Content-Type-Options = "nosniff"
 X-Frame-Options = "DENY"
 X-Permitted-Cross-Domain-Policies = "none"
 
+# An older one, of an image rolled back, has to arrive too: to a file that is
+# not newer than the browser's copy the server answers 304.
+[[advanced.headers]]
+source = "/sw.js"
+[advanced.headers.headers]
+Cache-Control = "no-store"
+
+# The image build puts the names of the real files here (Containerfile), or
+# browsers would keep a 404 for a year.
 [[advanced.headers]]
 source = "/assets/**"
 [advanced.headers.headers]
