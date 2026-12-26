@@ -261,3 +261,14 @@ describe("with any constant at either limit", () => {
       expect(Math.abs(values[j]!)).toBe(0);
   });
 });
+
+it("never lets more carriers through the base than the emitter injects", () => {
+  const wide = (UBE: number) => solved({ UBE, WB: 20e-4 }).values;
+  expect(wide(0.01).alphaT).toBeUndefined();
+  expect(wide(0.1).alphaT).toBeLessThan(1);
+  for (let UBE = 0.001; UBE < 0.9; UBE += 0.01)
+    for (const WB of [1e-6, 1e-4, 20e-4]) {
+      const { alphaT = 0 } = solved({ UBE, WB }).values;
+      expect(alphaT, `U_BE = ${UBE} V`).toBeLessThanOrEqual(1);
+    }
+});

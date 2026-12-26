@@ -22,6 +22,8 @@ export function solve(
   const isInjecting = UBE > 0 && jnE > 0 && jnC > 0;
   // More of it falsifies B, up to a pole where j_B turns its sign.
   const isLeaking = -(point.jpC + point.jgen) > baseCurrent(point) / 2;
+  // An empty base adds carriers of its own to those of the emitter.
+  const isGenerating = jnC > jnE * (1 + 1e-9);
   const hasGain = isInjecting && jC > 0 && jB > 0 && !isLeaking;
   const signal = smallSignalAt(transistor, point);
   const hasSmallGain = hasGain && signal.beta0 > 0 && signal.fbeta > 0;
@@ -55,7 +57,8 @@ export function solve(
       nEdge: point.excessE,
       UBR: transistor.UBR,
       ...(hasGain && { B: jC / jB }),
-      ...(isInjecting && { gamma: jnE / jE, alphaT: jnC / jnE }),
+      ...(isInjecting && { gamma: jnE / jE }),
+      ...(isInjecting && !isGenerating && { alphaT: Math.min(1, jnC / jnE) }),
       gm: signal.gm,
       CD: signal.CD,
       ...(hasSmallGain && { fbeta: signal.fbeta, fT: signal.fT }),
