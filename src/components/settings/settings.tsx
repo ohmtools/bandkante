@@ -6,9 +6,13 @@ import { Area } from "~/components/ohmtools/area";
 import { GitHubLink } from "~/components/ohmtools/github-link";
 import { LanguageTabs } from "~/components/ohmtools/language-tabs";
 import { Button } from "~/components/ui/button";
+import {
+  install,
+  isInstalledByHand,
+  isOffered,
+} from "~/lib/ohmtools/installing";
 import { languageName } from "~/lib/ohmtools/language-name";
 import { useApp } from "~/state/app";
-import { install, isInstalledByHand, isOffered } from "~/state/installing";
 import { chooseLanguage, language, text } from "~/state/language";
 
 import { version } from "../../../package.json";

@@ -33,8 +33,6 @@ export const de = {
   "limitReasons.solver": "Hier liefert das Modell kein Ergebnis.",
   linkCopied: "Link kopiert",
   linkCopiedText: "Der Link öffnet genau diesen Zustand.",
-  languageKept: "Sprache nicht gewechselt",
-  languageKeptText: "Der Speicher des Browsers ist gesperrt oder voll.",
   updateReady: "Eine neue Version ist da.",
   reload: "Neu laden",
   shadowExists: "Einen Schatten mit diesen Einstellungen gibt es schon.",

@@ -1,3 +1,4 @@
+// ohmtools/design: solid/src/lib/ohmtools/installing.ts (copied by `ohmtools-design add`, do not edit)
 import { createRoot, createSignal } from "solid-js";
 
 /** What Chromium hands over instead of offering the app itself; good for one use */

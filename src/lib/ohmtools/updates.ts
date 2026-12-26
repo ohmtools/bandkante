@@ -1,14 +1,23 @@
-import { registerSW } from "virtual:pwa-register";
+// ohmtools/design: solid/src/lib/ohmtools/updates.ts (copied by `ohmtools-design add`, do not edit)
+import { toast } from "./toasts";
 
-import { toast } from "~/lib/ohmtools/toasts";
-
-import { text } from "./language";
+/** `registerSW` of `virtual:pwa-register`, as far as it is needed here */
+type Register = (options: {
+  onNeedRefresh: () => void;
+  onRegisteredSW: (
+    url: string,
+    registration: ServiceWorkerRegistration | undefined,
+  ) => void;
+}) => () => Promise<void>;
 
 /** Time enough to install a new version */
 const LATER = 5000;
 
 /** Keeps the app on the device. A new version waits until the person wants it. */
-export function keepOffline() {
+export function keepOffline(
+  registerSW: Register,
+  text: (key: "updateReady" | "reload") => string,
+) {
   let isOffered = false;
   const skipWaiting = registerSW({
     onNeedRefresh: offer,
@@ -23,7 +32,7 @@ export function keepOffline() {
 
   function offer() {
     isOffered = true;
-    void toast(text("updateReady"), {
+    toast(text("updateReady"), {
       id: "update",
       duration: Infinity,
       action: { label: text("reload"), onAction: takeOver },

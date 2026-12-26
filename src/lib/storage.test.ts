@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
 
+import { languageOf } from "~/lib/ohmtools/language";
+
 import { expectClose, reference } from "../../test/reference";
 import { type ChangedConstants, constantsWith, DEFAULTS } from "./constants";
-import { languageOf } from "./language";
 import { allowed } from "./limits";
 import { type Patch, settingsWith } from "./parameters";
 import type { Simulation } from "./settings";

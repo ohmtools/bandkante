@@ -35,8 +35,6 @@ export const en: Record<keyof typeof de, string> = {
   "limitReasons.solver": "The model gives no result here.",
   linkCopied: "Link copied",
   linkCopiedText: "The link opens exactly this state.",
-  languageKept: "Language not changed",
-  languageKeptText: "The browser’s storage is blocked or full.",
   updateReady: "A new version is available.",
   reload: "Reload",
   shadowExists: "A shadow with these settings already exists.",
