@@ -349,6 +349,23 @@ describe("Densities", () => {
     },
   );
 
+  it("have the whole diffusion length beside the lamp, with its name", () => {
+    for (const lamp of [0, 0.3, 0.5, 0.62, 0.7, 0.9, 1]) {
+      const given = { light: 0.5, lamp };
+      const { lines, texts, state } = drawnLens("crystal", "densities", given);
+      const [, [from, to]] = lines.find(
+        ({ colour, ways }) =>
+          colour === "muted-foreground" && ways.length === 3,
+      )!.ways;
+      const length = "L" in state ? state.L / state.settings.length : NaN;
+      expect(to[0] - from[0]).toBeCloseTo(900 * Math.min(0.5, length));
+      expect(from[0]).toBeGreaterThanOrEqual(0);
+      expect(to[0]).toBeLessThanOrEqual(900);
+      expect([from[0], to[0]].map(Math.round)).toContain(900 * lamp);
+      expect(wordsOf({ texts })).toContain("L");
+    }
+  });
+
   it("of an insulator are nothing", () => {
     const given = { material: "SiO2" } as const;
     const { lines, texts } = drawnLens("crystal", "densities", given);

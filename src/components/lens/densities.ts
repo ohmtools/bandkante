@@ -58,7 +58,9 @@ function lengthsOf(state: LayeredState): Length[] {
       if (!state.light?.isStrongEnough) return [];
       const lamp = places.lamp!;
       const length = Math.min(0.5, state.L / state.settings.length);
-      return [{ name: "L", u0: lamp, u1: lamp + length }];
+      // It runs to the side that has room for all of it.
+      const start = lamp + length > 1 ? lamp - length : lamp;
+      return [{ name: "L", u0: start, u1: start + length }];
     }
     case "junction": {
       const [left, , right] = regions;
