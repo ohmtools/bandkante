@@ -262,6 +262,24 @@ it.each<[Simulation, object, object]>([
   },
 );
 
+it.each<[Simulation, object, object]>([
+  ["junction", { T: 250 }, { T: 600 }],
+  ["mosfet", { UGS: -3 }, { UGS: 3 }],
+])(
+  "in the %s a slider moved to and fro for minutes leaves no more to remember than for one",
+  (simulation, one, other) => {
+    const states = [one, other].map((given) => solved(simulation, given));
+    let swarm = swarmOf(states[0]);
+    const sizeAfter = (minutes: number, from = 0) => {
+      for (let time = from * 60; time < minutes * 60; time += 0.4)
+        swarm = swarmAfter(swarm, states[Math.round(time / 0.4) % 2], time);
+      return JSON.stringify(swarm).length;
+    };
+    const size = sizeAfter(2);
+    expect(sizeAfter(6, 2)).toBeLessThan(1.2 * size);
+  },
+);
+
 /** All flashes of a steady state within some time */
 function flashesOf(state: State, seconds = 200) {
   const swarm = swarmOf(state);

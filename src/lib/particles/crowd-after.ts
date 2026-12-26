@@ -2,6 +2,7 @@ import type { State } from "~/lib/device";
 import { type Places, placesOf } from "~/lib/places";
 
 import {
+  carriersIn,
   type Crowd,
   type Drift,
   driftedAt,
@@ -30,6 +31,30 @@ const endOf = ({ legs }: Standing) => {
   return last?.to ? last.since + LEG : Infinity;
 };
 
+/** Without the legs before the last one that began before `time`: it comes from where it was then. */
+function withoutLegsBefore(
+  crowd: Crowd,
+  carrier: Standing,
+  time: number,
+  { regions }: Places,
+): Standing {
+  const first = lastSince(carrier.legs, time);
+  if (first <= 0) return carrier;
+  const before = { ...carrier, legs: carrier.legs.slice(0, first) };
+  const legs = carrier.legs.slice(first);
+  const [at] = carriersIn(
+    { ...crowd, carriers: [before] },
+    legs[0].since,
+    regions,
+  );
+  if (!at) return { ...carrier, legs };
+  return {
+    ...carrier,
+    origin: { by: "contact", at: onDevice(at.u, at.v) },
+    legs,
+  };
+}
+
 /** Until `time` everything stays as it was; from then on the carriers become those of `state`. */
 export function crowdAfter(
   crowd: Crowd,
@@ -52,7 +77,7 @@ export function crowdAfter(
     const last = legs[legs.length - 1];
     return last && !last.to && last.since + LEG < forgotten
       ? [{ ...kept, origin: null, legs: [] }]
-      : [kept];
+      : [withoutLegsBefore(crowd, kept, forgotten, places)];
   });
   const drifts = crowd.drifts.map((drift, i): Drift => {
     const { drift: rate } = groups[i];
