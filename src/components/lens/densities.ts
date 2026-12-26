@@ -1,7 +1,7 @@
-import { clamp } from "~/lib/clamp";
 import { curve, segments, type Way } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import { decades } from "~/components/canvas/ticks";
+import { clamp } from "~/lib/clamp";
 import { powerOfTen } from "~/lib/numbers";
 import type { Span as Part } from "~/lib/places";
 

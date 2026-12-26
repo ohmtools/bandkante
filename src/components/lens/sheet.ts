@@ -1,4 +1,3 @@
-import { clamp } from "~/lib/clamp";
 import { type Way, segments, sharp } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import {
@@ -8,6 +7,7 @@ import {
   type Style,
   type Written,
 } from "~/components/canvas/text";
+import { clamp } from "~/lib/clamp";
 import type { Places } from "~/lib/places";
 import { say, type TextKey } from "~/lib/texts";
 

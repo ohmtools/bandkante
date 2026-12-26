@@ -1,10 +1,10 @@
-import { clamp } from "~/lib/clamp";
 import { createMemo, Show } from "solid-js";
 
 import { followPointer } from "~/components/bench/dragging";
 import { Picture } from "~/components/canvas/picture";
 import { Computed, Tex } from "~/components/formula";
 import { setPointed } from "~/components/lens/pointed";
+import { clamp } from "~/lib/clamp";
 import type { State } from "~/lib/device";
 import { shownQuantity } from "~/lib/formulas";
 import { type Places, placesOf } from "~/lib/places";

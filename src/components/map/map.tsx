@@ -1,4 +1,3 @@
-import { clamp } from "~/lib/clamp";
 import {
   createEffect,
   createMemo,
@@ -12,6 +11,7 @@ import { createPaper } from "~/components/canvas/create-paper";
 import { begin, type Paper } from "~/components/canvas/paper";
 import { Picture } from "~/components/canvas/picture";
 import { widthOf } from "~/components/canvas/text";
+import { clamp } from "~/lib/clamp";
 import { areasOf } from "~/lib/map/areas";
 import { axesOf, type Pair, settingsAt, stepped } from "~/lib/map/axes";
 import {

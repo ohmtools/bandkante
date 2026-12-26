@@ -1,5 +1,5 @@
-import { clamp } from "~/lib/clamp";
 import { between } from "~/lib/between";
+import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import type { Limit } from "~/lib/device";
 import { DEVICES, solved } from "~/lib/devices";

@@ -1,5 +1,5 @@
-import { clamp } from "~/lib/clamp";
 import type { BipolarState } from "~/lib/bipolar/state";
+import { clamp } from "~/lib/clamp";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";

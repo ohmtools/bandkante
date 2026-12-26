@@ -1,6 +1,6 @@
-import { clamp } from "~/lib/clamp";
 import { areaTo, curve } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
+import { clamp } from "~/lib/clamp";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { trimmed } from "~/lib/numbers";
 import { WELL } from "~/lib/places";

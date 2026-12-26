@@ -1,5 +1,5 @@
-import { clamp } from "~/lib/clamp";
 import type { Chart, Curve, Guide, Line } from "~/lib/chart";
+import { clamp } from "~/lib/clamp";
 
 import { isInside, type Scale, scaleOf } from "./scale";
 

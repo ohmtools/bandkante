@@ -1,4 +1,5 @@
 import { clamp } from "~/lib/clamp";
+
 import type { OperatingPoint } from "./operate";
 import type { Shares } from "./state";
 

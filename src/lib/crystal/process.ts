@@ -1,5 +1,5 @@
-import { clamp } from "~/lib/clamp";
 import type { Line } from "~/lib/chart";
+import { clamp } from "~/lib/clamp";
 import type { Glide, Process } from "~/lib/device";
 import { diffusionAt, evenPlaces, marching, stepAfter } from "~/lib/diffusion";
 

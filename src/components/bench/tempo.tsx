@@ -1,10 +1,10 @@
-import { clamp } from "~/lib/clamp";
 import { RotateCcw } from "@lucide/solid";
 import type { JSX } from "@solidjs/web";
 import { createUniqueId, Show } from "solid-js";
 
 import { IconButton } from "~/components/ohmtools/icon-button";
 import { Switch } from "~/components/ui/switch";
+import { clamp } from "~/lib/clamp";
 import { inUnit, trimmed, withUnit, writtenTempo } from "~/lib/numbers";
 import { factorOf } from "~/lib/quantities";
 import type { Scale } from "~/lib/scales";
