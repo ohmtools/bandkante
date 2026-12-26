@@ -129,7 +129,7 @@ function dopedWith(
       majority: mobility(material[major], N),
       minority: minorityMobility,
     },
-    debye: debyeLength(material, majority),
+    debye: debyeLength(material, N),
   };
 }
 

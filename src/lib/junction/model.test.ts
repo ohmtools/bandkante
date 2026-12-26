@@ -94,7 +94,13 @@ describe("forward", () => {
       ]),
     ),
   );
-  test.each(thin)("the current rises also in thin regions: %o", (given) => {
+  // So many carriers of its own that little of the junction is left
+  const intrinsic = [350, 400, 450].map((T) => ({
+    ...{ material: "Ge" as const, NA: 3e16, ND: 1e14 },
+    ...{ Wp: 10e-4, Wn: 1e-4, T, metal: false },
+  }));
+  const all = [...thin, ...intrinsic];
+  test.each(all)("the current rises also in thin regions: %o", (given) => {
     const constants = constantsOf(given);
     const { max } = scaleOf("junction", "U", settingsOf(given), constants);
     const to = given.material === "GaAs" ? 1.4 : max;
