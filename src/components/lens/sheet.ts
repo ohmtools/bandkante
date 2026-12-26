@@ -178,20 +178,20 @@ export function createSheet(paper: Paper, { language }: View) {
     place: Place & {
       align?: "right";
       room?: number;
-      /** Nothing else stands at its height. */
-      isAlone?: boolean;
       /** It stands there if one of the lines runs through it here and none there. */
       else?: { y: number; lines: readonly Way[] };
     },
   ) {
-    const { room: wide = width, isAlone, else: other, ...at } = place;
+    const { room: wide = width, else: other, ...at } = place;
     const whole = say(language, text);
     const fits = widthOf(paper, whole, "title") <= wide;
     const shown = fits ? whole : whole.split(",")[0];
-    const wishes = [at, ...(other ? [{ ...at, y: other.y }] : [])].map((at) => {
-      const box = boxOf(shown, { style: "title", align: at.align }, at);
-      return { at, box: isAlone ? { ...box, right: width } : box };
-    });
+    const wishes = [at, ...(other ? [{ ...at, y: other.y }] : [])].map(
+      (at) => ({
+        at,
+        box: boxOf(shown, { style: "title", align: at.align }, at),
+      }),
+    );
     let found = room.first(wishes, other?.lines);
     if (!found) room.take((found = wishes[0]).box);
     titles.push(() => writeTitle(paper, shown, found.at));

@@ -33,6 +33,10 @@ function sampledDown({ across }: MosfetState, deepest: number) {
   return { y, ...values };
 }
 
+/** Share of the height for the bands; the densities have the rest. */
+const UPPER = 0.56;
+/** Height of the title over the densities, px */
+const TITLE_ROOM = 18;
 /** cm⁻³; less is nothing, and would only press the rest together. */
 const LEAST_DENSITY = 1;
 
@@ -46,20 +50,8 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
   const sheet = createSheet(paper, view);
   const [gate, start] = [GATE * width, OXIDE * width];
   const text = start + 6;
-  const upper = 0.62 * height;
+  const upper = UPPER * height;
   const lower: Span = { top: upper + 8, bottom: height - 6 };
-  sheet.title("axis.energySubstrate", {
-    x: text,
-    y: 14,
-    room: width - 64 - text,
-  });
-  sheet.title("axis.densitiesLog", {
-    x: text,
-    y: lower.top + 14,
-    room: width - 6 - text,
-    isAlone: true,
-  });
-  sheet.title("axis.depth", { x: width - 6, y: height - 10, align: "right" });
 
   // Over its own depth every depletion zone would look equally wide.
   const deepest = Math.max(
@@ -82,6 +74,35 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
       values,
       height,
     );
+
+  const logs = [now.n, now.p].map((line) =>
+    line.map((one) => Math.log10(Math.max(LEAST_DENSITY, one))),
+  );
+  const span = widened(extentOf(logs), 0.05);
+  const isLow = lower.bottom - lower.top < 2 * TITLE_ROOM;
+  const density = scaleOver(span.from, span.to, {
+    top: lower.top + (isLow ? 3 : TITLE_ROOM),
+    bottom: lower.bottom - 3,
+  });
+  const densities = logs.map((line) => wayOf(now, line, density.y));
+  const lowest = Math.max(...logs.map((line) => density.y(line.at(-1)!)));
+
+  sheet.title("axis.energySubstrate", {
+    x: text,
+    y: 14,
+    room: width - 64 - text,
+  });
+  sheet.title("axis.densitiesLog", {
+    x: text,
+    y: lower.top + 14,
+    room: width - 6 - text,
+  });
+  sheet.title("axis.depth", {
+    x: width - 6,
+    y: height - 10,
+    align: "right",
+    else: { y: lowest - 5, lines: densities },
+  });
 
   const atGate = now.WL[0] - Uox;
   const energies = widened(
@@ -134,18 +155,10 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
   for (const band of bands) curve(paper, band, { colour: ink("foreground") });
 
   frame(start, lower.top, width - start, lower.bottom - lower.top);
-  const logs = [now.n, now.p].map((line) =>
-    line.map((one) => Math.log10(Math.max(LEAST_DENSITY, one))),
-  );
-  const span = widened(extentOf(logs), 0.05);
-  const density = scaleOver(span.from, span.to, {
-    top: lower.top + 3,
-    bottom: lower.bottom - 3,
-  });
   for (const [i, colour] of (
     ["kind-ue-border", "kind-pr-border"] as const
   ).entries())
-    curve(paper, wayOf(now, logs[i], density.y), {
+    curve(paper, densities[i], {
       colour: ink(colour),
       width: 1.5,
     });
@@ -166,12 +179,18 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
     },
   );
   const step = stepOf(span.to - span.from);
-  const length = lower.bottom - lower.top;
-  for (const exponent of decades(span.from, span.to, step, { length }))
+  const length = density.bottom - density.top;
+  for (const exponent of decades(span.from, span.to, step, {
+    length,
+    least: 12,
+  }))
     sheet.name(powerOfTen(exponent), {
       style: "number",
       align: "right",
-      at: [{ x: width - 4, y: density.y(exponent) + 4 }],
+      lines: densities,
+      at: [4, 0, -4, 12]
+        .map((by) => ({ x: width - 4, y: density.y(exponent) + by }))
+        .filter(({ y }) => y <= lower.bottom - 2),
     });
 
   for (const [part, from, to] of [

@@ -294,6 +294,36 @@ describe("Along the channel", () => {
 });
 
 describe("Across, below the gate", () => {
+  it.each<Given>([{}, { UGS: 3 }, { UGS: -2 }, { type: "pfet" }, { NA: 1e18 }])(
+    "no density runs through a title or a number: %o",
+    (given) => {
+      for (const width of [326, 530, 900])
+        for (const height of [172, 200, 290, 400]) {
+          const { texts, lines } = drawnLens("mosfet", "cross", given, {
+            size: [width, height],
+          });
+          const densities = lines.filter(
+            ({ ways, colour }) => ways[0].length > 20 && /kind-/.test(colour),
+          );
+          expect(densities).toHaveLength(2);
+          const wanted =
+            height < 290 ? /^(Dichten|Tiefe)/ : /^(Dichten|Tiefe|10¹)/;
+          expect(
+            texts.filter(({ text }) => /^10/.test(text)).length,
+          ).toBeGreaterThan(height < 200 ? 0 : 1);
+          for (const { text, x0, x1, y } of texts.filter(({ text }) =>
+            wanted.test(text),
+          ))
+            for (let x = x0; x <= x1; x += 3)
+              for (const line of densities) {
+                const at = heightAt(line, x);
+                const isThrough = at > y - 9 && at < y + 2;
+                expect(isThrough, `${width} × ${height}: ${text}`).toBe(false);
+              }
+        }
+    },
+  );
+
   it("has one depth for the state and its shadows", () => {
     const [given, other] = [{ NA: 1e16 }, { NA: 1e17 }];
     const { lines } = drawnLens("mosfet", "cross", given, { shadows: [other] });
