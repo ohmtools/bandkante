@@ -160,6 +160,8 @@ function invC2(state: JunctionState, options: Options): Chart {
   const beyond = U > end ? evenly(end, U, 13) : [];
   const { x, of } = along(state, inOrder([...straight, ...beyond]));
   const y = of(inverseSquare);
+  // The curve may end earlier, where the current gets too large.
+  const last = x.findLastIndex((U, i) => U <= end && Number.isFinite(y[i]));
   const text = `U_D = ${withUnit(UD, "UD")}`;
   return {
     x: voltageAxis(options),
@@ -169,8 +171,8 @@ function invC2(state: JunctionState, options: Options): Chart {
     curves: [
       { x, y, colour: "kind-tu-border", width: 2 },
       {
-        x: [end, UD],
-        y: [y[x.indexOf(end)], 0],
+        x: [x[last], UD],
+        y: [y[last], 0],
         colour: "ring",
         width: 1.5,
         dashed: true,
