@@ -79,6 +79,8 @@ function profileOf(
   places: ArrayLike<number>,
 ): Profile {
   const { UT, Wg, NLT, NVT } = material;
+  // Apart, for in the cold a quotient of the two may exceed every number.
+  const [lnNL, lnNV] = [Math.log(NLT), Math.log(NVT)];
   const E = fieldIn(settings);
   const rise = tilt(Wg, settings.U);
   const on = () => new Float64Array(places.length);
@@ -101,8 +103,8 @@ function profileOf(
     profile.p[i] = p;
     profile.WV[i] = WV;
     profile.WL[i] = WV + Wg;
-    profile.WFn[i] = WV + (more > 0 ? Wg - UT * Math.log(NLT / n) : WF);
-    profile.WFp[i] = WV + (more > 0 ? UT * Math.log(NVT / p) : WF);
+    profile.WFn[i] = WV + (more > 0 ? Wg - UT * (lnNL - Math.log(n)) : WF);
+    profile.WFp[i] = WV + (more > 0 ? UT * (lnNV - Math.log(p)) : WF);
     profile.E[i] = E;
     profile.phi[i] = -E * x;
   }

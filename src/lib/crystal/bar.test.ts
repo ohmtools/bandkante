@@ -255,6 +255,14 @@ describe("every result is finite", () => {
         expectFinite(solved(settingsAt((i) => (ends >> i) & 1, material)));
   });
 
+  test("where the light leaves hardly any pairs in the cold", () => {
+    const lit: Given = { material: "GaN", light: 0.5, hnu: 3.5, T: 50 };
+    const { profile } = solved({ ...lit, ND: 1e17, tau0: 1e-9, length: 0.05 });
+    const { p, WFp } = profile(evenPlaces(0.05, 400));
+    expect(Math.min(...p)).toBeLessThan(1e-300);
+    expect(Array.from(WFp).filter((W) => !Number.isFinite(W))).toEqual([]);
+  });
+
   test("with every constant at either limit", () => {
     const settings: Given[] = [
       {},
