@@ -67,13 +67,24 @@ function logarithmicEnds(
 
 const stepOfDecades = (span: number) => (span <= 6 ? 1 : span <= 12 ? 2 : 4);
 
-const numbersOf = (from: number, to: number, isLog: boolean | undefined) =>
-  isLog
-    ? decades(from, to, stepOfDecades(to - from)).map((exponent) => ({
-        at: 10 ** exponent,
-        text: powerOfTen(exponent),
-      }))
-    : ticks(from, to).map((at) => ({ at, text: trimmed(at) }));
+const linearNumbers = (values: readonly number[]) =>
+  values.map((at) => ({ at, text: trimmed(at) }));
+
+function numbersOf(from: number, to: number, isLog: boolean | undefined) {
+  if (!isLog) return linearNumbers(ticks(from, to));
+  const powers = decades(from, to, stepOfDecades(to - from));
+  if (powers.length > 1)
+    return powers.map((exponent) => ({
+      at: 10 ** exponent,
+      text: powerOfTen(exponent),
+    }));
+  // One number alone is no scale: 1, 2 and 5 times the powers, and where that is too rough even steps.
+  const [low, high] = [10 ** from, 10 ** to];
+  const between = decades(Math.floor(from), to, 1)
+    .flatMap((exponent) => [1, 2, 5].map((by) => by * 10 ** exponent))
+    .filter((at) => at >= low && at <= high);
+  return linearNumbers(between.length > 1 ? between : ticks(low, high));
+}
 
 /** `values` are those of the curves, `point` that of the operating point or NaN. */
 export function scaleOf(

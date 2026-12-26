@@ -82,6 +82,25 @@ describe("numbers at an axis", () => {
   });
 });
 
+it("an axis with powers of ten that holds fewer than two of them has the numbers between them", () => {
+  const numbers = (from: number, to: number) =>
+    scaleOf({ title: "", log: true }, [from, to], NaN).ticks.map(
+      ({ text }) => text,
+    );
+  expect(numbers(3, 500)).toEqual(["10¹", "10²"]);
+  expect(numbers(2.1e3, 9.7e3)).toEqual([
+    "4\u202f000",
+    "6\u202f000",
+    "8\u202f000",
+  ]);
+  expect(numbers(2.1e3, 4e4)).toEqual([
+    "5\u202f000",
+    "10\u202f000",
+    "20\u202f000",
+  ]);
+  expect(numbers(2e-6, 9e-6)).toEqual(["2·10⁻⁶", "5·10⁻⁶"]);
+});
+
 it("a curve that leaves the axes is steep: it never runs along their edge", () => {
   const chart: Chart = {
     x: { title: "", from: 0, to: 4 },
