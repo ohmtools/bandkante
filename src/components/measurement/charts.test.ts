@@ -6,13 +6,19 @@ import type { Chart } from "~/lib/chart";
 import { constantsWith, DEFAULTS } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { solved } from "~/lib/devices";
-import { type Patch, settingsWith } from "~/lib/parameters";
+import { type Patch, settingsWith, SIMULATIONS } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { withoutSubscripts } from "~/lib/subscripts";
 import { say } from "~/lib/texts";
 
 import { expectClose, reference } from "../../../test/reference";
-import { chartOf, currentOverTime, isLogAtFirst, nameOf } from "./charts";
+import {
+  chartOf,
+  chartsOf,
+  currentOverTime,
+  isLogAtFirst,
+  nameOf,
+} from "./charts";
 
 const stateOf = (
   simulation: Simulation,
@@ -107,6 +113,15 @@ describe("the charts of the simulations stand as the reference has them", () => 
       );
     },
   );
+});
+
+it("a derivative has a prime in every text of a chart, no apostrophe", () => {
+  for (const simulation of SIMULATIONS)
+    for (const key of chartsOf(simulation))
+      for (const log of [false, true]) {
+        const drawn = chart(stateOf(simulation, { UBE: 0.6 }), key, log);
+        expect(JSON.stringify(drawn), key).not.toMatch(/\w'/);
+      }
 });
 
 const lowerEnd = (state: State, key: string) => {

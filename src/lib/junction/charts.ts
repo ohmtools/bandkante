@@ -128,14 +128,14 @@ function caps(state: JunctionState, options: Options): Chart {
     },
     curves: [
       {
-        name: "C'_s",
+        name: "C′_s",
         x,
         y: of(({ values }) => values.Cs!),
         colour: "kind-tu-border",
         width: 2,
       },
       {
-        name: "C'_D",
+        name: "C′_D",
         x,
         y: of(({ values }) => values.CD!),
         colour: "kind-s-border",
@@ -194,9 +194,9 @@ function freq({ values, tauD }: JunctionState, { language }: Options): Chart {
     x: { title: `${say(language, "axis.frequency")} f in Hz`, log: true },
     y: { title: say(language, "axis.relativeToDc"), log: true },
     curves: [
-      { name: "g'_d", x, y: change, colour: "foreground", width: 2 },
+      { name: "g′_d", x, y: change, colour: "foreground", width: 2 },
       {
-        name: "C'_D",
+        name: "C′_D",
         x,
         y: change.map((times) => 1 / times),
         colour: "kind-s-border",

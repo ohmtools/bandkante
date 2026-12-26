@@ -696,7 +696,7 @@
         "zero": { "x": 168, "y": null },
         "curves": [
           {
-            "name": "C'_s",
+            "name": "C′_s",
             "colour": "kind-tu-border",
             "width": 2,
             "y": [
@@ -705,7 +705,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -735,10 +735,11 @@
         ],
         "guides": [],
         "below": [],
-        "legend": ["C'_s", "C'_D"],
+        "legend": ["C′_s", "C′_D"],
         "point": { "x": 168, "y": 77.7, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, invC2, initial",
@@ -865,7 +866,7 @@
         "zero": { "x": null, "y": null },
         "curves": [
           {
-            "name": "g'_d",
+            "name": "g′_d",
             "colour": "foreground",
             "width": 2,
             "y": [
@@ -874,7 +875,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -891,10 +892,11 @@
           }
         ],
         "below": [],
-        "legend": ["g'_d", "C'_D"],
+        "legend": ["g′_d", "C′_D"],
         "point": null
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, iv, logarithmic, U 0.45",
@@ -1038,7 +1040,7 @@
         "zero": { "x": 168, "y": null },
         "curves": [
           {
-            "name": "C'_s",
+            "name": "C′_s",
             "colour": "kind-tu-border",
             "width": 2,
             "y": [
@@ -1047,7 +1049,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -1077,10 +1079,11 @@
         ],
         "guides": [],
         "below": [],
-        "legend": ["C'_s", "C'_D"],
+        "legend": ["C′_s", "C′_D"],
         "point": { "x": 223.8, "y": 75.5, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, invC2, U 0.45",
@@ -1207,7 +1210,7 @@
         "zero": { "x": null, "y": null },
         "curves": [
           {
-            "name": "g'_d",
+            "name": "g′_d",
             "colour": "foreground",
             "width": 2,
             "y": [
@@ -1216,7 +1219,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -1233,11 +1236,11 @@
           }
         ],
         "below": [],
-        "legend": ["g'_d", "C'_D"],
+        "legend": ["g′_d", "C′_D"],
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, iv, logarithmic, U -5",
@@ -1380,7 +1383,7 @@
         "zero": { "x": 168, "y": null },
         "curves": [
           {
-            "name": "C'_s",
+            "name": "C′_s",
             "colour": "kind-tu-border",
             "width": 2,
             "y": [
@@ -1389,7 +1392,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -1419,10 +1422,11 @@
         ],
         "guides": [],
         "below": [],
-        "legend": ["C'_s", "C'_D"],
+        "legend": ["C′_s", "C′_D"],
         "point": { "x": 98.7, "y": 82.6, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, invC2, U -5",
@@ -1549,7 +1553,7 @@
         "zero": { "x": null, "y": null },
         "curves": [
           {
-            "name": "g'_d",
+            "name": "g′_d",
             "colour": "foreground",
             "width": 2,
             "y": [
@@ -1558,7 +1562,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -1575,10 +1579,11 @@
           }
         ],
         "below": [],
-        "legend": ["g'_d", "C'_D"],
+        "legend": ["g′_d", "C′_D"],
         "point": null
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, iv, logarithmic, material GaAs, U 0.9",
@@ -1715,7 +1720,7 @@
         "zero": { "x": 168, "y": null },
         "curves": [
           {
-            "name": "C'_s",
+            "name": "C′_s",
             "colour": "kind-tu-border",
             "width": 2,
             "y": [
@@ -1724,7 +1729,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -1754,10 +1759,11 @@
         ],
         "guides": [],
         "below": [],
-        "legend": ["C'_s", "C'_D"],
+        "legend": ["C′_s", "C′_D"],
         "point": { "x": 242.3, "y": 81.3, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "junction, invC2, material GaAs, U 0.9",
@@ -1884,7 +1890,7 @@
         "zero": { "x": null, "y": null },
         "curves": [
           {
-            "name": "g'_d",
+            "name": "g′_d",
             "colour": "foreground",
             "width": 2,
             "y": [
@@ -1893,7 +1899,7 @@
             ]
           },
           {
-            "name": "C'_D",
+            "name": "C′_D",
             "colour": "kind-s-border",
             "width": 2,
             "y": [
@@ -1910,11 +1916,11 @@
           }
         ],
         "below": [],
-        "legend": ["g'_d", "C'_D"],
+        "legend": ["g′_d", "C′_D"],
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe"
     },
     {
       "name": "bipolar, output, logarithmic, initial",
