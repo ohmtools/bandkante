@@ -25,6 +25,13 @@
   }
 }
 
+/* Here some values need a second line: with room for it the picture keeps its height. */
+@container lens (width < 23.5rem) {
+  .lens-below {
+    min-height: 2lh;
+  }
+}
+
 /* Wide enough, it stands in the picture. */
 @container lens (width >= 32.5rem) {
   .lens-per-dot {

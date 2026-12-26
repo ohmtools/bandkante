@@ -72,7 +72,7 @@ export function Lens() {
         </Show>
       </div>
       <Show when={isMosfet()}>
-        <Values at={0} class="text-muted-foreground" />
+        <Values at={0} class="lens-below text-muted-foreground" />
       </Show>
       <Show when={app.lens() === "densities"}>
         <PerDot />

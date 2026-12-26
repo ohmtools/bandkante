@@ -1,5 +1,5 @@
 import { expect, picture, test, WITHOUT_MOTION, App } from "./app";
-import { boxOf } from "./bench";
+import { boxOf, openAnew } from "./bench";
 import {
   clashes,
   column,
@@ -111,3 +111,28 @@ for (const { width, height, ...device } of [
       expect(found).toEqual([]);
     });
   });
+
+test("on a narrow phone the picture keeps its height, however long the values of the MOSFET below it are", async ({
+  page,
+  app,
+}) => {
+  for (const width of [360, 375, 390, 412])
+    for (const lens of ["cross", "along"]) {
+      await page.setViewportSize({ width, height: 800 });
+      await openAnew(app, `#sim=mosfet&lens=${lens}`);
+      const values = page.getByRole("paragraph").filter({ hasText: /^ψ/ });
+      const heights = new Set<number>();
+      const texts = new Set<string>();
+      for (const U of [-2, -1, 0, 0.5, 1, 2, 3]) {
+        const before = await values.textContent();
+        await page.evaluate((hash) => {
+          location.hash = hash;
+        }, `#sim=mosfet&lens=${lens}&UGS=${U}`);
+        await expect(values).not.toHaveText(before!);
+        texts.add((await values.textContent())!);
+        heights.add((await boxOf(app.lens)).height);
+      }
+      expect(texts.size).toBe(7);
+      expect([...heights], `${width} px, ${lens}`).toHaveLength(1);
+    }
+});
