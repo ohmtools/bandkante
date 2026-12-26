@@ -36,6 +36,7 @@ export function glideOf<S extends Simulation>(
   from: SettingsOf[S],
   to: SettingsOf[S],
   tau: number,
+  isSteady = false,
 ): Glide<S> {
   const [before, after] = [from, to] as unknown as Record<string, number>[];
   const isNew = (name: string) => before[name] !== after[name];
@@ -50,6 +51,7 @@ export function glideOf<S extends Simulation>(
     from,
     to,
     tau,
+    isSteady,
     share,
     at(t) {
       const k = share(t);

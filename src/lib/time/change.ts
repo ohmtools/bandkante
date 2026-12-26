@@ -63,10 +63,12 @@ function processOf<S extends Simulation>(
   shown: StateOf[S],
   end: StateOf[S],
   tau: number,
+  isSteady: boolean,
 ): Process<S> {
   if (tau === 0) return { duration: 0, at: () => end };
   const from = shown.settings as SettingsOf[S];
-  const glide = glideOf<S>(from, end.settings as SettingsOf[S], tau);
+  const to = end.settings as SettingsOf[S];
+  const glide = glideOf<S>(from, to, tau, isSteady);
   const { begin } = DEVICES[simulation];
   return (
     begin?.(shown, glide) ?? {
@@ -84,7 +86,8 @@ function begin(
 ): Change {
   // Of several values of a dragged slider within one frame only the last one is computed.
   let begun: Process<Simulation> | undefined;
-  const process = () => (begun ??= processOf(end.simulation, shown, end, tau));
+  const process = () =>
+    (begun ??= processOf(end.simulation, shown, end, tau, isGlide));
   // Steps there and back leave a rounding.
   const isBeyond = (t: number, end: number) => t >= end * (1 - 1e-9);
   const hasEnded = (t: number) =>

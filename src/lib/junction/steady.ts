@@ -80,7 +80,7 @@ export function withBreakdown(point: Point, U: number, R: number): Point {
 }
 
 /** The junction and its bulk at the voltage U, at a temperature that is known */
-function operate(junction: Junction, U: number) {
+export function operate(junction: Junction, U: number) {
   const ofBulk = junction.p ? bulkResistance(junction, U) : null;
   const resistanceAt = (point: Point) => ofBulk ?? resistance(junction, point);
   const left = (Uj: number) => {

@@ -3,6 +3,7 @@ import type { Glide, Process } from "~/lib/device";
 import {
   type Diffusion,
   diffusionAt,
+  evenPlaces,
   growingPlaces,
   marching,
   stepAfter,
@@ -26,6 +27,8 @@ import type { JunctionState } from "./state";
 import {
   bulkResistance,
   conductance,
+  operate,
+  type Operation,
   operateAt,
   rootFrom,
   withBreakdown,
@@ -317,6 +320,25 @@ export function begin(
       1 / mix(1 / Tj, 1 / steady.junction.material.T, k),
     );
   };
+
+  if (glide.isSteady) {
+    const duration = LASTS * tau;
+    const operationAt = (t: number): Operation => {
+      const { U } = glide.at(t);
+      const junction = junctionOn(t, U);
+      const { point, R } = operate(junction, U);
+      const gd = conductance(junction, point, U, R);
+      return { junction, point, R, gd, isRunaway: false };
+    };
+    return {
+      duration,
+      at: (t) => (t >= duration ? end : describe(operationAt(t))),
+      get current() {
+        const x = evenPlaces(duration, LASTS * 10 + 1);
+        return { x, y: x.map((t) => operationAt(t).point.j) };
+      },
+    };
+  }
 
   // The source switches at once, and the resistor of the circuit limits the current.
   const isReversing = isSwitchedIntoReverse(shown, to);

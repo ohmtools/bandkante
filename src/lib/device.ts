@@ -55,6 +55,8 @@ export interface Glide<S extends Simulation> {
   from: SettingsOf[S];
   to: SettingsOf[S];
   tau: number;
+  /** Nothing lags behind: each moment is a steady state. */
+  isSteady: boolean;
   /** 0 at the beginning, 1 from 6 tau on */
   share(t: number): number;
   at(t: number): SettingsOf[S];

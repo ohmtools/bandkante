@@ -295,6 +295,37 @@ describe("any process", () => {
   );
 });
 
+it.each<[Simulation, Given, Given]>([
+  ["crystal", { light: 1, tau0: 1e-4 }, { T: 350 }],
+  ["junction", { U: 0.6, tau0: 1e-4 }, { T: 350 }],
+  ["junction", { light: 1, U: 0.4, tau0: 1e-5 }, { tau0: 1e-4 }],
+  ["junction", { U: -8 }, { U: -2 }],
+])(
+  "in the %s from %o to %o nature needs another time, so nothing lags behind",
+  (simulation, before, after) => {
+    const from = resting(simulation, before);
+    const settings = { ...from.end.settings, ...after };
+    const tempo = TEMPO[simulation];
+    const { change } = changeOf(
+      from,
+      0,
+      settings as SettingsOf[Simulation],
+      DEFAULTS,
+      tempo,
+    );
+    expect(change.isGlide).toBe(true);
+    for (const part of [0.05, 0.2, 0.5, 0.8]) {
+      const { values, settings } = change.at(part * change.duration);
+      const steady = solved(
+        simulation,
+        settings as SettingsOf[Simulation],
+        DEFAULTS,
+      );
+      expectClose(values, steady.values, 0.01, 1e-12);
+    }
+  },
+);
+
 describe("light, voltage and temperature together", () => {
   const MOMENTS = [0.001, 0.02, 0.1, 0.3, 1, 2, 4];
 

@@ -68,7 +68,7 @@ export function begin(
   const { tau } = glide;
   const duration = 6 * tau;
   const end = solve(glide.to, constants);
-  if (shown.excessMax === 0 && !isLit(end))
+  if (glide.isSteady || (shown.excessMax === 0 && !isLit(end)))
     return { duration, at: (t) => solve(glide.at(t), constants) };
 
   const barAt = (t: number) => equilibriumOf(glide.at(t), constants);
