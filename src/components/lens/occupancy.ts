@@ -99,6 +99,7 @@ export function drawOccupancy(
     { colour: ink("muted-foreground"), width: 1 },
   );
 
+  const halo = { ground: "card" } as const;
   const title = say("axis.occupancy");
   if (widthOf(paper, title, "title") <= width - 8)
     write(paper, title, {
@@ -110,6 +111,7 @@ export function drawOccupancy(
   else
     write(paper, "f", {
       style: "symbol",
+      halo,
       x: left + width - 16,
       y: top + 16,
     });
@@ -117,5 +119,11 @@ export function drawOccupancy(
     ["0", from + 2, "left"],
     ["1", full, "right"],
   ] as const)
-    write(paper, text, { style: "number", x, y: top + height - 4, align });
+    write(paper, text, {
+      style: "number",
+      halo,
+      x,
+      y: top + height - 4,
+      align,
+    });
 }

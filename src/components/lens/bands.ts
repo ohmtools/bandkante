@@ -23,10 +23,6 @@ import { evenFrom, type LayeredState, sampled, type View } from "./view";
 
 /** Nearer to each other the two Fermi levels are one line, eV. */
 const ONE_LEVEL = 1e-3;
-/** Behind what lines or carriers may cross */
-const HALO = { ground: "card" } as const;
-/** Numbers of ticks nearer than this stay above their lines, px. */
-const ROOM_BELOW = 28;
 
 const isOneLevel = (WFn: ArrayLike<number>, WFp: ArrayLike<number>) =>
   Array.from(WFn).every((W, i) => !(Math.abs(W - WFp[i]) >= ONE_LEVEL));
@@ -145,12 +141,10 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
   const place = evenFrom((x0 + 3) / width) * width;
   sheet.name("W_L", {
     style: "symbol",
-    halo: HALO,
     at: sheet.beside(x0, heightAt(WL, place) - 8),
   });
   sheet.name("W_V", {
     style: "symbol",
-    halo: HALO,
     at: sheet.beside(x0, heightAt(WV, place) + 18),
   });
   const nameLevel = (
@@ -163,7 +157,6 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
     sheet.name(text, {
       style: "symbol",
       align: "right",
-      halo: HALO,
       own,
       lines: [WL, WV, ...other],
       at: [width - 40, width - 72].flatMap((x) =>
@@ -179,19 +172,10 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
     nameLevel("W_Fn", WFn, [WFp], [-6, 16]);
   }
 
-  const isRoomy =
-    marks.length < 2 || Math.abs(marks[1].y - marks[0].y) >= ROOM_BELOW;
-  for (const { W, y } of marks)
-    sheet.name(trimmed(W, 2), {
-      style: "number",
-      align: "right",
-      halo: HALO,
-      lines: [WL, WV],
-      at: [
-        y - 3,
-        ...(isRoomy && y + 15 <= sheet.area.bottom ? [y + 12] : []),
-      ].map((y) => ({ x: width - 4, y })),
-    });
+  sheet.numbers(
+    marks.map(({ W, y }) => ({ text: trimmed(W, 2), y })),
+    { lines: [WL, WV, WFn, WFp] },
+  );
   sheet.writeTitles();
   if (state.simulation === "crystal" && inset)
     drawOccupancy(sheet, state, inset);

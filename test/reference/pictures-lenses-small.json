@@ -99,7 +99,8 @@
             "x1": 70.6,
             "y": 24,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -107,7 +108,8 @@
             "x1": 25,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -115,12 +117,13 @@
             "x1": 67.6,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Bands, material SiO2",
@@ -188,7 +191,8 @@
             "x1": 70.6,
             "y": 24,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -196,7 +200,8 @@
             "x1": 25,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -204,13 +209,14 @@
             "x1": 67.6,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "−4",
             "x0": 340,
             "x1": 354,
-            "y": 178.7,
+            "y": 163.7,
             "font": "12 mono",
             "colour": "hour",
             "halo": "card 85 %"
@@ -237,7 +243,7 @@
             "text": "4",
             "x0": 347,
             "x1": 354,
-            "y": 51.3,
+            "y": 36.3,
             "font": "12 mono",
             "colour": "hour",
             "halo": "card 85 %"
@@ -245,7 +251,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; one number alone gives no scale: a scale has at least two"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; one number alone gives no scale: a scale has at least two; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Bands, U 5",
@@ -322,7 +328,8 @@
             "x1": 70.6,
             "y": 24,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -330,7 +337,8 @@
             "x1": 25,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -338,12 +346,13 @@
             "x1": 67.6,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Bands, light 0.6, shadow: initial",
@@ -439,7 +448,8 @@
             "x1": 70.6,
             "y": 24,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -447,7 +457,8 @@
             "x1": 25,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -455,12 +466,13 @@
             "x1": 67.6,
             "y": 188,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Densities, initial",
@@ -476,7 +488,8 @@
             "x1": 354,
             "y": 167.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -484,7 +497,8 @@
             "x1": 354,
             "y": 122.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -492,7 +506,8 @@
             "x1": 354,
             "y": 77.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -500,7 +515,8 @@
             "x1": 354,
             "y": 32.3,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -508,7 +524,8 @@
             "x1": 318,
             "y": 96,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -516,7 +533,8 @@
             "x1": 13,
             "y": 51.3,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -524,7 +542,8 @@
             "x1": 13,
             "y": 160.7,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -544,7 +563,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Densities, light 0.6, shadow: initial",
@@ -561,7 +581,8 @@
             "x1": 354,
             "y": 167.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -569,7 +590,8 @@
             "x1": 354,
             "y": 122.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -577,7 +599,8 @@
             "x1": 354,
             "y": 77.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -585,7 +608,8 @@
             "x1": 354,
             "y": 32.3,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -593,7 +617,8 @@
             "x1": 318,
             "y": 96,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -601,7 +626,8 @@
             "x1": 13,
             "y": 36,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -609,7 +635,8 @@
             "x1": 13,
             "y": 69.4,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L",
@@ -617,7 +644,8 @@
             "x1": 251.3,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -637,7 +665,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Densities, material SiO2",
@@ -653,7 +682,8 @@
             "x1": 354,
             "y": 164.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
@@ -661,7 +691,8 @@
             "x1": 354,
             "y": 135.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -669,7 +700,8 @@
             "x1": 354,
             "y": 107.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -677,7 +709,8 @@
             "x1": 354,
             "y": 78.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -685,7 +718,8 @@
             "x1": 354,
             "y": 49.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10²⁰",
@@ -693,7 +727,8 @@
             "x1": 354,
             "y": 21,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -713,7 +748,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "crystal, Densities, material GaN",
@@ -729,7 +765,8 @@
             "x1": 354,
             "y": 162.1,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁻⁴",
@@ -737,7 +774,8 @@
             "x1": 354,
             "y": 139.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁰",
@@ -745,7 +783,8 @@
             "x1": 354,
             "y": 116.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
@@ -753,7 +792,8 @@
             "x1": 354,
             "y": 94.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -761,7 +801,8 @@
             "x1": 354,
             "y": 71.8,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -769,7 +810,8 @@
             "x1": 354,
             "y": 49.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -777,7 +819,8 @@
             "x1": 354,
             "y": 26.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -785,7 +828,8 @@
             "x1": 318,
             "y": 170.7,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -793,7 +837,8 @@
             "x1": 13,
             "y": 45.7,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -813,7 +858,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "junction, Bands, initial",
@@ -947,7 +993,7 @@
             "text": "−5",
             "x0": 340,
             "x1": 354,
-            "y": 148.6,
+            "y": 163.6,
             "font": "12 mono",
             "colour": "hour",
             "halo": "card 85 %"
@@ -980,7 +1026,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "junction, Bands, metal true",
@@ -1448,7 +1494,8 @@
             "x1": 354,
             "y": 152.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -1456,7 +1503,8 @@
             "x1": 354,
             "y": 117.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -1464,7 +1512,8 @@
             "x1": 354,
             "y": 82.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -1472,7 +1521,8 @@
             "x1": 354,
             "y": 47.3,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -1480,7 +1530,8 @@
             "x1": 318,
             "y": 96.5,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -1488,7 +1539,8 @@
             "x1": 13,
             "y": 164.1,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -1496,7 +1548,8 @@
             "x1": 13,
             "y": 48.8,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_n",
@@ -1504,7 +1557,8 @@
             "x1": 146.1,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_p",
@@ -1512,7 +1566,8 @@
             "x1": 232.9,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -1532,7 +1587,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "junction, Densities, U -5, shadow: initial",
@@ -1549,7 +1605,8 @@
             "x1": 354,
             "y": 179,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
@@ -1557,7 +1614,8 @@
             "x1": 354,
             "y": 145.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -1565,7 +1623,8 @@
             "x1": 354,
             "y": 112.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -1573,7 +1632,8 @@
             "x1": 354,
             "y": 79.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -1581,7 +1641,8 @@
             "x1": 354,
             "y": 45.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -1589,7 +1650,8 @@
             "x1": 318,
             "y": 92.4,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -1597,7 +1659,8 @@
             "x1": 13,
             "y": 156.4,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -1605,7 +1668,8 @@
             "x1": 13,
             "y": 48.3,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_n",
@@ -1613,7 +1677,8 @@
             "x1": 146,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_p",
@@ -1621,7 +1686,8 @@
             "x1": 296,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -1641,7 +1707,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "junction, Densities, material GaN, U -8",
@@ -1657,7 +1724,8 @@
             "x1": 354,
             "y": 163.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁻⁴",
@@ -1665,7 +1733,8 @@
             "x1": 354,
             "y": 142.1,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁰",
@@ -1673,7 +1742,8 @@
             "x1": 354,
             "y": 121.1,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
@@ -1681,7 +1751,8 @@
             "x1": 354,
             "y": 100,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -1689,7 +1760,8 @@
             "x1": 354,
             "y": 78.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -1697,7 +1769,8 @@
             "x1": 354,
             "y": 57.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -1705,7 +1778,8 @@
             "x1": 354,
             "y": 36.8,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -1713,7 +1787,8 @@
             "x1": 318,
             "y": 171.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -1721,7 +1796,8 @@
             "x1": 286,
             "y": 62.9,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -1729,7 +1805,8 @@
             "x1": 13,
             "y": 45.3,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_n",
@@ -1737,7 +1814,8 @@
             "x1": 146.8,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_p",
@@ -1745,7 +1823,8 @@
             "x1": 291.3,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -1765,7 +1844,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "junction, Densities, metal true, U -5",
@@ -1781,7 +1861,8 @@
             "x1": 354,
             "y": 179,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
@@ -1789,7 +1870,8 @@
             "x1": 354,
             "y": 139.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -1797,7 +1879,8 @@
             "x1": 354,
             "y": 100,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -1805,7 +1888,8 @@
             "x1": 354,
             "y": 60.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -1813,7 +1897,8 @@
             "x1": 354,
             "y": 21,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -1821,7 +1906,8 @@
             "x1": 318,
             "y": 76.5,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -1829,7 +1915,8 @@
             "x1": 281.5,
             "y": 53.3,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -1837,7 +1924,8 @@
             "x1": 281.5,
             "y": 127.6,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_p",
@@ -1845,7 +1933,8 @@
             "x1": 293.1,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -1865,7 +1954,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Bands, initial",
@@ -2118,7 +2208,7 @@
             "text": "−5",
             "x0": 340,
             "x1": 354,
-            "y": 147.6,
+            "y": 162.6,
             "font": "12 mono",
             "colour": "hour",
             "halo": "card 85 %"
@@ -2151,7 +2241,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Field and charge, initial",
@@ -2351,15 +2441,17 @@
             "x1": 354,
             "y": 164.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
             "x0": 333,
             "x1": 354,
-            "y": 135.9,
+            "y": 150.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -2367,7 +2459,8 @@
             "x1": 354,
             "y": 107.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -2375,7 +2468,8 @@
             "x1": 354,
             "y": 78.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -2383,7 +2477,8 @@
             "x1": 354,
             "y": 49.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10²⁰",
@@ -2391,7 +2486,8 @@
             "x1": 354,
             "y": 21,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -2399,7 +2495,8 @@
             "x1": 318,
             "y": 89.6,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -2407,7 +2504,8 @@
             "x1": 13,
             "y": 47.2,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -2415,7 +2513,8 @@
             "x1": 13,
             "y": 82.8,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_n",
@@ -2423,7 +2522,8 @@
             "x1": 214,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -2443,7 +2543,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Densities, type pnp, UBE 0.6, UCE 0.1",
@@ -2459,7 +2560,8 @@
             "x1": 354,
             "y": 179,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁴",
@@ -2467,7 +2569,8 @@
             "x1": 354,
             "y": 147.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10⁸",
@@ -2475,7 +2578,8 @@
             "x1": 354,
             "y": 115.8,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -2483,7 +2587,8 @@
             "x1": 354,
             "y": 84.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹⁶",
@@ -2491,7 +2596,8 @@
             "x1": 354,
             "y": 52.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10²⁰",
@@ -2499,7 +2605,8 @@
             "x1": 354,
             "y": 21,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "n_i",
@@ -2507,7 +2614,8 @@
             "x1": 318,
             "y": 96.6,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "n",
@@ -2515,7 +2623,8 @@
             "x1": 13,
             "y": 95.9,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "p",
@@ -2523,7 +2632,8 @@
             "x1": 13,
             "y": 47.9,
             "font": "13 symbol",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "L_p",
@@ -2531,7 +2641,8 @@
             "x1": 215,
             "y": 173,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³",
@@ -2551,7 +2662,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Currents, initial",
@@ -2567,7 +2679,8 @@
             "x1": 15,
             "y": 30.4,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "②",
@@ -2575,7 +2688,8 @@
             "x1": 15,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "③",
@@ -2583,7 +2697,8 @@
             "x1": 156.2,
             "y": 140,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "④",
@@ -2591,7 +2706,8 @@
             "x1": 350,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Breite der Bänder ∝ Stromdichte",
@@ -2611,7 +2727,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Currents, type pnp",
@@ -2627,7 +2744,8 @@
             "x1": 15,
             "y": 30.4,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "②",
@@ -2635,7 +2753,8 @@
             "x1": 15,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "③",
@@ -2643,7 +2762,8 @@
             "x1": 156.2,
             "y": 140,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "④",
@@ -2651,7 +2771,8 @@
             "x1": 350,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Breite der Bänder ∝ Stromdichte",
@@ -2671,7 +2792,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Currents, UBE 0, UCE -0.65",
@@ -2687,7 +2809,8 @@
             "x1": 350,
             "y": 61.4,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "②",
@@ -2695,7 +2818,8 @@
             "x1": 350,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "③",
@@ -2703,7 +2827,8 @@
             "x1": 125.9,
             "y": 140,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "④",
@@ -2711,7 +2836,8 @@
             "x1": 15,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Breite der Bänder ∝ Stromdichte",
@@ -2731,7 +2857,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "bipolar, Currents, UBE 0, UCE 5",
@@ -2747,7 +2874,8 @@
             "x1": 15,
             "y": 75,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "②",
@@ -2755,7 +2883,8 @@
             "x1": 15,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "③",
@@ -2763,7 +2892,8 @@
             "x1": 159.1,
             "y": 140,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "④",
@@ -2771,7 +2901,8 @@
             "x1": 350,
             "y": 154,
             "font": "12 sans",
-            "colour": "foreground"
+            "colour": "foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Breite der Bänder ∝ Stromdichte",
@@ -2791,7 +2922,8 @@
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "mosfet, Across, initial",
@@ -2807,7 +2939,8 @@
             "x1": 313,
             "y": 26.9,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -2815,7 +2948,8 @@
             "x1": 313,
             "y": 85.5,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "−1",
@@ -2823,7 +2957,8 @@
             "x1": 354,
             "y": 94.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -2831,7 +2966,8 @@
             "x1": 354,
             "y": 61.9,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -2839,7 +2975,8 @@
             "x1": 354,
             "y": 29.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Energie W in eV",
@@ -2855,7 +2992,8 @@
             "x1": 354,
             "y": 176.8,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -2863,7 +3001,8 @@
             "x1": 354,
             "y": 161.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³ (log)",
@@ -2887,7 +3026,8 @@
             "x1": 31.9,
             "y": 192,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Substrat · Starke Inversion",
@@ -2895,11 +3035,13 @@
             "x1": 259.4,
             "y": 118,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "mosfet, Across, UGS -2, UDS 0",
@@ -2915,7 +3057,8 @@
             "x1": 313,
             "y": 68.3,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -2923,7 +3066,8 @@
             "x1": 313,
             "y": 123.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -2931,7 +3075,8 @@
             "x1": 354,
             "y": 100,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -2939,7 +3084,8 @@
             "x1": 354,
             "y": 70.7,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "2",
@@ -2947,7 +3093,8 @@
             "x1": 354,
             "y": 41.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Energie W in eV",
@@ -2963,7 +3110,8 @@
             "x1": 354,
             "y": 177.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -2971,7 +3119,8 @@
             "x1": 354,
             "y": 162.6,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³ (log)",
@@ -2995,7 +3144,8 @@
             "x1": 31.9,
             "y": 192,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Substrat · Akkumulation",
@@ -3003,11 +3153,13 @@
             "x1": 231.4,
             "y": 118,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "mosfet, Across, type pfet, cut 0.2",
@@ -3023,7 +3175,8 @@
             "x1": 313,
             "y": 70.4,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -3031,7 +3184,8 @@
             "x1": 313,
             "y": 123.1,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "−1",
@@ -3039,7 +3193,8 @@
             "x1": 354,
             "y": 105.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -3047,7 +3202,8 @@
             "x1": 354,
             "y": 78,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -3055,7 +3211,8 @@
             "x1": 354,
             "y": 50.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "2",
@@ -3063,7 +3220,8 @@
             "x1": 354,
             "y": 23.1,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Energie W in eV",
@@ -3079,7 +3237,8 @@
             "x1": 354,
             "y": 177,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -3087,7 +3246,8 @@
             "x1": 354,
             "y": 161.5,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³ (log)",
@@ -3111,7 +3271,8 @@
             "x1": 31.9,
             "y": 192,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Substrat · Starke Inversion",
@@ -3119,12 +3280,13 @@
             "x1": 259.4,
             "y": 118,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "mosfet, Across, NA 1e16, shadow: initial",
@@ -3141,7 +3303,8 @@
             "x1": 313,
             "y": 28.8,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -3149,7 +3312,8 @@
             "x1": 313,
             "y": 86.7,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "−1",
@@ -3157,7 +3321,8 @@
             "x1": 354,
             "y": 93.4,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -3165,7 +3330,8 @@
             "x1": 354,
             "y": 61.3,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "1",
@@ -3173,7 +3339,8 @@
             "x1": 354,
             "y": 29.2,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Energie W in eV",
@@ -3189,7 +3356,8 @@
             "x1": 354,
             "y": 176.8,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -3197,7 +3365,8 @@
             "x1": 354,
             "y": 161.1,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³ (log)",
@@ -3221,7 +3390,8 @@
             "x1": 31.9,
             "y": 192,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Substrat · Starke Inversion",
@@ -3229,11 +3399,13 @@
             "x1": 259.4,
             "y": 118,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "mosfet, Across, UBS -2",
@@ -3249,7 +3421,8 @@
             "x1": 313,
             "y": 26.9,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "W_V",
@@ -3257,7 +3430,8 @@
             "x1": 313,
             "y": 68.5,
             "font": "13 symbol",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "−2",
@@ -3265,7 +3439,8 @@
             "x1": 354,
             "y": 82,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "0",
@@ -3273,7 +3448,8 @@
             "x1": 354,
             "y": 47,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Energie W in eV",
@@ -3289,7 +3465,8 @@
             "x1": 354,
             "y": 176.8,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "10¹²",
@@ -3297,7 +3474,8 @@
             "x1": 354,
             "y": 161.1,
             "font": "12 mono",
-            "colour": "hour"
+            "colour": "hour",
+            "halo": "card 85 %"
           },
           {
             "text": "Dichten n, p in cm⁻³ (log)",
@@ -3321,7 +3499,8 @@
             "x1": 31.9,
             "y": 192,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           },
           {
             "text": "Substrat · Starke Inversion",
@@ -3329,11 +3508,13 @@
             "x1": 259.4,
             "y": 118,
             "font": "12 sans",
-            "colour": "muted-foreground"
+            "colour": "muted-foreground",
+            "halo": "card 85 %"
           }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
     },
     {
       "name": "mosfet, Along the channel, initial",

@@ -130,8 +130,8 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
         colour: ink(one.colour),
         width: 1.5,
       });
-  for (const W of [now.WL, now.WV])
-    curve(paper, wayOf(now, W, energy.y), { colour: ink("foreground") });
+  const bands = [now.WL, now.WV].map((W) => wayOf(now, W, energy.y));
+  for (const band of bands) curve(paper, band, { colour: ink("foreground") });
 
   frame(start, lower.top, width - start, lower.bottom - lower.top);
   const logs = [now.n, now.p].map((line) =>
@@ -158,17 +158,21 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
       style: "symbol",
       at: [{ x: width - 60, y: energy.y(W.at(-1)!) + by }],
     });
-  const numberAt = (text: string, y: number) =>
-    sheet.name(text, {
-      style: "number",
-      align: "right",
-      at: [{ x: width - 4, y }],
-    });
-  for (const W of marks) numberAt(trimmed(W, 2), energy.y(W) - 3);
+  sheet.numbers(
+    marks.map((W) => ({ text: trimmed(W, 2), y: energy.y(W) })),
+    {
+      lines: [...bands, { x: [start, width], y: [WFn, WFn].map(energy.y) }],
+      bottom: area.bottom,
+    },
+  );
   const step = stepOf(span.to - span.from);
   const length = lower.bottom - lower.top;
   for (const exponent of decades(span.from, span.to, step, { length }))
-    numberAt(powerOfTen(exponent), density.y(exponent) + 4);
+    sheet.name(powerOfTen(exponent), {
+      style: "number",
+      align: "right",
+      at: [{ x: width - 4, y: density.y(exponent) + 4 }],
+    });
 
   for (const [part, from, to] of [
     ["gate", 0, gate],

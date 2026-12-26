@@ -1,5 +1,6 @@
 import { type Way, segments, sharp } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
+import { createRoom } from "~/components/canvas/room";
 import {
   widthOf,
   write,
@@ -7,7 +8,6 @@ import {
   type Style,
   type Written,
 } from "~/components/canvas/text";
-import { clamp } from "~/lib/clamp";
 import type { Places } from "~/lib/places";
 import { say, type TextKey } from "~/lib/texts";
 
@@ -65,20 +65,6 @@ export function heightAt({ x, y }: Way, at: number) {
   return Number.isNaN(y[i - 1]) ? y[i] : y[i - 1] + share * (y[i] - y[i - 1]);
 }
 
-/** Whether a line passes through a box */
-function passes({ x, y }: Way, left: number, right: number, span: Span) {
-  for (let i = 1; i < x.length; i++) {
-    if (x[i] < left || x[i - 1] > right) continue;
-    const at = (place: number) => {
-      const share = (place - x[i - 1]) / (x[i] - x[i - 1] || 1);
-      return y[i - 1] + clamp(share) * (y[i] - y[i - 1]);
-    };
-    const [a, b] = [at(left), at(right)];
-    if (Math.min(a, b) < span.bottom && Math.max(a, b) > span.top) return true;
-  }
-  return false;
-}
-
 /** How far letters reach above and below their base line */
 const REACH = {
   number: [9, 3],
@@ -87,17 +73,12 @@ const REACH = {
   symbol: [9, 4],
 } as const satisfies Record<Style, readonly [number, number]>;
 
-interface Taken extends Span {
-  left: number;
-  right: number;
-}
-
 export interface Place {
   x: number;
   y: number;
 }
 
-interface Name extends Omit<Written, "x" | "y"> {
+interface Name extends Omit<Written, "x" | "y" | "halo"> {
   /** In the order in which they are wished */
   at: readonly Place[];
   /** Lines that should not run through the letters */
@@ -108,8 +89,12 @@ interface Name extends Omit<Written, "x" | "y"> {
   within?: readonly [left: number, right: number];
 }
 
-/** Width of the edge around letters, half of it outside them */
-const HALO = 3;
+/** Behind every text without a plate: lines and carriers may cross it. */
+const HALO = { ground: "card" } as const;
+/** How far its edge reaches beyond the letters, px */
+const EDGE = 1.5;
+/** Numbers of lines nearer than this to each other stay above them, px. */
+const ROOM_BELOW = 28;
 /** For the curves */
 export const areaOf = ({ height }: Pick<Paper, "height">): Span => ({
   top: 24,
@@ -122,7 +107,7 @@ const TITLE_BELOW = 5;
 /** What lenses have in common: the area for curves, titles, texts that keep out of each other's way */
 export function createSheet(paper: Paper, { language }: View) {
   const { width, height } = paper;
-  const taken: Taken[] = [];
+  const room = createRoom();
   const area = areaOf(paper);
 
   const boxOf = (
@@ -136,38 +121,45 @@ export function createSheet(paper: Paper, { language }: View) {
     const [above, below] = REACH[style];
     return { left, right: left + wide, top: y - above, bottom: y + below };
   };
-  const isFree = (box: Taken) =>
-    taken.every(
-      (one) =>
-        box.right <= one.left ||
-        box.left >= one.right ||
-        box.bottom <= one.top ||
-        box.top >= one.bottom,
-    );
 
   /** At the first place that is free, best without a line in the letters; without room it is left out. */
-  function name(
-    text: string,
-    { at, lines = [], own, within, ...written }: Name,
-  ) {
-    const free = at.filter((place) => {
+  function name(text: string, { at, lines, own, within, ...look }: Name) {
+    const written = look.plate ? look : { ...look, halo: HALO };
+    const [left, right] = within ?? [0, width];
+    const wishes = at.map((place) => {
       const box = boxOf(text, written, place);
-      const [left, right] = within ?? [0, width];
-      return box.left >= left && box.right <= right && isFree(box);
+      // Digits stand on their base line.
+      const low = look.style === "number" ? place.y : box.bottom;
+      const clear = {
+        ...box,
+        top: Math.min(box.top - EDGE, (own ?? Infinity) + 3),
+        bottom: Math.max(low + EDGE, (own ?? -Infinity) - 3),
+      };
+      return { place, box, clear };
     });
-    const best =
-      free.find((place) => {
-        const { left, right, top, bottom } = boxOf(text, written, place);
-        const halo = written.halo ? HALO / 2 : 0;
-        const span = {
-          top: Math.min(top - halo, (own ?? Infinity) + 3),
-          bottom: Math.max(bottom + halo, (own ?? -Infinity) - 3),
-        };
-        return !lines.some((line) => passes(line, left, right, span));
-      }) ?? free[0];
-    if (!best) return;
-    taken.push(boxOf(text, written, best));
-    write(paper, text, { ...written, ...best });
+    const found = room.first(
+      wishes.filter(({ box }) => box.left >= left && box.right <= right),
+      lines,
+    );
+    if (found) write(paper, text, { ...written, ...found.place });
+  }
+
+  /** At the right above their grid lines, below where a line runs through them there and `bottom` leaves room */
+  function numbers(
+    marks: readonly { text: string; y: number }[],
+    { lines, bottom = area.bottom }: { lines: readonly Way[]; bottom?: number },
+  ) {
+    const isRoomy =
+      marks.length < 2 || Math.abs(marks[1].y - marks[0].y) >= ROOM_BELOW;
+    for (const { text, y } of marks)
+      name(text, {
+        style: "number",
+        align: "right",
+        lines,
+        at: [y - 3, ...(isRoomy && y + 15 <= bottom ? [y + 12] : [])].map(
+          (y) => ({ x: width - 4, y }),
+        ),
+      });
   }
 
   /** Titles are written last, but everything else gives way to them. */
@@ -181,12 +173,12 @@ export function createSheet(paper: Paper, { language }: View) {
       isAlone?: boolean;
     },
   ) {
-    const { room = width, isAlone, ...at } = place;
+    const { room: wide = width, isAlone, ...at } = place;
     const whole = say(language, text);
-    const fits = widthOf(paper, whole, "title") <= room;
+    const fits = widthOf(paper, whole, "title") <= wide;
     const shown = fits ? whole : whole.split(",")[0];
     const box = boxOf(shown, { style: "title", align: at.align }, at);
-    taken.push(isAlone ? { ...box, right: width } : box);
+    room.take(isAlone ? { ...box, right: width } : box);
     titles.push(() => writeTitle(paper, shown, at));
   }
 
@@ -195,6 +187,7 @@ export function createSheet(paper: Paper, { language }: View) {
     area,
     say: (key: TextKey) => say(language, key),
     name,
+    numbers,
     title,
     titleAbove: (text: TextKey, x = 6) =>
       title(text, { x, y: TITLE, room: width - x - 6 }),

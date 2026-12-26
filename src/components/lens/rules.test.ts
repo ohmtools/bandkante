@@ -48,24 +48,79 @@ const GIVEN: [Simulation, Given][] = [
   ["mosfet", { UGS: -2, UDS: 0 }],
 ];
 
+const SIZES = [326, 530, 900].flatMap((width) =>
+  [94, 124, 172, 200, 290].map((height): [number, number] => [width, height]),
+);
+const HALO = "card 85 %";
+
 describe("In every lens", () => {
   it.each(GIVEN)("no text lies on another: %s, %o", (simulation, given) => {
     for (const lens of LENSES[simulation] as readonly Lens[])
-      for (const width of [326, 530, 900])
-        for (const height of [94, 124, 172, 200, 290]) {
-          const { texts } = drawnLens(simulation, lens, given, {
-            size: [width, height],
-          });
-          const where = `${lens}, ${width} × ${height}`;
-          expect(clashes(texts), where).toEqual([]);
-          const numbers = texts
-            .filter((text) => isNumber(text) && text.x1 > width - 9)
-            .map(({ y }) => y)
-            .sort((a, b) => a - b);
-          for (const [i, y] of numbers.entries())
-            if (i) expect(y - numbers[i - 1], where).toBeGreaterThan(12);
-        }
+      for (const [width, height] of SIZES) {
+        const { texts } = drawnLens(simulation, lens, given, {
+          size: [width, height],
+        });
+        const where = `${lens}, ${width} × ${height}`;
+        expect(clashes(texts), where).toEqual([]);
+        const numbers = texts
+          .filter((text) => isNumber(text) && text.x1 > width - 9)
+          .map(({ y }) => y)
+          .sort((a, b) => a - b);
+        for (const [i, y] of numbers.entries())
+          if (i) expect(y - numbers[i - 1], where).toBeGreaterThan(12);
+      }
   });
+
+  it.each(GIVEN)(
+    "every text can be read where a line crosses it: %s, %o",
+    (simulation, given) => {
+      for (const lens of LENSES[simulation] as readonly Lens[])
+        for (const size of SIZES) {
+          const { areas, texts, lines } = drawnLens(simulation, lens, given, {
+            size,
+          });
+          const plates = areas.filter(({ colour }) => colour === "card 80 %");
+          const isOnPlate = ({ x0, x1, y }: Text) =>
+            plates.some(
+              ({ box: [left, top, right, bottom] }) =>
+                left <= x0 && x1 <= right && top < y - 8 && y <= bottom,
+            );
+          for (const text of texts)
+            expect(
+              text.halo === HALO || isOnPlate(text),
+              `${lens}, ${size}: ${text.text}`,
+            ).toBe(true);
+          // A number that a curve crosses stands below its line, if there is no curve.
+          const grid = lines
+            .filter(({ colour }) => colour === "grid")
+            .flatMap(({ ways }) => ways.map(([[, y]]) => y));
+          const curves = lines.filter(
+            ({ colour, width, ways }) =>
+              /foreground|kind-/.test(colour) &&
+              width === 2 &&
+              ways[0].length > 20,
+          );
+          const isCrossed = ({ x0, x1 }: Text, y: number) =>
+            curves.some((curve) =>
+              [x0, (x0 + x1) / 2, x1].some((x) => {
+                const at = heightAt(curve, x);
+                return at > y - 10 && at < y + 1;
+              }),
+            );
+          const [first, second] = grid;
+          const isRoomy = Math.abs(first - second) >= 28;
+          for (const text of texts.filter(isNumber)) {
+            const line = grid.find((y) => Math.abs(y - 3 - text.y) < 1);
+            if (line === undefined || !isRoomy) continue;
+            const isFree = line + 15 < size[1] * 0.6 - 8;
+            if (isCrossed(text, text.y) && isFree)
+              expect(isCrossed(text, line + 12), `${lens}: ${text.text}`).toBe(
+                true,
+              );
+          }
+        }
+    },
+  );
 
   it.each(GIVEN)(
     "the grid lies below all curves: %s, %o",
@@ -183,8 +238,6 @@ describe("Across, below the gate", () => {
     );
   });
 });
-
-const HALO = "card 85 %";
 
 describe("Bands", () => {
   const cases: [Simulation, Given][] = [

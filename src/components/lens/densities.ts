@@ -213,11 +213,12 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
 
   nameCarriers(sheet, now.places.regions, n, p);
   drawLengths(sheet, lengthsOf(state));
-  for (const exponent of marks)
-    sheet.name(powerOfTen(exponent), {
-      style: "number",
-      align: "right",
-      at: [{ x: width - 4, y: scale.y(exponent) - 3 }],
-    });
+  sheet.numbers(
+    marks.map((exponent) => ({
+      text: powerOfTen(exponent),
+      y: scale.y(exponent),
+    })),
+    { lines: [n, p] },
+  );
   sheet.writeTitles();
 }
