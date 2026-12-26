@@ -52,9 +52,10 @@ describe("reference values", () => {
     n: (number[] | null)[];
     p: (number[] | null)[];
   }
-  const file = reference<{ before: Given; changes: (Change & { at?: number })[] }, Expected>(
-    "time-junction",
-  );
+  const file = reference<
+    { before: Given; changes: (Change & { at?: number })[] },
+    Expected
+  >("time-junction");
   const times = file.t as number[];
   const { shares } = file.places as { shares: number[] };
 
@@ -76,7 +77,9 @@ describe("reference values", () => {
       const { settings, constants } = process.at(Infinity);
       const least = Math.abs(settings.U / constants.RV) / 10;
       const { x, y } = process.current!;
-      const k = Array.from(y).findIndex((j, i) => x[i] > expected.ts! && Math.abs(j) < least);
+      const k = Array.from(y).findIndex(
+        (j, i) => x[i] > expected.ts! && Math.abs(j) < least,
+      );
       expectClose(x[k], expected.trr, SEEN.recovery, 0, "trr");
     }
 
@@ -97,7 +100,9 @@ describe("reference values", () => {
       ["p", expected.n],
       ["n", expected.p],
     ] as const) {
-      const least = shares.map((_, k) => 2e-3 * largest(table.map((row) => row?.[k] ?? 0)));
+      const least = shares.map(
+        (_, k) => 2e-3 * largest(table.map((row) => row?.[k] ?? 0)),
+      );
       moments.forEach((state, i) => {
         const row = table[i];
         if (row === null) return;
@@ -204,22 +209,27 @@ describe.each(EVERY)("$name", (one) => {
   });
 
   // With a shorter lifetime on the way what begins then has a shorter main time.
-  test.skipIf("tau0" in one.change)("a change by 1 nV on the way changes next to nothing", () => {
-    const to = process.at(Infinity).settings;
-    const most = largest(Array.from(process.current!.y).concat(jOf(shown)));
-    for (const at of [0.005, 0.05, 1, 3, 5]) {
-      const again = changed(process.at(at * tau), {
-        ...to,
-        U: to.U + 1e-9,
-      });
-      for (const later of [1e-3, 0.01, 0.1, 1]) {
-        if (at + later > 6) continue;
-        const [j, expected] = [again, process].map((one, i) => jOf(one.at((later + i * at) * tau)));
-        const what = `at ${at} τ, ${later} τ later`;
-        expect(Math.abs(j - expected), what).toBeLessThan(0.02 * most);
+  test.skipIf("tau0" in one.change)(
+    "a change by 1 nV on the way changes next to nothing",
+    () => {
+      const to = process.at(Infinity).settings;
+      const most = largest(Array.from(process.current!.y).concat(jOf(shown)));
+      for (const at of [0.005, 0.05, 1, 3, 5]) {
+        const again = changed(process.at(at * tau), {
+          ...to,
+          U: to.U + 1e-9,
+        });
+        for (const later of [1e-3, 0.01, 0.1, 1]) {
+          if (at + later > 6) continue;
+          const [j, expected] = [again, process].map((one, i) =>
+            jOf(one.at((later + i * at) * tau)),
+          );
+          const what = `at ${at} τ, ${later} τ later`;
+          expect(Math.abs(j - expected), what).toBeLessThan(0.02 * most);
+        }
       }
-    }
-  });
+    },
+  );
 });
 
 describe("temperature on the way", () => {
@@ -288,7 +298,8 @@ describe("finite and not negative", () => {
       for (const [name, value] of Object.entries(values))
         expect(value, `${name} at ${t} τ`).toSatisfy(Number.isFinite);
       for (const [name, line] of Object.entries(shown))
-        for (const value of line) expect(value, `${name} at ${t} τ`).toSatisfy(Number.isFinite);
+        for (const value of line)
+          expect(value, `${name} at ${t} τ`).toSatisfy(Number.isFinite);
       expect(Math.min(...shown.n, ...shown.p)).toBeGreaterThanOrEqual(0);
     }
   });
@@ -347,7 +358,10 @@ describe("switched into reverse", () => {
   });
 
   test("the zone opens gradually afterwards", () => {
-    const w = Array.from({ length: 400 }, (_, k) => process.at(ts + 0.002 * k * tau).values.w!);
+    const w = Array.from(
+      { length: 400 },
+      (_, k) => process.at(ts + 0.002 * k * tau).values.w!,
+    );
     const way = process.at(Infinity).values.w! - w[0];
     w.slice(1).forEach((now, k) => {
       expect(now).toBeGreaterThanOrEqual(w[k]);
@@ -376,6 +390,19 @@ describe("switched into reverse", () => {
       expectClose(storage! / tau, inTau, SEEN.storage, 0.005, what);
     }
   });
+
+  test.each([
+    [{ ND: 1e17, tau0: 1e-8, U: 1 }, -0.05],
+    [{ ND: 1e17, tau0: 1e-6, U: 1.2 }, -0.05],
+    [{ material: "Ge", ND: 1e17, tau0: 1e-6, U: 0.5 }, -0.1],
+  ] satisfies [Given, number][])(
+    "%o against only %d V: the junction opens when the charge is gone, not before, however long that takes",
+    (before, U) => {
+      const { process } = begun({ before, change: { U } });
+      expect(process.storage).toBeGreaterThan(0);
+      expect(UjOf(process.at(0.84 * process.duration))).toBeLessThan(0.02);
+    },
+  );
 
   test("a larger resistor takes longer", () => {
     const four = begun({ before: { U: 0.6, "c.RV": 40 }, change: { U: -5 } });
@@ -412,17 +439,20 @@ describe("switched into reverse", () => {
   });
 });
 
-test.each([-0.01, -0.1, -5])("a photodiode switched from 0 V to %d V follows evenly", (U) => {
-  const { process } = begun({ before: { U: 0, light: 1 }, change: { U } });
-  const moments = Array.from({ length: 61 }, (_, k) =>
-    UjOf(process.at((k / 60) * process.duration)),
-  );
-  const way = moments[0] - moments[60];
-  moments.slice(1).forEach((now, k) => {
-    expect(now).toBeLessThanOrEqual(moments[k] + 1e-6);
-    expect(moments[k] - now).toBeLessThan(way / 5);
-  });
-});
+test.each([-0.01, -0.1, -5])(
+  "a photodiode switched from 0 V to %d V follows evenly",
+  (U) => {
+    const { process } = begun({ before: { U: 0, light: 1 }, change: { U } });
+    const moments = Array.from({ length: 61 }, (_, k) =>
+      UjOf(process.at((k / 60) * process.duration)),
+    );
+    const way = moments[0] - moments[60];
+    moments.slice(1).forEach((now, k) => {
+      expect(now).toBeLessThanOrEqual(moments[k] + 1e-6);
+      expect(moments[k] - now).toBeLessThan(way / 5);
+    });
+  },
+);
 
 describe("it arrives by itself, not in the last moments", () => {
   test.each<[string, Given, Change]>([
@@ -458,7 +488,9 @@ describe("a change of next to nothing moves no density", () => {
         const was = minorities(shown, side, SHARES);
         minorities(now, side, SHARES).forEach((density, i) => {
           const decades = Math.log10((density + 1) / (was[i] + 1));
-          expect(Math.abs(decades), `${side} at ${SHARES[i]}`).toBeLessThan(0.05);
+          expect(Math.abs(decades), `${side} at ${SHARES[i]}`).toBeLessThan(
+            0.05,
+          );
         });
       }
     }
@@ -473,7 +505,9 @@ describe("a change of next to nothing moves no density", () => {
         const was = minorities(shown, side, SHARES);
         minorities(now, side, SHARES).forEach((density, i) => {
           const decades = Math.log10((density + 1) / (was[i] + 1));
-          expect(Math.abs(decades), `${side} at ${SHARES[i]}`).toBeLessThan(SEEN.decades);
+          expect(Math.abs(decades), `${side} at ${SHARES[i]}`).toBeLessThan(
+            SEEN.decades,
+          );
         });
       }
     }

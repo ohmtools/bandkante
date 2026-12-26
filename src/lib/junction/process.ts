@@ -14,7 +14,13 @@ import { LASTS } from "~/lib/time/glide";
 
 import { describe } from "./describe";
 import { shareLight } from "./light";
-import { type Junction, junctionAt, type Neutral, type Point, pointAt } from "./model";
+import {
+  type Junction,
+  junctionAt,
+  type Neutral,
+  type Point,
+  pointAt,
+} from "./model";
 import { edgesOf, lnAtZone, steadyMinorities } from "./profile";
 import type { JunctionState } from "./state";
 import {
@@ -71,7 +77,8 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** `point` with currents between those of `a` and `b` */
 function withCurrents(point: Point, a: Point, b: Point, k: number): Point {
-  const of = (name: "jRLZ" | "jT" | "jph" | "jBR" | "j") => mix(a[name], b[name], k);
+  const of = (name: "jRLZ" | "jT" | "jph" | "jBR" | "j") =>
+    mix(a[name], b[name], k);
   return {
     ...point,
     p: { ...point.p!, j: mix(a.p!.j, b.p!.j, k) },
@@ -169,7 +176,9 @@ function advance(
   const [inP, inN] = (["p", "n"] as const).map((side) => {
     // The change of T only takes the time of the eye: pairs without voltage and light keep up with it.
     const [was, now] = [last.least[side], junction[side]!.minority];
-    const stored = last.stored[side].map((m) => (m < was ? (m / was) * now : m - was + now));
+    const stored = last.stored[side].map((m) =>
+      m < was ? (m / was) * now : m - was + now,
+    );
     return minoritiesIn(junction, before, side, grids[side]).after(stored, dt);
   });
 
@@ -214,7 +223,9 @@ function firstOf(
     n: profile(inN).p,
   };
   const storedIn = (side: Side) =>
-    exactly(junction, point, side, grids[side]).times.map((times, i) => all[side][i] / times);
+    exactly(junction, point, side, grids[side]).times.map(
+      (times, i) => all[side][i] / times,
+    );
   return {
     t: 0,
     point: {
@@ -248,7 +259,11 @@ function gridsFor(junctions: readonly Junction[]): Grids {
 }
 
 /** ln of how many times as many minorities as in the steady state there are, by the share of the region */
-function timesAlong(places: Float64Array, stored: Float64Array, steady: Float64Array) {
+function timesAlong(
+  places: Float64Array,
+  stored: Float64Array,
+  steady: Float64Array,
+) {
   const times = steady.map((m, i) => Math.log(ratio(stored[i], m)));
   return (share: number) => {
     let [i, end] = [0, places.length - 1];
@@ -259,7 +274,8 @@ function timesAlong(places: Float64Array, stored: Float64Array, steady: Float64A
     }
     const inside = Math.min(1, (share - places[i]) / (places[end] - places[i]));
     // Exact at both ends: at the contact there are 10^20 times fewer than at the place before.
-    const between = (values: Float64Array) => values[i] * (1 - inside) + values[end] * inside;
+    const between = (values: Float64Array) =>
+      values[i] * (1 - inside) + values[end] * inside;
     // Next to the zone and to the contact, where both are the same, they rise or fall in straight lines.
     return i === 0 || end === places.length - 1
       ? Math.log(ratio(between(stored), between(steady)))
@@ -269,6 +285,9 @@ function timesAlong(places: Float64Array, stored: Float64Array, steady: Float64A
 
 /** Of U_T: at so low a voltage of the junction there are hardly more minorities than without one. */
 const USED_UP = 0.01;
+
+/** Of U_T in a tenth of the lifetime */
+const STANDS_STILL = 0.001;
 
 /** Shares of the lifetime: nobody sees charge that flows off faster. */
 const LEAST_STORAGE = 0.01;
@@ -289,7 +308,10 @@ function isSwitchedIntoReverse(
 }
 
 /** A change of a pn junction: the minorities follow the diffusion equation, and the circuit tells the voltage. */
-export function begin(shown: JunctionState, glide: Glide<"junction">): Process<"junction"> {
+export function begin(
+  shown: JunctionState,
+  glide: Glide<"junction">,
+): Process<"junction"> {
   const { constants } = shown;
   const { tau, to } = glide;
   const steady = operateAt(to, constants);
@@ -297,7 +319,10 @@ export function begin(shown: JunctionState, glide: Glide<"junction">): Process<"
   // Only majorities carry the current to a metal: nothing is stored.
   if (to.metal) return { duration: 0, at: () => end };
 
-  const { Uj, Tj, UT, j } = shown.values as Record<"Uj" | "Tj" | "UT" | "j", number>;
+  const { Uj, Tj, UT, j } = shown.values as Record<
+    "Uj" | "Tj" | "UT" | "j",
+    number
+  >;
   const junctionOn = (t: number, U = to.U) => {
     const k = glide.share(t);
     return junctionAt(
@@ -330,13 +355,16 @@ export function begin(shown: JunctionState, glide: Glide<"junction">): Process<"
   const isReversing = isSwitchedIntoReverse(shown, to);
   /** The resistor holds back all but the photocurrent. Once the charge is used up, it gives way to the bulk, softly at first. */
   const reversing = (t: number, storage = t): Circuit => {
-    const R = constants.RV * (steady.R / constants.RV) ** (glide.share(t - storage) ** 3);
+    const R =
+      constants.RV *
+      (steady.R / constants.RV) ** (glide.share(t - storage) ** 3);
     return { U: to.U + (R - steady.R) * steady.point.jph, R };
   };
   // The bulk is that of the new steady state. One that heated itself up has to cool first: with the
   // resistance of the cold one its current would ask for a voltage that nobody applied.
   const isHot = Tj - shown.settings.T > 1;
-  const bulkOf = (junction: Junction) => (isHot ? bulkResistance(junction, to.U) : steady.R);
+  const bulkOf = (junction: Junction) =>
+    isHot ? bulkResistance(junction, to.U) : steady.R;
   const across = Uj + bulkOf(junctionOn(0)) * j;
   // While charge is stored the source has another voltage than the junction and its bulk.
   const isHeldUp = shown.isStoring && Uj > 0;
@@ -361,19 +389,30 @@ export function begin(shown: JunctionState, glide: Glide<"junction">): Process<"
   const march = marching<Moment>(firstOf(shown, ends[0], grids), (last) => {
     const dt = stepAfter(last.t - (last.storage ?? 0), tau);
     const next = after(last, dt);
-    if (!isReversing || last.storage !== undefined || holdsCharge(next)) return next;
-    const until = root((dt) => USED_UP * UT - after(last, dt).point.Uj, 1e-6 * dt, dt, 1e-3 * dt);
+    if (!isReversing || last.storage !== undefined || holdsCharge(next))
+      return next;
+    const until = root(
+      (dt) => USED_UP * UT - after(last, dt).point.Uj,
+      1e-6 * dt,
+      dt,
+      1e-3 * dt,
+    );
     return { ...after(last, until), storage: last.t + until };
   });
 
-  /** Light may keep the charge there. */
-  const storage = () => {
-    for (let k = 1; isReversing && k <= 10 * LASTS; k++) {
-      const { storage } = march.around((k / 10) * tau).to;
+  /** Without light U_j falls by about U_T in each τ at least. Light may keep the charge there. */
+  const findStorage = () => {
+    for (let k = 1, before = Uj; isReversing; k++) {
+      const { storage, point } = march.around((k / 10) * tau).to;
       if (storage !== undefined) return storage;
+      const isFalling = before - point.Uj > STANDS_STILL * UT;
+      if (k >= 10 * LASTS && !isFalling) break;
+      before = point.Uj;
     }
     return undefined;
   };
+  let found: { storage: number | undefined } | undefined;
+  const storage = () => (found ??= { storage: findStorage() }).storage;
   const duration = () => (storage() ?? 0) + LASTS * tau;
   const fadeAt = (t: number) =>
     t <= FADE * LASTS * tau ? 0 : clamp((t / duration() - FADE) / (1 - FADE));
@@ -413,7 +452,8 @@ export function begin(shown: JunctionState, glide: Glide<"junction">): Process<"
         const more = timesAlong(grids[side].places, stored, steady);
         const { width } = point[side]!;
         return (delta: number) =>
-          atRest[side](delta) + (1 - fade) * more(placeIn(delta, width) / width);
+          atRest[side](delta) +
+          (1 - fade) * more(placeIn(delta, width) / width);
       };
       const R = bulkResistance(junction, junction.settings.U);
       const gd = conductance(junction, point, junction.settings.U, R);

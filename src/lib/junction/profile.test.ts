@@ -19,11 +19,21 @@ describe("profiles", () => {
     const { rho, ...curves } = expected;
     const x = expected.x as number[];
     const state = solved(given);
-    const at = (shift: number) => state.profile(x.map((place) => place + shift));
+    const at = (shift: number) =>
+      state.profile(x.map((place) => place + shift));
     const [before, profile, behind] = [-ROUNDING, 0, ROUNDING].map(at);
     const largest = Math.max(...expected.E.map((E) => Math.abs(E!)));
 
-    for (const name of ["n", "p", "WL", "WV", "WFn", "WFp", "E", "phi"] as const)
+    for (const name of [
+      "n",
+      "p",
+      "WL",
+      "WV",
+      "WFn",
+      "WFp",
+      "E",
+      "phi",
+    ] as const)
       x.forEach((_, i) => {
         const value = profile[name][i];
         const isDensity = name === "n" || name === "p";
@@ -38,14 +48,19 @@ describe("profiles", () => {
         );
       });
     const charge = x.map(
-      (place) => state.blocks.find(({ from, to }) => from <= place && place <= to)?.rho ?? 0,
+      (place) =>
+        state.blocks.find(({ from, to }) => from <= place && place <= to)
+          ?.rho ?? 0,
     );
     expectClose(charge, rho, tolerance!, 1e-15, "rho");
   });
 });
 
 const evenly = (from: number, to: number, count = 400) =>
-  Float64Array.from({ length: count }, (_, i) => from + ((to - from) * i) / (count - 1));
+  Float64Array.from(
+    { length: count },
+    (_, i) => from + ((to - from) * i) / (count - 1),
+  );
 
 /** All places of the device, close in the zone */
 function placesIn({ regions }: JunctionState) {
@@ -92,7 +107,8 @@ describe("bands, field and charge", () => {
     const x = placesIn(state);
     const { E, WL, phi } = state.profile(x);
     const area = steps(x).reduce(
-      (sum, step, i) => sum + (step * Math.abs(E[i] + E[Math.max(0, i - 1)])) / 2,
+      (sum, step, i) =>
+        sum + (step * Math.abs(E[i] + E[Math.max(0, i - 1)])) / 2,
       0,
     );
     expectClose(area, values.barrier, 0.02);
@@ -102,30 +118,33 @@ describe("bands, field and charge", () => {
 
     expect(blocks.length).toBe(settings.metal ? 1 : 2);
     const charges = blocks.map(({ from, to, rho }) => rho * (to - from));
-    if (!isAtContact && !settings.metal) expectClose(charges[0], -charges[1], 1e-6);
+    if (!isAtContact && !settings.metal)
+      expectClose(charges[0], -charges[1], 1e-6);
     const atJunction = settings.metal
       ? [blocks[0].fieldFrom]
       : [blocks[0].fieldTo, blocks[1].fieldFrom];
-    for (const field of atJunction) expectClose(Math.abs(field), values.Emax, 1e-9);
+    for (const field of atJunction)
+      expectClose(Math.abs(field), values.Emax, 1e-9);
   });
 });
 
 describe("densities and Fermi levels", () => {
-  test.each<Given>([{ U: 0.45 }, { U: 1 }, { U: 1.3, material: "GaAs", NA: 1e18, ND: 1e17 }])(
-    "have no step at the edges of the zone: %o",
-    (given) => {
-      const { regions, profile } = solved(given);
-      const [, { from, to }] = regions;
-      for (const edge of [from, to]) {
-        const near = 1e-9 * edge;
-        const { WFn, WFp, n, p } = profile([edge - near, edge + near]);
-        expect(Math.abs(WFn[0] - WFn[1])).toBeLessThan(1e-3);
-        expect(Math.abs(WFp[0] - WFp[1])).toBeLessThan(1e-3);
-        expectClose(n[0], n[1], 0.05);
-        expectClose(p[0], p[1], 0.05);
-      }
-    },
-  );
+  test.each<Given>([
+    { U: 0.45 },
+    { U: 1 },
+    { U: 1.3, material: "GaAs", NA: 1e18, ND: 1e17 },
+  ])("have no step at the edges of the zone: %o", (given) => {
+    const { regions, profile } = solved(given);
+    const [, { from, to }] = regions;
+    for (const edge of [from, to]) {
+      const near = 1e-9 * edge;
+      const { WFn, WFp, n, p } = profile([edge - near, edge + near]);
+      expect(Math.abs(WFn[0] - WFn[1])).toBeLessThan(1e-3);
+      expect(Math.abs(WFp[0] - WFp[1])).toBeLessThan(1e-3);
+      expectClose(n[0], n[1], 0.05);
+      expectClose(p[0], p[1], 0.05);
+    }
+  });
 
   test.each([-16, -3, 0.3, 0.6])("part by U_j in the zone at %f V", (U) => {
     const { regions, profile, values } = solved({ U });
