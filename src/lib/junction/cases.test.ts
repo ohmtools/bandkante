@@ -145,6 +145,48 @@ describe("hints", () => {
   });
 });
 
+describe("a region is called", () => {
+  const every = [1e-4, 3e-2].flatMap((Wn) =>
+    [0, 0.5].flatMap((light) =>
+      [0.5, 0.9, 1].flatMap((lamp) =>
+        [-2, 0.5].map((U) => solved({ Wn, light, lamp, U, tau0: 1e-6 })),
+      ),
+    ),
+  );
+  /** Holes beyond equilibrium in the n region at a share of its width, over the greatest of them */
+  const excessAt = (state: (typeof every)[number], shares: number[]) => {
+    const { from, to } = state.regions.at(-1)!;
+    const shareOf = (i: number) => 1e-6 + (i / 100) * (1 - 1e-6);
+    const at = (share: number) => from + share * (to - from);
+    const { nn0, ni } = state.values;
+    const beyond = (places: number[]) =>
+      Array.from(state.profile(places).p, (p) => Math.abs(p - ni! ** 2 / nn0!));
+    const all = beyond(Array.from({ length: 101 }, (_, i) => at(shareOf(i))));
+    return beyond(shares.map(at)).map((one) => one / Math.max(...all));
+  };
+
+  test("short where the minorities lie on a straight line", () => {
+    const short = every.filter((state) =>
+      junction.hints(state).includes("shortRegion"),
+    );
+    expect(short.length).toBeGreaterThan(0);
+    for (const state of short) {
+      const [quarter, half] = excessAt(state, [0.25, 0.5]);
+      expect(quarter).toBeCloseTo(0.75, 1);
+      expect(half).toBeCloseTo(0.5, 1);
+    }
+  });
+
+  test("long where they decay before the contact", () => {
+    const long = every.filter((state) =>
+      junction.hints(state).includes("longRegion"),
+    );
+    expect(long.length).toBeGreaterThan(0);
+    for (const state of long)
+      expect(Math.max(...excessAt(state, [0.8, 0.9, 0.97]))).toBeLessThan(0.1);
+  });
+});
+
 describe("heavily doped on both sides", () => {
   const every = (["Si", "Ge", "GaAs", "GaN"] as const).flatMap((material) =>
     [1e18, 2e18, 3e18, 3.9e18, 1e19].flatMap((N) =>

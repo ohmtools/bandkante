@@ -78,6 +78,8 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
   // The avalanche, the Zener effect, the tunnel current and the photocurrent grow in other ways.
   const others = Math.abs(values.jBR! + values.jT! + values.jph!);
   const doesGlow = U > thEq && state.case !== "tunnel";
+  // Light puts pairs of its own all along a region: neither a straight line nor a decay from the zone.
+  const isLit = !!state.light?.isStrongEnough;
 
   const holds: Record<JunctionHint, boolean> = {
     reverseGen: !metal && isReverse && generated > diffused + others,
@@ -87,8 +89,8 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
     asymmetric: !metal && Math.max(NA / ND, ND / NA) >= thAsym,
     capForward: !metal && U > thEq && values.CD! > values.Cs!,
     capReverse: !metal && U < -thEq,
-    shortRegion: !metal && width < thShort * L,
-    longRegion: width > thLong * L,
+    shortRegion: !metal && !isLit && width < thShort * L,
+    longRegion: !isLit && width > thLong * L,
     temperature: Math.abs(T - 300) > thTempDev && state.case !== "thermal",
   };
   return (Object.keys(holds) as JunctionHint[]).filter((hint) => holds[hint]);

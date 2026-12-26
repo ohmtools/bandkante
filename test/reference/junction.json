@@ -4846,11 +4846,12 @@
         "glow": 0.08966723,
         "light": "infrared",
         "case": "solar",
-        "hints": ["led", "asymmetric", "longRegion"],
-        "card": ["led", "longRegion"],
+        "hints": ["led", "asymmetric"],
+        "card": ["led", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a region with light in it is called neither short nor long: the pairs of the light lie on no straight line and do not decay from the zone; the old version asked only for the width"
     },
     {
       "name": "light on GaN",
@@ -4889,11 +4890,12 @@
         "glow": 0,
         "light": null,
         "case": "solar",
-        "hints": ["led", "asymmetric", "longRegion"],
-        "card": ["led", "longRegion"],
+        "hints": ["led", "asymmetric"],
+        "card": ["led", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a region with light in it is called neither short nor long: the pairs of the light lie on no straight line and do not decay from the zone; the old version asked only for the width"
     },
     {
       "name": "light on Ge, warm",
@@ -4963,11 +4965,12 @@
         "glow": 0.8535766,
         "light": null,
         "case": "ideal",
-        "hints": ["heat", "asymmetric", "shortRegion"],
-        "card": ["shortRegion", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a region with light in it is called neither short nor long: the pairs of the light lie on no straight line and do not decay from the zone; the old version asked only for the width"
     },
     {
       "name": "light on a Schottky diode",
