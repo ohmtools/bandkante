@@ -11,6 +11,7 @@ import {
   isInstalledByHand,
   isOffered,
 } from "~/lib/ohmtools/installing";
+import { LANGUAGES } from "~/lib/ohmtools/language";
 import { languageName } from "~/lib/ohmtools/language-name";
 import { useApp } from "~/state/app";
 import { chooseLanguage, language, text } from "~/state/language";
@@ -54,7 +55,7 @@ const General = () => (
       </p>
       <LanguageTabs
         label={text("language")}
-        locales={["en", "de"]}
+        locales={LANGUAGES}
         value={language()}
         onValueChange={chooseLanguage}
       />

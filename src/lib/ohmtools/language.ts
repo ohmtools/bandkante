@@ -3,7 +3,7 @@ import { createLocalStorage } from "@ui-sdk/core";
 import { type Accessor, createRoot, createSignal } from "solid-js";
 
 /** What every app speaks */
-const LANGUAGES = ["de", "en"] as const;
+export const LANGUAGES = ["de", "en"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 
