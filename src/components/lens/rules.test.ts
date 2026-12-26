@@ -393,6 +393,29 @@ describe("Bands", () => {
   );
 });
 
+it.each([
+  [326, 94],
+  [390, 130],
+  [766, 124],
+] as const)(
+  "Each band has its own name beside it, however low the lens is: %d × %d",
+  (...size) => {
+    const { texts, lines } = drawnLens("junction", "bands", {}, { size });
+    const [WL, WV] = lines.filter(
+      ({ colour, width }) => colour === "foreground" && width === 2,
+    );
+    for (const [name, own, other] of [
+      ["W_L", WL, WV],
+      ["W_V", WV, WL],
+    ] as const) {
+      const { x0, x1, y } = texts.find(({ text }) => text === name)!;
+      const away = (band: Line) =>
+        Math.abs(heightAt(band, (x0 + x1) / 2) - (y - 4));
+      expect(away(own), name).toBeLessThan(away(other));
+    }
+  },
+);
+
 it("In the bands a shadow of the other type has its real sign: the collector of a pnp lies higher", () => {
   const { lines } = drawnLens(
     "bipolar",
@@ -516,4 +539,18 @@ it("In the neutral collector the field of a strong current is there, in the line
   const state = stateWith("bipolar", { UBE: 0.6, UCE: -1 });
   const E = new Map(valuesAt(state, "field", 0.95)).get("E")!;
   expect(Math.abs(E)).toBeGreaterThan(500);
+});
+
+it("W_V of a metal contact stands at its band, not above W_L", () => {
+  const { texts, lines } = drawnLens(
+    "junction",
+    "bands",
+    { metal: true, ND: 1e16, U: -1 },
+    { size: [998, 625] },
+  );
+  const [WL] = lines.filter(
+    ({ colour, width }) => colour === "foreground" && width === 2,
+  );
+  const name = texts.find(({ text }) => text === "W_V")!;
+  expect(name.y).toBeGreaterThan(heightAt(WL, name.x1));
 });

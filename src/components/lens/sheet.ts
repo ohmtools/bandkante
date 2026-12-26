@@ -216,12 +216,6 @@ export function createSheet(paper: Paper, { language }: View) {
     writeTitles: () => {
       for (const write of titles.splice(0)) write();
     },
-    /** A symbol beside its line; it gives way to the titles, at the bottom or at the top. */
-    beside: (x: number, y: number): Place[] => [
-      { x, y },
-      { x, y: 28 },
-      { x, y: height - 18 },
-    ],
   };
 }
 

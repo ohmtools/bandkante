@@ -24,6 +24,11 @@ import { evenFrom, type LayeredState, sampled, type View } from "./view";
 /** Nearer to each other the two Fermi levels are one line, eV. */
 const ONE_LEVEL = 1e-3;
 
+/** The name of a band looks for room beside a title or where the band is less steep, in steps of px, */
+const ASIDE = 12;
+/** as far as this share of the width. */
+const FARTHEST = 0.6;
+
 const isOneLevel = (WFn: ArrayLike<number>, WFp: ArrayLike<number>) =>
   Array.from(WFn).every((W, i) => !(Math.abs(W - WFp[i]) >= ONE_LEVEL));
 
@@ -138,21 +143,23 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
 
   // Symbols: the bands at the left, the Fermi levels at the right
   const x0 = metal ? metal.u1 * width + 6 : left;
-  const place = evenFrom((x0 + 3) / width) * width;
-  for (const [text, band, by] of [
-    ["W_L", WL, -8],
-    ["W_V", WV, 18],
-  ] as const) {
-    const y = heightAt(band, place) + by;
-    // Farther away where the band falls steeply through its name
-    const farther = [12, 24].map((more) => y + more * Math.sign(by));
-    const [near, ...elsewhere] = sheet.beside(x0, y);
+  const steps = Math.max(0, Math.floor((FARTHEST * width - x0) / ASIDE));
+  const starts = Array.from({ length: steps + 1 }, (_, i) => x0 + i * ASIDE);
+  for (const [text, band, other, ways] of [
+    ["W_L", WL, WV, [-8, -20, -32, 18]],
+    ["W_V", WV, WL, [18, 30, 42, -8]],
+  ] as const)
     sheet.name(text, {
       style: "symbol",
       lines: [WL, WV],
-      at: [near, ...farther.map((y) => ({ x: x0, y })), ...elsewhere],
+      at: starts.flatMap((x) => {
+        const place = evenFrom((x + 3) / width) * width;
+        const [own, across] = [band, other].map((way) => heightAt(way, place));
+        return ways
+          .map((by) => ({ x, y: own + by }))
+          .filter(({ y }) => Math.abs(y - 4 - own) < Math.abs(y - 4 - across));
+      }),
     });
-  }
   const nameLevel = (
     text: string,
     level: Way,
