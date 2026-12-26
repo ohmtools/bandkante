@@ -87,7 +87,7 @@ function Value(props: { of: Dimension }) {
             class={
               props.of.parameter
                 ? "hidden @[32rem]:flex"
-                : "flex"
+                : "flex @max-[12rem]:hidden"
             }
           >
             <Computed quantity={quantity()} hasSymbol />

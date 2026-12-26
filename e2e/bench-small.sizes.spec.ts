@@ -1,5 +1,5 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
-import { boxOf, openAnew } from "./bench";
+import { BENCHES, boxOf, expectApart, openAnew, touchables } from "./bench";
 
 test.use(WITHOUT_MOTION);
 
@@ -25,5 +25,29 @@ for (const [width, height] of [
       }
       const { y, height } = await boxOf(name);
       expect((await boxOf(bar)).y).toBeGreaterThanOrEqual(y + height);
+    }
+  });
+
+for (const [width, height] of [
+  [320, 256],
+  [412, 380],
+  [480, 300],
+  [496, 380],
+])
+  test(`${width} × ${height}: a window split or enlarged lays no button on another`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    for (const { sim } of BENCHES) {
+      await openAnew(app, `#sim=${sim}`);
+      const bar = app.button(/^(Aufbau|Schritt|Pause|Geschw|Linse|Schatten)/);
+      const names = await bar.evaluateAll((all) =>
+        all.map((one) => one.ariaLabel),
+      );
+      expect(names.length, sim).toBeGreaterThanOrEqual(7);
+      expectApart(
+        (await touchables(page)).filter(({ name }) => names.includes(name)),
+      );
     }
   });

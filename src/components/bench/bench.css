@@ -210,6 +210,21 @@
   }
 }
 
+/* Half of a window split or enlarged like this holds no row of buttons. */
+@media (height < 600px) and (orientation: landscape) and (width < 31rem) {
+  .bench {
+    grid-template:
+      var(--guide)
+      "bar        bar" auto
+      "picker     picker" auto
+      "device     lens" minmax(96px, 1fr)
+      "dimensions lens" 2rem
+      "badges     badges" auto
+      "sources    sources" calc(var(--sources) + var(--below))
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 /* A bar 6px wide at the edge of its region, never beyond the device, in the middle of what takes the press */
 .bench-handles {
   container-type: size;
