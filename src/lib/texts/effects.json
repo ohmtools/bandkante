@@ -648,12 +648,12 @@
         "en": "Short base"
       },
       "text": {
-        "de": "w_B ≪ L_n: Das Profil ist eine Gerade, fast alle Elektronen kommen durch, α_T ≈ 1, B ist groß.",
-        "en": "w_B ≪ L_n: the profile is a straight line, almost all electrons get through, α_T ≈ 1, B is large."
+        "de": "w_B ≪ L_n: Das Profil ist eine Gerade, fast alle Elektronen kommen durch, α_T ≈ 1: die Voraussetzung für ein großes B.",
+        "en": "w_B ≪ L_n: the profile is a straight line, almost all electrons get through, α_T ≈ 1: the condition for a large B."
       },
       "mirrored": {
-        "de": "w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1, B ist groß.",
-        "en": "w_B ≪ L_p: the profile is a straight line, almost all holes get through, α_T ≈ 1, B is large."
+        "de": "w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1: die Voraussetzung für ein großes B.",
+        "en": "w_B ≪ L_p: the profile is a straight line, almost all holes get through, α_T ≈ 1: the condition for a large B."
       }
     },
     "longBase": {
@@ -665,12 +665,12 @@
         "en": "Long base"
       },
       "text": {
-        "de": "w_B ≳ L_n: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.",
-        "en": "w_B ≳ L_n: the profile becomes exponential, most electrons recombine on the way, B collapses: two diodes back to back."
+        "de": "w_B ≳ L_n: Das Profil wird zur e-Funktion, viele rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.",
+        "en": "w_B ≳ L_n: the profile becomes exponential, many electrons recombine on the way, B collapses: two diodes back to back."
       },
       "mirrored": {
-        "de": "w_B ≳ L_p: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.",
-        "en": "w_B ≳ L_p: the profile becomes exponential, most holes recombine on the way, B collapses: two diodes back to back."
+        "de": "w_B ≳ L_p: Das Profil wird zur e-Funktion, viele rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.",
+        "en": "w_B ≳ L_p: the profile becomes exponential, many holes recombine on the way, B collapses: two diodes back to back."
       }
     },
     "profileEnds": {
@@ -729,8 +729,8 @@
         "en": "Depletion eats the base"
       },
       "text": {
-        "de": "Schwach dotierte Basis: Die BC-RLZ wächst in die Basis, der Early-Effekt ist stark, U_ea klein.",
-        "en": "Lightly doped base: the BC depletion zone grows into the base, the Early effect is strong, U_ea small."
+        "de": "Die Basis ist nicht höher dotiert als der Kollektor: Die BC-RLZ wächst in die Basis, das verstärkt den Early-Effekt und senkt U_ea.",
+        "en": "The base is not doped more highly than the collector: the BC depletion zone grows into the base, which strengthens the Early effect and lowers U_ea."
       }
     },
     "earlyWeak": {
@@ -742,12 +742,12 @@
         "en": "Depletion grows into the collector"
       },
       "text": {
-        "de": "Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: schwacher Early-Effekt, hohe U_CE möglich.",
-        "en": "With the typical profile and a lightly doped collector the depletion zone grows there: weak Early effect, high U_CE possible."
+        "de": "Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: Das schwächt den Early-Effekt und erlaubt eine hohe U_CE.",
+        "en": "With the typical profile and a lightly doped collector the depletion zone grows there: that weakens the Early effect and allows a high U_CE."
       },
       "mirrored": {
-        "de": "Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: schwacher Early-Effekt, hohe U_EC möglich.",
-        "en": "With the typical profile and a lightly doped collector the depletion zone grows there: weak Early effect, high U_EC possible."
+        "de": "Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: Das schwächt den Early-Effekt und erlaubt eine hohe U_EC.",
+        "en": "With the typical profile and a lightly doped collector the depletion zone grows there: that weakens the Early effect and allows a high U_EC."
       }
     },
     "punch": {
@@ -769,8 +769,8 @@
         "en": "Low current"
       },
       "text": {
-        "de": "Bei kleinen Strömen ist B klein: Die Rekombination in der BE-RLZ fällt ins Gewicht.",
-        "en": "At low currents B is small: recombination in the BE depletion zone matters."
+        "de": "Bei kleinen Strömen sinkt B: Die Rekombination in der BE-RLZ fällt ins Gewicht.",
+        "en": "At low currents B falls: recombination in the BE depletion zone matters."
       }
     },
     "highCurrent": {

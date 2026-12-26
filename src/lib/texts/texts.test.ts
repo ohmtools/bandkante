@@ -129,6 +129,35 @@ describe("the effects", () => {
     }
   });
 
+  it("promise of a transistor only what its hint asks for", () => {
+    const { bipolar } = EFFECTS;
+    // A short base, but an emitter that injects badly
+    const weak = shownAt("bipolar", { NE: 1e17, NB: 1e17 });
+    expect(weak.hints).toContain("shortBase");
+    expect(weak.values.B).toBeLessThan(5);
+    for (const text of [bipolar.shortBase.text, bipolar.shortBase.mirrored!]) {
+      expect(text.de).not.toContain("B ist groß");
+      expect(text.en).not.toContain("B is large");
+    }
+    const long = shownAt("bipolar", { tau0: 1e-7, WB: 13e-4 });
+    expect(long.hints).toContain("longBase");
+    expect(1 / Math.cosh(long.values.wB / long.values.Ln)).toBeGreaterThan(0.6);
+    for (const text of [bipolar.longBase.text, bipolar.longBase.mirrored!]) {
+      expect(text.de).not.toContain("die meisten");
+      expect(text.en).not.toContain("most");
+    }
+    const low = shownAt("bipolar", { UBE: 0.55 });
+    expect(low.hints).toContain("lowCurrent");
+    expect(low.values.B).toBeGreaterThan(80);
+    expect(bipolar.lowCurrent.text.de).toContain("sinkt B");
+    expect(bipolar.lowCurrent.text.en).toContain("B falls");
+    const thick = shownAt("bipolar", { NB: 1e17, NC: 1e17, WB: 5e-4 });
+    expect(thick.hints).toContain("earlyStrong");
+    expect(thick.values.Uea).toBeGreaterThan(200);
+    expect(bipolar.earlyStrong.text.de).not.toMatch(/ist stark|klein/);
+    expect(bipolar.earlyStrong.text.en).not.toMatch(/is strong|small/);
+  });
+
   it("have a reference if they have a number", () => {
     for (const simulation of SIMULATIONS)
       for (const [key, effect] of Object.entries(EFFECTS[simulation]))
