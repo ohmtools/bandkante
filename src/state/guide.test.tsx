@@ -151,6 +151,33 @@ describe("the panels", () => {
     expect(app.panels.open()).toEqual(["map", "guide"]);
   });
 
+  it("where there is room for two, the guide comes back beside the other one", async () => {
+    await page.viewport(1680, 900);
+    const app = open();
+    now(() => app.panels.hide("measure", { still: true }));
+    show(app, "guide");
+    show(app, "map");
+    goTo(app, steps[steps.findIndex(({ chart }) => chart)].key);
+
+    now(app.guide.showChart);
+    await areOpen(app, ["map", "measure"]);
+    now(() => app.panels.hide("measure"));
+    await areOpen(app, ["map", "guide"]);
+
+    // The one closed and opened again beside the chart counts as another.
+    now(() => app.panels.hide("guide"));
+    now(() => app.panels.hide("map"));
+    show(app, "guide");
+    show(app, "map");
+    now(app.guide.showChart);
+    await areOpen(app, ["map", "measure"]);
+    now(() => app.panels.hide("map"));
+    await areOpen(app, ["measure"]);
+    show(app, "map");
+    now(() => app.panels.hide("measure"));
+    await areOpen(app, ["map"]);
+  });
+
   it("where there is room for one, the chart takes the guide's place until it is closed", async () => {
     await page.viewport(1100, 800);
     const app = open();

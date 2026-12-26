@@ -61,13 +61,16 @@ export function createGuide(options: {
     (key === "ArrowRight" ? next : back)();
   });
 
-  /** The measurement stands in the guide's place until it is closed. */
-  let isReplaced = false;
+  /** While the measurement stands in the guide's place: the open panels, itself too */
+  let instead: readonly PanelName[] | undefined;
   createEffect(panels.open, (open) => {
-    if (!isReplaced || (open.length === 1 && open[0] === "measure")) return;
-    isReplaced = false;
+    const before = instead;
+    if (!before) return;
+    const isAnotherOpened = open.some((panel) => !before.includes(panel));
+    const isClosed = !open.includes("measure");
+    instead = isAnotherOpened || isClosed ? undefined : open;
     // An effect cannot show it: showing flushes.
-    if (!open.length)
+    if (isClosed && !isAnotherOpened)
       queueMicrotask(() => panels.show("guide", { still: true }));
   });
 
@@ -91,7 +94,9 @@ export function createGuide(options: {
       if (!chart) return;
       settings.finish();
       options.setChart(chart);
-      isReplaced = panels.isOpen("guide");
+      instead = panels.isOpen("guide")
+        ? [...panels.open().filter((panel) => panel !== "guide"), "measure"]
+        : undefined;
       panels.show("measure");
     },
   };
