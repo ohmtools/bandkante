@@ -4,6 +4,11 @@ import { page } from "vitest/browser";
 
 import { type AppState, createApp } from "./app";
 
+/** WebKit allows 100 calls within ten seconds, for all tests of a file together. */
+function openAddress(hash: string) {
+  if (location.hash !== hash) history.replaceState(null, "", hash || " ");
+}
+
 /** The app's state without its components, with timers that run by hand */
 export function appsByHand() {
   let dispose = () => {};
@@ -17,13 +22,13 @@ export function appsByHand() {
   afterEach(() => {
     dispose();
     vi.useRealTimers();
-    history.replaceState(null, "", " ");
+    openAddress("");
   });
 
   /** As if the page were loaded anew */
   return function open(hash = ""): AppState {
     dispose();
-    history.replaceState(null, "", hash || " ");
+    openAddress(hash);
     const app = createRoot((end) => {
       dispose = end;
       return createApp();
