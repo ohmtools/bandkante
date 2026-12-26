@@ -2289,15 +2289,8 @@
       "given": { "type": "pnp", "UBE": 0.9, "UCE": 1 },
       "expected": {
         "case": "active",
-        "hints": [
-          "highCurrent",
-          "shortBase",
-          "emitterDoping",
-          "earlyWeak",
-          "profileEnds",
-          "pnp"
-        ],
-        "cardHints": ["highCurrent", "emitterDoping"],
+        "hints": ["highCurrent", "shortBase", "earlyWeak", "profileEnds", "pnp"],
+        "cardHints": ["highCurrent", "pnp"],
         "limits": [],
         "UD_BE": 0.9313859,
         "UD_BC": 0.721698,
@@ -2347,7 +2340,8 @@
         },
         "zonesU": [0.2398812, 0.2518812, 0.478133, 0.5422325]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "pnp, U_BE = 0.2 V, U_CE = 10 V",
@@ -2760,8 +2754,8 @@
       "given": { "NB": 1e18 },
       "expected": {
         "case": "active",
-        "hints": ["shortBase", "emitterDoping", "earlyWeak", "profileEnds"],
-        "cardHints": ["emitterDoping", "shortBase"],
+        "hints": ["shortBase", "earlyWeak", "profileEnds"],
+        "cardHints": ["shortBase", "earlyWeak"],
         "limits": [],
         "UD_BE": 0.9909076,
         "UD_BC": 0.7812197,
@@ -2811,7 +2805,8 @@
         },
         "zonesU": [0.2366976, 0.2730244, 0.4795209, 0.6396961]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "WB = 5e-6",
@@ -2876,8 +2871,8 @@
       "given": { "WB": 0.002 },
       "expected": {
         "case": "active",
-        "hints": ["emitterDoping", "earlyWeak", "baseLifetime", "profileEnds"],
-        "cardHints": ["emitterDoping", "baseLifetime"],
+        "hints": ["earlyWeak", "baseLifetime", "profileEnds"],
+        "cardHints": ["baseLifetime", "earlyWeak"],
         "limits": [],
         "UD_BE": 0.9313859,
         "UD_BC": 0.721698,
@@ -2927,7 +2922,8 @@
         },
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "NC = 1e14",
@@ -4164,8 +4160,8 @@
       "given": { "NB": 1e18, "NC": 1e18, "UCE": 2 },
       "expected": {
         "case": "active",
-        "hints": ["earlyStrong", "shortBase", "emitterDoping", "profileEnds"],
-        "cardHints": ["earlyStrong", "emitterDoping"],
+        "hints": ["earlyStrong", "shortBase", "profileEnds"],
+        "cardHints": ["earlyStrong", "shortBase"],
         "limits": ["zener"],
         "UD_BE": 0.9909076,
         "UD_BC": 0.9313859,
@@ -4215,7 +4211,8 @@
         },
         "zonesU": [0.2366976, 0.2730244, 0.4265984, 0.5334016]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "emitter below base is a limit",
@@ -4860,14 +4857,8 @@
       "given": { "tau0": 1e-7, "WB": 0.0012853 },
       "expected": {
         "case": "active",
-        "hints": [
-          "longBase",
-          "emitterDoping",
-          "earlyWeak",
-          "baseLifetime",
-          "profileEnds"
-        ],
-        "cardHints": ["emitterDoping", "baseLifetime"],
+        "hints": ["longBase", "earlyWeak", "baseLifetime", "profileEnds"],
+        "cardHints": ["baseLifetime", "longBase"],
         "limits": [],
         "UD_BE": 0.9313859,
         "UD_BC": 0.721698,
@@ -4917,7 +4908,8 @@
         },
         "zonesU": [0.2396732, 0.2726768, 0.5776504, 0.7368939]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "emitterDoping: below its border in NE",
@@ -5336,8 +5328,8 @@
       "given": { "WB": 0.002, "tau0": 0.000001 },
       "expected": {
         "case": "active",
-        "hints": ["emitterDoping", "earlyWeak", "baseLifetime", "profileEnds"],
-        "cardHints": ["emitterDoping", "baseLifetime"],
+        "hints": ["earlyWeak", "baseLifetime", "profileEnds"],
+        "cardHints": ["baseLifetime", "earlyWeak"],
         "limits": [],
         "UD_BE": 0.9313859,
         "UD_BC": 0.721698,
@@ -5387,7 +5379,8 @@
         },
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "no emitter doping hint at low current",
@@ -6184,8 +6177,8 @@
       "constants": { "c.dWgBGN": 18.7, "c.NBGN": 7e14 },
       "expected": {
         "case": "active",
-        "hints": ["shortBase", "emitterDoping", "earlyWeak", "profileEnds"],
-        "cardHints": ["emitterDoping", "shortBase"],
+        "hints": ["shortBase", "earlyWeak", "profileEnds"],
+        "cardHints": ["shortBase", "earlyWeak"],
         "limits": ["current"],
         "UD_BE": 0.9313859,
         "UD_BC": 0.721698,
@@ -6239,7 +6232,8 @@
         },
         "zonesU": [0.2396732, 0.2726768, 0.4753618, 0.6346053]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too"
     },
     {
       "name": "Ntau = 1e16",

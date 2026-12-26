@@ -21,7 +21,7 @@ export function caseOf(
 
 export function hints(state: BipolarState): readonly string[] {
   const { settings, constants, case: shown, values, jInjected } = state;
-  const { NB, NC, T, type } = settings;
+  const { NE, NB, NC, T, type } = settings;
   const { wB = 0, Ln = 0, nEdge = 0 } = values;
   const { jnE = 0, jnC = 0, jpE = 0, jRLZ = 0 } = values;
   const isActive = shown === "active";
@@ -35,9 +35,12 @@ export function hints(state: BipolarState): readonly string[] {
     ["earlyStrong", isActive && NB <= NC],
     ["shortBase", isForward && wB < constants.thShortBase * Ln],
     ["longBase", isForward && wB > constants.thLongBase * Ln],
+    // A short emitter and strong injection lower the same share, whatever the doping is.
     [
       "emitterDoping",
-      isForward && jInjected < constants.thGamma * (jInjected + jpE),
+      isForward &&
+        NE < constants.thAsym * NB &&
+        jInjected < constants.thGamma * (jInjected + jpE),
     ],
     ["earlyWeak", isActive && NB > NC],
     [

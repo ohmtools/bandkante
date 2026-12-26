@@ -21,6 +21,17 @@ it("emitterDoping speaks of the doping alone, not of what else lowers γ", () =>
     for (const other of [{}, { NE: 1e20 }, { type: "pnp" }] satisfies Given[])
       expect(hintsIn({ ...given, ...other })).not.toContain("emitterDoping");
   expect(hintsIn({ NE: 1e17, NB: 1e17 })).toContain("emitterDoping");
+  // Doped a hundred times as highly as the base, with γ below 0.9 all the same
+  for (const given of [
+    { type: "pnp", UBE: 0.9 },
+    { WE: 1e-5, UBE: 0.8 },
+    { WB: 2e-3 },
+  ] satisfies Given[]) {
+    const { settings, values, jInjected } = solved(given);
+    expect(settings.NE).toBeGreaterThanOrEqual(100 * settings.NB);
+    expect(jInjected / (jInjected + values.jpE!)).toBeLessThan(0.9);
+    expect(hintsIn(given)).not.toContain("emitterDoping");
+  }
 });
 
 it("a base that is not doped more than the collector tells of the Early effect on the card", () => {
