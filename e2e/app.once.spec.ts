@@ -9,6 +9,7 @@ import {
   shadowList,
   store,
 } from "./app-parts";
+import { boxOf } from "./bench";
 import { outsideOfLandmarks } from "./look-checks";
 import { PHONES } from "./look-views";
 
@@ -266,4 +267,70 @@ test("everything lies in a landmark, so that a screen reader can jump to it", as
   await page.goto("/");
   await expect(page.getByRole("img", { name: /^Effekt: / })).toBeVisible();
   expect(await outsideOfLandmarks(page)).toEqual([]);
+});
+
+for (const [paper, size] of Object.entries({
+  upright: { width: 718, height: 1020 },
+  across: { width: 1047, height: 690 },
+}))
+  test(`on a sheet of paper, ${paper}, stand the whole device, its lens and below them the open measurement`, async ({
+    app,
+    page,
+  }) => {
+    await app.open("#sim=junction");
+    await expect(app.panel("Messung")).toBeVisible();
+    await page.setViewportSize(size);
+    const measurement = page.locator("[data-cover]");
+    await expect(measurement).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    const source = await boxOf(app.slider("Spannung"));
+    expect((await boxOf(measurement)).y).toBeGreaterThan(source.y);
+    const whole = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+    }));
+    expect(whole.width).toBe(size.width);
+    for (const one of [
+      app.device,
+      app.lens,
+      measurement.getByText("Größte Feldstärke"),
+    ]) {
+      const { x, y, width, height } = await boxOf(one);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(whole.width);
+      expect(y + height).toBeLessThanOrEqual(whole.height);
+    }
+    // A sheet has no time to draw the pictures anew: they are scaled, and nothing lies on them.
+    const [device, lens] = [await boxOf(app.device), await boxOf(app.lens)];
+    expect(lens.y).toBeGreaterThan(device.y + device.height + 32);
+    const ratio = await app.device.evaluate((canvas) => {
+      canvas.parentElement!.style.width = "50%";
+      const { width, height } = canvas.getBoundingClientRect();
+      const { width: across, height: down } = canvas as HTMLCanvasElement;
+      return width / height / (across / down);
+    });
+    expect(ratio).toBeCloseTo(1, 1);
+  });
+
+test("on paper the device is light, also where the screen is dark", async ({
+  app,
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await app.open("#sim=junction");
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await page.emulateMedia({ media: "print" });
+  const light = await app.device.evaluate(
+    async (_, bytes) => {
+      const image = await createImageBitmap(
+        new Blob([Uint8Array.from(atob(bytes), (one) => one.charCodeAt(0))]),
+      );
+      const context = new OffscreenCanvas(1, 1).getContext("2d")!;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, 0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[1];
+    },
+    (await app.device.screenshot()).toString("base64"),
+  );
+  expect(light).toBeGreaterThan(128);
 });

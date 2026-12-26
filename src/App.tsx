@@ -39,6 +39,13 @@ const ROOM_FOR_LONG_NAMES =
 
 followColorScheme();
 catchOffer();
+// Paper is light, and Chromium loses parts of a picture that is drawn anew for it: `print.css` turns its colours.
+addEventListener("beforeprint", () =>
+  document.documentElement.toggleAttribute(
+    "data-drawn-dark",
+    matchMedia("(prefers-color-scheme: dark)").matches,
+  ),
+);
 
 export default function App() {
   const app = createApp();

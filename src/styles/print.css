@@ -1,0 +1,85 @@
+/* On paper nothing scrolls: the bench, and below it what is open beside it or over it. A picture was drawn for
+   the screen: it is scaled, and its height follows. */
+@media print {
+  :root {
+    print-color-adjust: exact;
+  }
+  div:has(> div > div > main) {
+    height: auto;
+    overflow: visible;
+  }
+  div:has(> div > main),
+  div:has(> div > main) > :last-child {
+    display: block;
+    max-width: none;
+  }
+  div:has(> main),
+  main {
+    overflow: visible;
+  }
+
+  .bench {
+    grid-template-rows: none;
+  }
+  .bench > .wires {
+    display: none;
+  }
+  .bench > .bench-dimensions {
+    height: 2rem;
+  }
+  .bench > .bench-sources {
+    grid-area: sources;
+    position: static;
+  }
+  .bench > :is(.bench-device, .bench-lens) {
+    align-self: start;
+    break-inside: avoid;
+  }
+  .bench :is(.device, .lens) {
+    container-type: inline-size;
+    height: auto;
+  }
+  .bench .lens-values {
+    display: block;
+  }
+  .bench .lens-per-dot {
+    display: flex;
+  }
+  .bench canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+  .bench canvas:first-of-type {
+    position: static;
+    display: block;
+  }
+
+  [data-drawn-dark] canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  [data-cover] {
+    position: static;
+    width: auto !important;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    translate: none;
+  }
+  [data-cover],
+  [data-cover-scroller] > * > * {
+    break-inside: avoid;
+  }
+  [data-cover-scroller] {
+    overflow: visible;
+  }
+}
+
+/* The design leaves out a sheet on paper. Here it is a panel, which is part of the page. */
+@layer components {
+  @media print {
+    div:has(> div > main) [data-cover="sheet"] {
+      display: block !important;
+    }
+  }
+}
