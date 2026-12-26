@@ -47,18 +47,36 @@ export function keepFocus(
 
 /** What goes without a counterpart leaves the focus to `home`, not to the page. */
 export function followLostFocus(home: () => HTMLElement | null) {
+  let focused: HTMLElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  makeEventListener(document, "focusout", ({ target, relatedTarget }) => {
-    if (relatedTarget) return;
+  // Later than all that gives the focus back itself.
+  const lookLater = () => {
     clearTimeout(timer);
-    // Later than all that gives the focus back itself.
     timer = setTimeout(() => {
       if (document.activeElement !== document.body) return;
-      const place = home();
-      if (place && !canHaveFocus(target as HTMLElement)) focusQuietly(place);
+      const isGone = focused && !canHaveFocus(focused);
+      focused = undefined;
+      const place = isGone && home();
+      if (place) focusQuietly(place);
     });
+  };
+  makeEventListener(document, "focusin", ({ target }) => {
+    focused = target as HTMLElement;
   });
-  onCleanup(() => clearTimeout(timer));
+  makeEventListener(
+    document,
+    "focusout",
+    ({ relatedTarget }) => relatedTarget ?? lookLater(),
+  );
+  // Only Chromium says that the focused element is taken out of the document.
+  const removals = new MutationObserver(() => {
+    if (focused && !focused.isConnected) lookLater();
+  });
+  removals.observe(document, { childList: true, subtree: true });
+  onCleanup(() => {
+    clearTimeout(timer);
+    removals.disconnect();
+  });
 }
 
 /** WebKit takes what lies behind the sources for seen, and scrolls nothing. */

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { App, expect, frames, test, WITHOUT_MOTION } from "./app";
-import { openAnew } from "./bench";
+import { openAnew, surface } from "./bench";
 
 test.use(WITHOUT_MOTION);
 
@@ -120,3 +120,24 @@ test("what the focus reaches in a low window lies above the sources, not behind 
       expect(hidden, `${simulation} at ${size.join(" × ")}`).toEqual([]);
     }
 });
+
+for (const size of [
+  [390, 844],
+  [844, 390],
+] as const)
+  test(`${size.join(" × ")}: the closed card of the guide leaves the focus to the device`, async ({
+    page,
+  }) => {
+    const app = new App(page, false);
+    await resize(page, size);
+    await app.open("#sim=junction");
+    const close = app.button("Schließen");
+    for (const way of ["key", "pointer"]) {
+      await app.button("Anleitung").click();
+      await close.focus();
+      if (way === "key") await close.press("Enter");
+      else await close.click();
+      await expect(close).toHaveCount(0);
+      await expect(surface(page), way).toBeFocused();
+    }
+  });
