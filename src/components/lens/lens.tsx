@@ -95,10 +95,11 @@ function Values(props: { at: number; class: string }) {
       <For each={values()} keyed={false}>
         {(value, i) => (
           <>
-            {i > 0 && " · "}
+            {i > 0 && " "}
             <span class="whitespace-nowrap">
               <Subscripted text={value()[0]} />
               {` = ${readOff(...value())}`}
+              {i < values().length - 1 && " ·"}
             </span>
           </>
         )}
