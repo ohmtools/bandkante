@@ -347,6 +347,18 @@ describe("Across, below the gate", () => {
   });
 });
 
+it.each<Given>([{}, { type: "pfet" }, { UGS: 3 }, { UGS: -2 }])(
+  "Across, below the gate, the energy axis has at least two numbers on a phone with the guide open: %o",
+  (given) => {
+    const size = [356, 82] as const;
+    const { texts } = drawnLens("mosfet", "cross", given, { size });
+    const numbers = texts.filter(
+      (text) => isNumber(text) && /^[−\d]/.test(text.text),
+    );
+    expect(numbers.length).toBeGreaterThan(1);
+  },
+);
+
 describe("Bands", () => {
   const cases: [Simulation, Given][] = [
     ...(["npn", "pnp"] as const).flatMap((type) =>

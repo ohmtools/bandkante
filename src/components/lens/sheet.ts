@@ -95,6 +95,8 @@ const HALO = { ground: "card" } as const;
 const EDGE = 1.5;
 /** Numbers of lines nearer than this to each other stay above them, px. */
 const ROOM_BELOW = 28;
+/** Two numbers nearer than this would lie on each other, px. */
+const CLOSE = 12;
 /** For the curves */
 export const areaOf = ({ height }: Pick<Paper, "height">): Span => ({
   top: 24,
@@ -150,25 +152,26 @@ export function createSheet(paper: Paper, { language }: View) {
     if (found) write(paper, text, { ...written, ...found.place });
   }
 
-  /** At the right above their grid lines, below where a line runs through them there and `bottom` leaves room */
+  /** At the right above their grid lines, below where a line runs through them there and `bottom` leaves room. Marks come from the lowest up. */
   function numbers(
     marks: readonly { text: string; y: number }[],
     { lines, bottom = area.bottom }: { lines: readonly Way[]; bottom?: number },
   ) {
-    const isRoomy =
-      marks.length < 2 || Math.abs(marks[1].y - marks[0].y) >= ROOM_BELOW;
-    for (const { text, y } of marks)
+    const apart = marks.length < 2 ? Infinity : marks[0].y - marks[1].y;
+    const isRoomy = apart >= ROOM_BELOW;
+    for (const [i, { text, y }] of marks.entries()) {
+      const [above, below] = [y - 3, y + 12];
+      // One number alone would be no scale.
+      const isClose = apart <= CLOSE && i === 0;
+      const hasBelow = isRoomy && y + 15 <= bottom;
+      const ways = isClose ? [below] : hasBelow ? [above, below] : [above];
       name(text, {
         style: "number",
         align: "right",
         lines,
-        at: [y - 3, ...(isRoomy && y + 15 <= bottom ? [y + 12] : [])].map(
-          (y) => ({
-            x: width - 4,
-            y,
-          }),
-        ),
+        at: ways.map((y) => ({ x: width - 4, y })),
       });
+    }
   }
 
   /** Titles are written last, but everything else gives way to them. */
