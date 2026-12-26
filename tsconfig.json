@@ -6,7 +6,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "node"],
+    "types": ["vite/client", "node"],
     "paths": { "~/*": ["./src/*"] }
   }
 }

@@ -78,6 +78,40 @@ test.describe("with a service worker", () => {
     ).toBe(true);
   });
 
+  test("another tab stays as it is and offers it, too, in the language shown", async ({
+    context,
+    page,
+    baseURL,
+  }) => {
+    let isUpdated = false;
+    await using server = await serve(baseURL!, {
+      added: (path) => (path === "/sw.js" && isUpdated ? "\n// new" : ""),
+    });
+    await page.goto(server.url);
+    await ready(page);
+    await page.reload();
+    const other = await context.newPage();
+    await other.goto(server.url);
+    await other.evaluate(() => (document.body.dataset.old = ""));
+    isUpdated = true;
+    await page.reload();
+    const offer = (page: Page, text: string) =>
+      page.getByText(text, { exact: true });
+    await expect(offer(other, UPDATE)).toBeVisible();
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.getByRole("button", { name: "Neu laden" }).click(),
+    ]);
+    await page.evaluate(() => localStorage.setItem("bandkante-locale", "en"));
+    await expect(offer(other, "A new version is available.")).toBeVisible();
+    await expect(other.locator("body")).toHaveAttribute("data-old");
+    await Promise.all([
+      other.waitForEvent("load"),
+      other.getByRole("button", { name: "Reload" }).click(),
+    ]);
+    await expect(other.locator("body")).not.toHaveAttribute("data-old");
+  });
+
   test("a page of an older version can call up the new one", async ({
     page,
     baseURL,

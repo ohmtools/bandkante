@@ -1,4 +1,3 @@
-import { registerSW } from "virtual:pwa-register";
 import { createMediaQuery } from "@solid-primitives/media";
 import { createEffect, lazy, Loading, Show } from "solid-js";
 
@@ -13,7 +12,7 @@ import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { catchOffer } from "~/lib/ohmtools/installing";
 import { untilLoaded } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
-import { keepOffline } from "~/lib/ohmtools/updates";
+import { createOffline } from "~/lib/ohmtools/updates";
 import { SIMULATIONS } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { AppContext, createApp } from "~/state/app";
@@ -40,10 +39,10 @@ const ROOM_FOR_LONG_NAMES =
 
 followColorScheme();
 catchOffer();
-keepOffline(registerSW, text);
 
 export default function App() {
   const app = createApp();
+  createOffline(`${import.meta.env.BASE_URL}sw.js`, { text });
   const { panels } = app;
   const step = createStep();
   const hasRoom = createMediaQuery(ROOM_FOR_LONG_NAMES);
