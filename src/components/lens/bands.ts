@@ -139,14 +139,20 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
   // Symbols: the bands at the left, the Fermi levels at the right
   const x0 = metal ? metal.u1 * width + 6 : left;
   const place = evenFrom((x0 + 3) / width) * width;
-  sheet.name("W_L", {
-    style: "symbol",
-    at: sheet.beside(x0, heightAt(WL, place) - 8),
-  });
-  sheet.name("W_V", {
-    style: "symbol",
-    at: sheet.beside(x0, heightAt(WV, place) + 18),
-  });
+  for (const [text, band, by] of [
+    ["W_L", WL, -8],
+    ["W_V", WV, 18],
+  ] as const) {
+    const y = heightAt(band, place) + by;
+    // Farther away where the band falls steeply through its name
+    const farther = [12, 24].map((more) => y + more * Math.sign(by));
+    const [near, ...elsewhere] = sheet.beside(x0, y);
+    sheet.name(text, {
+      style: "symbol",
+      lines: [WL, WV],
+      at: [near, ...farther.map((y) => ({ x: x0, y })), ...elsewhere],
+    });
+  }
   const nameLevel = (
     text: string,
     level: Way,

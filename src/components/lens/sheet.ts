@@ -138,7 +138,13 @@ export function createSheet(paper: Paper, { language }: View) {
       return { place, box, clear };
     });
     const found = room.first(
-      wishes.filter(({ box }) => box.left >= left && box.right <= right),
+      wishes.filter(
+        ({ box, place }) =>
+          box.left >= left &&
+          box.right <= right &&
+          box.top >= 0 &&
+          place.y <= height,
+      ),
       lines,
     );
     if (found) write(paper, text, { ...written, ...found.place });

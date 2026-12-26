@@ -88,7 +88,50 @@ describe("Along the channel", () => {
   });
 });
 
+/** Whether a curve of the state runs through the letters of a text */
+const crossed = ({ lines, texts }: { lines: Line[]; texts: Text[] }) =>
+  texts.filter(({ x0, x1, y }) =>
+    lines
+      .filter(({ width, ways }) => width === 2 && ways[0].length > 20)
+      .some((curve) =>
+        Array.from({ length: 5 }, (_, i) => x0 + (i / 4) * (x1 - x0)).some(
+          (x) => {
+            const at = heightAt(curve, x);
+            return at > y - 8 && at < y;
+          },
+        ),
+      ),
+  );
+
 describe("In every lens", () => {
+  it.each<[Simulation, Lens, Given]>([
+    ["junction", "bands", { metal: true }],
+    ["junction", "densities", { metal: true }],
+    ["bipolar", "densities", {}],
+    ["bipolar", "densities", { type: "pnp", UBE: 0.6 }],
+    [
+      "crystal",
+      "densities",
+      { ND: 3.4e18, T: 507, U: -0.3, light: 0.38, hnu: 1.4, lamp: 0.97 },
+    ],
+  ])(
+    "no curve runs through a name that has another place: %s, %s, %o",
+    (simulation, lens, given) => {
+      for (const size of [
+        [358, 200],
+        [900, 290],
+      ] as const) {
+        const drawn = drawnLens(simulation, lens, given, { size });
+        const names = drawn.texts.filter(({ font }) => font === "13 symbol");
+        expect(names.length).toBeGreaterThan(2);
+        expect(
+          wordsOf({ texts: crossed({ ...drawn, texts: names }) }),
+          `${size}`,
+        ).toEqual([]);
+      }
+    },
+  );
+
   it.each(GIVEN)("no text lies on another: %s, %o", (simulation, given) => {
     for (const lens of LENSES[simulation] as readonly Lens[])
       for (const [width, height] of SIZES) {

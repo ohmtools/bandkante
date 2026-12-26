@@ -2274,7 +2274,7 @@
             "text": "W_L",
             "x0": 384,
             "x1": 399,
-            "y": 54.5,
+            "y": 42.5,
             "font": "13 symbol",
             "colour": "muted-foreground",
             "halo": "card 85 %"
@@ -2283,7 +2283,7 @@
             "text": "W_V",
             "x0": 384,
             "x1": 399,
-            "y": 228.5,
+            "y": 240.5,
             "font": "13 symbol",
             "colour": "muted-foreground",
             "halo": "card 85 %"
@@ -2436,7 +2436,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; A name with a curve running through it stands at its next place, if one is free of curves."
     },
     {
       "name": "junction, Field and charge, initial",
@@ -3326,7 +3326,7 @@
             "text": "L_n",
             "x0": 338.6,
             "x1": 353.6,
-            "y": 263,
+            "y": 282,
             "font": "13 symbol",
             "colour": "muted-foreground",
             "halo": "card 85 %"
@@ -3461,7 +3461,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
     },
     {
       "name": "junction, Densities, U -5, shadow: initial",
@@ -4097,7 +4097,7 @@
             "text": "p",
             "x0": 681,
             "x1": 688,
-            "y": 190,
+            "y": 212,
             "font": "13 symbol",
             "colour": "foreground",
             "halo": "card 85 %"
@@ -4241,7 +4241,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
     },
     {
       "name": "bipolar, Bands, initial",
@@ -5279,15 +5279,15 @@
             "text": "p",
             "x0": 6,
             "x1": 13,
-            "y": 119.6,
+            "y": 141.6,
             "font": "13 symbol",
             "colour": "foreground",
             "halo": "card 85 %"
           },
           {
             "text": "L_n",
-            "x0": 509.4,
-            "x1": 524.4,
+            "x0": 374.4,
+            "x1": 389.4,
             "y": 263,
             "font": "13 symbol",
             "colour": "muted-foreground",
@@ -5426,7 +5426,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
     },
     {
       "name": "bipolar, Densities, type pnp, UBE 0.6, UCE 0.1",
@@ -5503,7 +5503,7 @@
             "text": "n",
             "x0": 6,
             "x1": 13,
-            "y": 140.2,
+            "y": 162.2,
             "font": "13 symbol",
             "colour": "foreground",
             "halo": "card 85 %"
@@ -5622,7 +5622,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
     },
     {
       "name": "bipolar, Currents, initial",

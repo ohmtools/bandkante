@@ -86,7 +86,11 @@ function lengthsOf(state: LayeredState): Length[] {
   }
 }
 
-function drawLengths({ paper, area, name }: Sheet, lengths: Length[]) {
+function drawLengths(
+  { paper, area, name }: Sheet,
+  lengths: Length[],
+  lines: readonly Way[],
+) {
   const y = area.bottom - 4;
   for (const { name: symbol, u0, u1 } of lengths) {
     const [x0, x1] = [u0 * paper.width, u1 * paper.width];
@@ -101,7 +105,15 @@ function drawLengths({ paper, area, name }: Sheet, lengths: Length[]) {
     );
     name(symbol, {
       style: "symbol",
-      at: [{ x: (x0 + x1) / 2 - 6, y: y - 5 }],
+      lines,
+      at: (
+        [
+          [1 / 2, -5],
+          [1 / 4, -5],
+          [3 / 4, -5],
+          [1 / 2, 14],
+        ] as const
+      ).map(([share, by]) => ({ x: x0 + share * (x1 - x0) - 6, y: y + by })),
     });
   }
 }
@@ -138,6 +150,8 @@ function nameCarriers(
     name(text, {
       style: "symbol",
       colour: "foreground",
+      // Between two near lines it would not be clear which one it names.
+      lines: isBetween ? [n, p] : [],
       at: (isUpper === isBetween ? [below, above] : [above, below]).map(
         (y) => ({ x, y }),
       ),
@@ -145,7 +159,7 @@ function nameCarriers(
   }
 }
 
-/** n_i as a line; below the axis it stands at its lower end, with an arrow. */
+/** n_i as a line; below the axis it stands at its lower end, with an arrow. Returns what writes its name. */
 function drawIntrinsic({ paper, area, name }: Sheet, scale: Scale, ni: number) {
   const { width, ink } = paper;
   const exponent = Math.log10(ni);
@@ -153,13 +167,19 @@ function drawIntrinsic({ paper, area, name }: Sheet, scale: Scale, ni: number) {
   const y = isBelow ? area.bottom : scale.y(exponent);
   segments(paper, [[0, y, width, y]], { colour: ink("ring"), dash: [2, 4] });
   const right = width - 40;
-  const at = (x: number) => [{ x, y: y - 5 }];
-  name("n_i", {
-    style: "symbol",
-    align: "right",
-    at: at(isBelow ? right - 12 : right),
-  });
-  if (isBelow) name("↓", { style: "name", align: "right", at: at(right) });
+  return (lines: readonly Way[]) => {
+    const look = { style: "symbol", align: "right", lines } as const;
+    if (isBelow) {
+      name("n_i", { ...look, at: [{ x: right - 12, y: y - 5 }] });
+      name("↓", { ...look, style: "name", at: [{ x: right, y: y - 5 }] });
+    } else
+      name("n_i", {
+        ...look,
+        at: [right, right - 32].flatMap((x) =>
+          [y - 5, y + 14].map((y) => ({ x, y })),
+        ),
+      });
+  };
 }
 
 export function drawDensities(paper: Paper, view: View<LayeredState>) {
@@ -192,7 +212,7 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
   drawGrid(paper, marks.map(scale.y));
   drawEdges(paper, edgesOf(now.places));
   drawHead(paper, head);
-  if (ni > 0) drawIntrinsic(sheet, scale, ni);
+  const nameIntrinsic = ni > 0 && drawIntrinsic(sheet, scale, ni);
 
   const linesOf = ({ u, n, p }: Sampled) => {
     const x = u.map((u) => u * width);
@@ -213,8 +233,10 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
   curve(paper, p, { colour: ink("kind-pr-border") });
   context.restore();
 
+  // After the curves, or they would run over it
+  if (nameIntrinsic) nameIntrinsic([n, p]);
   nameCarriers(sheet, now.places.regions, n, p);
-  drawLengths(sheet, lengthsOf(state));
+  drawLengths(sheet, lengthsOf(state), [n, p]);
   sheet.numbers(
     marks.map((exponent) => ({
       text: powerOfTen(exponent),
