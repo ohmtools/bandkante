@@ -75,8 +75,8 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
   const isReverse = state.case === "reverse" || state.case === "photodiode";
   const generated = Math.abs(values.jRLZ!);
   const diffused = Math.abs(jn + values.jpS!);
-  // The avalanche, the Zener effect and the tunnel current grow in other ways.
-  const others = Math.abs(values.jBR! + values.jT!);
+  // The avalanche, the Zener effect, the tunnel current and the photocurrent grow in other ways.
+  const others = Math.abs(values.jBR! + values.jT! + values.jph!);
   const doesGlow = U > thEq && state.case !== "tunnel";
 
   const holds: Record<JunctionHint, boolean> = {

@@ -159,17 +159,41 @@ describe("heavily doped on both sides", () => {
     expect(falling.length).toBeGreaterThan(10);
     for (const state of falling) expect(state.case).toBe("tunnel");
   });
+});
 
-  test("generation or diffusion is named only where it carries the current", () => {
+describe("what carries the reverse current", () => {
+  const every = (["Si", "Ge", "GaAs", "GaN"] as const).flatMap((material) =>
+    [300, 400].flatMap((T) =>
+      [1e18, 1e19].flatMap((NA) =>
+        [1e14, 1e16, 1e18, 1e19].flatMap((ND) =>
+          [0, 1e-4, 0.6].flatMap((light) =>
+            [-5, -1, -0.1, 0].map((U) =>
+              solved({ material, T, NA, ND, light, hnu: 3.5, U }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  test("generation or diffusion is named only where it exceeds all others", () => {
+    const seen = new Set<string>();
     for (const state of every) {
-      const { jRLZ, jpS, j } = state.values;
+      const { jRLZ, jpS, jT, jBR, jph } = state.values as Record<
+        string,
+        number
+      >;
+      const parts = { reverseGen: jRLZ, reverseDiff: state.jn + jpS };
+      const sizes = [...Object.values(parts), jT, jBR, jph].map(Math.abs);
+      const all = sizes.reduce((sum, size) => sum + size);
       const hints = junction.hints(state);
-      const least = 0.49 * Math.abs(j!);
-      if (hints.includes("reverseGen"))
-        expect(Math.abs(jRLZ!)).toBeGreaterThan(least);
-      if (hints.includes("reverseDiff"))
-        expect(Math.abs(state.jn + jpS!)).toBeGreaterThan(least);
+      for (const [hint, part] of Object.entries(parts)) {
+        if (!hints.includes(hint as JunctionHint)) continue;
+        seen.add(hint);
+        expect(Math.abs(part), hint).toBeGreaterThan(all / 2);
+      }
     }
+    expect(seen).toEqual(new Set(["reverseGen", "reverseDiff"]));
   });
 });
 

@@ -138,10 +138,11 @@
       "given": { "light": 0.6, "U": 0 },
       "expected": {
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric"],
-        "card": ["reverseGen", "asymmetric"]
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "photodiode | solar, behind",
@@ -435,10 +436,11 @@
       "given": { "light": 0.5, "U": -1, "hnu": 1.12112 },
       "expected": {
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"]
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "generation | diffusion current, by temperature, before",
@@ -854,10 +856,11 @@
       "given": { "U": -2, "light": 0.6 },
       "expected": {
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"]
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "K3.13",

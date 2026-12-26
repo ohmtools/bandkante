@@ -3919,11 +3919,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light 0.01, 0 V",
@@ -3956,11 +3957,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric"],
-        "card": ["reverseGen", "asymmetric"],
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light 0.01, 0.2 V",
@@ -4102,11 +4104,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light 0.6, 0 V",
@@ -4139,11 +4142,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric"],
-        "card": ["reverseGen", "asymmetric"],
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light 0.6, 0.2 V",
@@ -4285,11 +4289,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light 1, 0 V",
@@ -4322,11 +4327,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric"],
-        "card": ["reverseGen", "asymmetric"],
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light 1, 0.2 V",
@@ -4468,11 +4474,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light at 0.2",
@@ -4503,11 +4510,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light at 0.45",
@@ -4538,11 +4546,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light at 0.55",
@@ -4573,11 +4582,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light at 0.8",
@@ -4608,11 +4618,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light at 1",
@@ -4643,11 +4654,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light, hν = 1.11 eV",
@@ -4712,11 +4724,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light, hν = 3.5 eV",
@@ -4747,11 +4760,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "light on GaAs, hν below W_g",
@@ -9416,11 +9430,12 @@
         "glow": 0,
         "light": null,
         "case": "photodiode",
-        "hints": ["reverseGen", "asymmetric", "capReverse"],
-        "card": ["reverseGen", "capReverse"],
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "generation or diffusion is named only where it exceeds the photocurrent, too; the old version left this out"
     },
     {
       "name": "changed: R_th",
