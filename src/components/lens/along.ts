@@ -45,9 +45,11 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
   drawEdges(paper, [WELL, 1 - WELL]);
   drawHead(paper, head);
 
+  const isP = state.settings.type === "pfet";
+  // One row, one quantity: a shadow of the other type shows the band of this one.
   const curvesOf = (state: MosfetState) => {
     const { U, QK, WL, WV } = state.along(channel);
-    return { U, QK, W: state.settings.type === "pfet" ? WV : WL };
+    return { U, QK, W: isP ? WV : WL };
   };
   const all = [
     ...shadows.map(({ colour, state }) => ({
@@ -57,7 +59,6 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
     })),
     { ...curvesOf(state), colour: null, thick: 2 },
   ];
-  const isP = state.settings.type === "pfet";
   const [first, second, third] = threeRows(sheet);
 
   const { Cox, UT } = state.values;

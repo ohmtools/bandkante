@@ -380,6 +380,20 @@ it.each<Given>([{}, { type: "pfet" }, { UGS: 3 }, { UGS: -2 }])(
   },
 );
 
+it("the row of the conduction band along the channel shows that of a pFET's shadow, too", () => {
+  const drawn = drawnLens(
+    "mosfet",
+    "along",
+    {},
+    { shadows: [{ type: "pfet" }] },
+  );
+  const words = wordsOf(drawn);
+  expect(words).toContain("Leitungsband W_L in eV");
+  const { WL } = stateWith("mosfet", { type: "pfet" }).along([1]);
+  expect(WL[0]).toBeCloseTo(1.59, 2);
+  expect(words).toContain("1,6");
+});
+
 describe("Bands", () => {
   const cases: [Simulation, Given][] = [
     ...(["npn", "pnp"] as const).flatMap((type) =>
