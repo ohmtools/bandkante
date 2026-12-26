@@ -940,12 +940,12 @@
         "en": "Cut-off, subthreshold"
       },
       "text": {
-        "de": "Unter U_th wächst I_D exponentiell, etwa eine Dekade je 80 mV, weil Elektronen die Barriere an der Source überwinden.",
-        "en": "Below U_th, I_D grows exponentially, about one decade per 80 mV, because electrons overcome the barrier at the source."
+        "de": "Unter U_th wächst I_D exponentiell, bei 300 K und dünnem Oxid etwa eine Dekade je 80 mV, weil Elektronen die Barriere an der Source überwinden.",
+        "en": "Below U_th, I_D grows exponentially, at 300 K with a thin oxide about one decade per 80 mV, because electrons overcome the barrier at the source."
       },
       "mirrored": {
-        "de": "Liegt U_GS über U_th, fällt |I_D| exponentiell, etwa eine Dekade je 80 mV, weil Löcher die Barriere an der Source überwinden müssen.",
-        "en": "With U_GS above U_th, |I_D| falls exponentially, about one decade per 80 mV, because holes must overcome the barrier at the source."
+        "de": "Liegt U_GS über U_th, fällt |I_D| exponentiell, bei 300 K und dünnem Oxid etwa eine Dekade je 80 mV, weil Löcher die Barriere an der Source überwinden müssen.",
+        "en": "With U_GS above U_th, |I_D| falls exponentially, at 300 K with a thin oxide about one decade per 80 mV, because holes must overcome the barrier at the source."
       }
     },
     "substrate": {
