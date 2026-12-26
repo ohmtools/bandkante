@@ -77,12 +77,6 @@ describe("the clock", () => {
     expect(run.particles).toBeCloseTo(0.08, 9);
   });
 
-  it("does not jump after a frame of 5 s", () => {
-    const run = after(changed(start("junction"), { U: 0.5 }), 5, tempo);
-    expect(run.t).toBeCloseTo(0.1 / 5e4, 15);
-    expect(run.particles).toBeCloseTo(0.1, 9);
-  });
-
   it.each([0, 0.05, 0.3, 0.77])(
     "as many steps back as forward lead to the same picture, %d s after a change",
     (seconds) => {

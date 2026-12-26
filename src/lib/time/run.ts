@@ -122,8 +122,6 @@ export function withTexts(run: Run): Run {
 /** So that as many steps back lead to exactly the same picture */
 const onGrid = (seconds: number) => Math.round(seconds * 1e9) / 1e9;
 
-/** A tab that was hidden does not jump, s. */
-const LONGEST_FRAME = 0.1;
 const TEXT_EVERY = 0.1;
 
 /** One frame of `seconds` on the screen later */
@@ -131,14 +129,13 @@ export function after(run: Run, seconds: number, tempo: Tempo): Run {
   const { change, t, lessMotion } = run;
   if (lessMotion)
     return t === Infinity ? run : withTexts({ ...run, t: Infinity });
-  const dt = Math.min(LONGEST_FRAME, seconds);
-  const next = t + dt / tempo.slow;
-  const textAge = run.textAge + dt;
+  const next = t + seconds / tempo.slow;
+  const textAge = run.textAge + seconds;
   const later = {
     ...run,
     t: next,
-    particles: onGrid(run.particles + dt * tempo.particles),
-    shownFor: run.shownFor + dt,
+    particles: onGrid(run.particles + seconds * tempo.particles),
+    shownFor: run.shownFor + seconds,
     isForText: false,
     textAge,
   };

@@ -104,6 +104,19 @@ it("the effect is the stored charge as long as it flows off, in the pause, too",
   expect(app.effect()).toBe(app.steady().case);
 });
 
+it("a tab that was hidden does not jump, nor does the thought experiment", () => {
+  localStorage.removeItem("bandkante:intro");
+  const app = open();
+  now(() => app.change({ U: 0.6 }));
+  run(1);
+  time += 5000;
+  run(1);
+  expect(app.thought()).toBeCloseTo(0.1, 9);
+  const { slow, particles } = app.tempo.now();
+  expect(app.clock.t()).toBeCloseTo(0.1 / slow, 15);
+  expect(app.clock.particles()).toBeCloseTo(0.1 * particles, 9);
+});
+
 describe("the thought experiment", () => {
   it("stands at the first visit of the junction only, for 2 s", () => {
     localStorage.removeItem("bandkante:intro");
@@ -118,6 +131,24 @@ describe("the thought experiment", () => {
     expect(app.thought()).toBeNull();
     app = open();
     expect(app.thought()).toBeNull();
+  });
+
+  it("comes back with as many steps back as led over its beginning and its end", () => {
+    localStorage.removeItem("bandkante:intro");
+    const app = open();
+    run(4);
+    const steps = (count: number, direction: 1 | -1) => {
+      for (let i = 0; i < count; i++) now(() => app.clock.step(direction));
+    };
+    const before = app.thought()!;
+    steps(60, 1);
+    expect(app.thought()).toBeNull();
+    steps(60, -1);
+    expect(app.thought()).toBeCloseTo(before, 9);
+    steps(3, -1);
+    expect(app.thought()).toBe(0);
+    steps(3, 1);
+    expect(app.thought()).toBeCloseTo(before, 9);
   });
 });
 

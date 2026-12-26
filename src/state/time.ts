@@ -35,6 +35,9 @@ import {
 
 import { createStored } from "./stored";
 
+/** A tab that was hidden does not jump, s. */
+const LONGEST_FRAME = 0.1;
+
 /** At the first visit of the junction, too */
 const introduced = createLocalStorage("bandkante:intro");
 
@@ -42,17 +45,19 @@ interface Place {
   simulation: Simulation;
   run: Run;
   tempos: OfEach<Tempo>;
-  /** Seconds into the thought experiment */
+  /** Seconds into the thought experiment, after its end, too */
   thought: number | null;
   /** Moment and time as they are read, about ten times a second */
   numbers: State;
   t: number;
 }
 
-function thoughtAfter(thought: number | null, seconds: number) {
-  if (thought === null || thought + seconds >= THOUGHT) return null;
-  return Math.max(0, thought + seconds);
-}
+const thoughtAfter = (thought: Place["thought"], seconds: number) =>
+  thought === null ? null : thought + seconds;
+
+/** Seconds into it while it stands in place of the device */
+const thoughtShown = ({ thought }: Place) =>
+  thought !== null && thought < THOUGHT ? Math.max(0, thought) : null;
 
 export function createTime(options: {
   simulation: Accessor<Simulation>;
@@ -114,7 +119,7 @@ export function createTime(options: {
   const [isUnderWay, setUnderWay] = createSignal(() => isRunning(begin().run));
   const [current, setCurrent] = createSignal(() => currentShown(begin().run));
   const [effect, setEffect] = createSignal(() => effectOf(begin().run));
-  const [thought, setThought] = createSignal(() => begin().thought);
+  const [thought, setThought] = createSignal(() => thoughtShown(begin()));
   const [tempo, setTempo] = createSignal(
     () => begin().tempos[begin().simulation],
   );
@@ -133,13 +138,13 @@ export function createTime(options: {
     setUnderWay(isRunning(next.run));
     setCurrent(currentShown(next.run));
     setEffect(effectOf(next.run));
-    setThought(next.thought);
+    setThought(thoughtShown(next));
     setTempo(next.tempos[next.simulation]);
   }
 
   let last: number | undefined;
   const [, addFrame, removeFrame] = useGlobalRAF()((time) => {
-    const seconds = (time - (last ?? time)) / 1000;
+    const seconds = Math.min(LONGEST_FRAME, (time - (last ?? time)) / 1000);
     last = time;
     move(({ run, simulation, tempos, thought }) => ({
       run: after(run, seconds, tempos[simulation]),
