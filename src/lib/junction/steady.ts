@@ -93,6 +93,16 @@ function operate(junction: Junction, U: number) {
   return { point: withBreakdown(point, U, R), R };
 }
 
+/** dj/dU_j. One part after the other: a constant photocurrent would swallow the changes of all others. */
+function slopeOfCurrent(junction: Junction, Uj: number, step: number) {
+  const [before, after] = [-step, step].map((by) => {
+    const { p, n, jTh, jRLZ, jT, jph, jBR } = pointAt(junction, Uj + by);
+    return [p?.j ?? 0, n.j, jTh, jRLZ, jT, jph, jBR];
+  });
+  const change = after.reduce((sum, j, part) => sum + (j - before[part]), 0);
+  return change / (2 * step);
+}
+
 /** dj/dU at the terminals, for the junction as it is and its bulk */
 export function conductance(
   junction: Junction,
@@ -103,8 +113,7 @@ export function conductance(
   const { UBR, avalanche } = junction.breakdown;
   const untilEndless = Uj < 0 && avalanche > 0 ? UBR + Uj : Infinity;
   const step = Math.min(1e-5, untilEndless / 1000);
-  const g =
-    step > 1e-12 ? slopeOf((x) => pointAt(junction, x).j, Uj, step) : Infinity;
+  const g = step > 1e-12 ? slopeOfCurrent(junction, Uj, step) : Infinity;
   if (junction.p) {
     const change = slopeOf((x) => bulkResistance(junction, x), U, 1e-5);
     return (1 - j * change) / (1 / g + R);

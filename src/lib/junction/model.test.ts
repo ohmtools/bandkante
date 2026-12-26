@@ -147,6 +147,18 @@ describe("light", () => {
     expectClose(jph(1), 4 * jph(0.25), 1e-12);
   });
 
+  test("a photocurrent that no voltage changes does not hide the slope of the rest", () => {
+    // The zone fills both regions, so all pairs are collected.
+    const full = { NA: 1e14, ND: 1e14, Wp: 1e-4, Wn: 1e-4, T: 350 };
+    for (const material of ["Si", "GaAs"] as const)
+      for (const U of [-2, -3, -5]) {
+        const given = { ...full, material, U };
+        const { gd } = solved({ ...given, light: 1, hnu: 3 }).values;
+        expect(gd).toBeGreaterThan(0);
+        expectClose(gd, solved(given).values.gd, 1e-3);
+      }
+  });
+
   test("photons below the band gap create nothing", () => {
     const dark = solved({ U: -2 }).values;
     const weak = solved({ U: -2, light: 1, hnu: 1.1 }).values;
