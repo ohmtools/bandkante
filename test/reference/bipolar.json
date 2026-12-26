@@ -3735,7 +3735,7 @@
         "M": 1.000001,
         "UBR": 155.4806,
         "Upt": 2066.411,
-        "rows": { "B": null, "gamma": 0.2133909, "alphaT": 1.000206 },
+        "rows": { "B": null, "gamma": 0.2133909, "alphaT": null },
         "markUCE": 0.001,
         "currents": {
           "one": 0.0004147693,
@@ -3747,7 +3747,8 @@
         },
         "zonesU": [0.2394058, 0.2994183, 0.475074, 0.6441997]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "α_T is the share of the injected carriers that cross the base, so at most 1; here the emptied base generates carriers of its own, and there is no such share; the old version showed 1.0002"
     },
     {
       "name": "just before punch-through",
