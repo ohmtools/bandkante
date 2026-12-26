@@ -158,6 +158,21 @@ describe("the effects", () => {
     expect(bipolar.earlyStrong.text.en).not.toMatch(/is strong|small/);
   });
 
+  it("say what the substrate does with either sign", () => {
+    const [negative, without, positive] = [-1, 0, 0.3].map((UBS) =>
+      shownAt("mosfet", { UBS }),
+    );
+    for (const { hints } of [negative, positive])
+      expect(hints).toContain("bodyEffect");
+    expect(negative.values.Uth).toBeGreaterThan(without.values.Uth);
+    expect(positive.values.Uth).toBeLessThan(without.values.Uth);
+    const { text, mirrored } = EFFECTS.mosfet.bodyEffect;
+    expect(text.de).toMatch(/Negatives.*U_th steigt.*Positives senkt U_th/);
+    expect(text.en).toMatch(/negative.*U_th rises.*positive.*lowers U_th/);
+    expect(mirrored!.de).toMatch(/Positives.*U_th sinkt.*Negatives hebt U_th/);
+    expect(mirrored!.en).toMatch(/positive.*U_th falls.*negative.*raises U_th/);
+  });
+
   it("have a reference if they have a number", () => {
     for (const simulation of SIMULATIONS)
       for (const [key, effect] of Object.entries(EFFECTS[simulation]))

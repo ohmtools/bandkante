@@ -1047,12 +1047,12 @@
         "en": "Body effect"
       },
       "text": {
-        "de": "Negatives Substrat (nFET): Die RLZ reicht tiefer und U_th steigt wurzelförmig. Mehr als 0,5 V positiv geht nicht, sonst leitet der Übergang zur Source.",
-        "en": "A negative substrate (nFET) extends the depletion zone deeper and U_th rises like a square root. More than 0,5 V positive is not possible, else the junction to the source conducts."
+        "de": "Negatives Substrat (nFET): Die RLZ reicht tiefer und U_th steigt wurzelförmig. Positives senkt U_th; mehr als 0,5 V geht nicht, sonst leitet der Übergang zur Source.",
+        "en": "A negative substrate (nFET) extends the depletion zone deeper and U_th rises like a square root. A positive one lowers U_th; more than 0,5 V is not possible, else the junction to the source conducts."
       },
       "mirrored": {
-        "de": "Positives Substrat (pFET): Die RLZ reicht tiefer und U_th sinkt wurzelförmig. Mehr als 0,5 V negativ geht nicht, sonst leitet der Übergang zur Source.",
-        "en": "A positive substrate (pFET) extends the depletion zone deeper and U_th falls like a square root. More than 0,5 V negative is not possible, else the junction to the source conducts."
+        "de": "Positives Substrat (pFET): Die RLZ reicht tiefer und U_th sinkt wurzelförmig. Negatives hebt U_th; mehr als 0,5 V geht nicht, sonst leitet der Übergang zur Source.",
+        "en": "A positive substrate (pFET) extends the depletion zone deeper and U_th falls like a square root. A negative one raises U_th; more than 0,5 V is not possible, else the junction to the source conducts."
       }
     },
     "tempCross": {
