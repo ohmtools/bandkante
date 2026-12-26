@@ -1,7 +1,7 @@
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
 import { Computed, Tex } from "~/components/formula";
-import { entryOf, type Values } from "~/lib/parameters";
+import { entryOf, hasSameValues, type Values } from "~/lib/parameters";
 import { useApp } from "~/state/app";
 
 import { BENCHES, type Dimension, isThere, type Regions } from "./benches";
@@ -12,9 +12,16 @@ import { useSimulation } from "./simulation";
 export function Dimensions(props: { regions: Regions }) {
   const app = useApp();
   const all = BENCHES[useSimulation()].dimensions;
-  const present = () =>
-    all.filter(({ parameter }) => isThere(parameter, app.settings() as Values));
-  const spans = () => present().map(({ spanOf }) => spanOf(props.regions));
+  const present = createMemo(
+    () =>
+      all.filter(({ parameter }) =>
+        isThere(parameter, app.settings() as Values),
+      ),
+    { equals: hasSameValues },
+  );
+  const spans = createMemo(() =>
+    present().map(({ spanOf }) => spanOf(props.regions)),
+  );
   /** From the end of the one before to its beginning */
   const gapBefore = (i: number) =>
     Math.max(0, (spans()[i]?.u0 ?? 1) - (spans()[i - 1]?.u1 ?? 0));

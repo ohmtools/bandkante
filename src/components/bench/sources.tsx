@@ -1,7 +1,7 @@
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
 import { turned } from "~/lib/mirror";
-import type { Parameter, Values } from "~/lib/parameters";
+import { hasSameValues, type Parameter, type Values } from "~/lib/parameters";
 import type { Quantity } from "~/lib/quantities";
 import { writtenEnds } from "~/lib/scales";
 import { useApp } from "~/state/app";
@@ -22,13 +22,16 @@ export function Source(props: { parameter: Parameter; hasSigns: boolean }) {
   };
   const hasPlusLeft = () =>
     isPositive() !== HAS_PLUS_RIGHT.includes(props.parameter);
-  const ends = () =>
-    writtenEnds(
-      simulation,
-      props.parameter,
-      app.settings(),
-      app.constants.all(),
-    );
+  const ends = createMemo(
+    () =>
+      writtenEnds(
+        simulation,
+        props.parameter,
+        app.settings(),
+        app.constants.all(),
+      ),
+    { equals: hasSameValues },
+  );
   return (
     <div class="@container h-(--source) rounded-lg border border-ring bg-background">
       <div class="flex h-full items-center gap-1 px-2 @[13rem]:gap-2 @[13rem]:px-3">

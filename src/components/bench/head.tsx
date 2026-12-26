@@ -70,15 +70,13 @@ const TitleButton = (props: ComponentProps<"button">) => (
 
 function Light() {
   const app = useApp();
-  const material = () => (app.settings() as Values).material as Material;
+  const material = createMemo(
+    () => (app.settings() as Values).material as Material,
+  );
+  const T = createMemo(() => (app.settings() as Values).T as number);
   const isDirect = () => ["GaAs", "GaN", "AlN"].includes(material());
   const Wg = createMemo(
-    () =>
-      materialAt(
-        material(),
-        (app.settings() as Values).T as number,
-        app.constants.all(),
-      ).Wg,
+    () => materialAt(material(), T(), app.constants.all()).Wg,
   );
   return (
     <PopupPopover

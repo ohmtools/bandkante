@@ -65,6 +65,22 @@
 .bench > .bench-badges {
   grid-area: badges;
 }
+.bench-badges {
+  container-type: inline-size;
+}
+/* Where the longest values fit into one line, new ones lay out this line and not the bench. */
+@container (width >= 20rem) {
+  .bench-badges > :not(:has(> :nth-child(3))) {
+    height: 1.5rem;
+    contain: size layout;
+  }
+}
+@container (width >= 33rem) {
+  .bench-badges > * {
+    height: 1.5rem;
+    contain: size layout;
+  }
+}
 
 /* What gets the focus never lies below the sources. */
 .bench > :not(.bench-sources) :is(button, input, [role="slider"]) {

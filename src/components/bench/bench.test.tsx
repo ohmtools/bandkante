@@ -203,3 +203,33 @@ test("a process runs no control again: they follow the settings", async () => {
   for (const scope of [/Thermometer/, /Tiles/, /Head/, /Source/, /LensRow/])
     expect(artifact).toStayWithinRerunBudget(0, { scope });
 });
+
+test("a dragged slider writes its own value: no other field, no scale and no list of marks or lines runs again", async () => {
+  const app = await renderBench("#sim=junction&U=0.4");
+  const { artifact } = await captureArtifact(
+    () => now(() => app.change({ U: 0.41 })),
+    { attribution: { hotTime: false, wastedRecompute: false } },
+  );
+  expect(artifact).toStayWithinRerunBudget(0, {
+    scope: /^(createParameter\.scale|<For>)$/,
+  });
+  // The control, its track and its field
+  expect(artifact).toStayWithinRerunBudget(3, {
+    scope: "createParameter.written",
+  });
+});
+
+test.each([
+  ["junction", 390, "size layout"],
+  ["bipolar", 834, "size layout"],
+  // Three values may need two lines there.
+  ["bipolar", 390, "none"],
+] as const)(
+  "%s, %i px wide: a new value lays out its badge's line and not the bench, where all surely fit",
+  async (simulation, width, contain) => {
+    await page.viewport(width, 844);
+    await renderBench(`#sim=${simulation}`);
+    const line = document.querySelector(".bench-badges > *")!;
+    expect(getComputedStyle(line).contain).toBe(contain);
+  },
+);

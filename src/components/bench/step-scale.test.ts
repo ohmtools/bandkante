@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { afterKey } from "~/lib/scales";
-import { placeOfSlow, SLOW_STEPS, STEP_SIZES } from "~/lib/time";
+import { SLOW_STEPS, STEP_SIZES } from "~/lib/time";
 
 import { scaleOfSteps } from "./step-scale";
 
@@ -29,8 +29,10 @@ test("a typed value stands between two steps by its logarithm, beyond the ends a
 test("slower motion is further to the left", () => {
   expect(slow.valueAt(0)).toBe(SLOW_STEPS.at(-1));
   expect(slow.valueAt(1)).toBe(1);
-  for (const value of [1, 3, 5e4, 1e13])
-    expect(slow.shareOf(value)).toBeCloseTo(1 - placeOfSlow(value), 12);
+  const places = SLOW_STEPS.map(slow.shareOf);
+  expect(places).toEqual(places.toSorted((one, other) => other - one));
+  const [one, two] = [1, 2].map(slow.shareOf);
+  expect(slow.shareOf(Math.SQRT2)).toBeCloseTo((one + two) / 2, 12);
 });
 
 test("keys take step by step, and a typed value is no stop of theirs", () => {

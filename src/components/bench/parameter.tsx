@@ -4,7 +4,12 @@ import { DEVICES } from "~/lib/devices";
 import { limitOf } from "~/lib/limits";
 import { isMirrored, turned } from "~/lib/mirror";
 import { clean, toTypeOver } from "~/lib/numbers";
-import { entryOf, type Parameter, type Values } from "~/lib/parameters";
+import {
+  entryOf,
+  hasSameValues,
+  type Parameter,
+  type Values,
+} from "~/lib/parameters";
 import type { Quantity } from "~/lib/quantities";
 import {
   readParameter,
@@ -17,13 +22,14 @@ import type { SettingsOf, Simulation } from "~/lib/settings";
 import { useApp } from "~/state/app";
 import { inLanguage, language, text } from "~/state/language";
 
+import { hasSameScales } from "./same-scales";
 import { useSimulation } from "./simulation";
 import { Track, type TrackMark } from "./track";
 import { ValueField } from "./value-field";
 
-/** Without a new object at every change of another parameter */
-const isSameScale = (one: Scale, other: Scale) =>
-  one.min === other.min && one.max === other.max && one.step === other.step;
+const hasSameMarks = (some: TrackMark[], others: TrackMark[]) =>
+  some.length === others.length &&
+  some.every((mark, i) => hasSameValues(mark, others[i]));
 
 /** All that the controls of a parameter show, and the way to change it */
 export function createParameter(parameter: () => Parameter) {
@@ -33,22 +39,22 @@ export function createParameter(parameter: () => Parameter) {
   const value = createMemo(
     () => (app.settings() as Values)[parameter()] as number,
   );
-  const scale = createMemo(
-    () => scaleOf(simulation, parameter(), app.settings(), app.constants.all()),
-    { equals: isSameScale },
+  const settings = createMemo(() => app.settings(), { equals: hasSameScales });
+  const scale = createMemo(() =>
+    scaleOf(simulation, parameter(), settings(), app.constants.all()),
   );
   return {
     value,
     scale,
     name: () => inLanguage(entry().control),
     symbol: () =>
-      (isMirrored(app.settings()) && entry().texMirrored) || entry().tex!,
+      (isMirrored(settings()) && entry().texMirrored) || entry().tex!,
     written: createMemo(() =>
       writtenParameter(
         simulation,
         parameter(),
         value(),
-        app.settings(),
+        settings(),
         language(),
       ),
     ),
@@ -61,25 +67,28 @@ export function createParameter(parameter: () => Parameter) {
 function createMarks(parameter: () => Parameter, scale: () => Scale) {
   const app = useApp();
   const simulation = useSimulation();
-  return createMemo((): TrackMark[] => {
-    const { marks = [] } = entryOf(simulation, parameter());
-    if (!marks.length) return [];
-    const { min, max } = scale();
-    const isAllowed = (value: number) =>
-      !limitOf(
-        simulation,
-        { ...app.settings(), [parameter()]: value } as SettingsOf[Simulation],
-        app.constants.all(),
-      );
-    return DEVICES[simulation]
-      .marks(app.steady() as never)
-      .filter((mark) => mark.parameter === parameter())
-      .filter(({ value }) => value >= min && value <= max && isAllowed(value))
-      .map(({ name, value }) => ({
-        name: inLanguage(marks.find(({ key }) => key === name)!),
-        value,
-      }));
-  });
+  return createMemo(
+    (): TrackMark[] => {
+      const { marks = [] } = entryOf(simulation, parameter());
+      if (!marks.length) return [];
+      const { min, max } = scale();
+      const isAllowed = (value: number) =>
+        !limitOf(
+          simulation,
+          { ...app.settings(), [parameter()]: value } as SettingsOf[Simulation],
+          app.constants.all(),
+        );
+      return DEVICES[simulation]
+        .marks(app.steady() as never)
+        .filter((mark) => mark.parameter === parameter())
+        .filter(({ value }) => value >= min && value <= max && isAllowed(value))
+        .map(({ name, value }) => ({
+          name: inLanguage(marks.find(({ key }) => key === name)!),
+          value,
+        }));
+    },
+    { equals: hasSameMarks },
+  );
 }
 
 export function ParameterTrack(props: {
