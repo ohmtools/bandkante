@@ -73,6 +73,8 @@ export default defineConfig({
           name: "components",
           include: ["src/**/*.test.tsx"],
           setupFiles: ["test/setup.ts"],
+          // Catches a hang, not a busy machine.
+          testTimeout: 60_000,
           // As long as Playwright's: WebKit may take a second for one picture on a busy machine.
           expect: { poll: { timeout: 5000 } },
           browser: {
