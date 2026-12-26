@@ -143,10 +143,16 @@ export function operateAt(
   };
   if (U >= 0) return at(T);
 
-  const missing = (Tj: number) => {
+  const heatAt = (Tj: number) => {
     const { point } = operate(junctionAt(settings, constants, Tj), U);
-    return Tj - T - Rth * Math.abs(U * thermalCurrent(point));
+    return Rth * Math.abs(U * thermalCurrent(point));
   };
+  // Most junctions hardly get warm: there the heat of the heated one is already the answer.
+  const heat = heatAt(T);
+  const next = heatAt(T + Math.min(heat, dTmax));
+  if (Math.abs(next - heat) <= 1e-9) return at(T + next);
+
+  const missing = (Tj: number) => Tj - T - heatAt(Tj);
   for (let k = 1; k <= STEPS_OF_HEAT; k++) {
     const [from, to] = [k - 1, k].map((i) => T + (i * dTmax) / STEPS_OF_HEAT);
     if (missing(to) >= 0) return at(root(missing, from, to, 1e-9));
