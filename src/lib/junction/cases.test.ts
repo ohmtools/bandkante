@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { effectIn } from "~/lib/effect";
 import { scaleOf } from "~/lib/scales";
 import { EFFECTS, textOf } from "~/lib/texts/effects";
 
@@ -294,4 +295,31 @@ test("the card does not say that a diode no longer rectifies while it does", () 
   expect(forward.values.j! / -reverse.values.j!).toBeGreaterThan(100);
   const { en } = textOf(EFFECTS.junction[forward.case], forward.settings);
   expect(en).not.toContain("no longer rectifies");
+});
+
+test("the card names the ideal slope only where the current has it", () => {
+  const state = solved({ NA: 1e18, ND: 1e17, Wn: 1e-4, U: 0.8 });
+  const { gd, j, UT } = state.values;
+  expect((gd! * UT!) / j!).toBeLessThan(0.3);
+  expect(state.case).toBe("ideal");
+  const { en } = textOf(EFFECTS.junction[effectIn(state)], state.settings);
+  expect(en).not.toContain("the ideal slope");
+  expect(en).toContain("series resistance");
+  expect(effectIn(solved({ U: 0.35 }))).toBe("ideal");
+});
+
+test("the card promises the slope of the recombination only where the current has it", () => {
+  const thin = { NA: 1e14, ND: 1e14, tau0: 1e-9 };
+  const all = [0.2, 0.4, 0.6].flatMap((U) =>
+    (["Si", "GaAs"] as const).map((material) =>
+      solved({ ...thin, U: U * (material === "Si" ? 1 : 1.8), material }),
+    ),
+  );
+  const flat = all.filter(
+    ({ case: shown, values: { gd, j, UT } }) =>
+      shown === "recombination" && (gd! * UT!) / j! < 0.2,
+  );
+  expect(flat).not.toEqual([]);
+  for (const state of flat)
+    expect(effectIn(state)).toBe("recombinationWithBulk");
 });

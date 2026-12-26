@@ -345,6 +345,19 @@
         "en": "Diffusion of the injected minorities: the ideal slope 1/U_T on a log scale."
       }
     },
+    "idealWithBulk": {
+      "id": "K3.3",
+      "kind": "case",
+      "pages": "p. 138–139",
+      "title": {
+        "de": "Ideale Diode",
+        "en": "Ideal diode"
+      },
+      "text": {
+        "de": "Diffusion der injizierten Minoritäten. Am Bahnwiderstand fällt schon mehr als U_T ab: Die Kennlinie ist in der log-Darstellung viel flacher als mit der idealen Steigung 1/U_T.",
+        "en": "Diffusion of the injected minorities. More than U_T already drops across the series resistance: on a log scale the characteristic is much flatter than 1/U_T."
+      }
+    },
     "recombination": {
       "id": "K3.3",
       "kind": "case",
@@ -356,6 +369,19 @@
       "text": {
         "de": "Bei kleiner Spannung überwiegt die Rekombination in der RLZ: Steigung 1/(2U_T).",
         "en": "At low voltage recombination in the depletion zone dominates: slope 1/(2U_T)."
+      }
+    },
+    "recombinationWithBulk": {
+      "id": "K3.3",
+      "kind": "case",
+      "pages": "p. 138–139",
+      "title": {
+        "de": "Rekombination in der RLZ",
+        "en": "Recombination in the depletion zone"
+      },
+      "text": {
+        "de": "Die Rekombination in der RLZ überwiegt. Am Bahnwiderstand fällt schon mehr als 2U_T ab: Die Kennlinie ist in der log-Darstellung viel flacher als 1/(2U_T).",
+        "en": "Recombination in the depletion zone dominates. More than 2U_T already drops across the series resistance: on a log scale the characteristic is much flatter than 1/(2U_T)."
       }
     },
     "strong": {
