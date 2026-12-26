@@ -5,8 +5,12 @@ import { canHaveFocus, controlAt, opensKeyboard } from "./controls";
 
 const REMEMBERED = 8;
 
-/** What lies over the rest of the app. What is under it is `inert`, but under a popover at its button. */
-const COVERS = "[data-popup], [data-cover]:not([data-cover='column'])";
+/**
+ * What lies over the rest of the app, but not a popup that closes. What is under it is `inert`, but under a
+ * popover at its button.
+ */
+const COVERS =
+  "[data-popup]:not([data-closed]), [data-cover]:not([data-cover='column'])";
 /** What keeps the focus as the control goes that has it */
 const PLACES = "[data-popup], [data-cover], [data-cover-scroller]";
 const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
