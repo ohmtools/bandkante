@@ -1,52 +1,50 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest";
 
-import { DEFAULTS as C } from '@/lib/constants'
-import { EFFECTS } from '@/lib/effects'
-import { betweenParams, guidePlan } from '@/lib/guide'
-import { SIMS } from '@/lib/sims'
-import { m } from '@/i18n'
-import { INITIALS, UIS } from '@/sims'
+import { DEFAULTS } from "./constants";
+import { DEVICES } from "./devices";
+import { GUIDE } from "./guide";
+import { isLensOf } from "./lenses";
+import { settingsWith, SIMULATIONS } from "./parameters";
+import effects from "./texts/effects.json";
 
-describe('the steps of the guide', () => {
-  it('show every effect once, in the order of the notes', () => {
-    for (const sim of SIMS) expect(guidePlan(sim).flatMap((s) => (s.effect ? [s.effect.id] : [])), sim).toEqual(EFFECTS[sim].map((e) => e.id))
-  })
+/** They show a process or a chart, no case of the device. */
+const OTHERWISE = [
+  "lightOff",
+  "highFrequency",
+  "storage",
+  "measureUD",
+  "fastSlow",
+  "surfaceStates",
+  "gateCaps",
+  "vsBipolar",
+];
 
-  it('a step of the guide\'s own stands before its effect, the others open the guide', () => {
-    const keys = guidePlan('crystal').map((s) => s.effect?.id ?? s.key)
-    expect(keys.slice(0, 4)).toEqual(['bandsForm', 'classes', 'bond', 'dopants'])
-    expect(keys[keys.indexOf('K2.1') - 1]).toBe('diffusionBox')
-  })
+describe.each(SIMULATIONS)("the guide: %s", (simulation) => {
+  const steps = GUIDE[simulation];
+  const device = DEVICES[simulation];
 
-  it('each has a text, and a lens and a chart that exist', () => {
-    for (const sim of SIMS)
-      for (const { key, effect, lens, chart } of guidePlan(sim)) {
-        expect((effect ? m.effects : m.guideTexts)[`${sim}.${key}`]?.text, `${sim}.${key}`).toBeTruthy()
-        if (lens) expect(UIS[sim].lenses).toContain(lens)
-        if (chart) expect(UIS[sim].charts).toContain(chart)
-      }
-  })
-})
+  it("names each effect with a number once, in their order", () => {
+    const numbers = Object.values(effects[simulation]).flatMap((effect) =>
+      "id" in effect ? [String(effect.id)] : [],
+    );
+    const order = (id: string) => id.slice(1).split(".").map(Number);
+    const sorted = [...new Set(numbers)].toSorted((one, other) => {
+      const [[a, b], [c, d]] = [order(one), order(other)];
+      return a - c || b - d;
+    });
+    const named = steps
+      .map(({ effect }) => effect)
+      .filter((effect) => effect !== undefined);
+    expect(named).toEqual(sorted);
+  });
 
-describe('the way to a step', () => {
-  const from = { ...INITIALS.junction, U: 0, NA: 1e18 }
-  const between = (to: object, k: number) => betweenParams('junction', from, { ...from, ...to }, k, C)
-
-  it('ends exactly at its settings, without a rounding through the slider', () => {
-    const to = { U: 0.35, NA: 3e17, material: 'GaAs', metal: true, lamp: 0.2 }
-    expect(between(to, 1)).toEqual({ ...from, ...to })
-  })
-
-  it('moves a slider evenly: a doping by its logarithm', () => {
-    expect(between({ NA: 1e16 }, 0.5).NA).toBeCloseTo(1e17, -10)
-  })
-
-  it('switches a choice halfway', () => {
-    expect([between({ metal: true }, 0.4).metal, between({ metal: true }, 0.6).metal]).toEqual([false, true])
-  })
-
-  it('to another material the voltage itself moves evenly, or it would jump with the scale of its slider', () => {
-    expect(between({ material: 'GaN', U: 2 }, 0.25).U).toBe(0.5)
-    expect(between({ U: 0.8 }, 0.5).U).not.toBe(0.4)
-  })
-})
+  it.each(steps)("$key", ({ key, title, text, set, lens, chart, effect }) => {
+    expect(title.de && title.en && text.de && text.en).toBeTruthy();
+    if (lens) expect(isLensOf(simulation, lens)).toBe(true);
+    if (chart) expect(Object.keys(device.charts)).toContain(chart);
+    if (!effect || OTHERWISE.includes(key)) return;
+    const settings = settingsWith(simulation, set);
+    const state = device.solve(settings as never, DEFAULTS);
+    expect([state.case, ...device.hintsOnCard(state as never)]).toContain(key);
+  });
+});

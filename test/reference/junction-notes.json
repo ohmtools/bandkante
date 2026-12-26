@@ -1,0 +1,149 @@
+{
+  "about": "Numbers of the lecture notes as check values of single equations: `name` is the equation, `page` the page, `tolerance` covers the rounding of the notes. `given` in cm, s, V, A, K, eV.",
+  "units": {},
+  "cases": [
+    {
+      "name": "I_s = A q D_p p_n0/L_p, D_p = U_T mu_p, L_p = sqrt(D_p tau_p), p_n0 = n_i^2/N_D (Si, 300 K)",
+      "page": 129,
+      "given": {
+        "mup": 480,
+        "taup": 0.00001,
+        "ND": 450000000000000,
+        "A": 0.01
+      },
+      "expected": { "Is": 8.92e-13 },
+      "tolerance": 0.02
+    },
+    {
+      "name": "I = I_s (e^(U/U_T) - 1) (300 K)",
+      "page": 163,
+      "given": { "Is": 8.92e-13, "U": 0.497 },
+      "expected": { "I": 0.0002 },
+      "tolerance": 0.02
+    },
+    {
+      "name": "g_d = I/U_T (300 K)",
+      "page": 164,
+      "given": { "I": 0.0002 },
+      "expected": { "gd": 0.00772 },
+      "tolerance": 0.01
+    },
+    {
+      "name": "C_D = tau g_d",
+      "page": 164,
+      "given": { "tau": 0.00001, "gd": 0.00772 },
+      "expected": { "CD": 7.72e-8 },
+      "tolerance": 0.001
+    },
+    {
+      "name": "r_d = U_T/I",
+      "page": 153,
+      "given": { "UT": 0.026, "I": 0.105 },
+      "expected": { "rd": 0.25 },
+      "tolerance": 0.02
+    },
+    {
+      "name": "1/j_s dj_s/dT = 3/T + W_g/(k T^2), in 1/K (the notes write 0.16)",
+      "page": 133,
+      "given": { "Wg": 1.12, "T": 300 },
+      "expected": { "rate": 0.154 },
+      "tolerance": 0.01
+    },
+    {
+      "name": "U_D = U_T ln(N_A N_D/n_i^2) (Si, 300 K)",
+      "page": 117,
+      "given": { "NA": 100000000000000000, "ND": 1000000000000000 },
+      "expected": { "UD": 0.693 },
+      "tolerance": 0.03
+    },
+    {
+      "name": "U_D = U_T ln(N_A N_D/n_i^2) (Si, 300 K)",
+      "page": 163,
+      "given": { "NA": 1000000000000000000, "ND": 450000000000000 },
+      "expected": { "UD": 0.733 },
+      "tolerance": 0.03
+    },
+    {
+      "name": "w = sqrt(2 eps (U_D - U)/q (1/N_A + 1/N_D)) (Si, 300 K)",
+      "page": 164,
+      "given": {
+        "epsr": 12,
+        "NA": 1000000000000000000,
+        "ND": 450000000000000,
+        "U": 0.497
+      },
+      "expected": { "w": 0.000083 },
+      "tolerance": 0.03
+    },
+    {
+      "name": "C_s = eps A/w",
+      "page": 164,
+      "given": { "epsr": 12, "w": 0.000083, "A": 0.01 },
+      "expected": { "Cs": 1.28e-10 },
+      "tolerance": 0.01
+    },
+    {
+      "name": "A_V = gamma alpha_T",
+      "page": 192,
+      "given": { "gamma": 0.995, "alphaT": 0.999 },
+      "expected": { "AV": 0.994 },
+      "tolerance": 0.001
+    },
+    {
+      "name": "B = A_V/(1 - A_V)",
+      "page": 198,
+      "given": { "AV": 0.99 },
+      "expected": { "B": 99 },
+      "tolerance": 0.001
+    },
+    {
+      "name": "r_BE = U_T/I_B",
+      "page": 216,
+      "given": { "UT": 0.026, "IB": 0.00001 },
+      "expected": { "rBE": 2600 },
+      "tolerance": 0.001
+    },
+    {
+      "name": "alpha_T = 1/cosh(w_B/L_n)",
+      "page": 191,
+      "given": { "wB": 0.002, "Ln": 0.004 },
+      "expected": { "alphaT": 0.887 },
+      "tolerance": 0.003
+    },
+    {
+      "name": "alpha_T = 1/cosh(w_B/L_n), long base",
+      "page": 191,
+      "given": { "wB": 0.002, "Ln": 0.0004 },
+      "expected": { "alphaT": 0.01348 },
+      "tolerance": 0.003
+    },
+    {
+      "name": "C_ox W L = eps_ox W L/d_ox",
+      "page": 282,
+      "given": { "dox": 2.6e-7, "W": 0.0001, "L": 0.001 },
+      "expected": { "C": 1.33e-13 },
+      "tolerance": 0.02
+    },
+    {
+      "name": "I_D = K/2 (U_GS - U_th)^2, K = mu C_ox W/L",
+      "page": 282,
+      "given": {
+        "mu": 200,
+        "dox": 2.6e-7,
+        "W": 0.0001,
+        "L": 0.001,
+        "UGS": 1,
+        "Uth": 0.35
+      },
+      "expected": { "ID": 0.0000056 },
+      "tolerance": 0.02
+    },
+    {
+      "name": "v = I/(q n A)",
+      "page": 75,
+      "given": { "I": 0.00001, "n": 6000000000000000, "A": 1e-9 },
+      "expected": { "v": 10400000 },
+      "tolerance": 0.01
+    }
+  ]
+}

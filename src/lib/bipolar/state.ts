@@ -1,0 +1,36 @@
+import type { DeviceState } from "~/lib/device";
+import type { Layered } from "~/lib/profile";
+
+export type BipolarCase =
+  | "punch"
+  | "avalanche"
+  | "equilibrium"
+  | "active"
+  | "saturation"
+  | "inverse"
+  | "cutoff";
+
+export interface BipolarState
+  extends DeviceState<"bipolar", BipolarCase>, Layered {
+  /** Voltages at the junctions themselves, V */
+  UjBE: number;
+  UjBC: number;
+  /** Diffusion voltages of the two junctions, V */
+  UDBE: number;
+  UDBC: number;
+  /** What the emitter injects into the base without the collector's junction, A/cm² */
+  jInjected: number;
+  /** What the avalanche adds to j_C and takes from j_B, A/cm² */
+  jAvalanche: number;
+  /** ① to ④ of the lens "currents", shares of the largest terminal current */
+  shares: Shares;
+}
+
+export interface Shares {
+  injected: number;
+  back: number;
+  recombined: number;
+  other: number;
+  isInverse: boolean;
+  isExaggerated: boolean;
+}

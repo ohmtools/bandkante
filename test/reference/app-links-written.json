@@ -1,0 +1,977 @@
+{
+  "about": "The state as the app writes it into the address, always all parameters of the simulation in this order, then lamp or cut, the lens, the changed constants. Reading `hash` gives exactly `given` again.",
+  "units": {
+    "ND, NA, NE, NB, NC, NK": "cm^-3",
+    "length, Wp, Wn, WE, WB, WC, dox, L": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U, UBE, UCE, UGS, UDS, UBS": "V",
+    "hnu": "eV",
+    "light, lamp, cut": "0 to 1",
+    "c.<key>": "as `value` in constants.json"
+  },
+  "cases": [
+    {
+      "name": "crystal, initial state, lens bands",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 1e16,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "crystal, initial state, lens densities",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 1e16,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "densities",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      }
+    },
+    {
+      "name": "crystal, preset intrinsic",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 0,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=0&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "crystal, preset pSi",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 0,
+          "NA": 1e16,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=0&NA=1e16&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "crystal, preset freezeout",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 1e15,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 50,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=1e15&NA=0&length=0.03&tau0=1e-5&T=50&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "crystal, preset photo",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 1e16,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 2,
+          "light": 0.3,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=2&light=0.3&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "crystal, preset insulator",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "SiO2",
+          "ND": 0,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=SiO2&ND=0&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, initial state, lens bands",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, initial state, lens field",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "field",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=field"
+      }
+    },
+    {
+      "name": "junction, initial state, lens densities",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "densities",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      }
+    },
+    {
+      "name": "junction, preset forward",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0.45,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.45&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, preset zener",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 5e17,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": -5,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=5e17&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=-5&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, preset tunnel",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e19,
+          "ND": 1e19,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0.1,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e19&ND=1e19&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.1&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, preset schottky",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 1e16,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": true,
+          "T": 300,
+          "U": 0.25,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=1e16&Wp=0.03&Wn=0.03&tau0=1e-5&metal=1&T=300&U=0.25&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, preset solar",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0.4,
+          "light": 0.6,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.4&light=0.6&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "junction, preset led",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "GaAs",
+          "NA": 1e18,
+          "ND": 1e16,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 1.3,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=GaAs&NA=1e18&ND=1e16&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=1.3&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "bipolar, initial state, lens bands",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=bands"
+      }
+    },
+    {
+      "name": "bipolar, initial state, lens densities",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 5
+        },
+        "lens": "densities",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=densities"
+      }
+    },
+    {
+      "name": "bipolar, initial state, lens currents",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 5
+        },
+        "lens": "currents",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=currents"
+      }
+    },
+    {
+      "name": "bipolar, initial state, lens field",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 5
+        },
+        "lens": "field",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=field"
+      }
+    },
+    {
+      "name": "bipolar, preset pnp",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "pnp",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=pnp&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=bands"
+      }
+    },
+    {
+      "name": "bipolar, preset saturation",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 0.1
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=0.1&lens=bands"
+      }
+    },
+    {
+      "name": "bipolar, preset cutoff",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0,
+          "UCE": 5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0&UCE=5&lens=bands"
+      }
+    },
+    {
+      "name": "bipolar, preset inverse",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "npn",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0,
+          "UCE": -0.65
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0&UCE=-0.65&lens=bands"
+      }
+    },
+    {
+      "name": "mosfet, initial state, lens cross",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 1,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      }
+    },
+    {
+      "name": "mosfet, initial state, lens along",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 1,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "along",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=along"
+      }
+    },
+    {
+      "name": "mosfet, preset triode",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 2,
+          "UDS": 0.2,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=2&UDS=0.2&UBS=0&cut=0.5&lens=cross"
+      }
+    },
+    {
+      "name": "mosfet, preset cutoff",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 0.2,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=0.2&UDS=1&UBS=0&cut=0.5&lens=cross"
+      }
+    },
+    {
+      "name": "mosfet, preset pfet",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "pfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 1,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=pfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      }
+    },
+    {
+      "name": "mosfet, preset depletion",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 1e18,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 0,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=1e18&dox=2.6e-7&L=1e-3&T=300&UGS=0&UDS=1&UBS=0&cut=0.5&lens=cross"
+      }
+    },
+    {
+      "name": "mosfet, preset short",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.00001,
+          "T": 300,
+          "UGS": 1,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-5&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      }
+    },
+    {
+      "name": "numbers in the shorter form",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 450000000000000,
+          "NA": 25118864315095.8,
+          "length": 0.0001,
+          "tau0": 1e-8,
+          "T": 77,
+          "U": -0.123456789,
+          "light": 0.05,
+          "hnu": 2.25,
+          "lamp": 0.3333333333333333
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=4.5e14&NA=25118864315095.8&length=1e-4&tau0=1e-8&T=77&U=-0.123456789&light=0.05&hnu=2.25&lamp=0.3333333333333333&lens=bands"
+      }
+    },
+    {
+      "name": "plain wins a tie",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 0,
+          "NA": 0,
+          "length": 0.001,
+          "tau0": 0.0001,
+          "T": 300,
+          "U": -10,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=0&NA=0&length=1e-3&tau0=1e-4&T=300&U=-10&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "every place after the point is kept",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1000000000000000300,
+          "ND": 453158363760081.9,
+          "Wp": 0.0050118723362727255,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0.4500000000000001,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1000000000000000300&ND=453158363760081.9&Wp=0.0050118723362727255&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.4500000000000001&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "voltages of a pnp transistor stay positive",
+      "given": {
+        "sim": "bipolar",
+        "params": {
+          "type": "pnp",
+          "NE": 1e19,
+          "WE": 0.0001,
+          "NB": 1e17,
+          "WB": 0.0001,
+          "NC": 3e15,
+          "WC": 0.001,
+          "tau0": 0.000001,
+          "T": 300,
+          "UBE": 0.65,
+          "UCE": 5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=bipolar&type=pnp&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=bands"
+      }
+    },
+    {
+      "name": "voltages of a pFET stay as they are set",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "pfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 1,
+          "UDS": -0.4,
+          "UBS": -2,
+          "cut": 0.9
+        },
+        "lens": "cross",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=pfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=-0.4&UBS=-2&cut=0.9&lens=cross"
+      }
+    },
+    {
+      "name": "metal is 1",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": true,
+          "T": 300,
+          "U": -5,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {}
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=1&T=300&U=-5&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      }
+    },
+    {
+      "name": "one constant",
+      "given": {
+        "sim": "junction",
+        "params": {
+          "material": "Si",
+          "NA": 1e18,
+          "ND": 450000000000000,
+          "Wp": 0.03,
+          "Wn": 0.03,
+          "tau0": 0.00001,
+          "metal": false,
+          "T": 300,
+          "U": 0.45,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": { "Wg_Si": 0.5 }
+      },
+      "expected": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.45&light=0&hnu=1.5&lamp=0.5&lens=bands&c.Wg_Si=0.5"
+      }
+    },
+    {
+      "name": "constants in the order they were changed",
+      "given": {
+        "sim": "mosfet",
+        "params": {
+          "type": "nfet",
+          "NA": 1e17,
+          "NK": 0,
+          "dox": 2.6e-7,
+          "L": 0.001,
+          "T": 300,
+          "UGS": 1,
+          "UDS": 1,
+          "UBS": 0,
+          "cut": 0.5
+        },
+        "lens": "cross",
+        "constants": {
+          "PhiMH": -0.6,
+          "q": 1.6e-19,
+          "muChN": 450,
+          "thMinor": 0.001
+        }
+      },
+      "expected": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross&c.PhiMH=-0.6&c.q=1.6e-19&c.muChN=450&c.thMinor=1e-3"
+      }
+    },
+    {
+      "name": "constants in units of the model",
+      "given": {
+        "sim": "crystal",
+        "params": {
+          "material": "Si",
+          "ND": 1e16,
+          "NA": 0,
+          "length": 0.03,
+          "tau0": 0.00001,
+          "T": 300,
+          "U": 0,
+          "light": 0,
+          "hnu": 1.5,
+          "lamp": 0.5
+        },
+        "lens": "bands",
+        "constants": {
+          "dWD_Si": 0.02,
+          "epsr_Si": 11.5,
+          "NL_Si": 31000000000000000000
+        }
+      },
+      "expected": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands&c.dWD_Si=0.02&c.epsr_Si=11.5&c.NL_Si=3.1e19"
+      }
+    }
+  ]
+}

@@ -1,237 +1,323 @@
-import { describe, expect, it } from 'vitest'
-import { DEF, DEFAULTS as C } from '@/lib/constants'
-import { filledDigits, fillFormula, FORMULAS, mosfetFormulas, shownFormula, substituted, symbolOf, type Formula } from '@/lib/formulas'
-import { sanitize } from '@/lib/limits'
-import { spec } from '@/lib/params'
-import { QUANTITIES } from '@/lib/quantities'
-import { evaluateMosfet, MOSFET_INITIAL } from '@/lib/sims/mosfet'
-import { expectRel } from '@/lib/test-utils'
-import { bipolarUI } from '@/sims/bipolar'
-import { crystalUI } from '@/sims/crystal'
-import { junctionUI } from '@/sims/junction'
-import { mosfetUI } from '@/sims/mosfet'
-import { badgeFormula, type Params, type SimUI } from '@/sims/types'
+import { describe, expect, it } from "vitest";
 
-/** The group {…} that starts at i: its content and the index behind it */
-function group(t: string, i: number): [string, number] {
-  let depth = 0
-  for (let k = i; k < t.length; k++) {
-    if (t[k] === '{') depth++
-    if (t[k] === '}' && --depth === 0) return [t.slice(i + 1, k), k + 1]
-  }
-  throw new Error(`Unclosed brace: ${t}`)
+import { expectClose, reference } from "../../test/reference";
+import { type ChangedConstants, CONSTANTS, constantsWith } from "./constants";
+import { DEFAULTS } from "./constants";
+import data from "./data/formulas.json";
+import type { State } from "./device";
+import { solved } from "./devices";
+import {
+  digitsOf,
+  explain,
+  explanationOf,
+  type FormulaKey,
+  formulaOf,
+  FORMULAS,
+  shownQuantity,
+  shownValue,
+} from "./formulas";
+import { evaluate } from "./formulas.testing";
+import { isMirrored } from "./mirror";
+import { allowed } from "./limits";
+import { settingsWith } from "./parameters";
+import { QUANTITIES, type Quantity } from "./quantities";
+import type { Material, Simulation } from "./settings";
+
+const KEYS = Object.keys(FORMULAS) as FormulaKey[];
+const QUANTITY_KEYS = Object.keys(QUANTITIES) as Quantity[];
+
+const stateOf = (
+  simulation: Simulation,
+  from: object,
+  constants: ChangedConstants = {},
+): State => {
+  const all = constantsWith(constants);
+  const settings = settingsWith(simulation, from);
+  return solved(simulation, allowed(simulation, settings, all), all);
+};
+
+type Filled = {
+  latex: string;
+  digits: number;
+  filled: string;
+  result: string;
+  legend: {
+    symbol: string;
+    name: string;
+    constant?: string;
+    value: string;
+  }[];
+};
+
+describe("what stands in the popover for given numbers", () => {
+  const { cases } = reference<
+    {
+      formula: FormulaKey;
+      quantity: Quantity;
+      mirrored: boolean;
+      material: Material;
+      numbers: Record<string, number>;
+      result: number;
+    },
+    Filled
+  >("values-filled");
+
+  it.each(cases)("$name", ({ given, expected }) => {
+    const { formula, quantity, numbers, result } = given;
+    const { tex, digits, filled, legend, ...explanation } = explain(
+      formula,
+      quantity,
+      { of: (name) => numbers[name], result },
+      given,
+    );
+    expect({
+      latex: tex,
+      digits,
+      filled,
+      result: explanation.result,
+      legend: legend.map(({ symbol, name, constant, value }) => ({
+        symbol,
+        name: name.de,
+        ...(constant && { constant }),
+        value,
+      })),
+    }).toEqual(expected);
+  });
+});
+
+type InSetting = {
+  formulas: Record<string, FormulaKey>;
+  results: Record<string, number | "NaN">;
+  digits: Record<string, number>;
+  numbers: Record<string, number | "NaN">;
+};
+
+/** The reference counts the cone of light in whole cells of a grid, one too wide. */
+const isLit = ({ simulation, settings }: State) =>
+  simulation === "crystal" && settings.light > 0;
+
+const inSettings = reference<
+  { sim: Simulation; from: object },
+  InSetting,
+  { constants?: ChangedConstants }
+>("values-formulas").cases;
+
+/** The formula with its numbers as exact as they are */
+function filledExactly(state: State, key: FormulaKey) {
+  const { filled, mirrored } = FORMULAS[key];
+  const template = (isMirrored(state.settings) && mirrored?.filled) || filled;
+  const material =
+    "material" in state.settings ? state.settings.material : "Si";
+  return template.replace(/<(\w+)>/g, (_, name: string) => {
+    const constant = data.constants.includes(name)
+      ? (state.constants as Record<string, number>)[
+          name in CONSTANTS ? name : `${name}_${material}`
+        ]
+      : undefined;
+    return String(constant ?? shownValue(state, name as Quantity));
+  });
 }
 
-/** Turns a command and the `n` groups behind it (\frac, \sqrt, e^) into what `to` makes of them */
-function command(t: string, name: string, n: number, to: (...args: string[]) => string): string {
-  for (let i = t.indexOf(`${name}{`); i >= 0; i = t.indexOf(`${name}{`)) {
-    const args: string[] = []
-    let k = i + name.length
-    for (let j = 0; j < n; j++) {
-      const [arg, end] = group(t, k)
-      args.push(arg)
-      k = end
-    }
-    t = t.slice(0, i) + to(...args) + t.slice(k)
-  }
-  return t
-}
+const SUMS_OF_CURRENTS: readonly FormulaKey[] = [
+  ...(["j", "jS", "jCrystal", "jEsum", "jEparts", "jBdiff", "jCdiff"] as const),
+  ...(["ID", "IDP", "IDrev", "IDPrev"] as const),
+];
 
-/** The value of the formula with its numbers, read as on the screen */
-function valueOf(f: Formula, v: Record<string, number>): number {
-  let t = fillFormula(f, (k) => `(${v[k]})`)
-    .replaceAll('\\frac1{', '\\frac{1}{')
-    .replaceAll('\\ 1\\,\\mathrm{mV}', '1e-3')
-    .replaceAll(/\\mathrm K|\\quad|\\,|\{\}|&/g, '')
-    .replaceAll(/\\(begin|end)\{aligned\}/g, '')
-    .replaceAll('{-}', '-')
-    .replaceAll(/\\([bB]ig[lr]?|left|right)(?=[[\]()])/g, '')
-    .split(/\\\\ F\(u\)/)[0]
-    .replaceAll('\\\\', '')
-    .replace(/^.*?(=|\\approx)/, '')
-    .replaceAll(']^{1/2}', ')**0.5')
-  t = command(t, '\\sqrt', 1, (x) => `Math.sqrt(${x})`)
-  t = command(t, 'e^', 1, (x) => `Math.exp(${x})`)
-  t = command(t, '10^', 1, (x) => `(10**(${x}))`)
-  t = command(t, '\\frac', 2, (a, b) => `((${a})/(${b}))`)
-  t = t
-    .replaceAll(/\\ln\(\(/g, 'Math.log((')
-    .replaceAll(/\|(.*?)\|/g, 'Math.abs($1)')
-    .replaceAll(/\\(max|min)/g, 'Math.$1')
-    .replaceAll('\\cdot', '*')
-    .replaceAll('^2', '**2')
-    .replaceAll("F'", 'dF')
-    .replaceAll('[', '(')
-    .replaceAll(']', ')')
-  const s = 2 * v.m * v.UT
-  const F = (u: number) => s * Math.log1p(Math.exp(u / s))
-  const dF = (u: number) => 1 / (1 + Math.exp(-u / s))
-  return Function('F', 'dF', `return ${t}`)(F, dF) as number
-}
+describe("which formula a value has, and that it gives the value", () => {
+  it.each(inSettings)("$name", ({ given, constants, expected, tolerance }) => {
+    const state = stateOf(given.sim, given.from, constants);
+    const { formulas, results, digits, numbers } = expected;
+    const quantities = Object.keys(formulas) as Quantity[];
 
-const cases: [SimUI<never>, Params[]][] = [
-  [crystalUI, [{}, { U: -2 }, { ND: 1e15, NA: 3e16, U: 1 }, { material: 'Ge', T: 500 }, { material: 'GaAs', light: 0.5, U: 3 }, { ND: 1.23e17, NA: 1.17e17, T: 120 }, { ND: 1.17e17, NA: 1.23e17, T: 120 }, { T: 50 }, { material: 'AlN', ND: 1e16, NA: 1e17 }, { material: 'AlN', ND: 1e17, NA: 3.234567e16, T: 183.4567 }, { material: 'GaN', T: 100 }, { material: 'AlN', ND: 1e16, NA: 7.77e16, T: 92 }, { material: 'AlN', ND: 1.57e14, NA: 1.7e13, T: 87 }]],
-  [
-    junctionUI,
-    [{}, { U: 0.6 }, { U: -5, ND: 3e16 }, { U: -12, ND: 1e14, Wn: 1e-4 }, { material: 'Ge', T: 400 }, { material: 'GaAs', U: 1 }, { metal: true, U: 0.3 }, { metal: true, U: -8, ND: 1e15 }, { metal: true, material: 'GaN', U: 0.3, T: 258 }, { metal: true, light: 1, U: 0.1749 }, { material: 'GaAs', ND: 1e16, U: 1.3 }, { U: 0.9, T: 351 }, { material: 'Ge', NA: 1.58e14, ND: 3.39e14, T: 405.57, U: -15 }, { material: 'Ge', NA: 7.08e14, ND: 4.5e14, Wp: 3.06e-5, Wn: 1.45e-2, T: 416.37, U: 0, light: 0.32 }],
-  ],
-  [bipolarUI, (['npn', 'pnp'] as const).flatMap((type) => [{ type }, { type, UBE: 0.65, UCE: 5 }, { type, UBE: -1 }, { type, NB: 1e16, WB: 5.5e-5, UCE: 4 }, { type, NE: 2.3e18, NB: 2.45e17, WB: 1.28e-4, NC: 4.9e17, WC: 0.001, UBE: -0.57, UCE: 7.05 }])],
-  [
-    mosfetUI,
-    (['nfet', 'pfet'] as const).flatMap((type) =>
-      [{}, { UGS: 0.35 }, { UGS: 0.36 }, { NK: 3.7e17, T: 364 }, { UGS: -0.5 }, { UGS: 0.4, UDS: 0.05 }, { UDS: 0.1, T: 350 }, { UBS: -1.5, NK: 1e18 }, { L: 0.06e-4, UGS: 0.5 }, { UDS: -0.4 }, { UDS: -0.4, UGS: -0.1 }, { UDS: -0.9, UGS: 0.2 }, { dox: 2e-7, UGS: 2 }, { dox: 4e-7, UGS: -2 }, { UGS: -0.5, UDS: 0.12, T: 320 }, { UGS: -0.5, UDS: -0.12, T: 280 }, { NA: 1.09e15, NK: 4.08e16, dox: 1e-6, L: 2e-4, T: 346.42, UBS: -0.101 }, { NA: 1.68e15, NK: 2.97e16, dox: 7.1e-7, L: 5.26e-5, T: 325.5, UDS: -0.313, UBS: 0.086 }, { NA: 1.22e15, NK: 9.04e15, dox: 1.255e-6, L: 1e-3, T: 309.7, UDS: 2.2, UBS: 0.495 }, { NA: 1.096e17, NK: 1.797e15, dox: 1.83e-6, L: 1e-3, UGS: 1, UDS: -0.05737, UBS: -0.1852 }].map((p) => ({ type, ...p })),
-    ),
-  ],
-] as never
-
-/** Every formula that can be open in one of these states, with its values and the result shown */
-function* shown(): Generator<{ key: string; name: string; f: Formula; v: Record<string, number> }> {
-  for (const [ui, list] of cases)
-    for (const patch of list) {
-      const p = sanitize(ui.sim, { ...ui.initial, ...patch } as never, C, ui.initial as never) as Params
-      const s = ui.evaluate(p, C)
-      const st = s as unknown as { reach?: boolean }
-      const constants = C as unknown as Record<string, number>
-      const mat = Object.fromEntries(['epsr', 'Wg', 'Ntau', 'PhiB', 'Astar'].map((k) => [k, constants[`${k}_${ui.sim === 'crystal' || ui.sim === 'junction' ? p.material : 'Si'}`]]))
-      const v = { ...constants, ...mat, epsox: constants.epsr_SiO2, ...ui.values(s, C) }
-      const mirrored = p.type === 'pnp' || p.type === 'pfet'
-      const beside = { crystal: [], junction: [st.reach ? 'wReach' : p.metal ? 'wS' : 'w', 'lambda'], bipolar: ['wB', 'LB'], mosfet: ['Eox'] }[ui.sim]
-      for (const key of [...ui.rows(s).map((r) => r.formula), ...ui.badges.map((b) => badgeFormula(b, p, s as never)), ...beside])
-        yield { key, name: `${key} ${JSON.stringify(patch)}`, f: shownFormula(key, mirrored)!, v }
-    }
-}
-
-describe('formula of a value', () => {
-  it('the numbers filled in give the value shown, in every simulation', () => {
-    const seen = new Set<string>()
-    for (const { key, name, f, v } of shown()) {
-      const want = v[f.result]
-      if (!Number.isFinite(want)) continue
-      const got = valueOf(f, v)
-      // ≈ marks an approximation, which may be a tenth off
-      const tol = f.sub.includes('\\approx') ? 0.101 : 1e-3
-      expect(Math.abs(got - (key === 'Eox' ? Math.abs(want) : want)), `${name}: ${got} instead of ${want}`).toBeLessThanOrEqual(tol * Math.abs(want) + 1e-20)
-      seen.add(key)
-    }
-    for (const key of ['sigma', 'jCrystal', 'nMaj', 'pMaj', 'nFermi', 'pFermi', 'ni', 'UD', 'w', 'wS', 'Emax', 'EmaxReach', 'j', 'jS', 'Uth', 'UthP', 'Uth0', 'UthP0', 'UthMin', 'UthPMin', 'gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmTri', 'gmSub', 'jG', 'lambda', 'jEsum', 'jEparts', 'jBdiff', 'jCdiff', 'jCgain'])
-      expect([...seen], key).toContain(key)
-  })
-
-  it('j_G is a magnitude, the same into the gate as out of it, and its constant has the same unit', () => {
-    for (const type of ['nfet', 'pfet'] as const) {
-      const s = evaluateMosfet({ ...MOSFET_INITIAL, type, UGS: -2 }, C)
-      const v = mosfetUI.values(s, C)
-      expect(Math.sign(v.Uox)).toBe(type === 'nfet' ? -1 : 1)
-      expect(v.jG).toBeGreaterThan(0)
-      expect(valueOf(FORMULAS.jG, { ...C, ...v, Uox: -v.Uox })).toBe(valueOf(FORMULAS.jG, { ...C, ...v }))
-      expect(valueOf(FORMULAS.jG, { ...C, ...v, Uox: 0 })).toBe(0)
-    }
-    expect(DEF.jG0.unit).toBe(QUANTITIES.jG.units[0].label)
-  })
-
-  it('even with rounded numbers the thickness in the power of ten gives the j_G shown, wherever the slider stands', () => {
-    const f = FORMULAS.jG
-    const dox = spec('mosfet', 'dox')
-    for (let i = 0; i <= 100; i++) {
-      const v = { ...C, ...mosfetUI.values(evaluateMosfet({ ...MOSFET_INITIAL, dox: dox.fromPos(i / 100) as number }, C, { quick: true }), C) }
-      expectRel(valueOf(f, Object.fromEntries(f.vars.map(({ key }) => [key, Number(v[key].toPrecision(f.digits ?? 3))]))), v.jG, 0.02)
-    }
-  })
-
-  it('even with rounded numbers every formula gives the value shown, also with an exponent or a difference of nearly equal numbers', () => {
-    const seen = new Map<string, number>()
-    for (const { key, name, f, v } of shown()) {
-      const want = key === 'Eox' ? Math.abs(v.Eox) : v[f.result]
-      if (f.sub.includes('\\approx') || !Number.isFinite(want)) continue
-      const digits = filledDigits(f, v, want)
-      const got = valueOf(f, { ...v, ...Object.fromEntries(f.vars.map((x) => [x.key, Number(v[x.key].toPrecision(digits))])) })
-      expect(Math.abs(got - want), `${name}: ${got} instead of ${want}`).toBeLessThanOrEqual(0.02 * Math.abs(want) + 1e-20)
-      seen.set(key, Math.max(digits, seen.get(key) ?? 0))
-    }
-    // the cases need more than three digits
-    for (const key of ['ni', 'nMaj', 'pMaj', 'UD', 'j', 'barrier', 'wB', 'Uth', 'UDSsat', 'jS', 'ID', 'IDP', 'IDrev', 'IDPrev']) expect(seen.get(key), key).toBeGreaterThan(3)
-  })
-
-  it('even with rounded numbers the sum of the currents gives the current shown, also when two of them almost cancel', () => {
-    for (const type of ['npn', 'pnp'] as const)
-      for (const q of [{ UBE: 0 }, { UBE: 0.65, UCE: 5, WB: 0.5e-4 }, { UBE: 0.65, UCE: 0 }, { UBE: 0.5, UCE: 7, NC: 1e17 }, { UBE: -1 }, { UBE: 0.3 }]) {
-        const p = { ...bipolarUI.initial, type, ...q }
-        const s = bipolarUI.evaluate(p, C)
-        const v = bipolarUI.values(s, C) as Record<string, number>
-        for (const b of bipolarUI.badges) {
-          const f = shownFormula(badgeFormula(b, p, s), type === 'pnp')!
-          const digits = filledDigits(f, v, v[f.result])
-          const got = valueOf(f, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number(x.toPrecision(digits))])))
-          expectRel(got, v[f.result], 0.1)
-        }
+    const found = quantities.map((name) => [name, formulaOf(state, name)]);
+    expect(Object.fromEntries(found)).toEqual(formulas);
+    // A part of a current is as exact as the whole.
+    const floor = 1e-9 * Math.abs(Number(results.j ?? 0));
+    for (const [name, value] of Object.entries({ ...results, ...numbers })) {
+      const actual = shownValue(state, name as Quantity);
+      if (value === "NaN") expect(actual, name).toBeNaN();
+      else {
+        const room = isLit(state) ? 0.01 : name === "gm" ? 5e-3 : tolerance!;
+        expectClose(actual, value, room, floor, name);
       }
-  })
-
-  // Measured: three numbers with unit and power of ten are the most that fits into a line at 360 px (328 px in the popover);
-  // a fraction counts with its wider half
-  it('no line has more than three numbers, so the formula fits on a phone without scrolling', () => {
-    const count = (t: string): number => {
-      // the type of an exponent is half as wide
-      t = command(t, 'e^', 1, (x) => '#'.repeat(Math.ceil(count(x) / 2)))
-      t = command(t.replaceAll('\\frac1{', '\\frac{1}{'), '\\frac', 2, (a, b) => '#'.repeat(Math.max(count(a), count(b))))
-      return t.split('#').length - 1
     }
-    for (const { name, f } of shown()) {
-      const rows = fillFormula(f, () => '#').split('\\\\')
-      for (const row of rows) expect(count(row), `${name}: ${row}`).toBeLessThanOrEqual(3)
-      // with symbols instead of numbers: U_th on a single line is too long even for a desktop (507 px)
-      for (const row of f.tex.split('\\\\')) expect(row.replaceAll(/\\[a-zA-Z]+|[{}_^&\\,]/g, '').length, `${name}: ${row}`).toBeLessThanOrEqual(45)
-    }
-  })
 
-  it('no sign follows an operator, not even with c_T = −2 mV/K, and the 300 K carry their unit as T does', () => {
-    for (const key of ['Uth', 'Uth0', 'UthP', 'UthP0']) {
-      const sub = fillFormula(FORMULAS[key], (k) => (k === 'cT' ? '-2' : '1'))
-      expect(sub, key).not.toMatch(/([+-]|\\cdot)\s*-/)
-      expect(sub, key).toContain('300\\,\\mathrm K')
-    }
-  })
-
-  it('g_m around the threshold: no approximation is more than a tenth off', () => {
-    const regions = new Set<string>()
-    for (const type of ['nfet', 'pfet'] as const)
-      for (const q of [{}, { UDS: 0.05 }, { UDS: -0.5 }, { NA: 1.427e17, NK: 5.811e17, L: 7.386e-6 }]) {
-        const at = (UGS: number) => evaluateMosfet({ ...MOSFET_INITIAL, type, ...q, UGS }, C, { quick: true })
-        // exactly at the threshold mark (a = 0) and in steps around it
-        const threshold = at(0).params.UGS - at(0).a
-        for (let d = -0.3; d < 1.5; d = Number((d + 0.02).toFixed(2))) {
-          const s = at(threshold + d)
-          const key = mosfetFormulas(s).gm
-          regions.add(key)
-          expectRel(valueOf(shownFormula(key, type === 'pfet')!, mosfetUI.values(s, C)), s.gm, key.startsWith('gmNear') ? 0.005 : 0.101)
-          if (Math.abs(d) < 0.011) expect(key).toMatch(/^gmNear/)
-        }
+    for (const quantity of quantities) {
+      const key = formulas[quantity];
+      const { filled, ...explanation } = explanationOf(state, quantity)!;
+      if (quantity in digits)
+        expect(
+          Math.abs(explanation.digits - digits[quantity]),
+          `digits of ${quantity}`,
+        ).toBeLessThanOrEqual(1);
+      const result = shownValue(state, quantity);
+      if (!Number.isFinite(result)) {
+        expect(explanation.result).toBe("–");
+        continue;
       }
-    expect([...regions].sort()).toEqual(['gmNear', 'gmNearRev', 'gmSat', 'gmSatRev', 'gmSub', 'gmSubRev', 'gmTri', 'gmTriRev'])
-  })
-})
+      const isRough = filled.includes("\\approx");
+      const exactly = evaluate(filledExactly(state, key));
+      expectClose(exactly, result, isRough ? 0.1 : 1e-3, 1e-30, key);
+      const room = SUMS_OF_CURRENTS.includes(key) ? 0.1 : 0.02;
+      expectClose(evaluate(filled), exactly, room, 1e-30, `${key} rounded`);
+      // A sign right behind an operator would need brackets.
+      expect(filled).not.toMatch(/(?:[+-]|\\cdot|\/)\s*(?:\\\\ &\\quad )?-/);
+    }
+  });
 
-describe('symbols of the legend', () => {
-  const numbers = (patch = {}) => ({ constants: C, values: { ni: 1.5e10, UBE: 0.65 }, material: 'GaAs', mirrored: false, ...patch })
+  it("the field in the oxide is shown without its sign, as its formula has it", () => {
+    for (const type of ["nfet", "pfet"]) {
+      const state = stateOf("mosfet", { type, UGS: -2 });
+      expect(state.values.Eox).toBeLessThan(0);
+      const { value } = shownQuantity(state, "Eox");
+      expect(value).toMatch(/^\d/);
+      expect(explanationOf(state, "Eox")!.result).toBe(value);
+    }
+  });
 
-  it('a constant is that of the material shown; the oxide is always SiO₂', () => {
-    expect(symbolOf('q', numbers()).constant?.key).toBe('q')
-    expect(symbolOf('Wg', numbers())).toMatchObject({ value: C.Wg_GaAs, constant: DEF.Wg_GaAs })
-    expect(symbolOf('epsox', numbers()).constant?.key).toBe('epsr_SiO2')
-  })
+  it("every formula is chosen somewhere", () => {
+    const chosen = inSettings.flatMap(({ expected }) =>
+      Object.values(expected.formulas),
+    );
+    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual([]);
+  });
 
-  it('a quantity has its value and, in the mirrored device, the symbol of its counterpart', () => {
-    expect(symbolOf('ni', numbers())).toMatchObject({ value: 1.5e10, constant: null, quantity: 'ni' })
-    expect(symbolOf('Ln', numbers({ mirrored: true })).quantity).toBe('Lp')
-  })
+  it("the emitter's parts are not its current where the bulk carries most of it", () => {
+    const N = 1e16;
+    const from = { NE: N, NB: N, NC: N, UBE: 0.76, UCE: -0.25 };
+    const state = stateOf("bipolar", from);
+    expect(explanationOf(state, "jE")).toMatchObject({
+      key: "jEsum",
+      digits: 6,
+    });
+  });
 
-  it('every one in every formula has a symbol of its own, not its key', () => {
-    for (const [key, f] of Object.entries(FORMULAS))
-      for (const v of f.vars) for (const material of ['Si', 'GaN']) expect(v.kind === 'const' ? symbolOf(v.key, numbers({ material })).constant : QUANTITIES[symbolOf(v.key, numbers({ material })).quantity as keyof typeof QUANTITIES], `${key} ${v.key}`).toBeTruthy()
-  })
+  it("a quantity without a formula has none", () => {
+    expect(explanationOf(stateOf("junction", {}), "Tj")).toBeUndefined();
+  });
+});
 
-  it('the numbers stand in the formula with their units', () => {
-    const f: Formula = { result: 'x', tex: '', sub: '{ni} + {gone}', ref: '', vars: [{ key: 'ni', kind: 'computed' }, { key: 'gone', kind: 'computed' }] }
-    expect(substituted(f, numbers(), 1)).toBe('1{,}5 \\cdot 10^{10}\\,\\mathrm{cm^{-3}} + gone')
-  })
-})
+describe("the register of formulas", () => {
+  it("each place is in the legend, each entry of the legend has a place", () => {
+    for (const key of KEYS) {
+      const { filled, mirrored, legend } = FORMULAS[key];
+      for (const template of [filled, mirrored?.filled ?? filled]) {
+        const places = [...template.matchAll(/<(\w+)>/g)].map(
+          ([, name]) => name,
+        );
+        expect([...new Set(places)].sort(), key).toEqual([...legend].sort());
+      }
+      for (const name of legend) {
+        const isConstant =
+          data.constants.includes(name) &&
+          (name in CONSTANTS || `${name}_Si` in CONSTANTS);
+        expect(isConstant || name in QUANTITIES, `${key} ${name}`).toBe(true);
+      }
+    }
+  });
+
+  it("the mirrored of a mirrored quantity leads back to it", () => {
+    for (const key of QUANTITY_KEYS) {
+      const { mirrored } = QUANTITIES[key];
+      if (mirrored) expect(QUANTITIES[mirrored].mirrored, key).toBe(key);
+    }
+  });
+
+  it("no line has more than three numbers: of a fraction the wider half counts, an exponent half", () => {
+    const widthOf = (line: string): number => {
+      const reduced = line
+        .replace(
+          /\\frac(?:\{([^{}]*)\}|(\d))\{([^{}]*)\}/g,
+          (_, top: string, digit: string, bottom: string) =>
+            "#".repeat(Math.max(widthOf(top ?? digit), widthOf(bottom))),
+        )
+        .replace(/\^\{([^{}]*)\}/g, (_, power: string) =>
+          "~".repeat(widthOf(power)),
+        );
+      return (
+        [...reduced.matchAll(/<\w+>|#/g)].length +
+        [...reduced.matchAll(/~/g)].length / 2
+      );
+    };
+    for (const key of KEYS) {
+      const { filled, mirrored } = FORMULAS[key];
+      for (const template of [filled, mirrored?.filled ?? filled])
+        for (const line of template.split("\\\\"))
+          expect(widthOf(line), `${key}: ${line}`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("no line of a formula is longer than 45 characters", () => {
+    for (const key of KEYS)
+      for (const line of [
+        FORMULAS[key].tex,
+        FORMULAS[key].mirrored?.tex ?? "",
+      ].flatMap((tex) => tex.split("\\\\"))) {
+        const characters = line
+          .replace(/\\(?:begin|end)\{aligned\}|\\mathrm/g, "")
+          .replace(/\\[a-zA-Z]+/g, "x")
+          .replace(/\\.|[{}^_&\s]/g, "");
+        expect(characters.length, line).toBeLessThanOrEqual(45);
+      }
+  });
+
+  it("for pnp and pFET no quantity of the other type is named", () => {
+    const ofMirrored = inSettings
+      .filter(({ given: { sim, from } }) => isMirrored(settingsWith(sim, from)))
+      .flatMap(({ expected }) => Object.values(expected.formulas));
+    for (const key of new Set(ofMirrored)) {
+      const { tex, mirrored } = FORMULAS[key];
+      // The current of the emitter is made of both.
+      if (key !== "jEparts")
+        expect(mirrored?.tex ?? tex, key).not.toMatch(/_(?:n|\{n)/);
+    }
+  });
+
+  it("where the size of the terms is given in words, it is computed", () => {
+    const inWords = KEYS.filter(
+      (key) => typeof FORMULAS[key].cancels === "string",
+    );
+    expect(inWords.filter((key) => !key.startsWith("Uth")).sort()).toEqual([
+      "UD",
+      "UDs",
+      "j",
+      "nFermi",
+      "pFermi",
+    ]);
+    const of = (name: string) => (name.startsWith("W") ? 170 : 1.7);
+    for (const key of inWords)
+      expect(digitsOf(key, { of, result: 1e-3 }), key).toBeGreaterThan(4);
+  });
+});
+
+describe("the transconductance around the threshold", () => {
+  it.each([
+    { type: "nfet" },
+    { type: "pfet" },
+    { type: "nfet", UDS: 0.05 },
+    { type: "nfet", UDS: -0.4 },
+    { type: "pfet", UDS: -0.4, T: 400 },
+  ])("is never more than a tenth off: %o", (from) => {
+    for (let UGS = -0.3; UGS <= 1.5; UGS += 0.01) {
+      const state = stateOf("mosfet", { ...from, UGS });
+      const key = formulaOf(state, "gm")!;
+      expectClose(
+        evaluate(filledExactly(state, key)),
+        shownValue(state, "gm"),
+        key.startsWith("gmNear") ? 1e-3 : 0.1,
+        0,
+        `${key} at ${UGS} V`,
+      );
+    }
+  });
+
+  it("has the whole formula at the threshold itself", () => {
+    const { values } = stateOf("mosfet", {});
+    const state = stateOf("mosfet", { UGS: values.Uth });
+    expect(formulaOf(state, "gm")).toBe("gmNear");
+  });
+});
+
+it("the default constants are those of the register", () => {
+  expect(stateOf("crystal", {}).constants).toEqual(DEFAULTS);
+});

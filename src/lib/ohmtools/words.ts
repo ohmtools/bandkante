@@ -1,0 +1,32 @@
+// ohmtools/design: solid/src/lib/ohmtools/words.ts (copied by `ohmtools-design add`, do not edit)
+/** What the design says itself, nearly all of it to screen readers. Everything else comes from the app. */
+export const WORDS = {
+  en: {
+    /** For dates */
+    locale: "en",
+    close: "Close",
+    back: "Back",
+    edit: "Edit",
+    width: "Width",
+    notifications: "Notifications",
+    toastKey: "F6 leads here and back",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    week: "Week",
+  },
+  de: {
+    locale: "de",
+    close: "Schließen",
+    back: "Zurück",
+    edit: "Bearbeiten",
+    width: "Breite",
+    notifications: "Benachrichtigungen",
+    toastKey: "F6 führt hierher und zurück",
+    previousMonth: "Vorheriger Monat",
+    nextMonth: "Nächster Monat",
+    week: "Woche",
+  },
+};
+
+export type Locale = keyof typeof WORDS;
+export type Words = (typeof WORDS)[Locale];

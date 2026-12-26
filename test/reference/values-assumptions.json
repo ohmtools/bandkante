@@ -1,0 +1,143 @@
+{
+  "about": "Violated assumptions: `violated` with these constants, in order; `warnings`: what is said, with the constants named.",
+  "cases": [
+    {
+      "name": "nothing changed: no warning",
+      "given": { "sim": "bipolar", "from": {} },
+      "constants": {},
+      "expected": { "violated": ["boltzmann"], "warnings": [] }
+    },
+    {
+      "name": "the initial bipolar transistor violates one with the defaults, too: no warning",
+      "given": { "sim": "bipolar", "from": {} },
+      "constants": { "thCutDrain": 0.71 },
+      "expected": { "violated": ["boltzmann"], "warnings": [] }
+    },
+    {
+      "name": "doping, barrier",
+      "given": { "sim": "junction", "from": {} },
+      "constants": { "Wg_Si": 0.5, "NL_Si": 1e21, "NV_Si": 1e21 },
+      "expected": {
+        "violated": ["doping", "barrier"],
+        "warnings": [
+          { "assumption": "doping", "constants": ["Wg_Si"] },
+          { "assumption": "barrier", "constants": ["Wg_Si", "NV_Si"] }
+        ]
+      }
+    },
+    {
+      "name": "doping, Schottky counts N_D only",
+      "given": {
+        "sim": "junction",
+        "from": { "metal": true, "NA": 1e14, "ND": 1e17 }
+      },
+      "constants": { "Wg_Si": 0.5, "NL_Si": 1e21, "NV_Si": 1e21 },
+      "expected": {
+        "violated": ["doping"],
+        "warnings": [{ "assumption": "doping", "constants": ["Wg_Si"] }]
+      }
+    },
+    {
+      "name": "boltzmann, crystal: only the constant that did it",
+      "given": { "sim": "crystal", "from": {} },
+      "constants": { "NL_Si": 1e15, "q": 1.7e-19 },
+      "expected": {
+        "violated": ["boltzmann"],
+        "warnings": [{ "assumption": "boltzmann", "constants": ["NL_Si"] }]
+      }
+    },
+    {
+      "name": "boltzmann, p emitter against N_V",
+      "given": { "sim": "bipolar", "from": { "type": "pnp", "NE": 1e18 } },
+      "constants": { "NV_Si": 5e18 },
+      "expected": {
+        "violated": ["boltzmann"],
+        "warnings": [{ "assumption": "boltzmann", "constants": ["NV_Si"] }]
+      }
+    },
+    {
+      "name": "boltzmann, n emitter not",
+      "given": { "sim": "bipolar", "from": { "NE": 1e18 } },
+      "constants": { "NV_Si": 5e18 },
+      "expected": { "violated": [], "warnings": [] }
+    },
+    {
+      "name": "boltzmann, n substrate against N_L",
+      "given": { "sim": "mosfet", "from": { "type": "pfet" } },
+      "constants": { "NL_Si": 5e17 },
+      "expected": {
+        "violated": ["boltzmann"],
+        "warnings": [{ "assumption": "boltzmann", "constants": ["NL_Si"] }]
+      }
+    },
+    {
+      "name": "boltzmann, p substrate not",
+      "given": { "sim": "mosfet", "from": {} },
+      "constants": { "NL_Si": 5e17 },
+      "expected": { "violated": [], "warnings": [] }
+    },
+    {
+      "name": "barrier, MOSFET",
+      "given": { "sim": "mosfet", "from": { "NA": 1e15 } },
+      "constants": { "Wg_Si": 0.6 },
+      "expected": {
+        "violated": ["doping", "barrier"],
+        "warnings": [
+          { "assumption": "doping", "constants": ["Wg_Si"] },
+          { "assumption": "barrier", "constants": ["Wg_Si"] }
+        ]
+      }
+    },
+    {
+      "name": "collisions, junction",
+      "given": { "sim": "junction", "from": { "Wn": 0.001 } },
+      "constants": { "muMaxP_Si": 48000, "muMinP_Si": 5500 },
+      "expected": {
+        "violated": ["collisions"],
+        "warnings": [{ "assumption": "collisions", "constants": ["muMaxP_Si"] }]
+      }
+    },
+    {
+      "name": "collisions, crystal",
+      "given": { "sim": "crystal", "from": { "length": 0.0001 } },
+      "constants": { "muMaxN_Si": 14000 },
+      "expected": {
+        "violated": ["collisions"],
+        "warnings": [{ "assumption": "collisions", "constants": ["muMaxN_Si"] }]
+      }
+    },
+    {
+      "name": "solver, then no limits",
+      "given": { "sim": "mosfet", "from": {} },
+      "constants": { "dox0": 0.00026 },
+      "expected": {
+        "violated": ["solver"],
+        "warnings": [{ "assumption": "solver", "constants": ["dox0"] }]
+      }
+    },
+    {
+      "name": "limits",
+      "given": { "sim": "mosfet", "from": {} },
+      "constants": { "dox0": 0.0000026 },
+      "expected": {
+        "violated": ["limits"],
+        "warnings": [{ "assumption": "limits", "constants": ["dox0"] }]
+      }
+    },
+    {
+      "name": "limits: only the one that cures it",
+      "given": { "sim": "bipolar", "from": {} },
+      "constants": { "WgBR": 11, "q": 1.7e-19 },
+      "expected": {
+        "violated": ["boltzmann", "limits"],
+        "warnings": [{ "assumption": "limits", "constants": ["WgBR"] }]
+      }
+    },
+    {
+      "name": "SiO2 violates nothing",
+      "given": { "sim": "crystal", "from": { "material": "SiO2" } },
+      "constants": { "Wg_SiO2": 1 },
+      "expected": { "violated": [], "warnings": [] }
+    }
+  ]
+}

@@ -1,0 +1,810 @@
+{
+  "about": "Which case and which hints, on both sides of every border. What `given` leaves out has its default. `hints` in their order, all of them; the card shows the first two (crystal.md, \"Hints\").",
+  "units": {
+    "ND": "cm^-3",
+    "NA": "cm^-3",
+    "length": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length"
+  },
+  "cases": [
+    {
+      "name": "compensation by N_A, below",
+      "given": { "ND": 1e16, "NA": 8.1e15 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "compensation by N_A, above",
+      "given": { "ND": 1e16, "NA": 8.2636e15 },
+      "expected": { "case": "compensation", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "compensation by N_D, below",
+      "given": { "NA": 1e16, "ND": 8.1e15 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "compensation by N_D, above",
+      "given": { "NA": 1e16, "ND": 8.2636e15 },
+      "expected": { "case": "compensation", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "compensation only above 10 n_i, below",
+      "given": { "ND": 1e14, "NA": 1e14, "T": 428.43 },
+      "expected": { "case": "compensation", "hints": ["ntc"] }
+    },
+    {
+      "name": "compensation only above 10 n_i, above",
+      "given": { "ND": 1e14, "NA": 1e14, "T": 437.09 },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "Si intrinsic, N_D 1e13, below",
+      "given": { "material": "Si", "ND": 1e13, "T": 395.15 },
+      "expected": { "case": "exhaustion", "hints": ["ntc"] }
+    },
+    {
+      "name": "Si intrinsic, N_D 1e13, above",
+      "given": { "material": "Si", "ND": 1e13, "T": 403.13 },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "Si intrinsic, N_D 1e16, below",
+      "given": { "material": "Si", "ND": 1e16, "T": 637.52 },
+      "expected": { "case": "exhaustion", "hints": ["ntc"] }
+    },
+    {
+      "name": "Si intrinsic, N_D 1e16, above",
+      "given": { "material": "Si", "ND": 1e16, "T": 650.4 },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "Ge intrinsic, N_D 1e15, below",
+      "given": { "material": "Ge", "ND": 1e15, "T": 373.43 },
+      "expected": { "case": "exhaustion", "hints": ["ntc"] }
+    },
+    {
+      "name": "Ge intrinsic, N_D 1e15, above",
+      "given": { "material": "Ge", "ND": 1e15, "T": 380.97 },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "Ge intrinsic, N_D 1e13, below",
+      "given": { "material": "Ge", "ND": 1e13, "T": 267.11 },
+      "expected": { "case": "exhaustion", "hints": ["ntc"] }
+    },
+    {
+      "name": "Ge intrinsic, N_D 1e13, above",
+      "given": { "material": "Ge", "ND": 1e13, "T": 272.5 },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "intrinsic, N_A 1e15, below",
+      "given": { "ND": 0, "NA": 1e15, "T": 530.85 },
+      "expected": { "case": "exhaustion", "hints": ["ntc"] }
+    },
+    {
+      "name": "intrinsic, N_A 1e15, above",
+      "given": { "ND": 0, "NA": 1e15, "T": 541.57 },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "freeze-out, N_D 1e15, below",
+      "given": { "ND": 1e15, "T": 70.598 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e15, above",
+      "given": { "ND": 1e15, "T": 72.024 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e16, below",
+      "given": { "ND": 1e16, "T": 89.888 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e16, above",
+      "given": { "ND": 1e16, "T": 91.704 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e17, below",
+      "given": { "ND": 1e17, "T": 114.06 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e17, above",
+      "given": { "ND": 1e17, "T": 116.36 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e18, below",
+      "given": { "ND": 1e18, "T": 117.24 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_D 1e18, above",
+      "given": { "ND": 1e18, "T": 119.61 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out, N_A 1e16, below",
+      "given": { "ND": 0, "NA": 1e16, "T": 122.77 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "freeze-out, N_A 1e16, above",
+      "given": { "ND": 0, "NA": 1e16, "T": 125.25 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "freeze-out with both dopings, below",
+      "given": { "ND": 1e17, "NA": 8e16, "T": 117.41 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "freeze-out with both dopings, above",
+      "given": { "ND": 1e17, "NA": 8e16, "T": 119.78 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "strong injection, below",
+      "given": { "tau0": 0.000001, "light": 0.17035 },
+      "expected": {
+        "case": "weakInjection",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "strong injection, above",
+      "given": { "tau0": 0.000001, "light": 0.18089 },
+      "expected": {
+        "case": "strongInjection",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "strong injection by N_D, below",
+      "given": { "light": 0.5, "ND": 1.0613e17 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "strong injection by N_D, above",
+      "given": { "light": 0.5, "ND": 1.1269e17 },
+      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "weak injection against the minorities, below",
+      "given": {
+        "material": "Ge",
+        "ND": 1e16,
+        "light": 0.05,
+        "tau0": 1e-7,
+        "T": 346.14
+      },
+      "expected": {
+        "case": "weakInjection",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "weak injection against the minorities, above",
+      "given": {
+        "material": "Ge",
+        "ND": 1e16,
+        "light": 0.05,
+        "tau0": 1e-7,
+        "T": 353.13
+      },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "saturation, n, below",
+      "given": { "ND": 1e15, "length": 0.001, "U": 3.74 },
+      "expected": {
+        "case": "ohm",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "saturation, n, above",
+      "given": { "ND": 1e15, "length": 0.001, "U": 3.8156 },
+      "expected": {
+        "case": "saturation",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "saturation, p, by the more mobile electrons, below",
+      "given": { "ND": 0, "NA": 1e15, "length": 0.001, "U": 3.74 },
+      "expected": {
+        "case": "ohm",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "saturation, p, by the more mobile electrons, above",
+      "given": { "ND": 0, "NA": 1e15, "length": 0.001, "U": 3.8156 },
+      "expected": {
+        "case": "saturation",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "saturation, negative voltage, below",
+      "given": { "ND": 1e15, "length": 0.00078617, "U": -3 },
+      "expected": {
+        "case": "saturation",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "saturation, negative voltage, above",
+      "given": { "ND": 1e15, "length": 0.00080205, "U": -3 },
+      "expected": {
+        "case": "ohm",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "photon energy, Si, below",
+      "given": { "material": "Si", "light": 0.5, "hnu": 1.1166 },
+      "expected": { "case": "photonWeak", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "photon energy, Si, above",
+      "given": { "material": "Si", "light": 0.5, "hnu": 1.1234 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "photon energy, Ge, below",
+      "given": { "material": "Ge", "light": 0.5, "hnu": 0.66799 },
+      "expected": { "case": "photonWeak", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "photon energy, Ge, above",
+      "given": { "material": "Ge", "light": 0.5, "hnu": 0.67201 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "photon energy, GaAs, below",
+      "given": { "material": "GaAs", "light": 0.5, "hnu": 1.4257 },
+      "expected": { "case": "photonWeak", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "photon energy, GaAs, above",
+      "given": { "material": "GaAs", "light": 0.5, "hnu": 1.4343 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "photon energy, GaN, below",
+      "given": { "material": "GaN", "light": 0.5, "hnu": 3.4297 },
+      "expected": { "case": "photonWeak", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "photon energy, GaN, above",
+      "given": { "material": "GaN", "light": 0.5, "hnu": 3.4503 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "photon energy with voltage, below",
+      "given": { "light": 0.5, "U": 5, "hnu": 1.1166 },
+      "expected": {
+        "case": "photonWeak",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "photon energy with voltage, above",
+      "given": { "light": 0.5, "U": 5, "hnu": 1.1234 },
+      "expected": {
+        "case": "fieldLight",
+        "hints": ["electronHole", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "long sample, below",
+      "given": { "light": 0.3, "tau0": 0.000001, "length": 0.020239 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "long sample, above",
+      "given": { "light": 0.3, "tau0": 0.000001, "length": 0.021491 },
+      "expected": {
+        "case": "strongInjection",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "short sample, below",
+      "given": { "light": 0.3, "length": 0.006275 },
+      "expected": {
+        "case": "weakInjection",
+        "hints": ["shortSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "short sample, above",
+      "given": { "light": 0.3, "length": 0.0066631 },
+      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "short sample by the lamp, below",
+      "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.033362 },
+      "expected": {
+        "case": "weakInjection",
+        "hints": ["shortSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "short sample by the lamp, above",
+      "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.035425 },
+      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "short sample by the lamp on the right, below",
+      "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.94629 },
+      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "short sample by the lamp on the right, above",
+      "given": { "light": 0.3, "tau0": 0.000001, "lamp": 0.98492 },
+      "expected": {
+        "case": "weakInjection",
+        "hints": ["shortSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "minorities, doping, below",
+      "given": { "material": "Ge", "ND": 2.4503e14 },
+      "expected": { "case": "exhaustion", "hints": ["ptc"] }
+    },
+    {
+      "name": "minorities, doping, above",
+      "given": { "material": "Ge", "ND": 2.4998e14 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "minorities, both dopings, below",
+      "given": { "material": "Ge", "NA": 9.7228e15 },
+      "expected": { "case": "compensation", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "minorities, both dopings, above",
+      "given": { "material": "Ge", "NA": 9.7813e15 },
+      "expected": { "case": "compensation", "hints": ["ptc"] }
+    },
+    {
+      "name": "minorities, temperature, below",
+      "given": { "material": "Ge", "T": 396.94 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "minorities, temperature, above",
+      "given": { "material": "Ge", "T": 404.96 },
+      "expected": { "case": "exhaustion", "hints": ["ptc"] }
+    },
+    {
+      "name": "conductivity falls with T, below",
+      "given": { "T": 181.65 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "conductivity falls with T, above",
+      "given": { "T": 185.32 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "conductivity rises with T again, below",
+      "given": { "T": 611.97 },
+      "expected": { "case": "exhaustion", "hints": ["ptc"] }
+    },
+    {
+      "name": "conductivity rises with T again, above",
+      "given": { "T": 624.33 },
+      "expected": { "case": "exhaustion", "hints": ["ntc"] }
+    },
+    {
+      "name": "conductivity falls with T, N_A, below",
+      "given": { "ND": 0, "NA": 1e16, "T": 147.13 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] }
+    },
+    {
+      "name": "conductivity falls with T, N_A, above",
+      "given": { "ND": 0, "NA": 1e16, "T": 150.1 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "impurity scattering, n, below",
+      "given": { "ND": 1e18, "T": 357.55 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "impurity scattering, n, above",
+      "given": { "ND": 1e18, "T": 364.77 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "impurity scattering, p, below",
+      "given": { "ND": 0, "NA": 1e18, "T": 284.38 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "impurity scattering, p, above",
+      "given": { "ND": 0, "NA": 1e18, "T": 290.12 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] }
+    },
+    {
+      "name": "Fermi edge, below",
+      "given": { "T": 119.88 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "Fermi edge, above",
+      "given": { "T": 120.12 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "0 V is no voltage",
+      "given": { "U": 1e-7 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "above 1e-6 V it is",
+      "given": { "U": 0.000002 },
+      "expected": {
+        "case": "ohm",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "light 0 is no light, whatever the photon energy",
+      "given": { "hnu": 0.5 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "photon energy equal to the gap is enough",
+      "given": { "hnu": 1.12, "light": 0.5 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "photon too weak goes before the voltage",
+      "given": { "hnu": 1, "light": 0.5, "U": 5 },
+      "expected": {
+        "case": "photonWeak",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "photon too weak: hints as in the dark",
+      "given": { "hnu": 1, "light": 0.5 },
+      "expected": { "case": "photonWeak", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "minorities, not under light",
+      "given": { "light": 0.05, "tau0": 1e-8 },
+      "expected": {
+        "case": "weakInjection",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "minorities, not with full compensation",
+      "given": { "NA": 1e16 },
+      "expected": { "case": "compensation", "hints": ["ntc"] }
+    },
+    {
+      "name": "minorities, with N_A = 0.95 N_D",
+      "given": { "NA": 9.5e15 },
+      "expected": { "case": "compensation", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "minorities, not in a compensated Ge crystal",
+      "given": { "material": "Ge", "ND": 1e18, "NA": 1e18 },
+      "expected": { "case": "compensation", "hints": ["ntc", "scattering"] }
+    },
+    {
+      "name": "full compensation stays compensation in the cold",
+      "given": { "NA": 1e16, "T": 50 },
+      "expected": {
+        "case": "compensation",
+        "hints": ["ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "undoped is intrinsic, also in the cold",
+      "given": { "ND": 0, "T": 50 },
+      "expected": { "case": "intrinsic", "hints": ["ntc", "fermiEdge"] }
+    },
+    {
+      "name": "freeze-out counts carriers, not ions",
+      "given": { "ND": 1e17, "NA": 8e16, "T": 70 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "the same warm",
+      "given": { "ND": 1e17, "NA": 8e16, "T": 300 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "scattering follows the carrier of the current: Si n",
+      "given": { "ND": 1e18 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "scattering follows the carrier of the current: Si p",
+      "given": { "ND": 0, "NA": 1e18 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] }
+    },
+    {
+      "name": "scattering follows the carrier of the current: GaN n",
+      "given": { "material": "GaN", "ND": 1e18, "T": 350 },
+      "expected": { "case": "freezeout", "hints": ["minorities", "ntc"] }
+    },
+    {
+      "name": "scattering follows the carrier of the current: GaN p",
+      "given": { "material": "GaN", "ND": 0, "NA": 1e18, "T": 350 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering"]
+      }
+    },
+    {
+      "name": "light in an intrinsic crystal that changes little keeps the case",
+      "given": {
+        "material": "Ge",
+        "ND": 1e13,
+        "T": 500,
+        "light": 0.05,
+        "tau0": 1e-8
+      },
+      "expected": {
+        "case": "intrinsic",
+        "hints": ["longSample", "lifetime", "ntc"]
+      }
+    },
+    {
+      "name": "weak light in warm Ge",
+      "given": { "material": "Ge", "T": 400, "light": 0.05, "tau0": 1e-8 },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "weak light in intrinsic Ge",
+      "given": { "material": "Ge", "ND": 0, "light": 0.01, "tau0": 1e-8 },
+      "expected": {
+        "case": "intrinsic",
+        "hints": ["longSample", "lifetime", "ntc"]
+      }
+    },
+    {
+      "name": "light in hot Ge",
+      "given": {
+        "material": "Ge",
+        "ND": 1e15,
+        "T": 500,
+        "light": 0.05,
+        "tau0": 0.000001
+      },
+      "expected": { "case": "intrinsic", "hints": ["lifetime", "ntc"] }
+    },
+    {
+      "name": "insulator with everything",
+      "given": {
+        "material": "SiO2",
+        "ND": 1e18,
+        "NA": 1e18,
+        "U": 20,
+        "light": 1,
+        "hnu": 3.5,
+        "T": 60
+      },
+      "expected": { "case": "insulator", "hints": [] }
+    },
+    {
+      "name": "light and voltage",
+      "given": { "light": 0.3, "U": 2 },
+      "expected": {
+        "case": "fieldLight",
+        "hints": ["electronHole", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "light and voltage in a long sample",
+      "given": { "light": 0.3, "U": 10, "tau0": 1e-8 },
+      "expected": {
+        "case": "fieldLight",
+        "hints": ["electronHole", "lifetime", "ptc"]
+      },
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage"
+    },
+    {
+      "name": "thCompRel default",
+      "given": { "NA": 5e15 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "thCompRel = 0.5",
+      "given": { "NA": 5e15, "constants": { "thCompRel": 0.5 } },
+      "expected": { "case": "compensation", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "thCompNi default",
+      "given": { "ND": 1e13, "NA": 1e13 },
+      "expected": { "case": "compensation", "hints": ["ntc"] }
+    },
+    {
+      "name": "thCompNi = 10000",
+      "given": { "ND": 1e13, "NA": 1e13, "constants": { "thCompNi": 1e4 } },
+      "expected": { "case": "intrinsic", "hints": ["ntc"] }
+    },
+    {
+      "name": "thIntrinsic default",
+      "given": { "T": 450 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "thIntrinsic = 0.001",
+      "given": { "T": 450, "constants": { "thIntrinsic": 0.001 } },
+      "expected": { "case": "intrinsic", "hints": ["ptc"] }
+    },
+    {
+      "name": "thFreeze default",
+      "given": { "T": 80 },
+      "expected": {
+        "case": "freezeout",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "thFreeze = 0.5",
+      "given": { "T": 80, "constants": { "thFreeze": 0.5 } },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+      }
+    },
+    {
+      "name": "thSat default",
+      "given": { "U": 20 },
+      "expected": {
+        "case": "ohm",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "thSat = 0.05",
+      "given": { "U": 20, "constants": { "thSat": 0.05 } },
+      "expected": {
+        "case": "saturation",
+        "hints": ["electronHole", "minorities", "ptc"]
+      }
+    },
+    {
+      "name": "thInjection default",
+      "given": { "light": 0.1 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "thInjection = 0.9",
+      "given": { "light": 0.1, "constants": { "thInjection": 0.9 } },
+      "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "thShort default",
+      "given": { "light": 0.3 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "thShort = 2",
+      "given": { "light": 0.3, "constants": { "thShort": 2 } },
+      "expected": {
+        "case": "strongInjection",
+        "hints": ["shortSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "thLong default",
+      "given": { "light": 0.3, "tau0": 0.000003 },
+      "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "thLong = 1",
+      "given": { "light": 0.3, "tau0": 0.000003, "constants": { "thLong": 1 } },
+      "expected": {
+        "case": "strongInjection",
+        "hints": ["longSample", "lifetime", "ptc"]
+      }
+    },
+    {
+      "name": "thFermiEdge default",
+      "given": {},
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "thFermiEdge = 310",
+      "given": { "constants": { "thFermiEdge": 310 } },
+      "expected": {
+        "case": "exhaustion",
+        "hints": ["minorities", "ptc", "fermiEdge"]
+      }
+    },
+    {
+      "name": "thMinor default",
+      "given": { "material": "Ge" },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+    },
+    {
+      "name": "thMinor = 0.001",
+      "given": { "material": "Ge", "constants": { "thMinor": 0.001 } },
+      "expected": { "case": "exhaustion", "hints": ["ptc"] }
+    }
+  ]
+}

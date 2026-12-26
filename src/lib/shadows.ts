@@ -1,92 +1,86 @@
-import { changed, sameChanges, validChanges, withChanges, type Constants } from '@/lib/constants'
-import type { Palette } from '@/lib/draw/common'
-import { sanitize } from '@/lib/limits'
-import { sameValue } from '@/lib/params'
-import type { Sim } from '@/lib/sims'
-import { validParams } from '@/lib/url'
+import type { ChangedConstants } from "~/lib/constants";
+import type { Language } from "~/lib/language";
+import { mirrorOf } from "~/lib/mirror";
+import { writtenChoice } from "~/lib/names";
+import {
+  entryOf,
+  hasSameValues,
+  isSameValue,
+  parametersOf,
+  type Settings,
+  type Values,
+} from "~/lib/parameters";
+import { QUANTITIES, type Quantity } from "~/lib/quantities";
+import { writtenParameter } from "~/lib/scales";
+import type { Simulation } from "~/lib/settings";
+import { say } from "~/lib/texts";
 
-export const SHADOW_COLORS = ['grey', 'teal', 'lime', 'amber', 'violet', 'blue', 'orange'] as const
-export type ShadowColor = (typeof SHADOW_COLORS)[number]
+/** By their names in the storage, in the order in which they are given out */
+export const COLOURS = [
+  "grey",
+  "teal",
+  "lime",
+  "amber",
+  "violet",
+  "blue",
+  "orange",
+] as const;
 
-export const MAX_SHADOWS = 6
+export type Colour = (typeof COLOURS)[number];
 
-/** CSS variable (design token, or one of `src/index.css`) */
-export const SHADOW_VAR: Record<ShadowColor, string> = {
-  grey: 'ring',
-  teal: 'kind-tu-border',
-  lime: 'kind-wf-border',
-  amber: 'shadow-amber',
-  violet: 'kind-s-border',
-  blue: 'kind-ue-border',
-  orange: 'kind-pr-border',
+/** A setting that stays to compare with, in the form of the storage */
+export interface Shadow {
+  id: string;
+  params: Settings;
+  /** The changed ones */
+  constants: ChangedConstants;
+  color: Colour;
 }
 
-export function shadowCanvasColor(pal: Palette, c: ShadowColor): string {
-  return { grey: pal.ring, teal: pal.field, lime: pal.lime, amber: pal.warn, violet: pal.fermi, blue: pal.el, orange: pal.ho }[c]
+export const MOST_SHADOWS = 6;
+
+type Frozen = Pick<Shadow, "params" | "constants">;
+
+export const isSameShadow = (one: Frozen, other: Frozen) =>
+  hasSameValues(one.params, other.params) &&
+  hasSameValues(one.constants, other.constants);
+
+/** Why a setting cannot be frozen, as the key of its text */
+export function refusalOf(shadows: readonly Shadow[], wanted: Frozen) {
+  if (shadows.some((shadow) => isSameShadow(shadow, wanted)))
+    return "shadowExists";
+  return shadows.length >= MOST_SHADOWS ? "shadowsFull" : undefined;
 }
 
-export type Params = Record<string, unknown>
+export const freeColour = (shadows: readonly Shadow[]): Colour =>
+  COLOURS.find((colour) => shadows.every(({ color }) => color !== colour)) ??
+  COLOURS[0];
 
-export type Shadow = {
-  id: string
-  params: Params
-  /** only those that differ from the defaults */
-  constants: Record<string, number>
-  color: ShadowColor
-}
+/** A name, or symbol and value: "Metall", "U = 450 mV" */
+export type Difference = string | { symbol: string; value: string };
 
-export function constantChanges(c: Constants): Record<string, number> {
-  return Object.fromEntries(changed(c).map((k) => [k, c[k]]))
-}
-
-export function shadowConstants(s: Shadow): Constants {
-  return withChanges(s.constants)
-}
-
-export function findShadow(list: readonly Shadow[], params: Params, constants: Constants): Shadow | undefined {
-  return list.find((s) => differingParams(s, params).length === 0 && sameChanges(s.constants, constants))
-}
-
-export function nextColor(list: readonly Shadow[]): ShadowColor {
-  return SHADOW_COLORS.find((c) => !list.some((s) => s.color === c)) ?? list[0]?.color ?? 'grey'
-}
-
-export type AddResult = { list: Shadow[]; added: Shadow | null; reason: 'duplicate' | 'full' | null }
-
-export function addShadow(list: readonly Shadow[], params: Params, constants: Constants, id: string): AddResult {
-  if (findShadow(list, params, constants)) return { list: [...list], added: null, reason: 'duplicate' }
-  if (list.length >= MAX_SHADOWS) return { list: [...list], added: null, reason: 'full' }
-  const added: Shadow = { id, params: { ...params }, constants: constantChanges(constants), color: nextColor(list) }
-  return { list: [...list, added], added, reason: null }
-}
-
-export function differingParams(s: Shadow, params: Params): string[] {
-  const keys = new Set([...Object.keys(s.params), ...Object.keys(params)])
-  return [...keys].filter((k) => !sameValue(s.params[k], params[k]))
-}
-
-export function isShadow(v: unknown): v is Shadow {
-  if (typeof v !== 'object' || v === null) return false
-  const s = v as Record<string, unknown>
-  return (
-    typeof s.id === 'string' &&
-    typeof s.params === 'object' &&
-    s.params !== null &&
-    typeof s.constants === 'object' &&
-    s.constants !== null &&
-    Object.values(s.constants).every((x) => typeof x === 'number') &&
-    SHADOW_COLORS.includes(s.color as ShadowColor)
-  )
-}
-
-/** Checked like a link: one stored shadow that cannot be computed would leave the app blank at every start */
-export function readShadows(sim: Sim, stored: unknown, initial: Params): Shadow[] {
-  const out: Shadow[] = []
-  for (const s of Array.isArray(stored) ? stored.filter(isShadow) : []) {
-    const constants = validChanges(s.constants)
-    const c = withChanges(constants)
-    const params = sanitize(sim, validParams(sim, s.params, c, initial), c, initial)
-    if (out.length < MAX_SHADOWS && !findShadow(out, params, c)) out.push({ id: s.id, params, constants, color: s.color })
-  }
-  return out
+/** What a shadow would change, in the order of the link; the constants last */
+export function differencesOf(
+  simulation: Simulation,
+  { params, constants }: Frozen,
+  now: Frozen,
+  language: Language,
+): Difference[] {
+  const [frozen, present] = [params, now.params] as unknown as Values[];
+  const differences = parametersOf(simulation)
+    .filter((name) => !isSameValue(frozen[name], present[name]))
+    .map((name): Difference => {
+      const value = frozen[name];
+      if (name === "metal") return say(language, value ? "metal" : "pRegion");
+      if (typeof value !== "number") return writtenChoice(String(value));
+      const { tex, control } = entryOf(simulation, name);
+      if (!tex) return control[language];
+      return {
+        symbol: QUANTITIES[mirrorOf(name as Quantity, params)].text,
+        value: writtenParameter(simulation, name, value, params, language),
+      };
+    });
+  return hasSameValues(constants, now.constants)
+    ? differences
+    : [...differences, say(language, "shadowOtherConstants")];
 }

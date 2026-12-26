@@ -1,0 +1,126 @@
+{
+  "about": "The marks on the thermometer in K, null: none. Before the marks are left out that the limits forbid.",
+  "units": {
+    "ND": "cm^-3",
+    "NA": "cm^-3",
+    "length": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length"
+  },
+  "cases": [
+    {
+      "name": "ND 1e13",
+      "given": { "ND": 1e13 },
+      "expected": { "freezeEnd": null, "intrinsicStart": 400 }
+    },
+    {
+      "name": "ND 1e14",
+      "given": { "ND": 1e14 },
+      "expected": { "freezeEnd": 60, "intrinsicStart": 460 }
+    },
+    {
+      "name": "ND 1e15",
+      "given": { "ND": 1e15 },
+      "expected": { "freezeEnd": 75, "intrinsicStart": 540 }
+    },
+    {
+      "name": "ND 1e16",
+      "given": { "ND": 1e16 },
+      "expected": { "freezeEnd": 95, "intrinsicStart": 645 }
+    },
+    {
+      "name": "ND 1e17",
+      "given": { "ND": 1e17 },
+      "expected": { "freezeEnd": 120, "intrinsicStart": null }
+    },
+    {
+      "name": "ND 1e18",
+      "given": { "ND": 1e18 },
+      "expected": { "freezeEnd": 120, "intrinsicStart": null }
+    },
+    {
+      "name": "ND 1e19",
+      "given": { "ND": 1e19 },
+      "expected": { "freezeEnd": null, "intrinsicStart": null }
+    },
+    {
+      "name": "ND 0, NA 1e14",
+      "given": { "ND": 0, "NA": 1e14 },
+      "expected": { "freezeEnd": 70, "intrinsicStart": 460 }
+    },
+    {
+      "name": "ND 0, NA 1e16",
+      "given": { "ND": 0, "NA": 1e16 },
+      "expected": { "freezeEnd": 125, "intrinsicStart": 645 }
+    },
+    {
+      "name": "ND 0, NA 1e18",
+      "given": { "ND": 0, "NA": 1e18 },
+      "expected": { "freezeEnd": 230, "intrinsicStart": null }
+    },
+    {
+      "name": "ND 0",
+      "given": { "ND": 0 },
+      "expected": { "freezeEnd": null, "intrinsicStart": null }
+    },
+    {
+      "name": "NA 1e16",
+      "given": { "NA": 1e16 },
+      "expected": { "freezeEnd": null, "intrinsicStart": 600 }
+    },
+    {
+      "name": "ND 1e17, NA 8e16",
+      "given": { "ND": 1e17, "NA": 8e16 },
+      "expected": { "freezeEnd": 120, "intrinsicStart": 685 }
+    },
+    {
+      "name": "material \"Ge\"",
+      "given": { "material": "Ge" },
+      "expected": { "freezeEnd": null, "intrinsicStart": 470 }
+    },
+    {
+      "name": "material \"Ge\", ND 1e14",
+      "given": { "material": "Ge", "ND": 1e14 },
+      "expected": { "freezeEnd": null, "intrinsicStart": 320 }
+    },
+    {
+      "name": "material \"GaAs\"",
+      "given": { "material": "GaAs" },
+      "expected": { "freezeEnd": 140, "intrinsicStart": null }
+    },
+    {
+      "name": "material \"GaN\", ND 1e17",
+      "given": { "material": "GaN", "ND": 1e17 },
+      "expected": { "freezeEnd": 220, "intrinsicStart": null }
+    },
+    {
+      "name": "material \"AlN\"",
+      "given": { "material": "AlN" },
+      "expected": { "freezeEnd": 540, "intrinsicStart": null }
+    },
+    {
+      "name": "material \"SiO2\"",
+      "given": { "material": "SiO2" },
+      "expected": { "freezeEnd": null, "intrinsicStart": null }
+    },
+    {
+      "name": "light 0.5, U 5",
+      "given": { "light": 0.5, "U": 5 },
+      "expected": { "freezeEnd": 95, "intrinsicStart": 645 }
+    },
+    {
+      "name": "constants {\"thFreeze\":0.5}",
+      "given": { "constants": { "thFreeze": 0.5 } },
+      "expected": { "freezeEnd": 70, "intrinsicStart": 645 }
+    },
+    {
+      "name": "constants {\"thIntrinsic\":0.01}",
+      "given": { "constants": { "thIntrinsic": 0.01 } },
+      "expected": { "freezeEnd": 95, "intrinsicStart": 480 }
+    }
+  ]
+}

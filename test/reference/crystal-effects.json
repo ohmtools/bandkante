@@ -1,0 +1,222 @@
+{
+  "about": "The settings of every effect in the list: what it is named after is the case or among the two hints `shown` on the card.",
+  "units": {
+    "ND": "cm^-3",
+    "NA": "cm^-3",
+    "length": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length"
+  },
+  "cases": [
+    {
+      "name": "K1.1 freezeout",
+      "given": { "material": "Si", "ND": 1e15, "NA": 0, "T": 50 },
+      "expected": { "case": "freezeout", "shown": ["scattering", "fermiEdge"] }
+    },
+    {
+      "name": "K1.2 exhaustion",
+      "given": { "material": "Si", "ND": 1e16, "NA": 0, "T": 300 },
+      "expected": { "case": "exhaustion", "shown": ["minorities", "ptc"] }
+    },
+    {
+      "name": "K1.3 intrinsic",
+      "given": { "material": "Ge", "ND": 1e13, "NA": 0, "T": 400 },
+      "expected": { "case": "intrinsic", "shown": ["ntc"] }
+    },
+    {
+      "name": "K1.4 minorities",
+      "given": { "material": "Si", "ND": 1e18, "NA": 0, "T": 300 },
+      "expected": {
+        "case": "exhaustion",
+        "shown": ["scattering", "minorities"]
+      }
+    },
+    {
+      "name": "K1.5 ptc",
+      "given": { "material": "Si", "ND": 1e16, "NA": 0, "T": 300 },
+      "expected": { "case": "exhaustion", "shown": ["minorities", "ptc"] }
+    },
+    {
+      "name": "K1.6 insulator",
+      "given": { "material": "SiO2", "T": 300 },
+      "expected": { "case": "insulator", "shown": [] }
+    },
+    {
+      "name": "K1.7 fermiEdge",
+      "given": { "material": "Si", "ND": 1e16, "NA": 0, "T": 80 },
+      "expected": { "case": "freezeout", "shown": ["scattering", "fermiEdge"] }
+    },
+    {
+      "name": "K1.8 compensation",
+      "given": { "material": "Si", "ND": 1e16, "NA": 1e16, "T": 300 },
+      "expected": { "case": "compensation", "shown": ["ntc"] }
+    },
+    {
+      "name": "K2.1 ohm",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300,
+        "U": 2,
+        "length": 0.03
+      },
+      "expected": { "case": "ohm", "shown": ["electronHole", "minorities"] }
+    },
+    {
+      "name": "K2.2 electronHole",
+      "given": { "material": "Si", "U": 5, "length": 0.03 },
+      "expected": { "case": "ohm", "shown": ["electronHole", "minorities"] }
+    },
+    {
+      "name": "K2.3 scattering",
+      "given": { "material": "Si", "ND": 1e19, "NA": 0, "T": 100, "U": 0 },
+      "expected": { "case": "exhaustion", "shown": ["scattering", "fermiEdge"] }
+    },
+    {
+      "name": "K2.4 weakInjection",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300,
+        "U": 0,
+        "light": 0.05,
+        "hnu": 1.5,
+        "tau0": 1e-8,
+        "length": 0.03,
+        "lamp": 0.5
+      },
+      "expected": {
+        "case": "weakInjection",
+        "shown": ["longSample", "lifetime"]
+      }
+    },
+    {
+      "name": "K2.5 strongInjection",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "T": 300,
+        "U": 0,
+        "light": 0.5,
+        "hnu": 1.5,
+        "tau0": 0.00001,
+        "length": 0.03,
+        "lamp": 0.5
+      },
+      "expected": { "case": "strongInjection", "shown": ["lifetime", "ptc"] }
+    },
+    {
+      "name": "K2.6 lifetime",
+      "given": {
+        "material": "Si",
+        "light": 0.5,
+        "hnu": 1.5,
+        "tau0": 1e-7,
+        "U": 0
+      },
+      "expected": {
+        "case": "weakInjection",
+        "shown": ["longSample", "lifetime"]
+      }
+    },
+    {
+      "name": "K2.7 longSample",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0.3,
+        "hnu": 1.5,
+        "tau0": 1e-8,
+        "length": 0.1,
+        "lamp": 0.5,
+        "U": 0
+      },
+      "expected": {
+        "case": "weakInjection",
+        "shown": ["longSample", "lifetime"]
+      }
+    },
+    {
+      "name": "K2.8 lightOff",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0,
+        "hnu": 1.5,
+        "tau0": 0.00001,
+        "U": 0
+      },
+      "expected": { "case": "exhaustion", "shown": ["minorities", "ptc"] }
+    },
+    {
+      "name": "K2.9 photonWeak",
+      "given": { "material": "Si", "light": 0.5, "hnu": 1, "U": 0 },
+      "expected": { "case": "photonWeak", "shown": ["minorities", "ptc"] }
+    },
+    {
+      "name": "K2.10 fieldLight",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0.3,
+        "hnu": 1.5,
+        "U": 10,
+        "tau0": 0.000001,
+        "length": 0.03,
+        "lamp": 0.3
+      },
+      "expected": {
+        "case": "fieldLight",
+        "shown": ["electronHole", "lifetime"]
+      }
+    },
+    {
+      "name": "also ntc",
+      "given": { "material": "Ge", "ND": 1e13, "NA": 0, "T": 450 },
+      "expected": { "case": "intrinsic", "shown": ["ntc"] }
+    },
+    {
+      "name": "also saturation",
+      "given": {
+        "material": "Si",
+        "ND": 1e15,
+        "NA": 0,
+        "T": 300,
+        "U": 20,
+        "length": 0.0001
+      },
+      "expected": {
+        "case": "saturation",
+        "shown": ["electronHole", "minorities"]
+      }
+    },
+    {
+      "name": "also shortSample",
+      "given": {
+        "material": "Si",
+        "ND": 1e16,
+        "NA": 0,
+        "light": 0.3,
+        "hnu": 1.5,
+        "tau0": 0.00001,
+        "length": 0.001,
+        "lamp": 0.5,
+        "U": 0
+      },
+      "expected": {
+        "case": "weakInjection",
+        "shown": ["shortSample", "lifetime"]
+      }
+    }
+  ]
+}

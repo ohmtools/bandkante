@@ -1,0 +1,177 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+
+import { framesByHand } from "../../test/frames";
+import { GUIDE } from "~/lib/guide";
+import { type Settings, settingsWith } from "~/lib/parameters";
+import { EFFECTS } from "~/lib/texts/effects";
+import { writtenReference } from "~/lib/texts/references";
+
+import type { AppState } from "./app";
+import { language } from "./language";
+import { appsByHand, now, wait } from "./testing";
+
+const frames = framesByHand();
+const open = appsByHand();
+const run = (ms: number) => now(() => frames.run(1000 + ms));
+
+const steps = GUIDE.junction;
+const indexOf = (key: string) => steps.findIndex((step) => step.key === key);
+const settingsOf = (key: string): Settings =>
+  settingsWith("junction", steps[indexOf(key)].set);
+
+/** On the way to a step, from the setting of the one before */
+function goTo(app: AppState, key: string) {
+  while (app.guide.index() < indexOf(key)) now(app.guide.next);
+}
+
+const press = (key: string, target: EventTarget = document.body) => {
+  const event = new KeyboardEvent("keydown", {
+    key,
+    altKey: true,
+    bubbles: true,
+    cancelable: true,
+  });
+  now(() => target.dispatchEvent(event));
+  return event;
+};
+
+describe("a step", () => {
+  it("glides from what is shown to exactly its setting; what it does not name returns to its start", () => {
+    const app = open();
+    now(() => app.change({ T: 350, U: -3 }));
+    now(app.guide.next);
+    const { key } = app.guide.step();
+    run(0);
+    expect(app.settings()).toMatchObject({ T: 350, U: -3 });
+    run(350);
+    expect(app.settings()).not.toEqual(settingsOf(key));
+    expect(app.settings()).not.toMatchObject({ T: 350 });
+    run(700);
+    expect(app.settings()).toEqual(settingsOf(key));
+    expect(app.link()).not.toContain("T=350");
+  });
+
+  it("names the pages of the effect it shows, others none", () => {
+    const app = open();
+    expect(app.guide.reference()).toBeUndefined();
+    goTo(app, "reverse");
+    expect(app.guide.reference()).toBe(
+      writtenReference(EFFECTS.junction.reverse, language()),
+    );
+  });
+
+  it("is stopped by a change by hand; the next one glides from there", () => {
+    const app = open();
+    now(() => app.change({ T: 350 }));
+    now(app.guide.next);
+    run(300);
+    now(() => app.change({ U: 0.33 }));
+    const stopped = app.settings();
+    run(800);
+    wait(2000);
+    expect(app.settings()).toEqual(stopped);
+    now(app.guide.apply);
+    run(0);
+    expect(app.settings()).toEqual(stopped);
+    run(800);
+    expect(app.settings()).toEqual(settingsOf(app.guide.step().key));
+  });
+
+  it("with a setting before it holds there, and its process begins from a steady state", () => {
+    const app = open();
+    goTo(app, "storage");
+    const { before } = app.guide.step();
+    expect(before).toBeDefined();
+    for (const ms of [350, 700, 1000]) {
+      run(ms);
+      expect(app.moment()).toBe(app.steady());
+    }
+    wait(899);
+    expect(app.settings()).toMatchObject(before!);
+    expect(app.clock.isRunning()).toBe(false);
+    wait(1);
+    expect(app.settings()).toEqual(settingsOf("storage"));
+    expect(app.clock.isRunning()).toBe(true);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+  });
+
+  it("keeps constants and shadows, chooses lens and chart, and remembers its place", () => {
+    const app = open();
+    now(() => app.constants.set("Wg_Si", 1.1));
+    now(() => app.shadows.freeze());
+    const withChart = steps.findIndex(({ chart }) => chart);
+    goTo(app, steps[withChart].key);
+    expect(app.chart()).toBe(steps[withChart].chart);
+    expect(app.constants.changed()).toEqual({ Wg_Si: 1.1 });
+    expect(app.shadows.list()).toHaveLength(1);
+    now(() => app.setSimulation("crystal"));
+    expect(app.guide.index()).toBe(0);
+    now(app.guide.back);
+    expect(app.guide.index()).toBe(0);
+    now(() => app.setSimulation("junction"));
+    expect(app.guide.index()).toBe(withChart);
+    expect(app.settings()).toEqual(settingsOf(steps[withChart].key));
+  });
+});
+
+describe("the keys", () => {
+  const input = document.createElement("input");
+  afterEach(() => input.remove());
+
+  it("Alt with an arrow goes on, while the guide is open, but not in a field", () => {
+    const app = open();
+    expect(press("ArrowRight").defaultPrevented).toBe(false);
+    expect(app.guide.index()).toBe(0);
+    now(() => app.panels.show("guide", { still: true }));
+    expect(press("ArrowRight").defaultPrevented).toBe(true);
+    expect(app.guide.index()).toBe(1);
+    document.body.append(input);
+    expect(press("ArrowLeft", input).defaultPrevented).toBe(false);
+    expect(app.guide.index()).toBe(1);
+    input.type = "range";
+    expect(press("ArrowLeft", input).defaultPrevented).toBe(true);
+    expect(app.guide.index()).toBe(0);
+  });
+});
+
+describe("the panels", () => {
+  type Name = "measure" | "map" | "guide";
+  const show = (app: AppState, name: Name) =>
+    now(() => app.panels.show(name, { still: true }));
+  const areOpen = (app: AppState, names: Name[]) =>
+    expect.poll(app.panels.open).toEqual(names);
+
+  it("two are open where there is room, the oldest gives way", async () => {
+    await page.viewport(1680, 900);
+    const app = open();
+    expect(app.panels.open()).toEqual(["measure"]);
+    show(app, "map");
+    show(app, "guide");
+    expect(app.panels.open()).toEqual(["map", "guide"]);
+  });
+
+  it("where there is room for one, the chart takes the guide's place until it is closed", async () => {
+    await page.viewport(1100, 800);
+    const app = open();
+    show(app, "map");
+    show(app, "guide");
+    expect(app.panels.open()).toEqual(["guide"]);
+    expect(app.guide.offersChart()).toBe(false);
+    goTo(app, steps[steps.findIndex(({ chart }) => chart)].key);
+    expect(app.guide.offersChart()).toBe(true);
+
+    now(app.guide.showChart);
+    expect(app.settings()).toEqual(settingsOf(app.guide.step().key));
+    await areOpen(app, ["measure"]);
+    expect(app.guide.offersChart()).toBe(false);
+    now(() => app.panels.hide("measure"));
+    await areOpen(app, ["guide"]);
+
+    now(app.guide.showChart);
+    await areOpen(app, ["measure"]);
+    show(app, "map");
+    now(() => app.panels.hide("map"));
+    await areOpen(app, []);
+  });
+});

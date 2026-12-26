@@ -1,0 +1,4 @@
+/* Popups darken `--warning` for their texts; a dot keeps the colour of its curve on the page. */
+:root {
+  --shadow-amber: var(--warning);
+}

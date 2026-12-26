@@ -2,38 +2,49 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: ["**"]
   pull_request:
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      # actions/checkout cannot fetch a SHA-256 repository; git clone detects the object format.
-      - name: Checkout
+      # actions/checkout cannot fetch a SHA-256 repository
+      - &checkout
+        name: Checkout
         env:
           TOKEN: ${{ github.token }}
         run: |
           git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          # On pull requests GITHUB_SHA is a merge commit, which a plain clone does not bring along. By its
-          # hash: refs/pull/N/merge moves on with the next push.
+          # On pull requests a merge commit, which a clone does not bring along
           git fetch --no-tags origin "$GITHUB_SHA"
           git checkout --detach "$GITHUB_SHA"
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      # Pinned: a newer design changes the copies (`ohmtools-design add`)
-      - run: npx --yes github:ohmtools/design#1de0146 check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
-      - run: npm test
-      - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:e2e
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bun lint
+      - run: bun fmt --check
+      # Pinned, or a change of the design would fail here: raise it with each `add`.
+      - run: bunx github:ohmtools/design#405c7ad check
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
+      - run: bun run test
+      - run: bun run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    # A machine now and then hangs while it installs the browsers.
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - *checkout
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
+      - run: bun run test:e2e --shard=${{ matrix.part }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report
-          if-no-files-found: ignore

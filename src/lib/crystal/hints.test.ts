@@ -1,0 +1,139 @@
+import { describe, expect, test } from "vitest";
+
+import type { SettingsOf } from "~/lib/settings";
+import { reference } from "../../../test/reference";
+
+import { hints, hintsOnCard, limits, marks } from "./hints";
+import type { CrystalCase } from "./state";
+import { type Given, solved } from "./testing";
+
+describe.each(["crystal-equilibrium", "crystal-field-light", "crystal-cases"])(
+  "%s: case and hints",
+  (file) => {
+    test.each(reference<Given, { case: string; hints: string[] }>(file).cases)(
+      "$name",
+      ({ given, expected }) => {
+        const state = solved(given);
+        expect({ case: state.case, hints: hints(state) }).toEqual({
+          case: expected.case,
+          hints: expected.hints,
+        });
+      },
+    );
+  },
+);
+
+describe("the list of effects", () => {
+  test.each(
+    reference<Given, { case: string; shown: string[] }>("crystal-effects")
+      .cases,
+  )("$name", ({ name, given, expected }) => {
+    const state = solved(given);
+    const shown = hintsOnCard(state);
+    expect(state.case).toBe(expected.case);
+    expect(shown).toEqual(expected.shown);
+    const [, effect] = name.split(" ");
+    if (effect !== "lightOff") expect([state.case, ...shown]).toContain(effect);
+    expect(limits(state)).toEqual([]);
+  });
+});
+
+describe("the maps", () => {
+  const LETTERS: Record<string, CrystalCase> = {
+    e: "exhaustion",
+    f: "freezeout",
+    i: "intrinsic",
+    c: "compensation",
+    o: "insulator",
+    r: "ohm",
+    s: "saturation",
+    w: "photonWeak",
+    l: "weakInjection",
+    h: "strongInjection",
+    b: "fieldLight",
+  };
+  type Axis = Partial<Record<keyof SettingsOf["crystal"], number[]>>;
+  const { cases } = reference<Given, { rows: string[] }, { x: Axis; y: Axis }>(
+    "crystal-maps",
+  );
+  test.each(cases)("$name", ({ given, x, y, expected }) => {
+    const [[across, columns]] = Object.entries(x);
+    const [[up, lines]] = Object.entries(y);
+    const rows = lines.map((value, row) =>
+      columns.map((other, column) =>
+        expected.rows[row][column] === "."
+          ? undefined
+          : solved({ ...given, [across]: other, [up]: value }).case,
+      ),
+    );
+    expect(rows).toEqual(
+      expected.rows.map((row) => Array.from(row, (letter) => LETTERS[letter])),
+    );
+  });
+});
+
+describe("marks on the thermometer", () => {
+  const placesOf = (given: Given) =>
+    Object.fromEntries(
+      marks(solved(given)).map(({ name, value }) => [name, value]),
+    );
+
+  test.each(
+    reference<
+      Given,
+      { freezeEnd: number | null; intrinsicStart: number | null }
+    >("crystal-marks").cases,
+  )("$name", ({ given, expected }) => {
+    const { freezeEnd = null, intrinsicStart = null } = placesOf(given);
+    expect({ freezeEnd, intrinsicStart }).toEqual(expected);
+  });
+
+  test("the end of freeze-out stands on the border", () => {
+    const { freezeEnd } = placesOf({});
+    expect(solved({ T: freezeEnd - 5 }).case).toBe("freezeout");
+    expect(solved({ T: freezeEnd }).case).toBe("exhaustion");
+  });
+
+  test.each([1e16, 0.999e16])(
+    "beside N_D = 10¹⁶, N_A = %d has no end of freeze-out",
+    (NA) => {
+      expect(placesOf({ NA })).not.toHaveProperty("freezeEnd");
+      expect(solved({ NA, T: 50 }).case).toBe("compensation");
+    },
+  );
+
+  test("neither voltage nor light moves them", () => {
+    expect(placesOf({ U: -12, light: 0.8 })).toEqual(placesOf({}));
+  });
+});
+
+describe("where the controls stop", () => {
+  test("above j_max, with light, too", () => {
+    const strong = { ND: 1e18, length: 1e-4 };
+    expect(limits(solved({ ...strong, U: 0.0195 }))).toEqual([]);
+    expect(limits(solved({ ...strong, U: 0.0196 }))).toEqual(["current"]);
+    const lit: Given = {
+      material: "GaAs",
+      ND: 0,
+      length: 0.1,
+      tau0: 1e-4,
+      U: 20,
+      hnu: 1.6,
+    };
+    expect(limits(solved({ ...lit, light: 0.457 }))).toEqual([]);
+    expect(limits(solved({ ...lit, light: 0.458 }))).toEqual(["current"]);
+  });
+
+  test("a result that is no number goes before all else", () => {
+    const state = solved({ ND: 1e18, length: 1e-4, U: 20 });
+    expect(
+      limits({ ...state, values: { ...state.values, sigma: NaN } }),
+    ).toEqual(["solver"]);
+  });
+});
+
+test("the card shows what is special first", () => {
+  expect(hintsOnCard(solved({ T: 50 }))).toEqual(["scattering", "fermiEdge"]);
+  expect(hintsOnCard(solved())).toEqual(["minorities", "ptc"]);
+  expect(hintsOnCard(solved({ material: "SiO2", U: 5 }))).toEqual([]);
+});

@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULTS } from "~/lib/constants";
+import { junction } from "~/lib/junction";
+import { INITIAL } from "~/lib/parameters";
+import { placesOf } from "~/lib/places";
+
+import { carriersIn, crowdOf } from "./crowd";
+import type { Carrier } from "./index";
+import { distance } from "./testing";
+import { THOUGHT, thoughtAt } from "./thought";
+
+const stateWith = (given: Partial<typeof INITIAL.junction>) =>
+  junction.solve({ ...INITIAL.junction, ...given }, DEFAULTS);
+
+const numberOf = (
+  kind: string,
+  { carriers }: { carriers: readonly Carrier[] },
+) => carriers.filter((carrier) => carrier.kind === kind).length;
+
+describe.each([
+  {},
+  { NA: 1e14, ND: 1e18 },
+  { U: -20 },
+  { metal: false, NA: 1e18, ND: 1e15, U: -100 },
+])("two crystals meet and become the junction %o", (given) => {
+  const state = stateWith(given);
+  const { regions } = placesOf(state);
+  const frames = Array.from({ length: 361 }, (_, i) =>
+    thoughtAt((i * THOUGHT) / 360, state),
+  );
+
+  it("they begin apart, with as many electrons as holes", () => {
+    const first = frames[0];
+    expect(first.gap).toBeCloseTo(0.16, 9);
+    expect(first.zone).toEqual({ u0: 0.42, u1: 0.42 });
+    expect(numberOf("hole", first)).toBe(13);
+    expect(numberOf("electron", first)).toBe(13);
+    for (const { kind, u } of first.carriers)
+      if (kind === "hole") expect(u).toBeLessThan(0.34);
+      else expect(u).toBeGreaterThan(0.5);
+  });
+
+  it("the gap only closes, then the zone only grows until it is that of the device", () => {
+    frames.slice(1).forEach(({ gap, zone }, i) => {
+      const before = frames[i];
+      expect(gap).toBeLessThanOrEqual(before.gap);
+      expect(zone.u0).toBeLessThanOrEqual(before.zone.u0);
+      expect(zone.u1).toBeGreaterThanOrEqual(before.zone.u1);
+      if (gap > 0) expect(zone.u1 - zone.u0).toBe(0);
+    });
+    const { gap, zone } = frames.at(-1)!;
+    expect(gap).toBe(0);
+    expect(zone.u0).toBeCloseTo(regions[1].u0, 9);
+    expect(zone.u1).toBeCloseTo(regions[1].u1, 9);
+  });
+
+  it("nobody jumps, and each pair meets at one flash", () => {
+    const flashes = Math.max(...frames.map(({ flashes }) => flashes.length));
+    expect(flashes).toBeGreaterThanOrEqual(3);
+    frames.slice(1).forEach((now, i) => {
+      const before = new Map(frames[i].carriers.map((one) => [one.key, one]));
+      for (const carrier of now.carriers)
+        expect(distance(carrier, before.get(carrier.key)!)).toBeLessThan(0.08);
+      const gone = before.size - now.carriers.length;
+      expect(gone).toBe(gone && 2 * now.flashes.length);
+    });
+    expect(numberOf("hole", frames.at(-1)!)).toBe(13 - flashes);
+    expect(numberOf("electron", frames.at(-1)!)).toBe(13 - flashes);
+    expect(frames.at(-1)!.flashes).toEqual([]);
+  });
+
+  it("both partners of a pair are at their flash when it begins", () => {
+    const begin = frames.findIndex(({ flashes }) => flashes.length > 0);
+    for (const flash of frames[begin].flashes)
+      for (const kind of ["electron", "hole"]) {
+        const isThere = ({ u, v }: Carrier) =>
+          Math.abs(u - flash.u) < 0.01 && Math.abs(v - flash.v) < 0.01;
+        const partners = frames[begin - 1].carriers.filter(
+          (one) => one.kind === kind && isThere(one),
+        );
+        expect(partners, `${kind} at ${flash.v}`).toHaveLength(1);
+      }
+  });
+
+  it("nobody who remains stands in the zone, and all stand where the device has them", () => {
+    const { carriers } = frames.at(-1)!;
+    const fresh = carriersIn(crowdOf(state), 0, regions);
+    const common = carriers.filter((carrier) =>
+      fresh.some((other) => distance(carrier, other) < 1e-6),
+    );
+    expect(common.length).toBeGreaterThanOrEqual(Math.min(carriers.length, 12));
+    for (const { u } of carriers)
+      expect(u < regions[1].u0 || u > regions[1].u1).toBe(true);
+  });
+});

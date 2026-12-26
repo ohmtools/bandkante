@@ -1,0 +1,110 @@
+import type { Limit } from "~/lib/device";
+import { effectiveDoping, materialAt } from "~/lib/physics";
+import type { SettingsOf } from "~/lib/settings";
+
+import type { JunctionCase, JunctionState } from "./state";
+import type { Operation } from "./steady";
+
+export type JunctionHint =
+  | "reverseGen"
+  | "reverseDiff"
+  | "led"
+  | "heat"
+  | "asymmetric"
+  | "capForward"
+  | "capReverse"
+  | "shortRegion"
+  | "longRegion"
+  | "temperature";
+
+/** Direct semiconductors: what recombines gives light, in the others only heat. */
+export const givesLight = ({ material }: SettingsOf["junction"]) =>
+  material === "GaAs" || material === "GaN";
+
+/** The first that applies */
+export function caseOf({
+  junction,
+  point,
+  isRunaway,
+}: Operation): JunctionCase {
+  const { settings, constants, p, lit } = junction;
+  const { material, NA, ND, T, U } = settings;
+  const { thVanish, thEq, thTunnelN, thStrong } = constants;
+  const { avalanche, UBR } = junction.breakdown;
+  const { n, jRLZ, jT, j } = point;
+  const isLit = lit !== null && lit.isStrongEnough;
+  const injected = (point.p?.j ?? 0) + n.j;
+  const isTunnel =
+    p !== null &&
+    Math.abs(jT) > Math.abs(injected + jRLZ) &&
+    effectiveDoping(NA, ND) > thTunnelN;
+  const isStrong =
+    n.excess > thStrong * ND ||
+    (point.p !== null && point.p.excess > thStrong * NA);
+  const { ni } =
+    T === junction.material.T
+      ? junction.material
+      : materialAt(material, T, constants);
+
+  if (ni > thVanish * (p ? Math.min(NA, ND) : ND)) return "vanish";
+  if (isRunaway) return "thermal";
+  if (U < -UBR * (1 - 1e-4)) {
+    if (avalanche === 0) return "zener";
+    return avalanche === 1 ? "avalanche" : "zenerAvalanche";
+  }
+  if (isLit && U <= 0) return "photodiode";
+  if (isLit && j < 0) return "solar";
+  if (Math.abs(U) <= thEq) return "equilibrium";
+  if (U < 0) return isTunnel ? "zener" : "reverse";
+  if (isTunnel) return "tunnel";
+  if (!p) return "schottky";
+  if (isStrong) return "strong";
+  return jRLZ > injected ? "recombination" : "ideal";
+}
+
+/** All that apply, in their order */
+export function hints(state: JunctionState): readonly JunctionHint[] {
+  const { settings, constants, values, regions, jn } = state;
+  const { NA, ND, U, T, metal } = settings;
+  const { thEq, thAsym, thShort, thLong, thTempDev } = constants;
+  const isP = !metal && NA < ND;
+  const weaker = isP ? regions[0] : regions[regions.length - 1];
+  const width = weaker.to - weaker.from;
+  const L = (isP ? values.Ln : values.Lp)!;
+  const isReverse = state.case === "reverse" || state.case === "photodiode";
+  const isGenerating = Math.abs(values.jRLZ!) > Math.abs(jn + values.jpS!);
+  const doesGlow = U > thEq && state.case !== "tunnel";
+
+  const holds: Record<JunctionHint, boolean> = {
+    reverseGen: !metal && isReverse && isGenerating,
+    reverseDiff: !metal && isReverse && !isGenerating,
+    led: !metal && doesGlow && givesLight(settings),
+    heat: !metal && doesGlow && !givesLight(settings),
+    asymmetric: !metal && Math.max(NA / ND, ND / NA) >= thAsym,
+    capForward: !metal && U > thEq && values.CD! > values.Cs!,
+    capReverse: !metal && U < -thEq,
+    shortRegion: !metal && width < thShort * L,
+    longRegion: width > thLong * L,
+    temperature: Math.abs(T - 300) > thTempDev && state.case !== "thermal",
+  };
+  return (Object.keys(holds) as JunctionHint[]).filter((hint) => holds[hint]);
+}
+
+/** Those that hold nearly always come last. */
+export function hintsOnCard(state: JunctionState): readonly JunctionHint[] {
+  const all = hints(state);
+  const isUsual = (hint: JunctionHint) =>
+    hint === "heat" || hint === "asymmetric";
+  return [
+    ...all.filter((hint) => !isUsual(hint)),
+    ...all.filter(isUsual),
+  ].slice(0, 2);
+}
+
+export function limits({
+  values: { j, Uj, w },
+  constants,
+}: JunctionState): readonly Limit[] {
+  if (![j, Uj, w].every(Number.isFinite)) return ["solver"];
+  return Math.abs(j!) > constants.jMax ? ["current"] : [];
+}

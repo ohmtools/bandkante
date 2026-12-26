@@ -1,449 +1,103 @@
-import { AlertTriangle, BookOpen, ChartLine, Info, Map as MapIcon, Settings2, SlidersHorizontal, Sigma } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { flushSync } from 'react-dom'
+import { registerSW } from "virtual:pwa-register";
+import { createMediaQuery } from "@solid-primitives/media";
+import { createEffect, lazy, Loading, Show } from "solid-js";
 
-import { SimRoot, type SimRuntime } from '@/components/bench/sim-root'
-import { BrandName, Logo } from '@/components/brand'
-import { ConstantsSettings } from '@/components/constants-settings'
-import { GuidePanel } from '@/components/guide'
-import { MapPanel } from '@/components/map'
-import { MeasurementPanel } from '@/components/measurement'
-import { AppShell } from '@/components/ohmtools/app-shell'
-import { Area, type AreaSection } from '@/components/ohmtools/area'
-import { Panel } from '@/components/ohmtools/panel'
-import { useArea, usePanels } from '@/lib/ohmtools/open-state'
-import { languageName } from '@/components/ohmtools/settings'
-import { Views } from '@/components/ohmtools/views'
-import { PresetMenu } from '@/components/presets'
-import { PwaPrompt } from '@/components/pwa-prompt'
-import { AboutSettings, GeneralSettings } from '@/components/settings'
-import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { useInstallPrompt } from '@/hooks/use-install-prompt'
-import { getLocale, m } from '@/i18n'
-import { modelWarnings } from '@/lib/checks'
-import { changed, sameChanges, valueWarnings, withChanges, type Constants } from '@/lib/constants'
-import { SHORT_QUERY, useMedia, useStep } from '@/lib/ohmtools/steps'
-import { toast } from '@/lib/ohmtools/toast'
-import { SIMS, type Sim } from '@/lib/sims'
-import { onOtherTab, save, tabStore } from '@/lib/storage'
-import { DEFAULT_TEMPO, isDefaultTempo } from '@/lib/tempo'
-import { toHash, writeAddress } from '@/lib/url'
-import { changeParams, sanitize } from '@/lib/limits'
-import { loadConstants, loadPanels, loadPicked, loadShadows, loadSim, loadTempo, openedParams, openedWith, type PanelKey } from '@/lib/saved'
-import type { Shadow } from '@/lib/shadows'
-import { APP_SLUG } from '@/lib/app'
-import { lastOnly } from '@/lib/last-only'
-import { headerRoom, PANEL_WIDTHS, pickTimeLevel, timeWidths, type TimeLevel } from '@/lib/layout'
-import { cn } from '@/lib/utils'
-import { INITIALS, UIS } from '@/sims'
-import type { Params } from '@/sims/types'
+import Bench from "~/components/bench/bench";
+import { Brand } from "~/components/header/brand";
+import { HeaderActions } from "~/components/header/header-actions";
+import { AppShell } from "~/components/ohmtools/app-shell";
+import { Panel } from "~/components/ohmtools/panel";
+import { Views } from "~/components/ohmtools/views";
+import { Settings } from "~/components/settings/settings";
+import { followColorScheme } from "~/lib/ohmtools/color-scheme";
+import { catchOffer } from "~/lib/ohmtools/installing";
+import { createStep } from "~/lib/ohmtools/steps";
+import { keepOffline } from "~/lib/ohmtools/updates";
+import { SIMULATIONS } from "~/lib/parameters";
+import type { Simulation } from "~/lib/settings";
+import { AppContext, createApp } from "~/state/app";
+import { language, text } from "~/state/language";
 
-const notifyLimit = lastOnly()
+import "./App.css";
 
-/** On a phone it does not grow with the font size, or the last buttons would stick out. `named`: a wide window shows the name. */
-function HeaderButton({ label, onClick, pressed, named = false, ref, children }: { ref?: React.Ref<HTMLButtonElement>; label: string; onClick: () => void; pressed?: boolean; named?: boolean; children: React.ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            ref={ref}
-            variant="ghost"
-            size={named ? 'default' : 'icon'}
-            className={cn(named ? 'h-9 gap-2 px-2.5 min-[1440px]:px-3' : 'size-[min(2.5rem,40px)] compact:size-9', pressed && 'bg-accent')}
-            onClick={onClick}
-            aria-label={label}
-            aria-pressed={pressed}
-          />
-        }
-      >
-        {children}
-        {named && <span className="hidden min-[1440px]:inline">{label}</span>}
-      </TooltipTrigger>
-      <TooltipContent className={cn(named && 'min-[1440px]:hidden')}>{label}</TooltipContent>
-    </Tooltip>
-  )
-}
+const Measurement = lazy(() => import("~/components/measurement/measurement"));
+const MapPanel = lazy(() => import("~/components/map/map-panel"));
+const Guide = lazy(() => import("~/components/guide/guide"));
 
-const SIM_LABEL: Record<Sim, () => string> = {
-  crystal: () => m.simCrystal,
-  junction: () => m.simJunction,
-  bipolar: () => m.simBipolar,
-  mosfet: () => m.simMosfet,
-}
+const NAMES = {
+  crystal: { long: "simCrystal", short: "simCrystalShort" },
+  junction: { long: "simJunction", short: "simJunctionShort" },
+  bipolar: { long: "simBipolar", short: "simBipolarShort" },
+  mosfet: { long: "simMosfet", short: "simMosfet" },
+} as const;
+const ROOM_FOR_LONG_NAMES =
+  "(width >= 70rem) and ((height >= 600px) or (orientation: portrait))";
 
-const SIM_SHORT: Record<Sim, () => string> = {
-  crystal: () => m.simCrystalShort,
-  junction: () => m.simJunctionShort,
-  bipolar: () => m.simBipolarShort,
-  mosfet: () => m.simMosfet,
-}
-
-function useHeaderTimeLevel(slot: HTMLElement | null, active: boolean, short: boolean): TimeLevel {
-  const [level, setLevel] = useState<TimeLevel>(0)
-  useLayoutEffect(() => {
-    const actions = slot?.parentElement
-    const row = actions?.parentElement
-    const brand = row?.firstElementChild as HTMLElement | null | undefined
-    if (!active || !slot || !actions || !row || !brand) return
-    const measure = () => {
-      const widths = timeWidths()
-      if (!widths) return
-      const st = getComputedStyle(row)
-      const gap = parseFloat(st.columnGap) || 0
-      const inner = parseFloat(getComputedStyle(actions).columnGap) || 0
-      const content = row.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)
-      // Sideways the name gives way (BrandName), so only the logo counts.
-      const brandWidth = short ? (brand.firstElementChild?.getBoundingClientRect().width ?? 0) : brand.offsetWidth
-      // Their own width: the shell may just have moved them to a second row. Not `scrollWidth`, which
-      // counts the sliding indicator.
-      const tabs = row.parentElement?.querySelector<HTMLElement>('[role=tablist]')
-      const views = tabs ? tabs.offsetWidth + 1 + 2 * gap : 0
-      const dividerWithMargins = 9
-      const own = dividerWithMargins + 2 * inner
-      const shown = slot.childElementCount > 0
-      const others = actions.getBoundingClientRect().width - (shown ? slot.getBoundingClientRect().width + own : 0)
-      const hang = -parseFloat(getComputedStyle(actions).marginRight)
-      setLevel(pickTimeLevel(widths, headerRoom({ content, brand: brandWidth, views, gap, others: others + own, hang }), short))
-    }
-    // Before the resized header is painted, or the tabs would lie under the buttons until React gets to it.
-    const ro = new ResizeObserver(() => flushSync(measure))
-    for (const el of [row, actions, slot, ...Array.from(row.children)]) ro.observe(el)
-    const speed = document.querySelector('[data-time-speed]')
-    if (speed) ro.observe(speed)
-    measure()
-    return () => ro.disconnect()
-  }, [slot, active, short])
-  return active ? level : 0
-}
+followColorScheme();
+catchOffer();
+keepOffline(registerSW, text);
 
 export default function App() {
-  const installPrompt = useInstallPrompt()
-  const step = useStep()
-
-  const [boot] = useState(() => openedWith(window.location.hash, INITIALS))
-  const [sim, setSim] = useState<Sim>(boot.link?.sim ?? loadSim)
-  const [paramsBy, setParamsBy] = useState(() => openedParams(boot, INITIALS))
-  const [linkConstants, setLinkConstants] = useState<Record<string, number> | null>(boot.foreign && boot.link ? boot.link.constants : null)
-  const [storedConstants, setStoredConstants] = useState<Record<string, number>>(boot.stored)
-  const constantChanges = linkConstants ?? storedConstants
-  const constants: Constants = useMemo(() => withChanges(constantChanges), [constantChanges])
-  const setConstantChanges = useCallback(
-    (next: Record<string, number>) => {
-      if (linkConstants) setLinkConstants(next)
-      else {
-        setStoredConstants(next)
-        save('constants', next)
-      }
-    },
-    [linkConstants],
-  )
-
-  const [lensBy, setLensBy] = useState<Record<Sim, string>>(() => {
-    const stored = loadPicked('lens', (s) => UIS[s].lenses)
-    const { link } = boot
-    return link?.lens && UIS[link.sim].lenses.includes(link.lens) ? { ...stored, [link.sim]: link.lens } : stored
-  })
-  const [chartBy, setChartBy] = useState(() => loadPicked('chart', (s) => UIS[s].charts))
-  const [tempoBy, setTempoBy] = useState(loadTempo)
-  const [shadowsBy, setShadowsBy] = useState(() => loadShadows(INITIALS))
-  const setShadows = (list: Shadow[]) => {
-    const next = { ...shadowsBy, [sim]: list }
-    setShadowsBy(next)
-    save('shadows', next)
-  }
-  // Each tab writes shadows and constants whole: they follow the other tabs and are saved only on a
-  // change, never in an effect, or a tab would delete what another one has just added.
-  useEffect(() => onOtherTab(['shadows'], () => setShadowsBy(loadShadows(INITIALS))), [])
-  useEffect(() => onOtherTab(['constants'], () => setStoredConstants(loadConstants())), [])
-  // Kept here: the panels unmount when they close or are replaced, the guide also between its card and its sidebar.
-  const [axesBy, setAxesBy] = useState<Partial<Record<Sim, [string, string]>>>({})
-  const [logBy, setLogBy] = useState<Partial<Record<Sim, Record<string, boolean>>>>({})
-  const [guideStepBy, setGuideStepBy] = useState<Partial<Record<Sim, number>>>({})
-  useEffect(() => save('lens', lensBy), [lensBy])
-  useEffect(() => save('chart', chartBy), [chartBy])
-  useEffect(() => save('tempo', tempoBy), [tempoBy])
-  useEffect(() => save('sim', sim), [sim])
-
-  const panels = usePanels<PanelKey>({
-    initial: loadPanels(step === 'wide' ? ['measure'] : []),
-    max: 2,
-  })
-  useEffect(() => save('panels', panels.open), [panels.open.join()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const isOpen = (key: PanelKey) => panels.open.includes(key)
-  // A change of the simulation builds them anew; all of them, or a sheet would not slide.
-  const inOpeningOrder = (all: ReactElement[]) => all.toSorted((a, b) => panels.open.indexOf(a.key as PanelKey) - panels.open.indexOf(b.key as PanelKey))
-  const [guideBehind, setGuideBehind] = useState(false)
-  const hidePanel = (key: PanelKey) => {
-    const back = key === 'measure' && guideBehind && !isOpen('guide')
-    setGuideBehind(false)
-    panels.hide(key, back ? { also: () => panels.show('guide', { motion: false }) } : undefined)
-  }
-  const togglePanel = (key: PanelKey) => {
-    if (isOpen(key)) return hidePanel(key)
-    setGuideBehind(false)
-    panels.show(key)
-  }
-  const measureButton = useRef<HTMLButtonElement>(null)
-  const showMeasurement = () => {
-    // The button pressed goes away with the guide.
-    measureButton.current?.focus()
-    setGuideBehind(true)
-    panels.show('measure')
-  }
-  const settingsArea = useArea()
-
-  // The limits move with the constants. The wish is kept, so it returns after passing values while a
-  // constant is typed (5, 50, 5000). Links, presets and applied shadows need no check of their own.
-  const params = useMemo(() => sanitize(sim, paramsBy[sim], constants, INITIALS[sim]), [sim, paramsBy, constants])
-  const ui = UIS[sim]
-  const setParams = useCallback(
-    (patch: Params) => {
-      if (Object.keys(patch).length === 0) return
-      setParamsBy((all) => {
-        const { params, limit } = changeParams(sim, all[sim], patch, constants, INITIALS[sim])
-        if (limit) notifyLimit(() => toast(m.limitReached, { id: 'limit', description: m.limitReasons[limit] }))
-        return { ...all, [sim]: params }
-      })
-    },
-    [sim, constants],
-  )
-  // Counts changes made by hand: the guide then stops its glide instead of overwriting them.
-  const edits = useRef(0)
-  const editParams = useCallback(
-    (patch: Params) => {
-      if (Object.keys(patch).length === 0) return
-      edits.current++
-      setParams(patch)
-    },
-    [setParams],
-  )
-
-  // Throttled: Safari throws after 100 calls in a short time.
-  const ownHash = useRef(window.location.hash)
-  useEffect(() => {
-    const hash = toHash(sim, params, lensBy[sim], constantChanges)
-    const id = window.setTimeout(() => {
-      ownHash.current = writeAddress(hash, ownHash.current)
-      save('params', Object.fromEntries(SIMS.map((s) => [s, sanitize(s, paramsBy[s], constants, INITIALS[s])])), tabStore)
-    }, 250)
-    return () => window.clearTimeout(id)
-  }, [sim, params, paramsBy, lensBy, constants, constantChanges])
-
-  const copyLink = useCallback(async () => {
-    const url = window.location.origin + window.location.pathname + toHash(sim, params, lensBy[sim], constantChanges)
-    try {
-      await navigator.clipboard.writeText(url)
-      toast.success(m.linkCopied, { description: m.linkCopiedText })
-    } catch {
-      window.prompt(m.linkPrompt, url)
-    }
-  }, [sim, params, lensBy, constantChanges])
-
-  const applyPreset = useCallback(
-    (p: Params) => {
-      edits.current++
-      setParamsBy((all) => ({ ...all, [sim]: p }))
-    },
-    [sim],
-  )
-  const reset = useCallback(() => applyPreset(INITIALS[sim]), [applyPreset, sim])
-  const applyShadow = useCallback(
-    (s: Shadow) => {
-      applyPreset(s.params)
-      if (!sameChanges(s.constants, constantChanges)) setConstantChanges({ ...s.constants })
-    },
-    [applyPreset, constantChanges, setConstantChanges],
-  )
-
-  const changedKeys = changed(constants)
-  const warnValues = valueWarnings(constants)
-  const warnModel = useMemo(() => modelWarnings(sim, params, constants), [sim, params, constants])
-  const unreliable = warnValues.length > 0 || warnModel.length > 0
-  const [focusConstant, setFocusConstant] = useState<string | null>(null)
-  const openConstants = useCallback(
-    (key: string | null) => {
-      setFocusConstant(key ?? warnValues[0] ?? warnModel[0]?.constants[0] ?? changedKeys[0] ?? null)
-      settingsArea.showSection('constants')
-    },
-    [settingsArea, warnValues, warnModel, changedKeys],
-  )
-
-  const sections = useMemo<AreaSection[]>(
-    () => [
-      {
-        key: 'general',
-        icon: Settings2,
-        label: m.settingsGeneral,
-        value: languageName(getLocale()),
-        content: <GeneralSettings prompt={installPrompt} />,
-      },
-      {
-        key: 'constants',
-        icon: Sigma,
-        label: m.constants,
-        value: changedKeys.length ? <span className={cn('text-xs', unreliable && 'text-warning')}>{unreliable ? m.unreliable : m.constantsChanged}</span> : undefined,
-        content: (
-          <ConstantsSettings
-            constants={constants}
-            changes={constantChanges}
-            setChanges={setConstantChanges}
-            modelWarnings={warnModel}
-            focus={focusConstant}
-          />
-        ),
-      },
-      {
-        key: 'about',
-        icon: Info,
-        label: m.about,
-        value: <span className="font-mono text-xs">v{__APP_VERSION__}</span>,
-        content: <AboutSettings />,
-      },
-    ],
-    [installPrompt, constants, constantChanges, setConstantChanges, warnModel, focusConstant, changedKeys.length, unreliable],
-  )
-  const short = useMedia(SHORT_QUERY)
-  // Below this the one row of the header cannot hold the full names next to time, status and buttons (longest in English).
-  const tight = useMedia('(width < 1112px)')
-  const [timeSlot, setTimeSlot] = useState<HTMLDivElement | null>(null)
-  const timeInHeader = step === 'wide' || short
-  const timeLevel = useHeaderTimeLevel(timeSlot, timeInHeader, short)
-  const shortNames = step === 'narrow' || short || tight
-  const views = useMemo(() => SIMS.map((value) => ({ value, label: shortNames ? SIM_SHORT[value]() : SIM_LABEL[value]() })), [shortNames])
-
-  const statusText = unreliable ? m.unreliable : m.constantsChanged
-  const statusChip = changedKeys.length > 0 && (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button variant="ghost" className={cn('h-9 px-2 text-xs', unreliable ? 'text-warning' : 'text-muted-foreground')} onClick={() => openConstants(null)} aria-label={statusText} />
-        }
-      >
-        {unreliable ? <AlertTriangle data-icon="inline-start" /> : <Sigma data-icon="inline-start" />}
-        <span className="hidden min-[1440px]:inline">{statusText}</span>
-      </TooltipTrigger>
-      <TooltipContent>{statusText}</TooltipContent>
-    </Tooltip>
-  )
-
-  const tempo = tempoBy[sim]
-  const applyGuide = useCallback(
-    (patch: Params, lens?: string, chart?: string) => {
-      setParams(patch)
-      if (lens) setLensBy((l) => ({ ...l, [sim]: lens }))
-      if (chart) setChartBy((c) => ({ ...c, [sim]: chart }))
-    },
-    [setParams, sim],
-  )
-
-  const guideProps = {
-    index: guideStepBy[sim] ?? 0,
-    setIndex: (i: number) => setGuideStepBy((all) => ({ ...all, [sim]: i })),
-    edits,
-    showMeasurement: isOpen('measure') ? undefined : showMeasurement,
-  }
-
+  const app = createApp();
+  const { panels } = app;
+  const step = createStep();
+  const hasRoom = createMediaQuery(ROOM_FOR_LONG_NAMES);
+  createEffect(language, (language) => {
+    document.documentElement.lang = language;
+  });
   return (
-    <TooltipProvider>
+    <AppContext value={app}>
       <AppShell
-        title={m.appTitle}
-        brand={
-          <>
-            <Logo />
-            <BrandName text={m.appTitle} />
-          </>
-        }
-        actions={
-          <>
-            {timeInHeader && (
-              <>
-                <div ref={setTimeSlot} className="peer flex items-center empty:hidden" />
-                <div aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border peer-empty:hidden" />
-              </>
-            )}
-            {statusChip}
-            <PresetMenu sim={sim} params={params} apply={applyPreset} />
-            <HeaderButton ref={measureButton} label={m.measurement} pressed={isOpen('measure')} onClick={() => togglePanel('measure')}>
-              <ChartLine />
-            </HeaderButton>
-            <HeaderButton label={m.map} pressed={isOpen('map')} onClick={() => togglePanel('map')}>
-              <MapIcon />
-            </HeaderButton>
-            <HeaderButton label={m.guide} pressed={isOpen('guide')} named={step === 'wide'} onClick={() => togglePanel('guide')}>
-              <BookOpen />
-            </HeaderButton>
-            <HeaderButton
-              label={m.settings}
-              onClick={() => {
-                // Without a target, or the constants would jump to the one shown last.
-                setFocusConstant(null)
-                settingsArea.toggle()
-              }}
-            >
-              <SlidersHorizontal />
-            </HeaderButton>
-          </>
-        }
+        locale={language()}
+        title="Bandkante"
+        brand={<Brand />}
+        actions={<HeaderActions />}
       >
-        <Views value={sim} onValueChange={setSim} items={views} label={m.simsLabel} />
-        <SimRoot
-          key={sim}
-          ui={ui}
-          params={params}
-          setParams={editParams}
-          constants={constants}
-          lens={lensBy[sim]}
-          setLens={(l) => setLensBy((all) => ({ ...all, [sim]: l }))}
-          tempo={tempo}
-          setTempo={(t) => setTempoBy((all) => ({ ...all, [sim]: { ...all[sim], ...t } }))}
-          resetTempo={() => setTempoBy((all) => ({ ...all, [sim]: DEFAULT_TEMPO[sim] }))}
-          tempoDefault={isDefaultTempo(sim, tempo)}
-          onCopyLink={copyLink}
-          onReset={reset}
-          openConstant={(k) => openConstants(k)}
-          timeSlot={timeInHeader && timeLevel < 3 ? timeSlot : null}
-          timeLevel={timeLevel < 3 ? (timeLevel as Exclude<TimeLevel, 3>) : 0}
-          shadows={shadowsBy[sim]}
-          setShadows={setShadows}
-          applyShadow={applyShadow}
-          // No sheet and no page there, unlike the other panels: the bench under it has to stay usable.
-          guide={
-            isOpen('guide') && step !== 'wide' ? (
-              <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} compact onClose={() => hidePanel('guide')} />
-            ) : null
-          }
-          panels={(runtime: SimRuntime) =>
-            inOpeningOrder([
-              <Panel key="measure" open={panels.isOpen('measure')} onClose={() => hidePanel('measure')} title={m.measurement} width={PANEL_WIDTHS.measure} storageKey={`${APP_SLUG}:width-measure`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
-                <MeasurementPanel
-                  ui={ui}
-                  state={runtime.state}
-                  params={(runtime.state as { params: Params }).params}
-                  constants={constants}
-                  detected={runtime.detected}
-                  chart={chartBy[sim]}
-                  setChart={(c) => setChartBy((all) => ({ ...all, [sim]: c }))}
-                  logBy={logBy[sim] ?? {}}
-                  setLog={(c, v) => setLogBy((all) => ({ ...all, [sim]: { ...all[sim], [c]: v } }))}
-                  shadows={runtime.shadows}
-                  storage={runtime.storage}
-                  transient={runtime.transient}
-                />
-              </Panel>,
-              <Panel key="map" open={panels.isOpen('map')} onClose={() => hidePanel('map')} title={m.map} width={PANEL_WIDTHS.map} storageKey={`${APP_SLUG}:width-map`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
-                <MapPanel ui={ui} axes={axesBy[sim] ?? ui.mapDefault} setAxes={(a) => setAxesBy((all) => ({ ...all, [sim]: a }))} params={params} setParams={editParams} constants={constants} detected={runtime.detected} />
-              </Panel>,
-              <Panel key="guide" open={panels.isOpen('guide') && step === 'wide'} onClose={() => hidePanel('guide')} title={m.guide} width={PANEL_WIDTHS.guide} storageKey={`${APP_SLUG}:width-guide`} closeLabel={m.close} backLabel={m.back} resizeLabel={m.panelWidth}>
-                <GuidePanel sim={sim} params={params} apply={applyGuide} constantsChanged={changedKeys.length > 0} constants={constants} initial={INITIALS[sim]} {...guideProps} />
-              </Panel>,
-            ])
-          }
+        <Views
+          label={text("simsLabel")}
+          views={SIMULATIONS.map((simulation) => ({
+            value: simulation,
+            label: text(NAMES[simulation][hasRoom() ? "long" : "short"]),
+          }))}
+          value={app.simulation()}
+          onValueChange={(name) => app.setSimulation(name as Simulation)}
         />
-        <Area state={settingsArea} title={m.settings} sections={sections} closeLabel={m.close} backLabel={m.back} />
+        <Bench />
+        <Panel
+          {...panels.panel("measure")}
+          title={text("measurement")}
+          storageKey="bandkante:width-measure"
+          width={{ min: 280, initial: 330, max: 560 }}
+        >
+          <Loading>
+            <Measurement />
+          </Loading>
+        </Panel>
+        <Panel
+          {...panels.panel("map")}
+          title={text("map")}
+          storageKey="bandkante:width-map"
+          width={{ min: 300, initial: 360, max: 560 }}
+        >
+          <Loading>
+            <MapPanel />
+          </Loading>
+        </Panel>
+        {/* Below that it is a card in the bench: what it sets has to stay in sight. */}
+        <Show when={step() === "wide"}>
+          <Panel
+            {...panels.panel("guide")}
+            title={text("guide")}
+            storageKey="bandkante:width-guide"
+            width={{ min: 280, initial: 340, max: 480 }}
+          >
+            <Loading>
+              <Guide />
+            </Loading>
+          </Panel>
+        </Show>
+        <Settings />
       </AppShell>
-      <PwaPrompt />
-    </TooltipProvider>
-  )
+    </AppContext>
+  );
 }

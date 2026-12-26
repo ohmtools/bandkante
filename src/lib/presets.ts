@@ -1,57 +1,39 @@
-import { sameValue } from '@/lib/params'
-import type { Sim } from '@/lib/sims'
-import { BIPOLAR_INITIAL, type BipolarParams } from '@/lib/sims/bipolar'
-import { CRYSTAL_INITIAL, type CrystalParams } from '@/lib/sims/crystal'
-import { JUNCTION_INITIAL, type JunctionParams } from '@/lib/sims/junction'
-import { MOSFET_INITIAL, type MosfetParams } from '@/lib/sims/mosfet'
+import type { Both } from "~/lib/language";
+import {
+  isSameValue,
+  type Patch,
+  type Settings,
+  settingsWith,
+  type Values,
+} from "~/lib/parameters";
+import type { Simulation } from "~/lib/settings";
 
-export type Preset = {
-  id: string
-  params: Record<string, unknown>
-  expect: string
+import data from "./texts/presets.json";
+
+export interface Preset {
+  name: Both;
+  line: Both;
+  /** What differs from the initial state */
+  set: Patch;
+  /** Effect that the device then shows */
+  case: string;
 }
 
-function presets<P extends object>(initial: P, list: { id: string; patch: Partial<P>; expect: string }[]): Preset[] {
-  return list.map((p) => ({ id: p.id, params: { ...initial, ...p.patch } as Record<string, unknown>, expect: p.expect }))
-}
+export const PRESETS = data as unknown as Readonly<
+  Record<Simulation, Readonly<Record<string, Preset>>>
+>;
 
-export const PRESETS: Record<Sim, Preset[]> = {
-  crystal: presets<CrystalParams>(CRYSTAL_INITIAL, [
-    { id: 'initial', patch: {}, expect: 'exhaustion' },
-    { id: 'intrinsic', patch: { ND: 0, NA: 0 }, expect: 'intrinsic' },
-    { id: 'pSi', patch: { ND: 0, NA: 1e16 }, expect: 'exhaustion' },
-    { id: 'freezeout', patch: { ND: 1e15, T: 50 }, expect: 'freezeout' },
-    { id: 'photo', patch: { light: 0.3, U: 2 }, expect: 'fieldLight' },
-    { id: 'insulator', patch: { material: 'SiO2', ND: 0, NA: 0 }, expect: 'insulator' },
-  ]),
-  junction: presets<JunctionParams>(JUNCTION_INITIAL, [
-    { id: 'initial', patch: {}, expect: 'equilibrium' },
-    { id: 'forward', patch: { U: 0.45 }, expect: 'ideal' },
-    { id: 'zener', patch: { ND: 5e17, U: -5 }, expect: 'zener' },
-    { id: 'tunnel', patch: { NA: 1e19, ND: 1e19, U: 0.1 }, expect: 'tunnel' },
-    { id: 'schottky', patch: { metal: true, ND: 1e16, U: 0.25 }, expect: 'schottky' },
-    { id: 'solar', patch: { light: 0.6, U: 0.4 }, expect: 'solar' },
-    { id: 'led', patch: { material: 'GaAs', ND: 1e16, U: 1.3 }, expect: 'strong' },
-  ]),
-  bipolar: presets<BipolarParams>(BIPOLAR_INITIAL, [
-    { id: 'initial', patch: {}, expect: 'active' },
-    { id: 'pnp', patch: { type: 'pnp' }, expect: 'active' },
-    { id: 'saturation', patch: { UCE: 0.1 }, expect: 'saturation' },
-    { id: 'cutoff', patch: { UBE: 0 }, expect: 'cutoff' },
-    { id: 'inverse', patch: { UBE: 0, UCE: -0.65 }, expect: 'inverse' },
-  ]),
-  mosfet: presets<MosfetParams>(MOSFET_INITIAL, [
-    { id: 'initial', patch: {}, expect: 'saturation' },
-    { id: 'triode', patch: { UGS: 2, UDS: 0.2 }, expect: 'triode' },
-    { id: 'cutoff', patch: { UGS: 0.2 }, expect: 'cutoff' },
-    { id: 'pfet', patch: { type: 'pfet' }, expect: 'saturation' },
-    { id: 'depletion', patch: { NK: 1e18, UGS: 0 }, expect: 'saturation' },
-    { id: 'short', patch: { L: 0.1e-4 }, expect: 'saturation' },
-  ]),
-}
-
-export function presetOf(sim: Sim, params: Record<string, unknown>): string | null {
-  const counts = (k: string) => k !== 'cut' && (k !== 'lamp' || !!params.light)
-  const hit = PRESETS[sim].find((p) => Object.keys(p.params).every((k) => !counts(k) || sameValue(p.params[k], params[k])))
-  return hit ? hit.id : null
+/** The key of the preset that is set. The cut never counts, the lamp only with light. */
+export function presetOf(simulation: Simulation, settings: Settings) {
+  const values: Values = settings;
+  const isLit = Number(values.light) > 0;
+  return Object.keys(PRESETS[simulation]).find((key) => {
+    const { set } = PRESETS[simulation][key];
+    return Object.entries(settingsWith(simulation, set)).every(
+      ([name, value]) =>
+        name === "cut" ||
+        (name === "lamp" && !isLit) ||
+        isSameValue(value, values[name]),
+    );
+  });
 }

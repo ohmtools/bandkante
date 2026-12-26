@@ -1,32 +1,58 @@
-# src — notes
+# How Bandkante is built
 
-How the parts work together. What the app looks like is in `DESIGN.md`.
+What holds for more than one file; a remark on one place is the comment there.
 
-## From the parameters to the picture
+## From a control to the picture
 
-- `lib/sims/` holds the four models: pure functions, parameters and constants in, state out, with the
-  detection of cases and hints. Limits, map and stored solutions reach them through `lib/models.ts`, the
-  bench through `src/sims/`, which adds what one sees (values, marks, charts, drawing).
-- `lib/view.ts` turns a state into a `Frame`: profiles over the position on screen (`lib/frame.ts`). Every
-  change is one `Process` (`lib/process.ts`; which one: `lib/next-process.ts`) from the frame shown to the
-  new one; storage charge and light follow a stored solution of the time-dependent diffusion
-  (`lib/transient.ts`). `lib/plans.ts` says which particles belong to a state, `lib/particles.ts` where they
-  are, as a pure function of the clock; `lib/draw/` draws both.
-- Heavy computing runs in web workers (`lib/worker.ts`), reached only through `lib/compute.ts`: the stored
-  solutions (`lib/stored.ts`) and the map (`lib/mapgrid.ts`).
-- `SimRoot` (`components/bench/`) computes and builds the pieces of the bench, `arrangements.tsx` places the
-  same pieces on every step (why: `usePieces`). What a turn would still lose is kept by `setup.ts` (the open
-  popup), `FocusRelay` and `bench-focus.ts` (the focus).
-- The React Compiler keeps what a component computed until its props or state change. So nothing that changes
-  by itself (clock, process, refs, the DOM) is read while rendering, but in `SimRoot`, which says `'use no memo'`
-  and hands its children only finished values; and no effect counts on a render that changes nothing.
+```text
+settings ──► change ──► State of the moment ──► device, lens, charts, numbers
+               ▲  time          │
+               └────────────────┘ a new change begins at what is shown
+```
+
+A `State` (`lib/device.ts`) is one device at one moment, complete in itself.
+Pictures, numbers, particles and texts take everything from it and never ask
+whether something runs. Map, limits, shadows and charts use the same functions.
+
+| Step                                        | Where                                                        |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| How far a control goes                      | `lib/limits.ts`                                              |
+| The steady state of some settings           | `solve` in `lib/{crystal,junction,bipolar,mosfet}/`          |
+| What a change begins, and each moment of it | `lib/time/`; stored charge follows `lib/diffusion.ts`        |
+| Where the carriers are, from the time alone | `lib/particles/`                                             |
+| Which effect this is, and where it is named | `cases`, `effects`, `hints` of a simulation, `lib/effect.ts` |
+| A value with its formula and the numbers    | `lib/formulas.ts`                                            |
+| Centimetres to places in the picture        | `lib/places.ts`, the only file that knows both               |
+
+`state/` holds the signals, `lib/` computes without Solid, components show.
+`App.tsx` makes the state once; everything else asks `useApp()`.
+
+- **What changes with every frame** (`moment`, `particles`, `clock.t`) is read
+  only where it is drawn. Text reads `numbers`, the same ten times a second.
+- **Smooth before exact.** An animation explains; where a frame takes too long,
+  it computes more coarsely. Its beginning and its end are exact.
+- **The same picture at the same time.** A process and its particles are pure
+  functions of the time, so a step forward and one back lead to the same place.
+- **pnp and pFET are computed as npn and nFET.** Settings, values and links hold
+  those; `mirrored` in the data says what is shown with the other sign. Profiles
+  and charts already have the signs that are shown.
+- **Data stays data**: constants, parameters, quantities and formulas in
+  `lib/data/`, effects, guide and presets in `lib/texts/`, keyed by names that
+  are types.
 
 ## Adding something
 
-- An effect: detection in the model, entry in `lib/effects.ts`, text in `texts/effects.ts` (de and en).
-- A constant: entry in `lib/constants.ts`, name in `texts/names.ts`; a test demands that a computation uses it.
+- An effect: found in its simulation, text in `lib/texts/effects.json`, a step
+  in `guide.json`, a look in `components/map/looks.ts`.
+- A constant or a parameter: its entry in `lib/data/`. Settings, link and
+  legend follow.
+- A value: its key in `quantities.json`, its number in `values` of the state,
+  its formula in `formulas.json`.
 
-## Symbols
+Tests say where one of these is missing.
 
-They follow the lecture notes in texts, formulas and code, in English, too: W for energies, U for voltages,
-E for the field strength.
+## Reference values
+
+`test/reference/` holds several thousand cases, made before this code and apart
+from it. `corrected` marks one that was wrong at first, with the reason. They
+are not changed to suit the code.

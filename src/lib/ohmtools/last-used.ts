@@ -1,0 +1,138 @@
+// ohmtools/design: solid/src/lib/ohmtools/last-used.ts (copied by `ohmtools-design add`, do not edit)
+import { makeEventListener } from "@solid-primitives/event-listener";
+import { onCleanup } from "solid-js";
+import { canHaveFocus, controlAt, opensKeyboard } from "./controls";
+
+const REMEMBERED = 8;
+
+/** What lies over the rest of the app. What is under it is `inert`, but under a popover at its button. */
+const COVERS = "[data-popup], [data-cover]:not([data-cover='column'])";
+/** What keeps the focus as the control goes that has it */
+const PLACES = "[data-popup], [data-cover], [data-cover-scroller]";
+const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
+
+let used: readonly HTMLElement[] = [];
+let touched = false;
+let last: { one: Element; place: HTMLElement | null } | undefined;
+
+/** Remembers what is used and keeps the focus from getting lost, for as long as its owner is there: `AppShell` */
+export function followFocus() {
+  const use = ({ target }: Event) => {
+    const control = controlAt(target);
+    if (control)
+      used = [control, ...used.filter((one) => one !== control)].slice(
+        0,
+        REMEMBERED,
+      );
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Later than what gives the focus back itself.
+  const lookLater = () => {
+    clearTimeout(timer);
+    timer = setTimeout(findLostFocus);
+  };
+
+  makeEventListener(
+    document,
+    "focusin",
+    (event) => {
+      use(event);
+      const one = event.target as Element;
+      last = { one, place: one.closest<HTMLElement>(PLACES) };
+    },
+    true,
+  );
+  makeEventListener(
+    document,
+    "focusout",
+    (event) => event.relatedTarget ?? lookLater(),
+    true,
+  );
+  // WebKit does not say that the focused element is taken out of the document.
+  const removals = new MutationObserver(
+    () => last && !last.one.isConnected && lookLater(),
+  );
+  removals.observe(document, { childList: true, subtree: true });
+  // Safari does not focus a button that is pressed.
+  makeEventListener(document, "click", use, true);
+  makeEventListener(
+    document,
+    "pointerdown",
+    (event) => {
+      touched = event.pointerType !== "mouse";
+      // Menus open on it. A finger may only begin to scroll, and they wait for its click.
+      if (event.pointerType !== "touch") use(event);
+    },
+    true,
+  );
+  makeEventListener(
+    document,
+    "keydown",
+    (event) => (touched &&= event.key !== "Tab"),
+    true,
+  );
+  onCleanup(() => {
+    clearTimeout(timer);
+    removals.disconnect();
+    used = [];
+    last = undefined;
+  });
+}
+
+function findLostFocus() {
+  if (!last || !focusIsLost()) return;
+  const { one, place } = last;
+  last = undefined;
+  const top = topmost();
+  // A press on plain text leaves a control on purpose, but nothing leaves what covers the rest.
+  if (canHaveFocus(one) ? !top?.contains(one) : !place && !top) return;
+  const next = homeIn(place && canHaveFocus(place) ? place : top);
+  if (next) focusQuietly(next);
+}
+
+/** What lies on top of the app and can be used */
+export const topmost = () =>
+  [...document.querySelectorAll<HTMLElement>(COVERS)]
+    .filter(canHaveFocus)
+    .at(-1);
+
+/** Where the focus belongs in `place`: to `wanted`, else to what was used last, else to what scrolls in it */
+export const homeIn = (place: HTMLElement | undefined, wanted?: HTMLElement) =>
+  lastUsedIn(place, wanted) ??
+  place?.querySelector<HTMLElement>(SCROLLERS) ??
+  place;
+
+export const lastUsedIn = (
+  place: HTMLElement | undefined,
+  wanted?: HTMLElement,
+) =>
+  [...(wanted ? [wanted] : []), ...used].find(
+    (one) => takesFocus(one) && (place?.contains(one) ?? true),
+  );
+
+/** The controls focused or pressed last, newest first */
+export const lastUsed = () => used;
+
+/** Can it be focused now, and without opening a phone's keyboard? */
+export const takesFocus = (one: HTMLElement) =>
+  canHaveFocus(one) && !opensKeyboard(one);
+
+/** Focuses without scrolling and, after a touch, without a ring: after typing browsers would show one. */
+export function focusQuietly(element: HTMLElement) {
+  element.focus(
+    touched
+      ? { preventScroll: true, focusVisible: false }
+      : { preventScroll: true },
+  );
+}
+
+/** Has nothing the focus that could keep it? What becomes `inert` or is hidden still has it for a moment. */
+export function focusIsLost() {
+  const now = document.activeElement;
+  return !now || now === document.body || !canHaveFocus(now);
+}
+
+/** The buttons shown as pressed: in a header those of the open panels */
+export const pressedButtons = () => [
+  ...document.querySelectorAll<HTMLElement>("[aria-pressed='true']"),
+];

@@ -1,305 +1,172 @@
-// ohmtools/design: shadcn/src/components/ohmtools/app-shell.tsx (copied by `ohmtools-design add`, do not edit)
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { cn } from "@/lib/utils";
-import { AppToaster } from "@/components/ohmtools/app-toaster";
-import { ThemeProvider } from "@/components/ohmtools/theme-provider";
-import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
-import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
-import { coverPages, focusedOrHidden, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
-import { followHistory } from "@/lib/ohmtools/page-history";
-import { SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
-import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
+// ohmtools/design: solid/src/components/ohmtools/app-shell.tsx (copied by `ohmtools-design add`, do not edit)
+import { createMediaQuery } from "@solid-primitives/media";
+import { createResizeObserver } from "@solid-primitives/resize-observer";
+import { Dynamic, type JSX } from "@solidjs/web";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
+import { watchPresses } from "~/lib/ohmtools/double-press";
+import { fitsOneRow } from "~/lib/ohmtools/header-row";
+import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
+import { followFocus } from "~/lib/ohmtools/last-used";
+import { late } from "~/lib/ohmtools/late";
+import { createColumns } from "~/lib/ohmtools/panel-width";
+import { QUERIES } from "~/lib/ohmtools/steps";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
+import { type Locale, WORDS } from "~/lib/ohmtools/words";
+import { WordsContext } from "~/lib/ohmtools/words-context";
+import { createCovers, ShellContext } from "./shell-context";
 
-type Slot = "views" | "bar" | "sidebar" | "page";
+const parts = late(() => import("~/components/ui/toast"));
 
-type OpenPage = Pick<Opening, "order" | "focusBefore">;
+const TOASTERS = [
+  { toaster: toast, side: "bottom", align: "end" },
+  { toaster: centeredToast.top, side: "top", align: "center" },
+  { toaster: centeredToast.bottom, side: "bottom", align: "center" },
+] as const;
 
-type Shell = {
-  slots: Partial<Record<Slot, HTMLElement>>;
-  // The page opened last.
-  lastPage?: OpenPage;
-  addPage: (opening: Omit<Opening, "turned">) => (closed: boolean) => void;
-};
-
-const ShellContext = createContext<Shell | null>(null);
-
-export function useShell(): Shell {
-  const shell = useContext(ShellContext);
-  if (!shell) throw new Error("An element group needs an <AppShell> around it.");
-  return shell;
-}
-
-function useAddedPage(
-  active: boolean,
-  addPage: Shell["addPage"] | undefined,
-  opening: Opening | undefined,
-) {
-  const own = useOpening(active);
-  const { order, focusBefore } = opening ?? own;
-  const step = useStep();
-  const stepBefore = useRef(step);
-  const closed = useEffectEvent(() => step === stepBefore.current);
-  useLayoutEffect(() => {
-    if (!active || !addPage) return;
-    const remove = addPage({ order, focusBefore });
-    return () => remove(closed());
-  }, [active, addPage, order, focusBefore]);
-  // Runs after every cleanup of the same commit, `remove` above included.
-  useEffect(() => {
-    stepBefore.current = step;
-  }, [step]);
-  return opening ?? own;
-}
-
-// `Page` needs what it returns: it tells which of several pages lies on top.
-export function usePage(active: boolean, onBack?: () => void, opening?: Opening): Opening {
-  const shown = useAddedPage(active, useShell().addPage, opening);
-  useBack(active && onBack !== undefined, "page", onBack, shown);
-  return shown;
-}
-
-// `null` outside an `AppShell` (a popup on an error screen): the caller falls
-// back to another element.
-export function usePageSlot(
-  active: boolean,
-  onBack?: () => void,
-  opening?: Opening,
-): HTMLElement | null {
-  const shell = useContext(ShellContext);
-  useAddedPage(active, shell?.addPage, opening);
-  useBack(active, "dialog", onBack, opening);
-  return shell?.slots.page ?? null;
-}
-
-function cover(slot: HTMLElement | undefined) {
-  const top = coverPages(slot);
-  publishBarHeight();
-  // Of two pages a turn builds anew the lower one may have taken the focus.
-  if (document.activeElement?.closest("[data-covered]")) top?.focus();
-  return top;
-}
-
-export function AppShell({
-  title,
-  brand,
-  actions,
-  toasterLabel,
-  className,
-  children,
-}: {
+/** The frame of an app: header, views, content, panels, exactly one window high. */
+export function AppShell(props: {
+  /** The app's language, for what the design says itself: "Close", "Back", the calendar's days */
+  locale: Locale;
+  /** The app's name, the page's only `<h1>`, for screen readers */
   title: string;
-  brand: ReactNode;
-  actions?: ReactNode;
-  toasterLabel?: string;
-  className?: string;
-  children: ReactNode;
+  /** Logo and name at the left of the header. On phones they give way to the buttons (`truncate`). */
+  brand: JSX.Element;
+  /** Buttons at the right of the header, the settings last */
+  actions?: JSX.Element;
+  children: JSX.Element;
 }) {
-  const step = useStep();
-  const [slots, setSlots] = useState<Shell["slots"]>({});
-  // Not their number: a page that closes while another opens is a change, too.
-  const [pages, setPages] = useState<readonly OpenPage[]>([]);
-  const header = useRef<HTMLDivElement>(null);
-  const brandRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
-  // Stable refs: a new function each render would unset and set the slot
-  // again, a state change every render.
-  const refs = useMemo(() => {
-    const set = (name: Slot, element: HTMLElement | undefined) =>
-      setSlots((current) =>
-        current[name] === element ? current : { ...current, [name]: element },
-      );
-    const ref = (name: Slot) => (element: HTMLElement | null) => {
-      if (!element) return;
-      set(name, element);
-      return () => set(name, undefined);
-    };
-    // The views take their element along to the other row or the bottom bar: built anew, they would
-    // lose the focus.
-    let views: HTMLElement | undefined;
-    let focused: HTMLElement | null = null;
-    const viewsIn = (className: string) => (place: HTMLElement | null) => {
-      if (!place) return;
-      const element = (views ??= document.createElement("div"));
-      element.className = className;
-      place.append(element);
-      if (element.contains(focused)) focused?.focus({ preventScroll: true });
-      set("views", element);
-      return () => {
-        // The style sheet may have hidden the bar, and with it the focus, before this runs.
-        focused = focusedOrHidden();
-        set("views", undefined);
-      };
-    };
-    const viewsInBar = viewsIn("contents");
-    const bar = (element: HTMLElement | null) => {
-      if (!element) return;
-      const stop = bottomBar(element);
-      set("bar", element);
-      return () => {
-        stop?.();
-        set("bar", undefined);
-      };
-    };
-    return {
-      views: viewsIn("flex w-max shrink-0 items-center gap-4 empty:hidden"),
-      sidebar: ref("sidebar"),
-      page: ref("page"),
-      bar,
-      barWithViews: (element: HTMLElement | null) => {
-        const [stopBar, stopViews] = [bar(element), viewsInBar(element)];
-        return () => {
-          stopViews?.();
-          stopBar?.();
-        };
-      },
-    };
-  }, []);
-  const focusBefore = useRef<readonly HTMLElement[] | null>(null);
-  const addPage = useCallback(({ order, focusBefore: before }: Omit<Opening, "turned">) => {
-    const page = { order, focusBefore: before };
-    focusBefore.current = null;
-    setPages((open) => [...open, page]);
-    // Not closed: another step shows it as a sheet, a sidebar or a dialog.
-    return (closed: boolean) => {
-      if (closed) focusBefore.current = before;
-      setPages((open) => open.filter((one) => one !== page));
-    };
-  }, []);
-  const pageSlot = slots.page;
-  // After the render without the page: until then the rest is inert.
-  useLayoutEffect(() => {
-    const top = cover(pageSlot);
-    if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
-    focusBefore.current = null;
-  }, [pages, pageSlot]);
-  // A page that loads lazily or is replaced comes without a change of `pages`.
-  useEffect(() => {
-    if (!pageSlot) return;
-    const observer = new MutationObserver(() => cover(pageSlot));
-    observer.observe(pageSlot, { childList: true });
-    return () => observer.disconnect();
-  }, [pageSlot]);
-  const lastPage = pages.toSorted((a, b) => a.order - b.order).at(-1);
-  const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
-  useEffect(followHistory, []);
-  useEffect(() => followFocus(header.current), []);
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const [brand, setBrand] = createSignal<HTMLElement>();
+  const [views, setViews] = createSignal<HTMLElement>();
+  const [viewsScroller, setViewsScroller] = createSignal<HTMLElement>();
+  const [actions, setActions] = createSignal<HTMLElement>();
+  const [main, setMain] = createSignal<HTMLElement>();
+  const [aside, setAside] = createSignal<HTMLElement>();
+  const [covers, setCovers] = createSignal<HTMLElement>();
+  const { top, createCover } = createCovers();
+  const { createColumn } = createColumns();
+  const covered = () => top() !== undefined;
 
-  const [wrap, setWrap] = useState(false);
-  const viewsSlot = slots.views;
-  const [sizes, resized] = useReducer((count: number) => count + 1, 0);
-  useLayoutEffect(() => {
-    const observer = new ResizeObserver(() => resized());
-    for (const element of [header.current, brandRef.current, actionsRef.current, viewsSlot]) {
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, [step, viewsSlot]);
-  const short = useMedia(SHORT_QUERY);
-  const oneRow = () => {
-    const row = header.current;
-    if (!row || step === "narrow") return true;
-    const style = getComputedStyle(row);
-    return fitsOneRow({
-      room: row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-      brand: brandRef.current?.offsetWidth ?? 0,
-      views: viewsSlot?.offsetWidth ?? 0,
-      actions: actionsRef.current?.offsetWidth ?? 0,
-      short,
-    });
-  };
-  // Into two rows only in the commit after a resize, not in the observer or with the step: until
-  // then the app is still shrinking its brand, views and actions for it, and one row may hold them.
-  useLayoutEffect(() => setWrap(!oneRow()), [sizes, viewsSlot, short]);
-  useLayoutEffect(() => {
-    if (oneRow()) setWrap(false);
-  }, [step]);
-  useLayoutEffect(() => showPicked(viewsSlot), [sizes, viewsSlot, short, wrap]);
+  const [widths, setWidths] = createSignal({
+    header: 0,
+    brand: 0,
+    views: 0,
+    actions: 0,
+  });
+  const width = (element: HTMLElement | undefined) => element?.offsetWidth ?? 0;
+  createResizeObserver(
+    () => [root(), brand(), views(), actions()],
+    () =>
+      setWidths({
+        header: width(root()),
+        brand: width(brand()),
+        views: width(views()),
+        actions: width(actions()),
+      }),
+  );
+  const short = createMediaQuery(QUERIES.short);
+  const oneRow = createMemo(() => fitsOneRow({ ...widths(), short: short() }));
 
-  const inert = pages.length > 0;
-  // The padding leaves room for the focus ring, which the scroller would cut off.
-  const scrolling =
-    "-m-1 min-w-0 overflow-x-auto p-1 [scrollbar-width:none] has-[>div:empty]:hidden";
-  const views = <div ref={refs.views} className={short ? scrolling : "contents"} />;
+  followFocus();
+  onSettled(() => {
+    const stop = [keepFieldsAboveKeyboard(), watchPresses()];
+    return () => stop.forEach((one) => one());
+  });
 
   return (
-    <ShellContext value={shell}>
-      <ThemeProvider>
-        <div className={cn("relative flex h-dvh flex-col overflow-hidden text-sm", className)}>
-          <h1 className="sr-only">{title}</h1>
-          <header
-            inert={inert}
-            className="flex shrink-0 flex-col border-b pt-[env(safe-area-inset-top)] supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:pt-[calc(env(safe-area-inset-top)+2px)]"
-          >
+    <WordsContext value={() => WORDS[props.locale]}>
+      <ShellContext
+        value={{
+          views,
+          viewsScroller,
+          main,
+          aside,
+          covers,
+          top,
+          createCover,
+          createColumn,
+        }}
+      >
+        <div
+          ref={setRoot}
+          class={[
+            "relative isolate grid h-dvh overflow-clip pt-(--safe-top) text-sm [--safe-top:env(safe-area-inset-top,0px)] [grid-template:'brand_actions'_auto_'content_content'_minmax(0,1fr)_'views_views'_auto_/_minmax(0,1fr)_max-content]",
+            oneRow()
+              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]"
+              : "compact:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]",
+            "supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:[--safe-top:calc(env(safe-area-inset-top,0px)+2px)]",
+          ]}
+        >
+          <header class="contents" inert={covered()}>
+            <h1 class="sr-only">{props.title}</h1>
             <div
-              ref={header}
-              className="flex h-14 items-center gap-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] short:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]"
+              ref={setBrand}
+              class="isolate flex h-14 min-w-0 items-center gap-2 pr-4 pl-[max(1rem,env(safe-area-inset-left))] [grid-area:brand] short:h-12 compact:pr-0 compact:pl-[max(1.5rem,env(safe-area-inset-left))]"
             >
-              <div ref={brandRef} className="flex min-w-0 items-center gap-2 compact:shrink-0">
-                {brand}
-              </div>
-              {step !== "narrow" && !wrap && (
-                <>
-                  <div
-                    aria-hidden
-                    className="h-6 w-px shrink-0 bg-border has-[+div>div:empty]:hidden"
-                  />
-                  {views}
-                </>
-              )}
-              {/* `ml-auto`, not a spacer: an empty item would cost a second gap. */}
-              <div ref={actionsRef} className="-mr-2 ml-auto flex shrink-0 items-center gap-2">
-                {actions}
+              {props.brand}
+            </div>
+            <div
+              class={[
+                BOTTOM_BAR,
+                "isolate flex min-w-0 items-center [grid-area:views]",
+                "narrow:border-t narrow:pt-4 narrow:pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[max(1rem,env(safe-area-inset-bottom))] narrow:pl-[max(1rem,env(safe-area-inset-left))] narrow:has-[>*>:empty]:hidden",
+                oneRow()
+                  ? "compact:pr-4"
+                  : "compact:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-2 compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
+              ]}
+            >
+              <Show when={oneRow() && widths().views}>
+                <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block" />
+              </Show>
+              <div
+                ref={setViewsScroller}
+                class="flex min-w-0 flex-1 items-center self-stretch compact:-mx-1 compact:overflow-x-auto compact:px-1 compact:[scrollbar-width:none]"
+              >
+                <div
+                  ref={setViews}
+                  class="flex w-full flex-col gap-3 compact:w-max compact:shrink-0 compact:flex-row compact:items-center compact:gap-4"
+                />
               </div>
             </div>
-            {step !== "narrow" && wrap && (
-              <div className="flex h-12 items-center overflow-x-auto pr-[max(1.5rem,env(safe-area-inset-right))] pb-2 pl-[max(1.5rem,env(safe-area-inset-left))]">
-                {views}
-              </div>
-            )}
-          </header>
-          <div inert={inert} className="flex min-h-0 flex-1">
-            <main
-              data-vt="view"
-              className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden"
+            <div
+              ref={setActions}
+              class="isolate flex items-center gap-2 pr-[max(0.5rem,env(safe-area-inset-right)-0.5rem)] [grid-area:actions] compact:pr-[max(1rem,env(safe-area-inset-right)-0.5rem)]"
             >
-              {children}
-            </main>
-            <aside
-              ref={refs.sidebar}
+              {props.actions}
+            </div>
+          </header>
+          <div class="flex min-h-0 border-t [grid-area:content]">
+            <div class="flex min-w-0 flex-1 overflow-clip">
+              <main
+                ref={setMain}
+                inert={covered()}
+                class="relative isolate flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+              >
+                {props.children}
+              </main>
+            </div>
+            <div
+              ref={setAside}
               data-vt="panel"
-              className="hidden min-h-0 max-w-1/2 shrink-0 flex-row pr-[env(safe-area-inset-right)] wide:flex wide:empty:hidden"
+              class="flex max-w-1/2 shrink-0 empty:hidden"
             />
           </div>
+          <div ref={setCovers} class="contents" />
+          {/* iOS blurs the top of an installed app unless a fixed box over 10px high has one colour
+            there. It finds the box by a hit test. */}
           <div
-            inert={inert}
-            ref={step === "narrow" ? refs.barWithViews : refs.bar}
-            className="flex shrink-0 flex-col gap-3 border-t pt-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] empty:hidden has-[>div:only-child:empty]:hidden compact:hidden"
+            aria-hidden="true"
+            class="fixed inset-x-0 top-0 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
+            style={{
+              "z-index": covered() && top()?.as !== "page" ? 0 : 2 ** 31 - 1,
+            }}
           />
-          <div
-            ref={refs.page}
-            className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] empty:hidden supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:pt-[calc(env(safe-area-inset-top)+2px)]"
-          />
-          {/* Keeps iOS 26 from blurring the top edge (specs/app-shell.md, "App shell").
-              No `pointer-events-none`: WebKit finds this box by hit testing. */}
-          <div
-            aria-hidden
-            className="fixed inset-x-0 top-0 z-40 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
-          />
-          <AppToaster containerAriaLabel={toasterLabel} />
         </div>
-      </ThemeProvider>
-    </ShellContext>
+        <For each={TOASTERS}>
+          {(place) => <Dynamic component={parts()?.Toaster} {...place} />}
+        </For>
+      </ShellContext>
+    </WordsContext>
   );
 }

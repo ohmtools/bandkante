@@ -1,0 +1,669 @@
+{
+  "about": "Constants. With `text`: what typing gives, in the unit of the model, `shown` in the field, whether it counts as changed, the warning; or the message. With `constants` (as from a link or the storage): which are `kept` as changed and the `warnings`.",
+  "cases": [
+    {
+      "name": "Wg_Si: \"1,12\"",
+      "given": { "key": "Wg_Si", "text": "1,12" },
+      "expected": {
+        "value": 1.12,
+        "shown": "1,12",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"1,2\"",
+      "given": { "key": "Wg_Si", "text": "1,2" },
+      "expected": {
+        "value": 1.2,
+        "shown": "1,2",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"1.1\"",
+      "given": { "key": "Wg_Si", "text": "1.1" },
+      "expected": {
+        "value": 1.1,
+        "shown": "1,1",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"0,49\"",
+      "given": { "key": "Wg_Si", "text": "0,49" },
+      "expected": {
+        "value": 0.49,
+        "shown": "0,49",
+        "changed": true,
+        "warning": "trust"
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"8\"",
+      "given": { "key": "Wg_Si", "text": "8" },
+      "expected": {
+        "value": 8,
+        "shown": "8",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"15\"",
+      "given": { "key": "Wg_Si", "text": "15" },
+      "expected": {
+        "value": 15,
+        "shown": "15",
+        "changed": true,
+        "warning": "trust"
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"15,1\"",
+      "given": { "key": "Wg_Si", "text": "15,1" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"0,009\"",
+      "given": { "key": "Wg_Si", "text": "0,009" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"2 eV\"",
+      "given": { "key": "Wg_Si", "text": "2 eV" },
+      "expected": { "error": "notANumber" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "Wg_Si: \"\"",
+      "given": { "key": "Wg_Si", "text": "" },
+      "expected": { "error": "notANumber" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "q: \"1,6e-19\"",
+      "given": { "key": "q", "text": "1,6e-19" },
+      "expected": {
+        "value": 1.6e-19,
+        "shown": "1,6·10⁻¹⁹",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "q: \"1,7·10^-19\"",
+      "given": { "key": "q", "text": "1,7·10^-19" },
+      "expected": {
+        "value": 1.7e-19,
+        "shown": "1,7·10⁻¹⁹",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "q: \"1e-23\"",
+      "given": { "key": "q", "text": "1e-23" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dK: \"50\"",
+      "given": { "key": "dK", "text": "50" },
+      "expected": {
+        "value": 0.000005,
+        "shown": "50",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dK: \"50n\"",
+      "given": { "key": "dK", "text": "50n" },
+      "expected": {
+        "value": 0.000005,
+        "shown": "50",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dK: \"10\"",
+      "given": { "key": "dK", "text": "10" },
+      "expected": {
+        "value": 0.000001,
+        "shown": "10",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dWD_Si: \"45\"",
+      "given": { "key": "dWD_Si", "text": "45" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dWD_Si: \"45m\"",
+      "given": { "key": "dWD_Si", "text": "45m" },
+      "expected": {
+        "value": 0.045,
+        "shown": "0,045",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dWD_Si: \"0,5\"",
+      "given": { "key": "dWD_Si", "text": "0,5" },
+      "expected": {
+        "value": 0.5,
+        "shown": "0,5",
+        "changed": true,
+        "warning": "trust"
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dWD_Si: \"2000\"",
+      "given": { "key": "dWD_Si", "text": "2000" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "dWD_Si: \"2001\"",
+      "given": { "key": "dWD_Si", "text": "2001" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "cT: \"-2\"",
+      "given": { "key": "cT", "text": "-2" },
+      "expected": {
+        "value": -0.002,
+        "shown": "−2",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "cT: \"−1\"",
+      "given": { "key": "cT", "text": "−1" },
+      "expected": {
+        "value": -0.001,
+        "shown": "−1",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "cT: \"2\"",
+      "given": { "key": "cT", "text": "2" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "cT: \"-2m\"",
+      "given": { "key": "cT", "text": "-2m" },
+      "expected": {
+        "value": -0.000002,
+        "shown": "−0,002",
+        "changed": true,
+        "warning": "trust"
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "PhiMH: \"0\"",
+      "given": { "key": "PhiMH", "text": "0" },
+      "expected": {
+        "value": 0,
+        "shown": "0",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "PhiMH: \"-1\"",
+      "given": { "key": "PhiMH", "text": "-1" },
+      "expected": {
+        "value": -1,
+        "shown": "−1",
+        "changed": true,
+        "warning": "trust"
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "PhiMH: \"-10\"",
+      "given": { "key": "PhiMH", "text": "-10" },
+      "expected": {
+        "value": -10,
+        "shown": "−10",
+        "changed": true,
+        "warning": "trust"
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "PhiMH: \"-11\"",
+      "given": { "key": "PhiMH", "text": "-11" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "EoxBD: \"10\"",
+      "given": { "key": "EoxBD", "text": "10" },
+      "expected": {
+        "value": 1e7,
+        "shown": "10",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "EoxBD: \"0,1k\"",
+      "given": { "key": "EoxBD", "text": "0,1k" },
+      "expected": {
+        "value": 1e8,
+        "shown": "100",
+        "changed": true,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "jMax: \"1e4\"",
+      "given": { "key": "jMax", "text": "1e4" },
+      "expected": {
+        "value": 1e4,
+        "shown": "10 000",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "jMax: \"10k\"",
+      "given": { "key": "jMax", "text": "10k" },
+      "expected": {
+        "value": 1e4,
+        "shown": "10 000",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "jMax: \"10^4\"",
+      "given": { "key": "jMax", "text": "10^4" },
+      "expected": {
+        "value": 1e4,
+        "shown": "10 000",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "NL_Si: \"2,8e19\"",
+      "given": { "key": "NL_Si", "text": "2,8e19" },
+      "expected": {
+        "value": 2.8e19,
+        "shown": "2,8·10¹⁹",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "NL_Si: \"1e25\"",
+      "given": { "key": "NL_Si", "text": "1e25" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "thDibl: \"20\"",
+      "given": { "key": "thDibl", "text": "20" },
+      "expected": {
+        "value": 0.02,
+        "shown": "20",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "thDibl: \"20m\"",
+      "given": { "key": "thDibl", "text": "20m" },
+      "expected": {
+        "value": 0.02,
+        "shown": "20",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "bN: \"0\"",
+      "given": { "key": "bN", "text": "0" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "bN: \"0,1\"",
+      "given": { "key": "bN", "text": "0,1" },
+      "expected": { "error": "limitError" },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "bN: \"2\"",
+      "given": { "key": "bN", "text": "2" },
+      "expected": {
+        "value": 2,
+        "shown": "2",
+        "changed": false,
+        "warning": null
+      },
+      "tolerance": 1e-14
+    },
+    {
+      "name": "nothing changed",
+      "constants": {},
+      "expected": { "kept": {}, "warnings": {} }
+    },
+    {
+      "name": "the default is no change",
+      "constants": { "Wg_Si": 1.12 },
+      "expected": { "kept": {}, "warnings": {} }
+    },
+    {
+      "name": "unknown, beyond the limits: left out, one by one",
+      "constants": { "Wg_Si": -1, "foo": 3, "q": 1.7e-19, "Wg_Ge": 16 },
+      "expected": { "kept": { "q": 1.7e-19 }, "warnings": {} }
+    },
+    {
+      "name": "trust before order",
+      "constants": { "UZener": 6, "Wg_Si": 0.01 },
+      "expected": {
+        "kept": { "Wg_Si": 0.01, "UZener": 6 },
+        "warnings": { "Wg_Si": "trust", "UZener": "order" }
+      }
+    },
+    {
+      "name": "order: only at the changed one",
+      "constants": { "thPinchLo": 1.2 },
+      "expected": {
+        "kept": { "thPinchLo": 1.2 },
+        "warnings": { "thPinchLo": "order" }
+      }
+    },
+    {
+      "name": "order: equal is wrong, too",
+      "constants": { "UZener": 6 },
+      "expected": { "kept": { "UZener": 6 }, "warnings": { "UZener": "order" } }
+    },
+    {
+      "name": "order: both changed",
+      "constants": { "thPinchLo": 1.3, "thPinchHi": 1.2 },
+      "expected": {
+        "kept": { "thPinchLo": 1.3, "thPinchHi": 1.2 },
+        "warnings": { "thPinchLo": "order", "thPinchHi": "order" }
+      }
+    },
+    {
+      "name": "trust before order at the same one",
+      "constants": { "thShort": 4 },
+      "expected": {
+        "kept": { "thShort": 4 },
+        "warnings": { "thShort": "trust" }
+      }
+    },
+    {
+      "name": "mobility",
+      "constants": { "muMinP_Si": 550 },
+      "expected": {
+        "kept": { "muMinP_Si": 550 },
+        "warnings": { "muMinP_Si": "mobility" }
+      }
+    },
+    {
+      "name": "mobility: both changed",
+      "constants": { "muMaxN_GaN": 100, "muMinN_GaN": 150 },
+      "expected": {
+        "kept": { "muMaxN_GaN": 100, "muMinN_GaN": 150 },
+        "warnings": { "muMaxN_GaN": "mobility", "muMinN_GaN": "mobility" }
+      }
+    },
+    {
+      "name": "mobility: another material does not matter",
+      "constants": { "muMinP_Si": 200, "muMaxP_Ge": 1000 },
+      "expected": {
+        "kept": { "muMaxP_Ge": 1000, "muMinP_Si": 200 },
+        "warnings": {}
+      }
+    },
+    {
+      "name": "Wg_Si at the lower end of its trust",
+      "constants": { "Wg_Si": 0.5 },
+      "expected": { "kept": { "Wg_Si": 0.5 }, "warnings": {} }
+    },
+    {
+      "name": "Wg_Si just beyond the lower end",
+      "constants": { "Wg_Si": 0.4995 },
+      "expected": {
+        "kept": { "Wg_Si": 0.4995 },
+        "warnings": { "Wg_Si": "trust" }
+      }
+    },
+    {
+      "name": "Wg_Si at the upper end of its trust",
+      "constants": { "Wg_Si": 8 },
+      "expected": { "kept": { "Wg_Si": 8 }, "warnings": {} }
+    },
+    {
+      "name": "Wg_Si just beyond the upper end",
+      "constants": { "Wg_Si": 8.008 },
+      "expected": {
+        "kept": { "Wg_Si": 8.008 },
+        "warnings": { "Wg_Si": "trust" }
+      }
+    },
+    {
+      "name": "epsr_Si at the lower end of its trust",
+      "constants": { "epsr_Si": 2 },
+      "expected": { "kept": { "epsr_Si": 2 }, "warnings": {} }
+    },
+    {
+      "name": "epsr_Si just beyond the lower end",
+      "constants": { "epsr_Si": 1.998 },
+      "expected": {
+        "kept": { "epsr_Si": 1.998 },
+        "warnings": { "epsr_Si": "trust" }
+      }
+    },
+    {
+      "name": "epsr_Si at the upper end of its trust",
+      "constants": { "epsr_Si": 50 },
+      "expected": { "kept": { "epsr_Si": 50 }, "warnings": {} }
+    },
+    {
+      "name": "epsr_Si just beyond the upper end",
+      "constants": { "epsr_Si": 50.05 },
+      "expected": {
+        "kept": { "epsr_Si": 50.05 },
+        "warnings": { "epsr_Si": "trust" }
+      }
+    },
+    {
+      "name": "q at the lower end of its trust",
+      "constants": { "q": 8.0103e-20 },
+      "expected": { "kept": { "q": 8.0103e-20 }, "warnings": {} }
+    },
+    {
+      "name": "q just beyond the lower end",
+      "constants": { "q": 8.0022897e-20 },
+      "expected": {
+        "kept": { "q": 8.0022897e-20 },
+        "warnings": { "q": "trust" }
+      }
+    },
+    {
+      "name": "q at the upper end of its trust",
+      "constants": { "q": 3.20412e-19 },
+      "expected": { "kept": { "q": 3.20412e-19 }, "warnings": {} }
+    },
+    {
+      "name": "q just beyond the upper end",
+      "constants": { "q": 3.20732412e-19 },
+      "expected": {
+        "kept": { "q": 3.20732412e-19 },
+        "warnings": { "q": "trust" }
+      }
+    },
+    {
+      "name": "dWA_AlN at the lower end of its trust",
+      "constants": { "dWA_AlN": 0.315 },
+      "expected": { "kept": { "dWA_AlN": 0.315 }, "warnings": {} }
+    },
+    {
+      "name": "dWA_AlN just beyond the lower end",
+      "constants": { "dWA_AlN": 0.314685 },
+      "expected": {
+        "kept": { "dWA_AlN": 0.314685 },
+        "warnings": { "dWA_AlN": "trust" }
+      }
+    },
+    {
+      "name": "dWA_AlN at the upper end of its trust",
+      "constants": { "dWA_AlN": 1.26 },
+      "expected": { "kept": { "dWA_AlN": 1.26 }, "warnings": {} }
+    },
+    {
+      "name": "dWA_AlN just beyond the upper end",
+      "constants": { "dWA_AlN": 1.26126 },
+      "expected": {
+        "kept": { "dWA_AlN": 1.26126 },
+        "warnings": { "dWA_AlN": "trust" }
+      }
+    },
+    {
+      "name": "cT at the lower end of its trust",
+      "constants": { "cT": -0.02 },
+      "expected": { "kept": { "cT": -0.02 }, "warnings": {} }
+    },
+    {
+      "name": "cT just beyond the lower end",
+      "constants": { "cT": -0.02002 },
+      "expected": { "kept": { "cT": -0.02002 }, "warnings": { "cT": "trust" } }
+    },
+    {
+      "name": "cT at the upper end of its trust",
+      "constants": { "cT": -0.0002 },
+      "expected": { "kept": { "cT": -0.0002 }, "warnings": {} }
+    },
+    {
+      "name": "cT just beyond the upper end",
+      "constants": { "cT": -0.0001998 },
+      "expected": {
+        "kept": { "cT": -0.0001998 },
+        "warnings": { "cT": "trust" }
+      }
+    },
+    {
+      "name": "PhiMH at the lower end of its trust",
+      "constants": { "PhiMH": -0.68 },
+      "expected": { "kept": { "PhiMH": -0.68 }, "warnings": {} }
+    },
+    {
+      "name": "PhiMH just beyond the lower end",
+      "constants": { "PhiMH": -0.68068 },
+      "expected": {
+        "kept": { "PhiMH": -0.68068 },
+        "warnings": { "PhiMH": "trust" }
+      }
+    },
+    {
+      "name": "PhiMH at the upper end of its trust",
+      "constants": { "PhiMH": 0.32 },
+      "expected": { "kept": { "PhiMH": 0.32 }, "warnings": {} }
+    },
+    {
+      "name": "PhiMH just beyond the upper end",
+      "constants": { "PhiMH": 0.32032 },
+      "expected": {
+        "kept": { "PhiMH": 0.32032 },
+        "warnings": { "PhiMH": "trust" }
+      }
+    },
+    {
+      "name": "expBRN at the lower end of its trust",
+      "constants": { "expBRN": 0.375 },
+      "expected": { "kept": { "expBRN": 0.375 }, "warnings": {} }
+    },
+    {
+      "name": "expBRN just beyond the lower end",
+      "constants": { "expBRN": 0.374625 },
+      "expected": {
+        "kept": { "expBRN": 0.374625 },
+        "warnings": { "expBRN": "trust" }
+      }
+    },
+    {
+      "name": "expBRN at the upper end of its trust",
+      "constants": { "expBRN": 1.125 },
+      "expected": { "kept": { "expBRN": 1.125 }, "warnings": {} }
+    },
+    {
+      "name": "expBRN just beyond the upper end",
+      "constants": { "expBRN": 1.126125 },
+      "expected": {
+        "kept": { "expBRN": 1.126125 },
+        "warnings": { "expBRN": "trust" }
+      }
+    },
+    {
+      "name": "jMax at the lower end of its trust",
+      "constants": { "jMax": 1000 },
+      "expected": { "kept": { "jMax": 1000 }, "warnings": {} }
+    },
+    {
+      "name": "jMax just beyond the lower end",
+      "constants": { "jMax": 999 },
+      "expected": { "kept": { "jMax": 999 }, "warnings": { "jMax": "trust" } }
+    },
+    {
+      "name": "jMax at the upper end of its trust",
+      "constants": { "jMax": 1e5 },
+      "expected": { "kept": { "jMax": 1e5 }, "warnings": {} }
+    },
+    {
+      "name": "jMax just beyond the upper end",
+      "constants": { "jMax": 100100 },
+      "expected": {
+        "kept": { "jMax": 100100 },
+        "warnings": { "jMax": "trust" }
+      }
+    }
+  ]
+}

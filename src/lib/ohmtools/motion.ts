@@ -1,144 +1,86 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/motion.ts (copied by `ohmtools-design add`, do not edit)
-import { flushSync } from "react-dom";
-
-export function reducedMotion(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
+// ohmtools/design: solid/src/lib/ohmtools/motion.ts (copied by `ohmtools-design add`, do not edit)
+/** The theme's `--ease-move`, `--duration-in` and `--duration-out` (in ms) for what a script moves */
 export const EASE = "cubic-bezier(0.2, 0, 0, 1)";
 export const DURATION_IN = 560;
 export const DURATION_OUT = 400;
 
-let running = 0;
-let still = false;
+export const wantsLessMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const READY_WAIT_MS = 400;
+const POPUP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
 
-// A popup of Base UI's, but no tooltip, or a dialog shown as a page.
-const POPUP =
-  "[data-base-ui-portal]:has([role=dialog], [role=alertdialog], [role=menu], [role=listbox]), [role=dialog]";
-// Base UI leaves a select's list in the page once it was open.
-const POPUP_AGAIN = "[data-slot=select-content][data-open]";
+let running: ViewTransition | undefined;
 
-const opensPopup = ({ type, target, addedNodes }: MutationRecord) =>
-  type === "attributes"
-    ? (target as Element).matches(POPUP_AGAIN)
-    : [...addedNodes].some((one) => one instanceof Element && one.matches(POPUP));
-
-// The browser paints what moves over everything else, a popup opened meanwhile too.
-function endAsPopupOpens(shown: ViewTransition) {
-  const observer = new MutationObserver((changes) => {
-    if (changes.some(opensPopup)) shown.skipTransition();
-  });
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributeFilter: ["data-open"],
-  });
-  void shown.finished.finally(() => observer.disconnect());
-}
-
-export function transition(kind: string, update: () => void, ready?: () => boolean): void {
-  if (
-    still ||
-    typeof document.startViewTransition !== "function" ||
-    document.visibilityState !== "visible" ||
-    reducedMotion()
-  ) {
-    update();
-    return;
-  }
-  const root = document.documentElement;
-  const mine = ++running;
-  root.dataset.transition = kind;
-  const shown = document.startViewTransition(async () => {
-    // React has to write the DOM inside this callback.
-    flushSync(update);
-    const start = Date.now();
-    // A lazy page's first render is still its Suspense fallback.
-    while (ready && !ready() && Date.now() - start < READY_WAIT_MS) {
-      await new Promise((done) => setTimeout(done, 16));
-    }
-  });
-  // A newer transition skips this one: only the last one clears the mark.
-  void shown.finished.finally(() => {
-    if (running === mine) delete root.dataset.transition;
-  });
-  shown.ready.catch(() => {});
-  if (kind === "panel" || kind.startsWith("view-")) endAsPopupOpens(shown);
-}
-
-export function withoutMotion(action: () => void): void {
-  still = true;
-  try {
-    flushSync(action);
-  } finally {
-    still = false;
-  }
-}
-
-export type Change = { also?: () => void; motion?: boolean };
-
-export function change(
-  kind: string | null,
-  update: () => void,
-  { also, motion = true }: Change = {},
-): void {
-  const all = () => {
-    update();
-    also?.();
+/**
+ * Makes a change to the columns of a wide window that the browser moves from the old to the new picture
+ * (`ohmtools.css`): a moment later, or at once if nothing can or shall move. It has to be in the document
+ * as `change` returns, in Solid by `flush`.
+ */
+export function moveColumns(change: () => void) {
+  if (document.hidden || wantsLessMotion() || !document.startViewTransition)
+    return change();
+  const { dataset } = document.documentElement;
+  const transition = document.startViewTransition(change);
+  running = transition;
+  dataset.transition = "panel";
+  // The pictures lie over everything, a popup in the top layer too.
+  const onPopup = (event: Event) => {
+    if (
+      (event as ToggleEvent).newState === "open" &&
+      (event.target as Element).matches(POPUP)
+    )
+      transition.skipTransition();
   };
-  if (kind && motion) transition(kind, all);
-  else all();
+  document.addEventListener("beforetoggle", onPopup, true);
+  transition.ready.catch(() => {});
+  const end = () => {
+    document.removeEventListener("beforetoggle", onPopup, true);
+    if (running === transition) delete dataset.transition;
+  };
+  transition.finished.then(end, end);
 }
 
-// `direction`: 1 from the right, -1 from the left, 0 only fades.
+type SlideOptions = { distance?: number; delay?: number; duration?: number };
+
+/** An element comes in from the right (1), from the left (-1) or only fades in (0). */
 export function slideIn(
   element: Element,
   direction: -1 | 0 | 1,
-  { distance = 24, delay = 0, duration = DURATION_IN } = {},
-): void {
-  if (still || reducedMotion()) return;
+  { distance = 24, delay = 0, duration = DURATION_IN }: SlideOptions = {},
+) {
+  if (wantsLessMotion()) return;
   element.animate(
-    [
-      { opacity: 0, transform: `translateX(${direction * distance}px)` },
-      { opacity: 1, transform: "none" },
-    ],
-    { duration, delay, easing: EASE, fill: "backwards" },
+    [{ opacity: 0, transform: `translateX(${direction * distance}px)` }, {}],
+    {
+      duration,
+      delay,
+      easing: EASE,
+      fill: "backwards",
+    },
   );
 }
 
-export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
-  // The curve's coordinate at parameter s (Bernstein form, P0 = 0, P3 = 1).
-  const at = (s: number, p1: number, p2: number) =>
-    3 * (1 - s) ** 2 * s * p1 + 3 * (1 - s) * s ** 2 * p2 + s ** 3;
-  const slope = (s: number, p1: number, p2: number) =>
-    3 * (1 - s) ** 2 * p1 + 6 * (1 - s) * s * (p2 - p1) + 3 * s ** 2 * (1 - p2);
-  return (x) => {
+/** CSS's `cubic-bezier()` as a function from time to progress, both from 0 to 1 */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const at = (t: number, a: number, b: number) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
+  return (x: number) => {
     if (x <= 0) return 0;
     if (x >= 1) return 1;
-    // Newton's method, bisection where the curve is too flat for it.
-    let s = x;
-    for (let i = 0; i < 8; i++) {
-      const d = slope(s, x1, x2);
-      if (Math.abs(d) < 1e-6) break;
-      const next = s - (at(s, x1, x2) - x) / d;
-      if (next < 0 || next > 1) break;
-      s = next;
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 40; i++) {
+      const middle = (low + high) / 2;
+      if (at(middle, x1, x2) < x) low = middle;
+      else high = middle;
     }
-    if (Math.abs(at(s, x1, x2) - x) > 1e-6) {
-      let lo = 0;
-      let hi = 1;
-      for (let i = 0; i < 40; i++) {
-        s = (lo + hi) / 2;
-        if (at(s, x1, x2) < x) lo = s;
-        else hi = s;
-      }
-    }
-    return at(s, y1, y2);
+    return at(low, y1, y2);
   };
 }
 
+/** `EASE` as a function */
 export const ease = cubicBezier(0.2, 0, 0, 1);
 
-export const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+/** Slow at both ends, for animations that explain something */
+export const easeInOut = (x: number) =>
+  x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;

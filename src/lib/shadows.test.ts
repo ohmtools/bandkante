@@ -1,83 +1,93 @@
-import { describe, expect, it } from 'vitest'
+import { expect, it } from "vitest";
 
-import { DEFAULTS, withChanges } from '@/lib/constants'
-import { addShadow, differingParams, findShadow, isShadow, MAX_SHADOWS, nextColor, readShadows, SHADOW_COLORS, type Shadow } from '@/lib/shadows'
-import { evaluateJunction, JUNCTION_INITIAL } from '@/lib/sims/junction'
+import { settingsWith } from "./parameters";
+import {
+  COLOURS,
+  differencesOf,
+  freeColour,
+  isSameShadow,
+  refusalOf,
+  type Shadow,
+} from "./shadows";
 
-const J = JUNCTION_INITIAL as Record<string, unknown>
-const P = { material: 'Si', NA: 1e18, ND: 4.5e14, U: 0 }
+const frozen = (U: number, constants = {}) => ({
+  params: settingsWith("junction", { U }),
+  constants,
+});
+const add = (shadows: readonly Shadow[], U: number): Shadow[] => [
+  ...shadows,
+  { id: String(U), ...frozen(U), color: freeColour(shadows) },
+];
 
-describe('shadows', () => {
-  it('adds no second one with the same settings, whatever the order of the keys', () => {
-    const a = addShadow([], P, DEFAULTS, 'a')
-    expect(a.added).not.toBeNull()
-    const b = addShadow(a.list, { U: 0, ND: 4.5e14, NA: 1e18, material: 'Si' }, DEFAULTS, 'b')
-    expect(b.reason).toBe('duplicate')
-    expect(b.list).toHaveLength(1)
-  })
+it("takes two for the same whatever the order of their keys, and up to a rounding", () => {
+  const { params } = frozen(0.4);
+  const turned = Object.fromEntries(Object.entries(params).toReversed());
+  const one = { params, constants: { Wg_Si: 1.1, q: 1.6e-19 } };
+  expect(
+    isSameShadow(one, {
+      params: { ...turned, U: 0.4 * (1 + 1e-12) } as typeof params,
+      constants: { q: 1.6e-19, Wg_Si: 1.1 },
+    }),
+  ).toBe(true);
+  expect(isSameShadow(one, { params, constants: { Wg_Si: 1.1 } })).toBe(false);
+  expect(
+    isSameShadow(frozen(0), {
+      params: settingsWith("junction", { lamp: 0.6 }),
+      constants: {},
+    }),
+  ).toBe(false);
+});
 
-  it('other constants are other settings', () => {
-    const a = addShadow([], P, DEFAULTS, 'a')
-    const k = Object.keys(DEFAULTS)[0]
-    const b = addShadow(a.list, P, withChanges({ [k]: DEFAULTS[k] * 1.1 }), 'b')
-    expect(b.added).not.toBeNull()
-    expect(findShadow(b.list, P, DEFAULTS)?.id).toBe('a')
-  })
+it("refuses a duplicate and a seventh, and names a duplicate as such also then", () => {
+  let shadows: Shadow[] = [];
+  for (const U of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) {
+    expect(refusalOf(shadows, frozen(U))).toBeUndefined();
+    shadows = add(shadows, U);
+  }
+  expect(refusalOf(shadows, frozen(0.6))).toBe("shadowsFull");
+  expect(refusalOf(shadows, frozen(0.5))).toBe("shadowExists");
+});
 
-  it('a rounding error is no difference, a visible change is', () => {
-    const p = { NA: 4.5e14, dox: 2.6e-7, tau0: 1e-8, U: 0.65, UBS: 0 }
-    const a = addShadow([], p, DEFAULTS, 'a')
-    const dust = { NA: 450000000000000.25, dox: 2.6000000000000005e-7, tau0: 1.0000000000000002e-8, U: 0.6500000000000001, UBS: 1.1e-16 }
-    expect(addShadow(a.list, dust, DEFAULTS, 'b').reason).toBe('duplicate')
-    expect(differingParams(a.added as Shadow, dust)).toEqual([])
-    const near = { NA: 4.50001e14, dox: 2.60001e-7, tau0: 1.00001e-8, U: 0.65001, UBS: 1e-9 }
-    expect(differingParams(a.added as Shadow, near)).toEqual(Object.keys(p))
-  })
+it("gives each colour once, one that is free again next", () => {
+  let shadows: Shadow[] = [];
+  for (const U of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) shadows = add(shadows, U);
+  expect(shadows.map(({ color }) => color)).toEqual(COLOURS.slice(0, 6));
+  const [first, , ...others] = shadows;
+  expect(freeColour([first, ...others])).toBe("teal");
+});
 
-  it('at most MAX_SHADOWS, using every colour once first', () => {
-    let list: Shadow[] = []
-    for (let i = 0; i < MAX_SHADOWS + 2; i++) list = addShadow(list, { ...P, U: i / 10 }, DEFAULTS, `s${i}`).list
-    expect(list).toHaveLength(MAX_SHADOWS)
-    expect(new Set(list.map((s) => s.color)).size).toBe(MAX_SHADOWS)
-    expect(addShadow(list, { ...P, U: 9 }, DEFAULTS, 'x').reason).toBe('full')
-    expect(SHADOW_COLORS.length).toBeGreaterThanOrEqual(MAX_SHADOWS)
-  })
+it("says in what a shadow differs from now, with the symbols and signs that are shown", () => {
+  const none = {};
+  const shadow = {
+    params: settingsWith("junction", {
+      material: "Ge",
+      metal: true,
+      ND: 1e16,
+      U: 0.25,
+      lamp: 0.6,
+    }),
+    constants: { q: 1.6e-19 },
+  };
+  const now = { params: settingsWith("junction", {}), constants: none };
+  expect(differencesOf("junction", shadow, now, "de")).toEqual([
+    "Ge",
+    { symbol: "N_D", value: "10¹⁶ cm⁻³" },
+    "Metall",
+    { symbol: "U", value: "250 mV" },
+    "Ort der Lampe",
+    "andere Konstanten",
+  ]);
+  expect(differencesOf("junction", now, shadow, "en")).toContain("p region");
+  expect(differencesOf("junction", now, now, "de")).toEqual([]);
 
-  it('after a deletion the next one gets the free colour', () => {
-    let list: Shadow[] = []
-    for (let i = 0; i < 3; i++) list = addShadow(list, { ...P, U: i / 10 }, DEFAULTS, `s${i}`).list
-    const freed = list[1].color
-    expect(nextColor(list.filter((s) => s.id !== 's1'))).toBe(freed)
-  })
-
-  it('names the parameters that differ', () => {
-    const s = addShadow([], P, DEFAULTS, 'a').added as Shadow
-    expect(differingParams(s, { ...P, U: 0.6 })).toEqual(['U'])
-    expect(differingParams(s, P)).toEqual([])
-  })
-
-  it('recognises stored shadows and drops broken ones', () => {
-    const s = addShadow([], P, DEFAULTS, 'a').added
-    expect(isShadow(JSON.parse(JSON.stringify(s)))).toBe(true)
-    expect(isShadow({ id: 'x', params: {}, constants: {}, color: 'pink' })).toBe(false)
-    expect(isShadow(null)).toBe(false)
-  })
-
-  it('checks stored shadows: unusable values fall back to the initial state, so that the image can be computed', () => {
-    const raw = (params: unknown, constants: object = {}, id = 'a') => ({ id, params, constants, color: 'grey' })
-    const stored = [raw({ material: 'InP', U: 0.4 }), raw({ NA: null, ND: -5, T: 0, metal: 'x', foo: 1, U: 0.3 }, { foo: 3 }, 'b'), raw([], {}, 'c')]
-    const list = readShadows('junction', stored, J)
-    expect(list.map((s) => s.params)).toEqual([{ ...J, U: 0.4 }, { ...J, U: 0.3 }, J])
-    expect(list[1].constants).toEqual({})
-    for (const s of list) expect(evaluateJunction(s.params as typeof JUNCTION_INITIAL, withChanges(s.constants)).j.total).toBeTypeOf('number')
-    for (const x of [undefined, null, 'x', {}, [null, 3]]) expect(readShadows('junction', x, J)).toEqual([])
-    // never two with the same settings, not even after the check
-    expect(readShadows('junction', [raw({ NA: -1 }), raw({ NA: -2 }, {}, 'b')], J)).toHaveLength(1)
-  })
-
-  it('reads valid shadows unchanged, within the ranges of their own constants', () => {
-    const c = withChanges({ Wg_GaAs: 1.5 })
-    const list = addShadow([], { ...J, material: 'GaAs', ND: 1e16, U: 1.55 }, c, 'a').list
-    expect(readShadows('junction', JSON.parse(JSON.stringify(list)), J)).toEqual(list)
-  })
-})
+  const [pfet, nfet] = [
+    settingsWith("mosfet", { type: "pfet", NA: 1e16, UDS: 0.5, cut: 0.1 }),
+    settingsWith("mosfet", {}),
+  ].map((params) => ({ params, constants: none }));
+  expect(differencesOf("mosfet", pfet, nfet, "de")).toEqual([
+    "pFET",
+    { symbol: "N_D", value: "10¹⁶ cm⁻³" },
+    { symbol: "U_DS", value: "−500 mV" },
+    "Ort des Schnitts",
+  ]);
+});

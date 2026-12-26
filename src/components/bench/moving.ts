@@ -1,0 +1,70 @@
+import { makeEventListener } from "@solid-primitives/event-listener";
+import { type Accessor, createEffect, onCleanup } from "solid-js";
+
+import { canHaveFocus } from "~/lib/ohmtools/controls";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
+
+let areMoving = false;
+
+/** While parts of the bench change their place in the document, a field loses the focus, which it gets back. */
+export const isMoving = () => areMoving;
+
+const IN_USE = "[data-setup] :is([aria-expanded=true], input)";
+
+/** Another step moves parts of the bench: what had the focus has it again, else `onLost` finds a place for it. */
+export function keepFocus(
+  step: Accessor<unknown>,
+  setup: {
+    isBehindButton: Accessor<boolean>;
+    /** It goes behind its button, or comes back. */
+    onMoved: (isInUse: boolean) => void;
+    onLost: () => void;
+  },
+) {
+  createEffect(
+    () => {
+      step();
+      areMoving = true;
+      return {
+        focused: document.activeElement as HTMLElement | null,
+        isInUse: document.querySelector(IN_USE) !== null,
+        isBehindButton: setup.isBehindButton(),
+      };
+    },
+    ({ focused, isInUse, isBehindButton }, before) => {
+      areMoving = false;
+      if (!before) return;
+      if (isBehindButton !== before.isBehindButton)
+        setup.onMoved(isBehindButton && isInUse);
+      if (!focused || focused === document.body) return;
+      if (document.activeElement === focused) return;
+      if (focused.isConnected && canHaveFocus(focused))
+        focused.focus({ preventScroll: true });
+      else setup.onLost();
+    },
+  );
+}
+
+/** What goes without a counterpart leaves the focus to `home`, not to the page. */
+export function followLostFocus(home: () => HTMLElement | null) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  makeEventListener(document, "focusout", ({ target, relatedTarget }) => {
+    if (relatedTarget) return;
+    clearTimeout(timer);
+    // Later than all that gives the focus back itself.
+    timer = setTimeout(() => {
+      if (document.activeElement !== document.body) return;
+      const place = home();
+      if (place && !canHaveFocus(target as HTMLElement)) focusQuietly(place);
+    });
+  });
+  onCleanup(() => clearTimeout(timer));
+}
+
+/** WebKit takes what lies behind the sources for seen, and scrolls nothing. */
+export const showFocused = (bench: () => HTMLElement) =>
+  makeEventListener(document, "focusin", (event) => {
+    const target = event.target as HTMLElement;
+    if (bench().contains(target) && target.matches(":focus-visible"))
+      target.scrollIntoView({ block: "nearest" });
+  });

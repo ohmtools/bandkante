@@ -1,0 +1,269 @@
+import { expect, test, WITHOUT_MOTION } from "./app";
+import {
+  entriesOf,
+  expectLanguage,
+  goTo,
+  leaveMeasurement,
+  measurement,
+  PRESENT,
+  shadowList,
+  store,
+} from "./app-parts";
+import { outsideOfLandmarks } from "./look-checks";
+import { PHONES } from "./look-views";
+
+test.use(WITHOUT_MOTION);
+
+const JUNCTION = {
+  material: "Si",
+  NA: 1e18,
+  ND: 4.5e14,
+  Wp: 0.03,
+  Wn: 0.03,
+  tau0: 1e-5,
+  metal: false,
+  T: 300,
+  U: 0.4,
+  light: 0,
+  hnu: 1.5,
+  lamp: 0.5,
+};
+
+test("what an earlier version has stored still counts", async ({
+  app,
+  page,
+}) => {
+  await store(page, {
+    "bandkante:sim": '"junction"',
+    "bandkante:lens": { junction: "field", mosfet: "along" },
+    "bandkante:chart": { junction: "caps" },
+    "bandkante:constants": { Wg_Si: 1.1 },
+    "bandkante:panels": ["measure"],
+    "bandkante:panel": "map",
+    "bandkante:intro": true,
+    "bandkante:shadows": {
+      junction: [
+        { id: "a", params: JUNCTION, constants: {}, color: "teal" },
+        {
+          id: "b",
+          params: { ...JUNCTION, U: 0 },
+          constants: { Wg_Si: 1.1 },
+          color: "orange",
+        },
+      ],
+    },
+  });
+  await app.open();
+  await app.effect("Gleichgewicht");
+  await expect(app.lens).toHaveAccessibleName("Linse: Feld und Ladung");
+  await expect(app.button("Konstanten geändert")).toBeVisible();
+  await expect(app.panel("Landkarte der Effekte")).toHaveCount(0);
+  await expect(app.button("Diagramm wählen: Kapazitäten über U")).toBeVisible();
+  const list = await shadowList(app);
+  await expect(list.getByRole("listitem")).toHaveText([
+    /400 mV.*andere Konstanten/s,
+    /wie jetzt/,
+  ]);
+  await expect(
+    list.getByRole("button", { name: "Farbe ändern: Türkis" }),
+  ).toBeVisible();
+  await expect(
+    list.getByRole("button", { name: "Farbe ändern: Orange" }),
+  ).toBeVisible();
+});
+
+for (const [what, junk] of [
+  ["what is no JSON", '{"cut off'],
+  ["null", "null"],
+  ["a list", "[1]"],
+  ["an object of something else", '{"junction":{"U":"x"},"mosfet":7}'],
+])
+  test(`starts as new where the storage holds ${what}`, async ({
+    app,
+    page,
+  }) => {
+    const keys = [
+      ...["constants", "sim", "lens", "chart", "tempo", "shadows", "panels"],
+      ...["intro", "width-measure", "width-map", "width-guide"],
+    ];
+    await store(page, {
+      ...Object.fromEntries(keys.map((key) => [`bandkante:${key}`, junk])),
+      "bandkante-locale": junk,
+    });
+    await page.addInitScript(
+      (junk) => sessionStorage.setItem("bandkante:params", junk),
+      junk,
+    );
+    await app.open();
+    await expectLanguage(page, "de");
+    await app.effect("Gleichgewicht");
+    await expect(app.lens).toHaveAccessibleName("Linse: Bänder");
+    await expect(app.button("Konstanten geändert")).toHaveCount(0);
+    await expect(app.button("Diagramm wählen: Kennlinie")).toBeVisible();
+    await expect((await shadowList(app)).getByText(/^Noch kein/)).toBeVisible();
+  });
+
+test("works where the browser stores nothing, a chosen language included", async ({
+  app,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    for (const storage of ["localStorage", "sessionStorage"])
+      Object.defineProperty(window, storage, {
+        get() {
+          throw new DOMException("", "SecurityError");
+        },
+      });
+  });
+  await app.open("#sim=junction&U=0.45");
+  await app.effect("Ideale Diode");
+  await app.press(app.button("Schatten"));
+  await app.type("Spannung", "0");
+  await expect((await shadowList(app)).getByText("450 mV")).toBeVisible();
+  await page.keyboard.press("Escape");
+  const general = await app.settings("Allgemein");
+  await app.press(general.getByRole("tab", { name: "English" }));
+  await expectLanguage(page, "en");
+});
+
+for (const [locale, language] of [
+  ["en-US", "en"],
+  ["de-AT", "de"],
+  ["fr-FR", "en"],
+] as const)
+  test.describe(`on a device in ${locale}`, () => {
+    test.use({ locale });
+    test(`speaks ${language}`, async ({ app, page }) => {
+      await page.goto("/");
+      await expectLanguage(page, language);
+      expect(app.phone).toBe(false);
+    });
+  });
+
+test("takes the first of the device’s languages that it speaks", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "languages", {
+      value: ["fr-FR", "de-CH", "en-GB"],
+    }),
+  );
+  await page.goto("/");
+  await expectLanguage(page, "de");
+});
+
+test("a chosen language of an earlier version stays", async ({ page }) => {
+  await store(page, { "bandkante-locale": "en" });
+  await page.goto("/");
+  await expectLanguage(page, "en");
+});
+
+test.describe("without the part that sets the formulas", () => {
+  test.use({ expectedErrors: /interactive-widget|ERR_FAILED|import|Load/i });
+
+  test("a formula stands there as its source", async ({ app, page }) => {
+    await page.route(/katex[^/]*\.js/i, (route) => route.abort());
+    await app.open("#sim=junction&U=0.45");
+    await app.press(app.computed("Barriere"));
+    const formula = page.getByRole("dialog", { name: "Formel zu Barriere" });
+    await expect(formula.getByText(/U_D/).first()).toBeVisible();
+    await expect(formula.getByText("Ergebnis")).toBeVisible();
+  });
+});
+
+test("every simulation keeps its settings, its lens and its chart while another is shown", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=crystal&T=400");
+  await app.pickLens("Dichten");
+  await measurement(app);
+  await app.pick(/^Diagramm wählen: /, "Leitfähigkeit über T");
+  await leaveMeasurement(app);
+
+  await goTo(app, "bipolar");
+  await app.effect("Aktiv-normal");
+  await expect(app.lens).toHaveAccessibleName("Linse: Bänder");
+  await app.type("Kollektor–Emitter", "2,5");
+
+  await goTo(app, "crystal");
+  await expect(app.lens).toHaveAccessibleName("Linse: Dichten");
+  await app.setup(() => expect(app.value("Temperatur")).toHaveText("400 K"));
+  await measurement(app);
+  await expect(app.button(/^Diagramm wählen: /)).toHaveText(
+    "Leitfähigkeit über T",
+  );
+  await leaveMeasurement(app);
+  await goTo(app, "bipolar");
+  await expect(app.value("Kollektor–Emitter")).toHaveText("2,50 V");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+for (const { hash, effect } of [
+  { hash: "#sim=crystal", effect: "Störstellenerschöpfung" },
+  { hash: "", effect: "Gleichgewicht" },
+  { hash: "#sim=bipolar", effect: "Aktiv-normal" },
+  { hash: "#sim=mosfet", effect: "Sättigung" },
+])
+  test(`${hash || "the first visit"} starts with ${effect}`, async ({
+    app,
+  }) => {
+    await app.open(hash);
+    await app.effect(effect);
+  });
+
+test("the presets: each with a line on what it sets, the present one marked", async ({
+  app,
+}) => {
+  await app.open();
+  const marked = async () => {
+    await app.press(app.button("Voreinstellungen"));
+    await expect(app.entry(/./).first()).toBeVisible();
+    const names = await app
+      .entry(/./)
+      .and(app.page.locator(PRESENT))
+      .evaluateAll((entries) => entries.map((one) => one.textContent));
+    await app.page.keyboard.press("Escape");
+    await expect(app.entry(/./)).toHaveCount(0);
+    return names;
+  };
+  expect(await entriesOf(app, app.button("Voreinstellungen"))).toEqual([
+    "Ausgangszustand Si-Diode p⁺n, ohne Spannung",
+    "Diode in Durchlass U = 0,45 V",
+    "Z-Diode hoch dotiert, im Durchbruch bei −5 V",
+    "Tunneldiode beide Seiten entartet, U = 0,1 V",
+    "Schottky-Diode Metall auf n-Si, U = 0,25 V",
+    "Solarzelle mit Licht, U = 0,4 V",
+    "Leuchtdiode GaAs, U = 1,3 V",
+  ]);
+  expect(await marked()).toEqual([expect.stringMatching(/^Ausgangszustand/)]);
+  // Set by hand it is the same one
+  await app.type("Spannung", "0,45");
+  expect(await marked()).toEqual([
+    expect.stringMatching(/^Diode in Durchlass/),
+  ]);
+  await app.type("Spannung", "0,46");
+  expect(await marked()).toEqual([]);
+});
+
+test("a preset leaves lens and chart as they are", async ({ app }) => {
+  await app.open("#sim=mosfet");
+  await app.pickLens("Längs des Kanals");
+  await measurement(app);
+  await app.pick(/^Diagramm wählen: /, "C(V)");
+  await leaveMeasurement(app);
+  await app.pick("Voreinstellungen", /^pFET/);
+  await app.setup(() => expect(app.button("Typ: pFET")).toBeVisible());
+  await expect(app.lens).toHaveAccessibleName("Linse: Längs des Kanals");
+  await measurement(app);
+  await expect(app.button(/^Diagramm wählen: /)).toHaveText("C(V)");
+});
+
+test("everything lies in a landmark, so that a screen reader can jump to it", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONES[0]);
+  await page.goto("/");
+  await expect(page.getByRole("img", { name: /^Effekt: / })).toBeVisible();
+  expect(await outsideOfLandmarks(page)).toEqual([]);
+});

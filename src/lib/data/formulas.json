@@ -1,0 +1,547 @@
+{
+  "constants": [
+    "Wg",
+    "q",
+    "PhiB",
+    "eps0",
+    "epsr",
+    "Astar",
+    "h",
+    "c",
+    "cT",
+    "jG0",
+    "UG0",
+    "dox0",
+    "ddox",
+    "Umin"
+  ],
+  "parameters": ["ND", "NA", "WB", "UBS", "UDS", "T", "UGS", "dox"],
+  "formulas": {
+    "ni": {
+      "result": "ni",
+      "pages": "43",
+      "digits": 5,
+      "legend": ["NLT", "NVT", "Wg", "kT"],
+      "tex": "n_i = \\sqrt{N_L N_V}\\;e^{-W_g/2kT}",
+      "filled": "\\begin{aligned}n_i &= \\sqrt{<NLT> \\cdot <NVT>} \\\\ &\\quad \\cdot e^{-<Wg>/(2 \\cdot <kT>)}\\end{aligned}"
+    },
+    "sigma": {
+      "result": "sigma",
+      "pages": "73",
+      "legend": ["q", "n", "dnMean", "mun", "p", "mup"],
+      "tex": "\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)",
+      "filled": "\\begin{aligned}\\sigma &= <q> \\\\ &\\quad \\cdot \\bigl[(<n> + <dnMean>) \\\\ &\\quad \\cdot <mun> \\\\ &\\quad + (<p> + <dnMean>) \\\\ &\\quad \\cdot <mup>\\bigr]\\end{aligned}"
+    },
+    "jCrystal": {
+      "result": "j",
+      "pages": "70, 73",
+      "legend": ["q", "n", "dnMean", "vn", "p", "vp"],
+      "tex": "j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
+      "filled": "\\begin{aligned}j &= <q> \\\\ &\\quad \\cdot \\bigl[(<n> + <dnMean>) \\\\ &\\quad \\cdot (<vn>) \\\\ &\\quad + (<p> + <dnMean>) \\\\ &\\quad \\cdot (<vp>)\\bigr]\\end{aligned}"
+    },
+    "nMaj": {
+      "result": "n",
+      "pages": "34, 49",
+      "how": "derived",
+      "cancels": ["NDp", "NAm", "ni"],
+      "legend": ["NDp", "NAm", "ni"],
+      "tex": "n = \\frac{N_D^+-N_A^-}{2}+\\sqrt{\\left(\\frac{N_D^+-N_A^-}{2}\\right)^2+n_i^2}",
+      "filled": "\\begin{aligned}n &= \\bigl(<NDp> \\\\ &\\quad - <NAm>\\bigr)/2 \\\\ &\\quad + \\Bigl[\\bigl(<NDp> \\\\ &\\quad - <NAm>\\bigr)^2/4 \\\\ &\\quad + (<ni>)^2\\Bigr]^{1/2}\\end{aligned}"
+    },
+    "pMaj": {
+      "result": "p",
+      "pages": "34, 49",
+      "how": "derived",
+      "cancels": ["NAm", "NDp", "ni"],
+      "legend": ["NAm", "NDp", "ni"],
+      "tex": "p = \\frac{N_A^--N_D^+}{2}+\\sqrt{\\left(\\frac{N_A^--N_D^+}{2}\\right)^2+n_i^2}",
+      "filled": "\\begin{aligned}p &= \\bigl(<NAm> \\\\ &\\quad - <NDp>\\bigr)/2 \\\\ &\\quad + \\Bigl[\\bigl(<NAm> \\\\ &\\quad - <NDp>\\bigr)^2/4 \\\\ &\\quad + (<ni>)^2\\Bigr]^{1/2}\\end{aligned}"
+    },
+    "nFermi": {
+      "result": "n",
+      "pages": "41, 54",
+      "cancels": "n·(W_L − W_F)/kT",
+      "legend": ["NLT", "WLF", "kT"],
+      "tex": "n = N_L\\,e^{-(W_L-W_F)/kT}",
+      "filled": "\\begin{aligned}n &= <NLT> \\\\ &\\quad \\cdot e^{-<WLF>/<kT>}\\end{aligned}"
+    },
+    "pFermi": {
+      "result": "p",
+      "pages": "41, 54",
+      "cancels": "p·(W_F − W_V)/kT",
+      "legend": ["NVT", "WFV", "kT"],
+      "tex": "p = N_V\\,e^{-(W_F-W_V)/kT}",
+      "filled": "\\begin{aligned}p &= <NVT> \\\\ &\\quad \\cdot e^{-<WFV>/<kT>}\\end{aligned}"
+    },
+    "pMin": {
+      "result": "p",
+      "pages": "52–53",
+      "legend": ["ni", "n"],
+      "tex": "p = \\frac{n_i^2}{n}",
+      "filled": "p = \\frac{(<ni>)^2}{<n>}"
+    },
+    "nMin": {
+      "result": "n",
+      "pages": "52–53",
+      "legend": ["ni", "p"],
+      "tex": "n = \\frac{n_i^2}{p}",
+      "filled": "n = \\frac{(<ni>)^2}{<p>}"
+    },
+    "UD": {
+      "result": "UD",
+      "pages": "117",
+      "cancels": "2·U_T",
+      "legend": ["UT", "pp0", "nn0", "ni"],
+      "tex": "U_D = U_T\\ln\\frac{p_{p0}\\,n_{n0}}{n_i^2} \\approx U_T\\ln\\frac{N_A N_D}{n_i^2}",
+      "filled": "\\begin{aligned}U_D &= <UT> \\\\ &\\quad \\cdot \\ln\\Bigl(\\frac{<pp0>}{(<ni>)^2} \\\\ &\\quad \\cdot <nn0>\\Bigr)\\end{aligned}"
+    },
+    "UDs": {
+      "result": "UD",
+      "pages": "176",
+      "how": "derived",
+      "cancels": "U_T·(|ln(N_L/n_n0)| + 1)",
+      "legend": ["PhiB", "UT", "NLT", "nn0"],
+      "tex": "U_D = \\Phi_B-\\frac{W_L-W_F}{q}",
+      "filled": "U_D = <PhiB> - <UT> \\cdot \\ln\\frac{<NLT>}{<nn0>}"
+    },
+    "barrier": {
+      "result": "barrier",
+      "pages": "122",
+      "cancels": ["UD", "Uj"],
+      "legend": ["UD", "Uj"],
+      "tex": "\\max(U_D - U,\\ 1\\,\\mathrm{mV})",
+      "filled": "\\max\\big(<UD> - (<Uj>),\\ 1\\,\\mathrm{mV}\\big)"
+    },
+    "w": {
+      "result": "w",
+      "pages": "122",
+      "legend": ["eps0", "epsr", "q", "barrier", "ND", "NA"],
+      "tex": "w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q}\\,(U_D-U)\\left(\\frac1{N_D}+\\frac1{N_A}\\right)}",
+      "filled": "\\begin{aligned}w &= \\Bigl[\\frac{2 \\cdot <eps0> \\cdot <epsr>}{<q>} \\\\ &\\quad \\cdot <barrier> \\\\ &\\quad \\cdot \\Bigl(\\frac1{<ND>} \\\\ &\\quad + \\frac1{<NA>}\\Bigr)\\Bigr]^{1/2}\\end{aligned}"
+    },
+    "wReach": {
+      "result": "w",
+      "pages": "119",
+      "legend": ["wp", "wn"],
+      "tex": "w = w_p + w_n",
+      "filled": "w = <wp> + <wn>"
+    },
+    "wS": {
+      "result": "w",
+      "pages": "122, 176",
+      "how": "derived",
+      "legend": ["eps0", "epsr", "q", "barrier", "ND"],
+      "tex": "w = \\sqrt{\\frac{2\\varepsilon_0\\varepsilon_r}{q\\,N_D}\\,(U_D-U)}",
+      "filled": "\\begin{aligned}w &= \\Bigl[\\frac{2 \\cdot <eps0> \\cdot <epsr>}{<q> \\cdot <ND>} \\\\ &\\quad \\cdot <barrier>\\Bigr]^{1/2}\\end{aligned}"
+    },
+    "Emax": {
+      "result": "Emax",
+      "pages": "108",
+      "legend": ["q", "ND", "wn", "eps0", "epsr"],
+      "tex": "|E|_{max} = \\frac{q N_D w_n}{\\varepsilon_0\\varepsilon_r}",
+      "filled": "\\begin{aligned}|E|_{max} &= \\frac{<q> \\cdot <ND>}{<eps0> \\cdot <epsr>} \\\\ &\\quad \\cdot <wn>\\end{aligned}"
+    },
+    "EmaxReach": {
+      "result": "Emax",
+      "pages": "108, 118",
+      "how": "derived",
+      "legend": ["barrier", "w", "q", "NA", "wp", "ND", "wn", "eps0", "epsr"],
+      "tex": "|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,(N_A w_p^2 + N_D w_n^2)}{2\\varepsilon_0\\varepsilon_r\\,w}",
+      "filled": "\\begin{aligned}|E|_{max} &= \\frac{<barrier>}{<w>} \\\\ &\\quad + \\frac{<q>}{<eps0> \\cdot <epsr>} \\\\ &\\quad \\cdot \\bigl[<NA> \\cdot (<wp>)^2 \\\\ &\\quad + <ND> \\cdot (<wn>)^2\\bigr] \\\\ &\\quad \\cdot \\frac{1}{2 \\cdot <w>}\\end{aligned}"
+    },
+    "j": {
+      "result": "j",
+      "pages": "127, 138–140, 189",
+      "cancels": "(3q·(|D_p·p'_n/L'_p| + |D_n·n'_p/L'_n|) + |j_RLZ| + |j_BR| + |j_T| + |j_ph|)/2",
+      "legend": [
+        "q",
+        "Dp",
+        "pEdge",
+        "LpEff",
+        "Dn",
+        "nEdge",
+        "LnEff",
+        "jRLZ",
+        "jBR",
+        "jT",
+        "jph"
+      ],
+      "tex": "\\begin{aligned} j &= \\frac{qD_p\\,p'_n}{L'_p}+\\frac{qD_n\\,n'_p}{L'_n} \\\\ &\\quad + j_{RLZ} + j_{BR} + j_T + j_{ph} \\\\ &\\approx j_s\\left(e^{U/U_T}-1\\right) + \\ldots \\end{aligned}",
+      "filled": "\\begin{aligned} j &= \\frac{<q>}{<LpEff>} \\\\ &\\quad \\cdot <Dp> \\cdot (<pEdge>) \\\\ &\\quad + \\frac{<q>}{<LnEff>} \\\\ &\\quad \\cdot <Dn> \\cdot (<nEdge>) \\\\ &\\quad + (<jRLZ>) \\\\ &\\quad + (<jBR>) \\\\ &\\quad + (<jT>) \\\\ &\\quad + (<jph>) \\end{aligned}"
+    },
+    "jS": {
+      "result": "j",
+      "pages": "",
+      "how": "beyond",
+      "digits": 5,
+      "cancels": ["jpS", "jRLZ", "jBR", "jph"],
+      "legend": [
+        "Astar",
+        "Tj",
+        "PhiB",
+        "UT",
+        "Uj",
+        "jpS",
+        "jRLZ",
+        "jBR",
+        "jph"
+      ],
+      "tex": "\\begin{aligned} j &= A^{**}T_j^2\\,e^{-\\Phi_B/U_T}\\left(e^{U/U_T}-1\\right) \\\\ &\\quad + j_p + j_{RLZ} + j_{BR} + j_{ph} \\end{aligned}",
+      "filled": "\\begin{aligned} j &= <Astar> \\cdot (<Tj>)^2 \\\\ &\\quad \\cdot e^{-<PhiB>/<UT>} \\\\ &\\quad \\cdot \\left(e^{<Uj>/<UT>}-1\\right) \\\\ &\\quad + (<jpS>) \\\\ &\\quad + (<jRLZ>) \\\\ &\\quad + (<jBR>) \\\\ &\\quad + (<jph>) \\end{aligned}"
+    },
+    "lambda": {
+      "result": "lambda",
+      "pages": "179",
+      "how": "derived",
+      "legend": ["h", "c", "Wg", "q"],
+      "tex": "\\lambda = \\frac{h\\,c}{W_g}",
+      "filled": "\\lambda = \\frac{<h> \\cdot <c>}{<Wg> \\cdot <q>}"
+    },
+    "wB": {
+      "result": "wB",
+      "pages": "187, 201",
+      "cancels": ["WB", "bBE", "bBC"],
+      "legend": ["WB", "bBE", "bBC"],
+      "tex": "w_B = W_B - w_{BE,B} - w_{BC,B}",
+      "filled": "\\begin{aligned}w_B &= <WB> \\\\ &\\quad - <bBE> \\\\ &\\quad - <bBC>\\end{aligned}"
+    },
+    "jEsum": {
+      "result": "jE",
+      "pages": "195",
+      "cancels": ["jC", "jB"],
+      "legend": ["jC", "jB"],
+      "tex": "j_E = j_C + j_B",
+      "filled": "\\begin{aligned}j_E &= <jC> \\\\ &\\quad + (<jB>)\\end{aligned}"
+    },
+    "jEparts": {
+      "result": "jE",
+      "pages": "189, 218",
+      "how": "derived",
+      "cancels": ["jnE", "jpE", "jRLZ"],
+      "legend": ["jnE", "jpE", "jRLZ"],
+      "tex": "j_E = j_{nE} + j_{pE} + j_{RLZ}",
+      "filled": "\\begin{aligned}j_E &= <jnE> \\\\ &\\quad + (<jpE>) \\\\ &\\quad + (<jRLZ>)\\end{aligned}",
+      "mirrored": {
+        "tex": "j_E = j_{pE} + j_{nE} + j_{RLZ}"
+      }
+    },
+    "jBdiff": {
+      "result": "jB",
+      "pages": "195",
+      "cancels": ["jE", "jC"],
+      "legend": ["jE", "jC"],
+      "tex": "j_B = j_E - j_C",
+      "filled": "\\begin{aligned}j_B &= <jE> \\\\ &\\quad - (<jC>)\\end{aligned}"
+    },
+    "jCdiff": {
+      "result": "jC",
+      "pages": "195",
+      "cancels": ["jE", "jB"],
+      "legend": ["jE", "jB"],
+      "tex": "j_C = j_E - j_B",
+      "filled": "\\begin{aligned}j_C &= <jE> \\\\ &\\quad - (<jB>)\\end{aligned}"
+    },
+    "jCgain": {
+      "result": "jC",
+      "pages": "198",
+      "legend": ["B", "jB"],
+      "tex": "j_C = B\\,j_B",
+      "filled": "j_C = <B> \\cdot (<jB>)"
+    },
+    "B": {
+      "result": "B",
+      "pages": "198",
+      "legend": ["jC", "jB"],
+      "tex": "B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}",
+      "filled": "B = \\frac{<jC>}{<jB>}"
+    },
+    "gamma": {
+      "result": "gamma",
+      "pages": "190",
+      "legend": ["jnE", "jE"],
+      "tex": "\\gamma = \\frac{j_{nE}}{j_E}",
+      "filled": "\\gamma = \\frac{<jnE>}{<jE>}",
+      "mirrored": {
+        "tex": "\\gamma = \\frac{j_{pE}}{j_E}"
+      }
+    },
+    "alphaT": {
+      "result": "alphaT",
+      "pages": "190",
+      "legend": ["jnC", "jnE"],
+      "tex": "\\alpha_T = \\frac{j_{nC}}{j_{nE}} \\approx \\frac{1}{\\cosh(w_B/L_n)}",
+      "filled": "\\alpha_T = \\frac{<jnC>}{<jnE>}",
+      "mirrored": {
+        "tex": "\\alpha_T = \\frac{j_{pC}}{j_{pE}} \\approx \\frac{1}{\\cosh(w_B/L_p)}"
+      }
+    },
+    "LB": {
+      "result": "Ln",
+      "pages": "89",
+      "legend": ["DB", "tauBase"],
+      "tex": "L_n = \\sqrt{D_n\\,\\tau_n}",
+      "filled": "L_n = \\sqrt{<DB> \\cdot <tauBase>}",
+      "mirrored": {
+        "tex": "L_p = \\sqrt{D_p\\,\\tau_p}",
+        "filled": "L_p = \\sqrt{<DB> \\cdot <tauBase>}"
+      }
+    },
+    "Uth": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": [
+        "Ut0",
+        "gammaBody",
+        "phib300",
+        "UBS",
+        "sigmaD",
+        "UDS",
+        "cT",
+        "T"
+      ],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad + <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot <phib300> - (<UBS>)} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot <UDS> \\\\ &\\quad + (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "ID": {
+      "result": "ID",
+      "pages": "274–279, 299, 320",
+      "digits": 5,
+      "cancels": ["IBD"],
+      "legend": ["K", "a", "UDS", "lambdaM", "IBD", "m", "UT"],
+      "tex": "\\begin{aligned}I_D ={}& \\frac K2\\bigl[F(U_{GS}-U_{th})^2 \\\\ &-F(U_{GS}-U_{th}-U_{DS})^2\\bigr] \\\\ &\\cdot (1+\\lambda U_{DS})-I_{BD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+      "filled": "\\begin{aligned}I_D ={}& \\frac{<K>}{2} \\\\ &\\cdot \\bigl[F(<a>)^2 \\\\ &- F(<a> \\\\ &\\quad - (<UDS>))^2\\bigr] \\\\ &\\cdot (1 + <lambdaM> \\cdot <UDS>) \\\\ &- (<IBD>) \\\\ F(u) ={}& 2 \\cdot <m> \\cdot <UT> \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot <m> \\cdot <UT>)}\\bigr)\\end{aligned}"
+    },
+    "UDSsat": {
+      "result": "UDSsat",
+      "pages": "265, 268",
+      "cancels": ["UGS", "Uth"],
+      "legend": ["UGS", "Uth"],
+      "tex": "U_{DSsat} = \\max(U_{GS}-U_{th},\\,0)",
+      "filled": "\\begin{aligned}U_{DSsat} &= \\max(<UGS> \\\\ &\\quad - (<Uth>),\\,0)\\end{aligned}"
+    },
+    "gmSub": {
+      "result": "gm",
+      "pages": "299",
+      "how": "derived",
+      "legend": ["Ich", "m", "UT"],
+      "tex": "g_m \\approx \\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}",
+      "filled": "g_m \\approx \\frac{|<Ich>|}{<m> \\cdot <UT>}"
+    },
+    "gmTri": {
+      "result": "gm",
+      "pages": "277",
+      "how": "derived",
+      "legend": ["K", "UDS", "lambdaM"],
+      "tex": "g_m \\approx K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)",
+      "filled": "\\begin{aligned}g_m &\\approx <K> \\cdot |<UDS>| \\\\ &\\quad \\cdot (1 + <lambdaM> \\cdot |<UDS>|)\\end{aligned}"
+    },
+    "gmSat": {
+      "result": "gm",
+      "pages": "278",
+      "legend": ["K", "a", "lambdaM", "UDS"],
+      "tex": "\\begin{aligned}g_m &\\approx K\\,(U_{GS}-U_{th})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}",
+      "filled": "\\begin{aligned}g_m &\\approx <K> \\cdot <a> \\\\ &\\quad \\cdot (1 + <lambdaM> \\cdot |<UDS>|)\\end{aligned}",
+      "mirrored": {
+        "tex": "\\begin{aligned}g_m &\\approx K\\,(U_{th}-U_{GS})(1+\\lambda |U_{DS}|) \\\\ &= \\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}"
+      }
+    },
+    "gmNear": {
+      "result": "gm",
+      "pages": "278, 299",
+      "how": "derived",
+      "digits": 4,
+      "legend": ["K", "a", "UDS", "lambdaM", "m", "UT"],
+      "tex": "\\begin{aligned}g_m &= K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{GS}-U_{th} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}",
+      "filled": "\\begin{aligned}g_m &= <K> \\\\ &\\quad \\cdot \\bigl[F(<a>) \\cdot F'(<a>) \\\\ &\\quad - F(<a> - |<UDS>|) \\\\ &\\quad \\cdot F'(<a> - |<UDS>|)\\bigr] \\\\ &\\quad \\cdot (1 + <lambdaM> \\cdot |<UDS>|) \\\\ F(u) &= 2 \\cdot <m> \\cdot <UT> \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot <m> \\cdot <UT>)}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot <m> \\cdot <UT>)}}\\end{aligned}",
+      "mirrored": {
+        "tex": "\\begin{aligned}g_m &= K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{th}-U_{GS} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}"
+      }
+    },
+    "Eox": {
+      "result": "Eox",
+      "pages": "282",
+      "legend": ["Uox", "dox"],
+      "tex": "|E_{ox}| = \\frac{|U_{ox}|}{d_{ox}}",
+      "filled": "|E_{ox}| = \\frac{|<Uox>|}{<dox>}"
+    },
+    "jG": {
+      "result": "jG",
+      "pages": "282",
+      "how": "derived",
+      "digits": 5,
+      "legend": ["jG0", "Uox", "UG0", "dox0", "dox", "ddox"],
+      "tex": "|j_G| = j_{G,0}\\left(\\frac{U_{ox}}{U_{ox,0}}\\right)^2 \\cdot 10^{(d_{ox,0}-d_{ox})/\\Delta d_{ox}}",
+      "filled": "\\begin{aligned}|j_G| &= <jG0> \\\\ &\\quad \\cdot \\left(\\frac{<Uox>}{<UG0>}\\right)^2 \\\\ &\\quad \\cdot 10^{(<dox0> - <dox>)/<ddox>}\\end{aligned}"
+    },
+    "UthP": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": [
+        "Ut0",
+        "gammaBody",
+        "phib300",
+        "UBS",
+        "sigmaD",
+        "UDS",
+        "cT",
+        "T"
+      ],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad - <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot <phib300> + (<UBS>)} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot (<UDS>) \\\\ &\\quad - (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "UDSsatP": {
+      "result": "UDSsat",
+      "pages": "265, 268",
+      "cancels": ["UGS", "Uth"],
+      "legend": ["UGS", "Uth"],
+      "tex": "U_{DSsat} = \\min(U_{GS}-U_{th},\\,0)",
+      "filled": "\\begin{aligned}U_{DSsat} &= \\min(<UGS> \\\\ &\\quad - (<Uth>),\\,0)\\end{aligned}"
+    },
+    "IDP": {
+      "result": "ID",
+      "pages": "274–279, 299, 320",
+      "digits": 5,
+      "cancels": ["IBD"],
+      "legend": ["K", "a", "UDS", "lambdaM", "IBD", "m", "UT"],
+      "tex": "\\begin{aligned}I_D ={}& {-}\\frac K2\\bigl[F(U_{th}-U_{GS})^2 \\\\ &-F(U_{th}-U_{GS}+U_{DS})^2\\bigr] \\\\ &\\cdot (1-\\lambda U_{DS})-I_{BD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+      "filled": "\\begin{aligned}I_D ={}& {-}\\frac{<K>}{2} \\\\ &\\cdot \\bigl[F(<a>)^2 \\\\ &- F(<a> \\\\ &\\quad + (<UDS>))^2\\bigr] \\\\ &\\cdot (1 - <lambdaM> \\cdot (<UDS>)) \\\\ &- (<IBD>) \\\\ F(u) ={}& 2 \\cdot <m> \\cdot <UT> \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot <m> \\cdot <UT>)}\\bigr)\\end{aligned}"
+    },
+    "IDrev": {
+      "result": "ID",
+      "pages": "274–279, 299, 320",
+      "digits": 5,
+      "cancels": ["IBD"],
+      "legend": ["K", "aRev", "UDS", "lambdaM", "IBD", "m", "UT"],
+      "tex": "\\begin{aligned}I_D ={}& {-}\\frac K2\\bigl[F(a)^2 \\\\ &-F(a+U_{DS})^2\\bigr] \\\\ &\\cdot (1-\\lambda U_{DS})-I_{BD} \\\\ a ={}& U_{GD}-U_{th}(U_{BD},U_{SD}) \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+      "filled": "\\begin{aligned}I_D ={}& {-}\\frac{<K>}{2} \\\\ &\\cdot \\bigl[F(<aRev>)^2 \\\\ &- F(<aRev> \\\\ &\\quad + (<UDS>))^2\\bigr] \\\\ &\\cdot (1 - <lambdaM> \\cdot (<UDS>)) \\\\ &- (<IBD>) \\\\ F(u) ={}& 2 \\cdot <m> \\cdot <UT> \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot <m> \\cdot <UT>)}\\bigr)\\end{aligned}"
+    },
+    "IDPrev": {
+      "result": "ID",
+      "pages": "274–279, 299, 320",
+      "digits": 5,
+      "cancels": ["IBD"],
+      "legend": ["K", "aRev", "UDS", "lambdaM", "IBD", "m", "UT"],
+      "tex": "\\begin{aligned}I_D ={}& \\frac K2\\bigl[F(a)^2 \\\\ &-F(a-U_{DS})^2\\bigr] \\\\ &\\cdot (1+\\lambda U_{DS})-I_{BD} \\\\ a ={}& U_{th}(U_{BD},U_{SD})-U_{GD} \\\\ F(u) ={}& 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr)\\end{aligned}",
+      "filled": "\\begin{aligned}I_D ={}& \\frac{<K>}{2} \\\\ &\\cdot \\bigl[F(<aRev>)^2 \\\\ &- F(<aRev> \\\\ &\\quad - <UDS>)^2\\bigr] \\\\ &\\cdot (1 + <lambdaM> \\cdot <UDS>) \\\\ &- (<IBD>) \\\\ F(u) ={}& 2 \\cdot <m> \\cdot <UT> \\\\ &\\cdot \\ln\\bigl(1+e^{u/(2 \\cdot <m> \\cdot <UT>)}\\bigr)\\end{aligned}"
+    },
+    "UthMin": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": [
+        "Ut0",
+        "gammaBody",
+        "phib300",
+        "Umin",
+        "sigmaD",
+        "UDS",
+        "cT",
+        "T"
+      ],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad + <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{<Umin>} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot <UDS> \\\\ &\\quad + (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "UthPMin": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": [
+        "Ut0",
+        "gammaBody",
+        "phib300",
+        "Umin",
+        "sigmaD",
+        "UDS",
+        "cT",
+        "T"
+      ],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad - <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{<Umin>} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot (<UDS>) \\\\ &\\quad - (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "Uth0": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": ["Ut0", "gammaBody", "phib300", "UBS", "sigmaD", "cT", "T"],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{2\\varphi_{b,300}-U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad + <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot <phib300> - (<UBS>)} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot 0 \\\\ &\\quad + (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "UthP0": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": ["Ut0", "gammaBody", "phib300", "UBS", "sigmaD", "cT", "T"],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{2\\varphi_{b,300}+U_{BS}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad - <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{2 \\cdot <phib300> + (<UBS>)} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot 0 \\\\ &\\quad - (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "UthMin0": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": ["Ut0", "gammaBody", "phib300", "Umin", "sigmaD", "cT", "T"],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad +\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}+c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad + <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{<Umin>} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot 0 \\\\ &\\quad + (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "UthPMin0": {
+      "result": "Uth",
+      "pages": "283, 304, 321",
+      "cancels": "(|U_t0| + γ·√(2φ_b300 + |U_BS|) + |σ·U_DS| + |c_T|·T)/2",
+      "legend": ["Ut0", "gammaBody", "phib300", "Umin", "sigmaD", "cT", "T"],
+      "tex": "\\begin{aligned}U_{th} &= U_{t0} \\\\ &\\quad -\\gamma\\left(\\sqrt{U_{min}}-\\sqrt{2\\varphi_{b,300}}\\right) \\\\ &\\quad -\\sigma U_{DS}-c_T(T-300\\,\\mathrm K)\\end{aligned}",
+      "filled": "\\begin{aligned}U_{th} &= <Ut0> \\\\ &\\quad - <gammaBody> \\\\ &\\quad \\cdot \\bigl[\\sqrt{<Umin>} \\\\ &\\quad - \\sqrt{2 \\cdot <phib300>}\\bigr] \\\\ &\\quad - <sigmaD> \\cdot 0 \\\\ &\\quad - (<cT>) \\cdot (<T> - 300\\,\\mathrm K)\\end{aligned}"
+    },
+    "gmSubRev": {
+      "result": "gm",
+      "pages": "299",
+      "how": "derived",
+      "legend": ["Ich", "m", "UT"],
+      "tex": "g_m \\approx -\\frac{|I_K|}{m\\,U_T},\\quad I_K = I_D+I_{BD}",
+      "filled": "g_m \\approx -\\frac{|<Ich>|}{<m> \\cdot <UT>}"
+    },
+    "gmTriRev": {
+      "result": "gm",
+      "pages": "277",
+      "how": "derived",
+      "legend": ["K", "UDS", "lambdaM"],
+      "tex": "g_m \\approx -K\\,|U_{DS}|\\,(1+\\lambda |U_{DS}|)",
+      "filled": "\\begin{aligned}g_m &\\approx -<K> \\cdot |<UDS>| \\\\ &\\quad \\cdot (1 + <lambdaM> \\cdot |<UDS>|)\\end{aligned}"
+    },
+    "gmSatRev": {
+      "result": "gm",
+      "pages": "278",
+      "legend": ["K", "aRev", "lambdaM", "UDS"],
+      "tex": "\\begin{aligned}g_m &\\approx -K\\,a\\,(1+\\lambda |U_{DS}|) \\\\ &= -\\sqrt{2K|I_K|(1+\\lambda |U_{DS}|)} \\\\ I_K &= I_D+I_{BD}\\end{aligned}",
+      "filled": "\\begin{aligned}g_m &\\approx -<K> \\cdot <aRev> \\\\ &\\quad \\cdot (1 + <lambdaM> \\cdot |<UDS>|)\\end{aligned}"
+    },
+    "gmNearRev": {
+      "result": "gm",
+      "pages": "278, 299",
+      "how": "derived",
+      "digits": 4,
+      "legend": ["K", "aRev", "UDS", "lambdaM", "m", "UT"],
+      "tex": "\\begin{aligned}g_m &= -K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{GD}-U_{th}(U_{BD},U_{SD}) \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}",
+      "filled": "\\begin{aligned}g_m &= -<K> \\\\ &\\quad \\cdot \\bigl[F(<aRev>) \\cdot F'(<aRev>) \\\\ &\\quad - F(<aRev> - |<UDS>|) \\\\ &\\quad \\cdot F'(<aRev> - |<UDS>|)\\bigr] \\\\ &\\quad \\cdot (1 + <lambdaM> \\cdot |<UDS>|) \\\\ F(u) &= 2 \\cdot <m> \\cdot <UT> \\\\ &\\quad \\cdot \\ln\\bigl(1+e^{u/(2 \\cdot <m> \\cdot <UT>)}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/(2 \\cdot <m> \\cdot <UT>)}}\\end{aligned}",
+      "mirrored": {
+        "tex": "\\begin{aligned}g_m &= -K\\bigl[F(a)\\,F'(a)-F(b)\\,F'(b)\\bigr] \\\\ &\\quad \\cdot (1+\\lambda |U_{DS}|) \\\\ a &= U_{th}(U_{BD},U_{SD})-U_{GD} \\\\ b &= a-|U_{DS}| \\\\ F(u) &= 2mU_T\\ln\\bigl(1+e^{u/2mU_T}\\bigr) \\\\ F'(u) &= \\frac{1}{1+e^{-u/2mU_T}}\\end{aligned}"
+      }
+    },
+    "UDSsatRev": {
+      "result": "UDSsat",
+      "pages": "265, 268",
+      "cancels": ["aRev"],
+      "legend": ["aRev"],
+      "tex": "U_{DSsat} = \\max(a,\\,0)",
+      "filled": "U_{DSsat} = \\max(<aRev>,\\,0)"
+    },
+    "UDSsatRevP": {
+      "result": "UDSsat",
+      "pages": "265, 268",
+      "cancels": ["aRev"],
+      "legend": ["aRev"],
+      "tex": "U_{DSsat} = -\\max(a,\\,0)",
+      "filled": "U_{DSsat} = -\\max(<aRev>,\\,0)"
+    }
+  }
+}

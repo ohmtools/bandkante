@@ -1,0 +1,157 @@
+import { describe, expect, test } from "vitest";
+
+import { scaleOf } from "~/lib/scales";
+
+import { reference } from "../../../test/reference";
+import { junction, type JunctionHint } from ".";
+import type { JunctionCase } from "./state";
+import { constantsOf, type Given, settingsOf, solved } from "./testing";
+
+const slider = (given: Given) =>
+  scaleOf("junction", "U", settingsOf(given), constantsOf(given));
+
+const isAllowed = (given: Given) => {
+  const { min, max } = slider(given);
+  const state = solved(given);
+  const { U } = state.settings;
+  return U >= min && U <= max && junction.limits(state).length === 0;
+};
+
+test("every case and hint is reached by a setting that the controls allow", () => {
+  const atBorders = reference<Given, unknown>("junction-cases").cases;
+  const allowed = [{ ND: 3e17, U: -6 }, ...atBorders.map(({ given }) => given)]
+    .filter(isAllowed)
+    .map(solved);
+  const cases: Record<JunctionCase, true> = {
+    vanish: true,
+    thermal: true,
+    zener: true,
+    zenerAvalanche: true,
+    avalanche: true,
+    photodiode: true,
+    solar: true,
+    equilibrium: true,
+    reverse: true,
+    tunnel: true,
+    schottky: true,
+    strong: true,
+    recombination: true,
+    ideal: true,
+  };
+  const hints: Record<JunctionHint, true> = {
+    reverseGen: true,
+    reverseDiff: true,
+    led: true,
+    heat: true,
+    asymmetric: true,
+    capForward: true,
+    capReverse: true,
+    shortRegion: true,
+    longRegion: true,
+    temperature: true,
+  };
+  expect(new Set(allowed.map((state) => state.case))).toEqual(
+    new Set(Object.keys(cases)),
+  );
+  expect(new Set(allowed.flatMap(junction.hintsOnCard))).toEqual(
+    new Set(Object.keys(hints)),
+  );
+});
+
+describe("marks", () => {
+  const BROKEN = ["zener", "zenerAvalanche", "avalanche", "thermal"];
+  const marksOf = (given: Given) =>
+    Object.fromEntries(
+      junction.marks(solved(given)).map(({ name, value }) => [name, value]),
+    );
+
+  test.each<Given>([
+    {},
+    { material: "Ge" },
+    { T: 450 },
+    { Wn: 1e-5 },
+    { NA: 1e19, ND: 1e19 },
+    { ND: 1e17 },
+    { material: "GaAs", ND: 5e17 },
+    { light: 0.6 },
+    { metal: true, ND: 1e17 },
+    { material: "Ge", metal: true, ND: 5e16 },
+    { material: "Ge", ND: 1e16, T: 450 },
+    ...[300, 310].map((T) => ({
+      material: "Ge" as const,
+      metal: true,
+      ND: 1e17,
+      U: -9,
+      T,
+    })),
+  ])("stand where their cases begin: %o", (given) => {
+    const caseAt = (U: number) => solved({ ...given, U }).case;
+    const { max } = slider(given);
+    const { breakdown, ...others } = marksOf(given);
+    if (breakdown !== undefined) {
+      expect(BROKEN).toContain(caseAt(breakdown * (1 + 2e-4)));
+      expect(BROKEN).not.toContain(caseAt(0.99 * breakdown));
+    }
+    for (const [name, U] of Object.entries(others)) {
+      expect(caseAt(U)).toBe(name);
+      expect(caseAt(U - max / 60)).not.toBe(name);
+    }
+  });
+
+  test("some devices have no mark of a kind", () => {
+    expect(marksOf({ T: 450 })).not.toHaveProperty("ideal");
+    expect(marksOf({ NA: 1e19, ND: 1e19 })).not.toHaveProperty("breakdown");
+    expect(marksOf({})).toHaveProperty("ideal");
+    expect(marksOf({ ND: 1e17 })).toHaveProperty("breakdown");
+    // Far from U_BR, but its own current heats it without an end.
+    const hot = { material: "Ge", ND: 1e16, T: 450 } as const;
+    expect(marksOf(hot).breakdown).toBeGreaterThan(-4);
+  });
+
+  test("the breakdown stands still while the voltage moves", () => {
+    const given = { material: "Ge", metal: true, ND: 5e16 } as const;
+    const found = [-9, -4, 0, 0.2].map(
+      (U) => marksOf({ ...given, U }).breakdown,
+    );
+    expect(found[0]).toBeLessThan(0);
+    for (const U of found) expect(U).toBeCloseTo(found[0], 9);
+  });
+});
+
+describe("hints", () => {
+  const every = [false, true].flatMap((metal) =>
+    (["Si", "Ge", "GaAs", "GaN"] as const).flatMap((material) =>
+      [1e14, 1e16, 1e18].flatMap((ND) =>
+        [1e-5, 1e-3, 3e-2].flatMap((Wn) =>
+          [-2, 0, 0.3, 0.6, 1].map((U) => ({ metal, material, ND, Wn, U })),
+        ),
+      ),
+    ),
+  );
+
+  test("name only what is there", () => {
+    for (const given of every) {
+      const state = solved(given);
+      const hints = junction.hints(state);
+      if (given.metal) expect(hints).not.toContain("shortRegion");
+      if (hints.includes("capForward"))
+        expect(state.values.CD).toBeGreaterThan(state.values.Cs!);
+    }
+  });
+});
+
+describe("light from the junction", () => {
+  const colourOf = (given: Given) => solved(given).colour;
+
+  test("has the name of its wavelength", () => {
+    expect(colourOf({ material: "GaAs", U: 1.2 })).toBe("infrared");
+    expect(colourOf({ material: "GaN", U: 3 })).toBe("ultraviolet");
+  });
+
+  test.each<Given>([
+    { material: "GaAs", U: 0 },
+    { material: "Si", U: 0.8 },
+    { material: "Ge", U: 0.4 },
+    { material: "GaAs", U: 0.6, metal: true },
+  ])("none: %o", (given) => expect(colourOf(given)).toBeNull());
+});

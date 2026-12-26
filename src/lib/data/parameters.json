@@ -1,0 +1,779 @@
+{
+  "crystal": {
+    "material": {
+      "control": {
+        "de": "Material",
+        "en": "Material"
+      },
+      "scale": "choice",
+      "choices": ["Si", "Ge", "GaAs", "GaN", "AlN", "SiO2"],
+      "default": "Si"
+    },
+    "ND": {
+      "control": {
+        "de": "Donatoren",
+        "en": "Donors"
+      },
+      "tex": "N_D",
+      "modelUnit": "cm⁻³",
+      "scale": "logWithNone",
+      "min": 10000000000000.0,
+      "max": 1e19,
+      "step": 0.01,
+      "default": 1e16,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "NA": {
+      "control": {
+        "de": "Akzeptoren",
+        "en": "Acceptors"
+      },
+      "tex": "N_A",
+      "modelUnit": "cm⁻³",
+      "scale": "logWithNone",
+      "min": 10000000000000.0,
+      "max": 1e19,
+      "step": 0.01,
+      "default": 0,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "length": {
+      "control": {
+        "de": "Länge des Stabs",
+        "en": "Length of the bar"
+      },
+      "tex": "l",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 0.0001,
+      "max": 0.1,
+      "step": 0.01,
+      "default": 0.03,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "tau0": {
+      "control": {
+        "de": "Lebensdauer",
+        "en": "Lifetime"
+      },
+      "tex": "\\tau_0",
+      "modelUnit": "s",
+      "scale": "log",
+      "min": 1e-8,
+      "max": 0.0001,
+      "step": 0.01,
+      "default": 1e-5,
+      "field": {
+        "unit": "µs",
+        "factor": 1e-6
+      }
+    },
+    "T": {
+      "control": {
+        "de": "Temperatur",
+        "en": "Temperature"
+      },
+      "tex": "T",
+      "modelUnit": "K",
+      "scale": "linear",
+      "min": 50,
+      "max": 800,
+      "step": 0.002,
+      "default": 300,
+      "field": {
+        "unit": "K",
+        "factor": 1
+      },
+      "marks": [
+        {
+          "key": "freezeEnd",
+          "de": "Ende des Ausfrierens",
+          "en": "End of freeze-out"
+        },
+        {
+          "key": "intrinsicStart",
+          "de": "Beginn der Eigenleitung",
+          "en": "Start of intrinsic conduction"
+        }
+      ]
+    },
+    "U": {
+      "control": {
+        "de": "Spannung",
+        "en": "Voltage"
+      },
+      "tex": "U",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": 20,
+        "ka": 2,
+        "b": 20,
+        "kb": 2
+      },
+      "min": -20,
+      "max": 20,
+      "step": 0.005,
+      "default": 0,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      }
+    },
+    "light": {
+      "control": {
+        "de": "Licht",
+        "en": "Light"
+      },
+      "tex": "\\Phi",
+      "modelUnit": "1",
+      "scale": "linear",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "field": {
+        "unit": "%",
+        "factor": 0.01
+      }
+    },
+    "hnu": {
+      "control": {
+        "de": "Photonenenergie",
+        "en": "Photon energy"
+      },
+      "tex": "h\\nu",
+      "modelUnit": "eV",
+      "scale": "linear",
+      "min": 0.5,
+      "max": 3.5,
+      "step": 0.01,
+      "default": 1.5,
+      "field": {
+        "unit": "eV",
+        "factor": 1
+      }
+    },
+    "lamp": {
+      "control": {
+        "de": "Ort der Lampe",
+        "en": "Lamp position"
+      },
+      "scale": "linear",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "note": "a share of the length; no slider and no field"
+    }
+  },
+  "junction": {
+    "material": {
+      "control": {
+        "de": "Material",
+        "en": "Material"
+      },
+      "scale": "choice",
+      "choices": ["Si", "Ge", "GaAs", "GaN"],
+      "default": "Si"
+    },
+    "NA": {
+      "control": {
+        "de": "p-Gebiet",
+        "en": "p region"
+      },
+      "tex": "N_A",
+      "modelUnit": "cm⁻³",
+      "scale": "log",
+      "min": 100000000000000.0,
+      "max": 1e19,
+      "step": 0.01,
+      "default": 1e18,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "ND": {
+      "control": {
+        "de": "n-Gebiet",
+        "en": "n region"
+      },
+      "tex": "N_D",
+      "modelUnit": "cm⁻³",
+      "scale": "log",
+      "min": 100000000000000.0,
+      "max": 1e19,
+      "step": 0.01,
+      "default": 450000000000000.0,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "Wp": {
+      "control": {
+        "de": "Weite des p-Gebiets",
+        "en": "Width of the p region"
+      },
+      "tex": "W_p",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 1e-5,
+      "max": 0.03,
+      "step": 0.01,
+      "default": 0.03,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "Wn": {
+      "control": {
+        "de": "Weite des n-Gebiets",
+        "en": "Width of the n region"
+      },
+      "tex": "W_n",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 1e-5,
+      "max": 0.03,
+      "step": 0.01,
+      "default": 0.03,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "tau0": {
+      "control": {
+        "de": "Lebensdauer",
+        "en": "Lifetime"
+      },
+      "tex": "\\tau_0",
+      "modelUnit": "s",
+      "scale": "log",
+      "min": 1e-8,
+      "max": 0.0001,
+      "step": 0.01,
+      "default": 1e-5,
+      "field": {
+        "unit": "µs",
+        "factor": 1e-6
+      }
+    },
+    "metal": {
+      "control": {
+        "de": "p-Gebiet oder Metall",
+        "en": "p region or metal"
+      },
+      "scale": "choice",
+      "choices": {
+        "0": "p region",
+        "1": "metal"
+      },
+      "default": "0"
+    },
+    "T": {
+      "control": {
+        "de": "Temperatur",
+        "en": "Temperature"
+      },
+      "tex": "T",
+      "modelUnit": "K",
+      "scale": "linear",
+      "min": 250,
+      "max": 450,
+      "step": 0.005,
+      "default": 300,
+      "field": {
+        "unit": "K",
+        "factor": 1
+      }
+    },
+    "U": {
+      "control": {
+        "de": "Spannung",
+        "en": "Voltage"
+      },
+      "tex": "U",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": "Umax",
+        "ka": 1,
+        "b": 16,
+        "kb": 2
+      },
+      "min": -16,
+      "max": "Umax",
+      "step": 0.005,
+      "default": 0,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      },
+      "marks": [
+        {
+          "key": "breakdown",
+          "de": "Durchbruchspannung",
+          "en": "Breakdown voltage"
+        },
+        {
+          "key": "ideal",
+          "de": "Beginn der idealen Steigung",
+          "en": "Start of the ideal slope"
+        },
+        {
+          "key": "strong",
+          "de": "Beginn der starken Injektion",
+          "en": "Start of high-level injection"
+        }
+      ]
+    },
+    "light": {
+      "control": {
+        "de": "Licht",
+        "en": "Light"
+      },
+      "tex": "\\Phi",
+      "modelUnit": "1",
+      "scale": "linear",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "field": {
+        "unit": "%",
+        "factor": 0.01
+      }
+    },
+    "hnu": {
+      "control": {
+        "de": "Photonenenergie",
+        "en": "Photon energy"
+      },
+      "tex": "h\\nu",
+      "modelUnit": "eV",
+      "scale": "linear",
+      "min": 0.5,
+      "max": 3.5,
+      "step": 0.01,
+      "default": 1.5,
+      "field": {
+        "unit": "eV",
+        "factor": 1
+      }
+    },
+    "lamp": {
+      "control": {
+        "de": "Ort der Lampe",
+        "en": "Lamp position"
+      },
+      "scale": "linear",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "note": "a share of the length; no slider and no field"
+    }
+  },
+  "bipolar": {
+    "type": {
+      "control": {
+        "de": "Typ",
+        "en": "Type"
+      },
+      "scale": "choice",
+      "choices": ["npn", "pnp"],
+      "default": "npn"
+    },
+    "NE": {
+      "control": {
+        "de": "Emitter",
+        "en": "Emitter"
+      },
+      "tex": "N_E",
+      "modelUnit": "cm⁻³",
+      "scale": "log",
+      "min": 1e17,
+      "max": 1e20,
+      "step": 0.01,
+      "default": 1e19,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "WE": {
+      "control": {
+        "de": "Weite des Emitters",
+        "en": "Emitter width"
+      },
+      "tex": "W_E",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 1e-5,
+      "max": 0.03,
+      "step": 0.01,
+      "default": 0.0001,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "NB": {
+      "control": {
+        "de": "Basis",
+        "en": "Base"
+      },
+      "tex": "N_B",
+      "modelUnit": "cm⁻³",
+      "scale": "log",
+      "min": 1000000000000000.0,
+      "max": 1e18,
+      "step": 0.01,
+      "default": 1e17,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "WB": {
+      "control": {
+        "de": "Weite der Basis",
+        "en": "Base width"
+      },
+      "tex": "W_B",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 5e-6,
+      "max": 0.002,
+      "step": 0.01,
+      "default": 0.0001,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "NC": {
+      "control": {
+        "de": "Kollektor",
+        "en": "Collector"
+      },
+      "tex": "N_C",
+      "modelUnit": "cm⁻³",
+      "scale": "log",
+      "min": 100000000000000.0,
+      "max": 1e18,
+      "step": 0.01,
+      "default": 3000000000000000.0,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "WC": {
+      "control": {
+        "de": "Weite des Kollektors",
+        "en": "Collector width"
+      },
+      "tex": "W_C",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 1e-5,
+      "max": 0.03,
+      "step": 0.01,
+      "default": 0.001,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "tau0": {
+      "control": {
+        "de": "Lebensdauer",
+        "en": "Lifetime"
+      },
+      "tex": "\\tau_0",
+      "modelUnit": "s",
+      "scale": "log",
+      "min": 1e-8,
+      "max": 0.0001,
+      "step": 0.01,
+      "default": 1e-6,
+      "field": {
+        "unit": "µs",
+        "factor": 1e-6
+      }
+    },
+    "T": {
+      "control": {
+        "de": "Temperatur",
+        "en": "Temperature"
+      },
+      "tex": "T",
+      "modelUnit": "K",
+      "scale": "linear",
+      "min": 250,
+      "max": 450,
+      "step": 0.005,
+      "default": 300,
+      "field": {
+        "unit": "K",
+        "factor": 1
+      }
+    },
+    "UBE": {
+      "control": {
+        "de": "Basis–Emitter",
+        "en": "Base–emitter"
+      },
+      "tex": "U_{BE}",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": 0.9,
+        "ka": 1,
+        "b": 5,
+        "kb": 2
+      },
+      "min": -5,
+      "max": 0.9,
+      "step": 0.005,
+      "default": 0.65,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      }
+    },
+    "UCE": {
+      "control": {
+        "de": "Kollektor–Emitter",
+        "en": "Collector–emitter"
+      },
+      "tex": "U_{CE}",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": 10,
+        "ka": 2,
+        "b": 2,
+        "kb": 2
+      },
+      "min": -2,
+      "max": 10,
+      "step": 0.005,
+      "default": 5,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      },
+      "marks": [
+        {
+          "key": "satBorder",
+          "de": "Grenze zur Sättigung (U_BC = 0)",
+          "en": "Edge of saturation (U_BC = 0)"
+        }
+      ]
+    }
+  },
+  "mosfet": {
+    "type": {
+      "control": {
+        "de": "Typ",
+        "en": "Type"
+      },
+      "scale": "choice",
+      "choices": ["nfet", "pfet"],
+      "default": "nfet"
+    },
+    "NA": {
+      "control": {
+        "de": "Substrat",
+        "en": "Substrate"
+      },
+      "tex": "N_A",
+      "texMirrored": "N_D",
+      "modelUnit": "cm⁻³",
+      "scale": "log",
+      "min": 1000000000000000.0,
+      "max": 1e18,
+      "step": 0.01,
+      "default": 1e17,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "NK": {
+      "control": {
+        "de": "Kanaldotierung",
+        "en": "Channel doping"
+      },
+      "tex": "N_K",
+      "modelUnit": "cm⁻³",
+      "scale": "logWithNone",
+      "min": 1000000000000000.0,
+      "max": 1e18,
+      "step": 0.01,
+      "default": 0,
+      "field": {
+        "unit": "cm⁻³",
+        "factor": 1
+      }
+    },
+    "dox": {
+      "control": {
+        "de": "Oxid",
+        "en": "Oxide"
+      },
+      "tex": "d_{ox}",
+      "modelUnit": "cm",
+      "scale": "linear",
+      "min": 2e-7,
+      "max": 2e-6,
+      "step": 0.01,
+      "default": 2.6e-7,
+      "field": {
+        "unit": "nm",
+        "factor": 1e-7
+      }
+    },
+    "L": {
+      "control": {
+        "de": "Kanallänge",
+        "en": "Channel length"
+      },
+      "tex": "L",
+      "modelUnit": "cm",
+      "scale": "log",
+      "min": 5e-6,
+      "max": 0.001,
+      "step": 0.01,
+      "default": 0.001,
+      "field": {
+        "unit": "µm",
+        "factor": 0.0001
+      }
+    },
+    "T": {
+      "control": {
+        "de": "Temperatur",
+        "en": "Temperature"
+      },
+      "tex": "T",
+      "modelUnit": "K",
+      "scale": "linear",
+      "min": 250,
+      "max": 450,
+      "step": 0.005,
+      "default": 300,
+      "field": {
+        "unit": "K",
+        "factor": 1
+      }
+    },
+    "UGS": {
+      "control": {
+        "de": "Gate",
+        "en": "Gate"
+      },
+      "tex": "U_{GS}",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": 3,
+        "ka": 1,
+        "b": 3,
+        "kb": 1
+      },
+      "min": -3,
+      "max": 3,
+      "step": 0.005,
+      "default": 1,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      },
+      "marks": [
+        {
+          "key": "threshold",
+          "de": "Schwellspannung",
+          "en": "Threshold voltage"
+        }
+      ]
+    },
+    "UDS": {
+      "control": {
+        "de": "Drain–Source",
+        "en": "Drain–source"
+      },
+      "tex": "U_{DS}",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": 5,
+        "ka": 2,
+        "b": 1,
+        "kb": 2
+      },
+      "min": -1,
+      "max": 5,
+      "step": 0.005,
+      "default": 1,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      },
+      "marks": [
+        {
+          "key": "pinch",
+          "de": "Abschnürung (U_DSsat)",
+          "en": "Pinch-off (U_DSsat)"
+        }
+      ]
+    },
+    "UBS": {
+      "control": {
+        "de": "Substrat–Source",
+        "en": "Bulk–source"
+      },
+      "tex": "U_{BS}",
+      "modelUnit": "V",
+      "scale": "power",
+      "power": {
+        "a": 0.5,
+        "ka": 1,
+        "b": 3,
+        "kb": 2
+      },
+      "min": -3,
+      "max": 0.5,
+      "step": 0.005,
+      "default": 0,
+      "field": {
+        "unit": "V",
+        "factor": 1
+      }
+    },
+    "cut": {
+      "control": {
+        "de": "Ort des Schnitts",
+        "en": "Cut position"
+      },
+      "scale": "linear",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "note": "a share of the length; no slider and no field"
+    }
+  }
+}

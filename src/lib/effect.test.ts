@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULTS } from "~/lib/constants";
+import { INITIAL } from "~/lib/parameters";
+import type { SettingsOf } from "~/lib/settings";
+import { EFFECTS } from "~/lib/texts/effects";
+import { begun, type Run } from "~/lib/time";
+
+import { effectOf } from "./effect";
+
+type Given = Partial<SettingsOf["junction"]>;
+
+const HOW = { simulation: "junction", lessMotion: false } as const;
+const at = (given: Given) =>
+  begun(undefined, { ...INITIAL.junction, ...given }, DEFAULTS, HOW);
+const changed = (run: Run, given: Given) =>
+  begun(
+    run,
+    { ...(run.change.end.settings as SettingsOf["junction"]), ...given },
+    DEFAULTS,
+    HOW,
+  );
+const after = (run: Run, taus: number): Run => ({
+  ...run,
+  t: taus * run.change.tau,
+});
+
+describe("the effect", () => {
+  it("is the stored charge from the switching into reverse to the end of the process", () => {
+    const run = changed(at({ U: 0.6 }), { U: -5 });
+    expect(EFFECTS.junction).toHaveProperty("storage");
+    for (const taus of [0, 1e-3, 1, 5])
+      expect(effectOf(after(run, taus))).toBe("storage");
+    expect(effectOf({ ...run, t: run.change.duration })).toBe("reverse");
+    expect(effectOf({ ...run, t: Infinity })).toBe("reverse");
+  });
+
+  it("is the case of the settings in the other simulations", () => {
+    for (const simulation of ["crystal", "bipolar", "mosfet"] as const) {
+      const run = begun(undefined, INITIAL[simulation], DEFAULTS, {
+        simulation,
+        lessMotion: false,
+      });
+      expect(effectOf(run)).toBe(run.change.end.case);
+    }
+  });
+});

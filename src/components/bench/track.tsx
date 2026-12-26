@@ -1,168 +1,180 @@
-import { useRef, type PointerEvent } from 'react'
+import { sourceOf } from "@ui-sdk/core";
+import { For } from "solid-js";
 
-import { holds } from '@/lib/drag'
-import { useSliderKeys } from '@/components/bench/slider-keys'
-import { Sub } from '@/components/sub'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { plainSub } from '@/lib/format'
-import { toast } from '@/lib/ohmtools/toast'
-import { cn } from '@/lib/utils'
+import { IconButton } from "~/components/ohmtools/icon-button";
+import { centeredToast } from "~/lib/ohmtools/toasts";
+import { withoutSubscripts } from "~/lib/subscripts";
+import { text } from "~/state/language";
 
-// `label` says what the button does, `name` only what begins there, for the toast.
-export type Mark = { pos: number; name: string; label: string; onSelect: () => void }
+import { followPointer, placeOn } from "./dragging";
+import { createSlider, type Slider } from "./slider";
 
-const HALF_THUMB = 8
+export interface TrackMark {
+  name: string;
+  value: number;
+}
 
-export function Track({
-  pos,
-  onChange,
-  zero = 0,
-  marks = [],
-  vertical = false,
-  label,
-  valueText,
-  step = 0.01,
-  disabled = false,
-  className,
-  onCommit,
-  noneBelow,
-  onlySteps = false,
-}: {
-  pos: number
-  onChange: (pos: number) => void
-  zero?: number
-  marks?: Mark[]
-  vertical?: boolean
-  label: string
-  valueText: string
-  step?: number
-  disabled?: boolean
-  className?: string
-  onCommit?: () => void
-  noneBelow?: number
-  /** `onChange` rounds to the steps: a value between them is not one to come back to */
-  onlySteps?: boolean
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  // The pointer that drags: a second finger or the palm on the track does not count.
-  const dragging = useRef<number | null>(null)
-  // A finger opens no tooltip, so the name of a mark comes as a toast. Noted when it touches down, as
-  // older Safaris do not name the pointer of a click.
-  const touched = useRef(false)
-  const fromEvent = (e: PointerEvent) => {
-    const el = ref.current
-    if (!el) return pos
-    const r = el.getBoundingClientRect()
-    const p = vertical ? 1 - (e.clientY - r.top - HALF_THUMB) / (r.height - 2 * HALF_THUMB) : (e.clientX - r.left - HALF_THUMB) / (r.width - 2 * HALF_THUMB)
-    return Math.min(1, Math.max(0, p))
-  }
-  const down = (e: PointerEvent) => {
-    if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
-    if (holds(e, dragging.current)) return
-    dragging.current = e.pointerId
-    e.currentTarget.setPointerCapture(e.pointerId)
-    onChange(fromEvent(e))
-  }
-  const move = (e: PointerEvent) => {
-    if (dragging.current === e.pointerId && holds(e, e.pointerId)) onChange(fromEvent(e))
-  }
-  const up = (e: PointerEvent) => {
-    if (dragging.current !== e.pointerId) return
-    dragging.current = null
-    onCommit?.()
-  }
-  const key = useSliderKeys({
-    pos,
-    step,
-    noneBelow,
-    onlySteps,
-    onKey: (p) => {
-      onChange(p)
-      onCommit?.()
+const percent = (share: number) => `${100 * share}%`;
+
+/** A slider, and beside it the places on its track where something begins */
+export function Track(
+  props: Slider & {
+    name: string;
+    /** Where the filling begins, 0 to 1 */
+    filledFrom?: number;
+    isVertical?: boolean;
+    marks?: readonly TrackMark[];
+  },
+) {
+  const slider = createSlider(props);
+  const { place } = slider;
+  let box!: DOMRect;
+  const follow = (event: PointerEvent) =>
+    slider.moveTo(
+      props.isVertical
+        ? placeOn(box.bottom - event.clientY, box.height)
+        : placeOn(event.clientX - box.left, box.width),
+    );
+  const press = followPointer({
+    onPress(event) {
+      // Asked for at every move it would lay out the page twice a frame.
+      box = event.currentTarget.getBoundingClientRect();
+      follow(event);
     },
-  })
-  const a = Math.min(zero, pos)
-  const b = Math.max(zero, pos)
-  const pct = (p: number) => `calc(${HALF_THUMB}px + (100% - ${2 * HALF_THUMB}px) * ${p})`
-  // Marks beside the slider, not in it: a button nested in role="slider" would also move it by arrow key.
-  // Horizontal ones lie between value field and thumb, and for a finger reach further only sideways.
+    onMove: follow,
+  });
+  const filled = () => {
+    const from = props.filledFrom ?? 0;
+    const [start, end] = [
+      percent(Math.min(from, place())),
+      percent(1 - Math.max(from, place())),
+    ];
+    return props.isVertical
+      ? { bottom: start, top: end }
+      : { left: start, right: end };
+  };
+  const at = (place: number) => ({
+    [props.isVertical ? "bottom" : "left"]: percent(place),
+  });
+  /** Share of the track up to the next mark, which a mark does not cover */
+  const roomOf = (mark: TrackMark) => {
+    const [here, ...others] = [mark, ...(props.marks ?? [])]
+      .filter((one, i) => i === 0 || one.name !== mark.name)
+      .map(({ value }) => props.scale.shareOf(value));
+    return Math.min(1, ...others.map((other) => Math.abs(other - here)));
+  };
+
   return (
-    <div className={cn('relative', vertical ? 'h-full w-7' : 'h-7 w-full', disabled && 'pointer-events-none opacity-50', className)}>
+    <div
+      data-track=""
+      class={[
+        "relative contain-size contain-layout",
+        props.isVertical ? "h-full w-7" : "h-7 w-full",
+      ]}
+    >
       <div
-        ref={ref}
-        role="slider"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(pos * 100)}
-        aria-valuetext={valueText}
-        aria-orientation={vertical ? 'vertical' : 'horizontal'}
-        aria-disabled={disabled || undefined}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onLostPointerCapture={up}
-        onKeyDown={key}
-        className={cn('group/track absolute inset-0 touch-none select-none outline-none', vertical ? 'cursor-ns-resize' : 'cursor-ew-resize')}
+        {...slider.attributes}
+        {...press}
+        aria-label={props.name}
+        aria-orientation={props.isVertical ? "vertical" : "horizontal"}
+        class={[
+          "group absolute inset-0 touch-none outline-offset-2 outline-[CanvasText] select-none forced-colors:focus-visible:outline-2 not-forced-colors:outline-none",
+          props.isVertical ? "cursor-ns-resize" : "cursor-ew-resize",
+        ]}
       >
         <div
-          className={cn('absolute rounded-full bg-muted ring-1 ring-border/70 forced-colors:border', vertical ? 'inset-y-2 left-1/2 w-1.5 -translate-x-1/2' : 'inset-x-2 top-1/2 h-1.5 -translate-y-1/2')}
-        />
-        <div
-          className={cn('absolute rounded-full bg-foreground forced-colors:bg-[CanvasText]', vertical ? 'left-1/2 w-1.5 -translate-x-1/2' : 'top-1/2 h-1.5 -translate-y-1/2')}
-          style={vertical ? { bottom: pct(a), top: `calc(100% - ${pct(b)})` } : { left: pct(a), right: `calc(100% - ${pct(b)})` }}
-        />
-        <div
-          aria-hidden
-          className={cn(
-            'absolute size-4 rounded-full border border-foreground bg-white shadow-sm transition-shadow group-focus-visible/track:ring-3 group-focus-visible/track:ring-ring/50',
-            // The ring is a shadow, and forced colours take shadows away.
-            'forced-colors:group-focus-visible/track:outline-2 forced-colors:group-focus-visible/track:outline-offset-2',
-            vertical ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-x-1/2 -translate-y-1/2',
-          )}
-          style={vertical ? { bottom: pct(pos) } : { left: pct(pos) }}
-        />
+          class={[
+            "pointer-events-none absolute rounded-full bg-muted ring-1 ring-border/70 forced-colors:border",
+            props.isVertical
+              ? "inset-x-[11px] inset-y-2"
+              : "inset-x-2 inset-y-[11px]",
+          ]}
+        >
+          <div
+            class={[
+              "absolute rounded-full bg-foreground forced-colors:bg-[CanvasText]",
+              props.isVertical ? "inset-x-0" : "inset-y-0",
+            ]}
+            style={filled()}
+          />
+          <div
+            class={[
+              "absolute size-4 rounded-full border border-foreground bg-white shadow-sm ring-ring/50 group-focus-visible:ring-3",
+              props.isVertical
+                ? "left-1/2 -translate-x-1/2 translate-y-1/2"
+                : "top-1/2 -translate-1/2",
+            ]}
+            style={at(place())}
+          />
+        </div>
       </div>
-      {marks.map((m, i) => (
-        <Tooltip key={i}>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                // Part of the slider: an open formula stays open (Computed).
-                data-mark
-                aria-label={plainSub(m.label)}
-                onPointerDown={(e) => {
-                  e.stopPropagation()
-                  touched.current = e.pointerType === 'touch'
-                }}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  m.onSelect()
-                  if (touched.current) {
-                    // In the other half of the screen: at the bottom right it would cover U_CE and U_DS.
-                    const r = e.currentTarget.getBoundingClientRect()
-                    const low = r.top + r.bottom > window.innerHeight
-                    toast(<Sub text={m.name} />, { id: 'mark', position: low ? 'top-center' : 'bottom-center', style: { marginTop: 'env(safe-area-inset-top)' } })
-                  }
-                  touched.current = false
-                }}
-                className={cn(
-                  'absolute z-10 flex items-center justify-center pointer-coarse:after:absolute',
-                  vertical ? 'left-0 h-3 w-3 translate-y-1/2 pointer-coarse:after:-inset-y-2 pointer-coarse:after:right-0 pointer-coarse:after:-left-2' : 'top-0 h-[7px] w-3 -translate-x-1/2 pointer-coarse:after:-inset-x-2 pointer-coarse:after:inset-y-0',
-                )}
-                style={vertical ? { bottom: pct(m.pos) } : { left: pct(m.pos) }}
+      {/* A button within a slider would not be announced. */}
+      <div
+        class={[
+          "pointer-events-none absolute",
+          props.isVertical ? "inset-y-2 left-0" : "inset-x-2 top-0",
+        ]}
+      >
+        <For each={props.marks ?? []} keyed={(mark) => mark.name}>
+          {(mark) => (
+            <span
+              class={[
+                "absolute flex",
+                props.isVertical
+                  ? "max-h-(--room) translate-y-1/2"
+                  : "max-w-(--room) -translate-x-1/2",
+              ]}
+              style={{
+                ...at(props.scale.shareOf(mark().value)),
+                "--room": percent(roomOf(mark())),
+              }}
+            >
+              <Mark
+                name={withoutSubscripts(mark().name)}
+                isVertical={props.isVertical ?? false}
+                onPress={() => props.onChange(mark().value)}
               />
-            }
-          >
-            <span aria-hidden className={cn('block rounded-[1px] bg-foreground forced-colors:bg-[CanvasText]', vertical ? 'h-0.5 w-[7px]' : 'h-[7px] w-0.5')} />
-          </TooltipTrigger>
-          {/* While appearing it slides over the mark and would take a quick click. */}
-          <TooltipContent className="pointer-events-none"><Sub text={m.label} /></TooltipContent>
-        </Tooltip>
-      ))}
+            </span>
+          )}
+        </For>
+      </div>
     </div>
-  )
+  );
+}
+
+const Mark = (props: {
+  name: string;
+  isVertical: boolean;
+  onPress: () => void;
+}) => (
+  <IconButton
+    name={text("markGoTo", { name: props.name })}
+    variant="ghost"
+    class={[
+      "pointer-events-auto cursor-pointer rounded-xs border-0 hover:bg-transparent dark:hover:bg-transparent",
+      props.isVertical
+        ? "h-3 min-h-0 w-3 shrink justify-start pointer-coarse:h-7"
+        : "h-[7px] w-3 min-w-0 shrink pointer-coarse:w-7",
+    ].join(" ")}
+    onClick={(event) => {
+      props.onPress();
+      if (sourceOf() === "touch") tell(props.name, event);
+    }}
+  >
+    <span
+      class={[
+        "rounded-[1px] bg-foreground forced-colors:bg-[CanvasText]",
+        props.isVertical ? "h-0.5 w-[7px]" : "h-[7px] w-0.5",
+      ]}
+    />
+  </IconButton>
+);
+
+/** A finger opens no tooltip: the name stands in the half of the screen where the mark is not. */
+function tell(name: string, event: MouseEvent) {
+  const { top, bottom } = centeredToast;
+  const [here, elsewhere] =
+    event.clientY > innerHeight / 2 ? [top, bottom] : [bottom, top];
+  elsewhere.dismiss("mark");
+  here(name, { id: "mark" });
 }

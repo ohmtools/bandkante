@@ -1,0 +1,138 @@
+/* ohmtools/design: colors.css (copied by `ohmtools-design add`, do not edit) */
+/* The colours of every OhmTools project, under shadcn's names and a few of our own.
+   The themes for React and Solid build on them. */
+
+:root {
+  /* Grounds and the text on them */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #fafafa;
+  --card-foreground: #0a0a0a;
+  --popover: #fafafa;
+  --popover-foreground: #0a0a0a;
+
+  /* `primary` is an app's main action, `accent` what is highlighted or pressed,
+     `muted-foreground` secondary text, but not on `secondary` */
+  --primary: #0a0a0a;
+  --primary-foreground: #fafafa;
+  --secondary: #e5e5e5;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #6a6a6a;
+  --accent: #ebebeb;
+  --accent-foreground: #0a0a0a;
+
+  /* Lines */
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #a3a3a3;
+
+  /* The brand's red, for fills, lines and dots */
+  --accent-red: #dc2626;
+  --accent-red-foreground: #ffffff;
+
+  /* Red text, for errors and what destroys something. Amber text, for warnings */
+  --destructive: #dc2626;
+  --warning: #b45309;
+
+  /* An area set apart. Lines in a grid or chart and their labels */
+  --surface: #fafafa;
+  --grid: #f0f0f0;
+  --hour: #737373;
+
+  /* What is told apart by colour, in this order: a fill and its border.
+     Then the second and third line of text on it */
+  --kind-su: #f5f5f5;
+  --kind-su-border: #d4d4d4;
+  --kind-ue: #eff6ff;
+  --kind-ue-border: #3b82f6;
+  --kind-pr: #ffedd5;
+  --kind-pr-border: #ea580c;
+  --kind-tu: #f0fdfa;
+  --kind-tu-border: #14b8a6;
+  --kind-s: #f5f3ff;
+  --kind-s-border: #8b5cf6;
+  --kind-wf: #f7fee7;
+  --kind-wf-border: #65a30d;
+  --block-kind: #404040;
+  --block-room: #525252;
+
+  /* Red in five steps, for charts */
+  --chart-1: oklch(0.808 0.114 19.571);
+  --chart-2: oklch(0.637 0.237 25.331);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.505 0.213 27.518);
+  --chart-5: oklch(0.444 0.177 26.899);
+
+  /* shadcn's sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #0a0a0a;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #a3a3a3;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #fafafa;
+  --card: #0a0a0a;
+  --card-foreground: #fafafa;
+  --popover: #262626;
+  --popover-foreground: #fafafa;
+
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #fafafa;
+  --muted: #111111;
+  --muted-foreground: #a3a3a3;
+  --accent: #1f1f1f;
+  --accent-foreground: #fafafa;
+
+  --border: #1f1f1f;
+  --input: #262626;
+  --ring: #525252;
+
+  --accent-red: #dc2626;
+  --accent-red-foreground: #ffffff;
+
+  --destructive: #ef4444;
+  --warning: #fbbf24;
+
+  --surface: #0a0a0a;
+  --grid: #141414;
+  --hour: #8a8a8a;
+
+  --kind-su: #111111;
+  --kind-su-border: #2e2e2e;
+  --kind-ue: #0d1f3c;
+  --kind-ue-border: #2563eb;
+  --kind-pr: #4a1a04;
+  --kind-pr-border: #f97316;
+  --kind-tu: #062b2a;
+  --kind-tu-border: #0d9488;
+  --kind-s: #25104d;
+  --kind-s-border: #7c3aed;
+  --kind-wf: #1a2e05;
+  --kind-wf-border: #84cc16;
+  --block-kind: #d4d4d4;
+  --block-room: #a3a3a3;
+
+  --chart-1: oklch(0.808 0.114 19.571);
+  --chart-2: oklch(0.637 0.237 25.331);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.505 0.213 27.518);
+  --chart-5: oklch(0.444 0.177 26.899);
+
+  --sidebar: #000000;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1f1f1f;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #1f1f1f;
+  --sidebar-ring: #525252;
+}

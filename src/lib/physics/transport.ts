@@ -1,0 +1,36 @@
+import type { Constants } from "~/lib/constants";
+
+/** What decides how one kind of carriers moves at one temperature */
+export interface Carrier {
+  muMax: number;
+  muMin: number;
+  Nref: number;
+  alpha: number;
+  /** How much stronger than at 300 K the lattice and the impurities scatter */
+  lattice: number;
+  impurities: number;
+  vsat: number;
+  b: number;
+}
+
+/** cm²/(V·s), N: all impurities */
+export function mobility(carrier: Carrier, N: number): number {
+  const { muMax, muMin, Nref, alpha, lattice, impurities } = carrier;
+  if (muMax === 0) return 0;
+  const at300K = muMin + (muMax - muMin) / (1 + (N / Nref) ** alpha);
+  const byImpurities = Math.max(0, 1 / at300K - 1 / muMax);
+  return 1 / (lattice / muMax + byImpurities * impurities);
+}
+
+/** cm/s, with the sign of E; `mu` is the mobility in a small field */
+export function velocity({ vsat, b }: Carrier, mu: number, E: number): number {
+  const straight = mu * E;
+  if (straight === 0) return 0;
+  return straight / (1 + (Math.abs(straight) / vsat) ** b) ** (1 / b);
+}
+
+/** N: all impurities */
+export const lifetime = (tau0: number, N: number, { Ntau }: Constants) =>
+  tau0 / (1 + N / Ntau);
+
+export const diffusionLength = (D: number, tau: number) => Math.sqrt(D * tau);

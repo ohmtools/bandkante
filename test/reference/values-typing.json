@@ -1,0 +1,881 @@
+{
+  "about": "What typed text means (values.md, \"Typing\"). With `unit`: the number in a field with that unit, null if unreadable, and the unit that stands beside it. With `parameter`: the value it sets, as in the link (npn, nFET), exactly, or the message.",
+  "cases": [
+    {
+      "name": "\"4,5\"",
+      "given": { "text": "4,5", "unit": "" },
+      "expected": { "value": 4.5, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4.5\"",
+      "given": { "text": "4.5", "unit": "" },
+      "expected": { "value": 4.5, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\".5\"",
+      "given": { "text": ".5", "unit": "" },
+      "expected": { "value": 0.5, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\",5\"",
+      "given": { "text": ",5", "unit": "" },
+      "expected": { "value": 0.5, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5,\"",
+      "given": { "text": "5,", "unit": "" },
+      "expected": { "value": 5, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"+3\"",
+      "given": { "text": "+3", "unit": "" },
+      "expected": { "value": 3, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"−0,3\"",
+      "given": { "text": "−0,3", "unit": "" },
+      "expected": { "value": -0.3, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"–0,3\"",
+      "given": { "text": "–0,3", "unit": "" },
+      "expected": { "value": -0.3, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"-0,3\"",
+      "given": { "text": "-0,3", "unit": "" },
+      "expected": { "value": -0.3, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"50 000\"",
+      "given": { "text": "50 000", "unit": "" },
+      "expected": { "value": 5e4, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"50 000\"",
+      "given": { "text": "50 000", "unit": "" },
+      "expected": { "value": 5e4, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5e14\"",
+      "given": { "text": "4,5e14", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5E14\"",
+      "given": { "text": "4,5E14", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1e-3\"",
+      "given": { "text": "1e-3", "unit": "" },
+      "expected": { "value": 0.001, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1e+3\"",
+      "given": { "text": "1e+3", "unit": "" },
+      "expected": { "value": 1000, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5·10^14\"",
+      "given": { "text": "4,5·10^14", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5 * 10^14\"",
+      "given": { "text": "4,5 * 10^14", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5×10¹⁴\"",
+      "given": { "text": "4,5×10¹⁴", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5x10^14\"",
+      "given": { "text": "4,5x10^14", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"10^-3\"",
+      "given": { "text": "10^-3", "unit": "" },
+      "expected": { "value": 0.001, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"−10^3\"",
+      "given": { "text": "−10^3", "unit": "" },
+      "expected": { "value": -1000, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"10^(−3)\"",
+      "given": { "text": "10^(−3)", "unit": "" },
+      "expected": { "value": 0.001, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"10^{-3}\"",
+      "given": { "text": "10^{-3}", "unit": "" },
+      "expected": { "value": 0.001, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"10⁻³\"",
+      "given": { "text": "10⁻³", "unit": "" },
+      "expected": { "value": 0.001, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2·10**3\"",
+      "given": { "text": "2·10**3", "unit": "" },
+      "expected": { "value": 2000, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1014\"",
+      "given": { "text": "1014", "unit": "" },
+      "expected": { "value": 1014, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"300m\"",
+      "given": { "text": "300m", "unit": "" },
+      "expected": { "value": 0.3, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2,5k\"",
+      "given": { "text": "2,5k", "unit": "" },
+      "expected": { "value": 2500, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5u\"",
+      "given": { "text": "5u", "unit": "" },
+      "expected": { "value": 0.000005, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5µ\"",
+      "given": { "text": "5µ", "unit": "" },
+      "expected": { "value": 0.000005, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5 μ\"",
+      "given": { "text": "5 μ", "unit": "" },
+      "expected": { "value": 0.000005, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"450T\"",
+      "given": { "text": "450T", "unit": "" },
+      "expected": { "value": 4.5e14, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1e3k\"",
+      "given": { "text": "1e3k", "unit": "" },
+      "expected": { "value": 1e6, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"-2M\"",
+      "given": { "text": "-2M", "unit": "" },
+      "expected": { "value": -2e6, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"3P\"",
+      "given": { "text": "3P", "unit": "" },
+      "expected": { "value": 3e15, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2a\"",
+      "given": { "text": "2a", "unit": "" },
+      "expected": { "value": 2e-18, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"7f\"",
+      "given": { "text": "7f", "unit": "" },
+      "expected": { "value": 7e-15, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1G\"",
+      "given": { "text": "1G", "unit": "" },
+      "expected": { "value": 1e9, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1,2·10^3k\"",
+      "given": { "text": "1,2·10^3k", "unit": "" },
+      "expected": { "value": 1.2e6, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"\"",
+      "given": { "text": "", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\" \"",
+      "given": { "text": " ", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"abc\"",
+      "given": { "text": "abc", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1,2,3\"",
+      "given": { "text": "1,2,3", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1.234,5\"",
+      "given": { "text": "1.234,5", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"e14\"",
+      "given": { "text": "e14", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5e\"",
+      "given": { "text": "4,5e", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5x\"",
+      "given": { "text": "5x", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"k\"",
+      "given": { "text": "k", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5c\"",
+      "given": { "text": "5c", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"m5\"",
+      "given": { "text": "m5", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5mm\"",
+      "given": { "text": "5mm", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5kk\"",
+      "given": { "text": "5kk", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5K\"",
+      "given": { "text": "5K", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"∞\"",
+      "given": { "text": "∞", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1e999\"",
+      "given": { "text": "1e999", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"0x10\"",
+      "given": { "text": "0x10", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"--5\"",
+      "given": { "text": "--5", "unit": "" },
+      "expected": { "value": null, "unitBeside": "" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"300m\" in V",
+      "given": { "text": "300m", "unit": "V" },
+      "expected": { "value": 0.3, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2\" in V",
+      "given": { "text": "2", "unit": "V" },
+      "expected": { "value": 2, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"500n\" in µm",
+      "given": { "text": "500n", "unit": "µm" },
+      "expected": { "value": 0.5, "unitBeside": "m" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2m\" in µm",
+      "given": { "text": "2m", "unit": "µm" },
+      "expected": { "value": 2000, "unitBeside": "m" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5 m\" in µm",
+      "given": { "text": "5 m", "unit": "µm" },
+      "expected": { "value": 5000, "unitBeside": "m" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"3u\" in µm",
+      "given": { "text": "3u", "unit": "µm" },
+      "expected": { "value": 3, "unitBeside": "m" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"3µ\" in µm",
+      "given": { "text": "3µ", "unit": "µm" },
+      "expected": { "value": 3, "unitBeside": "m" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"0,1µ\" in nm",
+      "given": { "text": "0,1µ", "unit": "nm" },
+      "expected": { "value": 100, "unitBeside": "m" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"10n\" in µs",
+      "given": { "text": "10n", "unit": "µs" },
+      "expected": { "value": 0.01, "unitBeside": "s" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1m\" in µs",
+      "given": { "text": "1m", "unit": "µs" },
+      "expected": { "value": 1000, "unitBeside": "s" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"500m\" in eV",
+      "given": { "text": "500m", "unit": "eV" },
+      "expected": { "value": 0.5, "unitBeside": "eV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"300\" in K",
+      "given": { "text": "300", "unit": "K" },
+      "expected": { "value": 300, "unitBeside": "K" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"50\" in %",
+      "given": { "text": "50", "unit": "%" },
+      "expected": { "value": 50, "unitBeside": "%" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5e14\" in cm⁻³",
+      "given": { "text": "4,5e14", "unit": "cm⁻³" },
+      "expected": { "value": 4.5e14, "unitBeside": "cm⁻³" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5·10^14\" in cm⁻³",
+      "given": { "text": "4,5·10^14", "unit": "cm⁻³" },
+      "expected": { "value": 4.5e14, "unitBeside": "cm⁻³" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"450T\" in cm⁻³",
+      "given": { "text": "450T", "unit": "cm⁻³" },
+      "expected": { "value": 4.5e14, "unitBeside": "cm⁻³" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"0,5k\" in mV",
+      "given": { "text": "0,5k", "unit": "mV" },
+      "expected": { "value": 5e5, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2\" in mV",
+      "given": { "text": "2", "unit": "mV" },
+      "expected": { "value": 2, "unitBeside": "mV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"300m\" in fF/µm",
+      "given": { "text": "300m", "unit": "fF/µm" },
+      "expected": { "value": 0.3, "unitBeside": "fF/µm" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2k\" in kΩ·µm",
+      "given": { "text": "2k", "unit": "kΩ·µm" },
+      "expected": { "value": 2000, "unitBeside": "kΩ·µm" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"20m\" in meV",
+      "given": { "text": "20m", "unit": "meV" },
+      "expected": { "value": 20, "unitBeside": "eV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"20 m\" in meV",
+      "given": { "text": "20 m", "unit": "meV" },
+      "expected": { "value": 20, "unitBeside": "eV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1,5e2m\" in mV",
+      "given": { "text": "1,5e2m", "unit": "mV" },
+      "expected": { "value": 150, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2m\" in mV/K",
+      "given": { "text": "2m", "unit": "mV/K" },
+      "expected": { "value": 0.002, "unitBeside": "mV/K" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2·10^3\" in meV",
+      "given": { "text": "2·10^3", "unit": "meV" },
+      "expected": { "value": 2000, "unitBeside": "meV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"m\" in meV",
+      "given": { "text": "m", "unit": "meV" },
+      "expected": { "value": null, "unitBeside": "meV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"20x\" in meV",
+      "given": { "text": "20x", "unit": "meV" },
+      "expected": { "value": null, "unitBeside": "meV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2k\" in MV/cm",
+      "given": { "text": "2k", "unit": "MV/cm" },
+      "expected": { "value": 2000, "unitBeside": "MV/cm" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"5k\" in Ω",
+      "given": { "text": "5k", "unit": "Ω" },
+      "expected": { "value": 5000, "unitBeside": "Ω" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2 V\" in V",
+      "given": { "text": "2 V", "unit": "V" },
+      "expected": { "value": null, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"300 mV\" in V",
+      "given": { "text": "300 mV", "unit": "V" },
+      "expected": { "value": null, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"2V\" in V",
+      "given": { "text": "2V", "unit": "V" },
+      "expected": { "value": null, "unitBeside": "V" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"500 nm\" in µm",
+      "given": { "text": "500 nm", "unit": "µm" },
+      "expected": { "value": null, "unitBeside": "µm" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"3um\" in µm",
+      "given": { "text": "3um", "unit": "µm" },
+      "expected": { "value": null, "unitBeside": "µm" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"1 ms\" in µs",
+      "given": { "text": "1 ms", "unit": "µs" },
+      "expected": { "value": null, "unitBeside": "µs" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"300K\" in K",
+      "given": { "text": "300K", "unit": "K" },
+      "expected": { "value": null, "unitBeside": "K" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"50 %\" in %",
+      "given": { "text": "50 %", "unit": "%" },
+      "expected": { "value": null, "unitBeside": "%" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"4,5e14 cm^-3\" in cm⁻³",
+      "given": { "text": "4,5e14 cm^-3", "unit": "cm⁻³" },
+      "expected": { "value": null, "unitBeside": "cm⁻³" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"0,5 V\" in mV",
+      "given": { "text": "0,5 V", "unit": "mV" },
+      "expected": { "value": null, "unitBeside": "mV" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "\"0,3 fF/µm\" in fF/µm",
+      "given": { "text": "0,3 fF/µm", "unit": "fF/µm" },
+      "expected": { "value": null, "unitBeside": "fF/µm" },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "junction U: \"300m\"",
+      "given": { "text": "300m", "sim": "junction", "parameter": "U" },
+      "expected": { "value": 0.3 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"3\"",
+      "given": { "text": "3", "sim": "junction", "parameter": "U" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"1\"",
+      "given": { "text": "1", "sim": "junction", "parameter": "U" },
+      "expected": { "value": 1 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"1,0000000001\"",
+      "given": { "text": "1,0000000001", "sim": "junction", "parameter": "U" },
+      "expected": { "value": 1 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"1,001\"",
+      "given": { "text": "1,001", "sim": "junction", "parameter": "U" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"-16\"",
+      "given": { "text": "-16", "sim": "junction", "parameter": "U" },
+      "expected": { "value": -16 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"-16,1\"",
+      "given": { "text": "-16,1", "sim": "junction", "parameter": "U" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"viel\"",
+      "given": { "text": "viel", "sim": "junction", "parameter": "U" },
+      "expected": { "error": "notANumber" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction U: \"\"",
+      "given": { "text": "", "sim": "junction", "parameter": "U" },
+      "expected": { "error": "notANumber" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"300\"",
+      "given": { "text": "300", "sim": "junction", "parameter": "Wn" },
+      "expected": { "value": 0.03 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"300,1\"",
+      "given": { "text": "300,1", "sim": "junction", "parameter": "Wn" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"0,1\"",
+      "given": { "text": "0,1", "sim": "junction", "parameter": "Wn" },
+      "expected": { "value": 0.00001 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"0,09\"",
+      "given": { "text": "0,09", "sim": "junction", "parameter": "Wn" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"500n\"",
+      "given": { "text": "500n", "sim": "junction", "parameter": "Wn" },
+      "expected": { "value": 0.00005 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"5m\"",
+      "given": { "text": "5m", "sim": "junction", "parameter": "Wn" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction Wn: \"50\"",
+      "given": { "text": "50", "sim": "junction", "parameter": "Wn" },
+      "expected": { "value": 0.005 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction tau0: \"5\"",
+      "given": { "text": "5", "sim": "junction", "parameter": "tau0" },
+      "expected": { "value": 0.000005 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction tau0: \"10n\"",
+      "given": { "text": "10n", "sim": "junction", "parameter": "tau0" },
+      "expected": { "value": 1e-8 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction tau0: \"0,01\"",
+      "given": { "text": "0,01", "sim": "junction", "parameter": "tau0" },
+      "expected": { "value": 1e-8 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction tau0: \"0,001\"",
+      "given": { "text": "0,001", "sim": "junction", "parameter": "tau0" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction tau0: \"100\"",
+      "given": { "text": "100", "sim": "junction", "parameter": "tau0" },
+      "expected": { "value": 0.0001 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction light: \"50\"",
+      "given": { "text": "50", "sim": "junction", "parameter": "light" },
+      "expected": { "value": 0.5 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction light: \"100\"",
+      "given": { "text": "100", "sim": "junction", "parameter": "light" },
+      "expected": { "value": 1 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction light: \"101\"",
+      "given": { "text": "101", "sim": "junction", "parameter": "light" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction light: \"-1\"",
+      "given": { "text": "-1", "sim": "junction", "parameter": "light" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction light: \"0\"",
+      "given": { "text": "0", "sim": "junction", "parameter": "light" },
+      "expected": { "value": 0 },
+      "tolerance": 0
+    },
+    {
+      "name": "junction light: \"33,5\"",
+      "given": { "text": "33,5", "sim": "junction", "parameter": "light" },
+      "expected": { "value": 0.335 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"0\"",
+      "given": { "text": "0", "sim": "crystal", "parameter": "ND" },
+      "expected": { "value": 0 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"5\"",
+      "given": { "text": "5", "sim": "crystal", "parameter": "ND" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"1e13\"",
+      "given": { "text": "1e13", "sim": "crystal", "parameter": "ND" },
+      "expected": { "value": 1e13 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"9,9e12\"",
+      "given": { "text": "9,9e12", "sim": "crystal", "parameter": "ND" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"1e19\"",
+      "given": { "text": "1e19", "sim": "crystal", "parameter": "ND" },
+      "expected": { "value": 1e19 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"10^19\"",
+      "given": { "text": "10^19", "sim": "crystal", "parameter": "ND" },
+      "expected": { "value": 1e19 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"1,1e19\"",
+      "given": { "text": "1,1e19", "sim": "crystal", "parameter": "ND" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal ND: \"-1\"",
+      "given": { "text": "-1", "sim": "crystal", "parameter": "ND" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction ND: \"0\"",
+      "given": { "text": "0", "sim": "junction", "parameter": "ND" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "junction ND: \"1e14\"",
+      "given": { "text": "1e14", "sim": "junction", "parameter": "ND" },
+      "expected": { "value": 1e14 },
+      "tolerance": 0
+    },
+    {
+      "name": "mosfet dox: \"2,6\"",
+      "given": { "text": "2,6", "sim": "mosfet", "parameter": "dox" },
+      "expected": { "value": 2.6e-7 },
+      "tolerance": 0
+    },
+    {
+      "name": "mosfet dox: \"2\"",
+      "given": { "text": "2", "sim": "mosfet", "parameter": "dox" },
+      "expected": { "value": 2e-7 },
+      "tolerance": 0
+    },
+    {
+      "name": "mosfet dox: \"20\"",
+      "given": { "text": "20", "sim": "mosfet", "parameter": "dox" },
+      "expected": { "value": 0.000002 },
+      "tolerance": 0
+    },
+    {
+      "name": "mosfet dox: \"3n\"",
+      "given": { "text": "3n", "sim": "mosfet", "parameter": "dox" },
+      "expected": { "value": 3e-7 },
+      "tolerance": 0
+    },
+    {
+      "name": "mosfet dox: \"1,9\"",
+      "given": { "text": "1,9", "sim": "mosfet", "parameter": "dox" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal T: \"300\"",
+      "given": { "text": "300", "sim": "crystal", "parameter": "T" },
+      "expected": { "value": 300 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal T: \"49\"",
+      "given": { "text": "49", "sim": "crystal", "parameter": "T" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal T: \"50\"",
+      "given": { "text": "50", "sim": "crystal", "parameter": "T" },
+      "expected": { "value": 50 },
+      "tolerance": 0
+    },
+    {
+      "name": "crystal T: \"0,8k\"",
+      "given": { "text": "0,8k", "sim": "crystal", "parameter": "T" },
+      "expected": { "value": 800 },
+      "tolerance": 0
+    },
+    {
+      "name": "bipolar UCE: \"-2\"",
+      "given": { "text": "-2", "sim": "bipolar", "parameter": "UCE" },
+      "expected": { "value": -2 },
+      "tolerance": 0
+    },
+    {
+      "name": "bipolar UCE: \"10\"",
+      "given": { "text": "10", "sim": "bipolar", "parameter": "UCE" },
+      "expected": { "value": 10 },
+      "tolerance": 0
+    },
+    {
+      "name": "bipolar UCE: \"10,5\"",
+      "given": { "text": "10,5", "sim": "bipolar", "parameter": "UCE" },
+      "expected": { "error": "outOfRange" },
+      "tolerance": 0
+    }
+  ]
+}

@@ -1,0 +1,1923 @@
+{
+  "about": "What a link means. `expected` null: no link, the app starts with what it has stored. `set`: parameters that differ from the initial state (the `default`s of the register of parameters). `lens` null: the stored one. `constants`: changed constants the link brings; `ownConstants`: exactly these count and the stored ones do not. `limited`: parameters that the limits then move, voltages towards 0 (tolerance: relative).",
+  "units": {
+    "ND, NA, NE, NB, NC, NK": "cm^-3",
+    "length, Wp, Wn, WE, WB, WC, dox, L": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U, UBE, UCE, UGS, UDS, UBS": "V",
+    "hnu": "eV",
+    "light, lamp, cut": "0 to 1",
+    "c.<key>": "as `value` in constants.json"
+  },
+  "cases": [
+    { "name": "empty address", "given": { "hash": "" }, "expected": null },
+    {
+      "name": "only the hash sign",
+      "given": { "hash": "#" },
+      "expected": null
+    },
+    {
+      "name": "only the simulation",
+      "given": { "hash": "#sim=mosfet" },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "simulation and lens",
+      "given": { "hash": "#sim=mosfet&lens=along" },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": "along",
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "no simulation",
+      "given": { "hash": "#ND=1e18&T=100" },
+      "expected": null
+    },
+    {
+      "name": "unknown simulation",
+      "given": { "hash": "#sim=thyristor&U=1" },
+      "expected": null
+    },
+    {
+      "name": "empty simulation",
+      "given": { "hash": "#sim=&U=1" },
+      "expected": null
+    },
+    {
+      "name": "capital letters are another name",
+      "given": { "hash": "#sim=Junction&U=0.4" },
+      "expected": null
+    },
+    {
+      "name": "of another page",
+      "given": { "hash": "#kapitel-3" },
+      "expected": null
+    },
+    {
+      "name": "one parameter, the rest of the initial state",
+      "given": { "hash": "#sim=junction&U=0.45" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.45 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "any order",
+      "given": { "hash": "#U=0.45&lens=densities&ND=1e17&sim=junction" },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e17, "U": 0.45 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "unknown names are ignored",
+      "given": { "hash": "#sim=junction&U=0.45&foo=1&speed=3&chart=iv" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.45 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "parameters of another simulation are ignored",
+      "given": { "hash": "#sim=junction&UBE=0.6&UGS=1&U=0.3" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "only parameters of another simulation",
+      "given": { "hash": "#sim=junction&UBE=0.6" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "names are case-sensitive",
+      "given": { "hash": "#sim=crystal&nd=1e18&t=100&ND=1e15" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 1e15 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "a parameter twice: the first counts",
+      "given": { "hash": "#sim=junction&U=0.3&U=0.5" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "all forms of a number",
+      "given": {
+        "hash": "#sim=crystal&ND=10000000000000000&NA=1.5E15&T=+300.0&U=.5&length=1e-2&light=1."
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "NA": 1500000000000000, "length": 0.01, "U": 0.5, "light": 1 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "blanks around a number",
+      "given": { "hash": "#sim=crystal&ND=%201e17%20&T=+350" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 1e17, "T": 350 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "decimal comma is no number",
+      "given": { "hash": "#sim=crystal&U=0,5&T=350" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "T": 350 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "a unit is no number",
+      "given": { "hash": "#sim=crystal&U=2V&T=350K&ND=1e17cm-3" },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "n and p of the doping",
+      "given": { "hash": "#sim=crystal&ND=0&NA=1e17" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 0, "NA": 1e17 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "doping \"none\" as a word is no number",
+      "given": { "hash": "#sim=crystal&ND=ohne" },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "metal by a word is ignored",
+      "given": { "hash": "#sim=junction&metal=true&U=0.2" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.2 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "metal 0 and 1",
+      "given": { "hash": "#sim=junction&metal=1&U=0.2" },
+      "expected": {
+        "sim": "junction",
+        "set": { "metal": true, "U": 0.2 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "light in per cent is out of range",
+      "given": { "hash": "#sim=crystal&light=30" },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "cut off in the name",
+      "given": { "hash": "#sim=junction&NA=1e18&ND=1e17&W" },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e17 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "cut off after the equals sign",
+      "given": { "hash": "#sim=junction&NA=1e18&ND=" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "cut off in the number",
+      "given": { "hash": "#sim=junction&NA=1e18&ND=4.5e" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "cut off in the number, still readable but out of range",
+      "given": { "hash": "#sim=junction&NA=1e18&ND=4.5e1" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "cut off in the number, still readable and in range",
+      "given": { "hash": "#sim=junction&U=0.4" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.4 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "empty value is not 0",
+      "given": { "hash": "#sim=junction&U=&T=&light=" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "only blanks are not 0",
+      "given": { "hash": "#sim=junction&U=%20" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "no number",
+      "given": { "hash": "#sim=junction&U=abc&T=NaN&NA=null&ND=undefined" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "infinite",
+      "given": { "hash": "#sim=junction&U=Infinity&T=1e999&NA=-Infinity" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "one bad value does not spoil the others",
+      "given": { "hash": "#sim=junction&NA=1e30&ND=1e17&U=0.4" },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e17, "U": 0.4 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "broken percent sign",
+      "given": { "hash": "#sim=junction&U=0.4&lens=%E4%&T=350" },
+      "expected": {
+        "sim": "junction",
+        "set": { "T": 350, "U": 0.4 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "ampersands too many",
+      "given": { "hash": "#&&sim=junction&&U=0.4&" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.4 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "escaped twice",
+      "given": { "hash": "#sim%3Djunction%26U%3D0.4" },
+      "expected": null
+    },
+    {
+      "name": "escaped ampersand of a mail program",
+      "given": { "hash": "#sim=junction&amp;U=0.4&amp;T=350" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "at the ends of the range",
+      "given": {
+        "hash": "#sim=crystal&ND=1e13&NA=1e19&length=1e-4&tau0=1e-4&T=800&hnu=0.5"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {
+          "ND": 1e13,
+          "NA": 1e19,
+          "length": 0.0001,
+          "tau0": 0.0001,
+          "T": 800,
+          "hnu": 0.5
+        },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "just outside",
+      "given": {
+        "hash": "#sim=crystal&ND=9.9e12&NA=1.01e19&length=0.99e-4&tau0=1.01e-4&T=801&hnu=0.49"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "within a billionth of the end",
+      "given": { "hash": "#sim=crystal&T=800.0000004&length=0.10000000005" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "length": 0.10000000005, "T": 800.0000004 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "negative doping",
+      "given": { "hash": "#sim=crystal&ND=-1e16" },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "doping none where it cannot be",
+      "given": { "hash": "#sim=bipolar&NB=0&NE=0" },
+      "expected": {
+        "sim": "bipolar",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "channel doping none",
+      "given": { "hash": "#sim=mosfet&NK=0&UGS=1.5" },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": 1.5 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "channel doping below its range",
+      "given": { "hash": "#sim=mosfet&NK=1e10" },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "material of the crystal that the junction does not have",
+      "given": { "hash": "#sim=junction&material=AlN&U=0.3" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "unknown material",
+      "given": { "hash": "#sim=crystal&material=Sn&T=400" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "T": 400 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "SiO2",
+      "given": { "hash": "#sim=crystal&material=SiO2" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "material": "SiO2" },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "unknown type",
+      "given": { "hash": "#sim=bipolar&type=jfet&UBE=0.6" },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "UBE": 0.6 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "type of the other transistor",
+      "given": { "hash": "#sim=mosfet&type=npn&UGS=1" },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "lamp and cut only where they are",
+      "given": { "hash": "#sim=mosfet&lamp=0.2&cut=0.3&T=310" },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "T": 310, "cut": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "lamp outside",
+      "given": { "hash": "#sim=crystal&lamp=1.2&T=310" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "T": 310 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "lens of another simulation",
+      "given": { "hash": "#sim=crystal&lens=field&T=310" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "T": 310 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "unknown lens",
+      "given": { "hash": "#sim=crystal&lens=zoom" },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "forward voltage of Si",
+      "given": { "hash": "#sim=junction&U=1.2" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "forward voltage of GaN",
+      "given": { "hash": "#sim=junction&material=GaN&U=3&light=0" },
+      "expected": {
+        "sim": "junction",
+        "set": { "material": "GaN", "U": 3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "forward voltage allowed by the constant in the link",
+      "given": { "hash": "#sim=junction&U=2&c.Wg_Si=2.5" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 2 },
+        "lens": null,
+        "constants": { "Wg_Si": 2.5 },
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "forward voltage forbidden by the constant in the link",
+      "given": { "hash": "#sim=junction&U=0.9&c.Wg_Si=0.4" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.9 },
+        "lens": null,
+        "constants": { "Wg_Si": 0.4 },
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "reverse voltage",
+      "given": { "hash": "#sim=junction&U=-15&ND=1e15" },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e15, "U": -15 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "voltage outside its slider: the initial value, not the end",
+      "given": { "hash": "#sim=junction&U=-100&ND=1e15" },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e15 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "voltages of the bipolar transistor",
+      "given": { "hash": "#sim=bipolar&UBE=0&UCE=-0.65" },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "UBE": 0, "UCE": -0.65 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "voltages of the MOSFET",
+      "given": { "hash": "#sim=mosfet&UGS=-3&UDS=5&UBS=-2" },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": -3, "UDS": 5, "UBS": -2 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "more current than the limit: diode",
+      "given": {
+        "hash": "#sim=junction&material=Ge&NA=1e18&ND=1e18&Wp=1e-5&Wn=1e-5&U=0.67"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": {
+          "material": "Ge",
+          "ND": 1e18,
+          "Wp": 0.00001,
+          "Wn": 0.00001,
+          "U": 0.67
+        },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "U": 0.44299 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "more current than the limit: crystal",
+      "given": { "hash": "#sim=crystal&ND=1e19&length=1e-4&U=10" },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 1e19, "length": 0.0001, "U": 10 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "U": 0.0049851 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "more current than the limit: transistor, both voltages go back",
+      "given": { "hash": "#sim=bipolar&UBE=0.9&UCE=5" },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "UBE": 0.9 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "UBE": 0.87564, "UCE": 4.733 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "substrate diode in forward direction",
+      "given": { "hash": "#sim=mosfet&UDS=-1&UBS=0" },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UDS": -1 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "UGS": 0.77459, "UDS": -0.59999 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "gate voltage beyond the oxide",
+      "given": { "hash": "#sim=mosfet&dox=2e-7&UGS=3&UDS=0" },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "dox": 2e-7, "UGS": 3, "UDS": 0 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "UGS": 2.4722 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "emitter below the base: initial state",
+      "given": { "hash": "#sim=bipolar&NE=1e17&NB=1e18" },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "NE": 1e17, "NB": 1e18 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "NE": 1e19, "NB": 1e17 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "no voltage within the limits: initial state",
+      "given": { "hash": "#sim=bipolar&NB=1e15&WB=1e-5&NC=1e18&UCE=0" },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "NB": 1e15, "WB": 0.00001, "NC": 1e18, "UCE": 0 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true,
+        "limited": { "NB": 1e17, "WB": 0.0001, "NC": 3e15, "UCE": 5 }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "constants with a parameter",
+      "given": { "hash": "#sim=junction&U=0.3&c.Wg_Si=0.5" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": { "Wg_Si": 0.5 },
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "only constants that differ from the default",
+      "given": { "hash": "#sim=junction&U=0.3&c.Wg_Si=1.12&c.q=1.6e-19" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": { "q": 1.6e-19 },
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "unknown constants",
+      "given": {
+        "hash": "#sim=junction&U=0.3&c.foo=1&c.toString=2&c.=3&c.constructor=1"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "constant outside its limits",
+      "given": { "hash": "#sim=junction&U=0.3&c.Wg_Si=99&c.epsr_Si=0.5" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "constant without a value",
+      "given": { "hash": "#sim=junction&U=0.3&c.Wg_Si=&c.epsr_Si=x" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "constant at its limits",
+      "given": { "hash": "#sim=junction&U=0&c.Wg_Si=15&c.epsr_Si=1" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": { "Wg_Si": 15, "epsr_Si": 1 },
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "parameters without constants: the defaults count",
+      "given": { "hash": "#sim=junction&U=0.3" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.3 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "constants alone",
+      "given": { "hash": "#sim=junction&c.Wg_Si=0.3" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": { "Wg_Si": 0.3 },
+        "ownConstants": true
+      },
+      "corrected": "The old version ignored the constants of a link that names no parameter, without a word"
+    },
+    {
+      "name": "constants and lens alone",
+      "given": { "hash": "#sim=mosfet&lens=along&c.muChN=300" },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": "along",
+        "constants": { "muChN": 300 },
+        "ownConstants": true
+      },
+      "corrected": "The old version ignored the constants of a link that names no parameter, without a word"
+    },
+    {
+      "name": "constants alone, none of them valid",
+      "given": { "hash": "#sim=junction&c.Wg_Si=99" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "constants alone, but the default",
+      "given": { "hash": "#sim=junction&c.Wg_Si=1.12" },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": null,
+        "constants": {},
+        "ownConstants": false
+      }
+    },
+    {
+      "name": "first version: crystal, initial state",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e%2B16&NA=0&length=0.03&tau0=0.00001&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: junction, initial state",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e%2B18&ND=4.5e%2B14&Wp=0.03&Wn=0.03&tau0=0.00001&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: bipolar, initial state",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e%2B19&WE=0.0001&NB=1e%2B17&WB=0.0001&NC=3e%2B15&WC=0.001&tau0=0.000001&T=300&UBE=0.65&UCE=5&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: mosfet, initial state",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e%2B17&NK=0&dox=2.6e-7&L=0.001&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: rounded",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=2.51189e%2B17&ND=4.53158e%2B14&Wp=0.03&Wn=0.00123457&tau0=0.00001&metal=0&T=300&U=-12.3457&light=0&hnu=1.5&lamp=0.5&lens=field"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": {
+          "NA": 251189000000000000,
+          "ND": 453158000000000,
+          "Wn": 0.00123457,
+          "U": -12.3457
+        },
+        "lens": "field",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: constants",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e%2B17&NK=0&dox=2.6e-7&L=0.00005&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=along&c.q=1.6e-19&c.NL_Si=3e%2B19"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "L": 0.00005 },
+        "lens": "along",
+        "constants": { "q": 1.6e-19, "NL_Si": 3e19 },
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: plus not encoded reads as a blank",
+      "given": { "hash": "#sim=junction&NA=1e+17&ND=4.5e+15&U=0.4" },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.4 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: base doping up to 1e19",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e%2B19&WE=0.0003&NB=5e%2B18&UBE=0.6"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "WE": 0.0003, "UBE": 0.6 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "first version: forward voltage up to 3.7 V",
+      "given": {
+        "hash": "#sim=junction&material=GaN&NA=1e%2B18&ND=1e%2B16&U=3.7"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "material": "GaN", "ND": 1e16 },
+        "lens": null,
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step bandsForm",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step classes",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step bond",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=0&NA=0&length=0.03&tau0=1e-5&T=400&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 0, "T": 400 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step dopants",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step freezeout",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e15&NA=0&length=0.03&tau0=1e-5&T=50&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 1e15, "T": 50 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step exhaustion",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step intrinsic",
+      "given": {
+        "hash": "#sim=crystal&material=Ge&ND=1e13&NA=0&length=0.03&tau0=1e-5&T=400&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "material": "Ge", "ND": 1e13, "T": 400 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step minorities",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e18&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 1e18 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step ptc",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step insulator",
+      "given": {
+        "hash": "#sim=crystal&material=SiO2&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "material": "SiO2" },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step fermiEdge",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=80&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "T": 80 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step compensation",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=1e16&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "NA": 1e16 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step diffusionBox",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0.3&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "light": 0.3 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step ohm",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=2&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "U": 2 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step electronHole",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=5&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "U": 5 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step scattering",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e19&NA=0&length=0.03&tau0=1e-5&T=100&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "ND": 1e19, "T": 100 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step weakInjection",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-8&T=300&U=0&light=0.05&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "tau0": 1e-8, "light": 0.05 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step strongInjection",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0.5&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "light": 0.5 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step lifetime",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-7&T=300&U=0&light=0.5&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "tau0": 1e-7, "light": 0.5 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step longSample",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.1&tau0=1e-8&T=300&U=0&light=0.3&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "length": 0.1, "tau0": 1e-8, "light": 0.3 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step lightOff",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": {},
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step photonWeak",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-5&T=300&U=0&light=0.5&hnu=1&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "light": 0.5, "hnu": 1 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "crystal, guide step fieldLight",
+      "given": {
+        "hash": "#sim=crystal&material=Si&ND=1e16&NA=0&length=0.03&tau0=1e-6&T=300&U=10&light=0.3&hnu=1.5&lamp=0.3&lens=densities"
+      },
+      "expected": {
+        "sim": "crystal",
+        "set": { "tau0": 0.000001, "U": 10, "light": 0.3, "lamp": 0.3 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step thoughtExperiment",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step driftDiffusion",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step shortRegion",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=5e-4&tau0=1e-5&metal=0&T=300&U=0.3&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "Wn": 0.0005, "U": 0.3 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step asymmetric",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0&light=0&hnu=1.5&lamp=0.5&lens=field"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": {},
+        "lens": "field",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step ideal",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.35&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.35 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step reverse",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=-5&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": -5 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step avalanche",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=1e17&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=-16&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e17, "U": -16 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step tunnel",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e19&ND=1e19&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.1&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "NA": 1e19, "ND": 1e19, "U": 0.1 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step thermal",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=1e15&Wp=0.03&Wn=0.03&tau0=1e-8&metal=0&T=450&U=-16&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e15, "tau0": 1e-8, "T": 450, "U": -16 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step vanish",
+      "given": {
+        "hash": "#sim=junction&material=Ge&NA=1e14&ND=1e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=450&U=0&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "material": "Ge", "NA": 1e14, "ND": 1e14, "T": 450 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step capForward",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.4&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.4 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step highFrequency",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=0.4&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": 0.4 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step storage",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=-5&light=0&hnu=1.5&lamp=0.5&lens=densities"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": -5 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step photodiode",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=-2&light=0.6&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": -2, "light": 0.6 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step led",
+      "given": {
+        "hash": "#sim=junction&material=GaAs&NA=1e18&ND=1e16&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=1.3&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "material": "GaAs", "ND": 1e16, "U": 1.3 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step schottky",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=1e16&Wp=0.03&Wn=0.03&tau0=1e-5&metal=1&T=300&U=0.25&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "ND": 1e16, "metal": true, "U": 0.25 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "junction, guide step measureUD",
+      "given": {
+        "hash": "#sim=junction&material=Si&NA=1e18&ND=4.5e14&Wp=0.03&Wn=0.03&tau0=1e-5&metal=0&T=300&U=-3&light=0&hnu=1.5&lamp=0.5&lens=bands"
+      },
+      "expected": {
+        "sim": "junction",
+        "set": { "U": -3 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step structure",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step parts",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=currents"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": {},
+        "lens": "currents",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step shortBase",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=densities"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": {},
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step profileEnds",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=0.3&lens=densities"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "UCE": 0.3 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step emitterDoping",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e17&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=currents"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "NE": 1e17 },
+        "lens": "currents",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step inverse",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0&UCE=-0.65&lens=densities"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "UBE": 0, "UCE": -0.65 },
+        "lens": "densities",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step earlyWeak",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": {},
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step lowCurrent",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.4&UCE=5&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "UBE": 0.4 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step baseLifetime",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=2e-3&NC=3e15&WC=1e-3&tau0=1e-8&T=300&UBE=0.7&UCE=5&lens=currents"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "WB": 0.002, "tau0": 1e-8, "UBE": 0.7 },
+        "lens": "currents",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step temperature",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=400&UBE=0.65&UCE=5&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "T": 400 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step fastSlow",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=1e17&WB=2e-5&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "WB": 0.00002 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step pnp",
+      "given": {
+        "hash": "#sim=bipolar&type=pnp&NE=1e19&WE=1e-4&NB=1e17&WB=1e-4&NC=3e15&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=5&lens=currents"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "type": "pnp" },
+        "lens": "currents",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "bipolar, guide step avalanche",
+      "given": {
+        "hash": "#sim=bipolar&type=npn&NE=1e19&WE=1e-4&NB=5e17&WB=1e-4&NC=5e17&WC=1e-3&tau0=1e-6&T=300&UBE=0.65&UCE=6.3&lens=bands"
+      },
+      "expected": {
+        "sim": "bipolar",
+        "set": { "NB": 5e17, "NC": 5e17, "UCE": 6.3 },
+        "lens": "bands",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step structure",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step capacitor",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1.5&UDS=0.1&UBS=0&cut=0.5&lens=along"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": 1.5, "UDS": 0.1 },
+        "lens": "along",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step surfaceStates",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=0.2&UDS=0&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": 0.2, "UDS": 0 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step cutoff",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=0.2&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": 0.2 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step substrate",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e18&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=2&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "NA": 1e18, "UGS": 2 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step oxide",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2e-7&L=1e-3&T=300&UGS=2&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "dox": 2e-7, "UGS": 2 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step saturation",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=along"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": "along",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step shortChannel",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=5e-6&T=300&UGS=0.8&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "L": 0.000005, "UGS": 0.8 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step bodyEffect",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=-2&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UBS": -2 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step tempCross",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1.15&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": 1.15 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step pfet",
+      "given": {
+        "hash": "#sim=mosfet&type=pfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "type": "pfet" },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step depletionType",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=1e18&dox=2.6e-7&L=1e-3&T=300&UGS=0&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "NK": 1e18, "UGS": 0 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step gateCaps",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1.5&UDS=0.5&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UGS": 1.5, "UDS": 0.5 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step quasiFermi",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=0.5&UBS=0&cut=0.9&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UDS": 0.5, "cut": 0.9 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step interface",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=0.3&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UDS": 0.3 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step vsBipolar",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=1&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": {},
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    },
+    {
+      "name": "mosfet, guide step swapped",
+      "given": {
+        "hash": "#sim=mosfet&type=nfet&NA=1e17&NK=0&dox=2.6e-7&L=1e-3&T=300&UGS=1&UDS=-0.4&UBS=0&cut=0.5&lens=cross"
+      },
+      "expected": {
+        "sim": "mosfet",
+        "set": { "UDS": -0.4 },
+        "lens": "cross",
+        "constants": {},
+        "ownConstants": true
+      }
+    }
+  ]
+}

@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        # A pre-release begins as `current`, with a version like 1.3.0-rc.1 set by hand in package.json.
-        description: current = version in package.json
+        description: current = the version in package.json
         type: choice
         default: current
         options: [current, patch, minor, major]
@@ -26,17 +25,14 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       sha: ${{ steps.push.outputs.sha }}
     steps:
-      # actions/checkout cannot fetch a SHA-256 repository; git clone detects the object format.
+      # actions/checkout cannot fetch a SHA-256 repository
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
         run: |
           git clone --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
           git checkout --detach "$GITHUB_SHA"
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
+      - uses: oven-sh/setup-bun@v2
       - name: Set the version
         id: version
         env:
@@ -47,22 +43,23 @@ jobs:
             echo "::error::Releases are made from main only"
             exit 1
           fi
-          current() { echo "v$(node -p 'require("./package.json").version')"; }
+          current() { echo "v$(jq -r .version package.json)"; }
+          # An annotated tag also lists its commit (^{}), as the last line
           commit_of_tag() { git ls-remote origin "refs/tags/$1" "refs/tags/$1^{}" | tail -n 1 | cut -f 1; }
-          bump_version() { npm version "$1" --no-git-tag-version > /dev/null; }
+          raise() { bun pm version "$1" --no-git-tag-version > /dev/null; }
 
-          [ "$BUMP" = current ] || bump_version "$BUMP"
+          [ "$BUMP" = current ] || raise "$BUMP"
           tag="$(current)"
           at="$(commit_of_tag "$tag")"
           if [ "$BUMP" = current ] && [ "$at" = "$(git rev-parse HEAD)" ]; then
-            # Tagged by a run that failed before its release: carry on with that tag.
+            # Tagged, but stopped before the release: carry on with this tag
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
               echo "::error::$tag already has a release or a draft and main has nothing new"
               exit 1
             fi
           elif [ "$BUMP" = current ] && [ -n "$at" ]; then
             # patch would turn 2.3.0-rc.1 into 2.3.0, with the image tagged latest.
-            if [[ "$tag" == *-* ]]; then bump_version prerelease; else bump_version patch; fi
+            if [[ "$tag" == *-* ]]; then raise prerelease; else raise patch; fi
             tag="$(current)"
             at="$(commit_of_tag "$tag")"
           fi
@@ -72,39 +69,42 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "$tag" >> "$GITHUB_STEP_SUMMARY"
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - run: bun ci
+      - run: bun lint
+      - run: bun fmt --check
+      - run: bunx playwright install --with-deps --only-shell chromium webkit
+      - run: bun run test
+      - run: bun run build
         env:
           BASE_PATH: ${{ vars.BASE_PATH || '/' }}
       # Pushed with GITHUB_TOKEN, so it starts no other workflow. Fails when main has moved on
       # meanwhile: run the release again.
-      - name: Push version and tag together
+      - name: Push the version and the tag
         id: push
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           refs=("refs/tags/$TAG")
-          if ! git diff --quiet -- package.json package-lock.json; then
+          if ! git diff --quiet -- package.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package.json package-lock.json
+            git add package.json
             git commit --no-verify -m "Version ${TAG#v}"
             refs+=("HEAD:refs/heads/main")
           fi
           git tag -f "$TAG"
           git push --atomic origin "${refs[@]}"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Create the release draft with the build as a ZIP
+      - name: Draft the release with the build as a ZIP
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           NOTES: ${{ inputs.notes }}
         run: |
           name="${GITHUB_REPOSITORY#*/}-${TAG//\//-}.zip"
-          (cd dist && zip -qr9 "../$name" .)
+          (cd dist/client && zip -qr9 "../../$name" .)
           sha256sum "$name" > "$name.sha256"
+          # A version with a hyphen (1.3.0-rc.1) is a pre-release
           pre=""
           [[ "$TAG" == *-* ]] && pre="--prerelease"
           # Through a file: the Markdown arrives as it was written
@@ -123,6 +123,7 @@ jobs:
       contents: read
       packages: write
     steps:
+      # actions/checkout cannot fetch a SHA-256 repository
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
@@ -146,7 +147,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.assets.outputs.tag }}
           flavor: |
             latest=${{ !contains(needs.assets.outputs.tag, '-') }}
-          # Not github.sha: that is the commit before the version commit.
+          # github.sha is the commit before the version commit
           labels: |
             org.opencontainers.image.revision=${{ needs.assets.outputs.sha }}
       - uses: docker/build-push-action@v7
@@ -158,7 +159,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             BASE_PATH=${{ vars.BASE_PATH || '/' }}
-          # With the attestation ghcr lists index, image and attestation as three versions.
+          # With the attestation, ghcr would list index, image and attestation as three versions
           provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -167,7 +168,7 @@ jobs:
     needs: [assets, image]
     runs-on: ubuntu-latest
     permissions:
-      # Only who may write sees drafts.
+      # Drafts are visible only with write access
       contents: write
     steps:
       - name: Publish the release or link its draft, now that ZIP and image exist

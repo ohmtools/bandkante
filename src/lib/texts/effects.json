@@ -1,0 +1,1193 @@
+{
+  "crystal": {
+    "freezeout": {
+      "id": "K1.1",
+      "kind": "case",
+      "pages": "p. 50, supplement p. 7",
+      "title": {
+        "de": "Ausfrieren",
+        "en": "Freeze-out"
+      },
+      "text": {
+        "de": "k·T reicht nicht mehr für den Abstand zum Donatorniveau: Die Elektronen sitzen wieder an ihren Donatoren, n < N_D. Mit sinkender Temperatur rückt W_F zum Donatorniveau, ohne Akzeptoren sogar zwischen dieses und W_L.",
+        "en": "k·T no longer covers the distance to the donor level: the electrons sit on their donors again, n < N_D. As the temperature falls, W_F moves to the donor level, without acceptors even between that level and W_L."
+      },
+      "mirrored": {
+        "de": "k·T reicht nicht mehr für den Abstand zum Akzeptorniveau: Die Löcher sitzen wieder an ihren Akzeptoren, p < N_A. Mit sinkender Temperatur rückt W_F zum Akzeptorniveau, ohne Donatoren sogar zwischen dieses und W_V.",
+        "en": "k·T no longer covers the distance to the acceptor level: the holes sit on their acceptors again, p < N_A. As the temperature falls, W_F moves to the acceptor level, without donors even between that level and W_V."
+      }
+    },
+    "exhaustion": {
+      "id": "K1.2",
+      "kind": "case",
+      "pages": "p. 49–50",
+      "title": {
+        "de": "Störstellenerschöpfung",
+        "en": "Extrinsic (saturation) range"
+      },
+      "text": {
+        "de": "Alle Störstellen sind ionisiert, n ≈ N_D (mit Akzeptoren N_D − N_A). Die Kurve n(T) bildet ein Plateau.",
+        "en": "All impurities are ionised, n ≈ N_D (with acceptors N_D − N_A). The curve n(T) forms a plateau."
+      },
+      "mirrored": {
+        "de": "Alle Störstellen sind ionisiert, p ≈ N_A (mit Donatoren N_A − N_D). Die Kurve p(T) bildet ein Plateau.",
+        "en": "All impurities are ionised, p ≈ N_A (with donors N_A − N_D). The curve p(T) forms a plateau."
+      }
+    },
+    "intrinsic": {
+      "id": "K1.3",
+      "kind": "case",
+      "pages": "p. 36, 44",
+      "title": {
+        "de": "Eigenleitung",
+        "en": "Intrinsic conduction"
+      },
+      "text": {
+        "de": "n_i erreicht die Dotierung: n ≈ p, die Dotierung spielt keine Rolle mehr, W_F rückt in die Mitte. Kleine Bandlücke oder schwache Dotierung bringen das früher.",
+        "en": "n_i reaches the doping: n ≈ p, the doping no longer matters, W_F moves to mid-gap. A small band gap or weak doping makes it happen earlier."
+      }
+    },
+    "minorities": {
+      "id": "K1.4",
+      "kind": "hint",
+      "pages": "p. 52–53",
+      "title": {
+        "de": "Minoritäten im Keller",
+        "en": "Minorities in the basement"
+      },
+      "text": {
+        "de": "Je höher die Dotierung, desto weniger Minoritäten: Sie liegen weit unter n_i, und n·p bleibt n_i².",
+        "en": "The higher the doping, the fewer minority carriers: they lie far below n_i, and n·p stays n_i²."
+      }
+    },
+    "ptc": {
+      "id": "K1.5",
+      "kind": "hint",
+      "pages": "p. 50, 66, 73",
+      "how": "derived",
+      "title": {
+        "de": "Kaltleiter",
+        "en": "PTC behaviour"
+      },
+      "text": {
+        "de": "Im Plateau bleibt n konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.",
+        "en": "In the plateau n stays constant but μ falls with T: σ decreases as the temperature rises."
+      },
+      "mirrored": {
+        "de": "Im Plateau bleibt p konstant, aber μ fällt mit T: σ sinkt mit steigender Temperatur.",
+        "en": "In the plateau p stays constant but μ falls with T: σ decreases as the temperature rises."
+      }
+    },
+    "ntc": {
+      "id": "K1.5",
+      "kind": "hint",
+      "pages": "p. 50, 66, 73",
+      "how": "derived",
+      "title": {
+        "de": "Heißleiter",
+        "en": "NTC behaviour"
+      },
+      "text": {
+        "de": "σ wächst mit T: in der Eigenleitung exponentiell mit den Trägern, beim Ausfrieren, weil mehr Störstellen ionisieren, bei starker Dotierung, weil μ steigt.",
+        "en": "σ rises with T: exponentially with the carriers in intrinsic conduction, in freeze-out because more impurities ionise, at high doping because μ rises."
+      }
+    },
+    "insulator": {
+      "id": "K1.6",
+      "kind": "case",
+      "pages": "p. 27–28, supplement",
+      "title": {
+        "de": "Isolator",
+        "en": "Insulator"
+      },
+      "text": {
+        "de": "Die Bandlücke von SiO₂ ist so groß, dass n bei jeder Temperatur praktisch null bleibt. AlN ist der Sonderfall: große Lücke, aber dotierbar.",
+        "en": "The band gap of SiO₂ is so large that n stays practically zero at any temperature. AlN is the special case: a large gap, yet dopable."
+      }
+    },
+    "fermiEdge": {
+      "id": "K1.7",
+      "kind": "hint",
+      "pages": "p. 38",
+      "title": {
+        "de": "Fermi-Kante",
+        "en": "Fermi edge"
+      },
+      "text": {
+        "de": "Bei tiefer Temperatur wird f(W) zur Stufe; höhere T weicht sie auf, Ausläufer reichen ins Leitungsband.",
+        "en": "At low temperature f(W) becomes a step; higher T softens it, tails reach into the conduction band."
+      }
+    },
+    "compensation": {
+      "id": "K1.8",
+      "kind": "case",
+      "how": "beyond",
+      "title": {
+        "de": "Kompensation",
+        "en": "Compensation"
+      },
+      "text": {
+        "de": "N_A ≈ N_D: fast so wenige freie Träger wie im undotierten Kristall, aber eine schlechtere Beweglichkeit, weil doppelt so viele Ionen streuen.",
+        "en": "N_A ≈ N_D: almost as few free carriers as in the undoped crystal, but a lower mobility because twice as many ions scatter."
+      }
+    },
+    "ohm": {
+      "id": "K2.1",
+      "kind": "case",
+      "pages": "p. 60, 72",
+      "title": {
+        "de": "Ohmsches Verhalten",
+        "en": "Ohmic behaviour"
+      },
+      "text": {
+        "de": "Bei kleinem Feld ist v_D ≪ v_th, die Zickzack-Bewegung dominiert, der Strom wächst linear mit der Spannung.",
+        "en": "At low field v_D ≪ v_th, the zigzag motion dominates and the current grows linearly with the voltage."
+      }
+    },
+    "saturation": {
+      "id": "K2.1",
+      "kind": "case",
+      "pages": "p. 60, 72",
+      "title": {
+        "de": "Sättigung der Driftgeschwindigkeit",
+        "en": "Drift velocity saturation"
+      },
+      "text": {
+        "de": "Bei großem Feld erreicht v_D die Sättigungsgeschwindigkeit, der Strom bleibt hinter dem ohmschen Verlauf zurück.",
+        "en": "At high field v_D reaches the saturation velocity; the current falls behind the ohmic line."
+      }
+    },
+    "electronHole": {
+      "id": "K2.2",
+      "kind": "hint",
+      "pages": "p. 63",
+      "title": {
+        "de": "Elektron gegen Loch",
+        "en": "Electron versus hole"
+      },
+      "text": {
+        "de": "Bei gleichem, kleinem Feld sind die Löcher meist langsamer als die Elektronen: in schwach dotiertem Silizium bei 300 K nur etwa ⅓ so schnell, in GaAs noch viel langsamer.",
+        "en": "At the same low field holes are mostly slower than electrons: in lightly doped silicon at 300 K only about ⅓ as fast, in GaAs much slower still."
+      }
+    },
+    "scattering": {
+      "id": "K2.3",
+      "kind": "hint",
+      "pages": "p. 65–66",
+      "title": {
+        "de": "Wer streut",
+        "en": "Who scatters"
+      },
+      "text": {
+        "de": "Bei hoher Dotierung und tiefer Temperatur steigt μ mit T, weil schnelle Träger weniger an den Ionen hängen bleiben.",
+        "en": "At high doping and low temperature μ rises with T, because fast carriers get caught less by the ions."
+      }
+    },
+    "weakInjection": {
+      "id": "K2.4",
+      "kind": "case",
+      "pages": "p. 83",
+      "title": {
+        "de": "Schwache Injektion",
+        "en": "Low-level injection"
+      },
+      "text": {
+        "de": "Wenig Licht: Die Majoritäten ändern sich kaum, die Minoritäten um viele Größenordnungen. Die Minoritäten bestimmen das Verhalten.",
+        "en": "Little light: the majority density barely changes, the minority density by orders of magnitude. The minorities govern the behaviour."
+      }
+    },
+    "strongInjection": {
+      "id": "K2.5",
+      "kind": "case",
+      "pages": "p. 83, 139",
+      "title": {
+        "de": "Starke Injektion",
+        "en": "High-level injection"
+      },
+      "text": {
+        "de": "Viel Licht: Der Überschuss erreicht die Dotierung, beide Dichten steigen gleich (n′ ≈ p′).",
+        "en": "Much light: the excess reaches the doping, both densities rise alike (n′ ≈ p′)."
+      }
+    },
+    "lifetime": {
+      "id": "K2.6",
+      "kind": "hint",
+      "pages": "p. 86–89",
+      "title": {
+        "de": "Lange und kurze Lebensdauer",
+        "en": "Long and short lifetime"
+      },
+      "text": {
+        "de": "Mehr Rekombinationszentren (Gold) verkürzen τ und L; der Überschuss bleibt dicht am Licht.",
+        "en": "More recombination centres (gold) shorten τ and L; the excess stays close to the light."
+      }
+    },
+    "longSample": {
+      "id": "K2.7",
+      "kind": "hint",
+      "pages": "p. 95–96, 78",
+      "title": {
+        "de": "Langes Gebiet",
+        "en": "Long region"
+      },
+      "text": {
+        "de": "Die Probe ist hinter dem Licht länger als L: Das Profil fällt als e-Funktion mit der Länge L ab.",
+        "en": "The sample behind the light is longer than L: the profile decays exponentially with length L."
+      }
+    },
+    "shortSample": {
+      "id": "K2.7",
+      "kind": "hint",
+      "pages": "p. 95–96, 78",
+      "title": {
+        "de": "Kurzes Gebiet",
+        "en": "Short region"
+      },
+      "text": {
+        "de": "Viel kürzer als L und am Kontakt p′ = 0: Es rekombiniert kaum etwas, der Diffusionsstrom ist überall gleich, das Profil wird zur Geraden.",
+        "en": "Much shorter than L, with p′ = 0 at the contact: hardly anything recombines, the diffusion current is the same everywhere and the profile becomes a straight line."
+      }
+    },
+    "lightOff": {
+      "id": "K2.8",
+      "kind": "process",
+      "pages": "p. 93–94",
+      "title": {
+        "de": "Licht aus und an",
+        "en": "Light off and on"
+      },
+      "text": {
+        "de": "Ausschalten lässt die Dichte exponentiell mit τ abklingen; Einschalten lässt sie mit derselben Zeitkonstante einschwingen.",
+        "en": "Switching off makes the density decay exponentially with τ; switching on makes it build up with the same time constant."
+      }
+    },
+    "photonWeak": {
+      "id": "K2.9",
+      "kind": "case",
+      "pages": "p. 85, supplement p. 8",
+      "title": {
+        "de": "Photon zu schwach",
+        "en": "Photon too weak"
+      },
+      "text": {
+        "de": "Ist hν < W_g, wird nichts erzeugt. Im indirekten Halbleiter wird nur mit Hilfe eines Phonons absorbiert.",
+        "en": "If hν < W_g nothing is generated. In an indirect semiconductor absorption needs a phonon."
+      }
+    },
+    "fieldLight": {
+      "id": "K2.10",
+      "kind": "case",
+      "how": "beyond",
+      "title": {
+        "de": "Feld plus Licht",
+        "en": "Field plus light"
+      },
+      "text": {
+        "de": "Die Drift zieht das Überschussprofil in Feldrichtung lang und staucht es gegen die Feldrichtung.",
+        "en": "Drift stretches the excess profile along the field and compresses it against the field."
+      },
+      "mirrored": {
+        "de": "Die Drift zieht das Überschussprofil gegen die Feldrichtung lang und staucht es in Feldrichtung.",
+        "en": "Drift stretches the excess profile against the field and compresses it along the field."
+      }
+    }
+  },
+  "junction": {
+    "shortRegion": {
+      "id": "K3.1",
+      "kind": "hint",
+      "pages": "p. 96, 125–127, 189",
+      "title": {
+        "de": "Kurzes Bahngebiet",
+        "en": "Short neutral region"
+      },
+      "text": {
+        "de": "Viel kürzer als L: Das Minoritätenprofil wird eine Gerade bis zum Kontakt, in j_s steht die Weite statt L, es fließt mehr Strom.",
+        "en": "Much shorter than L: the minority profile becomes a straight line to the contact, j_s holds the width instead of L, more current flows."
+      }
+    },
+    "longRegion": {
+      "id": "K3.1",
+      "kind": "hint",
+      "pages": "p. 96, 125–127, 189",
+      "title": {
+        "de": "Langes Bahngebiet",
+        "en": "Long neutral region"
+      },
+      "text": {
+        "de": "Länger als L: Das Minoritätenprofil klingt exponentiell ab, bevor es den Kontakt erreicht.",
+        "en": "Longer than L: the minority profile decays exponentially before it reaches the contact."
+      }
+    },
+    "asymmetric": {
+      "id": "K3.2",
+      "kind": "hint",
+      "pages": "p. 111, 119, 128, 145",
+      "title": {
+        "de": "Asymmetrischer Übergang",
+        "en": "Asymmetric junction"
+      },
+      "text": {
+        "de": "Die RLZ liegt fast ganz in der schwach dotierten Seite; der Strom besteht fast nur aus den Minoritäten, die dorthin injiziert werden.",
+        "en": "The depletion zone lies almost entirely in the lightly doped side; the current consists almost only of the minorities injected there."
+      }
+    },
+    "ideal": {
+      "id": "K3.3",
+      "kind": "case",
+      "pages": "p. 138–139",
+      "title": {
+        "de": "Ideale Diode",
+        "en": "Ideal diode"
+      },
+      "text": {
+        "de": "Diffusion der injizierten Minoritäten: die ideale Steigung 1/U_T in der log-Darstellung.",
+        "en": "Diffusion of the injected minorities: the ideal slope 1/U_T on a log scale."
+      }
+    },
+    "recombination": {
+      "id": "K3.3",
+      "kind": "case",
+      "pages": "p. 138–139",
+      "title": {
+        "de": "Rekombination in der RLZ",
+        "en": "Recombination in the depletion zone"
+      },
+      "text": {
+        "de": "Bei kleiner Spannung überwiegt die Rekombination in der RLZ: Steigung 1/(2U_T).",
+        "en": "At low voltage recombination in the depletion zone dominates: slope 1/(2U_T)."
+      }
+    },
+    "strong": {
+      "id": "K3.3",
+      "kind": "case",
+      "pages": "p. 138–139",
+      "title": {
+        "de": "Starke Injektion",
+        "en": "High-level injection"
+      },
+      "text": {
+        "de": "Die injizierten Minoritäten erreichen die Dotierung: Die Kennlinie flacht auf 1/(2U_T) ab, die RLZ schrumpft, danach schert der Bahnwiderstand die Kennlinie.",
+        "en": "The injected minorities reach the doping: the characteristic flattens to 1/(2U_T), the depletion zone shrinks, then the series resistance shears the curve."
+      }
+    },
+    "reverse": {
+      "id": "K3.4",
+      "kind": "case",
+      "pages": "p. 127, 140",
+      "how": "derived",
+      "title": {
+        "de": "Sperrbetrieb",
+        "en": "Reverse bias"
+      },
+      "text": {
+        "de": "Die Barriere ist erhöht, die RLZ breiter; es fließt nur ein kleiner Sperrstrom.",
+        "en": "The barrier is raised, the depletion zone wider; only a small reverse current flows."
+      }
+    },
+    "reverseGen": {
+      "title": {
+        "de": "Generationsstrom",
+        "en": "Generation current"
+      },
+      "text": {
+        "de": "Bei Si überwiegt der Generationsstrom aus der RLZ; er wächst mit der Wurzel der Sperrspannung.",
+        "en": "In Si the generation current from the depletion zone dominates; it grows with the square root of the reverse voltage."
+      }
+    },
+    "reverseDiff": {
+      "title": {
+        "de": "Diffusionsstrom",
+        "en": "Diffusion current"
+      },
+      "text": {
+        "de": "Bei großem n_i (Ge) überwiegt der Diffusionsstrom der Minoritäten und sättigt.",
+        "en": "With a large n_i (Ge) the minority diffusion current dominates and saturates."
+      }
+    },
+    "zener": {
+      "id": "K3.5",
+      "kind": "case",
+      "pages": "p. 143–149",
+      "title": {
+        "de": "Zener-Effekt",
+        "en": "Zener effect"
+      },
+      "text": {
+        "de": "Bei hoher Dotierung überlappen die Bänder schon unter etwa 5 V: Valenzelektronen tunneln, |U_Z| sinkt mit T.",
+        "en": "At high doping the bands overlap below about 5 V: valence electrons tunnel, |U_Z| falls with T."
+      }
+    },
+    "zenerAvalanche": {
+      "id": "K3.5",
+      "kind": "case",
+      "pages": "p. 143–149",
+      "title": {
+        "de": "Zener und Lawine",
+        "en": "Zener and avalanche"
+      },
+      "text": {
+        "de": "Zwischen 5 und 6 V wirken beide Effekte, der Temperaturkoeffizient ist fast null.",
+        "en": "Between 5 and 6 V both act, the temperature coefficient is almost zero."
+      }
+    },
+    "avalanche": {
+      "id": "K3.5",
+      "kind": "case",
+      "pages": "p. 143–149",
+      "title": {
+        "de": "Lawinendurchbruch",
+        "en": "Avalanche breakdown"
+      },
+      "text": {
+        "de": "Über etwa 6 V entsteht eine Stoßionisations-Kaskade; |U_Z| steigt mit T.",
+        "en": "Above about 6 V an impact-ionisation cascade sets in; |U_Z| rises with T."
+      }
+    },
+    "tunnel": {
+      "id": "K3.6",
+      "kind": "case",
+      "pages": "p. 174",
+      "title": {
+        "de": "Tunneldiode",
+        "en": "Tunnel diode"
+      },
+      "text": {
+        "de": "Beide Seiten extrem hoch dotiert: Schon in Durchlassrichtung tunneln Elektronen; die Kennlinie hat einen Höcker mit negativem differentiellem Widerstand.",
+        "en": "Both sides extremely highly doped: electrons tunnel already in forward bias; the characteristic has a hump with negative differential resistance."
+      }
+    },
+    "thermal": {
+      "id": "K3.7",
+      "kind": "case",
+      "pages": "p. 133–135, 142",
+      "title": {
+        "de": "Thermischer Durchbruch",
+        "en": "Thermal breakdown"
+      },
+      "text": {
+        "de": "Der Sperrstrom heizt den Übergang auf, der wärmere Übergang sperrt schlechter: Es gibt keine stabile Temperatur mehr.",
+        "en": "The reverse current heats the junction, the warmer junction blocks worse: there is no stable temperature any more."
+      }
+    },
+    "temperature": {
+      "id": "K3.7",
+      "kind": "case",
+      "pages": "p. 133–135, 142",
+      "title": {
+        "de": "Wärme",
+        "en": "Heat"
+      },
+      "text": {
+        "de": "Höhere T lässt den Sperrstrom stark wachsen (gemessen verdoppelt er sich etwa alle 7 K) und senkt die Durchlassspannung um etwa 2 mV/K.",
+        "en": "A higher T makes the reverse current grow strongly (measured, it doubles about every 7 K) and lowers the forward voltage by about 2 mV/K."
+      }
+    },
+    "vanish": {
+      "id": "K3.8",
+      "kind": "case",
+      "pages": "p. 44, 117",
+      "how": "derived",
+      "title": {
+        "de": "Übergang verschwindet",
+        "en": "Junction disappears"
+      },
+      "text": {
+        "de": "n_i erreicht die Dotierung: U_D geht gegen 0, die RLZ zerfließt, die Diode richtet nicht mehr gleich.",
+        "en": "n_i reaches the doping: U_D goes to 0, the depletion zone dissolves, the diode no longer rectifies."
+      }
+    },
+    "capForward": {
+      "id": "K3.9",
+      "kind": "hint",
+      "pages": "p. 154–160",
+      "title": {
+        "de": "Diffusionskapazität",
+        "en": "Diffusion capacitance"
+      },
+      "text": {
+        "de": "In Durchlass dominiert C_D und wächst exponentiell mit der Spannung.",
+        "en": "In forward bias C_D dominates and grows exponentially with the voltage."
+      }
+    },
+    "capReverse": {
+      "id": "K3.9",
+      "kind": "hint",
+      "pages": "p. 154–160",
+      "title": {
+        "de": "Sperrschichtkapazität",
+        "en": "Junction capacitance"
+      },
+      "text": {
+        "de": "In Sperrrichtung dominiert C_s und fällt mit der Wurzel der Spannung (Kapazitätsdiode).",
+        "en": "In reverse bias C_s dominates and falls with the square root of the voltage (varactor)."
+      }
+    },
+    "highFrequency": {
+      "id": "K3.10",
+      "kind": "chart",
+      "pages": "p. 157",
+      "title": {
+        "de": "Hohe Frequenz",
+        "en": "High frequency"
+      },
+      "text": {
+        "de": "Die Minoritäten in den Bahngebieten folgen nicht mehr: C_D sinkt und g_d steigt.",
+        "en": "The minorities in the neutral regions can no longer follow: C_D falls and g_d rises."
+      }
+    },
+    "storage": {
+      "id": "K3.11",
+      "kind": "process",
+      "pages": "p. 166, 177",
+      "title": {
+        "de": "Speicherladung",
+        "en": "Stored charge"
+      },
+      "text": {
+        "de": "Beim Umschalten auf Sperr fließt der Sperrstrom weiter, bis die gespeicherten Minoritäten abgeflossen sind (t_s). Kurze Lebensdauer macht die Diode schnell.",
+        "en": "When switched to reverse the reverse current keeps flowing until the stored minorities have flowed out (t_s). A short lifetime makes the diode fast."
+      }
+    },
+    "photodiode": {
+      "id": "K3.12",
+      "kind": "case",
+      "pages": "p. 140, 179",
+      "title": {
+        "de": "Fotodiode",
+        "en": "Photodiode"
+      },
+      "text": {
+        "de": "In Sperr ist der Photostrom proportional zum Licht und unabhängig von U. Licht zählt nur in der RLZ und etwa eine Diffusionslänge daneben.",
+        "en": "In reverse bias the photocurrent is proportional to the light and independent of U. Light only counts in the depletion zone and about one diffusion length beside it."
+      }
+    },
+    "solar": {
+      "id": "K3.12",
+      "kind": "case",
+      "pages": "p. 140, 179",
+      "title": {
+        "de": "Solarzelle",
+        "en": "Solar cell"
+      },
+      "text": {
+        "de": "Zwischen 0 und der Leerlaufspannung liegt die Kennlinie im vierten Quadranten: Die Diode gibt Leistung ab.",
+        "en": "Between 0 and the open-circuit voltage the characteristic lies in the fourth quadrant: the diode delivers power."
+      }
+    },
+    "led": {
+      "id": "K3.13",
+      "kind": "hint",
+      "pages": "p. 86, 180",
+      "title": {
+        "de": "Leuchten",
+        "en": "Light emission"
+      },
+      "text": {
+        "de": "Im direkten Halbleiter wird die Rekombination zu Licht in der Farbe von W_g.",
+        "en": "In a direct semiconductor recombination becomes light in the colour of W_g."
+      }
+    },
+    "heat": {
+      "id": "K3.13",
+      "kind": "hint",
+      "pages": "p. 86, 180",
+      "title": {
+        "de": "Wärme statt Licht",
+        "en": "Heat instead of light"
+      },
+      "text": {
+        "de": "Im indirekten Halbleiter (Si, Ge) wird die Rekombination zu Wärme.",
+        "en": "In an indirect semiconductor (Si, Ge) recombination becomes heat."
+      }
+    },
+    "schottky": {
+      "id": "K3.14",
+      "kind": "case",
+      "pages": "p. 175–178",
+      "title": {
+        "de": "Schottky-Diode",
+        "en": "Schottky diode"
+      },
+      "text": {
+        "de": "Metall statt p-Gebiet: Den Strom tragen Elektronen, die über die Barriere ins Metall laufen (thermische Emission). Kleinere Schwelle, kaum Minoritäteninjektion, kaum Speicherladung, schnelles Schalten.",
+        "en": "Metal instead of the p region: the current is carried by electrons that cross the barrier into the metal (thermionic emission). A lower threshold, hardly any minority injection, hardly any stored charge, fast switching."
+      }
+    },
+    "measureUD": {
+      "id": "K3.15",
+      "kind": "chart",
+      "pages": "p. 161",
+      "title": {
+        "de": "U_D messen",
+        "en": "Measuring U_D"
+      },
+      "text": {
+        "de": "Aufgetragen als 1/C_s² über U liegen die Werte auf einer Geraden; sie schneidet die U-Achse bei U_D.",
+        "en": "Plotted as 1/C_s² over U the values lie on a straight line; it crosses the U axis at U_D."
+      }
+    },
+    "equilibrium": {
+      "title": {
+        "de": "Gleichgewicht",
+        "en": "Equilibrium"
+      },
+      "text": {
+        "de": "Diffusion und Drift heben sich auf: W_F ist ortskonstant, es fließt kein Strom.",
+        "en": "Diffusion and drift cancel: W_F is constant in space, no current flows."
+      }
+    }
+  },
+  "bipolar": {
+    "shortBase": {
+      "id": "K4.1",
+      "kind": "hint",
+      "pages": "p. 96, 189, 204–205",
+      "title": {
+        "de": "Kurze Basis",
+        "en": "Short base"
+      },
+      "text": {
+        "de": "w_B ≪ L_n: Das Profil ist eine Gerade, fast alle Elektronen kommen durch, α_T ≈ 1, B ist groß.",
+        "en": "w_B ≪ L_n: the profile is a straight line, almost all electrons get through, α_T ≈ 1, B is large."
+      },
+      "mirrored": {
+        "de": "w_B ≪ L_p: Das Profil ist eine Gerade, fast alle Löcher kommen durch, α_T ≈ 1, B ist groß.",
+        "en": "w_B ≪ L_p: the profile is a straight line, almost all holes get through, α_T ≈ 1, B is large."
+      }
+    },
+    "longBase": {
+      "id": "K4.1",
+      "kind": "hint",
+      "pages": "p. 96, 189, 204–205",
+      "title": {
+        "de": "Lange Basis",
+        "en": "Long base"
+      },
+      "text": {
+        "de": "w_B ≳ L_n: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.",
+        "en": "w_B ≳ L_n: the profile becomes exponential, most electrons recombine on the way, B collapses: two diodes back to back."
+      },
+      "mirrored": {
+        "de": "w_B ≳ L_p: Das Profil wird zur e-Funktion, die meisten rekombinieren unterwegs, B bricht ein: zwei Dioden Rücken an Rücken.",
+        "en": "w_B ≳ L_p: the profile becomes exponential, most holes recombine on the way, B collapses: two diodes back to back."
+      }
+    },
+    "profileEnds": {
+      "id": "K4.2",
+      "kind": "hint",
+      "pages": "p. 185–187, 206–211",
+      "title": {
+        "de": "Endpunkte des Basisprofils",
+        "en": "End points of the base profile"
+      },
+      "text": {
+        "de": "Beide Enden folgen dem Boltzmann-Faktor: links mit U_BE, rechts mit U_BC. Bei U_BC = 0 steht dort genau n_p0.",
+        "en": "Both ends follow the Boltzmann factor: the left one with U_BE, the right one with U_BC. At U_BC = 0 it is exactly n_p0."
+      },
+      "mirrored": {
+        "de": "Beide Enden folgen dem Boltzmann-Faktor: links mit U_EB, rechts mit U_CB. Bei U_CB = 0 steht dort genau p_n0.",
+        "en": "Both ends follow the Boltzmann factor: the left one with U_EB, the right one with U_CB. At U_CB = 0 it is exactly p_n0."
+      }
+    },
+    "emitterDoping": {
+      "id": "K4.3",
+      "kind": "hint",
+      "pages": "p. 190, 205",
+      "title": {
+        "de": "Emitterdotierung",
+        "en": "Emitter doping"
+      },
+      "text": {
+        "de": "Der Emitter ist nicht viel höher dotiert als die Basis: Viele Löcher diffundieren in den Emitter, γ und B brechen ein.",
+        "en": "The emitter is not much more highly doped than the base: many holes diffuse into the emitter, γ and B collapse."
+      },
+      "mirrored": {
+        "de": "Der Emitter ist nicht viel höher dotiert als die Basis: Viele Elektronen diffundieren in den Emitter, γ und B brechen ein.",
+        "en": "The emitter is not much more highly doped than the base: many electrons diffuse into the emitter, γ and B collapse."
+      }
+    },
+    "inverse": {
+      "id": "K4.4",
+      "kind": "case",
+      "pages": "p. 210",
+      "title": {
+        "de": "Aktiv-invers",
+        "en": "Reverse active"
+      },
+      "text": {
+        "de": "Emitter und Kollektor tauschen die Rollen; der schwach dotierte Kollektor ist ein schlechter Emitter, B ist klein.",
+        "en": "Emitter and collector swap roles; the lightly doped collector is a poor emitter, B is small."
+      }
+    },
+    "earlyStrong": {
+      "id": "K4.5",
+      "kind": "hint",
+      "pages": "p. 201–202, 232",
+      "title": {
+        "de": "RLZ frisst die Basis",
+        "en": "Depletion eats the base"
+      },
+      "text": {
+        "de": "Schwach dotierte Basis: Die BC-RLZ wächst in die Basis, der Early-Effekt ist stark, U_ea klein.",
+        "en": "Lightly doped base: the BC depletion zone grows into the base, the Early effect is strong, U_ea small."
+      }
+    },
+    "earlyWeak": {
+      "id": "K4.5",
+      "kind": "hint",
+      "pages": "p. 201–202, 232",
+      "title": {
+        "de": "RLZ wächst in den Kollektor",
+        "en": "Depletion grows into the collector"
+      },
+      "text": {
+        "de": "Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: schwacher Early-Effekt, hohe U_CE möglich.",
+        "en": "With the typical profile and a lightly doped collector the depletion zone grows there: weak Early effect, high U_CE possible."
+      },
+      "mirrored": {
+        "de": "Beim typischen Profil mit schwach dotiertem Kollektor wächst die RLZ dorthin: schwacher Early-Effekt, hohe U_EC möglich.",
+        "en": "With the typical profile and a lightly doped collector the depletion zone grows there: weak Early effect, high U_EC possible."
+      }
+    },
+    "punch": {
+      "title": {
+        "de": "Durchgriff",
+        "en": "Punch-through"
+      },
+      "text": {
+        "de": "Die neutrale Basis verschwindet, die beiden RLZ berühren sich: Der Strom ist nicht mehr steuerbar, nur die Bahnwiderstände begrenzen ihn.",
+        "en": "The neutral base vanishes, the two depletion zones touch: the current can no longer be controlled, only the bulk resistances limit it."
+      }
+    },
+    "lowCurrent": {
+      "id": "K4.6",
+      "kind": "hint",
+      "pages": "p. 218",
+      "title": {
+        "de": "Kleiner Strom",
+        "en": "Low current"
+      },
+      "text": {
+        "de": "Bei kleinen Strömen ist B klein: Die Rekombination in der BE-RLZ fällt ins Gewicht.",
+        "en": "At low currents B is small: recombination in the BE depletion zone matters."
+      }
+    },
+    "highCurrent": {
+      "id": "K4.6",
+      "kind": "hint",
+      "pages": "p. 218",
+      "title": {
+        "de": "Großer Strom",
+        "en": "High current"
+      },
+      "text": {
+        "de": "Bei großen Strömen sinkt B wieder: starke Injektion in der Basis, γ sinkt.",
+        "en": "At high currents B falls again: high-level injection in the base, γ drops."
+      }
+    },
+    "baseLifetime": {
+      "id": "K4.7",
+      "kind": "hint",
+      "pages": "p. 204–205",
+      "title": {
+        "de": "Lebensdauer in der Basis",
+        "en": "Lifetime in the base"
+      },
+      "text": {
+        "de": "Kurze τ_n bringt mehr Rekombination ③, B sinkt.",
+        "en": "A short τ_n brings more recombination ③, B falls."
+      },
+      "mirrored": {
+        "de": "Kurze τ_p bringt mehr Rekombination ③, B sinkt.",
+        "en": "A short τ_p brings more recombination ③, B falls."
+      }
+    },
+    "temperature": {
+      "id": "K4.8",
+      "kind": "hint",
+      "pages": "p. 216, 318",
+      "title": {
+        "de": "Temperatur",
+        "en": "Temperature"
+      },
+      "text": {
+        "de": "Bei fester U_BE steigt I_C stark mit T, weil U_BE bei festem Strom um etwa 2 mV/K sinkt.",
+        "en": "At fixed U_BE, I_C rises strongly with T because U_BE at fixed current falls by about 2 mV/K."
+      },
+      "mirrored": {
+        "de": "Bei fester U_EB steigt |I_C| stark mit T, weil U_EB bei festem Strom um etwa 2 mV/K sinkt.",
+        "en": "At fixed U_EB, |I_C| rises strongly with T because U_EB at fixed current falls by about 2 mV/K."
+      }
+    },
+    "fastSlow": {
+      "id": "K4.9",
+      "kind": "chart",
+      "pages": "p. 231, 63",
+      "how": "derived",
+      "title": {
+        "de": "Schnell oder langsam",
+        "en": "Fast or slow"
+      },
+      "text": {
+        "de": "Eine dünne Basis verkürzt die Transitzeit, f_T steigt. Beim pnp sind die Löcher langsamer, f_T und B kleiner.",
+        "en": "A thin base shortens the transit time, f_T rises. In a pnp the holes are slower, f_T and B are smaller."
+      }
+    },
+    "pnp": {
+      "id": "K4.10",
+      "kind": "hint",
+      "pages": "p. 183",
+      "title": {
+        "de": "npn gegen pnp",
+        "en": "npn versus pnp"
+      },
+      "text": {
+        "de": "Alle Spannungen und Ströme drehen das Vorzeichen; in der Basis wandern Löcher statt Elektronen.",
+        "en": "All voltages and currents change sign; holes instead of electrons travel through the base."
+      }
+    },
+    "avalanche": {
+      "id": "K4.11",
+      "kind": "case",
+      "pages": "p. 146, 236",
+      "title": {
+        "de": "Lawine am Kollektor",
+        "en": "Avalanche at the collector"
+      },
+      "text": {
+        "de": "Hohe U_CB löst Stoßionisation in der BC-RLZ aus; der Kollektorstrom steigt steil.",
+        "en": "A high U_CB triggers impact ionisation in the BC depletion zone; the collector current rises steeply."
+      },
+      "mirrored": {
+        "de": "Hohe U_BC löst Stoßionisation in der BC-RLZ aus; der Kollektorstrom steigt steil.",
+        "en": "A high U_BC triggers impact ionisation in the BC depletion zone; the collector current rises steeply."
+      }
+    },
+    "active": {
+      "title": {
+        "de": "Aktiv-normal",
+        "en": "Forward active"
+      },
+      "text": {
+        "de": "BE in Durchlass, BC gesperrt: Die Elektronen diffundieren durch die Basis und werden zum Kollektor gezogen.",
+        "en": "BE forward, BC reverse biased: electrons diffuse through the base and are swept into the collector."
+      },
+      "mirrored": {
+        "de": "BE in Durchlass, BC gesperrt: Die Löcher diffundieren durch die Basis und werden zum Kollektor gezogen.",
+        "en": "BE forward, BC reverse biased: holes diffuse through the base and are swept into the collector."
+      }
+    },
+    "saturation": {
+      "title": {
+        "de": "Sättigung",
+        "en": "Saturation"
+      },
+      "text": {
+        "de": "Beide Übergänge in Durchlass: Das Basisprofil wird zum Trapez mit großer Speicherladung.",
+        "en": "Both junctions forward biased: the base profile becomes a trapezoid with a large stored charge."
+      }
+    },
+    "cutoff": {
+      "title": {
+        "de": "Gesperrt",
+        "en": "Cut-off"
+      },
+      "text": {
+        "de": "Kein Übergang in Durchlass: Kein Ende des Basisprofils liegt über n_p0, es fließt kaum Strom.",
+        "en": "Neither junction forward biased: neither end of the base profile lies above n_p0, hardly any current flows."
+      },
+      "mirrored": {
+        "de": "Kein Übergang in Durchlass: Kein Ende des Basisprofils liegt über p_n0, es fließt kaum Strom.",
+        "en": "Neither junction forward biased: neither end of the base profile lies above p_n0, hardly any current flows."
+      }
+    },
+    "equilibrium": {
+      "title": {
+        "de": "Gleichgewicht",
+        "en": "Equilibrium"
+      },
+      "text": {
+        "de": "Ohne Spannungen: Bänder und Konzentrationen im Gleichgewicht, kein Strom.",
+        "en": "Without voltages: bands and concentrations in equilibrium, no current."
+      }
+    }
+  },
+  "mosfet": {
+    "surfaceStates": {
+      "id": "K5.1",
+      "kind": "chart",
+      "pages": "p. 287–289, supplement MOS p. 73–74",
+      "title": {
+        "de": "Sechs Zustände unter dem Gate",
+        "en": "Six states under the gate"
+      },
+      "text": {
+        "de": "Mit steigender U_GB: Akkumulation, Flachband, Verarmung, schwache Inversion, Schwelle (ψ_s = 2φ_b), starke Inversion.",
+        "en": "With rising U_GB: accumulation, flat band, depletion, weak inversion, threshold (ψ_s = 2φ_b), strong inversion."
+      },
+      "mirrored": {
+        "de": "Mit sinkender U_GB: Akkumulation, Flachband, Verarmung, schwache Inversion, Schwelle (ψ_s = −2φ_b), starke Inversion.",
+        "en": "With falling U_GB: accumulation, flat band, depletion, weak inversion, threshold (ψ_s = −2φ_b), strong inversion."
+      }
+    },
+    "cutoff": {
+      "id": "K5.2",
+      "kind": "case",
+      "pages": "p. 299–300, supplement MOS p. 72–73",
+      "title": {
+        "de": "Sperrbereich, Unterschwelle",
+        "en": "Cut-off, subthreshold"
+      },
+      "text": {
+        "de": "Unter U_th wächst I_D exponentiell, etwa eine Dekade je 80 mV, weil Elektronen die Barriere an der Source überwinden.",
+        "en": "Below U_th, I_D grows exponentially, about one decade per 80 mV, because electrons overcome the barrier at the source."
+      },
+      "mirrored": {
+        "de": "Liegt U_GS über U_th, fällt |I_D| exponentiell, etwa eine Dekade je 80 mV, weil Löcher die Barriere an der Source überwinden müssen.",
+        "en": "With U_GS above U_th, |I_D| falls exponentially, about one decade per 80 mV, because holes must overcome the barrier at the source."
+      }
+    },
+    "substrate": {
+      "id": "K5.3",
+      "kind": "hint",
+      "pages": "p. 321",
+      "title": {
+        "de": "Substratdotierung",
+        "en": "Substrate doping"
+      },
+      "text": {
+        "de": "Höheres N_A erhöht U_th, die Verarmungszone wird schmaler.",
+        "en": "A higher N_A raises U_th, the depletion zone becomes narrower."
+      },
+      "mirrored": {
+        "de": "Höheres N_D senkt U_th, die Verarmungszone wird schmaler.",
+        "en": "A higher N_D lowers U_th, the depletion zone becomes narrower."
+      }
+    },
+    "oxide": {
+      "id": "K5.4",
+      "kind": "hint",
+      "pages": "p. 280–282",
+      "title": {
+        "de": "Oxiddicke",
+        "en": "Oxide thickness"
+      },
+      "text": {
+        "de": "Ein dünneres Oxid vergrößert C_ox und gibt mehr Strom; das Feld im Oxid steigt, bis ein Gatestrom tunnelt.",
+        "en": "A thinner oxide increases C_ox and gives more current; the field in the oxide rises until a gate current tunnels."
+      }
+    },
+    "triode": {
+      "id": "K5.5",
+      "kind": "case",
+      "pages": "p. 266–269",
+      "title": {
+        "de": "Triode",
+        "en": "Triode"
+      },
+      "text": {
+        "de": "Kleines U_DS: gleichmäßiger Kanal, ein steuerbarer Widerstand.",
+        "en": "Small U_DS: a uniform channel, a controllable resistor."
+      }
+    },
+    "pinch": {
+      "id": "K5.5",
+      "kind": "case",
+      "pages": "p. 266–269",
+      "title": {
+        "de": "Abschnürung",
+        "en": "Pinch-off"
+      },
+      "text": {
+        "de": "U_DS ≈ U_GS − U_th: Der Kanal wird am Drain dünn und schnürt ab.",
+        "en": "U_DS ≈ U_GS − U_th: the channel thins out at the drain and pinches off."
+      }
+    },
+    "saturation": {
+      "id": "K5.5",
+      "kind": "case",
+      "pages": "p. 266–269",
+      "title": {
+        "de": "Sättigung",
+        "en": "Saturation"
+      },
+      "text": {
+        "de": "Der Abschnürpunkt wandert Richtung Source (ΔL), dahinter fliegen die Elektronen mit Sättigungsgeschwindigkeit; I_D hängt kaum noch von U_DS ab.",
+        "en": "The pinch-off point moves towards the source (ΔL), behind it the electrons fly at saturation velocity; I_D hardly depends on U_DS any more."
+      },
+      "mirrored": {
+        "de": "Der Abschnürpunkt wandert Richtung Source (ΔL), dahinter fliegen die Löcher mit Sättigungsgeschwindigkeit; I_D hängt kaum noch von U_DS ab.",
+        "en": "The pinch-off point moves towards the source (ΔL), behind it the holes fly at saturation velocity; I_D hardly depends on U_DS any more."
+      }
+    },
+    "shortChannel": {
+      "id": "K5.6",
+      "kind": "hint",
+      "pages": "p. 279, 304",
+      "title": {
+        "de": "Kurzer Kanal",
+        "en": "Short channel"
+      },
+      "text": {
+        "de": "λ ist groß, dazu kommt DIBL: U_th sinkt mit U_DS, der Leckstrom bei U_GS = 0 steigt.",
+        "en": "λ is large, and DIBL adds to it: U_th falls with U_DS, the leakage at U_GS = 0 rises."
+      },
+      "mirrored": {
+        "de": "λ ist groß, dazu kommt DIBL: U_th steigt mit |U_DS|, der Leckstrom bei U_GS = 0 steigt.",
+        "en": "λ is large, and DIBL adds to it: U_th rises with |U_DS|, the leakage at U_GS = 0 rises."
+      }
+    },
+    "bodyEffect": {
+      "id": "K5.7",
+      "kind": "hint",
+      "pages": "p. 301–303",
+      "title": {
+        "de": "Substratvorspannung",
+        "en": "Body effect"
+      },
+      "text": {
+        "de": "Negatives Substrat (nFET): Die RLZ reicht tiefer und U_th steigt wurzelförmig. Mehr als 0,5 V positiv geht nicht, sonst leitet der Übergang zur Source.",
+        "en": "A negative substrate (nFET) extends the depletion zone deeper and U_th rises like a square root. More than 0,5 V positive is not possible, else the junction to the source conducts."
+      },
+      "mirrored": {
+        "de": "Positives Substrat (pFET): Die RLZ reicht tiefer und U_th sinkt wurzelförmig. Mehr als 0,5 V negativ geht nicht, sonst leitet der Übergang zur Source.",
+        "en": "A positive substrate (pFET) extends the depletion zone deeper and U_th falls like a square root. More than 0,5 V negative is not possible, else the junction to the source conducts."
+      }
+    },
+    "tempCross": {
+      "id": "K5.8",
+      "kind": "hint",
+      "pages": "p. 283, 300",
+      "title": {
+        "de": "Temperatur-Kreuzungspunkt",
+        "en": "Temperature crossover"
+      },
+      "text": {
+        "de": "Hier hebt sich der Temperaturgang auf: Bei großem U_GS sinkt I_D mit T (μ), bei kleinem steigt I_D (U_th sinkt).",
+        "en": "Here the temperature dependence cancels: at large U_GS, I_D falls with T (μ), at small U_GS it rises (U_th falls)."
+      },
+      "mirrored": {
+        "de": "Hier hebt sich der Temperaturgang auf: Bei großem |U_GS| sinkt |I_D| mit T (μ), bei kleinem steigt |I_D| (U_th steigt).",
+        "en": "Here the temperature dependence cancels: at large |U_GS|, |I_D| falls with T (μ), at small |U_GS| it rises (U_th rises)."
+      }
+    },
+    "pfet": {
+      "id": "K5.9",
+      "kind": "hint",
+      "pages": "p. 260, 63",
+      "title": {
+        "de": "nFET gegen pFET",
+        "en": "nFET versus pFET"
+      },
+      "text": {
+        "de": "Im Kanal wandern Löcher, μ_p ist kleiner: Bei gleichem W/L fließt etwa ⅓ des Stroms. Alle Vorzeichen drehen sich.",
+        "en": "Holes travel in the channel, μ_p is smaller: with the same W/L about ⅓ of the current flows. All signs change."
+      }
+    },
+    "depletionType": {
+      "id": "K5.10",
+      "kind": "hint",
+      "pages": "p. 260",
+      "title": {
+        "de": "Verarmungstyp",
+        "en": "Depletion type"
+      },
+      "text": {
+        "de": "Mit Kanaldotierung leitet der eingebaute Kanal schon bei U_GS = 0; erst eine negative U_GS sperrt ihn.",
+        "en": "With channel doping the built-in channel already conducts at U_GS = 0; only a negative U_GS turns it off."
+      },
+      "mirrored": {
+        "de": "Mit Kanaldotierung leitet der eingebaute Kanal schon bei U_GS = 0; erst eine positive U_GS sperrt ihn.",
+        "en": "With channel doping the built-in channel already conducts at U_GS = 0; only a positive U_GS turns it off."
+      }
+    },
+    "gateCaps": {
+      "id": "K5.11",
+      "kind": "chart",
+      "pages": "p. 290–295",
+      "title": {
+        "de": "Wohin die Gate-Kapazität geht",
+        "en": "Where the gate capacitance goes"
+      },
+      "text": {
+        "de": "Sperrbereich: ganz zum Substrat. Triode: je ½ zu Source und Drain. Sättigung: ⅔ zur Source, 0 zum Drain.",
+        "en": "Cut-off: all to the substrate. Triode: ½ each to source and drain. Saturation: ⅔ to the source, 0 to the drain."
+      }
+    },
+    "quasiFermi": {
+      "id": "K5.12",
+      "kind": "hint",
+      "pages": "supplement MOS p. 71, p. 297–298",
+      "title": {
+        "de": "Quasi-Fermi längs des Kanals",
+        "en": "Quasi-Fermi level along the channel"
+      },
+      "text": {
+        "de": "Zum Drain hin wächst U_CB, die Inversion braucht dort mehr Gatespannung; deshalb schnürt der Kanal am Drain ab.",
+        "en": "Towards the drain U_CB grows, inversion needs more gate voltage there; that is why the channel pinches off at the drain."
+      },
+      "mirrored": {
+        "de": "Zum Drain hin wächst |U_CB|, die Inversion braucht dort mehr Gatespannung; deshalb schnürt der Kanal am Drain ab.",
+        "en": "Towards the drain |U_CB| grows, inversion needs more gate voltage there; that is why the channel pinches off at the drain."
+      }
+    },
+    "interface": {
+      "id": "K5.13",
+      "kind": "hint",
+      "pages": "p. 64",
+      "title": {
+        "de": "Grenzfläche bremst",
+        "en": "The interface slows down"
+      },
+      "text": {
+        "de": "Die Beweglichkeit im Kanal ist kleiner als im Volumen, weil die Grenzfläche streut.",
+        "en": "The mobility in the channel is lower than in the bulk because the interface scatters."
+      }
+    },
+    "vsBipolar": {
+      "id": "K5.14",
+      "kind": "chart",
+      "pages": "p. 318",
+      "title": {
+        "de": "Gegen den Bipolartransistor",
+        "en": "Versus the bipolar transistor"
+      },
+      "text": {
+        "de": "Bei gleichem Strom ist g_m beim Bipolartransistor größer (I_C/U_T gegenüber ~√I_D); der Temperaturgang ist entgegengesetzt.",
+        "en": "At the same current g_m is larger for the bipolar transistor (I_C/U_T versus ~√I_D); the temperature dependence is opposite."
+      }
+    },
+    "swapped": {
+      "id": "K5.15",
+      "kind": "case",
+      "how": "beyond",
+      "title": {
+        "de": "Drain und Source vertauscht",
+        "en": "Drain and source swapped"
+      },
+      "text": {
+        "de": "Bei U_DS < 0 wandern die Elektronen vom Drain zur Source, der Strom kehrt sich um; der Kanal ist an der Source am dünnsten.",
+        "en": "At U_DS < 0 the electrons travel from drain to source, the current reverses; the channel is thinnest at the source."
+      },
+      "mirrored": {
+        "de": "Bei U_DS > 0 wandern die Löcher vom Drain zur Source, der Strom kehrt sich um; der Kanal ist an der Source am dünnsten.",
+        "en": "At U_DS > 0 the holes travel from drain to source, the current reverses; the channel is thinnest at the source."
+      }
+    },
+    "subDiode": {
+      "title": {
+        "de": "Substratdiode leitet",
+        "en": "Substrate diode conducts"
+      },
+      "text": {
+        "de": "Unter etwa −0,6 V fließt auch bei gesperrtem Kanal Strom, weil der Übergang vom Substrat zum Drain in Durchlass liegt. Ein MOSFET sperrt nur in einer Richtung.",
+        "en": "Below about −0,6 V current flows even with the channel off, because the junction from substrate to drain is forward biased. A MOSFET blocks in one direction only."
+      },
+      "mirrored": {
+        "de": "Über etwa +0,6 V fließt auch bei gesperrtem Kanal Strom, weil der Übergang vom Drain zum Substrat in Durchlass liegt. Ein MOSFET sperrt nur in einer Richtung.",
+        "en": "Above about +0,6 V current flows even with the channel off, because the junction from drain to substrate is forward biased. A MOSFET blocks in one direction only."
+      }
+    }
+  }
+}

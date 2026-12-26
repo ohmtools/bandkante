@@ -1,0 +1,3556 @@
+{
+  "about": "Where things stand in the picture of the device, drawn 900 px wide. `regions` and `blocks`: from left to right with their edges on the screen (u0, u1, 0 to 1), E at both edges but for a punched transistor; `effect`: place of the name of the effect; `ions`: [faint, full] counts; `light`: the cone, corners from the upper left on clockwise, opacity at its top and bottom; `length`: arrow of the diffusion length; dS, dD: depth of the depletion zone below source and drain, shares of the height below the surface; `channel`: its depth in px at 0, 1/4, 1/2, 3/4, 1. Speeds of the wires in px/s, positive in the drawn direction.",
+  "units": {
+    "N": "cm^-3",
+    "length": "px in `expected`",
+    "W": "cm",
+    "L": "cm",
+    "dox": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U": "V",
+    "light": "1",
+    "hnu": "eV",
+    "lamp": "share of the length",
+    "cut": "share of the channel",
+    "rho": "As/cm^3",
+    "E": "V/cm"
+  },
+  "cases": [
+    {
+      "name": "crystal, initial",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": {},
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [550, 0], "neutral": [0, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, ND 0, NA 0",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "ND": 0, "NA": 0 },
+      "expected": {
+        "regions": [
+          { "kind": "intrinsic", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [0, 0], "neutral": [0, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, ND 0, NA 1e15",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "ND": 0, "NA": 1000000000000000 },
+      "expected": {
+        "regions": [{ "kind": "p", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [550, 0], "donor": [0, 0], "neutral": [0, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, ND 1e16, NA 3e15",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "ND": 10000000000000000, "NA": 3000000000000000 },
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [275, 0], "donor": [275, 0], "neutral": [0, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, ND 1e16, NA 1e16",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "ND": 10000000000000000, "NA": 10000000000000000 },
+      "expected": {
+        "regions": [
+          { "kind": "intrinsic", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [275, 0], "donor": [275, 0], "neutral": [0, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, material SiO2",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "material": "SiO2" },
+      "expected": {
+        "regions": [
+          { "kind": "intrinsic", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [0, 0], "neutral": [0, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, T 60",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "T": 60 },
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [202, 0], "neutral": [348, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, T 60, NA 3e15",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "T": 60, "NA": 3000000000000000 },
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [139, 0], "donor": [140, 0], "neutral": [271, 0] }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, light 0.6",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "light": 0.6 },
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [550, 0], "neutral": [0, 0] },
+        "light": {
+          "lamp": 0.5,
+          "corners": [
+            [396, 0],
+            [504, 0],
+            [540, 200],
+            [360, 200]
+          ],
+          "stops": [
+            [0, "warning 21.2 %"],
+            [1, "warning 10 %"]
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, light 0.6, hnu 0.8, lamp 0.2",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "light": 0.6, "hnu": 0.8, "lamp": 0.2 },
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [550, 0], "neutral": [0, 0] },
+        "light": {
+          "lamp": 0.2,
+          "corners": [
+            [126, 0],
+            [234, 0],
+            [270, 200],
+            [90, 200]
+          ],
+          "stops": [
+            [0, "warning 12 %"],
+            [1, "warning 5.8 %"]
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "crystal, light 1, length 0.001",
+      "sim": "crystal",
+      "size": [900, 200],
+      "given": { "light": 1, "length": 0.001 },
+      "expected": {
+        "regions": [{ "kind": "n", "from": 0, "to": 0.001, "u0": 0, "u1": 1 }],
+        "blocks": [],
+        "effect": 0.5,
+        "ions": { "acceptor": [0, 0], "donor": [550, 0], "neutral": [0, 0] },
+        "light": {
+          "lamp": 0.5,
+          "corners": [
+            [396, 0],
+            [504, 0],
+            [540, 200],
+            [360, 200]
+          ],
+          "stops": [
+            [0, "warning 30 %"],
+            [1, "warning 14 %"]
+          ]
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, initial",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": {},
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299999, "u0": 0, "u1": 0.419946 },
+          {
+            "kind": "depletion",
+            "from": 0.0299999,
+            "to": 0.0301463,
+            "u0": 0.419946,
+            "u1": 0.540125
+          },
+          {
+            "kind": "n",
+            "from": 0.0301463,
+            "to": 0.06,
+            "u0": 0.540125,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419946,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -10007.4
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.540125,
+            "rho": 0.0000720927,
+            "E0": -10007.4,
+            "E1": 0
+          }
+        ],
+        "effect": 0.480035,
+        "ions": { "acceptor": [231, 0], "donor": [253, 66], "neutral": [0, 0] },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, U 0.45",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "U": 0.45 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.03, "u0": 0, "u1": 0.419966 },
+          {
+            "kind": "depletion",
+            "from": 0.03,
+            "to": 0.030091,
+            "u0": 0.419966,
+            "u1": 0.494698
+          },
+          { "kind": "n", "from": 0.030091, "to": 0.06, "u0": 0.494698, "u1": 1 }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419966,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -6223
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.494698,
+            "rho": 0.0000720927,
+            "E0": -6223,
+            "E1": 0
+          }
+        ],
+        "effect": 0.457332,
+        "ions": { "acceptor": [231, 0], "donor": [275, 44], "neutral": [0, 0] },
+        "glow": 0.581749,
+        "glowDrawn": {
+          "radius": 70,
+          "stops": [
+            [0, "warning 23.3 %"],
+            [1, "warning 0 %"]
+          ],
+          "waves": 3
+        },
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, U 0.9",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "U": 0.9 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.03, "u0": 0, "u1": 0.41999 },
+          {
+            "kind": "depletion",
+            "from": 0.03,
+            "to": 0.0300273,
+            "u0": 0.41999,
+            "u1": 0.442443
+          },
+          {
+            "kind": "n",
+            "from": 0.0300273,
+            "to": 0.06,
+            "u0": 0.442443,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.41999,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -1869.71
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.442443,
+            "rho": 0.0000720927,
+            "E0": -1869.71,
+            "E1": 0
+          }
+        ],
+        "effect": 0.431217,
+        "ions": { "acceptor": [231, 0], "donor": [308, 11], "neutral": [0, 0] },
+        "glow": 1,
+        "glowDrawn": {
+          "radius": 70,
+          "stops": [
+            [0, "warning 25 %"],
+            [1, "warning 0 %"]
+          ],
+          "waves": 3
+        },
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, U -5",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "U": -5 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299998, "u0": 0, "u1": 0.419849 },
+          {
+            "kind": "depletion",
+            "from": 0.0299998,
+            "to": 0.0304092,
+            "u0": 0.419849,
+            "u1": 0.756112
+          },
+          {
+            "kind": "n",
+            "from": 0.0304092,
+            "to": 0.06,
+            "u0": 0.756112,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419849,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -28000.9
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.756112,
+            "rho": 0.0000720927,
+            "E0": -28000.9,
+            "E1": 0
+          }
+        ],
+        "effect": 0.58798,
+        "ions": {
+          "acceptor": [231, 0],
+          "donor": [132, 187],
+          "neutral": [0, 0]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, U -16",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "U": -16 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299997, "u0": 0, "u1": 0.419847 },
+          {
+            "kind": "depletion",
+            "from": 0.0299997,
+            "to": 0.0306992,
+            "u0": 0.419847,
+            "u1": 0.759847
+          },
+          {
+            "kind": "n",
+            "from": 0.0306992,
+            "to": 0.06,
+            "u0": 0.759847,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419847,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -47839.7
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.759847,
+            "rho": 0.0000720927,
+            "E0": -47839.7,
+            "E1": 0
+          }
+        ],
+        "effect": 0.589847,
+        "ions": {
+          "acceptor": [231, 0],
+          "donor": [132, 187],
+          "neutral": [0, 0]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, NA 1e15, ND 1e18, U -5",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "NA": 1000000000000000, "ND": 1000000000000000000, "U": -5 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0297251, "u0": 0, "u1": 0.0834682 },
+          {
+            "kind": "depletion",
+            "from": 0.0297251,
+            "to": 0.0300003,
+            "u0": 0.0834682,
+            "u1": 0.420337
+          },
+          {
+            "kind": "n",
+            "from": 0.0300003,
+            "to": 0.06,
+            "u0": 0.420337,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.0834682,
+            "u1": 0.42,
+            "rho": -0.000160206,
+            "E0": 0,
+            "E1": -41804.9
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.420337,
+            "rho": 0.160206,
+            "E0": -41804.9,
+            "E1": 0
+          }
+        ],
+        "effect": 0.251902,
+        "ions": { "acceptor": [44, 187], "donor": [319, 0], "neutral": [0, 0] },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, ND 1e19, NA 1e19",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "ND": 10000000000000000000, "NA": 10000000000000000000 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299992, "u0": 0, "u1": 0.348026 },
+          {
+            "kind": "depletion",
+            "from": 0.0299992,
+            "to": 0.0300008,
+            "u0": 0.348026,
+            "u1": 0.491974
+          },
+          {
+            "kind": "n",
+            "from": 0.0300008,
+            "to": 0.06,
+            "u0": 0.491974,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.348026,
+            "u1": 0.42,
+            "rho": -1.60206,
+            "E0": 0,
+            "E1": -1263780
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.491974,
+            "rho": 1.60206,
+            "E0": -1263780,
+            "E1": 0
+          }
+        ],
+        "effect": 0.42,
+        "ions": {
+          "acceptor": [187, 33],
+          "donor": [275, 44],
+          "neutral": [0, 0]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, metal true",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "metal": true },
+      "expected": {
+        "regions": [
+          { "kind": "metal", "from": 0, "to": 0.03, "u0": 0, "u1": 0.42 },
+          {
+            "kind": "depletion",
+            "from": 0.03,
+            "to": 0.0301073,
+            "u0": 0.42,
+            "u1": 0.508124
+          },
+          {
+            "kind": "n",
+            "from": 0.0301073,
+            "to": 0.06,
+            "u0": 0.508124,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.42,
+            "u1": 0.508124,
+            "rho": 0.0000720927,
+            "E0": -7339.81,
+            "E1": 0
+          }
+        ],
+        "effect": 0.464062,
+        "ions": { "acceptor": [0, 0], "donor": [264, 44], "neutral": [0, 0] },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, metal true, U -5",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "metal": true, "U": -5 },
+      "expected": {
+        "regions": [
+          { "kind": "metal", "from": 0, "to": 0.03, "u0": 0, "u1": 0.42 },
+          {
+            "kind": "depletion",
+            "from": 0.03,
+            "to": 0.0303971,
+            "u0": 0.42,
+            "u1": 0.746184
+          },
+          {
+            "kind": "n",
+            "from": 0.0303971,
+            "to": 0.06,
+            "u0": 0.746184,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.42,
+            "u1": 0.746184,
+            "rho": 0.0000720927,
+            "E0": -27167.7,
+            "E1": 0
+          }
+        ],
+        "effect": 0.583092,
+        "ions": { "acceptor": [0, 0], "donor": [143, 176], "neutral": [0, 0] },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, material GaAs, U 1.2",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "material": "GaAs", "U": 1.2 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.03, "u0": 0, "u1": 0.419986 },
+          {
+            "kind": "depletion",
+            "from": 0.03,
+            "to": 0.0300388,
+            "u0": 0.419986,
+            "u1": 0.450629
+          },
+          {
+            "kind": "n",
+            "from": 0.0300388,
+            "to": 0.06,
+            "u0": 0.450629,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419986,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -2450.77
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.450629,
+            "rho": 0.0000720927,
+            "E0": -2450.77,
+            "E1": 0
+          }
+        ],
+        "effect": 0.435308,
+        "ions": { "acceptor": [231, 0], "donor": [297, 22], "neutral": [0, 0] },
+        "glow": 1,
+        "glowDrawn": {
+          "radius": 140,
+          "stops": [
+            [0, "accent-red 70 %"],
+            [1, "accent-red 0 %"]
+          ],
+          "waves": 0
+        },
+        "wavelength": { "nm": 866.969, "light": "infrared" }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, material GaN, U 3.4",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "material": "GaN", "U": 3.4 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.03, "u0": 0, "u1": 0.419985 },
+          {
+            "kind": "depletion",
+            "from": 0.03,
+            "to": 0.0300354,
+            "u0": 0.419985,
+            "u1": 0.453631
+          },
+          {
+            "kind": "n",
+            "from": 0.0300354,
+            "to": 0.06,
+            "u0": 0.453631,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419985,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -3239.71
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.453631,
+            "rho": 0.0000720927,
+            "E0": -3239.71,
+            "E1": 0
+          }
+        ],
+        "effect": 0.436808,
+        "ions": { "acceptor": [231, 0], "donor": [297, 22], "neutral": [0, 0] },
+        "glow": 0.982094,
+        "glowDrawn": {
+          "radius": 140,
+          "stops": [
+            [0, "kind-s-border 70 %"],
+            [1, "kind-s-border 0 %"]
+          ],
+          "waves": 0
+        },
+        "wavelength": { "nm": 360.397, "light": "ultraviolet" }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, material GaN",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "material": "GaN" },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299999, "u0": 0, "u1": 0.419888 },
+          {
+            "kind": "depletion",
+            "from": 0.0299999,
+            "to": 0.0302611,
+            "u0": 0.419888,
+            "u1": 0.667983
+          },
+          {
+            "kind": "n",
+            "from": 0.0302611,
+            "to": 0.06,
+            "u0": 0.667983,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419888,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -23888.5
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.667983,
+            "rho": 0.0000720927,
+            "E0": -23888.5,
+            "E1": 0
+          }
+        ],
+        "effect": 0.543936,
+        "ions": {
+          "acceptor": [231, 0],
+          "donor": [176, 132],
+          "neutral": [0, 0]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, material Ge, U -8",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "material": "Ge", "U": -8 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299997, "u0": 0, "u1": 0.419847 },
+          {
+            "kind": "depletion",
+            "from": 0.0299997,
+            "to": 0.0305727,
+            "u0": 0.419847,
+            "u1": 0.759847
+          },
+          {
+            "kind": "n",
+            "from": 0.0305727,
+            "to": 0.06,
+            "u0": 0.759847,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419847,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -29142.9
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.759847,
+            "rho": 0.0000720927,
+            "E0": -29142.9,
+            "E1": 0
+          }
+        ],
+        "effect": 0.589847,
+        "ions": {
+          "acceptor": [231, 0],
+          "donor": [132, 187],
+          "neutral": [0, 0]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, light 0.6",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "light": 0.6 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299999, "u0": 0, "u1": 0.419946 },
+          {
+            "kind": "depletion",
+            "from": 0.0299999,
+            "to": 0.0301458,
+            "u0": 0.419946,
+            "u1": 0.539723
+          },
+          {
+            "kind": "n",
+            "from": 0.0301458,
+            "to": 0.06,
+            "u0": 0.539723,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419946,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -9973.95
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.539723,
+            "rho": 0.0000720927,
+            "E0": -9973.95,
+            "E1": 0
+          }
+        ],
+        "effect": 0.479835,
+        "ions": { "acceptor": [231, 0], "donor": [253, 66], "neutral": [0, 0] },
+        "light": {
+          "lamp": 0.42,
+          "corners": [
+            [332.62, 0],
+            [491.39, 0],
+            [566.98, 200],
+            [302.36, 200]
+          ],
+          "stops": [
+            [0, "warning 21.2 %"],
+            [1, "warning 10 %"]
+          ]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, light 0.6, lamp 0.05",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "light": 0.6, "lamp": 0.05 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299999, "u0": 0, "u1": 0.419946 },
+          {
+            "kind": "depletion",
+            "from": 0.0299999,
+            "to": 0.0301463,
+            "u0": 0.419946,
+            "u1": 0.540122
+          },
+          {
+            "kind": "n",
+            "from": 0.0301463,
+            "to": 0.06,
+            "u0": 0.540122,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419946,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -10007.1
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.540122,
+            "rho": 0.0000720927,
+            "E0": -10007.1,
+            "E1": 0
+          }
+        ],
+        "effect": 0.480034,
+        "ions": { "acceptor": [231, 0], "donor": [253, 66], "neutral": [0, 0] },
+        "light": {
+          "lamp": 0.0419947,
+          "corners": [
+            [15.12, 0],
+            [83.15, 0],
+            [113.39, 200],
+            [0, 200]
+          ],
+          "stops": [
+            [0, "warning 21.2 %"],
+            [1, "warning 10 %"]
+          ]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, light 1, hnu 0.7",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": { "light": 1, "hnu": 0.7 },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": 0, "to": 0.0299999, "u0": 0, "u1": 0.419946 },
+          {
+            "kind": "depletion",
+            "from": 0.0299999,
+            "to": 0.0301463,
+            "u0": 0.419946,
+            "u1": 0.540125
+          },
+          {
+            "kind": "n",
+            "from": 0.0301463,
+            "to": 0.06,
+            "u0": 0.540125,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.419946,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -10007.4
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.540125,
+            "rho": 0.0000720927,
+            "E0": -10007.4,
+            "E1": 0
+          }
+        ],
+        "effect": 0.480035,
+        "ions": { "acceptor": [231, 0], "donor": [253, 66], "neutral": [0, 0] },
+        "light": {
+          "lamp": 0.42,
+          "corners": [
+            [332.62, 0],
+            [491.56, 0],
+            [567.27, 200],
+            [302.36, 200]
+          ],
+          "stops": [
+            [0, "warning 14.6 %"],
+            [1, "warning 7 %"]
+          ]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "junction, Wp 0.00002, Wn 0.00002, ND 1e14, U -10",
+      "sim": "junction",
+      "size": [900, 200],
+      "given": {
+        "Wp": 0.00002,
+        "Wn": 0.00002,
+        "ND": 100000000000000,
+        "U": -10
+      },
+      "expected": {
+        "regions": [
+          {
+            "kind": "p",
+            "from": 0,
+            "to": 0.0000167189,
+            "u0": 0,
+            "u1": 0.371667
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000167189,
+            "to": 0.0000398,
+            "u0": 0.371667,
+            "u1": 0.711667
+          },
+          {
+            "kind": "n",
+            "from": 0.0000398,
+            "to": 0.00004,
+            "u0": 0.711667,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.371667,
+            "u1": 0.42,
+            "rho": -0.160206,
+            "E0": 0,
+            "E1": -498881
+          },
+          {
+            "u0": 0.42,
+            "u1": 0.711667,
+            "rho": 0.0000160206,
+            "E0": -498881,
+            "E1": -498580
+          }
+        ],
+        "effect": 0.541667,
+        "ions": {
+          "acceptor": [209, 22],
+          "donor": [154, 165],
+          "neutral": [0, 0]
+        },
+        "glow": 0,
+        "glowDrawn": null,
+        "wavelength": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, initial",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": {},
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.272677
+          },
+          {
+            "kind": "p",
+            "from": 0.000106054,
+            "to": 0.000195592,
+            "u0": 0.272677,
+            "u1": 0.475362
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000195592,
+            "to": 0.000346934,
+            "u0": 0.475362,
+            "u1": 0.634605
+          },
+          {
+            "kind": "n",
+            "from": 0.000346934,
+            "to": 0.0012,
+            "u0": 0.634605,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239673,
+            "u1": 0.24,
+            "rho": 1.60206,
+            "E0": 0,
+            "E1": 92043.7
+          },
+          {
+            "u0": 0.24,
+            "u1": 0.272677,
+            "rho": -0.0160206,
+            "E0": 92043.7,
+            "E1": 0
+          },
+          {
+            "u0": 0.475362,
+            "u1": 0.48,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -67022.8
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.634605,
+            "rho": 0.000480618,
+            "E0": -67022.8,
+            "E1": 0
+          }
+        ],
+        "effect": 0.374019,
+        "ions": {
+          "acceptor": [110, 22],
+          "donor": [330, 88],
+          "neutral": [0, 0]
+        },
+        "length": {
+          "from": 245.41,
+          "to": 473.43,
+          "broken": true,
+          "name": "L_n",
+          "x": 477.4,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, UBE 0, UCE 5",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "UBE": 0, "UCE": 5 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000998899,
+            "u0": 0,
+            "u1": 0.239405
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000998899,
+            "to": 0.000111014,
+            "u0": 0.239405,
+            "u1": 0.29945
+          },
+          {
+            "kind": "p",
+            "from": 0.000111014,
+            "to": 0.000195318,
+            "u0": 0.29945,
+            "u1": 0.475074
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000195318,
+            "to": 0.000356066,
+            "u0": 0.475074,
+            "u1": 0.644214
+          },
+          {
+            "kind": "n",
+            "from": 0.000356066,
+            "to": 0.0012,
+            "u0": 0.644214,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          { "u0": 0.239405, "u1": 0.24, "rho": 1.60206, "E0": 0, "E1": 167459 },
+          {
+            "u0": 0.24,
+            "u1": 0.29945,
+            "rho": -0.0160206,
+            "E0": 167459,
+            "E1": 0
+          },
+          {
+            "u0": 0.475074,
+            "u1": 0.48,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -71188.2
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.644214,
+            "rho": 0.000480618,
+            "E0": -71188.2,
+            "E1": 0
+          }
+        ],
+        "effect": 0.387262,
+        "ions": { "acceptor": [99, 33], "donor": [330, 88], "neutral": [0, 0] },
+        "length": {
+          "from": 269.51,
+          "to": 467.08,
+          "broken": true,
+          "name": "L_n",
+          "x": 471.1,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, UBE 0.7, UCE 0.1",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "UBE": 0.7, "UCE": 0.1 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999451,
+            "u0": 0,
+            "u1": 0.239704
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999451,
+            "to": 0.00010549,
+            "u0": 0.239704,
+            "u1": 0.269632
+          },
+          {
+            "kind": "p",
+            "from": 0.00010549,
+            "to": 0.000199317,
+            "u0": 0.269632,
+            "u1": 0.479282
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000199317,
+            "to": 0.000222761,
+            "u0": 0.479282,
+            "u1": 0.503949
+          },
+          {
+            "kind": "n",
+            "from": 0.000222761,
+            "to": 0.0012,
+            "u0": 0.503949,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239704,
+            "u1": 0.24,
+            "rho": 1.60206,
+            "E0": 0,
+            "E1": 83466.4
+          },
+          {
+            "u0": 0.24,
+            "u1": 0.269632,
+            "rho": -0.0160206,
+            "E0": 83466.4,
+            "E1": 0
+          },
+          {
+            "u0": 0.479282,
+            "u1": 0.48,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -10382.2
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.503949,
+            "rho": 0.000480618,
+            "E0": -10382.2,
+            "E1": 0
+          }
+        ],
+        "effect": 0.374457,
+        "ions": {
+          "acceptor": [110, 11],
+          "donor": [407, 11],
+          "neutral": [0, 0]
+        },
+        "length": {
+          "from": 242.67,
+          "to": 478.52,
+          "broken": true,
+          "name": "L_n",
+          "x": 482.5,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, UBE 0, UCE -0.65",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "UBE": 0, "UCE": -0.65 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000998899,
+            "u0": 0,
+            "u1": 0.239405
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000998899,
+            "to": 0.000111014,
+            "u0": 0.239405,
+            "u1": 0.29945
+          },
+          {
+            "kind": "p",
+            "from": 0.000111014,
+            "to": 0.000199428,
+            "u0": 0.29945,
+            "u1": 0.479398
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000199428,
+            "to": 0.000219058,
+            "u0": 0.479398,
+            "u1": 0.500053
+          },
+          {
+            "kind": "n",
+            "from": 0.000219058,
+            "to": 0.0012,
+            "u0": 0.500053,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239405,
+            "u1": 0.24,
+            "rho": 1.60206,
+            "E0": 0.0406797,
+            "E1": 167459
+          },
+          {
+            "u0": 0.24,
+            "u1": 0.29945,
+            "rho": -0.0160206,
+            "E0": 167460,
+            "E1": 1.41577
+          },
+          {
+            "u0": 0.479398,
+            "u1": 0.48,
+            "rho": -0.0160206,
+            "E0": 1.41577,
+            "E1": -8691.59
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.500053,
+            "rho": 0.000480618,
+            "E0": -8679.52,
+            "E1": 13.4758
+          }
+        ],
+        "effect": 0.389424,
+        "ions": { "acceptor": [99, 33], "donor": [407, 11], "neutral": [0, 0] },
+        "length": {
+          "from": 269.51,
+          "to": 471.95,
+          "broken": true,
+          "name": "L_n",
+          "x": 475.9,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, UBE -5, UCE 5",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "UBE": -5, "UCE": 5 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": 0, "to": 0.0000997221, "u0": 0, "u1": 0.2385 },
+          {
+            "kind": "depletion",
+            "from": 0.0000997221,
+            "to": 0.000127794,
+            "u0": 0.2385,
+            "u1": 0.390026
+          },
+          {
+            "kind": "p",
+            "from": 0.000127794,
+            "to": 0.000193591,
+            "u0": 0.390026,
+            "u1": 0.473256
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000193591,
+            "to": 0.000413638,
+            "u0": 0.473256,
+            "u1": 0.704791
+          },
+          {
+            "kind": "n",
+            "from": 0.000413638,
+            "to": 0.0012,
+            "u0": 0.704791,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          { "u0": 0.2385, "u1": 0.24, "rho": 1.60206, "E0": 0, "E1": 422592 },
+          {
+            "u0": 0.24,
+            "u1": 0.390026,
+            "rho": -0.0160206,
+            "E0": 422592,
+            "E1": 0
+          },
+          {
+            "u0": 0.473256,
+            "u1": 0.48,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -97449
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.704791,
+            "rho": 0.000480618,
+            "E0": -97449,
+            "E1": 0
+          }
+        ],
+        "effect": 0.431641,
+        "ions": {
+          "acceptor": [44, 88],
+          "donor": [297, 121],
+          "neutral": [0, 0]
+        },
+        "length": {
+          "from": 351.02,
+          "to": 444.66,
+          "broken": true,
+          "name": "L_n",
+          "x": 448.7,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, type pnp",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "type": "pnp" },
+      "expected": {
+        "regions": [
+          {
+            "kind": "p",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.272677
+          },
+          {
+            "kind": "n",
+            "from": 0.000106054,
+            "to": 0.000195592,
+            "u0": 0.272677,
+            "u1": 0.475362
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000195592,
+            "to": 0.000346934,
+            "u0": 0.475362,
+            "u1": 0.634605
+          },
+          {
+            "kind": "p",
+            "from": 0.000346934,
+            "to": 0.0012,
+            "u0": 0.634605,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239673,
+            "u1": 0.24,
+            "rho": -1.60206,
+            "E0": 0,
+            "E1": -92043.7
+          },
+          {
+            "u0": 0.24,
+            "u1": 0.272677,
+            "rho": 0.0160206,
+            "E0": -92043.7,
+            "E1": 0
+          },
+          {
+            "u0": 0.475362,
+            "u1": 0.48,
+            "rho": 0.0160206,
+            "E0": 0,
+            "E1": 67022.8
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.634605,
+            "rho": -0.000480618,
+            "E0": 67022.8,
+            "E1": 0
+          }
+        ],
+        "effect": 0.374019,
+        "ions": {
+          "acceptor": [330, 88],
+          "donor": [110, 22],
+          "neutral": [0, 0]
+        },
+        "length": {
+          "from": 245.41,
+          "to": 473.43,
+          "broken": true,
+          "name": "L_p",
+          "x": 477.4,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, WB 0.000005",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "WB": 0.000005 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.250733
+          },
+          {
+            "kind": "p",
+            "from": 0.000106054,
+            "to": 0.000106054,
+            "u0": 0.250733,
+            "u1": 0.250733
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000106054,
+            "to": 0.000251934,
+            "u0": 0.250733,
+            "u1": 0.514605
+          },
+          {
+            "kind": "n",
+            "from": 0.000251934,
+            "to": 0.001105,
+            "u0": 0.514605,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          { "u0": 0.239673, "u1": 0.239783, "rho": 1.60206 },
+          { "u0": 0.239783, "u1": 0.250733, "rho": -0.0160206 },
+          { "u0": 0.250733, "u1": 0.514605, "rho": 0.000480618 }
+        ],
+        "effect": 0.250733,
+        "ions": { "acceptor": [0, 11], "donor": [396, 143], "neutral": [0, 0] },
+        "length": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, WB 0.000005, UCE 10",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "WB": 0.000005, "UCE": 10 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.249421
+          },
+          {
+            "kind": "p",
+            "from": 0.000106054,
+            "to": 0.000106054,
+            "u0": 0.249421,
+            "u1": 0.249421
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000106054,
+            "to": 0.000312061,
+            "u0": 0.249421,
+            "u1": 0.577871
+          },
+          {
+            "kind": "n",
+            "from": 0.000312061,
+            "to": 0.001105,
+            "u0": 0.577871,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          { "u0": 0.239673, "u1": 0.23977, "rho": 1.60206 },
+          { "u0": 0.23977, "u1": 0.249421, "rho": -0.0160206 },
+          { "u0": 0.249421, "u1": 0.577871, "rho": 0.000480618 }
+        ],
+        "effect": 0.249421,
+        "ions": { "acceptor": [0, 0], "donor": [363, 176], "neutral": [0, 0] },
+        "length": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, WB 0.000005, NB 1e16, UCE 10",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "WB": 0.000005, "NB": 10000000000000000, "UCE": 10 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999829,
+            "u0": 0,
+            "u1": 0.239971
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999829,
+            "to": 0.000117075,
+            "u0": 0.239971,
+            "u1": 0.26642
+          },
+          {
+            "kind": "p",
+            "from": 0.000117075,
+            "to": 0.000117075,
+            "u0": 0.26642,
+            "u1": 0.26642
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000117075,
+            "to": 0.000288763,
+            "u0": 0.26642,
+            "u1": 0.53211
+          },
+          {
+            "kind": "n",
+            "from": 0.000288763,
+            "to": 0.001105,
+            "u0": 0.53211,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          { "u0": 0.239971, "u1": 0.239997, "rho": 1.60206 },
+          { "u0": 0.239997, "u1": 0.26642, "rho": -0.00160206 },
+          { "u0": 0.26642, "u1": 0.53211, "rho": 0.000480618 }
+        ],
+        "effect": 0.26642,
+        "ions": { "acceptor": [0, 11], "donor": [385, 154], "neutral": [0, 0] },
+        "length": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, WB 0.002",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "WB": 0.002 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.272677
+          },
+          {
+            "kind": "p",
+            "from": 0.000106054,
+            "to": 0.00209559,
+            "u0": 0.272677,
+            "u1": 0.595362
+          },
+          {
+            "kind": "depletion",
+            "from": 0.00209559,
+            "to": 0.00224693,
+            "u0": 0.595362,
+            "u1": 0.754605
+          },
+          {
+            "kind": "n",
+            "from": 0.00224693,
+            "to": 0.0031,
+            "u0": 0.754605,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239673,
+            "u1": 0.24,
+            "rho": 1.60206,
+            "E0": 0,
+            "E1": 92043.7
+          },
+          {
+            "u0": 0.24,
+            "u1": 0.272677,
+            "rho": -0.0160206,
+            "E0": 92043.7,
+            "E1": 0
+          },
+          {
+            "u0": 0.595362,
+            "u1": 0.6,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -67022.8
+          },
+          {
+            "u0": 0.6,
+            "u1": 0.754605,
+            "rho": 0.000480618,
+            "E0": -67022.8,
+            "E1": 0
+          }
+        ],
+        "effect": 0.434019,
+        "ions": {
+          "acceptor": [176, 22],
+          "donor": [264, 88],
+          "neutral": [0, 0]
+        },
+        "length": {
+          "from": 245.41,
+          "to": 608.43,
+          "broken": true,
+          "name": "L_n",
+          "x": 612.4,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, NB 1e15, UCE 8",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "NB": 1000000000000000, "UCE": 8 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999954,
+            "u0": 0,
+            "u1": 0.239997
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999954,
+            "to": 0.000146208,
+            "u0": 0.239997,
+            "u1": 0.309269
+          },
+          {
+            "kind": "p",
+            "from": 0.000146208,
+            "to": 0.000146208,
+            "u0": 0.309269,
+            "u1": 0.309269
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000146208,
+            "to": 0.000293367,
+            "u0": 0.309269,
+            "u1": 0.529852
+          },
+          {
+            "kind": "n",
+            "from": 0.000293367,
+            "to": 0.0012,
+            "u0": 0.529852,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          { "u0": 0.239997, "u1": 0.240004, "rho": 1.60206 },
+          { "u0": 0.240004, "u1": 0.309269, "rho": -0.000160206 },
+          { "u0": 0.309269, "u1": 0.3899, "rho": -0.000160206 },
+          { "u0": 0.3899, "u1": 0.529852, "rho": 0.000480618 }
+        ],
+        "effect": 0.309269,
+        "ions": { "acceptor": [0, 66], "donor": [385, 77], "neutral": [0, 0] },
+        "length": null
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, NC 1e14, UCE 10",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "NC": 100000000000000, "UCE": 10 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.272677
+          },
+          {
+            "kind": "p",
+            "from": 0.000106054,
+            "to": 0.000198842,
+            "u0": 0.272677,
+            "u1": 0.479739
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000198842,
+            "to": 0.00119,
+            "u0": 0.479739,
+            "u1": 0.703164
+          },
+          {
+            "kind": "n",
+            "from": 0.00119,
+            "to": 0.0012,
+            "u0": 0.703164,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239673,
+            "u1": 0.24,
+            "rho": 1.60206,
+            "E0": 0,
+            "E1": 92043.7
+          },
+          {
+            "u0": 0.24,
+            "u1": 0.272677,
+            "rho": -0.0160206,
+            "E0": 92043.7,
+            "E1": 0
+          },
+          {
+            "u0": 0.479739,
+            "u1": 0.48,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -17600.7
+          },
+          {
+            "u0": 0.48,
+            "u1": 0.703164,
+            "rho": 0.0000160206,
+            "E0": -17600.7,
+            "E1": -2548.01
+          }
+        ],
+        "effect": 0.376208,
+        "ions": {
+          "acceptor": [110, 22],
+          "donor": [297, 121],
+          "neutral": [0, 0]
+        },
+        "length": {
+          "from": 245.41,
+          "to": 478.35,
+          "broken": true,
+          "name": "L_n",
+          "x": 482.4,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "bipolar, NC 1e18, UCE 8",
+      "sim": "bipolar",
+      "size": [900, 200],
+      "given": { "NC": 1000000000000000000, "UCE": 8 },
+      "expected": {
+        "regions": [
+          {
+            "kind": "n",
+            "from": 0,
+            "to": 0.0000999395,
+            "u0": 0,
+            "u1": 0.239673
+          },
+          {
+            "kind": "depletion",
+            "from": 0.0000999395,
+            "to": 0.000106054,
+            "u0": 0.239673,
+            "u1": 0.26483
+          },
+          {
+            "kind": "p",
+            "from": 0.000106054,
+            "to": 0.000168644,
+            "u0": 0.26483,
+            "u1": 0.339939
+          },
+          {
+            "kind": "depletion",
+            "from": 0.000168644,
+            "to": 0.000203136,
+            "u0": 0.339939,
+            "u1": 0.498432
+          },
+          {
+            "kind": "n",
+            "from": 0.000203136,
+            "to": 0.0012,
+            "u0": 0.498432,
+            "u1": 1
+          }
+        ],
+        "blocks": [
+          {
+            "u0": 0.239673,
+            "u1": 0.239922,
+            "rho": 1.60206,
+            "E0": 0,
+            "E1": 92043.7
+          },
+          {
+            "u0": 0.239922,
+            "u1": 0.26483,
+            "rho": -0.0160206,
+            "E0": 92043.7,
+            "E1": 0
+          },
+          {
+            "u0": 0.339939,
+            "u1": 0.484024,
+            "rho": -0.0160206,
+            "E0": 0,
+            "E1": -476752
+          },
+          {
+            "u0": 0.484024,
+            "u1": 0.498432,
+            "rho": 0.160206,
+            "E0": -476752,
+            "E1": 0
+          }
+        ],
+        "effect": 0.302385,
+        "ions": { "acceptor": [44, 88], "donor": [407, 11], "neutral": [0, 0] },
+        "length": {
+          "from": 238.35,
+          "to": 322.84,
+          "broken": true,
+          "name": "L_n",
+          "x": 326.8,
+          "y": 193
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "name": "mosfet, initial",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": {},
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [183, 137], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.339783,
+        "dD": 0.486941,
+        "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.998246,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS 0",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": 0 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [232, 88], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.240477,
+        "dD": 0.286282,
+        "channel": [0.0041969, 0.00363158, 0.00296019, 0.00208258, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS -2",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": -2 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [298, 22], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0,
+        "dD": 0,
+        "channel": [0, 0, 0, 0, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS -2, UDS 5",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": -2, "UDS": 5 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [298, 22], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0,
+        "dD": 0,
+        "channel": [0, 0, 0, 0, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS 3, UDS 0",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": 3, "UDS": 0 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [202, 118], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.352565,
+        "dD": 0.352565,
+        "channel": [14, 14, 14, 14, 14],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS 3, UDS 0.2",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": 3, "UDS": 0.2 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [194, 126], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.352565,
+        "dD": 0.41653,
+        "channel": [14, 14, 14, 14, 14],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS 2, UDS 5",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": 2, "UDS": 5 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [152, 168], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.348321,
+        "dD": 0.707282,
+        "channel": [14, 13.2919, 10.7906, 7.4967, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.983246,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UGS 0.4, UDS 0",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UGS": 0.4, "UDS": 0 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [203, 117], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.316485,
+        "dD": 0.316485,
+        "channel": [0.719407, 0.719407, 0.719407, 0.719407, 0.719407],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UDS -0.5",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UDS": -0.5 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [216, 104], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.339783,
+        "dD": 0.245514,
+        "channel": [6.50078, 7.92925, 9.13706, 10.2029, 11.1674],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, type pfet",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "type": "pfet" },
+      "expected": {
+        "regions": [
+          { "kind": "p", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "n", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "p", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [80, 0], "donor": [183, 137], "neutral": [0, 0] },
+        "dS": 0.339783,
+        "dD": 0.486941,
+        "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.998246,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "p⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr",
+            "baseline": "middle"
+          },
+          {
+            "text": "p⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr",
+            "baseline": "middle"
+          },
+          {
+            "text": "n-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, dox 0.000002",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "dox": 0.000002 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [204, 116], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.288419,
+        "dD": 0.343399,
+        "channel": [0.122033, 0.105596, 0.086076, 0.0605608, 0],
+        "oxide": { "x": 176, "y": 64, "w": 548, "h": 14 },
+        "gate": { "x": 180, "y": 38, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": null,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 51,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, UBS -3",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "UBS": -3 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [97, 223], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.683928,
+        "dD": 0.791125,
+        "channel": [4.70165, 4.07006, 3.32043, 2.34204, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.997519,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, NK 1e18, UGS 0",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "NK": 1000000000000000000, "UGS": 0 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [195, 125], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.330934,
+        "dD": 0.418197,
+        "channel": [2.37154, 2.05253, 1.67379, 1.17909, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.99627,
+        "cutX": 450,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, cut 0",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "cut": 0 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [183, 137], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.339783,
+        "dD": 0.486941,
+        "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.998246,
+        "cutX": 180,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "mosfet, cut 1",
+      "sim": "mosfet",
+      "size": [900, 234],
+      "given": { "cut": 1 },
+      "expected": {
+        "regions": [
+          { "kind": "n", "from": -0.00025, "to": 0, "u0": 0, "u1": 0.2 },
+          { "kind": "p", "from": 0, "to": 0.001, "u0": 0.2, "u1": 0.8 },
+          { "kind": "n", "from": 0.001, "to": 0.00125, "u0": 0.8, "u1": 1 }
+        ],
+        "blocks": [],
+        "effect": 0.16,
+        "ions": { "acceptor": [183, 137], "donor": [80, 0], "neutral": [0, 0] },
+        "dS": 0.339783,
+        "dD": 0.486941,
+        "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
+        "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
+        "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
+        "contacts": [
+          { "x": 27, "y": 60, "w": 108, "h": 18 },
+          { "x": 765, "y": 60, "w": 108, "h": 18 }
+        ],
+        "pinch": 0.998246,
+        "cutX": 720,
+        "names": [
+          {
+            "text": "Source",
+            "x0": 60,
+            "x1": 102,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Drain",
+            "x0": 801.5,
+            "x1": 836.5,
+            "y": 69,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "Gate",
+            "x0": 188,
+            "x1": 216,
+            "y": 60.7,
+            "font": "12 sans",
+            "colour": "foreground",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 90,
+            "x1": 104,
+            "y": 117,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "n⁺",
+            "x0": 796,
+            "x1": 810,
+            "y": 124.8,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-ue",
+            "baseline": "middle"
+          },
+          {
+            "text": "p-Substrat",
+            "x0": 819.5,
+            "x1": 889.5,
+            "y": 225.5,
+            "font": "12 sans",
+            "colour": "foreground",
+            "halo": "kind-pr"
+          }
+        ]
+      },
+      "tolerance": 0.001,
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+    },
+    {
+      "name": "wires of the junction",
+      "sim": "junction",
+      "given": {
+        "stage": 1000,
+        "device": [16, 236],
+        "sources": [320, 384],
+        "base": 0
+      },
+      "expected": [
+        {
+          "current": "j",
+          "way": [
+            [290, 352],
+            [6, 352],
+            [6, 126],
+            [16, 126]
+          ]
+        },
+        {
+          "current": "j",
+          "way": [
+            [984, 126],
+            [994, 126],
+            [994, 352],
+            [710, 352]
+          ]
+        }
+      ],
+      "tolerance": 0.01
+    },
+    {
+      "name": "wires of the bipolar",
+      "sim": "bipolar",
+      "given": {
+        "stage": 1000,
+        "device": [16, 236],
+        "sources": [320, 384],
+        "base": 0.4
+      },
+      "expected": [
+        {
+          "current": "jE",
+          "way": [
+            [16, 126],
+            [6, 126],
+            [6, 390],
+            [500, 390],
+            [500, 352]
+          ]
+        },
+        {
+          "current": "jB",
+          "way": [
+            [500, 352],
+            [376, 352]
+          ]
+        },
+        {
+          "current": "jC",
+          "way": [
+            [500, 352],
+            [624, 352]
+          ]
+        },
+        {
+          "current": "jB",
+          "way": [
+            [16, 352],
+            [13, 352],
+            [13, 248],
+            [403.2, 248],
+            [403.2, 236]
+          ]
+        },
+        {
+          "current": "jC",
+          "way": [
+            [984, 352],
+            [994, 352],
+            [994, 126],
+            [984, 126]
+          ]
+        }
+      ],
+      "tolerance": 0.01
+    },
+    {
+      "name": "wires of the mosfet",
+      "sim": "mosfet",
+      "given": {
+        "stage": 1000,
+        "device": [16, 236],
+        "sources": [320, 384],
+        "base": 0.5
+      },
+      "expected": [
+        {
+          "current": "IS",
+          "way": [
+            [16, 126],
+            [6, 126],
+            [6, 390],
+            [500, 390],
+            [500, 352]
+          ]
+        },
+        {
+          "current": "IB",
+          "way": [
+            [500, 352],
+            [376, 352]
+          ]
+        },
+        {
+          "current": "ID",
+          "way": [
+            [500, 352],
+            [624, 352]
+          ]
+        },
+        {
+          "current": "IB",
+          "way": [
+            [16, 352],
+            [13, 352],
+            [13, 248],
+            [500, 248],
+            [500, 236]
+          ]
+        },
+        {
+          "current": "ID",
+          "way": [
+            [984, 352],
+            [994, 352],
+            [994, 126],
+            [984, 126]
+          ]
+        },
+        {
+          "current": "none",
+          "way": [
+            [500, 4],
+            [500, 40]
+          ]
+        }
+      ],
+      "tolerance": 0.01
+    },
+    {
+      "name": "speed of the dots on a wire",
+      "given": {
+        "j": [
+          0, 1e-13, 1e-12, 2e-12, 1e-9, 0.000001, 0.001, 1, 10, 1000, -0.000001,
+          -20
+        ]
+      },
+      "expected": [
+        0, 0, 0, 6.32419, 9.23077, 12.4615, 15.6923, 18.9231, 20, 20, -12.4615,
+        -20
+      ],
+      "tolerance": 0.0001
+    }
+  ]
+}

@@ -1,0 +1,930 @@
+{
+  "about": "Which case holds and which hints, on both sides of every border. `hints`: all in order, `card`: the two shown.",
+  "units": {
+    "U": "V",
+    "NA": "cm^-3",
+    "ND": "cm^-3",
+    "Wp": "cm",
+    "Wn": "cm",
+    "tau0": "s",
+    "T": "K",
+    "light": "0..1",
+    "hnu": "eV",
+    "lamp": "share of W_p + W_n"
+  },
+  "cases": [
+    {
+      "name": "equilibrium | recombination, before",
+      "given": { "U": 0.07992 },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "equilibrium | recombination, behind",
+      "given": { "U": 0.08008 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "equilibrium | reverse, before",
+      "given": { "U": -0.07992 },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "equilibrium | reverse, behind",
+      "given": { "U": -0.08008 },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseGen", "asymmetric", "capReverse"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "recombination | ideal, before",
+      "given": { "U": 0.260922 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "recombination | ideal, behind",
+      "given": { "U": 0.261444 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "ideal | strong, before",
+      "given": { "U": 0.477888 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "ideal | strong, behind",
+      "given": { "U": 0.478845 },
+      "expected": {
+        "case": "strong",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "ideal | strong in the p region, before",
+      "given": {
+        "NA": 1000000000000000,
+        "ND": 1000000000000000000,
+        "U": 0.527577
+      },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "ideal | strong in the p region, behind",
+      "given": {
+        "NA": 1000000000000000,
+        "ND": 1000000000000000000,
+        "U": 0.528634
+      },
+      "expected": {
+        "case": "strong",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "equilibrium | schottky, before",
+      "given": { "metal": 1, "U": 0.07992 },
+      "expected": { "case": "equilibrium", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "equilibrium | schottky, behind",
+      "given": { "metal": 1, "U": 0.08008 },
+      "expected": { "case": "schottky", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "photodiode | solar, before",
+      "given": { "light": 0.6, "U": 0 },
+      "expected": {
+        "case": "photodiode",
+        "hints": ["reverseGen", "asymmetric"],
+        "card": ["reverseGen", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "photodiode | solar, behind",
+      "given": { "light": 0.6, "U": 0.001 },
+      "expected": {
+        "case": "solar",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "solar | beyond the open-circuit voltage, before",
+      "given": { "light": 0.6, "U": 0.490283 },
+      "expected": {
+        "case": "solar",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "solar | beyond the open-circuit voltage, behind",
+      "given": { "light": 0.6, "U": 0.500188 },
+      "expected": {
+        "case": "strong",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "tunnel | recombination, before",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": 0.743027
+      },
+      "expected": {
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "tunnel | recombination, behind",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": 0.744514
+      },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "longRegion"],
+        "card": ["longRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "recombination | tunnel, by doping, before",
+      "given": {
+        "NA": 10000000000000000000,
+        "U": 0.1,
+        "ND": 2497500000000000000
+      },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "longRegion"],
+        "card": ["longRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "recombination | tunnel, by doping, behind",
+      "given": {
+        "NA": 10000000000000000000,
+        "U": 0.1,
+        "ND": 2502500000000000000
+      },
+      "expected": {
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "reverse | zener of the tunnel diode, before",
+      "given": {
+        "NA": 10000000000000000000,
+        "U": -0.15,
+        "ND": 2497500000000000000
+      },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseGen", "capReverse", "longRegion"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "reverse | zener of the tunnel diode, behind",
+      "given": {
+        "NA": 10000000000000000000,
+        "U": -0.15,
+        "ND": 2502500000000000000
+      },
+      "expected": {
+        "case": "zener",
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
+      },
+      "tolerance": 0,
+      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there"
+    },
+    {
+      "name": "equilibrium | zener of the tunnel diode, before",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": -0.07992
+      },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "equilibrium | zener of the tunnel diode, behind",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": -0.08008
+      },
+      "expected": {
+        "case": "zener",
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
+      },
+      "tolerance": 0,
+      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there"
+    },
+    {
+      "name": "vanish, before",
+      "given": {
+        "material": "Ge",
+        "NA": 10000000000000000,
+        "ND": 100000000000000,
+        "T": 314.75
+      },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "vanish, behind",
+      "given": {
+        "material": "Ge",
+        "NA": 10000000000000000,
+        "ND": 100000000000000,
+        "T": 315.381
+      },
+      "expected": {
+        "case": "vanish",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "vanish, Schottky: only N_D counts, before",
+      "given": {
+        "material": "Ge",
+        "NA": 100000000000000,
+        "ND": 1000000000000000,
+        "metal": 1,
+        "T": 376.82
+      },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["temperature"],
+        "card": ["temperature"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "vanish, Schottky: only N_D counts, behind",
+      "given": {
+        "material": "Ge",
+        "NA": 100000000000000,
+        "ND": 1000000000000000,
+        "metal": 1,
+        "T": 377.575
+      },
+      "expected": {
+        "case": "vanish",
+        "hints": ["temperature"],
+        "card": ["temperature"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "vanish before breakdown, before",
+      "given": {
+        "material": "Ge",
+        "NA": 10000000000000000000,
+        "ND": 100000000000000,
+        "U": -16,
+        "T": 314.75
+      },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseDiff", "asymmetric", "capReverse"],
+        "card": ["reverseDiff", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "vanish before breakdown, behind",
+      "given": {
+        "material": "Ge",
+        "NA": 10000000000000000000,
+        "ND": 100000000000000,
+        "U": -16,
+        "T": 315.381
+      },
+      "expected": {
+        "case": "vanish",
+        "hints": ["asymmetric", "capReverse"],
+        "card": ["capReverse", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "thermal, by voltage, before",
+      "given": {
+        "ND": 1000000000000000,
+        "tau0": 1e-8,
+        "T": 450,
+        "U": -9.00849
+      },
+      "expected": {
+        "case": "reverse",
+        "hints": [
+          "reverseGen",
+          "asymmetric",
+          "capReverse",
+          "longRegion",
+          "temperature"
+        ],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "thermal, by voltage, behind",
+      "given": {
+        "ND": 1000000000000000,
+        "tau0": 1e-8,
+        "T": 450,
+        "U": -9.02652
+      },
+      "expected": {
+        "case": "thermal",
+        "hints": ["asymmetric", "capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "light needs hν ≥ W_g, before",
+      "given": { "light": 0.5, "U": -1, "hnu": 1.11888 },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseGen", "asymmetric", "capReverse"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "light needs hν ≥ W_g, behind",
+      "given": { "light": 0.5, "U": -1, "hnu": 1.12112 },
+      "expected": {
+        "case": "photodiode",
+        "hints": ["reverseGen", "asymmetric", "capReverse"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "generation | diffusion current, by temperature, before",
+      "given": { "U": -5, "T": 415.391 },
+      "expected": {
+        "case": "reverse",
+        "hints": [
+          "reverseGen",
+          "asymmetric",
+          "capReverse",
+          "longRegion",
+          "temperature"
+        ],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "generation | diffusion current, by temperature, behind",
+      "given": { "U": -5, "T": 416.223 },
+      "expected": {
+        "case": "reverse",
+        "hints": [
+          "reverseDiff",
+          "asymmetric",
+          "capReverse",
+          "longRegion",
+          "temperature"
+        ],
+        "card": ["reverseDiff", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "generation | diffusion current, Ge by lifetime, before",
+      "given": { "material": "Ge", "U": -5, "T": 260, "tau0": 0.0000149044 },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseGen", "asymmetric", "capReverse", "temperature"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "generation | diffusion current, Ge by lifetime, behind",
+      "given": { "material": "Ge", "U": -5, "T": 260, "tau0": 0.0000149342 },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseDiff", "asymmetric", "capReverse", "temperature"],
+        "card": ["reverseDiff", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "asymmetric, N_A > N_D, before",
+      "given": { "NA": 100000000000000000, "ND": 9990000000000000 },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "asymmetric, N_A > N_D, behind",
+      "given": { "NA": 100000000000000000, "ND": 10010000000000000 },
+      "expected": { "case": "equilibrium", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "asymmetric, N_D > N_A, before",
+      "given": { "NA": 100000000000000000, "ND": 999000000000000000 },
+      "expected": { "case": "equilibrium", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "asymmetric, N_D > N_A, behind",
+      "given": { "NA": 100000000000000000, "ND": 1001000000000000000 },
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "C_D above C_s, before",
+      "given": { "U": 0.327611 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "C_D above C_s, behind",
+      "given": { "U": 0.328267 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "C_D above C_s, GaN, before",
+      "given": {
+        "material": "GaN",
+        "NA": 100000000000000000,
+        "ND": 100000000000000000,
+        "U": 2.90372
+      },
+      "expected": {
+        "case": "ideal",
+        "hints": ["led", "longRegion"],
+        "card": ["led", "longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "C_D above C_s, GaN, behind",
+      "given": {
+        "material": "GaN",
+        "NA": 100000000000000000,
+        "ND": 100000000000000000,
+        "U": 2.90953
+      },
+      "expected": {
+        "case": "ideal",
+        "hints": ["led", "capForward", "longRegion"],
+        "card": ["led", "capForward"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "short region, before",
+      "given": { "U": 0.3, "Wn": 0.00343366 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "shortRegion"],
+        "card": ["shortRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "short region, behind",
+      "given": { "U": 0.3, "Wn": 0.00344053 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "short region, the p side counts, before",
+      "given": {
+        "NA": 1000000000000000,
+        "ND": 1000000000000000000,
+        "U": 0.3,
+        "Wp": 0.00561499
+      },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "shortRegion"],
+        "card": ["shortRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "short region, the p side counts, behind",
+      "given": {
+        "NA": 1000000000000000,
+        "ND": 1000000000000000000,
+        "U": 0.3,
+        "Wp": 0.00562623
+      },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "long region, before",
+      "given": { "U": 0.3, "tau0": 0.000001, "Wn": 0.0106154 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "long region, behind",
+      "given": { "U": 0.3, "tau0": 0.000001, "Wn": 0.0106367 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric", "longRegion"],
+        "card": ["longRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "long region, Schottky, before",
+      "given": { "U": 0.3, "tau0": 0.000001, "metal": 1, "Wn": 0.0105659 },
+      "expected": { "case": "schottky", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "long region, Schottky, behind",
+      "given": { "U": 0.3, "tau0": 0.000001, "metal": 1, "Wn": 0.0105871 },
+      "expected": {
+        "case": "schottky",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "cold, before",
+      "given": { "U": 0.3, "T": 274.945 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric", "temperature"],
+        "card": ["temperature", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "cold, behind",
+      "given": { "U": 0.3, "T": 275.055 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "hot, before",
+      "given": { "U": 0.3, "T": 324.935 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "hot, behind",
+      "given": { "U": 0.3, "T": 325.065 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward", "temperature"],
+        "card": ["capForward", "temperature"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "\"C_D dominates\" only where it does",
+      "given": { "NA": 100000000000000000, "ND": 100000000000000000, "U": 0.2 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "longRegion"],
+        "card": ["longRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "\"C_D dominates\" not in the tunnel diode",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": 0.1
+      },
+      "expected": {
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "no short region with a metal: the minorities do not carry its current",
+      "given": { "metal": 1, "ND": 10000000000000000, "U": 0.25, "Wn": 0.0005 },
+      "expected": { "case": "schottky", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "a short region without it",
+      "given": { "ND": 10000000000000000, "U": 0.25, "Wn": 0.0005 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "shortRegion"],
+        "card": ["shortRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.1",
+      "given": { "Wn": 0.0005, "U": 0.3 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "shortRegion"],
+        "card": ["shortRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.1 long",
+      "given": { "Wn": 0.03, "U": 0.3, "tau0": 0.000001 },
+      "expected": {
+        "case": "recombination",
+        "hints": ["heat", "asymmetric", "longRegion"],
+        "card": ["longRegion", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.2",
+      "given": {},
+      "expected": {
+        "case": "equilibrium",
+        "hints": ["asymmetric"],
+        "card": ["asymmetric"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.3",
+      "given": { "U": 0.35 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.4",
+      "given": { "U": -5 },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseGen", "asymmetric", "capReverse"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.5",
+      "given": { "ND": 100000000000000000, "U": -16 },
+      "expected": {
+        "case": "avalanche",
+        "hints": ["asymmetric", "capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.6",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": 0.1
+      },
+      "expected": {
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.7",
+      "given": { "ND": 1000000000000000, "tau0": 1e-8, "T": 450, "U": -16 },
+      "expected": {
+        "case": "thermal",
+        "hints": ["asymmetric", "capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.8",
+      "given": {
+        "material": "Ge",
+        "NA": 100000000000000,
+        "ND": 100000000000000,
+        "T": 450
+      },
+      "expected": {
+        "case": "vanish",
+        "hints": ["temperature"],
+        "card": ["temperature"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.9",
+      "given": { "U": 0.4 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.12",
+      "given": { "U": -2, "light": 0.6 },
+      "expected": {
+        "case": "photodiode",
+        "hints": ["reverseGen", "asymmetric", "capReverse"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.13",
+      "given": { "material": "GaAs", "ND": 10000000000000000, "U": 1.3 },
+      "expected": {
+        "case": "strong",
+        "hints": ["led", "asymmetric", "capForward", "longRegion"],
+        "card": ["led", "capForward"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.14",
+      "given": { "metal": 1, "ND": 10000000000000000, "U": 0.25 },
+      "expected": { "case": "schottky", "hints": [], "card": [] },
+      "tolerance": 0
+    },
+    {
+      "name": "K3.15",
+      "given": { "U": -3 },
+      "expected": {
+        "case": "reverse",
+        "hints": ["reverseGen", "asymmetric", "capReverse"],
+        "card": ["reverseGen", "capReverse"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "preset forward",
+      "given": { "U": 0.45 },
+      "expected": {
+        "case": "ideal",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "preset zener",
+      "given": { "ND": 500000000000000000, "U": -5 },
+      "expected": {
+        "case": "zener",
+        "hints": ["capReverse", "longRegion"],
+        "card": ["capReverse", "longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "preset tunnel",
+      "given": {
+        "NA": 10000000000000000000,
+        "ND": 10000000000000000000,
+        "U": 0.1
+      },
+      "expected": {
+        "case": "tunnel",
+        "hints": ["longRegion"],
+        "card": ["longRegion"]
+      },
+      "tolerance": 0
+    },
+    {
+      "name": "preset solar",
+      "given": { "light": 0.6, "U": 0.4 },
+      "expected": {
+        "case": "solar",
+        "hints": ["heat", "asymmetric", "capForward"],
+        "card": ["capForward", "heat"]
+      },
+      "tolerance": 0
+    }
+  ]
+}

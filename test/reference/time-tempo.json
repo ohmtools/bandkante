@@ -1,0 +1,24 @@
+{
+  "about": "The slow motion a change adjusts itself (`auto` on), and what the panel says about it, 3τ·S (`lasts`, in s; the process itself runs on to 6τ). `steps`: those of the track; `places`: where a ratio stands on it, 0 to 1.",
+  "units": {"slow":"s on the screen per s","tau":"s","lasts":"s on the screen"},
+  "steps": [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000,200000000,500000000,1000000000,2000000000,5000000000,10000000000,20000000000,50000000000,100000000000,200000000000,500000000000,1000000000000,2000000000000,5000000000000,10000000000000],
+  "places": [[1,0],[50000,0.358974],[10000000000000,1],[30000,0.34468],[1.5,0.014999]],
+  "cases": [
+    {"name":"1 : 50000, main time 0.00000955 s","given":{"slow":5e4,"tau":0.00000955,"running":false},"expected":{"slow":5e4,"lasts":1.4325},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 1e-7 s","given":{"slow":5e4,"tau":1e-7,"running":false},"expected":{"slow":5e6,"lasts":1.5},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 0.000001 s","given":{"slow":5e4,"tau":0.000001,"running":false},"expected":{"slow":5e5,"lasts":1.5},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 0.000003 s","given":{"slow":5e4,"tau":0.000003,"running":false},"expected":{"slow":5e4,"lasts":0.45},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 0.000041 s","given":{"slow":5e4,"tau":0.000041,"running":false},"expected":{"slow":5000,"lasts":0.615},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 0.001 s","given":{"slow":5e4,"tau":0.001,"running":false},"expected":{"slow":500,"lasts":1.5},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 0.001 s, a process runs","given":{"slow":5e4,"tau":0.001,"running":true},"expected":{"slow":500,"lasts":1.5},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 1e-7 s, a process runs","given":{"slow":5e4,"tau":1e-7,"running":true},"expected":{"slow":5e4,"lasts":0.015},"tolerance":0.000001},
+    {"name":"1 : 2000000000, main time 1.5e-10 s","given":{"slow":2e9,"tau":1.5e-10,"running":false},"expected":{"slow":2e9,"lasts":0.9},"tolerance":0.000001},
+    {"name":"1 : 2000000000, main time 7.4e-11 s","given":{"slow":2e9,"tau":7.4e-11,"running":false},"expected":{"slow":2e9,"lasts":0.444},"tolerance":0.000001,"corrected":"a main time takes 0.1 to 1 s on the screen instead of 0.15 to 2 s: nobody waits longer than a few seconds for a process"},
+    {"name":"1 : 2000000000, main time 0.000001 s","given":{"slow":2e9,"tau":0.000001,"running":false},"expected":{"slow":2e5,"lasts":0.6},"tolerance":0.000001,"corrected":"a main time takes 0.1 to 1 s on the screen instead of 0.15 to 2 s: nobody waits longer than a few seconds for a process"},
+    {"name":"1 : 1, main time 5 s","given":{"slow":1,"tau":5,"running":false},"expected":{"slow":1,"lasts":15},"tolerance":0.000001},
+    {"name":"1 : 5000000000000, main time 1e-14 s","given":{"slow":5e12,"tau":1e-14,"running":false},"expected":{"slow":5e12,"lasts":0.15},"tolerance":0.000001},
+    {"name":"1 : 10000000000000, main time 1e-15 s","given":{"slow":1e13,"tau":1e-15,"running":false},"expected":{"slow":1e13,"lasts":0.03},"tolerance":0.000001},
+    {"name":"1 : 50000, main time 0 s","given":{"slow":5e4,"tau":0,"running":false},"expected":{"slow":5e4,"lasts":0},"tolerance":0.000001},
+    {"name":"1 : 30000, main time 0.000001 s","given":{"slow":3e4,"tau":0.000001,"running":false},"expected":{"slow":3e5,"lasts":0.9},"tolerance":0.000001}
+  ]
+}

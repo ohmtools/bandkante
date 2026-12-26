@@ -1,3 +1,3 @@
 #!/bin/sh
-# Skip with --no-verify or SKIP_VERSION_BUMP=1.
-exec node scripts/bump-version.mjs
+# Skip with --no-verify or SKIP_VERSION_BUMP=1
+exec bun scripts/bump-version.mjs

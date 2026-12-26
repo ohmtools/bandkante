@@ -1,0 +1,483 @@
+{
+  "about": "The settings on the way to a step of the guide. `k`: share of the way, 0 to 1; `from`, `to`: what differs from the initial state; `expected`: the parameters that differ between both. `time` to `k`: the easing over 700 ms. Tolerance: relative.",
+  "units": {
+    "ND, NA, NE, NB, NC, NK": "cm^-3",
+    "length, Wp, Wn, WE, WB, WC, dox, L": "cm",
+    "tau0": "s",
+    "T": "K",
+    "U, UBE, UCE, UGS, UDS, UBS": "V",
+    "hnu": "eV",
+    "light, lamp, cut": "0 to 1",
+    "c.<key>": "as `value` in constants.json"
+  },
+  "cases": [
+    {
+      "name": "doping, temperature, voltage each along its slider, 0.1",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e14, "T": 100, "U": -5 },
+        "to": { "ND": 1e18, "T": 500, "U": 5 },
+        "k": 0.1
+      },
+      "expected": { "ND": 251188643200000, "T": 140, "U": -3.2 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping, temperature, voltage each along its slider, 0.5",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e14, "T": 100, "U": -5 },
+        "to": { "ND": 1e18, "T": 500, "U": 5 },
+        "k": 0.5
+      },
+      "expected": { "ND": 1e16, "T": 300, "U": 0 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping, temperature, voltage each along its slider, 0.9",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e14, "T": 100, "U": -5 },
+        "to": { "ND": 1e18, "T": 500, "U": 5 },
+        "k": 0.9
+      },
+      "expected": { "ND": 398107170600000000, "T": 460, "U": 3.2 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping, temperature, voltage each along its slider, 1",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e14, "T": 100, "U": -5 },
+        "to": { "ND": 1e18, "T": 500, "U": 5 },
+        "k": 1
+      },
+      "expected": { "ND": 1e18, "T": 500, "U": 5 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping from none, 0.1",
+      "given": {
+        "sim": "crystal",
+        "from": { "NA": 0 },
+        "to": { "NA": 1e17 },
+        "k": 0.1
+      },
+      "expected": { "NA": 14962356560000 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping from none, 0.5",
+      "given": {
+        "sim": "crystal",
+        "from": { "NA": 0 },
+        "to": { "NA": 1e17 },
+        "k": 0.5
+      },
+      "expected": { "NA": 749894209300000 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping from none, 0.9",
+      "given": {
+        "sim": "crystal",
+        "from": { "NA": 0 },
+        "to": { "NA": 1e17 },
+        "k": 0.9
+      },
+      "expected": { "NA": 37583740430000000 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping from none, 1",
+      "given": {
+        "sim": "crystal",
+        "from": { "NA": 0 },
+        "to": { "NA": 1e17 },
+        "k": 1
+      },
+      "expected": { "NA": 1e17 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping to none, 0.1",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e16 },
+        "to": { "ND": 0 },
+        "k": 0.1
+      },
+      "expected": { "ND": 4731512590000000 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping to none, 0.5",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e16 },
+        "to": { "ND": 0 },
+        "k": 0.5
+      },
+      "expected": { "ND": 237137370600000 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping to none, 0.9",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e16 },
+        "to": { "ND": 0 },
+        "k": 0.9
+      },
+      "expected": { "ND": 11885022270000 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "doping to none, 1",
+      "given": {
+        "sim": "crystal",
+        "from": { "ND": 1e16 },
+        "to": { "ND": 0 },
+        "k": 1
+      },
+      "expected": { "ND": 0 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "choices change at half, the lamp at once, 0.1",
+      "given": {
+        "sim": "junction",
+        "from": { "metal": false, "light": 0, "lamp": 0.2 },
+        "to": { "metal": true, "light": 0.6, "lamp": 0.8 },
+        "k": 0.1
+      },
+      "expected": { "metal": false, "light": 0.06, "lamp": 0.8 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "choices change at half, the lamp at once, 0.49",
+      "given": {
+        "sim": "junction",
+        "from": { "metal": false, "light": 0, "lamp": 0.2 },
+        "to": { "metal": true, "light": 0.6, "lamp": 0.8 },
+        "k": 0.49
+      },
+      "expected": { "metal": false, "light": 0.294, "lamp": 0.8 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "choices change at half, the lamp at once, 0.5",
+      "given": {
+        "sim": "junction",
+        "from": { "metal": false, "light": 0, "lamp": 0.2 },
+        "to": { "metal": true, "light": 0.6, "lamp": 0.8 },
+        "k": 0.5
+      },
+      "expected": { "metal": true, "light": 0.3, "lamp": 0.8 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "choices change at half, the lamp at once, 1",
+      "given": {
+        "sim": "junction",
+        "from": { "metal": false, "light": 0, "lamp": 0.2 },
+        "to": { "metal": true, "light": 0.6, "lamp": 0.8 },
+        "k": 1
+      },
+      "expected": { "metal": true, "light": 0.6, "lamp": 0.8 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "with another material the voltage itself moves evenly, 0.1",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -5 },
+        "to": { "material": "GaAs", "U": 1.3 },
+        "k": 0.1
+      },
+      "expected": { "material": "Si", "U": -4.37 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "with another material the voltage itself moves evenly, 0.49",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -5 },
+        "to": { "material": "GaAs", "U": 1.3 },
+        "k": 0.49
+      },
+      "expected": { "material": "Si", "U": -1.913 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "with another material the voltage itself moves evenly, 0.5",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -5 },
+        "to": { "material": "GaAs", "U": 1.3 },
+        "k": 0.5
+      },
+      "expected": { "material": "GaAs", "U": -1.85 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "with another material the voltage itself moves evenly, 0.9",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -5 },
+        "to": { "material": "GaAs", "U": 1.3 },
+        "k": 0.9
+      },
+      "expected": { "material": "GaAs", "U": 0.67 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "with another material the voltage itself moves evenly, 1",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -5 },
+        "to": { "material": "GaAs", "U": 1.3 },
+        "k": 1
+      },
+      "expected": { "material": "GaAs", "U": 1.3 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, 0.1",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -10 },
+        "to": { "U": 0.6 },
+        "k": 0.1
+      },
+      "expected": { "U": -6.791496051 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, 0.5",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -10 },
+        "to": { "U": 0.6 },
+        "k": 0.5
+      },
+      "expected": { "U": -0.1452668078 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, 0.9",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -10 },
+        "to": { "U": 0.6 },
+        "k": 0.9
+      },
+      "expected": { "U": 0.4609430585 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, 1",
+      "given": {
+        "sim": "junction",
+        "from": { "U": -10 },
+        "to": { "U": 0.6 },
+        "k": 1
+      },
+      "expected": { "U": 0.6 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, other band gap, 0.1",
+      "given": {
+        "sim": "junction",
+        "from": { "U": 0 },
+        "to": { "U": 0.8 },
+        "k": 0.1,
+        "constants": { "Wg_Si": 2 }
+      },
+      "expected": { "U": 0.08 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, other band gap, 0.5",
+      "given": {
+        "sim": "junction",
+        "from": { "U": 0 },
+        "to": { "U": 0.8 },
+        "k": 0.5,
+        "constants": { "Wg_Si": 2 }
+      },
+      "expected": { "U": 0.4 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, other band gap, 0.9",
+      "given": {
+        "sim": "junction",
+        "from": { "U": 0 },
+        "to": { "U": 0.8 },
+        "k": 0.9,
+        "constants": { "Wg_Si": 2 }
+      },
+      "expected": { "U": 0.72 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "voltage of the diode, other band gap, 1",
+      "given": {
+        "sim": "junction",
+        "from": { "U": 0 },
+        "to": { "U": 0.8 },
+        "k": 1,
+        "constants": { "Wg_Si": 2 }
+      },
+      "expected": { "U": 0.8 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "transistor, 0.1",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0, "UCE": -0.65, "WB": 0.00001 },
+        "to": { "type": "pnp", "UBE": 0.65, "UCE": 5, "WB": 0.001 },
+        "k": 0.1
+      },
+      "expected": {
+        "type": "npn",
+        "WB": 0.00001584893192,
+        "UBE": 0.065,
+        "UCE": -0.3913793605
+      },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "transistor, 0.5",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0, "UCE": -0.65, "WB": 0.00001 },
+        "to": { "type": "pnp", "UBE": 0.65, "UCE": 5, "WB": 0.001 },
+        "k": 0.5
+      },
+      "expected": {
+        "type": "pnp",
+        "WB": 0.0001,
+        "UBE": 0.325,
+        "UCE": 0.04693556293
+      },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "transistor, 0.9",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0, "UCE": -0.65, "WB": 0.00001 },
+        "to": { "type": "pnp", "UBE": 0.65, "UCE": 5, "WB": 0.001 },
+        "k": 0.9
+      },
+      "expected": {
+        "type": "pnp",
+        "WB": 0.0006309573445,
+        "UBE": 0.585,
+        "UCE": 3.356896803
+      },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "transistor, 1",
+      "given": {
+        "sim": "bipolar",
+        "from": { "UBE": 0, "UCE": -0.65, "WB": 0.00001 },
+        "to": { "type": "pnp", "UBE": 0.65, "UCE": 5, "WB": 0.001 },
+        "k": 1
+      },
+      "expected": { "type": "pnp", "WB": 0.001, "UBE": 0.65, "UCE": 5 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "MOSFET, 0.1",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UGS": -1, "UBS": -2, "cut": 0.1, "dox": 0.000002 },
+        "to": { "UGS": 2, "UBS": 0, "cut": 0.9, "dox": 2e-7 },
+        "k": 0.1
+      },
+      "expected": { "dox": 0.00000182, "UGS": -0.7, "UBS": -1.62, "cut": 0.9 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "MOSFET, 0.5",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UGS": -1, "UBS": -2, "cut": 0.1, "dox": 0.000002 },
+        "to": { "UGS": 2, "UBS": 0, "cut": 0.9, "dox": 2e-7 },
+        "k": 0.5
+      },
+      "expected": { "dox": 0.0000011, "UGS": 0.5, "UBS": -0.5, "cut": 0.9 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "MOSFET, 0.9",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UGS": -1, "UBS": -2, "cut": 0.1, "dox": 0.000002 },
+        "to": { "UGS": 2, "UBS": 0, "cut": 0.9, "dox": 2e-7 },
+        "k": 0.9
+      },
+      "expected": { "dox": 3.8e-7, "UGS": 1.7, "UBS": -0.02, "cut": 0.9 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "MOSFET, 1",
+      "given": {
+        "sim": "mosfet",
+        "from": { "UGS": -1, "UBS": -2, "cut": 0.1, "dox": 0.000002 },
+        "to": { "UGS": 2, "UBS": 0, "cut": 0.9, "dox": 2e-7 },
+        "k": 1
+      },
+      "expected": { "dox": 2e-7, "UGS": 2, "UBS": 0, "cut": 0.9 },
+      "tolerance": 0.000001
+    },
+    {
+      "name": "easing at 0",
+      "given": { "time": 0 },
+      "expected": { "k": 0 },
+      "tolerance": 1e-9
+    },
+    {
+      "name": "easing at 0.1",
+      "given": { "time": 0.1 },
+      "expected": { "k": 0.004 },
+      "tolerance": 1e-9
+    },
+    {
+      "name": "easing at 0.25",
+      "given": { "time": 0.25 },
+      "expected": { "k": 0.0625 },
+      "tolerance": 1e-9
+    },
+    {
+      "name": "easing at 0.5",
+      "given": { "time": 0.5 },
+      "expected": { "k": 0.5 },
+      "tolerance": 1e-9
+    },
+    {
+      "name": "easing at 0.75",
+      "given": { "time": 0.75 },
+      "expected": { "k": 0.9375 },
+      "tolerance": 1e-9
+    },
+    {
+      "name": "easing at 0.9",
+      "given": { "time": 0.9 },
+      "expected": { "k": 0.996 },
+      "tolerance": 1e-9
+    },
+    {
+      "name": "easing at 1",
+      "given": { "time": 1 },
+      "expected": { "k": 1 },
+      "tolerance": 1e-9
+    }
+  ]
+}

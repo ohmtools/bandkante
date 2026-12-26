@@ -7,89 +7,74 @@ English version: [README.en.md](README.en.md)
 
 # Bandkante
 
-> **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und
-> Dokumentation sind mit [Claude Code](https://claude.com/claude-code) entstanden.
+> **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code,
+> Konfiguration und Dokumentation sind mit
+> [Claude Code](https://claude.com/claude-code) entstanden.
 
-Web-App mit vier interaktiven Simulationen zu Halbleitern für die Vorlesung Elektronik 1, etwa
-zur Kennlinie der Diode:
+Web-App, die Halbleiter für die Vorlesung Elektronik 1 simuliert: den Kristall
+im Gleichgewicht, mit Spannung und mit Licht, den pn-Übergang (auch als Z-,
+Tunnel-, Schottky- und Fotodiode, Solarzelle und LED), den Bipolartransistor und
+den MOSFET.
 
 $$j = j_s\left(e^{U/U_T}-1\right), \qquad j_s = \frac{q D_p p_{n0}}{L_p}+\frac{q D_n n_{p0}}{L_n}$$
 
-Man verändert nur, was man am echten Bauelement auch verändern könnte (Material, Dotierungen,
-Weiten, Rekombinationszentren, Spannungen, Temperatur, Licht), und sieht sofort Teilchen, Bänder,
-Felder, Dichten und Kennlinien. Läuft komplett im Browser, als PWA installierbar und offline
-nutzbar, auf Deutsch und Englisch (nach der Sprache des Browsers). Vier Simulationen: ein
-Halbleiterkristall im Gleichgewicht und mit Spannung oder Licht, der pn-Übergang (samt Z-,
-Tunnel-, Schottky-, Fotodiode, Solarzelle und LED), der Bipolartransistor (npn und pnp) und der
-MOSFET (nFET und pFET, Anreicherung und Verarmung). Jede zeigt das Bauelement in einem Stromkreis,
-darunter eine Linse (Bänder, Feld, Dichten …) über derselben x-Achse, dazu eine Messung mit
-Kennlinien, eine Landkarte der Effekte und eine Anleitung; jeder berechnete Wert öffnet seine Formel
-mit eingesetzten Zahlen. Vorgänge wie das Abfließen der Speicherladung laufen in einstellbarer
-Zeitlupe, mit Pause und Einzelschritten. Schatten frieren Einstellungen zum Vergleich ein (mehrere,
-in eigenen Farben, wieder anwendbar). Jede Konstante (Naturkonstanten, Materialwerte,
-Modellwerte, Schwellen der Effekt-Erkennung) lässt sich in den Einstellungen ändern; der Zustand
-steht im Link.
+Verändert wird nur, was sich auch am echten Bauelement ändern lässt: Material,
+Dotierungen, Weiten, Lebensdauer, Spannungen, Temperatur und Licht. Teilchen,
+Bänder, Felder, Dichten und Kennlinien folgen sofort, Vorgänge wie das Abfließen
+der Speicherladung laufen in Zeitlupe, mit Pause und Einzelschritten. Dazu
+kommen eine Anleitung, eine Landkarte aller Effekte und Schatten, die einen
+Zustand zum Vergleich festhalten. Jeder berechnete Wert öffnet seine Formel mit
+eingesetzten Zahlen, jede Konstante lässt sich ändern, und der Link enthält den
+ganzen Zustand.
 
-Vite + React 19 + TypeScript, shadcn/ui (`base-vega`, Base UI), Tailwind v4, KaTeX. Das
-Erscheinungsbild folgt dem [OhmTools-Design](https://github.com/ohmtools/design)
-(`components.json`, das Stylesheet `src/styles/ohmtools.css` und die Komponenten in
-`src/components/ohmtools/`, `src/components/ui/` (bis auf `slider`) und `src/lib/ohmtools/`
-kommen von dort, geholt mit `npx --yes github:ohmtools/design add …`; die CI prüft, dass sie
-unverändert sind). Texte der Oberfläche: `src/messages.ts`. Kern: `src/lib/constants.ts` (Register
-aller Konstanten), `src/lib/physics/` (gemeinsame Gleichungen und Löser), `src/lib/sims/` (je
-Simulation ein Modell und die Erkennung der Effekte), `src/lib/effects.ts` (wo jeder Effekt im
-Parameterraum liegt), `src/lib/formulas.ts` (Formel zum Wert), `src/lib/particles.ts` (Teilchen als
-reine Funktion der Zeit).
+Die App läuft komplett im Browser, ist installierbar und offline nutzbar, auf
+Deutsch und Englisch.
+
+Gebaut mit SolidJS 2, TypeScript, Vite, Tailwind und KaTeX. Farben und
+Komponenten kommen aus dem
+[OhmTools-Design](https://github.com/ohmtools/design). Wie der Code aufgebaut
+ist: [`src/NOTES.md`](src/NOTES.md) (Englisch).
 
 ## Entwicklung
 
+Gebraucht wird nur [Bun](https://bun.com) ab 1.5.
+
 ```bash
-npm install
-npm run dev       # Entwicklungsserver
-npm test          # Vitest
-npm run lint      # oxlint
-npm run build     # nach dist/ (Unterverzeichnis: BASE_PATH=/bandkante/ npm run build)
-npm run test:e2e  # Playwright im gebauten dist/ (einmalig: npx playwright install --only-shell chromium)
-npm run icons     # App-Symbole (PNG) aus public/logo.svg
+bun install
+bunx playwright install chromium webkit firefox   # einmalig, für die Tests
+bun dev                # Entwicklungsserver, http://localhost:3000
+bun lint && bun fmt    # Regeln prüfen, formatieren
+bun run test           # Vitest
+bun run test:e2e       # Playwright; danach vor dem Ausliefern neu bauen
+bun run build          # nach dist/client/; Unterverzeichnis: BASE_PATH=/bandkante/
+bun icons              # App-Symbole aus public/logo.svg
+bun scripts/og/card.mjs   # Banner und Vorschaubild für GitHub
 ```
 
-`npm install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
-(`scripts/bump-version.mjs`); sie steht in den Einstellungen unter „Über“. Überspringen: `SKIP_VERSION_BUMP=1` oder
-`--no-verify`. Eine von Hand geänderte Version bleibt. Automatische Merge-Commits behalten die
-Version: dafür ruft git keinen `pre-commit`-Hook auf. Auch `git revert` nicht: es nimmt die Version mit
-zurück, danach die Version in `package.json` und `package-lock.json` von Hand über die letzte vergebene
-anheben (`npm version <version> --no-git-tag-version`).
-
-`node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem OhmTools-Design: das Banner
-oben in dieser Datei (`scripts/og/banner-dark.png` und `banner-light.png`, je Farbschema eins) und
-das Vorschaubild `scripts/og/social-preview.png` (1280×640, Logo, Name und das Bänderdiagramm eines pn-Übergangs); das
-Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social preview“ hochgeladen.
-Das Skript braucht den Befehl `web-shot` im `PATH` (Headless Chromium, kein npm-Paket; Aufruf:
-`web-shot -t -s BREITExHÖHE quelle.svg ziel.png`). Ohne ihn bricht es nach dem ersten SVG ab;
-jeder Screenshot eines SVGs mit Chromium in dessen Größe und transparentem Hintergrund ergibt
-dasselbe Bild.
+Ein Git-Hook erhöht bei jedem Commit die Patch-Version. Überspringen:
+`SKIP_VERSION_BUMP=1` oder `--no-verify`.
 
 ## Deployment
 
-Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. `current` veröffentlicht die
-Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
-nach einem Pre-release das nächste (`1.3.0-rc.1` → `1.3.0-rc.2`), erst `patch` macht daraus `1.3.0`.
-`patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
-Er testet, setzt den Tag `v<version>`, baut `bandkante-<tag>.zip` und das Image
-`ghcr.io/ohmtools/bandkante` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
-Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Das Feld
-`notes` bleibt dort leer: es verschluckt Zeilenumbrüche, und mit nur einer Zeile bleibt es immer
-beim Entwurf. Mehrzeiliges Markdown aus einer Datei veröffentlicht der Workflow selbst als
-Beschreibung: `gh workflow run release.yml -f version=minor -F notes=@notes.md` (im Absatz keine
-Zeilenumbrüche, GitHub zeigt sie an). Nie mit „Draft a new release“ auf der Releases-Seite anfangen:
-Releases sind unveränderlich, das ZIP ließe sich nicht mehr anhängen. Das Image ist schon vor dem
-Veröffentlichen da. Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen; das Image
-liefert weiterhin unter `/` aus, der Proxy muss das Präfix also entfernen (Caddy: `handle_path`).
+**Release:** auf GitHub Actions → Release → „Run workflow“. `current`
+veröffentlicht die Version aus `package.json`, `patch`, `minor` und `major`
+erhöhen sie vorher. Der Workflow testet, setzt den Tag, baut ZIP und Image und
+verlinkt in seiner Zusammenfassung einen Entwurf: dort die Beschreibung
+schreiben und „Publish release“ drücken. Oder gleich mit Beschreibung:
+`gh workflow run release.yml -f version=minor -F notes=@notes.md`. Nie mit
+„Draft a new release“ anfangen: Releases sind unveränderlich, das ZIP ließe sich
+nicht mehr anhängen. Für ein Unterverzeichnis die Repository-Variable
+`BASE_PATH` setzen.
 
-Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) auf Port
-8080, läuft als `nobody` und sendet alle Header selbst (CSP, COOP/COEP/CORP,
-Permissions-Policy, Caching; siehe `static-web-server.toml`). Der Proxy ergänzt TLS, HSTS und
-Komprimierung.
+**Image:** `ghcr.io/ohmtools/bandkante` enthält nur die gebaute App und
+[static-web-server](https://static-web-server.net) auf Port 8080 und sendet alle
+Header selbst (`static-web-server.toml`). Der Proxy ergänzt TLS, HSTS und
+Komprimierung. Es ist privat; einmalig mit einem Token mit `read:packages`
+anmelden:
+
+```bash
+podman login ghcr.io --username <github-name> --authfile ~/.config/containers/auth.json
+```
 
 Rootless-Quadlet in `~/.config/containers/systemd/`, `bandkante.network`:
 
@@ -138,8 +123,8 @@ bandkante.example.org {
 }
 ```
 
-Den Port auf `[::1]` lassen, der Proxy ist der einzige Zugang. Rollback: festen Tag
-eintragen (`bandkante:1.2.0`).
+Den Port auf `[::1]` lassen, der Proxy ist der einzige Zugang. Für ein Rollback
+einen festen Tag eintragen (`bandkante:1.2.0`).
 
 ## Lizenz
 
