@@ -330,6 +330,19 @@ describe("shadows", () => {
     expect(app.constants.changed()).toEqual({ Wg_Si: 1.1 });
   });
 
+  it("are frozen over http, too, where the browser gives out no UUID", () => {
+    vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
+      throw new TypeError("crypto.randomUUID is not a function");
+    });
+    const app = open();
+    for (const U of [0.1, 0.2]) {
+      now(() => app.change({ U }));
+      now(() => app.shadows.freeze());
+    }
+    const [one, other] = app.shadows.list();
+    expect(one.id).not.toBe(other.id);
+  });
+
   it("of another tab are there at once; each simulation has its own", () => {
     const app = open();
     now(() => app.shadows.freeze());

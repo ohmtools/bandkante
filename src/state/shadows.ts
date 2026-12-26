@@ -75,7 +75,8 @@ export function createShadows(options: {
     freeze: () => {
       const reason = refusal();
       if (reason) return void toast(reason, { id: "shadow" });
-      const id = crypto.randomUUID();
+      // `randomUUID` exists behind https only.
+      const id = Math.random().toString(36).slice(2);
       store([...list(), { id, ...now(), color: freeColour(list()) }]);
     },
     setColour: (id: string, color: Colour) =>
