@@ -163,7 +163,7 @@
       "how": "derived",
       "legend": ["barrier", "w", "q", "ND", "eps0", "epsr"],
       "tex": "|E|_{max} = \\frac{U_D - U}{w} + \\frac{q\\,N_D\\,w}{2\\varepsilon_0\\varepsilon_r}",
-      "filled": "\\begin{aligned}|E|_{max} &= \\frac{<barrier>}{<w>} \\\\ &\\quad + \\frac{<q> \\cdot <ND>}{2 \\cdot <eps0> \\cdot <epsr>} \\\\ &\\quad \\cdot <w>\\end{aligned}"
+      "filled": "\\begin{aligned}|E|_{max} &= \\frac{<barrier>}{<w>} \\\\ &\\quad + \\frac{<q> \\cdot <ND>}{<eps0> \\cdot <epsr>} \\\\ &\\quad \\cdot \\frac{<w>}{2}\\end{aligned}"
     },
     "j": {
       "result": "j",

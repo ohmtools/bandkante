@@ -1,6 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test, WITHOUT_MOTION } from "./app";
 import {
+  at,
   calculated,
   closeFormula,
   measurement,
@@ -27,7 +28,24 @@ const sideways = (one: Locator) =>
       .map((e) => `${e.scrollWidth} > ${e.clientWidth}: ${e.textContent}`),
   );
 
-for (const { device, hash, pages } of VALUES)
+/** A depletion zone from contact to contact has formulas of its own. */
+const FULL = { "Weite der RLZ": "", "Größte Feldstärke": "" };
+const THROUGH = ["ND=1e14", "Wn=1e-4", "U=-8"];
+const FORMS = [
+  ...VALUES,
+  {
+    device: "a pn junction that is depleted throughout",
+    hash: at("junction", "NA=1e14", "Wp=1e-4", ...THROUGH),
+    pages: FULL,
+  },
+  {
+    device: "a Schottky diode that is depleted throughout",
+    hash: at("junction", "metal=1", ...THROUGH),
+    pages: FULL,
+  },
+];
+
+for (const { device, hash, pages } of FORMS)
   test(`${device}: every formula fits a screen of 360 px without scrolling sideways`, async ({
     app,
   }) => {
