@@ -259,6 +259,7 @@ export function recording(width: number, height: number) {
       opacity === 1
         ? token
         : `${token} ${Number((100 * opacity).toPrecision(4))} %`,
+    keep: (_, draw) => draw(paper),
   };
   const ofKind = <K extends Drawing["all"][number]["kind"]>(kind: K) =>
     all.filter(

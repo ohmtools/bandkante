@@ -13,7 +13,7 @@ import {
   onSettled,
 } from "solid-js";
 
-import { type Paper, type Token, TOKENS } from "./paper";
+import { type Paper, paperOf, type Token, TOKENS } from "./paper";
 import { fontOf } from "./text";
 
 function createDensity() {
@@ -87,6 +87,12 @@ export function createPaper(
     const { width, height } = size();
     const context = canvas()?.getContext("2d");
     if (!context || !width || !height) return undefined;
-    return { context, width, height, density: density(), ink: ink() };
+    return paperOf({
+      context,
+      width,
+      height,
+      density: density(),
+      ink: ink(),
+    });
   });
 }

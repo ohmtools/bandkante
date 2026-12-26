@@ -1,4 +1,4 @@
-import type { Paper } from "~/components/canvas/paper";
+import type { Paper, Sheet } from "~/components/canvas/paper";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { Places } from "~/lib/places";
 
@@ -82,8 +82,14 @@ const COLOURS = {
   neutral: "ring",
 } as const;
 
+/** Hundreds of circles, which seldom change while a process runs */
+export function drawIons(paper: Paper, ions: readonly Ion[]) {
+  const key = ions.map(({ x, y, kind, isBare }) => [x, y, kind, isBare]).join();
+  paper.keep(key, (sheet) => drawAll(sheet, ions));
+}
+
 /** A circle with its charge, or with the electron or hole that it holds */
-export function drawIons({ context, ink }: Paper, ions: readonly Ion[]) {
+function drawAll({ context, ink }: Sheet, ions: readonly Ion[]) {
   context.lineWidth = 1.2;
   context.setLineDash([]);
   for (const kind of ["donor", "acceptor", "neutral"] as const)
