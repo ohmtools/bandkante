@@ -274,4 +274,3 @@ test("the dashed line to U_D starts on the curve of a GaAs Schottky diode, too",
   const [, dashed] = chart("invC2", given as Given).curves;
   expect(dashed.y[0]).toBeGreaterThan(0);
 });
-
