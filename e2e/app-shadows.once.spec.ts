@@ -31,9 +31,13 @@ test("six shadows at most, each in the first colour that is free", async ({
   await app.type("Spannung", "0,65");
   await expect(app.button("Schatten")).toBeDisabled();
   await app.button("Schatten").press("Enter");
-  await expect(
-    page.getByText("Höchstens 6 Schatten. Lösche zuerst einen alten."),
-  ).toBeVisible();
+  for (const place of [
+    page.getByRole("tooltip"),
+    page.getByRole("region", { name: "Meldungen" }),
+  ])
+    await expect(
+      place.getByText("Höchstens 6 Schatten. Lösche zuerst einen alten."),
+    ).toBeVisible();
 
   await shadowList(app);
   await app.press(
