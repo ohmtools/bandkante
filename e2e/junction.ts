@@ -25,7 +25,7 @@ const HINTS = {
   "Kurzes Bahngebiet": "Viel kürzer als L",
   "Langes Bahngebiet": "Länger als L",
   "Asymmetrischer Übergang": "Die RLZ liegt fast ganz",
-  Generationsstrom: "Bei Si überwiegt der Generationsstrom",
+  Generationsstrom: "Der Generationsstrom aus der RLZ überwiegt",
   Diffusionsstrom: "Bei großem n",
   Wärme: "Höhere T lässt den Sperrstrom",
   Diffusionskapazität: "In Durchlass dominiert",

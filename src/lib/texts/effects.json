@@ -391,8 +391,8 @@
         "en": "Generation current"
       },
       "text": {
-        "de": "Bei Si überwiegt der Generationsstrom aus der RLZ; er wächst mit der Wurzel der Sperrspannung.",
-        "en": "In Si the generation current from the depletion zone dominates; it grows with the square root of the reverse voltage."
+        "de": "Der Generationsstrom aus der RLZ überwiegt; er wächst mit der Wurzel der Sperrspannung.",
+        "en": "The generation current from the depletion zone dominates; it grows with the square root of the reverse voltage."
       }
     },
     "reverseDiff": {
@@ -401,8 +401,8 @@
         "en": "Diffusion current"
       },
       "text": {
-        "de": "Bei großem n_i (Ge) überwiegt der Diffusionsstrom der Minoritäten und sättigt.",
-        "en": "With a large n_i (Ge) the minority diffusion current dominates and saturates."
+        "de": "Bei großem n_i (Ge, hohe T) überwiegt der Diffusionsstrom der Minoritäten und sättigt.",
+        "en": "With a large n_i (Ge, high T) the minority diffusion current dominates and saturates."
       }
     },
     "zener": {

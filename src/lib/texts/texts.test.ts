@@ -94,6 +94,19 @@ describe("the effects", () => {
     expect(textOf(ideal, INITIAL.junction)).toBe(ideal.text);
   });
 
+  it("name no single material where the generation current of all dominates", () => {
+    const { solve, hints } = DEVICES.junction;
+    for (const material of ["Si", "Ge", "GaAs", "GaN"] as const) {
+      const doping = { NA: 1e17, ND: 1e17 };
+      const settings = { ...INITIAL.junction, ...doping, material, U: -1 };
+      expect(hints(solve(settings, DEFAULTS)), material).toContain(
+        "reverseGen",
+      );
+    }
+    for (const text of Object.values(EFFECTS.junction.reverseGen.text))
+      expect(text).not.toMatch(/\b(Si|Ge|GaAs|GaN)\b/);
+  });
+
   it("have a reference if they have a number", () => {
     for (const simulation of SIMULATIONS)
       for (const [key, effect] of Object.entries(EFFECTS[simulation]))
