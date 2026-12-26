@@ -36,6 +36,7 @@ export const en: Record<keyof typeof de, string> = {
   linkCopied: "Link copied",
   linkCopiedText: "The link opens exactly this state.",
   updateReady: "A new version is available.",
+  partMissing: "Part of the app is missing.",
   reload: "Reload",
   shadowExists: "A shadow with these settings already exists.",
   shadowsFull: "At most {{ n }} shadows. Delete an old one first.",

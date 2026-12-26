@@ -24,6 +24,15 @@ export const languageOf = (
 const ofDevice = () =>
   navigator.languages.length ? navigator.languages : [navigator.language];
 
+/** The device's languages, also when they change while the page is open or sleeps in the history */
+export function createDeviceLanguages(): Accessor<readonly string[]> {
+  const [languages, setLanguages] = createRoot(() => createSignal(ofDevice()));
+  const look = () => void setLanguages(ofDevice());
+  addEventListener("languagechange", look);
+  addEventListener("pageshow", ({ persisted }) => persisted && look());
+  return languages;
+}
+
 /** The app's language, one for all of it: created once, beside the texts. `key` is its name in the storage. */
 export function createLanguage(key: string): {
   language: Accessor<Language>;
@@ -31,6 +40,7 @@ export function createLanguage(key: string): {
   chooseLanguage: (language: Language) => void;
 } {
   const storage = createLocalStorage(key);
+  const deviceLanguages = createDeviceLanguages();
   const [chosen, setChosen] = createRoot(() => createSignal(storage.get()));
   storage.subscribe(setChosen);
   // WebKit may drop what another tab says to a page that sleeps in the history.
@@ -38,7 +48,7 @@ export function createLanguage(key: string): {
     if (persisted) setChosen(storage.get());
   });
   return {
-    language: () => languageOf(chosen(), ofDevice()),
+    language: () => languageOf(chosen(), deviceLanguages()),
     chooseLanguage: (language) => {
       if (!storage.set(language)) setChosen(language);
     },

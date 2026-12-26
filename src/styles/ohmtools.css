@@ -186,6 +186,17 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-duration: var(--duration-out);
 }
 
+/* What scrolls and is only text (`text-stops.ts`). Nothing around it has room for a ring. */
+:where(
+    main,
+    [data-section],
+    [data-cover-scroller],
+    [data-popup-scroller]
+  )[tabindex="0"]:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+  outline-offset: -3px;
+}
+
 /* The grounds that tell what is picked, pressed or open are gone there, and so
    is the focus ring, a shadow. */
 @media (forced-colors: active) {
@@ -198,6 +209,13 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
     * {
       color: HighlightText;
     }
+  }
+  /* Lines are drawn as a ground. */
+  .bg-border {
+    background-color: CanvasText;
+  }
+  [aria-current="date"] {
+    text-decoration: underline 2px;
   }
   :is(a, button, input, textarea, [tabindex="0"]):focus-visible {
     outline: 2px solid currentcolor;

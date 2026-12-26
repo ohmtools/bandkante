@@ -18,6 +18,7 @@ export type OpenLevel = (level: Level) => () => void;
 
 type Entry = Pick<NavigationHistoryEntry, "key" | "index" | "getState">;
 type Address = { url: string; state: unknown };
+type Held = { key: string; order: number };
 
 type Doing =
   | { kind: "resting" }
@@ -57,11 +58,12 @@ const appEntryAt = (entries: readonly Entry[], index: number) =>
 /** From the entry of a closed level: up, one by one, if the way came from below, else down to what is open */
 function wayOn(
   entries: readonly Entry[],
-  held: readonly string[],
+  held: readonly Held[],
   from: number,
   here: number,
 ) {
-  const isClosed = (one: Entry) => isOurs(one) && !held.includes(one.key);
+  const isClosed = (one: Entry) =>
+    isOurs(one) && !held.some(({ key }) => key === one.key);
   if (!entries.slice(here, here + 1).some(isClosed)) return undefined;
   const above = from < here ? entries[here + 1] : undefined;
   return above ?? entries.slice(0, here).findLast((one) => !isClosed(one));
@@ -79,8 +81,8 @@ export function followBack(browser: Window | undefined): OpenLevel {
 
   let doing: Doing = RESTING;
   let open: readonly Level[] = [];
-  /** The keys of the open levels' entries, bottom to top */
-  let held: readonly string[] = [];
+  /** The open levels' entries, bottom to top, with the number of the opening */
+  let held: readonly Held[] = [];
   let appAddress = address();
   /** Between `currententrychange` and `popstate` */
   let left: { index: number; url: string } | undefined;
@@ -97,21 +99,37 @@ export function followBack(browser: Window | undefined): OpenLevel {
     if (doing.kind === "travelling" || doing.kind === "leavingDocument") return;
     // WebKit loses it in a tab that has been to another site.
     if (!navigation.currentEntry) return;
-    held = heldBelow().slice(0, levelsWithEntry(open).length);
+    held = freeOrOwn(heldBelow()).slice(0, levelsWithEntry(open).length);
     if (!travelOn(here())) addEntries();
   }
 
   function addEntries() {
     if (doing.kind !== "resting" || !navigation.currentEntry) return;
-    levelsWithEntry(open).slice(held.length).every(addEntry);
+    const levels = levelsWithEntry(open);
+    held = freeOrOwn(held).map(({ key, order }, i) => ({
+      key,
+      order: levels[i]?.order ?? order,
+    }));
+    levels.slice(held.length).every(addEntry);
+  }
+
+  /** What another level may take over once its own is closed. Below the app's newest entry it may not. */
+  function freeOrOwn(all: readonly Held[]) {
+    const entries = navigation.entries();
+    const newest = appEntryAt(entries, here());
+    return all.filter(
+      ({ key, order }) =>
+        open.some((one) => one.order === order) ||
+        entries.findIndex((one) => one.key === key) > newest,
+    );
   }
 
   function heldBelow() {
     const above = navigation.entries().slice(here() + 1);
-    return held.filter((key) => !above.some((one) => one.key === key));
+    return held.filter(({ key }) => !above.some((one) => one.key === key));
   }
 
-  function addEntry() {
+  function addEntry({ order }: Level) {
     // Chromium's back button skips what was added without a press.
     if (!navigator.userActivation.isActive) return false;
     const before = navigation.currentEntry!.key;
@@ -123,7 +141,7 @@ export function followBack(browser: Window | undefined): OpenLevel {
     const { key } = navigation.currentEntry!;
     if (key === before) return false;
     navigation.updateCurrentEntry({ state: MARK });
-    held = [...held, key];
+    held = [...held, { key, order }];
     return true;
   }
 

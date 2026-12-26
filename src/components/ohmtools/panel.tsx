@@ -130,7 +130,7 @@ function Edge(props: { column: PanelColumn }) {
       tabindex={0}
       class="group/edge absolute inset-y-0 -left-px z-10 w-2 cursor-col-resize touch-none outline-none select-none pointer-coarse:w-4"
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || dragging()) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         start = { x: event.clientX, width: props.column.width() };
         setDragging(true);

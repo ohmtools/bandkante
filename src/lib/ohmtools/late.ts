@@ -3,15 +3,47 @@ import { type Accessor, createRoot, createSignal } from "solid-js";
 
 const asks: (() => Promise<void>)[] = [];
 
-const pause = (ms: number) => new Promise((over) => setTimeout(over, ms));
+const PAUSE = 2000;
+const pause = () => new Promise((over) => setTimeout(over, PAUSE));
 const nextPaint = () =>
   new Promise((shown) => requestAnimationFrame(() => setTimeout(shown)));
 
+const [lost, setLost] = createRoot(() => createSignal(0));
+/**
+ * How many parts fail although the server answers: only the page loaded anew brings them. A new version may have
+ * other files, and WebKit never asks again for one that a part imports.
+ */
+export { lost };
+
+// `navigator.onLine` does not know, and a service worker answers for the server, but not to `HEAD`.
+const isServerThere = () =>
+  fetch(location.pathname, {
+    method: "HEAD",
+    cache: "no-store",
+    signal: AbortSignal.timeout(PAUSE),
+  }).then(
+    ({ ok }) => ok,
+    () => false,
+  );
+
 /** For `lazy` too: a page whose code fails to load takes the whole app with it. */
-export const untilLoaded = <Parts>(
+export async function untilLoaded<Parts>(
   load: () => Promise<Parts>,
-): Promise<Parts> =>
-  load().catch(() => pause(2000).then(() => untilLoaded(load)));
+): Promise<Parts> {
+  // How often in a row although the server answers
+  for (let failures = 0; ;) {
+    try {
+      return await load();
+    } catch {
+      const [isThere] = await Promise.all([
+        failures > 1 || isServerThere(),
+        pause(),
+      ]);
+      failures = isThere ? failures + 1 : 0;
+      if (failures === 2) setLost((parts) => parts + 1);
+    }
+  }
+}
 
 /**
  * Code that the first paint does without. Whoever reads it first asks for it, and gets `undefined` until

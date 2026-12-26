@@ -1,9 +1,9 @@
 // ohmtools/design: solid/src/lib/ohmtools/updates.ts (copied by `ohmtools-design add`, do not edit)
-import { onSettled } from "solid-js";
+import { createEffect, onSettled } from "solid-js";
+import { lost } from "./late";
+import { reloadNewest, takeWaiting } from "./newest";
 import { createStandingToast } from "./standing-toast";
 
-/** Without an answer of the new version's worker the page is loaded anew all the same. */
-const PATIENCE = 3000;
 const HOUR = 3_600_000;
 /** Time enough to install a new version */
 const LATER = 5000;
@@ -14,23 +14,6 @@ interface FollowOptions {
   /** Whether nothing would be lost by loading the page anew right now */
   isAtRest: () => boolean;
   reload: () => void;
-}
-
-/** Lets a waiting version in, if there is one, and loads the page anew. */
-export async function takeWaiting(
-  registration: ServiceWorkerRegistration | undefined,
-  reload: () => void,
-) {
-  const waiting = registration?.waiting;
-  if (waiting)
-    await new Promise<void>((resolve) => {
-      waiting.addEventListener("statechange", () => {
-        if (waiting.state === "activated") resolve();
-      });
-      setTimeout(resolve, PATIENCE);
-      waiting.postMessage({ type: "SKIP_WAITING" });
-    });
-  reload();
 }
 
 /**
@@ -89,8 +72,14 @@ export function askHourly(ask: () => void) {
   setInterval(look, HOUR / 6);
 }
 
+interface Offer {
+  because: "updateReady" | "partMissing";
+  accept: () => void;
+}
+
 interface OfflineOptions {
-  text: (key: "updateReady" | "reload") => string;
+  /** `partMissing`: a part of the app does not load */
+  text: (key: "updateReady" | "partMissing" | "reload") => string;
   /**
    * Whether nothing would be lost by loading the page anew right now: then it goes along when another tab lets a new
    * version in. Without it the page only offers that.
@@ -100,15 +89,19 @@ interface OfflineOptions {
 }
 
 /**
- * Keeps the app on the device and offers each new version, which waits until the person wants it. Called by a
- * component. `address`: that of the service worker, which waits for the message `SKIP_WAITING`, as Workbox's does
+ * Keeps the app on the device and offers each new version, which waits until the person wants it. Offers to load the
+ * page anew, too, where nothing else brings a part of it. Called by a component. `address`: that of the service
+ * worker, which waits for the message `SKIP_WAITING`, as Workbox's does
  */
 export function createOffline(address: string, options: OfflineOptions) {
   const { text, isAtRest = () => false, onRegistered = () => {} } = options;
-  const offer = createStandingToast("update", (onAction: () => void) => ({
-    title: text("updateReady"),
-    action: { label: text("reload"), onAction },
+  const offer = createStandingToast("update", (given: Offer) => ({
+    title: text(given.because),
+    action: { label: text("reload"), onAction: given.accept },
   }));
+  createEffect(lost, (parts) => {
+    if (parts) offer({ because: "partMissing", accept: reloadNewest });
+  });
 
   async function register() {
     const { serviceWorker } = navigator;
@@ -116,7 +109,7 @@ export function createOffline(address: string, options: OfflineOptions) {
       updateViaCache: "none",
     });
     const look = followUpdates(registration, {
-      offer,
+      offer: (accept) => offer({ because: "updateReady", accept }),
       // On the first visit no worker serves the page: there a new one gets in by itself, not because a tab wants it.
       isAtRest: () => !!serviceWorker.controller && isAtRest(),
       reload: () => location.reload(),

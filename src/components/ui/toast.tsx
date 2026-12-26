@@ -10,9 +10,10 @@ import {
 } from "@lucide/solid";
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
-import { Show, useContext } from "solid-js";
+import { createSignal, For, onSettled, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { QUERIES } from "~/lib/ohmtools/steps";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 
 const ICONS = {
@@ -24,12 +25,63 @@ const ICONS = {
   loading: LoaderCircle,
 };
 
+const PLACES = [
+  { toaster: toast, side: "bottom", align: "end", name: "notifications" },
+  {
+    toaster: centeredToast.top,
+    side: "top",
+    align: "center",
+    name: "notificationsTop",
+  },
+  {
+    toaster: centeredToast.bottom,
+    side: "bottom",
+    align: "center",
+    name: "notificationsBottom",
+  },
+] as const;
+
+/** All toasts of the app */
+export function Toasters() {
+  // UI SDK's regions do not know of each other: F6 is for the one with the newest toast, or it leads back.
+  const [newest, setNewest] = createSignal<unknown>(undefined, {
+    ownedWrite: true,
+  });
+  const newestIn = ({ toaster }: (typeof PLACES)[number]) =>
+    toaster.toasts()[0]?.order ?? 0;
+  const look = () => {
+    if (document.activeElement?.closest("[data-slot=toast-region]")) return;
+    const [first] = PLACES.toSorted((a, b) => newestIn(b) - newestIn(a));
+    setNewest(() => first?.toaster);
+  };
+  onSettled(() => {
+    look();
+    const stop = PLACES.map(({ toaster }) => toaster.subscribe(look));
+    document.addEventListener("focusin", look);
+    return () => {
+      stop.forEach((one) => one());
+      document.removeEventListener("focusin", look);
+    };
+  });
+  return (
+    <For each={PLACES}>
+      {({ name, ...place }) => (
+        <Toaster
+          {...place}
+          name={name}
+          shortcut={place.toaster === newest() ? "F6" : null}
+        />
+      )}
+    </For>
+  );
+}
+
 /** Shows the toasts of one queue at one place. */
-export function Toaster(
+function Toaster(
   props: Pick<
     ComponentProps<typeof ToastPrimitive.ToastRegion>,
-    "toaster" | "side" | "align"
-  >,
+    "toaster" | "side" | "align" | "shortcut"
+  > & { name: (typeof PLACES)[number]["name"] },
 ) {
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
@@ -40,7 +92,8 @@ export function Toaster(
       toaster={props.toaster}
       side={props.side}
       align={props.align}
-      aria-label={words().notifications}
+      shortcut={props.shortcut}
+      aria-label={words()[props.name]}
       expanded
       // Anchored only with a toast in it: an anchor costs a second layout whenever the page is laid out.
       class="group/toaster fixed h-(--height) w-89 [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar)),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"

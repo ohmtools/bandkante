@@ -30,6 +30,10 @@
     overscroll-behavior: none;
     outline: none;
   }
+  /* The finger that scrolls it moves the larger picture on. */
+  [data-zoomed] > [data-popup-scroller] {
+    overscroll-behavior: auto;
+  }
 
   [data-popup]::backdrop {
     background-color: rgb(0 0 0 / var(--dim));
@@ -55,9 +59,14 @@
       @apply ring-1 ring-foreground/30;
     }
     [data-popup="anchored"] {
+      /* The distance to all edges `popup-root.ts` asks for; above and below 8px are enough. */
+      --beside: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
       width: max-content;
-      max-width: calc(100vw - 1rem);
-      max-height: var(--available-height, calc(100dvh - 1rem));
+      max-width: calc(100vw - 2 * var(--beside));
+      max-height: calc(
+        var(--available-height, calc(100dvh - 2 * var(--beside))) +
+          var(--beside) - 8px
+      );
       border-radius: var(--radius-md);
       transform-origin: var(--transform-origin);
     }
@@ -66,10 +75,13 @@
     }
     [data-popup="centred"] {
       position: fixed;
-      inset: 0 0 var(--keyboard-inset, 0px);
+      inset: 0 env(safe-area-inset-right) var(--keyboard-inset, 0px)
+        env(safe-area-inset-left);
       width: fit-content;
       height: fit-content;
-      max-width: calc(100% - 2rem);
+      max-width: calc(
+        100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)
+      );
       max-height: calc(var(--visual-viewport-height, 100dvh) - 1.5rem);
       margin: auto;
       border-radius: 10px;
@@ -191,5 +203,16 @@
   [data-popup][data-still],
   [data-popup][data-still]::backdrop {
     transition: none;
+  }
+
+  /* On paper the page is alone: as narrow as that is, a column beside it turns into a sheet over it. */
+  @media print {
+    [data-popup],
+    [data-cover="sheet"],
+    [data-cover="dialog"],
+    [data-surface]:has(+ [data-cover]),
+    .group\/toaster {
+      display: none !important;
+    }
   }
 }

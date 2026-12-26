@@ -18,7 +18,9 @@ const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
 let used: readonly HTMLElement[] = [];
 let touched = false;
 let keyed = false;
-let last: { one: Element; place: HTMLElement | null } | undefined;
+/** `isLeft`: Tab or a press is about to move the focus away. */
+let last:
+  { one: Element; place: HTMLElement | null; isLeft?: boolean } | undefined;
 
 /** Remembers what is used and keeps the focus from getting lost, for as long as its owner is there: `AppShell` */
 export function followFocus() {
@@ -53,13 +55,25 @@ export function followFocus() {
     (event) => event.relatedTarget ?? lookLater(),
     true,
   );
+  const leave = (isLeft: boolean) => {
+    if (last && !focusIsLost()) last.isLeft = isLeft;
+  };
+  makeEventListener(document, "mousedown", () => leave(true), true);
   // WebKit does not say that the focused element is taken out of the document.
   const removals = new MutationObserver(
     () => last && !last.one.isConnected && lookLater(),
   );
   removals.observe(document, { childList: true, subtree: true });
   // Safari does not focus a button that is pressed.
-  makeEventListener(document, "click", use, true);
+  makeEventListener(
+    document,
+    "click",
+    (event) => {
+      use(event);
+      leave(false);
+    },
+    true,
+  );
   makeEventListener(
     document,
     "pointerdown",
@@ -77,6 +91,7 @@ export function followFocus() {
     (event) => {
       touched &&= event.key !== "Tab";
       keyed = true;
+      leave(event.key === "Tab");
     },
     true,
   );
@@ -90,11 +105,15 @@ export function followFocus() {
 
 function findLostFocus() {
   if (!last || !focusIsLost()) return;
-  const { one, place } = last;
+  const { one, place, isLeft } = last;
   last = undefined;
   const top = topmost();
-  // A press on plain text leaves a control on purpose, but nothing leaves what covers the rest.
-  if (canHaveFocus(one) ? !top?.contains(one) : !place && !top) return;
+  // A control is left on purpose, too, that goes with it, as notes give way to what they say. But nothing leaves
+  // what covers the rest.
+  if (
+    isLeft || canHaveFocus(one) ? !top?.contains(place ?? one) : !place && !top
+  )
+    return;
   const next = homeIn(place && canHaveFocus(place) ? place : top);
   if (next) focusQuietly(next);
 }

@@ -34,6 +34,7 @@ export const de = {
   linkCopied: "Link kopiert",
   linkCopiedText: "Der Link öffnet genau diesen Zustand.",
   updateReady: "Eine neue Version ist da.",
+  partMissing: "Ein Teil der App fehlt.",
   reload: "Neu laden",
   shadowExists: "Einen Schatten mit diesen Einstellungen gibt es schon.",
   shadowsFull: "Höchstens {{ n }} Schatten. Lösche zuerst einen alten.",

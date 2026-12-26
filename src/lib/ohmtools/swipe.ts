@@ -35,7 +35,7 @@ type SwipeOptions = {
 
 /**
  * One finger pulls a drawer down and out of the window, also by its content once that is scrolled to
- * its beginning. The style sheet reads `data-pulled`, `--sheet-drag` (0 to 1) and `--sheet-exit`.
+ * its beginning. The style sheet reads `data-pulled`, `data-zoomed`, `--sheet-drag` (0 to 1) and `--sheet-exit`.
  */
 export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
   let start: { x: number; y: number } | undefined;
@@ -60,8 +60,11 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       const target = event.target as Element;
       start = undefined;
       upright = false;
-      if (event.touches.length > 1 || !finger || !may() || holdsFinger(target))
-        return;
+      // On a page made larger one finger moves the picture.
+      const isZoomed = (window.visualViewport?.scale ?? 1) > 1;
+      drawer.toggleAttribute("data-zoomed", isZoomed);
+      if (event.touches.length > 1 || !finger || isZoomed) return;
+      if (!may() || holdsFinger(target)) return;
       start = { x: finger.clientX, y: finger.clientY };
       scrollers = scrollersBetween(target, drawer);
       pulled = 0;

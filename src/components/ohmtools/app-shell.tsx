@@ -2,27 +2,25 @@
 import { createMediaQuery } from "@solid-primitives/media";
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+  Show,
+} from "solid-js";
 import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
-import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
 import { followFocus } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
-import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { createCovers, ShellContext } from "./shell-context";
 
-const parts = late(() => import("~/components/ui/toast"));
-
-const TOASTERS = [
-  { toaster: toast, side: "bottom", align: "end" },
-  { toaster: centeredToast.top, side: "top", align: "center" },
-  { toaster: centeredToast.bottom, side: "bottom", align: "center" },
-] as const;
+const parts = late(() => import("./app-shell-parts"));
 
 /** The frame of an app: header, views, content, panels, exactly one window high. */
 export function AppShell(props: {
@@ -53,6 +51,7 @@ export function AppShell(props: {
     brand: 0,
     views: 0,
     actions: 0,
+    rem: 16,
   });
   const width = (element: HTMLElement | undefined) => element?.offsetWidth ?? 0;
   createResizeObserver(
@@ -63,16 +62,15 @@ export function AppShell(props: {
         brand: width(brand()),
         views: width(views()),
         actions: width(actions()),
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
       }),
   );
   const short = createMediaQuery(QUERIES.short);
   const oneRow = createMemo(() => fitsOneRow({ ...widths(), short: short() }));
 
   followFocus();
-  onSettled(() => {
-    const stop = [keepFieldsAboveKeyboard(), watchPresses()];
-    return () => stop.forEach((one) => one());
-  });
+  onSettled(watchPresses);
+  createEffect(parts, (there) => there?.helpKeys());
 
   return (
     <WordsContext value={() => WORDS[props.locale]}>
@@ -163,9 +161,7 @@ export function AppShell(props: {
             }}
           />
         </div>
-        <For each={TOASTERS}>
-          {(place) => <Dynamic component={parts()?.Toaster} {...place} />}
-        </For>
+        <Dynamic component={parts()?.Toasters} />
       </ShellContext>
     </WordsContext>
   );

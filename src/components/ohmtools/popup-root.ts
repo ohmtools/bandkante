@@ -111,6 +111,8 @@ export function createPopup(options: PopupOptions) {
   };
 
   let surface: HTMLElement | undefined;
+  /** What a phone's camera takes at its sides: UI SDK knows one distance to all edges. */
+  const [camera, setCamera] = createSignal(0);
   createLevel(() => {
     const now = opening();
     return (
@@ -178,6 +180,9 @@ export function createPopup(options: PopupOptions) {
       get "data-page"() {
         return page() ? "" : undefined;
       },
+      get collisionPadding() {
+        return options.place === "anchored" ? Math.max(8, camera()) : undefined;
+      },
       get "data-over"() {
         return under();
       },
@@ -195,7 +200,12 @@ export function createPopup(options: PopupOptions) {
         leave,
       });
       // A dialog's part does this itself.
-      return options.place === "anchored" ? bindViewport(surface) : undefined;
+      return options.place === "anchored"
+        ? bindViewport(surface, {
+            onChange: ({ safeArea: { left, right } }) =>
+              setCamera(Math.max(left, right)),
+          })
+        : undefined;
     },
   };
 }

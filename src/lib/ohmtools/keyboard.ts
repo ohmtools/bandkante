@@ -11,21 +11,23 @@ const height = ({ top, bottom }: Span) => bottom - top;
  * @param seen what the browser leaves of the window
  * @param covered how much of the window lies below that, under the keyboard
  * @param descriptions the field's hint and its error
+ * @param end where what scrolls them cuts them off
  */
 export function liftAbove(
   seen: Span,
   covered: number,
   field: Span,
   descriptions: readonly Span[] = [],
+  end = Infinity,
 ): number {
   const all = {
     top: Math.min(field.top, ...descriptions.map(({ top }) => top)),
     bottom: Math.max(field.bottom, ...descriptions.map(({ bottom }) => bottom)),
   };
   const shown = [all, field].find((one) => height(one) + GAP <= height(seen));
-  return shown
-    ? Math.max(0, Math.min(covered, shown.bottom + GAP - seen.bottom))
-    : 0;
+  if (!shown) return 0;
+  const bottom = Math.min(shown.bottom + GAP, end);
+  return Math.max(0, Math.min(covered, bottom - seen.bottom));
 }
 
 /**
@@ -56,6 +58,8 @@ export function keepFieldsAboveKeyboard(): () => void {
     // Nothing moves what is in the top layer but itself.
     const holder =
       field.closest<HTMLElement>(":popover-open, :modal") ?? document.body;
+    // It is measured where it comes to rest.
+    if (holder.getAnimations().length > 0) return;
     const by = lifted?.element === holder ? lifted.by : 0;
     const unlifted = (element: Element): Span => {
       const { top, bottom } = element.getBoundingClientRect();
@@ -70,9 +74,16 @@ export function keepFieldsAboveKeyboard(): () => void {
       bottom: viewport.offsetTop + viewport.height,
     };
     const covered = document.documentElement.clientHeight - seen.bottom;
+    const scroller = field.closest("[data-popup-scroller]");
     lift(
       holder,
-      liftAbove(seen, covered, unlifted(field), descriptions.map(unlifted)),
+      liftAbove(
+        seen,
+        covered,
+        unlifted(field),
+        descriptions.map(unlifted),
+        scroller ? unlifted(scroller).bottom : undefined,
+      ),
     );
   };
 
@@ -83,7 +94,13 @@ export function keepFieldsAboveKeyboard(): () => void {
   const { signal } = stop;
   for (const type of ["resize", "scroll"])
     viewport.addEventListener(type, soon, { signal });
-  for (const type of ["focusin", "focusout", "input", "scroll"])
+  for (const type of [
+    "focusin",
+    "focusout",
+    "input",
+    "scroll",
+    "transitionend",
+  ])
     document.addEventListener(type, soon, { signal, capture: true });
   return () => {
     stop.abort();

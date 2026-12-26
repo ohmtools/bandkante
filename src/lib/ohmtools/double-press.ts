@@ -34,7 +34,7 @@ const isOnSame = (first: Press, { surface, popups }: Press) =>
 
 /**
  * The second half of a double press counts only on the surface the first half was on, not on what that
- * has opened or uncovered. `AppShell` starts it; the returned function ends it.
+ * has opened or uncovered, and a held key only where it went down. `AppShell` starts it; the returned function ends it.
  */
 export function watchPresses() {
   let first: Press | undefined;
@@ -57,7 +57,21 @@ export function watchPresses() {
       setTimeout(() => (press.time = performance.now()));
     }
   };
+  let wentDown: EventTarget | null = null;
+  // A held key would press what it has opened, too, and then its opener again.
+  const followKey = (event: KeyboardEvent) => {
+    if (!["Enter", " "].includes(event.key)) return;
+    if (!event.repeat) wentDown = event.target;
+    else if (event.target !== wentDown) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  };
   const stop = new AbortController();
+  window.addEventListener("keydown", followKey, {
+    capture: true,
+    signal: stop.signal,
+  });
   for (const type of [
     "pointerdown",
     "mousedown",

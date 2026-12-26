@@ -18,7 +18,7 @@ export const DrawerHandle = (props: { hidden?: boolean }) => (
     class="flex h-3 shrink-0 items-end justify-center compact:hidden"
   >
     <Show when={!props.hidden}>
-      <div class="h-1.5 w-25 rounded-full bg-muted" />
+      <div class="h-1.5 w-25 rounded-full bg-muted forced-colors:border" />
     </Show>
   </div>
 );
@@ -90,6 +90,7 @@ export function PopupPlace(props: {
 export function PopupFrame(props: {
   popup: PopupState;
   list?: boolean;
+  onScroll?: ((top: number) => void) | undefined;
   class?: string | undefined;
   children: JSX.Element;
 }) {
@@ -102,6 +103,7 @@ export function PopupFrame(props: {
       <div
         data-popup-scroller=""
         tabindex={props.list ? undefined : -1}
+        onScroll={(event) => props.onScroll?.(event.currentTarget.scrollTop)}
         class={cn(
           "narrow:p-4 narrow:pb-[max(1rem,env(safe-area-inset-bottom))]",
           props.class,
