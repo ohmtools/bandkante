@@ -71,3 +71,16 @@ test("a pair of mobilities in the wrong order is warned of at both, until their 
   await expect.element(group).toHaveAttribute("aria-expanded", "false");
   expect(warnings.elements()).toHaveLength(0);
 });
+
+test("what is wrong with a typed constant, and what speaks against it, is spoken", async () => {
+  renderInApp("", () => <ConstantsSection />);
+  await userEvent.click(page.getByRole("button", { name: "Material" }));
+  await userEvent.fill(field(), "x");
+  await expect
+    .element(page.getByRole("alert").filter({ hasText: /^Keine lesbare Zahl/ }))
+    .toBeVisible();
+  await userEvent.fill(field(), "9");
+  await expect
+    .element(page.getByRole("alert").filter({ hasText: /^Außerhalb/ }))
+    .toBeVisible();
+});

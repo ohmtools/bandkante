@@ -163,7 +163,11 @@ export function ConstantRow(props: { constant: Constant }) {
       </div>
       <Show when={error()}>
         {(error) => (
-          <p id={errorId} class="basis-full text-xs text-destructive">
+          <p
+            id={errorId}
+            role="alert"
+            class="basis-full text-xs text-destructive"
+          >
             {text(error(), {
               min: shownConstant(props.constant, entry().min),
               max: shownConstant(props.constant, entry().max),
@@ -173,7 +177,11 @@ export function ConstantRow(props: { constant: Constant }) {
       </Show>
       <Show when={warning()}>
         {(warning) => (
-          <p id={warningId} class="basis-full text-xs text-warning">
+          <p
+            id={warningId}
+            role={draft() === undefined ? undefined : "alert"}
+            class="basis-full text-xs text-warning"
+          >
             <Subscripted text={warning()} />
           </p>
         )}

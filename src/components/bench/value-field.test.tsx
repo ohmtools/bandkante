@@ -91,6 +91,15 @@ test("the Enter that closes the field does not open it again", async () => {
   expect(held.defaultPrevented).toBe(true);
 });
 
+test("what is wrong with the typed value is spoken", async () => {
+  renderVoltage();
+  await userEvent.click(button());
+  await userEvent.keyboard("x");
+  await expect
+    .element(page.getByRole("alert").filter({ hasText: /^Keine lesbare Zahl/ }))
+    .toBeVisible();
+});
+
 test("a press on the slider closes the field and sets the value", async () => {
   const app = renderVoltage();
   await userEvent.click(button());

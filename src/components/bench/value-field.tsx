@@ -114,7 +114,9 @@ export function ValueField(props: {
           {props.range}{" "}
           <Show when={mistake()}>
             {(mistake) => (
-              <span class="block text-destructive">{text(mistake())}</span>
+              <span role="alert" class="block text-destructive">
+                {text(mistake())}
+              </span>
             )}
           </Show>
         </span>
