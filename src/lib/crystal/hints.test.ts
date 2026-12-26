@@ -190,3 +190,12 @@ test("the card does not speak of the plateau while donors are frozen out", () =>
   );
   expect(texts.join("\n")).not.toContain("In the plateau n stays constant");
 });
+
+test("the card does not say that the current falls behind while it is ohmic", () => {
+  const holes = { material: "GaAs", ND: 0, NA: 1e16, length: 0.003 } as const;
+  const [state, weak] = [2.7, 0.01].map((U) => solved({ ...holes, U }));
+  const ohmic = (weak.values.j! / 0.01) * 2.7;
+  expect(state.values.j! / ohmic).toBeGreaterThan(0.95);
+  const { en } = textOf(EFFECTS.crystal[state.case], state.settings);
+  expect(en).not.toContain("falls behind the ohmic line");
+});

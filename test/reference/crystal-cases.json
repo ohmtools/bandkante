@@ -259,20 +259,22 @@
       }
     },
     {
-      "name": "saturation, p, by the more mobile electrons, below",
-      "given": { "ND": 0, "NA": 1e15, "length": 0.001, "U": 3.74 },
+      "name": "saturation, p, by the holes, below",
+      "given": { "ND": 0, "NA": 1e15, "length": 0.001, "U": 10.47 },
       "expected": {
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
-      }
+      },
+      "corrected": "the velocity of the carriers that carry the current decides, here of the holes; the old version asked for the more mobile electrons, also where there are hardly any"
     },
     {
-      "name": "saturation, p, by the more mobile electrons, above",
-      "given": { "ND": 0, "NA": 1e15, "length": 0.001, "U": 3.8156 },
+      "name": "saturation, p, by the holes, above",
+      "given": { "ND": 0, "NA": 1e15, "length": 0.001, "U": 10.69 },
       "expected": {
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
-      }
+      },
+      "corrected": "the velocity of the carriers that carry the current decides, here of the holes; the old version asked for the more mobile electrons, also where there are hardly any"
     },
     {
       "name": "saturation, negative voltage, below",

@@ -56,8 +56,11 @@ function caseOf(
   const { thInjection, thSat } = constants;
   if (isVoltage(settings.U)) {
     if (light) return "fieldLight";
-    const straight = Math.abs(fieldIn(settings)) * Math.max(mun, mup);
-    return straight > thSat * material.electrons.vsat ? "saturation" : "ohm";
+    // Of the carriers that carry more of the current
+    const [mobility, { vsat }] =
+      p * mup > n * mun ? [mup, material.holes] : [mun, material.electrons];
+    const straight = Math.abs(fieldIn(settings)) * mobility;
+    return straight > thSat * vsat ? "saturation" : "ohm";
   }
   if (light && max >= thInjection * Math.max(n, p)) return "strongInjection";
   if (light && thInjection * max >= Math.min(n, p)) return "weakInjection";

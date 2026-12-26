@@ -324,13 +324,13 @@
       },
       "expected": {
         "rows": [
-          "sssssrersssss",
-          "sssssrersssss",
           "ssssrrerrssss",
-          "sssrrrerrrsss",
+          "ssssrrerrssss",
           "sssrrrerrrsss",
           "ssrrrrerrrrss",
           "srrrrrerrrrrs",
+          "srrrrrerrrrrs",
+          "rrrrrrerrrrrr",
           "rrrrrrerrrrrr",
           "rrrrrrerrrrrr",
           "rrrrrrerrrrrr",
@@ -338,7 +338,8 @@
           "rrrrrrerrrrrr",
           "rrrrrrerrrrrr"
         ]
-      }
+      },
+      "corrected": "the velocity of the carriers that carry the current decides, here of the holes; the old version asked for the more mobile electrons, also where there are hardly any"
     },
     {
       "name": "hnu over light",

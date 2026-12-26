@@ -140,8 +140,8 @@
         "en": "Ohmic behaviour"
       },
       "text": {
-        "de": "Bei kleinem Feld ist v_D ≪ v_th, die Zickzack-Bewegung dominiert, der Strom wächst linear mit der Spannung.",
-        "en": "At low field v_D ≪ v_th, the zigzag motion dominates and the current grows linearly with the voltage."
+        "de": "Bei kleinem Feld ist v_D ≪ v_th, die Zickzack-Bewegung dominiert, der Strom wächst linear mit der Spannung, erst nahe der Sättigungsgeschwindigkeit langsamer.",
+        "en": "At low field v_D ≪ v_th, the zigzag motion dominates and the current grows linearly with the voltage, more slowly only near the saturation velocity."
       }
     },
     "saturation": {
