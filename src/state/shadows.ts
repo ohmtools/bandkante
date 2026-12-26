@@ -93,5 +93,3 @@ export function createShadows(options: {
     },
   };
 }
-
-export type ShadowsState = ReturnType<typeof createShadows>;

@@ -49,7 +49,7 @@ export interface Guide {
   isLow?: boolean;
 }
 
-export interface Bar {
+interface Bar {
   name: string;
   value: number;
   colour: Colour;
@@ -57,7 +57,7 @@ export interface Bar {
 }
 
 /** Tokens of `colors.css` */
-export type Colour =
+type Colour =
   | "foreground"
   | "ring"
   | "warning"

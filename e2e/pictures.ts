@@ -338,7 +338,7 @@ export async function openMap(app: App) {
 }
 
 /** Until the map keeps still: it fills in rounds, coarse cells first */
-export async function computed(map: Locator) {
+async function computed(map: Locator) {
   let before = "";
   await expect
     .poll(

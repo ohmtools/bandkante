@@ -233,5 +233,3 @@ export function createTime(options: {
     },
   };
 }
-
-export type TimeState = ReturnType<typeof createTime>;

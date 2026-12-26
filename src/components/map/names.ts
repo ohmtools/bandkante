@@ -7,7 +7,7 @@ export interface Point {
 }
 
 /** Middle of a name in px from the upper left */
-export interface Place extends Point {
+interface Place extends Point {
   /** Read from below */
   isVertical: boolean;
 }

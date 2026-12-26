@@ -1,4 +1,4 @@
-export { type Change, pace } from "./change";
+export { pace } from "./change";
 export {
   after,
   begun,

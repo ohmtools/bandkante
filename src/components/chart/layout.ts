@@ -7,24 +7,24 @@ export interface Size {
   height: number;
 }
 
-export interface Area {
+interface Area {
   left: number;
   top: number;
   right: number;
   bottom: number;
 }
 
-export interface Place {
+interface Place {
   x: number;
   y: number;
 }
 
-export interface PlacedNumber {
+interface PlacedNumber {
   text: string;
   at: number;
 }
 
-export interface PlacedGuide {
+interface PlacedGuide {
   text: string;
   line: readonly [x1: number, y1: number, x2: number, y2: number];
   isUpright: boolean;

@@ -277,7 +277,7 @@ export function recording(width: number, height: number) {
 }
 
 /** Pairs of texts of which one lies on the other, or that leave the picture */
-export function clashes(texts: readonly Text[], width: number, height: number) {
+function clashes(texts: readonly Text[], width: number, height: number) {
   const heightOf = ({ font }: Text) => 0.75 * Number.parseInt(font);
   const middle = (text: Text) =>
     text.baseline ? text.y : text.y - heightOf(text) / 2;

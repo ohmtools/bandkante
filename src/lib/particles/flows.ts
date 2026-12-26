@@ -20,7 +20,7 @@ export interface Pass {
 }
 
 /** From 0 to 1, for each number another one, always the same for the same pass */
-export type Draw = (what: number) => number;
+type Draw = (what: number) => number;
 
 /** Carriers that stand for a current, one after the other */
 export interface Flow {

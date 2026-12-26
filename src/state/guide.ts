@@ -96,5 +96,3 @@ export function createGuide(options: {
     },
   };
 }
-
-export type GuideState = ReturnType<typeof createGuide>;
