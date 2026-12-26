@@ -22,6 +22,8 @@ const channel = Float64Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
 
 /** V: with less a flat channel would show how numbers are rounded. */
 const LEAST_SPAN = 0.05;
+/** V: what rounding leaves of 0 */
+const NOISE = 1e-9;
 
 const inside = ({ top, bottom }: Span): Span => ({
   top: top + 4,
@@ -118,7 +120,9 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
     const { from, to } = extentOf(all.map(({ [key]: values }) => values));
     const beside = (value: number) =>
       clamp(scale.y(value) + 4, row.top + 13, row.bottom - 6);
-    const [largest, smallest] = [trimmed(to, 2), trimmed(from, 2)];
+    const [largest, smallest] = [to, from].map((value) =>
+      trimmed(key !== "QK" && Math.abs(value) < NOISE ? 0 : value, 2),
+    );
     numberAt(sheet, largest, beside(to));
     if (beside(from) - beside(to) >= 12 && smallest !== largest)
       numberAt(sheet, smallest, beside(from));

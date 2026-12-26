@@ -74,6 +74,15 @@ describe("Along the channel", () => {
         }
     },
   );
+
+  it("a voltage of 0 is 0, not what rounding leaves of it", () => {
+    const { texts } = drawnLens("mosfet", "along", {
+      UDS: -0.0067,
+      UBS: 0.5,
+    });
+    const [first] = texts.filter(isNumber);
+    expect(first.text).toBe("0");
+  });
 });
 
 describe("In every lens", () => {
