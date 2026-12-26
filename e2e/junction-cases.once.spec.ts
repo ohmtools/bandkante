@@ -32,7 +32,7 @@ const CASES: Case[] = [
   {
     title: "Gleichgewicht",
     link: [],
-    text: "Diffusion und Drift heben sich auf",
+    text: "Ohne Spannung und Licht heben sich Diffusion und Drift auf",
     hints: ["Asymmetrischer Übergang"],
   },
   {
@@ -112,7 +112,7 @@ const CASES: Case[] = [
     link: ["material=Ge", "NA=1e14", "ND=1e14", "T=450"],
     id: "K3.8",
     pages: "abgeleitet aus S. 44, 117",
-    text: "erreicht die Dotierung",
+    text: "erreicht die schwächere Dotierung",
     hints: ["Wärme"],
   },
   {
@@ -188,6 +188,15 @@ for (const { rule, link, hints } of MORE_HINTS)
     await app.open(junction(...link));
     await showsHints(await measurement(app), hints);
   });
+
+test("The card names the series resistance where it flattens the characteristic", async ({
+  app,
+}) => {
+  await app.open(junction("NA=1e18", "ND=1e17", "Wn=1e-4", "U=0.8"));
+  await app.effect("Ideale Diode");
+  const panel = await measurement(app);
+  await expect(panel).toContainText("Am Bahnwiderstand fällt schon mehr als");
+});
 
 test("The tunnel diode conducts in reverse, too: the bands overlap without a voltage", async ({
   app,

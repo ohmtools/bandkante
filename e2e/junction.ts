@@ -31,7 +31,7 @@ const HINTS = {
   "Langes Bahngebiet": "Länger als L",
   "Asymmetrischer Übergang": "Die RLZ liegt fast ganz",
   Generationsstrom: "Der Generationsstrom aus der RLZ überwiegt",
-  Diffusionsstrom: "Bei großem n",
+  Diffusionsstrom: "Der Diffusionsstrom der Minoritäten",
   Wärme: "Höhere T lässt den Sperrstrom",
   Diffusionskapazität: "In Durchlass dominiert",
   Sperrschichtkapazität: "In Sperrrichtung dominiert",
