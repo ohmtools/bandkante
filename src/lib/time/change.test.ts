@@ -393,6 +393,15 @@ describe("light, voltage and temperature together", () => {
 });
 
 describe("what is there at once", () => {
+  it("costs a frame the same however often it was moved, and no process", () => {
+    const { change } = changed(resting("mosfet"), 0, { UGS: 1 });
+    let now: Change = change;
+    for (let i = 1; i <= 20_000; i++)
+      now = changed(now, change.duration / 2, { cut: (i % 99) / 99 }).change;
+    const { settings } = now.at(change.duration / 2);
+    expect(settings).toMatchObject({ cut: (20_000 % 99) / 99 });
+  });
+
   it("the cut moves while a process waits or runs, and does not hold it up", () => {
     const { change } = changed(resting("mosfet"), 0, { UDS: 3 });
     const moved = changed(change, 1e-9, { cut: 0.9 });

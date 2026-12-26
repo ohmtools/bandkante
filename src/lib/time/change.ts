@@ -27,6 +27,8 @@ export interface Change {
   readonly storage?: number;
   /** Current density over time, A/cm²; not where none flows */
   readonly current?: Line;
+  /** The process itself, where something is changed that is only shown */
+  readonly under?: Change;
 }
 
 export const atRest = (state: State): Change => ({
@@ -119,7 +121,10 @@ function begin(
 }
 
 /** The cut, or light that creates no pairs: it changes no process, it is only shown at once. */
-function shownWith(change: Change, end: State): Change {
+function shownWith(shown: Change, end: State): Change {
+  // However often it is moved, a frame looks through one of them.
+  const change = shown.under ?? shown;
+  const { tau, tellsCurrent, isGlide, hasEnded } = change;
   const over = (state: State): State => {
     if (state === change.end) return end;
     if (state.simulation === "mosfet") {
@@ -133,8 +138,12 @@ function shownWith(change: Change, end: State): Change {
   };
   let last: { from: State; state: State } | undefined;
   return {
-    ...change,
+    under: change,
     end,
+    tau,
+    tellsCurrent,
+    isGlide,
+    hasEnded,
     at(t) {
       const from = change.at(t);
       if (last?.from !== from) last = { from, state: over(from) };
