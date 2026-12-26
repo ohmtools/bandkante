@@ -287,3 +287,11 @@ test("the card does not say that no current flows while amperes do", () => {
   const { en } = textOf(EFFECTS.junction[state.case], state.settings);
   expect(en).not.toContain("no current flows");
 });
+
+test("the card does not say that a diode no longer rectifies while it does", () => {
+  const doped = { material: "Ge", NA: 1e18, ND: 1e14, T: 330 } as const;
+  const [forward, reverse] = [0.3, -0.3].map((U) => solved({ ...doped, U }));
+  expect(forward.values.j! / -reverse.values.j!).toBeGreaterThan(100);
+  const { en } = textOf(EFFECTS.junction[forward.case], forward.settings);
+  expect(en).not.toContain("no longer rectifies");
+});

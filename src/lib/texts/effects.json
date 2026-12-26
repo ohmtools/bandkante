@@ -493,8 +493,8 @@
         "en": "Junction disappears"
       },
       "text": {
-        "de": "n_i erreicht die Dotierung: U_D geht gegen 0, die RLZ zerfließt, die Diode richtet nicht mehr gleich.",
-        "en": "n_i reaches the doping: U_D goes to 0, the depletion zone dissolves, the diode no longer rectifies."
+        "de": "n_i erreicht die schwächere Dotierung: Dieses Gebiet wird eigenleitend, U_D sinkt, die Diode richtet schlechter gleich. Sind beide Seiten schwach dotiert, geht U_D gegen 0 und die RLZ zerfließt.",
+        "en": "n_i reaches the weaker doping: that region becomes intrinsic, U_D falls, the diode rectifies less well. If both sides are weakly doped, U_D goes to 0 and the depletion zone dissolves."
       }
     },
     "capForward": {
