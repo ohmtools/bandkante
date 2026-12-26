@@ -583,7 +583,9 @@ test("The voltage stops where the current passes the limit", async ({
   const thin = ["Wp=1e-4", "Wn=1e-4", "ND=1e18"];
   await app.open(junction(...thin));
   await app.type("Spannung", "1");
-  await expect(app.page.getByText("Grenze erreicht")).toBeVisible();
+  await expect(
+    app.page.getByText("Grenze erreicht", { exact: true }),
+  ).toBeVisible();
   await expect(app.computed("Stromdichte")).toHaveText(/^(10\s000|9\s9\d0) A/);
 });
 
