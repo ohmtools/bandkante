@@ -328,8 +328,8 @@
         "en": "Asymmetric junction"
       },
       "text": {
-        "de": "Die RLZ liegt fast ganz in der schwach dotierten Seite; der Strom besteht fast nur aus den Minoritäten, die dorthin injiziert werden.",
-        "en": "The depletion zone lies almost entirely in the lightly doped side; the current consists almost only of the minorities injected there."
+        "de": "Die RLZ liegt fast ganz in der schwach dotierten Seite; auch die meisten Minoritäten werden dorthin injiziert.",
+        "en": "The depletion zone lies almost entirely in the lightly doped side; most of the minorities are injected there, too."
       }
     },
     "ideal": {

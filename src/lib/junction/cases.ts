@@ -77,6 +77,11 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
   const diffused = Math.abs(jn + values.jpS!);
   // The avalanche, the Zener effect, the tunnel current and the photocurrent grow in other ways.
   const others = Math.abs(values.jBR! + values.jT! + values.jph!);
+  /** What a voltage injects into a side, but for what both have in common */
+  const injected = (D = 0, LEff = 1, majority = 1) => D / LEff / majority;
+  const intoP = injected(values.Dn, values.LnEff, values.pp0);
+  const intoN = injected(values.Dp, values.LpEff, values.nn0);
+  const isMoreIntoWeaker = isP ? intoP > intoN : intoN > intoP;
   const doesGlow = U > thEq && state.case !== "tunnel";
   // Light puts pairs of its own all along a region: neither a straight line nor a decay from the zone.
   const isLit = !!state.light?.isStrongEnough;
@@ -86,7 +91,12 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
     reverseDiff: !metal && isReverse && diffused > generated + others,
     led: !metal && doesGlow && givesLight(settings),
     heat: !metal && doesGlow && !givesLight(settings),
-    asymmetric: !metal && Math.max(NA / ND, ND / NA) >= thAsym,
+    // At a contact the zone goes on in the other side.
+    asymmetric:
+      !metal &&
+      Math.max(NA / ND, ND / NA) >= thAsym &&
+      !state.isAtContact &&
+      isMoreIntoWeaker,
     capForward: !metal && U > thEq && values.CD! > values.Cs!,
     capReverse: !metal && U < -thEq,
     shortRegion: !metal && !isLit && width < thShort * L,

@@ -187,6 +187,31 @@ describe("a region is called", () => {
   });
 });
 
+test("asymmetric is a junction with its zone and its injection in the weaker doped side", () => {
+  const sizes = [1e-5, 1e-4, 3e-2];
+  const every = [1e14, 1e16, 1e17].flatMap((weak) =>
+    sizes.flatMap((Wp) =>
+      sizes.flatMap((Wn) =>
+        [-5, 0.3].flatMap((U) => [
+          { NA: 1e18, ND: weak, Wp, Wn, U },
+          { NA: weak, ND: 1e18, Wp, Wn, U },
+        ]),
+      ),
+    ),
+  );
+  const named = every
+    .map(solved)
+    .filter((state) => junction.hints(state).includes("asymmetric"));
+  expect(named.length).toBeGreaterThan(every.length / 4);
+  for (const { settings, values, jn } of named) {
+    const { w, wp, wn, jpS } = values as Record<string, number>;
+    const isP = settings.NA < settings.ND;
+    expect((isP ? wp : wn) / w).toBeGreaterThan(0.9);
+    const [into, other] = isP ? [jn, jpS] : [jpS, jn];
+    expect(Math.abs(into)).toBeGreaterThan(Math.abs(other));
+  }
+});
+
 describe("heavily doped on both sides", () => {
   const every = (["Si", "Ge", "GaAs", "GaN"] as const).flatMap((material) =>
     [1e18, 2e18, 3e18, 3.9e18, 1e19].flatMap((N) =>

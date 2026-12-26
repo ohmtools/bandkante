@@ -2352,11 +2352,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseDiff", "asymmetric", "capReverse", "shortRegion"],
+        "hints": ["reverseDiff", "capReverse", "shortRegion"],
         "card": ["reverseDiff", "capReverse"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "reaches the contact: thin n region, equilibrium",
@@ -2393,11 +2394,12 @@
         "glow": 0,
         "light": null,
         "case": "equilibrium",
-        "hints": ["asymmetric", "shortRegion"],
-        "card": ["shortRegion", "asymmetric"],
+        "hints": ["shortRegion"],
+        "card": ["shortRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "reaches the contact: thin n region, equilibrium: g_d",
@@ -2445,11 +2447,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward", "shortRegion"],
+        "hints": ["heat", "capForward", "shortRegion"],
         "card": ["capForward", "shortRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "reaches the contact: thin n region, forward: g_d",
@@ -2495,11 +2498,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseDiff", "asymmetric", "capReverse", "shortRegion"],
+        "hints": ["reverseDiff", "capReverse", "shortRegion"],
         "card": ["reverseDiff", "capReverse"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "reaches the contact: thin p region",
@@ -2534,11 +2538,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseDiff", "asymmetric", "capReverse", "shortRegion"],
+        "hints": ["reverseDiff", "capReverse", "shortRegion"],
         "card": ["reverseDiff", "capReverse"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "reaches the contact: both regions thin",
@@ -2779,11 +2784,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseGen", "asymmetric", "capReverse", "shortRegion"],
+        "hints": ["reverseGen", "capReverse", "shortRegion"],
         "card": ["reverseGen", "capReverse"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "not yet at the contact",
@@ -2852,11 +2858,12 @@
         "glow": 0,
         "light": null,
         "case": "reverse",
-        "hints": ["reverseDiff", "asymmetric", "capReverse", "shortRegion"],
+        "hints": ["reverseDiff", "capReverse", "shortRegion"],
         "card": ["reverseDiff", "capReverse"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "W_n = 0.00001 cm, 0.4 V",
@@ -2888,11 +2895,12 @@
         "glow": 0.9505469,
         "light": null,
         "case": "ideal",
-        "hints": ["heat", "asymmetric", "shortRegion"],
+        "hints": ["heat", "shortRegion"],
         "card": ["shortRegion", "heat"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "a zone that reaches a contact lies in the other side, too, so the junction is not called asymmetric; the old version asked only for the doping"
     },
     {
       "name": "W_n = 0.00001 cm, 0.4 V: g_d",
