@@ -49,7 +49,10 @@ const GIVEN: [Simulation, Given][] = [
 ];
 
 const SIZES = [326, 530, 900].flatMap((width) =>
-  [94, 124, 172, 200, 290].map((height): [number, number] => [width, height]),
+  [94, 110, 124, 172, 200, 290].map((height): [number, number] => [
+    width,
+    height,
+  ]),
 );
 const HALO = "card 85 %";
 

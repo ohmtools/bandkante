@@ -186,7 +186,8 @@ export function createSheet(paper: Paper, { language }: View) {
       const box = boxOf(shown, { style: "title", align: at.align }, at);
       return { at, box: isAlone ? { ...box, right: width } : box };
     });
-    const found = room.first(wishes, other?.lines) ?? wishes[0];
+    let found = room.first(wishes, other?.lines);
+    if (!found) room.take((found = wishes[0]).box);
     titles.push(() => writeTitle(paper, shown, found.at));
   }
 
