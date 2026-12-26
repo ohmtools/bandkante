@@ -32,15 +32,18 @@
   }
 }
 
-/* Beside its place on the device, on the side with more room */
+/* Beside its place on the device, on the side with more room; its longest value has room, over the line if
+   need be. */
 .lens-read-off {
+  --x: calc(var(--u) * 100cqw);
+
   position: absolute;
   top: 1.75rem;
-  left: calc(var(--u) * 100% + 0.5rem);
-  max-width: calc((1 - var(--u)) * 100% - 1rem);
+  left: 0;
+  min-width: min-content;
+  max-width: calc(max(var(--u), 1 - var(--u)) * 100% - 1rem);
+  translate: min(var(--x) + 0.5rem, 100cqw - 100% - 0.5rem);
 }
 .lens-read-off.is-left {
-  left: auto;
-  right: calc((1 - var(--u)) * 100% + 0.5rem);
-  max-width: calc(var(--u) * 100% - 1rem);
+  translate: max(var(--x) - 0.5rem - 100%, 0.25rem);
 }
