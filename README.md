@@ -64,7 +64,9 @@ schreiben und „Publish release“ drücken. Oder gleich mit Beschreibung:
 `gh workflow run release.yml -f version=minor -F notes=@notes.md`. Nie mit
 „Draft a new release“ anfangen: Releases sind unveränderlich, das ZIP ließe sich
 nicht mehr anhängen. Für ein Unterverzeichnis die Repository-Variable
-`BASE_PATH` setzen.
+`BASE_PATH` setzen; im Image liegen die Dateien trotzdem unter `/`, der Proxy
+muss das Präfix also entfernen (in Caddy `handle_path /bandkante/*` um
+`reverse_proxy`).
 
 **Image:** `ghcr.io/ohmtools/bandkante` enthält nur die gebaute App und
 [static-web-server](https://static-web-server.net) auf Port 8080 und sendet alle
