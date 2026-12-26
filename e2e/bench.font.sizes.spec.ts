@@ -1,4 +1,5 @@
 import { drawn, expect, test, WITHOUT_MOTION } from "./app";
+import { guide } from "./app-parts";
 import {
   BENCHES,
   boxOf,
@@ -73,3 +74,38 @@ test("the bench grows with the font: fields and buttons keep their text inside",
   expect((await boxOf(app.value("Kollektor"))).height).toBeCloseTo(36, 0);
   expectApart(await touchables(page));
 });
+
+for (const [width, height] of [
+  [360, 640],
+  [390, 844],
+  [568, 320],
+])
+  test(`${width} × ${height} with a font of 24px: the guide keeps its buttons inside and leaves the pictures their height`, async ({
+    app,
+    page,
+  }) => {
+    test.fail(width < 568, "“Weiter” lies beyond the card and the screen");
+    await page.setViewportSize({ width, height });
+    await openAnew(app, "#sim=junction");
+    const card = guide(app);
+    await card.open();
+    const { next, back, apply, chart, title } = card;
+    // The first step that also offers its chart, and then the last button is the farthest.
+    for (let step = 0; step < 12 && !(await chart.isVisible()); step++) {
+      const before = await title.innerText();
+      await next.focus();
+      await page.keyboard.press("Enter");
+      await expect(title).not.toHaveText(before);
+    }
+    await expect(chart).toBeVisible();
+    const { x, width: wide } = await boxOf(
+      page.getByRole("region", { name: "Anleitung", exact: true }),
+    );
+    for (const button of [chart, apply, back, next]) {
+      const box = await boxOf(button);
+      expect(box.x).toBeGreaterThanOrEqual(x);
+      expect(box.x + box.width).toBeLessThanOrEqual(x + wide);
+    }
+    expect((await boxOf(app.device)).height).toBeGreaterThanOrEqual(94);
+    expect((await boxOf(app.lens)).height).toBeGreaterThanOrEqual(94);
+  });
