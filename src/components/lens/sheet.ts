@@ -135,15 +135,15 @@ export function createSheet(paper: Paper, { language }: View) {
         top: Math.min(box.top - EDGE, (own ?? Infinity) + 3),
         bottom: Math.max(low + EDGE, (own ?? -Infinity) - 3),
       };
-      return { place, box, clear };
+      return { place, box, low, clear };
     });
     const found = room.first(
       wishes.filter(
-        ({ box, place }) =>
+        ({ box, low }) =>
           box.left >= left &&
           box.right <= right &&
           box.top >= 0 &&
-          place.y <= height,
+          low <= height,
       ),
       lines,
     );

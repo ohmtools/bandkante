@@ -416,6 +416,23 @@ it.each([
   },
 );
 
+it("In a low lens the index of a name is not cut off at the lower edge", () => {
+  for (const [simulation, given] of GIVEN)
+    for (const lens of LENSES[simulation] as readonly Lens[])
+      for (let height = 70; height <= 130; height += 2) {
+        const { texts } = drawnLens(simulation, lens, given, {
+          size: [766, height],
+        });
+        // An index hangs 4 px below the base line.
+        for (const { text, y } of texts.filter(({ font }) =>
+          font.endsWith("symbol"),
+        ))
+          expect(y + 4, `${lens}, ${height}: ${text}`).toBeLessThanOrEqual(
+            height,
+          );
+      }
+});
+
 it("In the bands a shadow of the other type has its real sign: the collector of a pnp lies higher", () => {
   const { lines } = drawnLens(
     "bipolar",
