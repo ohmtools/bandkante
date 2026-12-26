@@ -7,8 +7,14 @@ Funde und offene Punkte: #ISSUE
 - Auswirkung: was der Nutzer gemerkt hat
 - Ursache:
 - Fix: was sich ändert, Commit
-- Test: `datei`, Name; scheitert ohne den Fix (kein Test möglich: warum)
+- Test: `datei`, Name (kein Test möglich: warum)
 - Geprüft: Browser, Größen und Sprachen, wenn die Änderung sichtbar ist
+
+## Getestet, noch nicht behoben
+
+<!-- Die Tests sind als erwarteter Fehlschlag markiert. -->
+
+- **Kurztitel**: `datei`, Name
 
 ## Folgen für andere Repos
 

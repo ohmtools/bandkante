@@ -14,6 +14,7 @@ title: Ergebnisse der automatischen Fehlersuche
   - Auswirkung: was der Nutzer merkt
   - Nachstellen: Schritte, Test oder Skript
   - Ursache: `datei:zeile`, warum es passiert
+  - Test: `datei`, Name, sobald es ihn gibt
 
 ## Braucht eine Entscheidung
 
