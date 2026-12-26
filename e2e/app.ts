@@ -171,6 +171,10 @@ export class App {
   }
 }
 
+/** What the browsers warn of themselves, not Solid or UI SDK */
+const OF_BROWSERS =
+  /^(\[JavaScript Warning: |Error with Permissions-Policy header: |Service Worker registration blocked by Playwright)/;
+
 export const test = base.extend<{
   app: App;
   expectedErrors: RegExp;
@@ -187,11 +191,15 @@ export const test = base.extend<{
         if (!expectedErrors.test(message)) errors.push(message);
       });
       context.on("console", (message) => {
-        if (message.type() === "error" && !expectedErrors.test(message.text()))
+        if (
+          ["error", "warning"].includes(message.type()) &&
+          !OF_BROWSERS.test(message.text()) &&
+          !expectedErrors.test(message.text())
+        )
           errors.push(message.text());
       });
       await provide();
-      expect(errors, "errors in the console").toEqual([]);
+      expect(errors, "errors and warnings in the console").toEqual([]);
     },
     { auto: true },
   ],
