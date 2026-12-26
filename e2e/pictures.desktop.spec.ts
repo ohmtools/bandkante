@@ -306,10 +306,10 @@ test.describe("with motion", () => {
     const [left, right] = await edges();
     expect(right! - left!, "a gap between the crystals").toBeGreaterThan(0.02);
     expect((left! + right!) / 2).toBeCloseTo(0.42, 1);
-    await tick(1300);
+    await tick(540);
     const met = await edges();
     expect(met[1]! - met[0]!, "they touch").toBeLessThan(0.05);
-    await tick(2400);
+    await tick(1300);
     const grown = await edges();
     expect(grown[0]).toBeCloseTo(0.42, 2);
     expect(grown[1]).toBeCloseTo(0.54, 2);
