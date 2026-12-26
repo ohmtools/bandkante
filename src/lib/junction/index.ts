@@ -7,7 +7,6 @@ import { begin } from "./process";
 import { solve } from "./solve";
 
 export type { JunctionHint } from "./cases";
-export { isSwitchedIntoReverse } from "./process";
 
 export const junction: Device<"junction"> = {
   solve,

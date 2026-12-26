@@ -35,6 +35,14 @@ describe("the effect", () => {
     expect(effectOf({ ...run, t: Infinity })).toBe("reverse");
   });
 
+  it.each<[Given, Given]>([
+    [{ light: 1 }, { U: -0.1 }],
+    [{ U: -1e-3, light: 1 }, { light: 0.9 }],
+  ])("is no stored charge where light alone lifts U_j: %o → %o", (from, to) => {
+    const run = changed(at(from), to);
+    expect(effectOf(run)).toBe(run.change.end.case);
+  });
+
   it("is the case of the settings in the other simulations", () => {
     for (const simulation of ["crystal", "bipolar", "mosfet"] as const) {
       const run = begun(undefined, INITIAL[simulation], DEFAULTS, {

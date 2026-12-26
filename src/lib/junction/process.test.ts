@@ -28,6 +28,9 @@ const largest = (values: readonly (number | null)[]) =>
 const jOf = (state: JunctionState) => state.values.j!;
 const UjOf = (state: JunctionState) => state.values.Uj!;
 
+/** Carries 1 A/cm² at 20 mV in reverse */
+const HOT_GE: Given = { material: "Ge", T: 390, NA: 8e15, ND: 5e14 };
+
 /** A frame counts more than digits: as far off as nobody sees in the pictures. */
 const SEEN = {
   storage: 0.1,
@@ -377,8 +380,11 @@ describe("switched into reverse", () => {
     ["from reverse", { U: -1 }, { U: -5 }, false],
     ["only down to 0 V", { U: 0.6 }, { U: 0 }, false],
     ["with a metal", { U: 0.3, metal: true }, { U: -5 }, false],
-    // Light lifts U_j above 0 there, and no source is switched.
+    // Light lifts U_j above 0 there, but nothing is stored that would flow off.
     ["in light", { U: -1e-3, light: 1 }, { light: 0.9 }, false],
+    ["from 0 V in light", { U: 0, light: 1 }, { U: -0.1 }, false],
+    ["from forward in light", { U: 0.4, light: 1 }, { U: -0.1 }, true],
+    ["too little to see", { U: 0.4, tau0: 1e-8 }, { U: -16 }, false],
   ])("charge holds it up or not: %s", (_, before, change, isHeldUp) => {
     const { process } = begun({ before, change });
     expect(process.storage !== undefined).toBe(isHeldUp);
@@ -394,6 +400,81 @@ describe("switched into reverse", () => {
     const next = changed(process.at(at * tau), { U: -5, ...change });
     expect(next.storage !== undefined).toBe(isHeldUp);
     expect(next.at(1e-9).isStoring).toBe(isHeldUp);
+  });
+});
+
+test.each([-0.01, -0.1, -5])(
+  "a photodiode switched from 0 V to %d V follows evenly",
+  (U) => {
+    const { process } = begun({ before: { U: 0, light: 1 }, change: { U } });
+    const moments = Array.from({ length: 61 }, (_, k) =>
+      UjOf(process.at((k / 60) * process.duration)),
+    );
+    const way = moments[0] - moments[60];
+    moments.slice(1).forEach((now, k) => {
+      expect(now).toBeLessThanOrEqual(moments[k] + 1e-6);
+      expect(moments[k] - now).toBeLessThan(way / 5);
+    });
+  },
+);
+
+describe("it arrives by itself, not in the last moments", () => {
+  test.each<[string, Given, Change]>([
+    ["avalanche", { U: 0.6, ND: 1e17 }, { U: -16 }],
+    ["Zener", { U: 0.6, ND: 5e17 }, { U: -5 }],
+    ["a photocurrent", { U: 0.4, light: 1 }, { U: -0.1 }],
+    ["a large current at a low voltage", { ...HOT_GE, U: 0.6 }, { U: -0.02 }],
+  ])("%s", (_, before, change) => {
+    const { process } = begun({ before, change });
+    const end = process.at(Infinity);
+    const late = process.at(0.84 * process.duration);
+    expect(late).not.toBe(end);
+    expect(UjOf(late) / UjOf(end)).toBeCloseTo(1, 1);
+    // A Zener current asks for the last hundredth of the voltage, too.
+    expect(jOf(late) / jOf(end)).toBeGreaterThan(0.7);
+    expect(jOf(late) / jOf(end)).toBeLessThan(1.1);
+  });
+});
+
+describe("a change of next to nothing moves no density", () => {
+  const SHARES = Array.from({ length: 41 }, (_, i) => i / 40);
+  const every = (["Si", "Ge", "GaAs", "GaN"] as const).flatMap((material) =>
+    [1e-8, 1e-7, 1e-6, 1e-5].flatMap((tau0) =>
+      [0.3, 0.7].map((lamp) => ({ material, tau0, lamp })),
+    ),
+  );
+  test.each(every)("$material, τ₀ = $tau0 s, lamp at $lamp", (given) => {
+    const before = { ...given, U: 0.1, light: 1, hnu: 3.5 };
+    const { process, shown } = begun({ before, change: { U: 0.1 + 1e-6 } });
+    for (const part of [1e-6, 0.01, 0.3, 0.8, 0.999]) {
+      const now = process.at(part * process.duration);
+      for (const side of ["p", "n"] as const) {
+        const was = minorities(shown, side, SHARES);
+        minorities(now, side, SHARES).forEach((density, i) => {
+          const decades = Math.log10((density + 1) / (was[i] + 1));
+          expect(Math.abs(decades), `${side} at ${SHARES[i]}`).toBeLessThan(
+            0.05,
+          );
+        });
+      }
+    }
+  });
+
+  test("where the light goes off or to another place", () => {
+    const before = { tau0: 1e-7, light: 1, hnu: 3.5 };
+    for (const change of [{ light: 0 }, { hnu: 0.4 }]) {
+      const { process, shown } = begun({ before, change });
+      const now = process.at(1e-9 * process.duration);
+      for (const side of ["p", "n"] as const) {
+        const was = minorities(shown, side, SHARES);
+        minorities(now, side, SHARES).forEach((density, i) => {
+          const decades = Math.log10((density + 1) / (was[i] + 1));
+          expect(Math.abs(decades), `${side} at ${SHARES[i]}`).toBeLessThan(
+            SEEN.decades,
+          );
+        });
+      }
+    }
   });
 });
 
