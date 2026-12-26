@@ -31,6 +31,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # A machine now and then hangs while it installs the browsers.
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
