@@ -33,6 +33,17 @@
   }
   .bench > :is(.bench-device, .bench-lens) {
     align-self: start;
+  }
+  /* Not the bar: at the side it is as high as the bench. */
+  .bench
+    > :is(
+      .bench-head,
+      .bench-device,
+      .bench-dimensions,
+      .bench-lens,
+      .bench-badges,
+      .bench-sources
+    ) {
     break-inside: avoid;
   }
   .bench :is(.device, .lens) {
@@ -78,7 +89,7 @@
     box-shadow: none;
     translate: none;
   }
-  [data-cover],
+  /* Not the cover itself: on a phone Chromium would lose it behind the last sheet. */
   [data-cover-scroller] > * > * {
     break-inside: avoid;
   }

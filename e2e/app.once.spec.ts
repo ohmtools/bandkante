@@ -352,3 +352,39 @@ test("on paper the areas of the map fill the map, so that the point stands on it
   });
   expect(drawn).toBeCloseTo(whole, 0);
 });
+
+for (const [sim, width] of [
+  ["junction", 360],
+  ["mosfet", 390],
+] as const)
+  test(`${sim}: printed on a phone of ${width}px, the open map is on the sheets, too`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 360 ? 740 : 844 });
+    await app.open(`#sim=${sim}`);
+    await app.button("Landkarte der Effekte").click();
+    await expect(page.locator("canvas").last()).toBeVisible();
+    const sheets = await page.pdf({
+      format: "A4",
+      outline: true,
+      tagged: true,
+    });
+    const headings = sheets.toString("latin1").match(/\/Title \([^)]+\)/g);
+    expect(headings).toContain("/Title (Landkarte der Effekte)");
+  });
+
+test("no edge of a sheet runs through the slider of a source", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=junction");
+  await page.emulateMedia({ media: "print" });
+  const mayBreak = await app.slider("Spannung").evaluate((slider) => {
+    const around: string[] = [];
+    for (let one = slider.parentElement; one; one = one.parentElement)
+      around.push(getComputedStyle(one).breakInside);
+    return !around.includes("avoid");
+  });
+  expect(mayBreak).toBe(false);
+});
