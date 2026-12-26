@@ -15,7 +15,6 @@ import { LASTS } from "~/lib/time/glide";
 import { describe } from "./describe";
 import { shareLight } from "./light";
 import {
-  type Doped,
   type Junction,
   junctionAt,
   type Neutral,
