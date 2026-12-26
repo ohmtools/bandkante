@@ -1,4 +1,4 @@
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, onSettled } from "solid-js";
 
 import { cn } from "~/lib/utils";
 
@@ -15,7 +15,10 @@ export function Picture<Shown>(props: {
   draw: (paper: Paper, shown: Shown) => void;
   class?: string;
 }) {
+  let element!: HTMLCanvasElement;
   const [canvas, setCanvas] = createSignal<HTMLCanvasElement>();
+  // Before, it has no box around it yet.
+  onSettled(() => void setCanvas(element));
   const paper = createPaper(canvas);
   createEffect(
     () => ({ paper: paper(), shown: props.shows, draw: props.draw }),
@@ -27,7 +30,7 @@ export function Picture<Shown>(props: {
   );
   return (
     <canvas
-      ref={setCanvas}
+      ref={element}
       role={props.label ? "img" : undefined}
       aria-label={props.label}
       aria-hidden={props.label ? undefined : "true"}

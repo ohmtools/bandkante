@@ -2,19 +2,25 @@
   container: device / size;
 }
 
-/* Over its place, wholly in the device */
-.device-effect {
+/* Over its place, wholly in the device. They move with the device in every frame, and `translate` lays out
+   nothing: `left` would lay out the whole page. */
+.device-effect,
+.device-lamp,
+.device-at {
   --x: calc(var(--u) * 100cqw);
 
   position: absolute;
-  left: var(--x);
-  translate: clamp(8px - var(--x), -50%, 100cqw - 8px - var(--x) - 100%);
+  left: 0;
+}
+.device-effect {
+  translate: clamp(8px, var(--x) - 50%, 100cqw - 8px - 100%);
 }
 .device-lamp {
-  position: absolute;
   top: 0;
-  left: clamp(1rem, calc(var(--u) * 100%), 100% - 1rem);
-  translate: -50%;
+  translate: calc(clamp(1rem, var(--x), 100cqw - 1rem) - 50%);
+}
+.device-at {
+  translate: calc(var(--x) - 50%);
 }
 
 /* The arrow of the diffusion length: with the mouse on it or the focus on its value one sees that. */

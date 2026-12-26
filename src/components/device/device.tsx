@@ -195,7 +195,7 @@ function Overlays(props: {
     );
   };
   const base = createMemo(() => {
-    const [, , base] = props.places.regions;
+    const [, , base] = placesOf(app.numbers()).regions;
     return app.simulation() === "bipolar" && base.to > base.from ? base : null;
   });
   return (
@@ -220,10 +220,7 @@ function Overlays(props: {
         />
       </Show>
       <Show when={wavelength()}>
-        <div
-          class="absolute bottom-2 -translate-x-1/2"
-          style={{ left: `${100 * props.places.effect}%` }}
-        >
+        <div class="device-at bottom-2" style={{ "--u": props.places.effect }}>
           <Computed quantity="lambda" hasSymbol class={PILL}>
             {wavelength()}
           </Computed>
@@ -260,8 +257,8 @@ function Overlays(props: {
         <button
           type="button"
           aria-label={text("readheadRemove")}
-          class="absolute -top-[7px] grid size-6 -translate-x-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          style={{ left: `${100 * props.head!}%` }}
+          class="device-at -top-[7px] grid size-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          style={{ "--u": props.head! }}
           onClick={() => props.onRemove()}
         >
           <span class="size-2.5 rounded-full bg-red" />

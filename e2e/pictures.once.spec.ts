@@ -205,7 +205,9 @@ test("a dragged point takes the device along; the names stand still until it rea
   await show(app, "junction");
   const { panel, map, point } = await openMap(app);
   const box = await boxOf(map);
-  const cells = await picture(map);
+  const cells = () =>
+    map.evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+  const before = await cells();
   const placeOf = async (name: string) =>
     (await writtenIn(panel, map)).find(({ text }) => text === name)!;
   const [reverse, zener] = [
@@ -227,7 +229,7 @@ test("a dragged point takes the device along; the names stand still until it rea
   await to(20, 20);
   expect(middle(await boxOf(point)).x).toBe(x);
   // Along its axes the map stays the same
-  expect(await picture(map)).toBe(cells);
+  expect(await cells()).toBe(before);
 });
 
 test("the right mouse button does not move the point of the map", async ({
