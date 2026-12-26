@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { type Constants, DEFAULTS } from "~/lib/constants";
-import { toast } from "~/lib/ohmtools/toasts";
+import { centeredToast } from "~/lib/ohmtools/toasts";
 import { INITIAL, type Patch, settingsWith } from "~/lib/parameters";
 import { PRESETS } from "~/lib/presets";
 import { scaleOf } from "~/lib/scales";
@@ -62,7 +62,7 @@ describe("the settings", () => {
     expect(app.settings()).toMatchObject({
       U: expect.closeTo(0.9339, 3) as number,
     });
-    expect(toast).toHaveBeenCalledExactlyOnceWith(
+    expect(centeredToast.bottom).toHaveBeenCalledExactlyOnceWith(
       text("limitReached"),
       expect.objectContaining({ description: text("limitReasons.current") }),
     );
@@ -97,7 +97,7 @@ describe("where a changed constant forbids their voltages", () => {
     const given = app.settings() as SettingsOf["mosfet"];
     expect(given.UGS).toBeLessThan(UGS);
     expect(given.UDS).toBeLessThan(UDS);
-    expect(toast).toHaveBeenCalledExactlyOnceWith(
+    expect(centeredToast.bottom).toHaveBeenCalledExactlyOnceWith(
       text("limitReached"),
       expect.objectContaining({ description: text("limitReasons.oxide") }),
     );

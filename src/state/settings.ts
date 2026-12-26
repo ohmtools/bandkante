@@ -11,20 +11,21 @@ import { between } from "~/lib/between";
 import type { Constants } from "~/lib/constants";
 import type { Limit } from "~/lib/device";
 import { allowed, changeByHand, limitOf } from "~/lib/limits";
+import { lastUsed } from "~/lib/ohmtools/last-used";
 import { easeInOut, wantsLessMotion } from "~/lib/ohmtools/motion";
-import { toast } from "~/lib/ohmtools/toasts";
 import { hasSameValues, type Patch, type Settings } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach } from "~/lib/storage";
 
 import { text } from "./language";
+import { tellAbout } from "./tell";
 
 const GLIDE = 700;
 /** A step that begins a process holds its setting before for a moment. */
 const HOLD = 900;
 
 const sayLimit = (limit: Limit) =>
-  void toast(text("limitReached"), {
+  tellAbout(lastUsed()[0], text("limitReached"), {
     id: "limit",
     description: text(`limitReasons.${limit}`),
   });

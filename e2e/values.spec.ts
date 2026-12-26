@@ -4,6 +4,7 @@ import {
   closeFormula,
   field,
   formulaOf,
+  limit,
   measurement,
   openFormula,
 } from "./values";
@@ -63,4 +64,17 @@ test("a constant in the legend leads to its field in the settings", async ({
   });
   await expect(q).toBeInViewport();
   await expect(q).toHaveValue("1,60206·10⁻¹⁹");
+});
+
+test("the message of a limit stands where the control is not that reached it", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=bipolar&UBE=0.7&UCE=9&NB=1e16&WB=5e-5");
+  const control = app.slider("Kollektor–Emitter");
+  await control.press("End");
+  await expect(limit(app)).toBeVisible();
+  const { height } = page.viewportSize()!;
+  expect((await limit(app).boundingBox())!.y).toBeLessThan(height / 2);
+  expect((await control.boundingBox())!.y).toBeGreaterThan(height / 2);
 });

@@ -2,9 +2,9 @@ import { sourceOf } from "@ui-sdk/core";
 import { For } from "solid-js";
 
 import { IconButton } from "~/components/ohmtools/icon-button";
-import { centeredToast } from "~/lib/ohmtools/toasts";
 import { withoutSubscripts } from "~/lib/subscripts";
 import { text } from "~/state/language";
+import { tellAbout } from "~/state/tell";
 
 import { followPointer, placeOn } from "./dragging";
 import { createSlider, type Slider } from "./slider";
@@ -158,7 +158,9 @@ const Mark = (props: {
     ].join(" ")}
     onClick={(event) => {
       props.onPress();
-      if (sourceOf() === "touch") tell(props.name, event);
+      // A finger opens no tooltip.
+      if (sourceOf() === "touch")
+        tellAbout(event.currentTarget, props.name, { id: "mark" });
     }}
   >
     <span
@@ -169,12 +171,3 @@ const Mark = (props: {
     />
   </IconButton>
 );
-
-/** A finger opens no tooltip: the name stands in the half of the screen where the mark is not. */
-function tell(name: string, event: MouseEvent) {
-  const { top, bottom } = centeredToast;
-  const [here, elsewhere] =
-    event.clientY > innerHeight / 2 ? [top, bottom] : [bottom, top];
-  elsewhere.dismiss("mark");
-  here(name, { id: "mark" });
-}
