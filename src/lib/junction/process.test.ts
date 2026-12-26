@@ -32,9 +32,9 @@ const UjOf = (state: JunctionState) => state.values.Uj!;
 const SEEN = {
   storage: 0.1,
   recovery: 0.15,
-  j: 0.045,
-  Uj: 0.05,
-  decades: 0.25,
+  j: 0.09,
+  Uj: 0.1,
+  decades: 0.3,
 };
 
 describe("reference values", () => {

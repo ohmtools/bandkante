@@ -22,6 +22,8 @@ export interface Run {
   /** Particle time, s */
   particles: number;
   swarm: Swarm;
+  /** The steady state that numbers and flows of the carriers belong to: they follow with the texts. */
+  followed: State;
   /** On the screen since another device came, s */
   shownFor: number;
   lessMotion: boolean;
@@ -50,6 +52,7 @@ export function begun(
       t: 0,
       particles: 0,
       swarm: swarmOf(state),
+      followed: state,
       shownFor: Infinity,
       lessMotion,
       ...isForText,
@@ -59,21 +62,19 @@ export function begun(
   const run = withLessMotion(before, lessMotion);
   const { begins, change } = changeOf(run.change, run.t, settings, constants);
   if (change === run.change) return run;
-  if (begins === "nothing") return { ...run, change, ...isForText };
-  const isOther = begins === "fade";
+  if (begins === "nothing")
+    return { ...run, change, followed: change.end, ...isForText };
+  const next = { ...run, change, t: lessMotion ? Infinity : 0 };
+  if (begins === "fade" || lessMotion)
+    return {
+      ...next,
+      swarm: swarmOf(change.end),
+      followed: change.end,
+      shownFor: begins === "fade" ? 0 : run.shownFor,
+      ...isForText,
+    };
   // A dragged slider begins one process after the other: the texts keep their pace.
-  const goesOn = !isOther && !lessMotion && isRunning(run);
-  return {
-    ...run,
-    change,
-    t: lessMotion ? Infinity : 0,
-    swarm:
-      isOther || lessMotion
-        ? swarmOf(change.end)
-        : swarmAfter(run.swarm, change.end, run.particles),
-    shownFor: isOther ? 0 : run.shownFor,
-    ...(goesOn ? { isForText: false } : isForText),
-  };
+  return isRunning(run) ? { ...next, isForText: false } : withTexts(next);
 }
 
 /** Those who want less motion see the end of the process, and nothing on its way. */
@@ -85,15 +86,23 @@ export function withLessMotion(run: Run, lessMotion: boolean): Run {
     lessMotion,
     t: Infinity,
     swarm: swarmOf(run.change.end),
+    followed: run.change.end,
   });
 }
 
-/** Numbers and texts say what the picture shows, also between two of their turns. */
-export const withTexts = (run: Run): Run => ({
-  ...run,
-  isForText: true,
-  textAge: 0,
-});
+/** Numbers, texts and carriers say what the picture shows, also between two of their turns. */
+export function withTexts(run: Run): Run {
+  const { swarm, followed, particles, change } = run;
+  const { end } = change;
+  const isBehind = followed !== end;
+  return {
+    ...run,
+    swarm: isBehind ? swarmAfter(swarm, end, particles) : swarm,
+    followed: end,
+    isForText: true,
+    textAge: 0,
+  };
+}
 
 /** So that as many steps back lead to exactly the same picture */
 const onGrid = (seconds: number) => Math.round(seconds * 1e9) / 1e9;
@@ -110,16 +119,17 @@ export function after(run: Run, seconds: number, tempo: Tempo): Run {
   const dt = Math.min(LONGEST_FRAME, seconds);
   const next = t + dt / tempo.slow;
   const textAge = run.textAge + dt;
-  const isForText =
-    textAge >= TEXT_EVERY || change.hasEnded(next) !== change.hasEnded(t);
-  return {
+  const later = {
     ...run,
     t: next,
     particles: onGrid(run.particles + dt * tempo.particles),
     shownFor: run.shownFor + dt,
-    isForText,
-    textAge: isForText ? 0 : textAge,
+    isForText: false,
+    textAge,
   };
+  const isForText =
+    textAge >= TEXT_EVERY || change.hasEnded(next) !== change.hasEnded(t);
+  return isForText ? withTexts(later) : later;
 }
 
 export function stepped(run: Run, direction: 1 | -1, tempo: Tempo): Run {

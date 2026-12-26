@@ -48,7 +48,7 @@ export function growingPlaces(
   );
 }
 
-/** z/(e^z − 1) */
+/** B(z) = z/(e^z − 1), where B(−z) = B(z) + z */
 const bernoulli = (z: number) => (z === 0 ? 1 : z / Math.expm1(z));
 
 /**
@@ -75,8 +75,9 @@ export function diffusionAt(places: Float64Array) {
     for (let i = 0; i < last; i++) {
       const h = width * (places[i + 1] - places[i]);
       const z = (v * h) / D;
-      forth[i] = (D / h) * bernoulli(-z);
-      back[i] = (D / h) * bernoulli(z);
+      const against = bernoulli(Math.abs(z));
+      forth[i] = (D / h) * (against + Math.max(0, z));
+      back[i] = (D / h) * (against + Math.max(0, -z));
     }
     for (let i = 0; i <= last; i++) {
       gain[i] = width * cells[i] * (g + before[i] / dt);
@@ -116,7 +117,7 @@ export function diffusionAt(places: Float64Array) {
 }
 
 /** Shares of the main time: at a cause, after it, and the longest */
-const [AT_ONCE, FIRST, LONGEST] = [1e-5, 1 / 500, 1 / 30];
+const [AT_ONCE, FIRST, LONGEST] = [1e-5, 1 / 200, 1 / 30];
 
 /**
  * Length of the step after a time `passed` since the last cause: what that changes at once is there at once,
@@ -124,7 +125,7 @@ const [AT_ONCE, FIRST, LONGEST] = [1e-5, 1 / 500, 1 / 30];
  */
 export const stepAfter = (passed: number, tau: number) =>
   tau *
-  (passed > 0 ? Math.min(Math.max(FIRST, passed / tau / 4), LONGEST) : AT_ONCE);
+  (passed > 0 ? Math.min(Math.max(FIRST, passed / tau / 3), LONGEST) : AT_ONCE);
 
 /** Moments one after the other, each from the last one and only as far as somebody asks */
 export function marching<Moment extends { t: number }>(

@@ -15,7 +15,7 @@ import {
 } from "./sheet";
 import type { View } from "./view";
 
-const STEPS = 240;
+const STEPS = 120;
 /** Nearer to each other substrate and channel have one Fermi level, eV. */
 const ONE_LEVEL = 1e-3;
 /** Right edges of gate and oxide, shares of the width */

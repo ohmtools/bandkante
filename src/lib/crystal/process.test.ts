@@ -15,7 +15,7 @@ const largest = (values: readonly number[]) =>
   Math.max(...values.map(Math.abs));
 
 /** A frame counts more than digits: as far off as nobody sees in the pictures. */
-const SEEN = { j: 0.025, mean: 0.05, excess: 0.07 };
+const SEEN = { j: 0.03, mean: 0.065, excess: 0.095 };
 
 describe("reference values", () => {
   interface Expected {

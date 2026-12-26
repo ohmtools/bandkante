@@ -241,7 +241,7 @@ describe("marching", () => {
         return { t: t + stepAfter(t, 1) };
       });
       march.around(frame);
-      expect(steps).toBeLessThanOrEqual(20);
+      expect(steps).toBeLessThanOrEqual(14);
       let most = 0;
       for (let t = 2 * frame; t < 6; t += frame) {
         const before = steps;

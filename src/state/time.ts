@@ -87,15 +87,15 @@ export function createTime(options: {
       lessMotion: lessMotion(),
     });
     const isChange = last !== undefined && next.change !== last.change;
-    const run = isChange && isPreparing() ? { ...next, t: Infinity } : next;
+    // In the pause no frame would bring the texts later.
+    const read = untrack(isPaused) ? withTexts(next) : next;
+    const run = isChange && isPreparing() ? { ...read, t: Infinity } : read;
     const tempo = isChange
       ? adjusted(tempos[shown], pace(run.change), isRunning(last))
       : tempos[shown];
     const thought = before ? before.thought : isNew ? 0 : null;
-    // In the pause no frame would bring them later.
-    const isLater = !run.isForText && !untrack(isPaused);
     const { numbers, t } =
-      before && isLater ? before : { numbers: momentOf(run), t: run.t };
+      before && !run.isForText ? before : { numbers: momentOf(run), t: run.t };
     return (place = {
       simulation: shown,
       run,

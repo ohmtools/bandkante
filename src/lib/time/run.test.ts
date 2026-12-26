@@ -163,18 +163,26 @@ describe("numbers and texts follow", () => {
   });
 });
 
-it("numbers and texts keep their pace while a slider is dragged, though each of its values begins a process", () => {
+it("numbers, texts and flows of the carriers keep their pace while a slider is dragged, though each of its values begins a process", () => {
   let run = changed(start("junction"), { U: 0.5 });
   expect(run.isForText).toBe(true);
   let count = 0;
+  const swarms = new Set([run.swarm]);
   for (let i = 0; i < 60; i++) {
     run = after(run, FRAME, tempo);
     if (run.isForText) count++;
     run = changed(run, { U: 0.5 + i / 1000 });
     expect(run.isForText).toBe(false);
+    swarms.add(run.swarm);
   }
   expect(count).toBeGreaterThanOrEqual(8);
   expect(count).toBeLessThanOrEqual(11);
+  expect(swarms.size).toBeLessThanOrEqual(count + 1);
+
+  const last = run.swarm;
+  run = later(run, 0.12, tempo);
+  expect(run.swarm).not.toBe(last);
+  expect(run.followed).toBe(run.change.end);
 });
 
 describe("another device", () => {
