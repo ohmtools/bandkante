@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULTS } from "~/lib/constants";
 import type { Device } from "~/lib/device";
 import { DEVICES } from "~/lib/devices";
+import { GUIDE } from "~/lib/guide";
 import type { Both } from "~/lib/language";
 import { allowed } from "~/lib/limits";
 import {
@@ -159,12 +160,29 @@ describe("the effects", () => {
   });
 
   it("call a collector lightly doped and its gain small only where it is so", () => {
-    const { values, state } = shownAt("bipolar", { NC: 1e18, UBE: 0, UCE: -0.7 });
+    const { values, state } = shownAt("bipolar", {
+      NC: 1e18,
+      UBE: 0,
+      UCE: -0.7,
+    });
     expect(state.case).toBe("inverse");
     expect(-values.jE / values.jB).toBeGreaterThan(100);
     const { de, en } = EFFECTS.bipolar.inverse.text;
     expect(de).toMatch(/Beim typischen Profil .*B klein/);
     expect(en).toMatch(/With the typical profile .*B is small/);
+  });
+
+  it("call the temperature behaviour of a MOSFET opposite only where its current falls with T", () => {
+    const { set } = GUIDE.mosfet.find(({ key }) => key === "vsBipolar")!;
+    const at = (T: number) => shownAt("mosfet", { ...set, T }).values.ID;
+    const { de, en } = EFFECTS.mosfet.vsBipolar.text;
+    // At a fixed U_BE the current of a bipolar transistor rises with T, as here.
+    expect(at(310)).toBeGreaterThan(at(290));
+    expect(de).toMatch(/Bei großem U_GS ist der Temperaturgang/);
+    expect(en).toMatch(/At high U_GS the temperature dependence/);
+    const high = (T: number) =>
+      shownAt("mosfet", { ...set, UGS: 2, UDS: 3, T }).values.ID;
+    expect(high(310)).toBeLessThan(high(290));
   });
 
   it("say what the substrate does with either sign", () => {

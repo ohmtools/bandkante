@@ -1193,8 +1193,8 @@
         "en": "Versus the bipolar transistor"
       },
       "text": {
-        "de": "Bei gleichem Strom ist g_m beim Bipolartransistor größer (I_C/U_T gegenüber ~√I_D); der Temperaturgang ist entgegengesetzt.",
-        "en": "At the same current g_m is larger for the bipolar transistor (I_C/U_T versus ~√I_D); the temperature dependence is opposite."
+        "de": "Bei gleichem Strom ist g_m beim Bipolartransistor größer (I_C/U_T gegenüber ~√I_D). Bei großem U_GS ist der Temperaturgang entgegengesetzt: I_D sinkt mit T, I_C wächst.",
+        "en": "At the same current g_m is larger for the bipolar transistor (I_C/U_T versus ~√I_D). At high U_GS the temperature dependence is opposite: I_D falls with T, I_C rises."
       }
     },
     "swapped": {
