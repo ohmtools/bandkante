@@ -29,15 +29,18 @@ export function Presets(props: { class: string }) {
         </IconButton>
       )}
     >
-      <PopupChoice value={presets.present()} onValueChange={presets.apply}>
+      <PopupChoice value={presets.present()} onValueChange={() => {}}>
         <For each={Object.entries(PRESETS[simulation()])}>
           {([key, { name, line }]) => (
-            <PopupOption value={key}>
-              <span class="block">{inLanguage(name)}</span>
-              <span class="block text-xs text-muted-foreground">
-                <Subscripted text={inLanguage(line)} />
-              </span>
-            </PopupOption>
+            // A press on the ticked one counts, too, but changes no value.
+            <div role="presentation" onClick={() => presets.apply(key)}>
+              <PopupOption value={key}>
+                <span class="block">{inLanguage(name)}</span>
+                <span class="block text-xs text-muted-foreground">
+                  <Subscripted text={inLanguage(line)} />
+                </span>
+              </PopupOption>
+            </div>
           )}
         </For>
       </PopupChoice>
