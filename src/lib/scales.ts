@@ -225,7 +225,7 @@ export function readParameter(
 
 const NONE_TEXT = { de: "ohne", en: "none" };
 
-/** "450 mV", "300 K", "30 %", "ohne" */
+/** "450 mV", "300 K", "30 %", "0,4 %", "ohne" */
 export function writtenParameter(
   simulation: Simulation,
   parameter: Parameter,
@@ -235,8 +235,11 @@ export function writtenParameter(
 ): string {
   const entry = entryOf(simulation, parameter);
   if (parameter === "T") return `${trimmed(Math.round(value), 4)} K`;
-  if (entry.field?.unit === "%" || !entry.field)
-    return `${Math.round(clean(value * 100))} %`;
+  if (entry.field?.unit === "%" || !entry.field) {
+    const percent = clean(value * 100);
+    // A little is not none.
+    return `${percent < 1 ? trimmed(percent, 1) : Math.round(percent)} %`;
+  }
   if (entry.scale === "logWithNone" && value === 0) return NONE_TEXT[language];
   return withUnit(real(entry, value, settings), parameter as Quantity);
 }

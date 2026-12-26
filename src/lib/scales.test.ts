@@ -242,3 +242,12 @@ it("two values are the same within a rounding", () => {
   expect(isSameValue(0.1 + 0.2, 0.3)).toBe(true);
   expect(isSameValue(0, 1e-13)).toBe(false);
 });
+
+it("light that is on is not written as none", () => {
+  const settings = settingsOf("junction");
+  const read = readParameter("0,4", "junction", "light", settings, DEFAULTS);
+  const light = "value" in read ? read.value : 0.01;
+  const shown = writtenParameter("junction", "light", light, settings, "de");
+  expect(shown).toBe("0,4 %");
+  expect(light).toBeCloseTo(0.004);
+});
