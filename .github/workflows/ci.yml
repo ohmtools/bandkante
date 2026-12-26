@@ -5,9 +5,10 @@ on:
     branches: ["**"]
   pull_request:
 
-# A newer push ends the run before it, but on main every run counts.
+# A newer push ends the run before it, but on main every run counts: each has a group of its own there, since
+# GitHub cancels all but the last of those that wait in one.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
