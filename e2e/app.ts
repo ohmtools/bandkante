@@ -173,7 +173,7 @@ export class App {
 
 /** What the browsers warn of themselves, not Solid or UI SDK */
 const OF_BROWSERS =
-  /^(\[JavaScript Warning: |Error with Permissions-Policy header: |Service Worker registration blocked by Playwright)/;
+  /^(\[JavaScript Warning: |Error with Permissions-Policy header: |Service Worker registration blocked by Playwright|The resource \S+ was preloaded using link preload)/;
 
 export const test = base.extend<{
   app: App;
