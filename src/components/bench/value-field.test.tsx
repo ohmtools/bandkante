@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -90,6 +91,24 @@ test("the Enter that closes the field does not open it again", async () => {
   button().element().dispatchEvent(held);
   expect(held.defaultPrevented).toBe(true);
 });
+
+test.each([{ isComposing: true }, { keyCode: 229 }])(
+  "the Enter and the Esc that end what an input method composes leave the field open: %o",
+  async (composing) => {
+    const app = renderVoltage();
+    await userEvent.click(button());
+    await userEvent.keyboard("0,5");
+    for (const key of ["Enter", "Escape"])
+      field()
+        .element()
+        .dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, ...composing }),
+        );
+    flush();
+    await expect.element(field()).toHaveValue("0,5");
+    expect(U(app)).toBe(0.5);
+  },
+);
 
 test("what is wrong with the typed value is spoken", async () => {
   renderVoltage();

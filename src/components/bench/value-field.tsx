@@ -98,6 +98,8 @@ export function ValueField(props: {
           }}
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== "Escape") return;
+            // An input method's own; in Safari only 229 still tells.
+            if (event.isComposing || event.keyCode === 229) return;
             if (event.key === "Escape" && hasTaken) undo();
             event.preventDefault();
             event.stopPropagation();
