@@ -478,6 +478,18 @@ describe("a change of next to nothing moves no density", () => {
   });
 });
 
+test("a junction that heated itself up is not in forward while it cools", () => {
+  const before: Given = { material: "Ge", NA: 4e14, ND: 2e18, Wp: 8e-3 };
+  const hot = { ...before, tau0: 2e-8, T: 439, U: -0.94 };
+  const { process, shown } = begun({ before: hot, change: { U: 0 } });
+  expect(shown.values.Tj).toBeGreaterThan(550);
+  for (let k = 1; k <= 60; k++) {
+    const state = process.at((k / 60) * process.duration);
+    expect(UjOf(state)).toBeLessThan(0.01);
+    expect(jOf(state)).toBeLessThanOrEqual(0.01);
+  }
+});
+
 test("a junction that heated itself up cools within the voltages that are applied", () => {
   const before: Given = { material: "Ge", NA: 1e15, ND: 1.25e14, U: -12 };
   const hot = { ...before, Wn: 6.7e-5, light: 0.15, tau0: 4.5e-5 };

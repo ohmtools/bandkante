@@ -65,9 +65,13 @@ interface Moment {
   /** With the currents that flow then */
   point: Point;
   stored: Stored;
+  /** So many there are in equilibrium. */
+  least: Record<Side, number>;
   /** When the stored charge was used up, once it is */
   storage?: number;
 }
+
+const leastIn = ({ p, n }: Junction) => ({ p: p!.minority, n: n.minority });
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
@@ -169,12 +173,14 @@ function advance(
   const { p, n, material } = junction;
   // The regions are as wide as after the last step.
   const before = pointAt(junction, last.point.Uj);
-  const [inP, inN] = (["p", "n"] as const).map((side) =>
-    minoritiesIn(junction, before, side, grids[side]).after(
-      last.stored[side],
-      dt,
-    ),
-  );
+  const [inP, inN] = (["p", "n"] as const).map((side) => {
+    // The change of T only takes the time of the eye: pairs without voltage and light keep up with it.
+    const [was, now] = [last.least[side], junction[side]!.minority];
+    const stored = last.stored[side].map((m) =>
+      m < was ? (m / was) * now : m - was + now,
+    );
+    return minoritiesIn(junction, before, side, grids[side]).after(stored, dt);
+  });
 
   const flowing = (Uj: number) => {
     const point = pointAt(junction, Uj);
@@ -196,6 +202,7 @@ function advance(
     t: last.t + dt,
     point: withBreakdown({ ...point, ...parts, jph, j }, U, R),
     stored: { p: inP.stored(edgeOfP), n: inN.stored(edgeOfN) },
+    least: leastIn(junction),
     storage: last.storage,
   };
 }
@@ -232,6 +239,7 @@ function firstOf(
       j: values.j!,
     },
     stored: { p: storedIn("p"), n: storedIn("n") },
+    least: leastIn(junction),
   };
 }
 
