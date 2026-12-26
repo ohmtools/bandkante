@@ -56,6 +56,19 @@ test("a step is typed in the time of the device, its range too", async () => {
   expect(app.tempo.now().step).toBe(0.05);
 });
 
+test("what is typed keeps the unit in which the field opened, also where its value alone would have another", async () => {
+  const app = render();
+  await userEvent.click(button(/^Schrittweite: 1,00 µs/));
+  await userEvent.keyboard("0,25");
+  await expect
+    .element(field("Schrittweite"))
+    .toHaveAccessibleDescription("Bereich 200 ns bis 20,0 µs");
+  expect(app.tempo.now().step).toBeCloseTo(0.0125, 12);
+  await userEvent.keyboard("{Enter}");
+  await userEvent.click(button(/^Schrittweite: 250 ns/));
+  await expect.element(field("Schrittweite")).toHaveValue("250");
+});
+
 test("an own slow motion ends the automatic one, until it is switched on again", async () => {
   const app = render();
   await userEvent.click(button(/^Zeitlupe: /));

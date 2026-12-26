@@ -157,11 +157,12 @@ function Part(props: {
   children: JSX.Element;
 }) {
   const { tempo } = useApp();
+  /** The unit of the value as the field opened: what is typed must not change it. */
+  let opened = { unit: "", factor: 1 };
   function type(typed: string) {
-    const { unit = "", factor, scale } = props;
-    const value = readValue(typed, { unit, factor });
+    const value = readValue(typed, opened);
     if (value === null) return "notANumber";
-    const { min, max } = scale;
+    const { min, max } = props.scale;
     if (value < min * (1 - ROOM) || value > max * (1 + ROOM))
       return "outOfRange";
     props.onChange(clamp(value, min, max));
@@ -182,6 +183,7 @@ function Part(props: {
           })}
           onType={type}
           remember={() => {
+            opened = { unit: props.unit ?? "", factor: props.factor };
             const before = tempo.now();
             return () => tempo.set(before);
           }}
