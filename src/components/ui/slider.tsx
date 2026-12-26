@@ -25,7 +25,7 @@ const Slider = (props: SliderProps) => {
       class={cn("w-full", props.class)}
     >
       <SliderPrimitive.SliderControl class="relative flex w-full touch-none items-center select-none data-disabled:opacity-50">
-        <SliderPrimitive.SliderTrack class="rounded-full bg-muted h-1.5 w-full relative grow select-none">
+        <SliderPrimitive.SliderTrack class="rounded-full bg-muted h-1.5 w-full relative grow select-none forced-colors:outline">
           <SliderPrimitive.SliderIndicator class="bg-primary h-full rounded-full" />
           <SliderPrimitive.SliderThumb
             aria-label={props["aria-label"]}

@@ -131,7 +131,7 @@ const LOOK = {
   sheet:
     "absolute inset-y-0 right-0 flex flex-col rounded-l-[10px] border-l border-foreground/30 pt-(--safe-top) pr-[env(safe-area-inset-right)] popup-glass starting:[translate:40px] data-closing:[translate:40px]",
   dialog:
-    "absolute inset-0 m-auto h-fit w-fit rounded-[10px] ring-1 ring-foreground/30 popup-glass",
+    "absolute inset-0 m-auto h-fit w-fit rounded-[10px] ring-1 ring-foreground/30 popup-glass forced-colors:border",
 };
 const FADES =
   "duration-(--duration-in) ease-move data-closing:duration-(--duration-out) data-still:transition-none starting:opacity-0 data-closing:opacity-0";

@@ -66,7 +66,7 @@ type FieldErrorProps = Omit<
 const FieldError = (props: FieldErrorProps) => (
   <FieldPrimitive.FieldError
     {...props}
-    class={cn("text-sm text-destructive font-normal", props.class)}
+    class={cn("text-sm text-destructive font-normal empty:hidden", props.class)}
   />
 );
 

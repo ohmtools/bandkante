@@ -186,6 +186,25 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-duration: var(--duration-out);
 }
 
+/* The grounds that tell what is picked, pressed or open are gone there, and so
+   is the focus ring, a shadow. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-current="page"],
+  :is([role="tab"], [role="gridcell"])[aria-selected="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    &,
+    * {
+      color: HighlightText;
+    }
+  }
+  :is(a, button, input, textarea, [tabindex="0"]):focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

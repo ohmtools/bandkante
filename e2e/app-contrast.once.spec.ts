@@ -76,7 +76,6 @@ test("a picked tab and a pressed button look different", async ({
   app,
   page,
 }) => {
-  test.fail(true, "Only their grounds do, and those are gone.");
   await app.open("#sim=junction");
   const tab = (name: string) => page.getByRole("tab", { name, exact: true });
   for (const [one, target] of [

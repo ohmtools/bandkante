@@ -10,20 +10,19 @@ const height = ({ top, bottom }: Span) => bottom - top;
  * How far up, in px, what holds a field has to go.
  * @param seen what the browser leaves of the window
  * @param covered how much of the window lies below that, under the keyboard
+ * @param descriptions the field's hint and its error
  */
 export function liftAbove(
   seen: Span,
   covered: number,
   field: Span,
-  description?: Span,
+  descriptions: readonly Span[] = [],
 ): number {
-  const both = description && {
-    top: Math.min(field.top, description.top),
-    bottom: Math.max(field.bottom, description.bottom),
+  const all = {
+    top: Math.min(field.top, ...descriptions.map(({ top }) => top)),
+    bottom: Math.max(field.bottom, ...descriptions.map(({ bottom }) => bottom)),
   };
-  const shown = [both, field].find(
-    (one) => one && height(one) + GAP <= height(seen),
-  );
+  const shown = [all, field].find((one) => height(one) + GAP <= height(seen));
   return shown
     ? Math.max(0, Math.min(covered, shown.bottom + GAP - seen.bottom))
     : 0;
@@ -62,9 +61,9 @@ export function keepFieldsAboveKeyboard(): () => void {
       const { top, bottom } = element.getBoundingClientRect();
       return { top: top + by, bottom: bottom + by };
     };
-    const description = document.getElementById(
-      field.getAttribute("aria-describedby") ?? "",
-    );
+    const descriptions = (field.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .flatMap((id) => document.getElementById(id) ?? []);
     const seen = {
       top: viewport.offsetTop,
       bottom: viewport.offsetTop + viewport.height,
@@ -72,12 +71,7 @@ export function keepFieldsAboveKeyboard(): () => void {
     const covered = document.documentElement.clientHeight - seen.bottom;
     lift(
       holder,
-      liftAbove(
-        seen,
-        covered,
-        unlifted(field),
-        description ? unlifted(description) : undefined,
-      ),
+      liftAbove(seen, covered, unlifted(field), descriptions.map(unlifted)),
     );
   };
 
