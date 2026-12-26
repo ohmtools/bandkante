@@ -1,4 +1,4 @@
-// Layout: specs/icons.md in github.com/ohmtools/design. Needs `web-shot` (headless Chromium).
+// Layout: "Pictures" in assets/README.md of github.com/ohmtools/design. Needs `web-shot` (headless Chromium).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
