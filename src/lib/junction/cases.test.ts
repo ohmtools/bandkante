@@ -108,6 +108,11 @@ describe("marks", () => {
     expect(marksOf(hot).breakdown).toBeGreaterThan(-4);
   });
 
+  test("the heat is that of the current that the bulk lets through", () => {
+    const thin = { material: "Ge", NA: 1.4e14, ND: 9.45e14, Wp: 4.85e-4 };
+    expect(marksOf({ ...thin, T: 374 } as Given).breakdown).toBeLessThan(-0.3);
+  });
+
   test("the breakdown stands still while the voltage moves", () => {
     const given = { material: "Ge", metal: true, ND: 5e16 } as const;
     const found = [-9, -4, 0, 0.2].map(

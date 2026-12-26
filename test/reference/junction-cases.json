@@ -408,14 +408,15 @@
         "ND": 1000000000000000,
         "tau0": 1e-8,
         "T": 450,
-        "U": -9.02652
+        "U": -9.06289
       },
       "expected": {
         "case": "thermal",
         "hints": ["asymmetric", "capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction"
     },
     {
       "name": "light needs hν ≥ W_g, before",

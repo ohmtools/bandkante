@@ -1883,17 +1883,17 @@
           "--------------------------------------------.tttttt",
           "-----------------------------------------.ttttttttt",
           "-------------------------------------.ttttttttttttt",
-          "zz.-----------------------------ttttttttttttttttttt",
-          "zzzzzzz------------------------tttttttttttttttttttt",
-          "zzzzzzzzzzzzzz----------------ttttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzz.ttttttttttttttttttttt",
+          "zz.---------------------------------ttttttttttttttt",
+          "zzzzzzz----------------------------tttttttttttttttt",
+          "zzzzzzzzzzzzzz---------------------tttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzz.zzzzttttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttttttt",
-          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyttttttttttttttttttttttt",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyytttttttttttttttttttttt",
           "aaaaaaaaaaaaaaaaaaaaaaaaaaatttttttttttttttttttttttt",
           "bbbbbbbbbbbbbbbbbbbbbbbbbbttttttttttttttttttttttttt",
           "bbbbbbbbbbbbbbbbbbbbbbbbbtttttttttttttttttttttttttt",
@@ -1915,7 +1915,8 @@
           "bbbbbbbtttttttttttvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
         ]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction"
     },
     {
       "name": "junction, light over U, hnu 1",

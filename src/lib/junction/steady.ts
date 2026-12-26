@@ -143,9 +143,8 @@ export function operateAt(
   };
   if (U >= 0) return at(T);
 
-  // At the voltage of the terminals: the bulk takes too little of it to matter here.
   const missing = (Tj: number) => {
-    const point = pointAt(junctionAt(settings, constants, Tj), U);
+    const { point } = operate(junctionAt(settings, constants, Tj), U);
     return Tj - T - Rth * Math.abs(U * thermalCurrent(point));
   };
   for (let k = 1; k <= STEPS_OF_HEAT; k++) {

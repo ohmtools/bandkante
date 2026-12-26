@@ -114,6 +114,25 @@ describe("forward", () => {
   });
 });
 
+describe("self-heating", () => {
+  const Ge = { material: "Ge", metal: true } as const;
+  test.each<Given>([
+    { ...Ge, T: 450, U: -0.05 },
+    { ...Ge, T: 450, U: -0.2 },
+    { ...Ge, T: 400, U: -0.2 },
+    { material: "Ge", T: 400, U: -1 },
+    { material: "Ge", T: 400, U: -0.1, light: 1 },
+    { material: "Ge", ND: 5e16, U: -16 },
+  ])("is that of the current that flows: %o", (given) => {
+    const state = solved(given);
+    const { T, U } = state.settings;
+    const { Rth } = state.constants;
+    const { jpS, jRLZ, Tj } = state.values;
+    const thermal = state.jn + jpS! + state.jTh + jRLZ!;
+    expectClose(Tj! - T, Rth * Math.abs(U * thermal), 1e-6);
+  });
+});
+
 describe("metal contact", () => {
   const metal = { metal: true, ND: 1e16 };
 

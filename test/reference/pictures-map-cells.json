@@ -290,8 +290,9 @@
       "sim": "junction",
       "axes": ["T", "ND"],
       "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
-      "expected": { "column": 28, "neighbours": ["thermal", "zener"] },
-      "tolerance": 0
+      "expected": { "column": 29, "neighbours": ["thermal", "zener"] },
+      "tolerance": 0,
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction"
     },
     {
       "name": "rare neighbours: active and equilibrium",
