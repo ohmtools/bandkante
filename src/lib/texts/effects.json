@@ -633,8 +633,8 @@
         "en": "Equilibrium"
       },
       "text": {
-        "de": "Diffusion und Drift heben sich auf: W_F ist ortskonstant, es fließt kein Strom.",
-        "en": "Diffusion and drift cancel: W_F is constant in space, no current flows."
+        "de": "Ohne Spannung und Licht heben sich Diffusion und Drift auf: W_F ist ortskonstant, j = 0. Schon eine kleine Spannung stört das, und es fließt Strom.",
+        "en": "Without voltage and light diffusion and drift cancel: W_F is constant in space, j = 0. Even a small voltage disturbs this and a current flows."
       }
     }
   },

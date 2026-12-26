@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { scaleOf } from "~/lib/scales";
+import { EFFECTS, textOf } from "~/lib/texts/effects";
 
 import { reference } from "../../../test/reference";
 import { junction, type JunctionHint } from ".";
@@ -278,4 +279,11 @@ describe("light from the junction", () => {
     { material: "Ge", U: 0.4 },
     { material: "GaAs", U: 0.6, metal: true },
   ])("none: %o", (given) => expect(colourOf(given)).toBeNull());
+});
+
+test("the card does not say that no current flows while amperes do", () => {
+  const state = solved({ NA: 1e19, ND: 1e19, U: 0.05 });
+  expect(state.values.j).toBeGreaterThan(1);
+  const { en } = textOf(EFFECTS.junction[state.case], state.settings);
+  expect(en).not.toContain("no current flows");
 });
