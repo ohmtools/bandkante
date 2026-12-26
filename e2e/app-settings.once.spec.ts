@@ -38,7 +38,7 @@ test("a value outside the range that is trusted is taken and warned about, up to
   const { field, group } = constantRow(open, "Bandlücke");
   await expect(group).toBeFocused();
   await expect(field).toHaveAccessibleDescription(
-    /Außerhalb des Vertrauensbereichs von .* bis .* eV: /,
+    /Außerhalb des Vertrauensbereichs von .* bis .*\seV: /,
   );
   await expect(field).not.toHaveAttribute("aria-invalid", "true");
   await expect(
