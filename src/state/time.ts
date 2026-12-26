@@ -45,19 +45,21 @@ interface Place {
   simulation: Simulation;
   run: Run;
   tempos: OfEach<Tempo>;
-  /** Seconds into the thought experiment, after its end, too */
-  thought: number | null;
+  /** Seconds into the thought experiment, after its end, too; wished until the guide has taken a metal away */
+  thought: number | "wished" | null;
   /** Moment and time as they are read, about ten times a second */
   numbers: State;
   t: number;
 }
 
 const thoughtAfter = (thought: Place["thought"], seconds: number) =>
-  thought === null ? null : thought + seconds;
+  typeof thought === "number" ? thought + seconds : thought;
 
 /** Seconds into it while it stands in place of the device */
 const thoughtShown = ({ thought }: Place) =>
-  thought !== null && thought < THOUGHT ? Math.max(0, thought) : null;
+  typeof thought === "number" && thought < THOUGHT
+    ? Math.max(0, thought)
+    : null;
 
 export function createTime(options: {
   simulation: Accessor<Simulation>;
@@ -72,10 +74,12 @@ export function createTime(options: {
   const [isPaused, setPaused] = createSignal(false);
 
   let isNew = introduced.get() !== "true";
-  /** Two crystals that meet, no metal */
-  const canThink = () => {
+  /** Two crystals meet, no metal. */
+  const thoughtNow = (thought: Place["thought"]) => {
+    if (lessMotion()) return null;
     const { metal } = settings() as { metal?: boolean };
-    return metal === false && !lessMotion();
+    if (thought === "wished") return metal ? thought : 0;
+    return metal === false ? thought : null;
   };
 
   /** Where frames and steps have led; no signal, for a frame often changes nothing but the particles. */
@@ -106,7 +110,7 @@ export function createTime(options: {
       simulation: shown,
       run,
       tempos: tempo === tempos[shown] ? tempos : { ...tempos, [shown]: tempo },
-      thought: canThink() ? thought : null,
+      thought: thoughtNow(thought),
       numbers,
       t,
     });
@@ -204,7 +208,7 @@ export function createTime(options: {
     effect,
     /** Seconds into the thought experiment, while it stands in place of the device */
     thought,
-    think: () => move(() => ({ thought: canThink() ? 0 : null })),
+    think: () => move(() => ({ thought: thoughtNow("wished") })),
     clock: {
       isPaused,
       toggle: () => {

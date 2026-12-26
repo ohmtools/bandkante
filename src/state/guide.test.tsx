@@ -52,6 +52,25 @@ describe("a step", () => {
     expect(app.link()).not.toContain("T=350");
   });
 
+  it("shows the thought experiment from a contact with a metal, too, once that is gone", () => {
+    const app = open();
+    now(() => app.change({ metal: true }));
+    now(app.guide.apply);
+    run(0);
+    expect(app.settings()).toMatchObject({ metal: true });
+    expect(app.thought()).toBeNull();
+    run(400);
+    expect(app.settings()).toMatchObject({ metal: false });
+    expect(app.thought()).toBe(0);
+    run(500);
+    run(600);
+    expect(app.thought()).toBeCloseTo(0.2, 9);
+    now(() => app.change({ metal: true }));
+    expect(app.thought()).toBeNull();
+    now(() => app.change({ metal: false }));
+    expect(app.thought()).toBeNull();
+  });
+
   it("names the pages of the effect it shows, others none", () => {
     const app = open();
     expect(app.guide.reference()).toBeUndefined();
