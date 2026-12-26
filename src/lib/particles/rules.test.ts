@@ -16,6 +16,7 @@ import {
   swarmAfter,
   swarmOf,
 } from "./index";
+import { seatOf } from "./seat";
 import { groupsOf } from "./standing";
 import { distance, isStanding, watched } from "./testing";
 
@@ -101,6 +102,12 @@ describe("where carriers stand", () => {
       for (const { u } of holes) expect(u).toBeGreaterThanOrEqual(0.42 - 1e-9);
     };
     for (const U of [0.3, -5, 0]) watch.change({ U }).wait(2, expectOutside);
+  });
+
+  it("in a region without any width they stand at its place", () => {
+    const [group] = groupsOf(solved("bipolar"));
+    const { u } = seatOf(group, 0, 0, { u0: 0.4, u1: 0.4 }, 0);
+    expect(u).toBe(0.4);
   });
 
   it("no majority stands outside its region, not while charge is stored either", () => {

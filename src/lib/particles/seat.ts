@@ -54,7 +54,8 @@ export function seatOf(
   const inner = width - 2 * margin;
   // Partners in the bar have the same seat, side by side.
   const series = aside === undefined ? index : 0;
-  const first = START + 0.37 * series + slot * STEP_U + (aside ?? 0) / inner;
+  const beside = aside === undefined ? 0 : aside / inner;
+  const first = START + 0.37 * series + slot * STEP_U + beside;
   const lapAt = (drifted: number) => Math.floor(first + drifted);
   const lap = lapAt(leg && !leg.over ? leg.from : drifted);
   let share = clamp(first + drifted - lap);
