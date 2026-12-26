@@ -231,7 +231,7 @@ describe("with any constant at either limit", () => {
           {},
           { UBE: 0.86, UCE: 0 },
           { UBE: 0, UCE: -1 },
-          { UBE: 1, UCE: 0.1, NC: 1e17 },
+          { UBE: 0.9, UCE: -0.5 },
         ]) {
           const state = solved({ type, ...given }, { [key]: value });
           const { values, shares, blocks, regions, profile, tau } = state;
