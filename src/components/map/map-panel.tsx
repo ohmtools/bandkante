@@ -2,7 +2,7 @@ import { createMemo, createSignal } from "solid-js";
 
 import { Choice } from "~/components/measurement/choice";
 import { EffectCard } from "~/components/measurement/effect-card";
-import { axesOf, PAIRS } from "~/lib/map/axes";
+import { axesOf, pairsOf } from "~/lib/map/axes";
 import type { Simulation } from "~/lib/settings";
 import { withoutSubscripts } from "~/lib/subscripts";
 import { useApp } from "~/state/app";
@@ -10,7 +10,7 @@ import { text } from "~/state/language";
 
 import { EffectsMap } from "./map";
 
-/** Which of the `PAIRS`, until the page is loaded anew */
+/** Which of the pairs, until the page is loaded anew */
 const [chosen, setChosen] = createSignal<
   Readonly<Partial<Record<Simulation, string>>>
 >({});
@@ -18,9 +18,14 @@ const [chosen, setChosen] = createSignal<
 /** Panel "Landkarte der Effekte" */
 export default function MapPanel() {
   const app = useApp();
-  const pair = () => chosen()[app.simulation()] ?? "0";
+  const pairs = createMemo(() => pairsOf(app.simulation(), app.settings()));
+  const pair = createMemo(
+    () =>
+      pairs().find((pair) => String(pair) === chosen()[app.simulation()]) ??
+      pairs()[0],
+  );
   const options = createMemo(() =>
-    PAIRS[app.simulation()].map((pair, i) => {
+    pairs().map((pair) => {
       const [x, y] = axesOf(
         app.simulation(),
         pair,
@@ -28,7 +33,7 @@ export default function MapPanel() {
         app.constants.all(),
       );
       return {
-        value: String(i),
+        value: String(pair),
         text: text("mapPair", { x: x.symbol, y: y.symbol }),
       };
     }),
@@ -41,16 +46,16 @@ export default function MapPanel() {
         </span>
         <Choice
           title={text("mapAxesTitle")}
-          name={`${text("mapAxesTitle")}: ${withoutSubscripts(options()[Number(pair())].text)}`}
+          name={`${text("mapAxesTitle")}: ${withoutSubscripts(options().find(({ value }) => value === String(pair()))!.text)}`}
           options={options()}
-          value={pair()}
+          value={String(pair())}
           onValueChange={(pair) =>
             setChosen((all) => ({ ...all, [app.simulation()]: pair }))
           }
           variant="outline"
         />
       </div>
-      <EffectsMap pair={PAIRS[app.simulation()][Number(pair())]} />
+      <EffectsMap pair={pair()} />
       <EffectCard label={text("youAreHere")} />
     </div>
   );

@@ -57,6 +57,12 @@ export const PAIRS: Readonly<Record<Simulation, readonly Pair[]>> = {
   ],
 };
 
+/** Those of the device as it is: a metal has no doping. */
+export const pairsOf = (simulation: Simulation, settings: Settings) =>
+  "metal" in settings && settings.metal
+    ? PAIRS[simulation].filter((pair) => !pair.includes("NA"))
+    : PAIRS[simulation];
+
 /** One axis of a map: shares from 0, left or below, to 1 */
 export interface Axis {
   /** Below `none` there is no doping or no light. */

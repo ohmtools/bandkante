@@ -115,3 +115,13 @@ test("moving the point draws neither cells nor names anew", async () => {
   expect(draw.drawCells).not.toHaveBeenCalled();
   expect(draw.drawNames).not.toHaveBeenCalled();
 });
+
+test("with a metal contact no axis belongs to the p region that is gone", async () => {
+  shown("#sim=junction&metal=1");
+  await page.getByRole("button", { name: /^Achsen: / }).click();
+  await expect.element(page.getByText("ND über U").last()).toBeVisible();
+  const items = page.getByRole("option").or(page.getByRole("menuitemradio"));
+  const names = items.elements().map(({ textContent }) => textContent);
+  expect(names.length).toBeGreaterThan(1);
+  expect(names.filter((name) => name?.includes("NA"))).toEqual([]);
+});
