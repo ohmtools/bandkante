@@ -1,7 +1,7 @@
 import type { Constants } from "~/lib/constants";
 import type { SettingsOf } from "~/lib/settings";
 
-import { caseOf } from "./effects";
+import { baseCurrent, caseOf } from "./effects";
 import { operate } from "./operate";
 import { layersOf } from "./profile";
 import { sharesOf } from "./shares";
@@ -20,7 +20,9 @@ export function solve(
 
   // Else they are ratios of tiny currents, or the collector injects as much back.
   const isInjecting = UBE > 0 && jnE > 0 && jnC > 0;
-  const hasGain = isInjecting && jC > 0 && jB > 0;
+  // More of it falsifies B, up to a pole where j_B turns its sign.
+  const isLeaking = -(point.jpC + point.jgen) > baseCurrent(point) / 2;
+  const hasGain = isInjecting && jC > 0 && jB > 0 && !isLeaking;
   const signal = smallSignalAt(transistor, point);
   const hasSmallGain = hasGain && signal.beta0 > 0 && signal.fbeta > 0;
   const Uea = earlyVoltage(transistor, point);

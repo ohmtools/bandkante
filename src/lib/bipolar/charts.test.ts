@@ -128,3 +128,17 @@ describe("the line of the Early voltage", () => {
 it("a family of output curves that lies above 0 begins at 0, not above its smallest current", () => {
   expect(chart("output", { UBE: -5 }).y.from).toBe(0);
 });
+
+it("B over j_C has no pole at its smallest currents in a hot transistor", () => {
+  for (const T of [300, 400, 450]) {
+    const { x, y } = chart("betaIc", { T }).curves[0];
+    const hump = Math.max(...Array.from(y).filter((_, i) => x[i] > 10));
+    // Up to half of the base current may leak, which lifts B a little.
+    expect(Math.max(...Array.from(y)), `T = ${T} K`).toBeLessThan(1.5 * hump);
+  }
+  const hot = { T: 400, UBE: 0.2 };
+  expect(solved(hot).values.B).toBeUndefined();
+  expect(chart("betaIc", hot).note).toBe(
+    "Hier gibt es keine Stromverstärkung.",
+  );
+});
