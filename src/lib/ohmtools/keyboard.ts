@@ -61,9 +61,10 @@ export function keepFieldsAboveKeyboard(): () => void {
       const { top, bottom } = element.getBoundingClientRect();
       return { top: top + by, bottom: bottom + by };
     };
-    const descriptions = (field.getAttribute("aria-describedby") ?? "")
-      .split(" ")
-      .flatMap((id) => document.getElementById(id) ?? []);
+    const described = field.getAttribute("aria-describedby")?.match(/\S+/g);
+    const descriptions = (described ?? []).flatMap(
+      (id) => document.getElementById(id) ?? [],
+    );
     const seen = {
       top: viewport.offsetTop,
       bottom: viewport.offsetTop + viewport.height,
