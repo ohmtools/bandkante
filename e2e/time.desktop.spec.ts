@@ -1,5 +1,13 @@
 import { changesFrom, expect, frames, picture, test } from "./app";
-import { current, prepare, realTime, slowMotion } from "./time";
+import {
+  changeInPause,
+  current,
+  pause,
+  prepare,
+  realTime,
+  slowMotion,
+  step,
+} from "./time";
 
 test.beforeEach(prepare);
 
@@ -31,4 +39,21 @@ test("the particles move by themselves, but not for those who want less motion",
   const still = await picture(app.device);
   await frames(page);
   expect(await picture(app.device)).toBe(still);
+});
+
+test("whoever clicks on a step button without moving the mouse gets past the end of the process, and the button stays there", async ({
+  app,
+  page,
+}) => {
+  await app.open();
+  await pause(app);
+  await changeInPause(app, "Spannung", "0,5");
+  await step(app, "vor");
+  await expect.poll(() => realTime(app)).not.toBeNull();
+  const place = () => app.button("Schritt vor").boundingBox();
+  const { x, y, width, height } = (await place())!;
+  for (let i = 0; i < 80; i++)
+    await page.mouse.click(x + width / 2, y + height / 2);
+  expect(await realTime(app), "the process has ended").toBeNull();
+  expect((await place())!.x, "the place of the button").toBeCloseTo(x, 0);
 });

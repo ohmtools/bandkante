@@ -35,6 +35,17 @@ export function TimeControls() {
       aria-label={text("speed")}
       class="bench-time flex items-center gap-1"
     >
+      {/* Before the buttons, which stand at the right: there it moves none of them. */}
+      <Show when={time()}>
+        {(time) => (
+          <span
+            aria-hidden="true"
+            class="mr-1 hidden font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums min-[90rem]:inline"
+          >
+            {time()}
+          </span>
+        )}
+      </Show>
       <IconButton name={text("stepBack")} variant="ghost" {...back}>
         <StepBack />
       </IconButton>
@@ -70,14 +81,7 @@ export function TimeControls() {
             class="h-8 px-2 font-mono text-xs whitespace-nowrap tabular-nums"
           >
             <Gauge class="@max-[22rem]/bar:hidden" />
-            {slow()}
-            <Show when={time()}>
-              {(time) => (
-                <span class="hidden text-muted-foreground min-[90rem]:inline">
-                  · {time()}
-                </span>
-              )}
-            </Show>
+            <span class="compact:min-w-[8ch]">{slow()}</span>
             <ChevronDown class="text-muted-foreground @max-[22rem]/bar:hidden" />
           </Button>
         )}
