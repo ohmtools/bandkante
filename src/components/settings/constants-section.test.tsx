@@ -84,3 +84,13 @@ test("what is wrong with a typed constant, and what speaks against it, is spoken
     .element(page.getByRole("alert").filter({ hasText: /^Außerhalb/ }))
     .toBeVisible();
 });
+
+test("the menu of the materials says whose values it shows", async () => {
+  renderInApp("", () => <ConstantsSection />);
+  await userEvent.click(page.getByRole("button", { name: "Material" }));
+  await userEvent.click(page.getByRole("button", { name: "Werte für Si" }));
+  await userEvent.click(page.getByRole("menuitemradio", { name: "GaAs" }));
+  await expect
+    .element(page.getByRole("button", { name: "Werte für GaAs" }))
+    .toBeVisible();
+});

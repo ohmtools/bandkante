@@ -240,11 +240,16 @@ const MaterialMenu = (props: {
   onChange: (material: Material) => void;
 }) => (
   <div class="flex items-center gap-2 pb-2">
-    {text("materialOf")}
+    <span aria-hidden="true">{text("materialOf")}</span>
     <PopupMenu
       title={text("materialChoose")}
       trigger={(trigger) => (
-        <Button {...trigger} variant="outline" size="sm">
+        <Button
+          {...trigger}
+          variant="outline"
+          size="sm"
+          aria-label={`${text("materialOf")} ${writtenChoice(props.material)}`}
+        >
           {writtenChoice(props.material)}
           <ChevronDown class="text-muted-foreground" />
         </Button>

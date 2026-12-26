@@ -68,11 +68,13 @@ test("the groups of the constants; those of a material for the one that is chose
     ).toHaveAttribute("aria-expanded", /true|false/);
   const { field } = constantRow(open, "Bandlücke");
   await expect(field).toHaveValue("1,12");
-  await app.press(open.getByRole("button", { name: "Si", exact: true }));
+  await app.press(
+    open.getByRole("button", { name: "Werte für Si", exact: true }),
+  );
   await app.press(app.entry("GaAs"));
   await expect(field).toHaveValue("1,43");
   await expect(
-    open.getByRole("button", { name: "GaAs", exact: true }),
+    open.getByRole("button", { name: "Werte für GaAs", exact: true }),
   ).toBeVisible();
 });
 
