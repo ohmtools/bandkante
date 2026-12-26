@@ -82,7 +82,7 @@ function numbersOf(from: number, to: number, isLog: boolean | undefined) {
   const [low, high] = [10 ** from, 10 ** to];
   const between = decades(Math.floor(from), to, 1)
     .flatMap((exponent) => [1, 2, 5].map((by) => by * 10 ** exponent))
-    .filter((at) => at >= low && at <= high);
+    .filter((at) => at >= low * (1 - HAIR) && at <= high * (1 + HAIR));
   return linearNumbers(between.length > 1 ? between : ticks(low, high));
 }
 
