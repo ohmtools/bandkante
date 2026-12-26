@@ -16,6 +16,8 @@ import { language, text } from "~/state/language";
 
 import { Dot } from "./dot";
 
+const DOUBLE_PRESS = 500;
+
 const nameOf = (colour: Colour) => text(`shadowColors.${colour}`);
 
 /** The shadows of the simulation, in the order in which they were frozen */
@@ -23,6 +25,14 @@ export default function ShadowList() {
   const { shadows } = useApp();
   let list!: HTMLDivElement;
   const [recoloured, setRecoloured] = createSignal<string>();
+  let deleted = -Infinity;
+  /** The next shadow moves under the pointer, and the second half of a double press would take it, too. */
+  const deleteOne = (event: MouseEvent, id: string) => {
+    const isByKey = event.detail === 0;
+    if (!isByKey && event.timeStamp - deleted < DOUBLE_PRESS) return;
+    deleted = event.timeStamp;
+    without(() => shadows.remove(id));
+  };
   /** The pressed button is gone afterwards, and the focus with it. */
   const without = (remove: () => void) => {
     list.focus();
@@ -58,7 +68,7 @@ export default function ShadowList() {
                     id === shadow().id ? undefined : shadow().id,
                   )
                 }
-                onDelete={() => without(() => shadows.remove(shadow().id))}
+                onDelete={(event) => deleteOne(event, shadow().id)}
               />
             )}
           </For>
@@ -73,7 +83,7 @@ function Row(props: {
   number: number;
   isRecoloured: boolean;
   onRecolour: () => void;
-  onDelete: () => void;
+  onDelete: (event: MouseEvent) => void;
 }) {
   const app = useApp();
   const differences = createMemo(() =>
@@ -126,7 +136,7 @@ function Row(props: {
         <IconButton
           name={text("shadowDelete")}
           variant="ghost"
-          onClick={() => props.onDelete()}
+          onClick={(event) => props.onDelete(event)}
         >
           <Trash2 />
         </IconButton>
