@@ -37,7 +37,7 @@ export function Dimensions(props: { regions: Regions }) {
               <>
                 <span
                   class={[
-                    "absolute top-1.5 h-px",
+                    "absolute top-1.5 h-px forced-colors:bg-[CanvasText]",
                     dimension.isStrong ? "bg-foreground" : "bg-ring",
                   ]}
                   style={{
@@ -83,7 +83,13 @@ function Value(props: { of: Dimension }) {
       </Show>
       <Show when={props.of.quantity}>
         {(quantity) => (
-          <span class={props.of.parameter ? "hidden @[32rem]:flex" : "flex"}>
+          <span
+            class={
+              props.of.parameter
+                ? "hidden @[32rem]:flex"
+                : "flex"
+            }
+          >
             <Computed quantity={quantity()} hasSymbol />
           </span>
         )}

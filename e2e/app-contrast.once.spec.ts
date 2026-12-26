@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./app";
 import { shadowList } from "./app-parts";
-import { boxOf } from "./bench";
+import { boxOf, openAnew } from "./bench";
 
 // Colours of the system in place of those of the page: grounds and shadows are gone, transparent borders show.
 test.use({
@@ -149,4 +149,18 @@ test("where a colour says something it stays", async ({ app, page }) => {
     .click();
   for (const name of ["Türkis", "Orange"])
     await expectColour(list.getByRole("button", { name, exact: true }));
+});
+
+test("the lines below the device that span its regions are there", async ({
+  app,
+  page,
+}) => {
+  for (const simulation of ["crystal", "junction", "bipolar", "mosfet"]) {
+    await openAnew(app, `#sim=${simulation}`);
+    const row = page.locator(".bench-dimensions");
+    // Its values stand below them.
+    const { width } = await boxOf(row);
+    const lines = (await pixelsOf(row)).slice(0, 8 * Math.round(width));
+    expect(share(lines, isInk), simulation).toBeGreaterThan(0.05);
+  }
 });
