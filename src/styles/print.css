@@ -45,11 +45,23 @@
   .bench .lens-per-dot {
     display: flex;
   }
-  .bench canvas {
+  /* Not larger than a sheet that lies across */
+  .effects-map {
+    max-width: 26rem;
+  }
+  .effects-map > :has(canvas) {
+    aspect-ratio: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .effects-map div:has(> canvas) {
+    position: static;
+  }
+  :is(.bench, .effects-map) canvas {
     width: 100% !important;
     height: auto !important;
   }
-  .bench canvas:first-of-type {
+  :is(.bench, .effects-map) canvas:first-of-type {
     position: static;
     display: block;
   }

@@ -334,3 +334,21 @@ test("on paper the device is light, also where the screen is dark", async ({
   );
   expect(light).toBeGreaterThan(128);
 });
+
+test("on paper the areas of the map fill the map, so that the point stands on its own one", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=junction&U=0.45");
+  const map = await app.openPanel("Landkarte der Effekte");
+  const areas = map.getByRole("img", { name: /^Landkarte über/ });
+  await expect(areas).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  // A sheet is wider than the panel and has no time to draw it anew.
+  const [drawn, whole] = await areas.evaluate((canvas) => {
+    const box = canvas.parentElement!.parentElement!;
+    box.style.width = "200%";
+    return [canvas, box].map((one) => one.getBoundingClientRect().width);
+  });
+  expect(drawn).toBeCloseTo(whole, 0);
+});
