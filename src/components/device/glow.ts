@@ -4,7 +4,7 @@ import type { JunctionState } from "~/lib/junction/state";
 import { JUNCTION } from "~/lib/places";
 
 /** What recombination gives: light in the colour of its material, or heat */
-export function glowOf(
+function glowOf(
   { settings, glow }: JunctionState,
   height: number,
 ): {

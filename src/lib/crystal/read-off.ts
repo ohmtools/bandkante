@@ -13,7 +13,7 @@ function levelsPart({ values, excessMax }: CrystalState): boolean {
 }
 
 /** Current of the electrons that diffuse, A/cm²: from the densities shown, at a contact from its one side */
-export function diffusionCurrent(state: CrystalState, x: number): number {
+function diffusionCurrent(state: CrystalState, x: number): number {
   const { settings, constants, values, excess } = state;
   const step = settings.length / 240;
   const from = Math.max(0, x - step);

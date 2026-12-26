@@ -84,19 +84,3 @@ export function adjusted(tempo: Tempo, tau: number, isRunning: boolean): Tempo {
 
 /** "Process: about …", s on the screen until 95 % of a change are done */
 export const lasts = ({ slow }: Tempo, tau: number) => 3 * tau * slow;
-
-/** Where a ratio stands on the track, 0 to 1: the steps evenly, others between them by the logarithm */
-export function placeOfSlow(slow: number): number {
-  const after = SLOW_STEPS.findIndex((step) => step > slow);
-  if (after === 0) return 0;
-  if (after < 0) return 1;
-  const [below, above] = [SLOW_STEPS[after - 1], SLOW_STEPS[after]];
-  const part = Math.log(slow / below) / Math.log(above / below);
-  return (after - 1 + part) / (SLOW_STEPS.length - 1);
-}
-
-/** The step nearest to a place on the track */
-export const slowAt = (place: number): number =>
-  SLOW_STEPS[
-    Math.round(Math.min(1, Math.max(0, place)) * (SLOW_STEPS.length - 1))
-  ];

@@ -39,7 +39,7 @@ const isAtContact = ({ u, v }: Carrier) =>
 const NEAR = 0.025;
 
 /** s between two frames, and what a flash ages meanwhile */
-export const FRAME = 0.01;
+const FRAME = 0.01;
 const OLDER = FRAME / FLASH;
 
 const say = ({ key, kind, u, v }: Carrier) =>

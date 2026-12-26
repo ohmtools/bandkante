@@ -31,13 +31,13 @@ export function SvgText(props: {
       text-anchor={props.anchor}
       class={props.class}
     >
-      <For each={parts()}>
-        {({ text, by, isIndex }) => (
+      <For each={parts()} keyed={false}>
+        {(part) => (
           <tspan
-            dy={`${isIndex ? by / 0.8 : by}em`}
-            font-size={isIndex ? "80%" : undefined}
+            dy={`${part().isIndex ? part().by / 0.8 : part().by}em`}
+            font-size={part().isIndex ? "80%" : undefined}
           >
-            {text}
+            {part().text}
           </tspan>
         )}
       </For>

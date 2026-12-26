@@ -8,14 +8,12 @@ import {
   isDefault,
   isTempo,
   lasts,
-  placeOfSlow,
   SLOW_STEPS,
-  slowAt,
   TEMPO,
   withSlow,
 } from "./tempo";
 
-const { cases, steps, places } = reference<
+const { cases, steps } = reference<
   { slow: number; tau: number; running: boolean },
   { slow: number; lasts: number }
 >("time-tempo") as unknown as {
@@ -26,7 +24,6 @@ const { cases, steps, places } = reference<
     tolerance: number;
   }[];
   steps: number[];
-  places: [slow: number, place: number][];
 };
 
 describe("the slow motion adjusts itself", () => {
@@ -58,18 +55,6 @@ describe("the slow motion adjusts itself", () => {
 describe("the track of the slow motion", () => {
   it("has the steps 1, 2, 5, 10 …", () => {
     expect(SLOW_STEPS).toEqual(steps);
-  });
-
-  it.each(places)("1 : %d stands at %d", (slow, place) => {
-    expect(placeOfSlow(slow)).toBeCloseTo(place, 5);
-  });
-
-  it("every step comes back from its place; beyond the ends stands the last one", () => {
-    for (const slow of SLOW_STEPS) expect(slowAt(placeOfSlow(slow))).toBe(slow);
-    expect(slowAt(-1)).toBe(1);
-    expect(slowAt(2)).toBe(1e13);
-    expect(placeOfSlow(0.5)).toBe(0);
-    expect(placeOfSlow(1e14)).toBe(1);
   });
 
   it("set by hand it stays within the steps and is not adjusted any more", () => {

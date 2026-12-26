@@ -88,7 +88,7 @@ export const percent = async (slider: Locator) =>
   Number(await slider.getAttribute("aria-valuenow"));
 
 /** A handle moves on with its region after a change: waits until it has stood still for some frames. */
-export const atRest = (one: Locator) =>
+const atRest = (one: Locator) =>
   one.evaluate(
     (element) =>
       new Promise<void>((done) => {

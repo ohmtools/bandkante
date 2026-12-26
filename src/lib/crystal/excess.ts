@@ -10,7 +10,7 @@ export interface Excess {
   mean: number;
 }
 
-export const NO_EXCESS: Excess = { at: () => 0, max: 0, mean: 0 };
+const NO_EXCESS: Excess = { at: () => 0, max: 0, mean: 0 };
 
 /** Velocities in the field E, with the sign of the current they carry */
 export const velocities = ({ material, mun, mup }: Equilibrium, E: number) => ({
@@ -49,15 +49,7 @@ interface Steady {
  * The steady excess of D·c″ − v·c′ − c/τ + g = 0 with g between `from` and `to` and c = 0 at both ends:
  * what the light would give in an endless bar less two e-functions from the contacts. No exponent is above 0.
  */
-export function steadyExcess({
-  D,
-  v,
-  tau,
-  g,
-  from,
-  to,
-  length,
-}: Steady): Excess {
+function steadyExcess({ D, v, tau, g, from, to, length }: Steady): Excess {
   const spread = Math.sqrt(v * v + (4 * D) / tau);
   const large = (Math.abs(v) + spread) / (2 * D);
   const small = 1 / (D * tau * large);

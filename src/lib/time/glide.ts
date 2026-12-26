@@ -5,7 +5,7 @@ import type { SettingsOf, Simulation } from "~/lib/settings";
 export const LASTS = 6;
 
 /** 0 at the beginning, 1 from 6τ on */
-export const shareAt = (t: number, tau: number) => {
+const shareAt = (t: number, tau: number) => {
   if (t <= 0) return 0;
   return t >= LASTS * tau ? 1 : Math.expm1(-t / tau) / Math.expm1(-LASTS);
 };

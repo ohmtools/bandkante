@@ -19,7 +19,7 @@ const FILLS: Readonly<Record<Region["kind"], [Token, number?] | null>> = {
   depletion: null,
 };
 
-export function drawRegions(
+function drawRegions(
   { context, width, height, ink }: Paper,
   { regions }: Places,
 ) {

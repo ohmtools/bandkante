@@ -27,7 +27,7 @@ function depthOn([[x0, y0], [x1, y1], [x2, y2]]: Curve, x: number) {
 }
 
 /** Where the parts lie that no voltage moves, and the end of the channel, in px */
-export function partsOf(
+function partsOf(
   { settings, values, pinchedOff }: MosfetState,
   { width, height }: Pick<Paper, "width" | "height">,
 ) {

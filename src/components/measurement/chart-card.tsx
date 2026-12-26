@@ -16,8 +16,7 @@ import {
 } from "./charts";
 import { Choice } from "./choice";
 
-export const CARD =
-  "rounded-lg border bg-card px-3 pt-1 pb-3 text-card-foreground";
+const CARD = "rounded-lg border bg-card px-3 pt-1 pb-3 text-card-foreground";
 
 /** By simulation and chart, until the page is loaded anew */
 const [logs, setLogs] = createSignal<Readonly<Record<string, boolean>>>({});

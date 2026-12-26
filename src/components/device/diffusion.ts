@@ -9,7 +9,7 @@ const LONGEST = 1.25;
 const BELOW = 10;
 
 /** The arrow of the diffusion length in the neutral base, as long as it is beside the base; one that is much longer is broken. */
-export function lengthOf(
+function lengthOf(
   { values, settings }: BipolarState,
   { regions }: Places,
   width: number,

@@ -21,7 +21,7 @@ import { isTempo, type Tempo } from "~/lib/time";
 /** Something of each simulation */
 export type OfEach<T> = Readonly<Record<Simulation, T>>;
 
-export const PANELS = ["measure", "map", "guide"] as const;
+const PANELS = ["measure", "map", "guide"] as const;
 export type PanelName = (typeof PANELS)[number];
 
 function parsed(text: string | null): unknown {
