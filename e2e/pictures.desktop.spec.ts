@@ -203,7 +203,7 @@ test("in forced colours the pictures keep the colours that carry a meaning", asy
   expect(r - b, "the lamp is yellow").toBeGreaterThan(80);
   // The legend of a chart
   await app.pick(/^Diagramm wählen/, "Kapazitäten über U");
-  const label = app.panel("Messung").getByText("C'D", { exact: true }).first();
+  const label = app.panel("Messung").getByText("C′D", { exact: true }).first();
   const row = await seen(label.locator(".."));
   const teal = await token(page, "kind-s-border");
   expect(spot(row, teal, 20).size).toBeGreaterThan(12);

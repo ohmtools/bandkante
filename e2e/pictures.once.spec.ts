@@ -20,6 +20,7 @@ import {
   wordsIn,
   written,
 } from "./pictures";
+import { anySpace } from "./spaces";
 
 test.use(WITHOUT_MOTION);
 
@@ -264,8 +265,8 @@ test("a guide in a chart names its value; one outside the axis stands in words b
   };
   expect(await inside(/^f_?β|^f_?B/)).toBe(true);
   await show(app, "bipolar", { UBE: 0.3, WB: 1e-3 });
-  await expect(panel.getByText(/111 Hz/).first()).toBeVisible();
-  expect(await inside(/111 Hz/)).toBe(false);
+  await expect(panel.getByText(anySpace(/111 Hz/)).first()).toBeVisible();
+  expect(await inside(anySpace(/111 Hz/))).toBe(false);
 });
 
 test("the legend of a chart names its curves with a line in their colours", async ({
@@ -276,8 +277,8 @@ test("the legend of a chart names its curves with a line in their colours", asyn
   const panel = app.panel("Messung");
   await app.pick(/^Diagramm wählen/, "Kapazitäten über U");
   for (const [name, colour] of [
-    ["C's", "kind-tu-border"],
-    ["C'D", "kind-s-border"],
+    ["C′s", "kind-tu-border"],
+    ["C′D", "kind-s-border"],
   ] as const) {
     const label = panel.getByText(name, { exact: true });
     await expect(label.first()).toBeVisible();
