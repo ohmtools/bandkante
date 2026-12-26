@@ -29,7 +29,7 @@ title: Ergebnisse der automatischen Fehlersuche
 
 ## Behoben
 
-- [x] **Kurztitel**: #PR, Commit
+- [x] **Kurztitel**: #PR, Commit, Test
 
 ## Abgelehnt
 

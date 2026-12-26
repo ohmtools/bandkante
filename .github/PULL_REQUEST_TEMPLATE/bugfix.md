@@ -7,7 +7,8 @@ Funde und offene Punkte: #ISSUE
 - Auswirkung: was der Nutzer gemerkt hat
 - Ursache:
 - Fix: was sich ändert, Commit
-- Geprüft: Test, Skript oder Browser
+- Test: `datei`, Name; scheitert ohne den Fix (kein Test möglich: warum)
+- Geprüft: Browser, Größen und Sprachen, wenn die Änderung sichtbar ist
 
 ## Folgen für andere Repos
 
@@ -17,5 +18,6 @@ Keine
 
 ## Prüfungen
 
+- [ ] Jeder Fix hat einen Test oder einen Grund, warum keiner möglich ist
 - [ ] CI ist grün
 - Scheitert schon auf `main`: nichts
