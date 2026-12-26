@@ -93,7 +93,10 @@ function output(state: BipolarState, options: Options): Chart {
   const [least, most] = [Math.min(...heights), Math.max(...heights)];
   // The deep negative branch may leave the picture, or it would flatten everything else.
   const ends = !options.log &&
-    most > 0 && { from: Math.max(1.1 * least, -0.5 * most), to: 1.1 * most };
+    most > 0 && {
+      from: Math.max(Math.min(0, 1.1 * least), -0.5 * most),
+      to: 1.1 * most,
+    };
 
   const values = [
     read(state, "U_CE", "UCE", UCE),

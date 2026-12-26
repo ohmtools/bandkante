@@ -137,3 +137,7 @@ it("large currents below U_DS = 0 may leave the picture, or they would flatten t
   const { y } = chart("output");
   expectClose(y.from, (-1.5 / 1.1) * y.to!, 1e-9);
 });
+
+it("a family of curves that lies above 0 begins at 0, not above its smallest current", () => {
+  expect(chart("output", { UGS: -3, UBS: -3 }).y.from).toBe(0);
+});

@@ -124,3 +124,7 @@ describe("the line of the Early voltage", () => {
     expect(dashed({ NB: 1e18 })).toEqual([]);
   });
 });
+
+it("a family of output curves that lies above 0 begins at 0, not above its smallest current", () => {
+  expect(chart("output", { UBE: -5 }).y.from).toBe(0);
+});

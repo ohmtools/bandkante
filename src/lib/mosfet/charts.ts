@@ -92,7 +92,7 @@ function output(state: MosfetState, options: Options): Chart {
   const [least, most] = [Math.min(...heights), Math.max(...heights)];
   const ends = options.log
     ? { from: least }
-    : { from: Math.max(1.1 * least, -1.5 * most), to: 1.1 * most };
+    : { from: Math.max(Math.min(0, 1.1 * least), -1.5 * most), to: 1.1 * most };
   return {
     x: { ...voltageAxis(state, options, "U_DS"), from: -1, to: 5 },
     y: { ...currentAxis(state, options), ...(most > 0 && ends) },
