@@ -42,13 +42,7 @@ it.each(casesOf<Expected>("bipolar-profiles"))(
     const at = profile(x);
     for (const name of ["n", "p"] as const) {
       const there = (_: number, i: number) => expected[name][i] > 1e-3;
-      expectClose(
-        [...at[name]].filter(there),
-        expected[name].filter(there),
-        tolerance,
-        0,
-        name,
-      );
+      expectClose([...at[name]].filter(there), expected[name].filter(there), tolerance, 0, name);
     }
     for (const name of ["WL", "WFn", "WFp", "E"] as const) {
       const span = Math.max(...expected[name]) - Math.min(...expected[name]);
@@ -63,10 +57,7 @@ const TYPES = ["npn", "pnp"] as const;
 /** `count` steps through each region, from edge to edge */
 const placesIn = ({ regions }: BipolarState, count: number) =>
   regions.flatMap(({ from, to }) =>
-    Array.from(
-      { length: count + 1 },
-      (_, i) => from + ((to - from) * i) / count,
-    ),
+    Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count),
   );
 
 const VOLTAGES = [0, 0.65, 0.86].flatMap((UBE) =>
@@ -103,9 +94,7 @@ describe("n and p", () => {
         [regions[3], UjBC],
       ] as const) {
         const { n, p } = profile(
-          [0.01, 0.2, 0.5, 0.8, 0.99].map(
-            (share) => zone.from + share * (zone.to - zone.from),
-          ),
+          [0.01, 0.2, 0.5, 0.8, 0.99].map((share) => zone.from + share * (zone.to - zone.from)),
         );
         n.forEach((_, i) => {
           const ln = Math.log(n[i]) + Math.log(p[i]);
@@ -117,9 +106,7 @@ describe("n and p", () => {
         const near = [-2, -1, 0, 1, 2].map((i) => to * (1 + i * 1e-12));
         const { n, p, WL } = profile(near);
         for (const density of [n, p]) {
-          const steps = density
-            .slice(1)
-            .map((d, i) => Math.abs(d - density[i]));
+          const steps = density.slice(1).map((d, i) => Math.abs(d - density[i]));
           // The slopes on both sides explain the steps onto and off the edge.
           const most = 1.5 * (steps[0] + steps[3]) + 1e-4 * density[2] + 1e-3;
           expect(Math.max(...steps)).toBeLessThan(most);
@@ -200,9 +187,7 @@ describe("bands", () => {
     ]) {
       const state = solved(given);
       const { xOf } = placesOf(state);
-      const { WL } = state.profile(
-        Array.from({ length: 241 }, (_, i) => xOf(i / 240)),
-      );
+      const { WL } = state.profile(Array.from({ length: 241 }, (_, i) => xOf(i / 240)));
       const span = Math.max(...WL) - Math.min(...WL);
       for (let i = 1; i < WL.length; i++)
         expect(Math.abs(WL[i] - WL[i - 1])).toBeLessThan(0.1 * span);
@@ -222,8 +207,7 @@ describe("space charge and field", () => {
       const { regions, blocks, settings } = solved(given);
       const edges = regions.flatMap(({ from, to }) => [from, to]);
       const ends = blocks.flatMap(({ from, to }) => [from, to]);
-      for (const x of [edges, ends])
-        expect(x).toEqual([...x].sort((a, b) => a - b));
+      for (const x of [edges, ends]) expect(x).toEqual([...x].sort((a, b) => a - b));
       expect(edges[0]).toBe(0);
       const { WE, WB, WC } = settings;
       expect(edges.at(-1)).toBeCloseTo(WE + WB + WC, 12);
@@ -256,16 +240,8 @@ describe("space charge and field", () => {
       expectClose(right.fieldTo, collector.fieldFrom, 1e-9);
       const { q, eps0, epsr_Si } = constants;
       const perCm = (q * settings.NB) / (eps0 * epsr_Si);
-      expectClose(
-        Math.abs(left.fieldFrom),
-        perCm * (left.to - left.from),
-        1e-9,
-      );
-      expectClose(
-        Math.abs(right.fieldTo),
-        perCm * (right.to - right.from),
-        1e-9,
-      );
+      expectClose(Math.abs(left.fieldFrom), perCm * (left.to - left.from), 1e-9);
+      expectClose(Math.abs(right.fieldTo), perCm * (right.to - right.from), 1e-9);
     }
   });
 
@@ -291,4 +267,15 @@ describe("space charge and field", () => {
       expect(Math.max(...fields.map(Math.abs))).toBeLessThan(1e5);
     }
   });
+});
+
+it.each([
+  { NC: 3e17, WC: 1e-4, UBE: 0.9, UCE: -0.2 },
+  { NC: 3e17, WC: 1e-4, UBE: 0.9, UCE: -0.1 },
+  { NC: 1e18, WC: 2e-5, UBE: 0.3, UCE: -0.7 },
+])("the contact of a collector full of minorities keeps those it always has: %o", (given) => {
+  const { settings, values, profile } = solved({ ...given, T: 280 });
+  const { n, p } = profile([settings.WE + settings.WB + settings.WC]);
+  const decades = Math.log10(n[0] * p[0]) - 2 * Math.log10(values.ni!);
+  expect(Math.abs(decades)).toBeLessThan(1);
 });

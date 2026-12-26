@@ -8,7 +8,7 @@ import {
   marching,
   stepAfter,
 } from "~/lib/diffusion";
-import { effectiveLength, root } from "~/lib/physics";
+import { effectiveLength, placeIn, root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 import { LASTS } from "~/lib/time/glide";
 
@@ -411,8 +411,9 @@ export function begin(shown: JunctionState, glide: Glide<"junction">): Process<"
         );
         stored[0] = steady[0];
         const more = timesAlong(grids[side].places, stored, steady);
+        const { width } = point[side]!;
         return (delta: number) =>
-          atRest[side](delta) + (1 - fade) * more(delta / point[side]!.width);
+          atRest[side](delta) + (1 - fade) * more(placeIn(delta, width) / width);
       };
       const R = bulkResistance(junction, junction.settings.U);
       const gd = conductance(junction, point, junction.settings.U, R);

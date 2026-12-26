@@ -1,4 +1,4 @@
-import { excessAlong, exponentAt, type MaterialAt } from "~/lib/physics";
+import { excessAlong, exponentAt, type MaterialAt, placeIn } from "~/lib/physics";
 import type { ChargeBlock, Profile, Region } from "~/lib/profile";
 
 import { excessByLight, shareLight } from "./light";
@@ -56,17 +56,13 @@ export const lnAtZone = (
   { excess }: Neutral,
   material: MaterialAt,
   Uj: number,
-) =>
-  lnMinority +
-  exponentAt(material, Uj) +
-  Math.log(majority / (majority + excess));
+) => lnMinority + exponentAt(material, Uj) + Math.log(majority / (majority + excess));
 
 /** In the steady state: what diffuses from the zone to the contact, and what the light creates on the way */
 export function steadyMinorities(junction: Junction, point: Point): Minorities {
   const { lit, settings, material } = junction;
   const { from, to } = edgesOf(junction, point);
-  const stretches =
-    lit?.isStrongEnough && shareLight(lit, from, to, settings.Wp + settings.Wn);
+  const stretches = lit?.isStrongEnough && shareLight(lit, from, to, settings.Wp + settings.Wn);
 
   const along = (region: Doped, part: Neutral, side: "p" | "n") => {
     const { L, tau, lnMinority } = region;
@@ -74,34 +70,24 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
     // Over m₀ and as logarithms nothing is lost, however deep in reverse.
     const lnRise = lnAtZone(region, part, material, point.Uj) - lnMinority;
     return (from: number) => {
-      // A rounding behind the contact there would be less than none.
-      const delta = Math.min(from, width);
+      const delta = placeIn(from, width);
       const share = excessAlong(delta, 1, 0, width, L);
       const lnTimes =
-        lnRise > 700
-          ? Math.log(share) + lnRise
-          : Math.log(1 - share + share * Math.exp(lnRise));
+        lnRise > 700 ? Math.log(share) + lnRise : Math.log(1 - share + share * Math.exp(lnRise));
       const dark = lnMinority + Math.max(Math.min(0, lnRise), lnTimes);
-      const byLight = stretches
-        ? lit.g * excessByLight(stretches[side], delta, width, L, tau)
-        : 0;
+      const byLight = stretches ? lit.g * excessByLight(stretches[side], delta, width, L, tau) : 0;
       return byLight > 0 ? Math.log(Math.exp(dark) + byLight) : dark;
     };
   };
   return {
-    p:
-      junction.p && point.p ? along(junction.p, point.p, "p") : () => -Infinity,
+    p: junction.p && point.p ? along(junction.p, point.p, "p") : () => -Infinity,
     n: along(junction.n, point.n, "n"),
   };
 }
 
 const PARTS = ["n", "p", "WL", "WV", "WFn", "WFp", "E", "phi"] as const;
 
-export function profileOf(
-  junction: Junction,
-  point: Point,
-  minorities: Minorities,
-) {
+export function profileOf(junction: Junction, point: Point, minorities: Minorities) {
   const { material, p, n, settings } = junction;
   const { UT, Wg, NLT, NVT } = material;
   const { Uj, barrier, zone } = point;

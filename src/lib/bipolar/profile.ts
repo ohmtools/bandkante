@@ -1,9 +1,4 @@
-import {
-  excessAlong,
-  excessAtEdge,
-  exponentAt,
-  LEAST_BARRIER,
-} from "~/lib/physics";
+import { excessAlong, excessAtEdge, exponentAt, LEAST_BARRIER, placeIn } from "~/lib/physics";
 import type { ChargeBlock, Layered, Profile, Region } from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
@@ -13,31 +8,18 @@ import type { Part, Transistor } from "./transistor";
 const ln = (density: number) => Math.log(Math.max(density, Number.MIN_VALUE));
 
 /** Minorities at x between c1 at 0 and c2 at w: three parts that are never negative */
-const minoritiesAlong = (
-  x: number,
-  c1: number,
-  c2: number,
-  w: number,
-  { L, minorities }: Part,
-) =>
+const minoritiesAlong = (x: number, c1: number, c2: number, w: number, { L, minorities }: Part) =>
   excessAlong(x, c1, c2, w, L) +
-  (minorities * (Math.expm1(-x / L) * Math.expm1((x - w) / L))) /
-    (1 + Math.exp(-w / L));
+  (minorities * (Math.expm1(-x / L) * Math.expm1((x - w) / L))) / (1 + Math.exp(-w / L));
 
 /** −dc/dx of an excess that falls from `c1` at 0 to nothing at w */
 const slopeAlong = (x: number, c1: number, w: number, L: number) =>
-  (c1 * Math.exp(-x / L) * (1 + Math.exp((2 * (x - w)) / L))) /
-  (-L * Math.expm1((-2 * w) / L));
+  (c1 * Math.exp(-x / L) * (1 + Math.exp((2 * (x - w)) / L))) / (-L * Math.expm1((-2 * w) / L));
 
 /** What the voltage does over a stretch `d` in constant space charge, from where the field is `field` */
-const parabola = (field: number, perCm: number, d: number) =>
-  (field + (perCm * d) / 2) * d;
+const parabola = (field: number, perCm: number, d: number) => (field + (perCm * d) / 2) * d;
 
-export function layersOf(
-  transistor: Transistor,
-  point: OperatingPoint,
-  isPnp: boolean,
-): Layered {
+export function layersOf(transistor: Transistor, point: OperatingPoint, isPnp: boolean): Layered {
   const { material, emitter, base, collector, UDBC, R } = transistor;
   const { q, eps, UT, Wg, NLT, NVT } = material;
   const { zoneBE, zoneBC, drop, wE, wB, wC, UjBE, UjBC } = point;
@@ -80,20 +62,8 @@ export function layersOf(
       ohmicE + zoneBE.Ea,
       ohmicE + zoneBE.Ea + steepnessE * (junctionBE - x1),
     ),
-    block(
-      junctionBE,
-      x2,
-      -q * base.N,
-      ohmicB + steepnessB * (x2 - junctionBE),
-      ohmicB,
-    ),
-    block(
-      x3,
-      junctionBC,
-      -q * base.N,
-      ohmicB,
-      ohmicB - steepnessB * (junctionBC - x3),
-    ),
+    block(junctionBE, x2, -q * base.N, ohmicB + steepnessB * (x2 - junctionBE), ohmicB),
+    block(x3, junctionBC, -q * base.N, ohmicB, ohmicB - steepnessB * (junctionBC - x3)),
     block(
       junctionBC,
       x4,
@@ -122,8 +92,7 @@ export function layersOf(
     const lnNVT = Math.log(NVT);
     const start = UT * (lnNLT - Math.log(emitter.majorities));
 
-    const lnProduct = (Uj: number) =>
-      2 * material.lnNi + exponentAt(material, Uj);
+    const lnProduct = (Uj: number) => 2 * material.lnNi + exponentAt(material, Uj);
     /** From n·p = n_i²·e^(U_j/U_T): in reverse the sum with the excess would be 0. */
     const atEdge = ({ majorities }: Part, excess: number, Uj: number) =>
       Math.exp(lnProduct(Uj) - Math.log(majorities + excess));
@@ -172,7 +141,7 @@ export function layersOf(
         b = VBE;
       } else if (x >= x4) {
         const d = x - x4;
-        const c = minoritiesAlong(d, pC, collector.minorities, wC, collector);
+        const c = minoritiesAlong(placeIn(d, wC), pC, collector.minorities, wC, collector);
         const more = collector.majorities + c - collector.minorities;
         lnP = ln(c);
         lnN = Math.log(more);
@@ -180,12 +149,7 @@ export function layersOf(
         const slope = slopeAlong(d, point.excessInCollector, wC, collector.L);
         field = (perLog * slope) / more;
       } else {
-        const {
-          V,
-          lnP: lnPAtBase,
-          lnN: lnNOutside,
-          above,
-        } = x < x2 ? atBE : atBC;
+        const { V, lnP: lnPAtBase, lnN: lnNOutside, above } = x < x2 ? atBE : atBC;
         /** From the energy in the base down to that outside, 0 to V */
         let depth: number;
         if (x < junctionBE) {
