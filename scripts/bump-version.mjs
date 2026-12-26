@@ -75,10 +75,29 @@ function setStaged(version, index) {
   );
 }
 
+/** A revert takes the version back, too, and the one it takes back may be released. */
+function highestGiven(base, old) {
+  const changes = git(["log", "-p", "-100", "--format=", base, "--", FILE]);
+  const given = changes.matchAll(/^[+-] +"version": "(\d+\.\d+\.\d+)"/gm);
+  return [old, ...[...given].map(([, version]) => version)]
+    .map((version) => version.split(".").map(Number))
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
+    .at(-1);
+}
+
 if (process.env.SKIP_VERSION_BUMP) process.exit(0);
 
+const args = gitCommitArgs();
+const isAmended = args.includes("--amend");
+// git refuses such a commit only after the hook.
+const isRefused =
+  !isAmended &&
+  !args.includes("--allow-empty") &&
+  tryGit(["diff", "--cached", "--quiet"]) !== null;
+if (isRefused) process.exit(0);
+
 // Compared with HEAD, every amend would raise the version again.
-const base = gitCommitArgs().includes("--amend") ? "HEAD~1" : "HEAD";
+const base = isAmended ? "HEAD~1" : "HEAD";
 const before = tryGit(["show", `${base}:${FILE}`]);
 const isFirstCommit = before === null;
 if (isFirstCommit) process.exit(0);
@@ -87,14 +106,14 @@ const old = versionOf(before);
 const staged = versionOf(git(["show", `:${FILE}`]));
 let target = staged;
 if (staged === old) {
-  const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(old ?? "");
-  if (!parts) {
+  if (!/^\d+\.\d+\.\d+$/.test(old ?? "")) {
     console.warn(
       `bump-version: "${old}" is not major.minor.patch, left alone.`,
     );
     process.exit(0);
   }
-  target = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
+  const [major, minor, patch] = highestGiven(base, old);
+  target = `${major}.${minor}.${patch + 1}`;
 }
 
 if (target !== staged) {
