@@ -933,11 +933,7 @@
         ],
         "zero": { "x": null, "y": null },
         "guides": [
-          {
-            "text": "U_DSsat",
-            "line": [85.6, 22, 85.6, 152],
-            "at": [89.6, 32]
-          },
+          { "text": "U_DSsat", "line": [85.6, 22, 85.6, 152], "at": [44, 32] },
           {
             "text": "U_th",
             "line": [106.4, 22, 106.4, 152],
@@ -946,7 +942,7 @@
           {
             "text": "U_DSsat",
             "line": [249.9, 22, 249.9, 152],
-            "at": [245.9, 80],
+            "at": [245.9, 64],
             "end": true
           }
         ],
@@ -961,7 +957,7 @@
         ]
       },
       "tolerance": 0.2,
-      "corrected": "the text of a guide stands where no curve runs through it"
+      "corrected": "the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "guides outside",
@@ -1034,7 +1030,7 @@
           {
             "text": "f_B = 111 Hz",
             "line": [85.6, 22, 85.6, 152],
-            "at": [44, 110]
+            "at": [89.6, 110]
           },
           {
             "text": "f_T = 38,4 Hz",
@@ -1060,7 +1056,7 @@
         ]
       },
       "tolerance": 0.2,
-      "corrected": "the text of a guide stands where no curve runs through it"
+      "corrected": "the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "guide across",

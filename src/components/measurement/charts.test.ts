@@ -188,7 +188,7 @@ describe("the text of a guide", () => {
     ["bipolar", { UBE: 0.75, WB: 0.2e-4 }, "output"],
   ];
   it.each(STATES)(
-    "lies neither on a curve nor on the operating point: %s, %o, %s",
+    "lies neither on a curve nor on the operating point, nor on the line of another: %s, %o, %s",
     (simulation, given, key) => {
       const drawn = chart(stateOf(simulation, given), key, false);
       expect(drawn.guides.length).toBeGreaterThan(0);
@@ -196,7 +196,7 @@ describe("the text of a guide", () => {
         const layout = layoutOf(drawn, { ...SIZE, width });
         for (const { text, at, end } of layout.guides) {
           const [left, right] = [end ? -1 : 0, end ? 0 : 1].map(
-            (by) => at[0] + 6.6 * text.length * by,
+            (by) => at[0] + 6.6 * withoutSubscripts(text).length * by,
           );
           const [top, bottom] = [at[1] - 9, at[1] + 3];
           const isOn = (x: number, y: number, room = 0) =>
@@ -209,6 +209,9 @@ describe("the text of a guide", () => {
           expect(right, where).toBeLessThanOrEqual(width);
           if (layout.point)
             expect(isOn(layout.point.x, layout.point.y, 6), where).toBe(false);
+          for (const other of layout.guides)
+            if (other.isUpright && other.text !== text && width >= 300)
+              expect(isOn(other.line[0], at[1]), where).toBe(false);
           for (const curve of drawn.curves) {
             const { x, y } = layout.wayOf(curve);
             for (let i = 1; i < x.length; i++)

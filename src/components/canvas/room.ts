@@ -43,16 +43,20 @@ export function createRoom() {
     );
   return {
     take: (box: Box) => void taken.push(box),
-    /** Takes the first wished place that is free, best without a line in it; `undefined` without room */
+    /** Takes the wished place that is free and has the fewest lines in it, of equal ones the first; `undefined` without room */
     first<W extends Wish>(
       wishes: readonly W[],
       lines: readonly Way[] = [],
     ): W | undefined {
-      const free = wishes.filter(({ box }) => isFree(box));
-      const best =
-        free.find(
-          ({ box, clear = box }) => !lines.some((line) => passes(line, clear)),
-        ) ?? free[0];
+      let best: W | undefined;
+      let fewest = Infinity;
+      for (const wish of wishes) {
+        const { box, clear = box } = wish;
+        if (!isFree(box)) continue;
+        const crossing = lines.filter((line) => passes(line, clear)).length;
+        if (crossing < fewest) [best, fewest] = [wish, crossing];
+        if (crossing === 0) break;
+      }
       if (best) taken.push(best.box);
       return best;
     },

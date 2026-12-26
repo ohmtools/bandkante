@@ -888,7 +888,7 @@
           {
             "text": "1/(2πτ) = 18,4 kHz",
             "line": [134, 22, 134, 152],
-            "at": [44, 142]
+            "at": [138, 30]
           }
         ],
         "below": [],
@@ -896,7 +896,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it"
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "junction, iv, logarithmic, U 0.45",
@@ -1232,7 +1232,7 @@
           {
             "text": "1/(2πτ) = 18,4 kHz",
             "line": [134, 22, 134, 152],
-            "at": [44, 142]
+            "at": [138, 30]
           }
         ],
         "below": [],
@@ -1240,7 +1240,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "junction, iv, logarithmic, U -5",
@@ -1575,7 +1575,7 @@
           {
             "text": "1/(2πτ) = 18,5 kHz",
             "line": [134, 22, 134, 152],
-            "at": [44, 142]
+            "at": [138, 30]
           }
         ],
         "below": [],
@@ -1583,7 +1583,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it"
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "junction, iv, logarithmic, material GaAs, U 0.9",
@@ -1912,7 +1912,7 @@
           {
             "text": "1/(2πτ) = 17,6 kHz",
             "line": [133.4, 22, 133.4, 152],
-            "at": [44, 142]
+            "at": [137.4, 30]
           }
         ],
         "below": [],
@@ -1920,7 +1920,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "bipolar, output, logarithmic, initial",
@@ -2440,20 +2440,20 @@
           {
             "text": "f_β = 1,52 MHz",
             "line": [131.7, 22, 131.7, 152],
-            "at": [135.7, 126]
+            "at": [44, 126]
           },
           {
             "text": "f_T = 170 MHz",
             "line": [188.1, 22, 188.1, 152],
-            "at": [184.1, 142],
-            "end": true
+            "at": [192.1, 62]
           }
         ],
         "below": [],
         "legend": [],
         "point": null
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "bipolar, output, logarithmic, type pnp, UCE 1",
@@ -2903,20 +2903,21 @@
           {
             "text": "f_β = 1,82 MHz",
             "line": [133.8, 22, 133.8, 152],
-            "at": [137.8, 126]
+            "at": [129.8, 126],
+            "end": true
           },
           {
             "text": "f_T = 77,3 MHz",
             "line": [178.7, 22, 178.7, 152],
-            "at": [174.7, 142],
-            "end": true
+            "at": [182.7, 142]
           }
         ],
         "below": [],
         "legend": [],
         "point": null
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "The text of a guide gives way to the lines of the guides, too."
     },
     {
       "name": "bipolar, output, logarithmic, UBE 0.3, WB 0.001",

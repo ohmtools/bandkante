@@ -2,6 +2,7 @@ import type { Way } from "~/components/canvas/lines";
 import { type Box, createRoom } from "~/components/canvas/room";
 import type { Chart, Curve, Guide, Line } from "~/lib/chart";
 import { clamp } from "~/lib/clamp";
+import { withoutSubscripts } from "~/lib/subscripts";
 
 import { isInside, type Scale, scaleOf } from "./scale";
 
@@ -61,6 +62,7 @@ export interface Layout {
 const MARGIN = { left: 44, top: 22, right: 8, bottom: 38 };
 /** Width of a character of the mono font with 11 px */
 const CHARACTER = 6.6;
+const widthOf = (text: string) => CHARACTER * withoutSubscripts(text).length;
 const GAP = 4;
 const LINE = 16;
 /** From this share of the width on, a text beside a line has more room at its left. */
@@ -215,8 +217,22 @@ function placedGuides(
       top: point.y - POINT,
       bottom: point.y + POINT,
     });
+  const lineOf = ({ axis, at }: Guide): PlacedGuide["line"] => {
+    const place = placeOf[axis](at);
+    return axis === "x"
+      ? [place, area.top, place, area.bottom]
+      : [area.left, place, area.right, place];
+  };
+  // A curve in the letters is as bad as two of the straight lines.
+  const crossing = [
+    ...lines,
+    ...lines,
+    ...guides
+      .map(lineOf)
+      .map(([x1, y1, x2, y2]): Way => ({ x: [x1, x2], y: [y1, y2] })),
+  ];
   const placed = (text: string, wishes: readonly Beside[]) => {
-    const wide = CHARACTER * text.length;
+    const wide = widthOf(text);
     const boxOf = ({ at: [x, y], end }: Beside): Box => ({
       left: end ? x - wide : x,
       right: end ? x : x + wide,
@@ -228,7 +244,7 @@ function placedGuides(
       const clear = { ...box, top: box.top - EDGE, bottom: box.bottom + EDGE };
       return { ...wish, box, clear };
     });
-    const { at, end } = room.first(all, lines) ?? all[0];
+    const { at, end } = room.first(all, crossing) ?? all[0];
     return { at, ...(end && { end }) };
   };
 
@@ -239,10 +255,10 @@ function placedGuides(
       return {
         text,
         isUpright: false,
-        line: [area.left, at, area.right, at],
+        line: lineOf(guide),
         ...placed(text, [{ at: [area.left + GAP, at - GAP] }]),
       };
-    const wide = CHARACTER * text.length + GAP;
+    const wide = widthOf(text) + GAP;
     const besideAt = (y: number) => {
       const left: Beside = { at: [at - GAP, y], end: true };
       const right: Beside = { at: [at + GAP, y] };
@@ -268,7 +284,7 @@ function placedGuides(
     return {
       text,
       isUpright: true,
-      line: [at, area.top, at, area.bottom],
+      line: lineOf(guide),
       ...placed(text, heights.flatMap(besideAt)),
     };
   });
