@@ -123,9 +123,14 @@
           "de": "Dichte über T. T = 300 K, n = 0 cm⁻³, n_i = 0 cm⁻³",
           "en": "Density over T. T = 300 K, n = 0 cm⁻³, n_i = 0 cm⁻³"
         },
-        "point": [3.3333, 0]
+        "point": [3.3333, 0],
+        "note": {
+          "de": "Ein Isolator hat keine freien Ladungsträger.",
+          "en": "An insulator has no free charge carriers."
+        }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "An empty chart says why it is empty."
     },
     {
       "name": "sigmaT, the initial state",
@@ -212,9 +217,14 @@
           "de": "Leitfähigkeit über T. σ = 0 S/cm",
           "en": "Conductivity over T. σ = 0 S/cm"
         },
-        "point": [3.3333, 0]
+        "point": [3.3333, 0],
+        "note": {
+          "de": "Ein Isolator hat keine freien Ladungsträger.",
+          "en": "An insulator has no free charge carriers."
+        }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "An empty chart says why it is empty."
     },
     {
       "name": "drift, the initial state",
@@ -292,9 +302,14 @@
           "de": "Driftgeschwindigkeit über Feld. E = 167 V/cm, v_n = 0 cm/s",
           "en": "Drift velocity over field. E = 167 V/cm, v_n = 0 cm/s"
         },
-        "point": [166.67, 1000]
+        "point": [166.67, 1000],
+        "note": {
+          "de": "Ein Isolator hat keine freien Ladungsträger.",
+          "en": "An insulator has no free charge carriers."
+        }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "An empty chart says why it is empty."
     },
     {
       "name": "mobility, the initial state",
@@ -376,10 +391,14 @@
           "de": "Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μ_n = 0, μ_p = 0 cm²/(V·s)",
           "en": "Mobility over doping. N = 10¹⁶ cm⁻³, μ_n = 0, μ_p = 0 cm²/(V·s)"
         },
-        "note": { "de": "bei 300 K", "en": "at 300 K" },
+        "note": {
+          "de": "Ein Isolator hat keine freien Ladungsträger.",
+          "en": "An insulator has no free charge carriers."
+        },
         "point": [1e16, 1]
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "An empty chart says why it is empty."
     },
     {
       "name": "gaps, Si",

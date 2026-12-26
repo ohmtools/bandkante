@@ -256,10 +256,18 @@ const gaps: ChartOf = ({ settings, constants }, { language }) => {
   };
 };
 
+/** Without a word an empty chart would look broken. */
+const saysIfEmpty =
+  (chartOf: ChartOf): ChartOf =>
+  (state, options) => ({
+    ...chartOf(state, options),
+    ...(isEmpty(state) && { note: say(options.language, "noCarriers") }),
+  });
+
 export const charts = {
-  densityT,
-  sigmaT,
-  drift,
-  mobility: mobilityOverDoping,
+  densityT: saysIfEmpty(densityT),
+  sigmaT: saysIfEmpty(sigmaT),
+  drift: saysIfEmpty(drift),
+  mobility: saysIfEmpty(mobilityOverDoping),
   gaps,
 };

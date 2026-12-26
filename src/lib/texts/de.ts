@@ -134,6 +134,7 @@ export const de = {
   comparedTo: "{{ value }} im Vergleich zu U/I = {{ ratio }}",
   noGainAvalanche: "Keine Stromverstärkung: Die Lawine kehrt I_B um.",
   noGain: "Hier gibt es keine Stromverstärkung.",
+  noCarriers: "Ein Isolator hat keine freien Ladungsträger.",
   "axis.voltage": "Spannung",
   "axis.currentDensity": "Stromdichte",
   "axis.collectorCurrent": "Kollektorstromdichte",

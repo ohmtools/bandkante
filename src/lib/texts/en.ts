@@ -134,6 +134,7 @@ export const en: Record<keyof typeof de, string> = {
   comparedTo: "{{ value }} compared with U/I = {{ ratio }}",
   noGainAvalanche: "No current gain: the avalanche reverses I_B.",
   noGain: "There is no current gain here.",
+  noCarriers: "An insulator has no free charge carriers.",
   "axis.voltage": "Voltage",
   "axis.currentDensity": "Current density",
   "axis.collectorCurrent": "Collector current density",
