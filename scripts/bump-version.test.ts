@@ -75,3 +75,46 @@ test("a commit refused for want of changes leaves no new version behind", () => 
   expect(git("commit", "--allow-empty", "-m", "empty").isDone).toBe(true);
   expect(inCommit()).toBe("1.2.4");
 });
+
+/** Merges with a conflict in the version, which is settled with the one of `side` */
+function merge(branch: string, side = "--ours") {
+  expect(git("merge", branch).isDone, "both raised it").toBe(false);
+  git("checkout", side, "package.json");
+  git("add", ".");
+  expect(git("commit", "-m", "merge").isDone).toBe(true);
+}
+/** A commit of a file of its own, so that only the version is in conflict */
+function add(file: string) {
+  fs.writeFileSync(path.join(folder, file), file);
+  git("add", file);
+  git("commit", "-m", file);
+}
+
+test.each(["--ours", "--theirs"])(
+  "a merge settled with %s gets a version that neither side had",
+  (side) => {
+    git("branch", "other");
+    add("a");
+    git("switch", "other");
+    for (const file of ["b", "c", "d"]) add(file);
+    expect(inCommit()).toBe("1.2.6");
+    git("switch", "-");
+    merge("other", side);
+    expect(inCommit()).toBe("1.2.7");
+  },
+);
+
+test("a merge counts the version that a merge before it has given", () => {
+  for (const branch of ["first", "second", "third"]) git("branch", branch);
+  git("switch", "first");
+  add("a");
+  add("b");
+  git("switch", "second");
+  add("c");
+  merge("first");
+  expect(inCommit()).toBe("1.2.6");
+  git("switch", "third");
+  add("d");
+  merge("second");
+  expect(inCommit()).toBe("1.2.7");
+});
