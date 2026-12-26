@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="scripts/og/banner-dark.png">
-  <img src="scripts/og/banner-light.png" alt="Bandkante: interactive semiconductor simulations, from the crystal to the MOSFET">
+  <source media="(prefers-color-scheme: dark)" srcset="scripts/og/banner-dark.en.png">
+  <img src="scripts/og/banner-light.en.png" alt="Bandkante: interactive semiconductor simulations, from the crystal to the MOSFET">
 </picture>
 
 Deutsche Fassung: [README.md](README.md)

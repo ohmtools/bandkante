@@ -57,7 +57,7 @@ function glyph(t, x, y, size) {
   return `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}"/>`;
 }
 
-function pnJunctionBands(t, box) {
+function pnJunctionBands(t, box, depletionZone) {
   const right = box.x + box.w - 52;
   const bottom = box.y + box.h - 36;
   const bendingPerGap = 0.7;
@@ -122,10 +122,12 @@ function pnJunctionBands(t, box) {
   const region = (x, value) =>
     `<text x="${x}" y="${box.y + box.h - 6}" font-size="22" font-weight="500" fill="${t.text}" text-anchor="middle">${value}</text>`;
   out.push(region(box.x + p / 2, "p"));
-  out.push(region((xl + xr) / 2, "RLZ"));
+  out.push(region((xl + xr) / 2, depletionZone));
   out.push(region(xr + n / 2, "n"));
   return out.join("\n  ");
 }
+
+const depletionZone = { de: "RLZ", en: "depletion zone" };
 
 const layouts = {
   card: {
@@ -140,7 +142,13 @@ const layouts = {
   },
 };
 
-function card({ size: [width, height], theme, layout, lines }) {
+function card({
+  size: [width, height],
+  theme,
+  layout,
+  lines,
+  language = "de",
+}) {
   const t = themes[theme];
   const l = layouts[layout];
   const banner = layout === "banner";
@@ -167,24 +175,50 @@ function card({ size: [width, height], theme, layout, lines }) {
   ${glyph(t, ...l.glyph)}
   <text x="${l.name[0]}" y="${l.name[1]}" font-size="${l.name[2]}" font-weight="600" fill="${t.text}">Bandkante</text>
   ${text}
-  ${pnJunctionBands(t, l.art)}
+  ${pnJunctionBands(t, l.art, depletionZone[language])}
 </svg>
 `;
 }
 
-const bannerLines = [
-  [222, 34, 600, "text", "Halbleiter interaktiv simuliert,"],
-  [266, 34, 600, "text", "vom Kristall bis zum MOSFET"],
-  [
-    328,
-    22,
-    500,
-    "muted",
-    "Läuft im Browser, auch offline, auf Deutsch und Englisch",
+const bannerLines = {
+  de: [
+    [222, 34, 600, "text", "Halbleiter interaktiv simuliert,"],
+    [266, 34, 600, "text", "vom Kristall bis zum MOSFET"],
+    [
+      328,
+      22,
+      500,
+      "muted",
+      "Läuft im Browser, auch offline, auf Deutsch und Englisch",
+    ],
   ],
-];
-const atDoubleSize = (svg) =>
-  svg.replace('width="1280" height="400"', 'width="2560" height="800"');
+  en: [
+    [222, 34, 600, "text", "Interactive semiconductors,"],
+    [266, 34, 600, "text", "from the crystal to the MOSFET"],
+    [
+      328,
+      22,
+      500,
+      "muted",
+      "Runs in the browser, also offline, in German and English",
+    ],
+  ],
+};
+
+/** Drawn at twice its size */
+function banner(theme, language) {
+  const svg = card({
+    size: [1280, 400],
+    theme,
+    layout: "banner",
+    lines: bannerLines[language],
+    language,
+  });
+  return [
+    svg.replace('width="1280" height="400"', 'width="2560" height="800"'),
+    "2560x800",
+  ];
+}
 
 const cards = {
   "social-preview": [
@@ -201,28 +235,10 @@ const cards = {
     }),
     "1280x640",
   ],
-  "banner-dark": [
-    atDoubleSize(
-      card({
-        size: [1280, 400],
-        theme: "dark",
-        layout: "banner",
-        lines: bannerLines,
-      }),
-    ),
-    "2560x800",
-  ],
-  "banner-light": [
-    atDoubleSize(
-      card({
-        size: [1280, 400],
-        theme: "light",
-        layout: "banner",
-        lines: bannerLines,
-      }),
-    ),
-    "2560x800",
-  ],
+  "banner-dark": banner("dark", "de"),
+  "banner-light": banner("light", "de"),
+  "banner-dark.en": banner("dark", "en"),
+  "banner-light.en": banner("light", "en"),
 };
 
 for (const [name, [svg, size]] of Object.entries(cards)) {
