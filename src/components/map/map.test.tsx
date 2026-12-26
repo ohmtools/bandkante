@@ -30,3 +30,17 @@ test("the value of the x axis stands over the point and never beside the map, ho
   }
   expect(centred).toBeGreaterThanOrEqual(3);
 });
+
+test("the value of the x axis covers neither a name of the map nor the point at its upper edge", async () => {
+  const app = renderInApp("#sim=junction&NA=1e19", () => (
+    <EffectsMap pair={["ND", "NA"]} />
+  ));
+  const point = page.getByRole("slider");
+  await expect.element(point).toBeVisible();
+  const map = point.element().parentElement!;
+  const rectOf = (element: Element) => element.getBoundingClientRect();
+  const lowest = rectOf(point.element().previousElementSibling!).bottom;
+  expect(app.settings()).toHaveProperty("NA", 1e19);
+  expect(lowest).toBeLessThanOrEqual(rectOf(point.element()).top + 0.5);
+  expect(lowest).toBeLessThanOrEqual(rectOf(map).top);
+});
