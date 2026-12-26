@@ -276,6 +276,9 @@ export interface Explanation extends Pick<Formula, "tex" | "pages" | "how"> {
   legend: LegendRow[];
 }
 
+/** There a negative number needs brackets, also where a line ends in between. */
+const BEHIND_SIGN = /(?:[-+/]|\\cdot)[\s\\&]*(?:quad )?$/;
+
 export function explain(
   key: FormulaKey,
   quantity: Quantity,
@@ -326,7 +329,11 @@ export function explain(
     pages: formula.pages,
     how: formula.how,
     digits,
-    filled: filled.replace(/<(\w+)>/g, (_, name: string) => inFormula(name)),
+    filled: filled.replace(/<(\w+)>/g, (_, name: string, at: number) => {
+      const isBehindSign = BEHIND_SIGN.test(filled.slice(0, at));
+      const number = inFormula(name);
+      return isBehindSign && numbers.of(name) < 0 ? `(${number})` : number;
+    }),
     result: withUnit(numbers.result, quantity),
     legend: formula.legend.map(row),
   };

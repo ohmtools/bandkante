@@ -344,3 +344,10 @@ it("the built-in voltage of a metal contact is what its formula gives with a low
   expect(key).toBe("UDsMin");
   expectClose(evaluate(filled), shownValue(state, "UD"), 0.02);
 });
+
+it("a negative barrier of a metal contact has brackets behind the minus", () => {
+  const state = stateOf("junction", { metal: true }, { PhiB_Si: -0.1 });
+  const { filled } = explanationOf(state, "j")!;
+  expect(filled).not.toMatch(/-\s*-/);
+  expect(filled).not.toContain("((");
+});
