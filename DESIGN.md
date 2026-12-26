@@ -16,9 +16,9 @@ here stands only what this app decides for itself.
 - **The same places at every size**: time at the top, the device's setup above
   or left of it, voltages at the bottom, on the wires. Turning the screen moves
   things; what is open stays open, and the focus stays where it was.
-- **Nothing scrolls but sidebars, lists and long texts.** Where there is too
-  little room, dimensions go first, then badges, then the lens; the voltages
-  stay.
+- **Nothing scrolls but sidebars, lists, long texts and, in a low window, the
+  bench.** Device and lens share the height that is left, but keep a least one;
+  every row stays, and the voltages stay in sight.
 - **A name is whole or not there**, never "Emi…".
 
 ## Colours
