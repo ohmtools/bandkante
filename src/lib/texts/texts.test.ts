@@ -158,6 +158,15 @@ describe("the effects", () => {
     expect(bipolar.earlyStrong.text.en).not.toMatch(/is strong|small/);
   });
 
+  it("call a collector lightly doped and its gain small only where it is so", () => {
+    const { values, state } = shownAt("bipolar", { NC: 1e18, UBE: 0, UCE: -0.7 });
+    expect(state.case).toBe("inverse");
+    expect(-values.jE / values.jB).toBeGreaterThan(100);
+    const { de, en } = EFFECTS.bipolar.inverse.text;
+    expect(de).toMatch(/Beim typischen Profil .*B klein/);
+    expect(en).toMatch(/With the typical profile .*B is small/);
+  });
+
   it("say what the substrate does with either sign", () => {
     const [negative, without, positive] = [-1, 0, 0.3].map((UBS) =>
       shownAt("mosfet", { UBS }),

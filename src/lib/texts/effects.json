@@ -755,8 +755,8 @@
         "en": "Reverse active"
       },
       "text": {
-        "de": "Emitter und Kollektor tauschen die Rollen; der schwach dotierte Kollektor ist ein schlechter Emitter, B ist klein.",
-        "en": "Emitter and collector swap roles; the lightly doped collector is a poor emitter, B is small."
+        "de": "Emitter und Kollektor tauschen die Rollen. Beim typischen Profil ist der schwach dotierte Kollektor ein schlechter Emitter und B klein.",
+        "en": "Emitter and collector swap roles. With the typical profile the lightly doped collector is a poor emitter and B is small."
       }
     },
     "earlyStrong": {
