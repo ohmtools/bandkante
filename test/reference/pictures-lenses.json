@@ -5699,7 +5699,7 @@
         ],
         "areas": [
           { "box": [0, 52.8, 900, 190.8], "colour": "kind-ue-border 35 %" },
-          { "box": [245.4, 187.4, 340.1, 290], "colour": "kind-s-border 40 %" },
+          { "box": [245.4, 183.9, 340.1, 290], "colour": "kind-s-border 40 %" },
           { "box": [0, 232, 329.2, 290], "colour": "kind-pr-border 40 %" },
           { "box": [433.8, 232, 900, 290], "colour": "kind-tu-border 40 %" },
           { "box": [4, 4, 225, 18], "colour": "card 80 %" },
@@ -5707,7 +5707,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the band of the recombination leaves the base as wide as it is at the lower edge; before half as wide"
     },
     {
       "name": "bipolar, Currents, type pnp",
@@ -5784,7 +5784,7 @@
         ],
         "areas": [
           { "box": [0, 52.8, 900, 190.8], "colour": "kind-pr-border 35 %" },
-          { "box": [245.4, 187.3, 340.1, 290], "colour": "kind-s-border 40 %" },
+          { "box": [245.4, 183.9, 340.1, 290], "colour": "kind-s-border 40 %" },
           { "box": [0, 232, 329.2, 290], "colour": "kind-ue-border 40 %" },
           { "box": [433.8, 232, 900, 290], "colour": "kind-tu-border 40 %" },
           { "box": [4, 4, 225, 18], "colour": "card 80 %" },
@@ -5792,7 +5792,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the band of the recombination leaves the base as wide as it is at the lower edge; before half as wide"
     },
     {
       "name": "bipolar, Currents, UBE 0, UCE -0.65",
@@ -5869,7 +5869,7 @@
         ],
         "areas": [
           { "box": [900, 98.4, 1800, 145.2], "colour": "kind-ue-border 35 %" },
-          { "box": [1368.5, 143.7, 1451, 290], "colour": "kind-s-border 40 %" },
+          { "box": [1368.5, 142.2, 1451, 290], "colour": "kind-s-border 40 %" },
           { "box": [900, 232, 1444, 290], "colour": "kind-pr-border 40 %" },
           { "box": [1536.5, 232, 1800, 290], "colour": "kind-tu-border 40 %" },
           { "box": [4, 4, 225, 18], "colour": "card 80 %" },
@@ -5877,7 +5877,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the band of the recombination leaves the base as wide as it is at the lower edge; before half as wide"
     },
     {
       "name": "bipolar, Currents, UBE 0, UCE 5",
@@ -5954,7 +5954,7 @@
         ],
         "areas": [
           { "box": [0, 118.8, 900, 124.8], "colour": "kind-ue-border 35 %" },
-          { "box": [269.5, 123.3, 350, 290], "colour": "kind-s-border 40 %" },
+          { "box": [269.5, 121.8, 350, 290], "colour": "kind-s-border 40 %" },
           { "box": [0, 232, 343, 290], "colour": "kind-pr-border 40 %" },
           { "box": [433.6, 232, 900, 290], "colour": "kind-tu-border 40 %" },
           { "box": [4, 4, 225, 18], "colour": "card 80 %" },
@@ -5962,7 +5962,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the band of the recombination leaves the base as wide as it is at the lower edge; before half as wide"
     },
     {
       "name": "mosfet, Across, initial",

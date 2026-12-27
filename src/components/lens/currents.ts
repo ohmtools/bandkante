@@ -52,39 +52,56 @@ export function drawCurrents(paper: Paper, view: View<BipolarState>) {
     context.translate(W, 0);
     context.scale(-1, 1);
   }
+  /** From a side to the lower edge, the upper end to the outer place: the other way round it would cross itself. */
+  const turned = (
+    colour: Token,
+    from: { x: number; handle: number; upper: number; lower: number },
+    to: { outer: number; inner: number },
+  ) =>
+    band(colour, 0.4, () => {
+      const { x, handle, upper, lower } = from;
+      const { outer, inner } = to;
+      const above = (y: number) => H - 0.8 * (H - y);
+      context.moveTo(x, upper);
+      context.bezierCurveTo(handle, upper, outer, above(upper), outer, H);
+      context.lineTo(inner, H);
+      context.bezierCurveTo(inner, above(lower), handle, lower, x, lower);
+    });
   // ① and ③ as far as the base, from there on ① alone
   band(major, 0.35, () => {
-    const top = M - t1 / 2;
     context.moveTo(0, M - half);
-    context.lineTo(b0, M - half);
-    context.bezierCurveTo(middle, M - half, middle, top, b1, top);
-    context.lineTo(W, top);
-    context.lineTo(W, M + t1 / 2);
-    context.lineTo(b0, M + t1 / 2);
+    context.lineTo(W, M - half);
+    context.lineTo(W, M - half + t1);
+    context.lineTo(b0, M - half + t1);
     context.lineTo(b0, M + half);
     context.lineTo(0, M + half);
   });
-  band("kind-s-border", 0.4, () => {
-    const y = M + t1 / 2;
-    context.moveTo(b0, y);
-    context.bezierCurveTo(middle, y, left, 0.75 * H, left, H);
-    context.lineTo(right, H);
-    context.bezierCurveTo(right, 0.75 * H, middle + t3, y + t3, b0, M + half);
-  });
-  band(minor, 0.4, () => {
-    const x = left - 4;
-    context.moveTo(x - t2, H);
-    context.bezierCurveTo(x - t2, 0.82 * H, 0.6 * b0, low, 0, low);
-    context.lineTo(0, low + t2);
-    context.bezierCurveTo(0.6 * b0, low + t2, x, 0.86 * H, x, H);
-  });
-  band("kind-tu-border", 0.4, () => {
-    const x = b1 + 6;
-    context.moveTo(x, H);
-    context.bezierCurveTo(x, 0.85 * H, b1 + 30, low, W, low);
-    context.lineTo(W, low + t4);
-    context.bezierCurveTo(b1 + 30, low + t4, x + t4, 0.86 * H, x + t4, H);
-  });
+  turned(
+    "kind-s-border",
+    {
+      x: b0,
+      handle: Math.max(b0, left),
+      upper: M - half + t1,
+      lower: M + half,
+    },
+    { outer: right, inner: left },
+  );
+  turned(
+    minor,
+    { x: 0, handle: 0.6 * b0, upper: low, lower: low + t2 },
+    { outer: left - 4, inner: left - 4 - t2 },
+  );
+  const start = b1 + 6;
+  turned(
+    "kind-tu-border",
+    {
+      x: W,
+      handle: Math.max(b1 + 30, start + t4),
+      upper: low,
+      lower: low + t4,
+    },
+    { outer: start, inner: start + t4 },
+  );
   context.restore();
 
   const [near, far] = isInverse

@@ -642,3 +642,40 @@ it("W_V of a metal contact stands at its band, not above W_L", () => {
   const name = texts.find(({ text }) => text === "W_V")!;
   expect(name.y).toBeGreaterThan(heightAt(WL, name.x1));
 });
+
+/** Places where the outline of an area crosses itself: there it has no width */
+function pinches([way]: [number, number][][]) {
+  const sides = way.slice(1).map((to, i) => [way[i], to] as const);
+  const sideOf = (
+    [a, b]: (typeof sides)[number],
+    [x, y]: readonly [number, number],
+  ) => Math.sign((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]));
+  const cross = (one: (typeof sides)[number], other: (typeof sides)[number]) =>
+    sideOf(one, other[0]) * sideOf(one, other[1]) < 0 &&
+    sideOf(other, one[0]) * sideOf(other, one[1]) < 0;
+  return sides.flatMap((one, i) =>
+    sides
+      .slice(i + 2)
+      .filter((other) => cross(one, other))
+      .map(() => one[0].map(Math.round).join(", ")),
+  );
+}
+
+describe("Currents", () => {
+  it.each<[string, Given]>([
+    ["at the start", {}],
+    ["with a short lifetime in a long base", { WB: 20e-4, tau0: 1e-8 }],
+    ["with a weakly doped emitter", { NE: 1e17 }],
+  ])("no band shrinks to nothing on its way, %s", (_, given) => {
+    const { areas } = drawnLens(
+      "bipolar",
+      "currents",
+      { UBE: 0.65, UCE: 5, ...given },
+      { size: [928, 292] },
+    );
+    const bands = areas.filter(({ colour }) => colour.startsWith("kind-"));
+    expect(bands).toHaveLength(4);
+    for (const { colour, ways } of bands)
+      expect(pinches(ways), colour).toEqual([]);
+  });
+});
