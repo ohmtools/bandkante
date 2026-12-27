@@ -2023,33 +2023,19 @@
       "de": "Vorwiderstand beim Umschalten",
       "en": "Series resistor when switching"
     },
-    "dWgBGN": {
+    "dWB": {
       "group": "bipolar",
       "kind": "model",
-      "tex": "\\Delta W_{g,0}",
+      "tex": "\\Delta W_B",
       "unit": "meV",
       "scale": 0.001,
-      "value": 0.0187,
-      "min": 1.87e-5,
-      "max": 18.7,
-      "trust": [0.00187, 0.187],
-      "source": "model",
-      "de": "Vorfaktor der Bandlücken-Verengung",
-      "en": "Band gap narrowing prefactor"
-    },
-    "NBGN": {
-      "group": "bipolar",
-      "kind": "model",
-      "tex": "N_{BGN}",
-      "unit": "cm⁻³",
-      "scale": 1,
-      "value": 7e17,
-      "min": 700000000000000.0,
-      "max": 7e20,
-      "trust": [7e16, 7e18],
-      "source": "model",
-      "de": "Bezugsdotierung der Bandlücken-Verengung",
-      "en": "Reference doping of band gap narrowing"
+      "value": 0.09,
+      "min": 9e-5,
+      "max": 90,
+      "trust": [0.009, 0.9],
+      "source": "p. 218",
+      "de": "Temperaturgang der Stromverstärkung",
+      "en": "Temperature course of the current gain"
     },
     "PhiMH": {
       "group": "mosfet",
@@ -2645,10 +2631,10 @@
       "tex": "k_{B}",
       "unit": "",
       "scale": 1,
-      "value": 0.1,
-      "min": 0.0001,
-      "max": 100,
-      "trust": [0.05, 0.2],
+      "value": 0.5,
+      "min": 0.0005,
+      "max": 500,
+      "trust": [0.25, 1],
       "source": "model",
       "de": "Kleiner Strom: Anteil des Basisstroms",
       "en": "Low current: share of base current"

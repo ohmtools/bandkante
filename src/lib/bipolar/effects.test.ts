@@ -23,9 +23,8 @@ it("emitterDoping speaks of the doping alone, not of what else lowers γ", () =>
   expect(hintsIn({ NE: 1e17, NB: 1e17 })).toContain("emitterDoping");
   // Doped a hundred times as highly as the base, with γ below 0.9 all the same
   for (const given of [
-    { type: "pnp", UBE: 0.9 },
-    { WE: 1e-5, UBE: 0.8 },
-    { WB: 2e-3 },
+    { type: "pnp", UBE: 0.9, WE: 1e-5 },
+    { WE: 1e-5, WB: 2e-3 },
   ] satisfies Given[]) {
     const { settings, values, jInjected } = solved(given);
     expect(settings.NE).toBeGreaterThanOrEqual(100 * settings.NB);

@@ -257,10 +257,10 @@ describe("the limits of the gain over f", () => {
   });
 
   it("are named below the chart where the axis does not reach them", () => {
-    const slow = stateOf("bipolar", { UBE: 0.3, WB: 10e-4 });
+    const slow = stateOf("bipolar", { UBE: 0.2 });
     const { guides, below } = layoutOf(chart(slow, "betaF"), SIZE);
     expect(guides).toEqual([]);
-    expect(below.join()).toMatch(/^f_β = \d+ Hz$/);
+    expect(below.join()).toMatch(/^f_β = [\d,]+ Hz$/);
   });
 });
 

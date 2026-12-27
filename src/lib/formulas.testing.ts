@@ -92,6 +92,8 @@ function valueOf(
     const token = take();
     if (typeof token === "number") return token;
     switch (token) {
+      case "-":
+        return -atom();
       case "(":
         return enclosed(")");
       case "[":

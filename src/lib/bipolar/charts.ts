@@ -227,8 +227,8 @@ function betaF(state: BipolarState, options: Options): Chart {
     x: {
       title: `${say(options.language, "axis.frequency")} f in Hz`,
       log: true,
-      from: 1e3,
-      to: 1e12,
+      from: 1e2,
+      to: 1e11,
     },
     y: {
       title: `${say(options.language, "axis.smallSignalGain")} |β|`,
@@ -248,7 +248,7 @@ function betaF(state: BipolarState, options: Options): Chart {
     };
   }
   const { beta0 } = state;
-  const f = evenly(3, 12, 81).map((power) => 10 ** power);
+  const f = evenly(2, 11, 81).map((power) => 10 ** power);
   const marked = [{ at: fbeta, text: read(state, "f_β", "fbeta", fbeta) }];
   if (fT !== undefined)
     marked.push({ at: fT, text: read(state, "f_T", "fT", fT) });

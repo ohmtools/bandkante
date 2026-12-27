@@ -56,3 +56,25 @@ it("f_beta comes from r_BE, C_D and C_SBE alone (p. 228)", () => {
   const { rBE, CD, CsBE, fbeta } = smallSignalAt(transistor, point);
   expectClose(fbeta, 1 / (2 * Math.PI * rBE * (CD + CsBE)), 0.001);
 });
+
+it("B follows from doping and widths as on p. 205, up to the recombination in the zone", () => {
+  const given = { ...INITIAL.bipolar, UBE: 0.7 };
+  const { emitter, base } = transistorOf(given, DEFAULTS);
+  const { B, wB } = solved(given).values as Numbers;
+  // The emitter is thinner than L_p: its width stands in the place of L_p.
+  const intoEmitter =
+    (emitter.D * wB * base.N) / (base.D * emitter.W * emitter.N);
+  expectClose(1 / B, intoEmitter + wB ** 2 / (2 * base.L ** 2), 0.3);
+});
+
+it("B rises by a third from 25 °C to 100 °C, and stays that of p. 205 at 300 K (p. 218)", () => {
+  const highest = (T: number, changed = {}) =>
+    Math.max(
+      ...Array.from({ length: 60 }, (_, i) => {
+        const { B = 0 } = solved({ T, UBE: 0.4 + i / 125 }, changed).values;
+        return B;
+      }),
+    );
+  expectClose(highest(373.15) / highest(298.15), 445 / 330, 0.05);
+  expectClose(highest(300, { dWB: 1e-4 }), highest(300), 1e-9);
+});

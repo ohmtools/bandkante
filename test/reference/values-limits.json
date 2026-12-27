@@ -47,12 +47,13 @@
     },
     {
       "name": "current, bipolar",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": { "UBE": 0.65 },
         "patch": { "UBE": 0.9 }
       },
-      "expected": { "params": { "UBE": 0.875586891 }, "limit": "current" },
+      "expected": { "params": { "UBE": 0.8769049 }, "limit": "current" },
       "tolerance": 0.0001
     },
     {

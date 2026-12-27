@@ -96,7 +96,7 @@ test("without a current gain the values say so: B, γ and α_T are dashes", asyn
 }) => {
   const values = ["Stromverstärkung", "Emitterwirkungsgrad", "Transportfaktor"];
   for (const [given, shown] of [
-    [{}, ["110", "0,991", "1,00"]],
+    [{}, ["530", "0,998", "1,00"]],
     [{ UBE: 0 }, ["–", "–", "–"]],
     // the collector injects as much back
     [{ UCE: -0.05 }, ["–", "–", "–"]],
@@ -224,10 +224,10 @@ test("the charts of the transistor and what each one reads out", async ({
     ["Ausgangskennlinien", "UCE = 5,00 V, jC = 6,39 A/cm², Uea = 201 V"],
     [
       "Übertragungskennlinie",
-      "UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0583 A/cm²",
+      "UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0121 A/cm²",
     ],
-    ["B über IC", "B = 110"],
-    ["β über f", "β₀ = 112, fβ = 1,57 MHz, fT = 175 MHz"],
+    ["B über IC", "B = 530"],
+    ["β über f", "β₀ = 597, fβ = 294 kHz, fT = 175 MHz"],
   ] as const)
     await expect(await chart(app, name)).toHaveAccessibleName(
       `${name}. ${values}`,

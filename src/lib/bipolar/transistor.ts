@@ -38,7 +38,7 @@ export interface Transistor {
   emitter: Part;
   base: Part;
   collector: Part;
-  /** Minorities of the emitter in equilibrium, with its narrowed gap */
+  /** Minorities of the emitter in equilibrium, as they rise with T so that B rises, too (p. 218) */
   pE0: number;
   UDBE: number;
   UDBC: number;
@@ -77,15 +77,14 @@ export function transistorOf(
   const base = part(NB, WB, p, n);
   const collector = part(NC, WC, n, p);
 
-  const { dWgBGN, NBGN } = constants;
-  const narrowing = NE > NBGN ? Math.min(dWgBGN * Math.log(NE / NBGN), Wg) : 0;
+  const byHeat = (Math.min(constants.dWB, Wg) / UT) * (1 - T / 300);
   return {
     constants,
     material,
     emitter,
     base,
     collector,
-    pE0: Math.exp(2 * lnNi - Math.log(emitter.majorities) + narrowing / UT),
+    pE0: Math.exp(2 * lnNi - Math.log(emitter.majorities) + byHeat),
     UDBE: builtInVoltage(material, NB, NE),
     UDBC: builtInVoltage(material, NB, NC),
     UBR: breakdown(material, effectiveDoping(NB, NC), constants).UBR,

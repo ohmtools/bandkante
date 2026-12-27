@@ -179,11 +179,8 @@ describe("which formula a value has, and that it gives the value", () => {
     const chosen = inSettings.flatMap(({ expected }) =>
       Object.values(expected.formulas),
     );
-    // No case of the reference needs them: they have tests of their own.
-    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual([
-      "UDsMin",
-      "Breverse",
-    ]);
+    // No case of the reference needs it: it has a test of its own.
+    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual(["UDsMin"]);
   });
 
   it("the emitter's parts are not its current where the bulk carries most of it", () => {

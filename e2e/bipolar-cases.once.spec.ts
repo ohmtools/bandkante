@@ -146,8 +146,8 @@ test("values of the measurement open formulas with their pages in the notes", as
   await app.open(bipolar());
   const panel = await measurement(app);
   for (const [name, result] of [
-    ["Stromverstärkung", "110"],
-    ["Emitterwirkungsgrad", "0,991"],
+    ["Stromverstärkung", "530"],
+    ["Emitterwirkungsgrad", "0,998"],
     ["Transportfaktor", "1,00"],
   ] as const) {
     await app.press(row(panel, name));

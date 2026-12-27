@@ -2173,6 +2173,7 @@
     },
     {
       "name": "bipolar, transfer, logarithmic, initial",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "transfer",
       "log": true,
@@ -2183,7 +2184,7 @@
           "x": "Spannung U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0583 A/cm²",
+        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0121 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2253,10 +2254,10 @@
               126.4,
               118,
               109,
-              97.2,
-              82.2,
-              66.1,
-              49.8,
+              101.1723,
+              89.26943,
+              74.23441,
+              58.36252,
               null
             ]
           }
@@ -2270,6 +2271,7 @@
     },
     {
       "name": "bipolar, transfer, linear, initial",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "transfer",
       "log": false,
@@ -2277,7 +2279,7 @@
       "given": {},
       "expected": {
         "titles": { "x": "Spannung U_BE in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0583 A/cm²",
+        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0121 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2359,6 +2361,7 @@
     },
     {
       "name": "bipolar, betaIc, initial",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -2368,7 +2371,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 110",
+        "description": "B über IC. B = 530",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 54.1],
@@ -2377,26 +2380,22 @@
           ["10⁰", 197.1],
           ["10²", 244.8]
         ],
-        "y": [
-          ["0", 152],
-          ["50", 96.9],
-          ["100", 41.7]
-        ],
+        "y": [["0", 152], ["200", 112.095], ["400", 72.18998], ["600", 32.28497]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
             "colour": "foreground",
             "width": 2,
             "y": [
-              151.1, 151, 150.4, 149.2, 146.9, 142.9, 135.9, 125, 109.2, 89.8,
-              70.1, 53.4, 41.8, 34.6, 30.8, 29.4, 30.5, 36.5, 53, 85, 120
+              151.1, 151, 150.4, 151.5002, 151.0664, 150.2624, 148.7911, 146.1098, 141.3282, 133.2414,
+              120.515, 102.6548, 81.5548, 61.02579, 44.84152, 34.35624, 30.5, 31.78601, 45.5393, 76.56026, 114.1672
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 216.4, "y": 31, "foot": 152 }
+        "point": { "x": 216.4, "y": 46.16038, "foot": 152 }
       },
       "tolerance": 1.5
     },
@@ -2411,42 +2410,37 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 112, fβ = 1,57 MHz, fT = 175 MHz",
+        "description": "β über f. β₀ = 597, fβ = 294 kHz, fT = 175 MHz",
         "area": [44, 22, 292, 152],
         "x": [
-          ["10⁴", 71.6],
-          ["10⁶", 126.7],
-          ["10⁸", 181.8],
-          ["10¹⁰", 236.9],
-          ["10¹²", 292]
+          ["10²", 44],
+          ["10⁴", 99.11111],
+          ["10⁶", 154.2222],
+          ["10⁸", 209.3333],
+          ["10¹⁰", 264.4444]
         ],
-        "y": [
-          ["10⁻⁴", 152],
-          ["10⁻²", 114.9],
-          ["10⁰", 77.7],
-          ["10²", 40.6]
-        ],
+        "y": [["10⁻³", 152], ["10⁻²", 130.3333], ["10⁻¹", 108.6667], ["10⁰", 87], ["10¹", 65.33333], ["10²", 43.66667], ["10³", 22]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
             "colour": "foreground",
             "width": 2,
             "y": [
-              39.7, 39.7, 39.7, 39.7, 39.7, 39.7, 40.1, 42.2, 48, 55.9, 64.2,
-              72.5, 80.9, 89.2, 97.6, 105.9, 114.3, 122.7, 131, 139.4, 147.7
+              26.86177, 26.86178, 26.86181, 26.86205, 26.86394, 26.87899, 26.99687, 27.84104, 31.76935, 39.78713, 49.26583,
+              58.98054, 68.72607, 78.47551, 88.22544, 97.97543, 107.7254, 117.4754, 127.2254, 136.9754, 147.7
             ]
           }
         ],
         "guides": [
           {
-            "text": "f_β = 1,57 MHz",
-            "line": [131.7, 22, 131.7, 152],
-            "at": [44, 126]
+            "text": "f_β = 294 kHz",
+            "line": [139.558, 22, 139.558, 152],
+            "at": [135.558, 126]
           },
           {
             "text": "f_T = 175 MHz",
-            "line": [188.1, 22, 188.1, 152],
-            "at": [192.1, 62]
+            "line": [216.0415, 22, 216.0415, 152],
+            "at": [220.0415, 78]
           }
         ],
         "below": [],
@@ -2454,7 +2448,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218"
     },
     {
       "name": "bipolar, output, logarithmic, type pnp, UCE 1",
@@ -2716,7 +2710,7 @@
           "x": "Spannung −U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,03 A/cm², jB = −0,0722 A/cm²",
+        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,03 A/cm², jB = −0,0141 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2753,8 +2747,8 @@
             "width": 2,
             "y": [
               136.8, 137.2, 137.6, 138, 138.4, 138.8, 139.2, 139.5, 139.9,
-              140.4, 140.8, 146.5, 135.2, 126.2, 117.9, 108.7, 96.4, 81.3, 65.1,
-              48.8, 32.5
+              140.4, 140.8, 146.5, 135.2, 126.2, 117.9, 108.7, 100.8981, 88.59162, 73.35249,
+              57.3963, 41.40116
             ]
           }
         ],
@@ -2764,10 +2758,11 @@
         "point": { "x": 257.6, "y": 60.1, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins"
+      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218"
     },
     {
       "name": "bipolar, transfer, linear, type pnp, UCE 1",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "transfer",
       "log": false,
@@ -2778,7 +2773,7 @@
           "x": "Spannung −U_BE in V",
           "y": "Stromdichte −j in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,03 A/cm², jB = −0,0722 A/cm²",
+        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,03 A/cm², jB = −0,0141 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2809,7 +2804,7 @@
             "width": 2,
             "y": [
               145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145,
-              145, 145, 145, 145, 145, 145, 144.5, 128.7
+              145, 145, 145, 145, 145, 145, 144.5, 142.5923
             ]
           }
         ],
@@ -2822,6 +2817,7 @@
     },
     {
       "name": "bipolar, betaIc, type pnp, UCE 1",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -2831,7 +2827,7 @@
           "x": "Kollektorstromdichte −j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 42,0",
+        "description": "B über IC. B = 214",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 60.9],
@@ -2842,8 +2838,8 @@
         ],
         "y": [
           ["0", 152],
-          ["20", 94],
-          ["40", 36.1]
+          ["100", 101.1498],
+          ["200", 50.29965]
         ],
         "zero": { "x": null, "y": null },
         "curves": [
@@ -2851,15 +2847,15 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              151, 150.8, 150, 148.3, 145.2, 139.8, 130.7, 116.9, 98.5, 77.9,
-              59.4, 45.6, 36.8, 32, 29.7, 29.6, 32.4, 42.1, 66.2, 102.9, 132.5
+              151, 150.8, 151.6613, 151.3517, 150.7733, 149.6999, 147.6859, 144.0409, 137.6038, 126.9318,
+              111.0648, 90.62523, 69.1061, 50.73693, 37.99511, 29.6, 29.65596, 36.60421, 58.86463, 96.51571, 129.1173
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 212, "y": 30.4, "foot": 152 }
+        "point": { "x": 212, "y": 42.97093, "foot": 152 }
       },
       "tolerance": 1.5
     },
@@ -2874,20 +2870,20 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 42,6, fβ = 1,94 MHz, fT = 82,5 MHz",
+        "description": "β über f. β₀ = 237, fβ = 349 kHz, fT = 82,5 MHz",
         "area": [44, 22, 292, 152],
         "x": [
-          ["10⁴", 71.6],
-          ["10⁶", 126.7],
-          ["10⁸", 181.8],
-          ["10¹⁰", 236.9],
-          ["10¹²", 292]
+          ["10²", 44],
+          ["10⁴", 99.11111],
+          ["10⁶", 154.2222],
+          ["10⁸", 209.3333],
+          ["10¹⁰", 264.4444]
         ],
         "y": [
-          ["10⁻⁴", 133.4],
-          ["10⁻²", 96.3],
-          ["10⁰", 59.1],
-          ["10²", 22]
+          ["10⁻⁴", 152],
+          ["10⁻²", 114.8571],
+          ["10⁰", 77.71429],
+          ["10²", 40.57143]
         ],
         "zero": { "x": null, "y": null },
         "curves": [
@@ -2895,22 +2891,22 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              28.9, 28.9, 28.9, 28.9, 28.9, 28.9, 29.2, 30.8, 36, 43.7, 51.9,
+              33.62515, 33.62515, 33.62517, 33.62531, 33.62647, 33.63563, 33.70765, 34.23822, 36, 43.7, 51.9,
               60.3, 68.6, 77, 85.4, 93.7, 102.1, 110.4, 118.8, 127.1, 135.5
             ]
           }
         ],
         "guides": [
           {
-            "text": "f_β = 1,94 MHz",
-            "line": [133.8, 22, 133.8, 152],
-            "at": [129.8, 126],
+            "text": "f_β = 349 kHz",
+            "line": [141.6109, 22, 141.6109, 152],
+            "at": [137.6109, 126],
             "end": true
           },
           {
             "text": "f_T = 82,5 MHz",
-            "line": [178.7, 22, 178.7, 152],
-            "at": [182.7, 142]
+            "line": [207.0285, 22, 207.0285, 152],
+            "at": [211.0285, 62]
           }
         ],
         "below": [],
@@ -2918,7 +2914,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218"
     },
     {
       "name": "bipolar, output, logarithmic, UBE 0.3, WB 0.001",
@@ -3173,6 +3169,7 @@
     },
     {
       "name": "bipolar, transfer, logarithmic, UBE 0.3, WB 0.001",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "transfer",
       "log": true,
@@ -3183,7 +3180,7 @@
           "x": "Spannung U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,48·10⁻⁷ A/cm², jB = 4,27·10⁻⁶ A/cm²",
+        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,48·10⁻⁷ A/cm², jB = 4,2·10⁻⁶ A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -3219,8 +3216,8 @@
             "width": 2,
             "y": [
               135.9, 136.1, 136.4, 136.6, 136.8, 137.1, 137.3, 137.4, 137.6,
-              137.8, 138, 140.3, 136.6, 126.3, 117.9, 108.6, 96.3, 81.1, 65, 49,
-              33.3
+              137.8, 138, 140.3, 136.6, 126.3, 117.9, 108.6, 99.37577, 85.55271, 69.81108, 54.80198,
+              41.10407
             ]
           }
         ],
@@ -3233,6 +3230,7 @@
     },
     {
       "name": "bipolar, transfer, linear, UBE 0.3, WB 0.001",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "transfer",
       "log": false,
@@ -3240,7 +3238,7 @@
       "given": { "UBE": 0.3, "WB": 0.001 },
       "expected": {
         "titles": { "x": "Spannung U_BE in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,48·10⁻⁷ A/cm², jB = 4,27·10⁻⁶ A/cm²",
+        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,48·10⁻⁷ A/cm², jB = 4,2·10⁻⁶ A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -3273,7 +3271,7 @@
             "width": 2,
             "y": [
               145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145,
-              145, 145, 145, 145, 145, 145, 142.6, 75.8
+              145, 145, 145, 145, 145, 145, 144.3172, 131.8271
             ]
           }
         ],
@@ -3286,7 +3284,7 @@
     },
     {
       "name": "bipolar, betaIc, UBE 0.3, WB 0.001",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -3296,7 +3294,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 0,170",
+        "description": "B über IC. B = 0,173",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 60.7],
@@ -3305,31 +3303,28 @@
           ["10⁰", 207.4],
           ["10²", 256.3]
         ],
-        "y": [
-          ["0", 152],
-          ["5", 73.5]
-        ],
+        "y": [["0", 152], ["10", 95.4443], ["20", 38.88861]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
             "colour": "foreground",
             "width": 2,
             "y": [
-              151.6, 149.9, 147.7, 144, 138, 128.3, 114.2, 96.3, 77.1, 59.9,
-              47, 38.4, 33.2, 30.4, 29.4, 30.3, 35.1, 49.2, 78, 113.1, 136.7
+              151.6, 149.9, 150.4088, 149.0076, 146.5597, 142.2759, 135.1011, 123.9119, 108.2268, 89.2417,
+              70.08081, 53.98424, 42.43476, 35.12632, 31.06826, 30.3, 30.45548, 36.69219, 53.88938, 85.92543, 120.4806
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 60.2, "y": 149.3, "foot": 152 }
+        "point": { "x": 60.2, "y": 151.0238, "foot": 152 }
       },
       "tolerance": 1.5
     },
     {
       "name": "bipolar, betaF, UBE 0.3, WB 0.001",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "sim": "bipolar",
       "chart": "betaF",
       "size": [300, 190],
@@ -3339,35 +3334,29 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 0,346, fβ = 117 Hz",
+        "description": "β über f. β₀ = 0,356, fβ = 114 Hz",
         "area": [44, 22, 292, 152],
         "x": [
-          ["10⁴", 71.6],
-          ["10⁶", 126.7],
-          ["10⁸", 181.8],
-          ["10¹⁰", 236.9],
-          ["10¹²", 292]
+          ["10²", 44],
+          ["10⁴", 99.11111],
+          ["10⁶", 154.2222],
+          ["10⁸", 209.3333],
+          ["10¹⁰", 264.4444]
         ],
-        "y": [
-          ["10⁻¹⁰", 139],
-          ["10⁻⁸", 113],
-          ["10⁻⁶", 87],
-          ["10⁻⁴", 61],
-          ["10⁻²", 35]
-        ],
+        "y": [["10⁻¹⁰", 152], ["10⁻⁸", 126], ["10⁻⁶", 100], ["10⁻⁴", 74], ["10⁻²", 48], ["10⁰", 22]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
             "colour": "foreground",
             "width": 2,
             "y": [
-              27.4, 33.3, 39.1, 45, 50.8, 56.7, 62.5, 68.4, 74.2, 80.1, 85.9,
+              29.43595, 33.3, 39.1, 45, 50.8, 56.7, 62.5, 68.4, 74.2, 80.1, 85.9,
               91.8, 97.6, 103.5, 109.3, 115.2, 121, 126.9, 132.7, 138.6, 144.4
             ]
           }
         ],
-        "guides": [],
-        "below": ["f_β = 117 Hz"],
+        "guides": [{"text": "f_β = 114 Hz", "isUpright": true, "line": [45.58531, 22, 45.58531, 152], "at": [49.58531, 142]}],
+        "below": [],
         "legend": [],
         "point": null
       },

@@ -84,23 +84,23 @@ test("a constant takes a prefix in place of that of its unit, which goes meanwhi
 }) => {
   await app.open(at("bipolar"));
   const settings = await app.settings("Konstanten");
-  const narrowing = await constant(
+  const course = await constant(
     app,
     settings,
     "Bipolartransistor",
-    "Vorfaktor der Bandlücken-Verengung",
+    "Temperaturgang der Stromverstärkung",
   );
   const row = settings.getByRole("group", {
-    name: "Vorfaktor der Bandlücken-Verengung",
+    name: "Temperaturgang der Stromverstärkung",
     exact: true,
   });
-  await expect(narrowing).toHaveValue("18,7");
+  await expect(course).toHaveValue("90");
   await expect(row.getByText("meV", { exact: true })).toBeVisible();
-  await narrowing.fill("20m");
+  await course.fill("20m");
   await expect(row.getByText("eV", { exact: true })).toBeVisible();
-  await expect(app.page).toHaveURL(/c\.dWgBGN=0\.02(&|$)/);
-  await narrowing.press("Tab");
-  await expect(narrowing).toHaveValue("20");
+  await expect(app.page).toHaveURL(/c\.dWB=0\.02(&|$)/);
+  await course.press("Tab");
+  await expect(course).toHaveValue("20");
   await expect(row.getByText("meV", { exact: true })).toBeVisible();
 });
 

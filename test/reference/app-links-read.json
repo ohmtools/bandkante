@@ -701,6 +701,7 @@
     },
     {
       "name": "more current than the limit: transistor, both voltages go back",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "hash": "#sim=bipolar&UBE=0.9&UCE=5" },
       "expected": {
         "sim": "bipolar",
@@ -708,7 +709,7 @@
         "lens": null,
         "constants": {},
         "ownConstants": true,
-        "limited": { "UBE": 0.87564, "UCE": 4.733 }
+        "limited": { "UBE": 0.8769596, "UCE": 4.747273 }
       },
       "tolerance": 0.001
     },

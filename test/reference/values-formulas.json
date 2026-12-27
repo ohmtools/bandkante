@@ -1284,6 +1284,7 @@
     },
     {
       "name": "bipolar: type npn",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": {} },
       "expected": {
         "formulas": {
@@ -1297,11 +1298,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 6.4517502,
-          "jB": 0.058263054,
+          "jE": 6.40554,
+          "jB": 0.01205259,
           "jC": 6.3934872,
-          "B": 109.73485,
-          "gamma": 0.99121818,
+          "B": 530.4578,
+          "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
           "Ln": 0.0039910784
@@ -1318,9 +1319,9 @@
         },
         "numbers": {
           "jC": 6.3934872,
-          "jB": 0.058263054,
-          "jE": 6.4517502,
-          "B": 109.73485,
+          "jB": 0.01205259,
+          "jE": 6.40554,
+          "B": 530.4578,
           "jnE": 6.3950921,
           "jnC": 6.3934831,
           "WB": 0.0001,
@@ -1334,6 +1335,7 @@
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 5",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": {} },
       "expected": {
         "formulas": {
@@ -1347,11 +1349,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 6.4517502,
-          "jB": 0.058263054,
+          "jE": 6.40554,
+          "jB": 0.01205259,
           "jC": 6.3934872,
-          "B": 109.73485,
-          "gamma": 0.99121818,
+          "B": 530.4578,
+          "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
           "Ln": 0.0039910784
@@ -1368,9 +1370,9 @@
         },
         "numbers": {
           "jC": 6.3934872,
-          "jB": 0.058263054,
-          "jE": 6.4517502,
-          "B": 109.73485,
+          "jB": 0.01205259,
+          "jE": 6.40554,
+          "B": 530.4578,
           "jnE": 6.3950921,
           "jnC": 6.3934831,
           "WB": 0.0001,
@@ -1384,6 +1386,7 @@
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 0",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UCE": 0 } },
       "expected": {
         "formulas": {
@@ -1397,11 +1400,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 1.4163931,
-          "jB": 5.3004469,
+          "jE": 1.370183,
+          "jB": 5.254236,
           "jC": -3.8840538,
           "B": "NaN",
-          "gamma": 0.9599983,
+          "gamma": 0.992375,
           "alphaT": 0.99780479,
           "wB": 0.000093399058,
           "Ln": 0.0039910784
@@ -1417,8 +1420,8 @@
         },
         "numbers": {
           "jC": -3.8840538,
-          "jB": 5.3004469,
-          "jE": 1.4163931,
+          "jB": 5.254236,
+          "jE": 1.370183,
           "jnE": 1.359735,
           "jnC": 1.3567501,
           "WB": 0.0001,
@@ -1514,6 +1517,7 @@
     },
     {
       "name": "bipolar: type npn, UBE 0.5, UCE 7, NC 1e17",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": { "NC": 1e17, "UBE": 0.5, "UCE": 7 }
@@ -1530,11 +1534,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 0.024877985,
-          "jB": -0.000044919544,
+          "jE": 0.02473846,
+          "jB": -0.0001844449,
           "jC": 0.024922904,
           "B": "NaN",
-          "gamma": 0.98647663,
+          "gamma": 0.9920404,
           "alphaT": 0.99984367,
           "wB": 0.000070574494,
           "Ln": 0.0039910784
@@ -1550,8 +1554,8 @@
         },
         "numbers": {
           "jC": 0.024922904,
-          "jB": -0.000044919544,
-          "jE": 0.024877985,
+          "jB": -0.0001844449,
+          "jE": 0.02473846,
           "jnE": 0.024541551,
           "jnC": 0.024537714,
           "WB": 0.0001,
@@ -1605,6 +1609,7 @@
     },
     {
       "name": "bipolar: type npn, NB 1e16, WB 0.000055, UCE 4",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": { "NB": 1e16, "WB": 0.000055, "UCE": 4 }
@@ -1622,9 +1627,9 @@
         },
         "results": {
           "jE": 922.82791,
-          "jB": 0.061146035,
+          "jB": 0.01493557,
           "jC": 922.76676,
-          "B": 15091.196,
+          "B": 61782.41,
           "gamma": 0.99993481,
           "alphaT": 0.99999882,
           "wB": 0.0000030269429,
@@ -1642,9 +1647,9 @@
         },
         "numbers": {
           "jC": 922.76676,
-          "jB": 0.061146035,
+          "jB": 0.01493557,
           "jE": 922.82791,
-          "B": 15091.196,
+          "B": 61782.41,
           "jnE": 922.76775,
           "jnC": 922.76666,
           "WB": 0.000055,
@@ -1658,6 +1663,7 @@
     },
     {
       "name": "bipolar: type npn, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": {
@@ -1693,7 +1699,7 @@
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
           "jnE": -1.1186555e-14,
-          "jpE": -1.5101008e-12,
+          "jpE": -6.386652e-13,
           "jRLZ": -1.6824033e-8,
           "jE": -1.6825555e-8,
           "jC": 1038.3076,
@@ -1710,6 +1716,7 @@
     },
     {
       "name": "bipolar: type pnp",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "type": "pnp" } },
       "expected": {
         "formulas": {
@@ -1723,11 +1730,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.1815926,
-          "jB": -0.07214185,
+          "jE": -3.123532,
+          "jB": -0.01408141,
           "jC": -3.1094507,
-          "B": 43.101899,
-          "gamma": 0.97783029,
+          "B": 220.8166,
+          "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
           "Ln": 0.0027834436
@@ -1744,9 +1751,9 @@
         },
         "numbers": {
           "jC": -3.1094507,
-          "jB": -0.07214185,
-          "jE": -3.1815926,
-          "B": 43.101899,
+          "jB": -0.01408141,
+          "jE": -3.123532,
+          "B": 220.8166,
           "jnE": -3.1110576,
           "jnC": -3.1094486,
           "WB": 0.0001,
@@ -1760,6 +1767,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 5",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "type": "pnp" } },
       "expected": {
         "formulas": {
@@ -1773,11 +1781,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.1815926,
-          "jB": -0.07214185,
+          "jE": -3.123532,
+          "jB": -0.01408141,
           "jC": -3.1094507,
-          "B": 43.101899,
-          "gamma": 0.97783029,
+          "B": 220.8166,
+          "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
           "Ln": 0.0027834436
@@ -1794,9 +1802,9 @@
         },
         "numbers": {
           "jC": -3.1094507,
-          "jB": -0.07214185,
-          "jE": -3.1815926,
-          "B": 43.101899,
+          "jB": -0.01408141,
+          "jE": -3.123532,
+          "B": 220.8166,
           "jnE": -3.1110576,
           "jnC": -3.1094486,
           "WB": 0.0001,
@@ -1810,6 +1818,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 0",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "type": "pnp", "UCE": 0 } },
       "expected": {
         "formulas": {
@@ -1823,11 +1832,11 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -2.002665,
-          "jB": -8.0098385,
+          "jE": -1.944605,
+          "jB": -7.951778,
           "jC": 6.0071735,
           "B": "NaN",
-          "gamma": 0.96477944,
+          "gamma": 0.993585,
           "alphaT": 0.99882571,
           "wB": 0.000093331561,
           "Ln": 0.0027834436
@@ -1843,8 +1852,8 @@
         },
         "numbers": {
           "jC": 6.0071735,
-          "jB": -8.0098385,
-          "jE": -2.002665,
+          "jB": -7.951778,
+          "jE": -1.944605,
           "jnE": -1.93213,
           "jnC": -1.9298612,
           "WB": 0.0001,
@@ -1940,6 +1949,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE 0.5, UCE 7, NC 1e17",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": { "type": "pnp", "NC": 1e17, "UBE": 0.5, "UCE": 7 }
@@ -1948,19 +1958,19 @@
         "formulas": {
           "jE": "jEsum",
           "jB": "jBdiff",
-          "jC": "jCgain",
-          "B": "B",
+          "jC": "jCdiff",
+          "B": "Breverse",
           "gamma": "gamma",
           "alphaT": "alphaT",
           "wB": "wB",
           "Ln": "LB"
         },
         "results": {
-          "jE": -0.012316403,
-          "jB": -0.00019479489,
+          "jE": -0.0121411,
+          "jB": -1.949035e-5,
           "jC": -0.012121608,
-          "B": 62.227548,
-          "gamma": 0.96928216,
+          "B": 619.9138,
+          "gamma": 0.9832776,
           "alphaT": 0.99967865,
           "wB": 0.000070574494,
           "Ln": 0.0027834436
@@ -1977,9 +1987,9 @@
         },
         "numbers": {
           "jC": -0.012121608,
-          "jB": -0.00019479489,
-          "jE": -0.012316403,
-          "B": 62.227548,
+          "jB": -1.949035e-5,
+          "jE": -0.0121411,
+          "B": 619.9138,
           "jnE": -0.01193807,
           "jnC": -0.011934234,
           "WB": 0.0001,
@@ -2036,6 +2046,7 @@
     },
     {
       "name": "bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": { "type": "pnp", "NB": 1e16, "WB": 0.000055, "UCE": 4 }
@@ -2053,9 +2064,9 @@
         },
         "results": {
           "jE": -362.06128,
-          "jB": -0.075083,
+          "jB": -0.01702256,
           "jC": -361.98619,
-          "B": 4821.1472,
+          "B": 21264.85,
           "gamma": 0.99979552,
           "alphaT": 0.999997,
           "wB": 0.0000030269429,
@@ -2073,9 +2084,9 @@
         },
         "numbers": {
           "jC": -361.98619,
-          "jB": -0.075083,
+          "jB": -0.01702256,
           "jE": -362.06128,
-          "B": 4821.1472,
+          "B": 21264.85,
           "jnE": -361.98724,
           "jnC": -361.98615,
           "WB": 0.000055,
@@ -2089,6 +2100,7 @@
     },
     {
       "name": "bipolar: type pnp, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": {
         "sim": "bipolar",
         "from": {
@@ -2125,7 +2137,7 @@
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
           "jnE": 1.1185705e-14,
-          "jpE": 2.2200804e-12,
+          "jpE": 9.389361e-13,
           "jRLZ": 1.6824033e-8,
           "jE": 1.6826265e-8,
           "jC": -717.21534,

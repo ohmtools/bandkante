@@ -9,9 +9,10 @@
     },
     {
       "name": "too much current",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UBE": 0.9 } },
       "expected": {
-        "params": { "UBE": 0.875641251, "UCE": 4.73300988 },
+        "params": { "UBE": 0.8769596, "UCE": 4.747273 },
         "wanted": ["current"],
         "left": []
       },
@@ -19,9 +20,10 @@
     },
     {
       "name": "both voltages move together",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UBE": 0.9, "UCE": 8 } },
       "expected": {
-        "params": { "UBE": 0.875112534, "UCE": 7.56367354 },
+        "params": { "UBE": 0.8764, "UCE": 7.585945 },
         "wanted": ["current"],
         "left": []
       },
