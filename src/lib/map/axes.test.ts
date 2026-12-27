@@ -123,3 +123,11 @@ it.each<[AxisName, AxisName]>([
     expect((now as Values).UCE).toBe(0);
   }
 });
+
+it("a step up never lowers U_BC, not beyond the end of its axis either", () => {
+  const settings = settingsWith("bipolar", { UCE: -1 });
+  const [, axis] = axesOf("bipolar", ["UBE", "UBC"], settings, DEFAULTS);
+  expect(axis.read(settings)).toBeCloseTo(1.65);
+  const next = stepped(axis, settings, 1);
+  expect(axis.read(next)).toBeGreaterThanOrEqual(axis.read(settings));
+});

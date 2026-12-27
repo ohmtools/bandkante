@@ -188,6 +188,8 @@ export function stepped<T extends Settings>(
 ): T {
   const share = scale.shareOf(read(settings));
   const next = clamp(share + direction * STEP);
+  // At the end of the axis, or beyond it, there is no further stop.
+  if (direction * (next - share) <= 0) return settings;
   if (next >= scale.none) return set(settings, scale.valueAt(next));
   const isLeast = share <= scale.none + 1e-9;
   return set(settings, direction < 0 && isLeast ? 0 : scale.min);
