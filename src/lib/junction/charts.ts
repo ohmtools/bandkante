@@ -1,4 +1,5 @@
 import type { Axis, Chart } from "~/lib/chart";
+import { evenly, voltageAxis } from "~/lib/curves";
 import type { Device } from "~/lib/device";
 import { trimmed, withUnit } from "~/lib/numbers";
 import { scaleOf } from "~/lib/scales";
@@ -10,11 +11,6 @@ import type { JunctionState } from "./state";
 
 type Charts = Device<"junction">["charts"];
 type Options = Parameters<Charts[string]>[1];
-
-const evenly = (from: number, to: number, count: number) =>
-  Array.from({ length: count }, (_, i) =>
-    i === count - 1 ? to : from + ((to - from) * i) / (count - 1),
-  );
 
 const inOrder = (voltages: number[]) =>
   [...new Set(voltages)].sort((a, b) => a - b);
@@ -43,16 +39,12 @@ function along(state: JunctionState, voltages: number[]) {
   };
 }
 
-const voltageAxis = ({ language }: Options): Axis => ({
-  title: `${say(language, "axis.voltage")} U in V`,
-});
-
 /** Places as on the slider of the voltage */
 function axisOfSlider(state: JunctionState, options: Options): Axis {
   const { min, max, shareOf } = scaleOfVoltage(state);
   const half = Number((max / 2).toFixed(1));
   return {
-    ...voltageAxis(options),
+    ...voltageAxis(state.settings, options.language, "U"),
     from: min,
     to: max,
     scale: shareOf,
@@ -164,7 +156,7 @@ function invC2(state: JunctionState, options: Options): Chart {
   const last = x.findLastIndex((U, i) => U <= end && Number.isFinite(y[i]));
   const text = `U_D = ${withUnit(UD, "UD")}`;
   return {
-    x: voltageAxis(options),
+    x: voltageAxis(state.settings, options.language, "U"),
     y: {
       title: `${say(options.language, "axis.inverseCapacitance")} 1/C′_s² in cm⁴/F²`,
     },

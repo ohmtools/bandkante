@@ -1,7 +1,7 @@
 import type { Axis, Chart, Curve } from "~/lib/chart";
+import { evenly, minus, read, voltageAxis, withOwn } from "~/lib/curves";
 import type { Device } from "~/lib/device";
 import { trimmed, withUnit, written } from "~/lib/numbers";
-import type { Quantity } from "~/lib/quantities";
 import { say } from "~/lib/texts";
 
 import { relativeCapacitance } from "./capacitance";
@@ -14,22 +14,9 @@ import { transistorOf, type Voltages } from "./transistor";
 type Charts = Device<"mosfet">["charts"];
 type Options = Parameters<Charts[string]>[1];
 
-/** Axes and curves of a pFET are those of the nFET and named −U_DS, −I_D; its texts have the real signs. */
-const isPfet = ({ settings }: MosfetState) => settings.type === "pfet";
-const minus = (state: MosfetState) => (isPfet(state) ? "−" : "");
-const real = (state: MosfetState, value: number, quantity: Quantity) =>
-  withUnit(isPfet(state) ? -value : value, quantity);
-
-/** Even voltages, each span as [from, to, count], and among them exactly `own` */
-function voltages(own: number, ...spans: [number, number, number][]) {
-  const even = spans.flatMap(([from, to, count]) =>
-    Array.from({ length: count }, (_, i) =>
-      Number((from + ((to - from) * i) / (count - 1)).toFixed(6)),
-    ),
-  );
-  const others = even.filter((voltage) => Math.abs(voltage - own) > 1e-6);
-  return [...new Set([...others, own])].sort((a, b) => a - b);
-}
+/** Rounded, so that spans share their voltages */
+const span = (from: number, to: number, count: number) =>
+  evenly(from, to, count).map((U) => Number(U.toFixed(6)));
 
 /** The state at other voltages, or none where the controls would not go */
 function at(state: MosfetState, changed: Partial<Voltages>) {
@@ -38,16 +25,11 @@ function at(state: MosfetState, changed: Partial<Voltages>) {
   return limits(other).length ? undefined : other;
 }
 
-const voltageAxis = (
-  state: MosfetState,
-  { language }: Options,
-  symbol: string,
-): Axis => ({
-  title: `${say(language, "axis.voltage")} ${minus(state)}${symbol} in V`,
-});
-
-const currentAxis = (state: MosfetState, { language, log }: Options): Axis => {
-  const symbol = log ? "|I_D|" : `${minus(state)}I_D`;
+const currentAxis = (
+  { settings }: MosfetState,
+  { language, log }: Options,
+): Axis => {
+  const symbol = log ? "|I_D|" : `${minus(settings)}I_D`;
   return {
     title: `${say(language, "axis.drainCurrent")} ${symbol} in A/µm`,
     log,
@@ -67,7 +49,7 @@ function output(state: MosfetState, options: Options): Chart {
   const current = (changed: Partial<Voltages>) =>
     shown(at(state, changed)?.values.ID ?? NaN);
 
-  const x = voltages(UDS, [-1, 5, 61], [-0.34, 0.34, 35]);
+  const x = withOwn(UDS, [...span(-1, 5, 61), ...span(-0.34, 0.34, 35)]);
   const family = [-0.4, -0.2, 0, 0.2, 0.4].map((step): Curve => {
     const isOwn = step === 0;
     return {
@@ -94,7 +76,7 @@ function output(state: MosfetState, options: Options): Chart {
     ? { from: least }
     : { from: Math.max(Math.min(0, 1.1 * least), -1.5 * most), to: 1.1 * most };
   return {
-    x: { ...voltageAxis(state, options, "U_DS"), from: -1, to: 5 },
+    x: { ...voltageAxis(settings, options.language, "U_DS"), from: -1, to: 5 },
     y: { ...currentAxis(state, options), ...(most > 0 && ends) },
     curves: [
       ...family,
@@ -109,7 +91,7 @@ function output(state: MosfetState, options: Options): Chart {
     ],
     point: { x: UDS, y: shown(values.ID) },
     guides: [],
-    values: `U_DS = ${real(state, UDS, "UDS")}, I_D = ${real(state, values.ID, "ID")}`,
+    values: `${read(settings, "U_DS", "UDS", UDS)}, ${read(settings, "I_D", "ID", values.ID)}`,
   };
 }
 
@@ -120,7 +102,7 @@ function transfer(state: MosfetState, options: Options): Chart {
   const { settings, values } = state;
   const { Uth, UT, Ich, ID, gm } = values;
   const shown = options.log ? Math.abs : (current: number) => current;
-  const x = voltages(settings.UGS, [-3, 3, 91]);
+  const x = withOwn(settings.UGS, span(-3, 3, 91));
   const states = x.map((UGS) => at(state, { UGS })?.values);
   const { from, to } = NO_CURRENT;
   const ends = states.some((values) => values?.ID)
@@ -145,7 +127,7 @@ function transfer(state: MosfetState, options: Options): Chart {
   ];
   return {
     x: {
-      ...voltageAxis(state, options, "U_GS"),
+      ...voltageAxis(settings, options.language, "U_GS"),
       from: -3,
       to: 3,
       ticks: [-3, -1, 0, 1, 3].map((at) => ({ at, text: trimmed(at) })),
@@ -154,7 +136,7 @@ function transfer(state: MosfetState, options: Options): Chart {
     curves: options.log ? curves.slice(0, 1) : curves,
     point: { x: settings.UGS, y: shown(ID) },
     guides: [],
-    values: `U_th = ${real(state, Uth, "Uth")}, S = ${written(state.swing * 1000)} mV/dec, g_m = ${withUnit(gm, "gm")}`,
+    values: `${read(settings, "U_th", "Uth", Uth)}, S = ${written(state.swing * 1000)} mV/dec, g_m = ${withUnit(gm, "gm")}`,
     note: say(options.language, "vsBipolar", {
       gmMosfet: withUnit(gm, "gm"),
       gmBipolar: withUnit(Math.abs(Ich) / UT, "gm"),
@@ -166,9 +148,13 @@ function cv(state: MosfetState, options: Options): Chart {
   const { settings, constants, values } = state;
   const fet = transistorOf(settings, constants);
   const UGB = settings.UGS - settings.UBS;
-  const x = voltages(UGB, [-3.5, 6, 320]);
+  const x = withOwn(UGB, span(-3.5, 6, 320));
   return {
-    x: { ...voltageAxis(state, options, "U_GB"), from: -3.5, to: 6 },
+    x: {
+      ...voltageAxis(settings, options.language, "U_GB"),
+      from: -3.5,
+      to: 6,
+    },
     y: capacitanceAxis(options, "C′/C′_ox"),
     curves: [
       {
@@ -185,10 +171,11 @@ function cv(state: MosfetState, options: Options): Chart {
 }
 
 function gateCaps(state: MosfetState, options: Options): Chart {
-  const { UDS } = state.settings;
+  const { settings } = state;
+  const { UDS } = settings;
   const whole = state.values.CoxTotal;
   const { CGS, CGD, CDB } = state.capacitances;
-  const x = voltages(UDS, [-1, 5, 73]);
+  const x = withOwn(UDS, span(-1, 5, 73));
   const all = x.map((UDS) => at(state, { UDS })?.capacitances);
   const curve = (
     name: string,
@@ -203,7 +190,7 @@ function gateCaps(state: MosfetState, options: Options): Chart {
   });
   const farads = (value: number) => withUnit(value, "CoxTotal");
   return {
-    x: { ...voltageAxis(state, options, "U_DS"), from: -1, to: 5 },
+    x: { ...voltageAxis(settings, options.language, "U_DS"), from: -1, to: 5 },
     y: capacitanceAxis(options, "C/C_ox"),
     curves: [
       curve("C_GS", "CGS", "kind-ue-border"),

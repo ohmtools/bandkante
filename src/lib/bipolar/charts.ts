@@ -1,8 +1,7 @@
 import type { Axis, Chart, Curve } from "~/lib/chart";
+import { evenly, minus, read, voltageAxis, withOwn } from "~/lib/curves";
 import type { Device } from "~/lib/device";
-import { turned } from "~/lib/mirror";
-import { trimmed, withUnit, written } from "~/lib/numbers";
-import type { Quantity } from "~/lib/quantities";
+import { trimmed, written } from "~/lib/numbers";
 import { scaleOf } from "~/lib/scales";
 import type { SettingsOf } from "~/lib/settings";
 import { say } from "~/lib/texts";
@@ -22,59 +21,28 @@ function at(state: BipolarState, changed: Partial<Voltages>) {
   return limits(other).length ? undefined : other;
 }
 
-const evenly = (from: number, to: number, count: number) =>
-  Array.from(
-    { length: count },
-    (_, i) => from + ((to - from) * i) / (count - 1),
-  );
-
-/** Rising, and among them exactly the voltage of the operating point */
-const withOwn = (own: number, voltages: number[]) =>
-  [...voltages.filter((U) => Math.abs(U - own) > 1e-6), own].sort(
-    (a, b) => a - b,
-  );
-
 /** Below it a logarithmic axis has nothing to say. */
 const LEAST_CURRENT = 1e-20;
 
 const drawn = ({ log }: Options, j = NaN) =>
   log ? Math.max(Math.abs(j), LEAST_CURRENT) : j;
 
-/** The axes of a pnp have the values of the npn and are named −U_CE, −j_C. */
-const minus = ({ settings }: BipolarState) =>
-  settings.type === "pnp" ? "−" : "";
-
-const voltageAxis = (
-  state: BipolarState,
-  { language }: Options,
-  symbol: string,
-): Axis => ({
-  title: `${say(language, "axis.voltage")} ${minus(state)}${symbol} in V`,
-});
-
 const currentAxis = (
-  state: BipolarState,
+  { settings }: BipolarState,
   { language, log }: Options,
   name: "axis.collectorCurrent" | "axis.currentDensity",
   symbol: string,
 ): Axis => ({
-  title: `${say(language, name)} ${log ? `|${symbol}|` : minus(state) + symbol} in A/cm²`,
+  title: `${say(language, name)} ${log ? `|${symbol}|` : minus(settings) + symbol} in A/cm²`,
   log,
 });
-
-/** "U_CE = −1,00 V", with the real sign */
-const read = (
-  { settings }: BipolarState,
-  symbol: string,
-  quantity: Quantity,
-  value: number,
-) => `${symbol} = ${withUnit(turned(quantity, value, settings), quantity)}`;
 
 /** An Early voltage up to here leaves the family of curves room beside its line, V */
 const DRAWN_EARLY = 60;
 
 function output(state: BipolarState, options: Options): Chart {
-  const { UBE, UCE } = state.settings;
+  const { settings } = state;
+  const { UBE, UCE } = settings;
   const { jC, jnC, Uea } = state.values;
   const x = withOwn(UCE, [...evenly(-2, 10, 73), ...evenly(-0.34, 0.34, 35)]);
   const family = [-0.06, -0.03, 0, 0.03, 0.06].map((step): Curve => ({
@@ -99,13 +67,14 @@ function output(state: BipolarState, options: Options): Chart {
     };
 
   const values = [
-    read(state, "U_CE", "UCE", UCE),
-    read(state, "j_C", "jC", jC!),
+    read(settings, "U_CE", "UCE", UCE),
+    read(settings, "j_C", "jC", jC!),
   ];
-  const early = Uea === undefined ? undefined : read(state, "U_ea", "Uea", Uea);
+  const early =
+    Uea === undefined ? undefined : read(settings, "U_ea", "Uea", Uea);
   if (early) values.push(early);
   const chart: Chart = {
-    x: { ...voltageAxis(state, options, "U_CE"), from: -2, to: 10 },
+    x: { ...voltageAxis(settings, options.language, "U_CE"), from: -2, to: 10 },
     y: {
       ...currentAxis(state, options, "axis.collectorCurrent", "j_C"),
       ...ends,
@@ -157,7 +126,7 @@ function transfer(state: BipolarState, options: Options): Chart {
   });
   return {
     x: {
-      ...voltageAxis(state, options, "U_BE"),
+      ...voltageAxis(settings, options.language, "U_BE"),
       from: min,
       to: max,
       ticks: [-5, -1, 0, 0.3, 0.6, 0.9].map((at) => ({
@@ -174,9 +143,9 @@ function transfer(state: BipolarState, options: Options): Chart {
     point: { x: UBE, y: drawn(options, values.jC) },
     guides: [],
     values: [
-      read(state, "U_BE", "UBE", UBE),
-      read(state, "j_C", "jC", values.jC!),
-      read(state, "j_B", "jB", values.jB!),
+      read(settings, "U_BE", "UBE", UBE),
+      read(settings, "j_C", "jC", values.jC!),
+      read(settings, "j_B", "jB", values.jB!),
     ].join(", "),
   };
 }
@@ -191,7 +160,7 @@ function betaIc(state: BipolarState, options: Options): Chart {
   const note = B === undefined ? say(options.language, "noGain") : undefined;
   return {
     x: {
-      title: `${say(options.language, "axis.collectorCurrent")} ${minus(state)}j_C in A/cm²`,
+      title: `${say(options.language, "axis.collectorCurrent")} ${minus(state.settings)}j_C in A/cm²`,
       log: true,
       ...(!points.length && { from: 1e-6, to: 1e4 }),
     },
@@ -239,9 +208,11 @@ function betaF(state: BipolarState, options: Options): Chart {
   }
   const { beta0 } = state;
   const f = evenly(2, 11, 81).map((power) => 10 ** power);
-  const marked = [{ at: fbeta, text: read(state, "f_β", "fbeta", fbeta) }];
+  const marked = [
+    { at: fbeta, text: read(state.settings, "f_β", "fbeta", fbeta) },
+  ];
   if (fT !== undefined)
-    marked.push({ at: fT, text: read(state, "f_T", "fT", fT) });
+    marked.push({ at: fT, text: read(state.settings, "f_T", "fT", fT) });
   return {
     ...axes,
     curves: [
