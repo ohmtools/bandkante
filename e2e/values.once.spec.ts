@@ -375,3 +375,30 @@ test("the formula of a value without a number opens, too", async ({ app }) => {
   const formula = await openFormula(app, "Emitterwirkungsgrad");
   await expect(formula).toContainText("Ergebnis–");
 });
+
+test("fields for a value that were closed are let go: typing often does not fill the memory", async ({
+  app,
+}) => {
+  await app.open(at("junction"));
+  await app.page.evaluate(() => {
+    const seen: WeakRef<Element>[] = [];
+    Object.assign(window, { seen });
+    document.addEventListener("focusin", ({ target }) => {
+      if (target instanceof HTMLInputElement) seen.push(new WeakRef(target));
+    });
+  });
+  for (let times = 0; times < 25; times++) {
+    await app.value("Spannung").press("Enter");
+    const field = app.page.getByRole("textbox", { name: "Spannung" });
+    await field.press("Escape");
+    await expect(app.value("Spannung")).toBeFocused();
+  }
+  await app.page.requestGC();
+  const [opened, kept] = await app.page.evaluate(() => {
+    const { seen } = window as unknown as { seen: WeakRef<Element>[] };
+    return [seen.length, seen.filter((one) => one.deref()).length];
+  });
+  expect(opened).toBe(25);
+  // The controls used last are remembered.
+  expect(kept).toBeLessThan(10);
+});

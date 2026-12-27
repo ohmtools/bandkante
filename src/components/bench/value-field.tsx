@@ -40,6 +40,7 @@ export function ValueField(props: {
     remember: () => props.remember(),
   });
   const isOpen = () => draft.text() !== undefined;
+  // Set by functions below: with a plain `ref={button}` each new element would hold the one before.
   let button!: HTMLButtonElement;
   let input!: HTMLInputElement;
   let range!: HTMLSpanElement;
@@ -76,7 +77,7 @@ export function ValueField(props: {
       when={isOpen()}
       fallback={
         <button
-          ref={button}
+          ref={(element) => (button = element)}
           type="button"
           aria-label={text("enterValue", {
             name: props.name,
@@ -95,7 +96,7 @@ export function ValueField(props: {
     >
       <span class="flex min-w-0">
         <Input
-          ref={input}
+          ref={(element) => (input = element)}
           value={draft.text() ?? ""}
           onValueChange={draft.type}
           aria-label={props.name}
@@ -127,7 +128,7 @@ export function ValueField(props: {
           class="h-6 min-h-6 w-28 min-w-0 bg-background px-1.5 font-mono shadow-none [anchor-name:--typed] compact:text-xs md:text-xs short:text-base"
         />
         <span
-          ref={range}
+          ref={(element) => (range = element)}
           id={about}
           popover="manual"
           class="typed-range w-56 rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs text-muted-foreground shadow-md"
