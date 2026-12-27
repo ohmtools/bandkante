@@ -16,6 +16,7 @@ import { useApp } from "~/state/app";
 import { inLanguage, language, text } from "~/state/language";
 
 import { cutAt, headOf } from "./cut";
+import { lengthInBase } from "./diffusion";
 import { drawDevice, drawOnDevice } from "./draw";
 import { drawParticles } from "./particles";
 import { drawThought } from "./thought";
@@ -218,8 +219,10 @@ function Overlays(props: {
     );
   };
   const base = createMemo(() => {
-    const [, , base] = placesOf(app.numbers()).regions;
-    return app.simulation() === "bipolar" && base.to > base.from ? base : null;
+    const state = app.numbers();
+    return state.simulation === "bipolar"
+      ? lengthInBase(state, placesOf(state))
+      : null;
   });
   return (
     <>
