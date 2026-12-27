@@ -178,3 +178,11 @@ test("every bar of the band gaps ends inside the chart, a changed one, too", () 
   expect(highest).toBe(12);
   expect(y.to ?? Infinity).toBeGreaterThanOrEqual(highest);
 });
+
+test("the conductivity over T uses its chart, so that one sees it fall with T as the effect ptc says (p. 73)", () => {
+  const { curves, y } = charts.sigmaT(solved({ ND: 1e16, T: 300 }), german);
+  const sigma = Array.from(curves[0].y);
+  const [least, most] = [Math.min(...sigma), Math.max(...sigma)];
+  const decades = Math.log10((y.to ?? most) / (y.from ?? least));
+  expect(Math.log10(most / least) / decades).toBeGreaterThan(0.3);
+});

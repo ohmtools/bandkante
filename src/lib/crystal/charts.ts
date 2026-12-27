@@ -118,17 +118,18 @@ const sigmaT: ChartOf = (state, { language }) => {
     mun,
     mup,
   });
+  const curves = overTemperature(state, [
+    { colour: "foreground", of: conductivityInTheDark },
+  ]);
   return {
     x: temperatureAxis(language),
     y: {
       title: `${say(language, "axis.conductivity")} σ in S/cm`,
       log: true,
-      from: 1e-12,
+      from: Math.max(1e-12, Math.min(...Array.from(curves[0].y))),
       ...ends(state, 1e-12, 1e4),
     },
-    curves: overTemperature(state, [
-      { colour: "foreground", of: conductivityInTheDark },
-    ]),
+    curves,
     point: { x: 1000 / T, y: sigma },
     guides: [],
     ...withoutLight(state, language, `σ = ${withUnit(sigma, "sigma")}`),
