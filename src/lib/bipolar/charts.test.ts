@@ -125,6 +125,16 @@ describe("the line of the Early voltage", () => {
   });
 });
 
+// The axis leaves out a dip lower than both neighbours: one that stands twice is its own neighbour.
+it.each(SETTINGS)(
+  "a logarithmic chart has each voltage once, so its axis does not begin where a current changes its sign: %o",
+  (given) => {
+    for (const name of ["output", "transfer"])
+      for (const { x } of chart(name, given, true).curves)
+        expect(Array.from(x), name).toEqual([...new Set(Array.from(x))]);
+  },
+);
+
 it("a family of output curves that lies above 0 begins at 0, not above its smallest current", () => {
   expect(chart("output", { UBE: -5 }).y.from).toBe(0);
 });
