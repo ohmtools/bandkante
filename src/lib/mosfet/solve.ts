@@ -1,3 +1,4 @@
+import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import { debyeLength } from "~/lib/physics";
 
@@ -10,6 +11,11 @@ import { type Settings, transistorOf } from "./transistor";
 /** cm: what is shown of a substrate with hardly a depletion zone */
 const LEAST_ZONE = 10e-7;
 const LEAST_DEPTH = 0.3e-4;
+
+/** How far the step of the bands reaches into source and drain, in lengths of the channel */
+const STEP = 1 / 6;
+/** From 0 to 1 without a corner */
+const smoothStep = (share: number) => share * share * (3 - 2 * share);
 
 function caseOf(
   { UDS, UBS }: Settings,
@@ -57,6 +63,8 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
   const [WL0, WV0] = isPfet
     ? [distance, distance - Wg]
     : [Wg - distance, -distance];
+  /** Of the channel's carriers from the source to the edge of their band below the gate, without any bending */
+  const barrierWithout = Wg - distance - UBS;
   /** The edges as shown where the bands are bent by ψ */
   const bandsAt = (psi: Float64Array) => ({
     WL: psi.map((value) => WL0 - sign * value),
@@ -119,8 +127,22 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
         U: U.map((value) => sign * value),
         QK: U.map((value) => channel.chargeAt(value - Math.min(UDS, 0))),
         psi: psi.map((value) => sign * value),
-        ...bandsAt(psi),
       };
+    },
+    bandsAlong(place) {
+      // Of the band that the carriers of the channel move in
+      const edge = Float64Array.from(place, (at) => {
+        const inChannel = clamp(at);
+        const psi = psiAt(voltageAt(inChannel) - UBS);
+        // Source and drain are doped so highly that their edge lies at their Fermi level (p. 298 to 304).
+        const outside = at < 0 ? 0 : -UDS;
+        const share = smoothStep(clamp(Math.abs(at - inChannel) / STEP));
+        const barrier = barrierWithout - psi;
+        return sign * (barrier + share * (outside - barrier));
+      });
+      return isPfet
+        ? { WL: edge.map((W) => W + Wg), WV: edge }
+        : { WL: edge, WV: edge.map((W) => W - Wg) };
     },
     across: {
       depth: Math.max(3 * Math.max(zone, LEAST_ZONE), 6 * LD, LEAST_DEPTH),

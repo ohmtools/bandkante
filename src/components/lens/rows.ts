@@ -26,11 +26,17 @@ export const wayOver = (
   y: (value: number) => number,
 ): Way => ({ x, y: Float64Array.from(values, y) });
 
-/** On a plate at the right, as a curve may lie below it */
-export const numberAt = ({ name, paper }: Sheet, text: string, y: number) =>
+/** On a plate at the right, as a curve may lie below it: at the first of these heights where none does */
+export const numberAt = (
+  { name, paper }: Sheet,
+  text: string,
+  heights: readonly number[],
+  lines?: readonly Way[],
+) =>
   name(text, {
     style: "number",
     align: "right",
     plate: true,
-    at: [{ x: paper.width - 4, y }],
+    lines,
+    at: heights.map((y) => ({ x: paper.width - 4, y })),
   });

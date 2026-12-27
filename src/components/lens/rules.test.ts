@@ -57,26 +57,30 @@ const SIZES = [326, 530, 900].flatMap((width) =>
 const HALO = "card 85 %";
 
 describe("Along the channel", () => {
-  it.each<Given>([{}, { type: "pfet" }, { UDS: 0 }, { UDS: 5 }])(
-    "no curve runs through the title of its row: %o",
-    (given) => {
-      for (const width of [326, 530, 900])
-        for (const height of [172, 200, 290]) {
-          const { texts, lines } = drawnLens("mosfet", "along", given, {
-            size: [width, height],
-          });
-          const curves = lines.filter(({ ways }) => ways[0].length > 20);
-          expect(curves).toHaveLength(3);
-          for (const { text, x0, x1, y } of texts.filter(({ x0 }) => x0 === 6))
-            for (let x = x0; x <= x1; x += 3)
-              for (const curve of curves) {
-                const at = heightAt(curve, x);
-                const isThrough = at > y - 9 && at < y + 2;
-                expect(isThrough, `${width} × ${height}: ${text}`).toBe(false);
-              }
-        }
-    },
-  );
+  it.each<Given>([
+    {},
+    { type: "pfet" },
+    { UDS: 0 },
+    { UDS: 5 },
+    { UGS: 0 },
+    { UGS: 3, UDS: 0.1 },
+  ])("no curve runs through the title of its row: %o", (given) => {
+    for (const width of [326, 530, 900])
+      for (const height of [172, 200, 290]) {
+        const { texts, lines } = drawnLens("mosfet", "along", given, {
+          size: [width, height],
+        });
+        const curves = lines.filter(({ ways }) => ways[0].length > 20);
+        expect(curves).toHaveLength(3);
+        for (const { text, x0, x1, y } of texts.filter(({ x0 }) => x0 === 6))
+          for (let x = x0; x <= x1; x += 3)
+            for (const curve of curves) {
+              const at = heightAt(curve, x);
+              const isThrough = at > y - 9 && at < y + 2;
+              expect(isThrough, `${width} × ${height}: ${text}`).toBe(false);
+            }
+      }
+  });
 
   it("a voltage of 0 is 0, not what rounding leaves of it", () => {
     const { texts } = drawnLens("mosfet", "along", {
@@ -388,10 +392,11 @@ it("the row of the conduction band along the channel shows that of a pFET's shad
     { shadows: [{ type: "pfet" }] },
   );
   const words = wordsOf(drawn);
-  expect(words).toContain("Leitungsband W_L in eV");
-  const { WL } = stateWith("mosfet", { type: "pfet" }).along([1]);
-  expect(WL[0]).toBeCloseTo(1.59, 2);
-  expect(words).toContain("1,6");
+  expect(words).toContain("Leitungsband W_L in eV, 0 bei Source");
+  // Deep in its drain, the band gap above W_V, which lies there higher by 1 V
+  const { WL } = stateWith("mosfet", { type: "pfet" }).bandsAlong([1.3]);
+  expect(WL[0]).toBeCloseTo(2.12, 2);
+  expect(words).toContain("2,1");
 });
 
 describe("Bands", () => {
@@ -699,3 +704,30 @@ it.each([
     }
   },
 );
+
+const inTheMiddle = (line: Line) => heightAt(line, 450);
+const bandAlong = ({ lines }: { lines: Line[] }, colour: string) =>
+  lines.filter((line) => line.colour === colour).at(-1)!;
+
+it("along the channel a reverse voltage at the bulk raises the barrier (p. 302)", () => {
+  const drawn = drawnLens(
+    "mosfet",
+    "along",
+    { UGS: 0, UDS: 0, UBS: -2 },
+    { shadows: [{ UGS: 0, UDS: 0 }] },
+  );
+  const [own, shadow] = ["foreground", "shadow"].map((colour) =>
+    bandAlong(drawn, colour),
+  );
+  expect(inTheMiddle(own)).toBeLessThan(inTheMiddle(shadow));
+  for (const [i, end] of endsOf(own).entries())
+    expect(end).toBeCloseTo(endsOf(shadow)[i]);
+});
+
+it("along the channel in cut-off W_L rises from the source to a barrier and falls to the drain (p. 299)", () => {
+  const drawn = drawnLens("mosfet", "along", { UGS: 0, UDS: 1 });
+  const band = bandAlong(drawn, "foreground");
+  const [source, drain] = endsOf(band);
+  expect(source - inTheMiddle(band)).toBeGreaterThan(3);
+  expect(drain - source).toBeGreaterThan(3);
+});

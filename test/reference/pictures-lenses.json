@@ -7449,6 +7449,30 @@
             "colour": "muted-foreground"
           },
           {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 118.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Leitungsband W_L in eV, 0 bei Source",
+            "x0": 6,
+            "x1": 251,
+            "y": 267,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 684,
+            "x1": 894,
+            "y": 285,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
             "text": "1",
             "x0": 889,
             "x1": 896,
@@ -7463,14 +7487,6 @@
             "y": 98.1,
             "font": "12 mono",
             "colour": "hour"
-          },
-          {
-            "text": "Kanalladung Q_K in As/cm²",
-            "x0": 6,
-            "x1": 174,
-            "y": 118.7,
-            "font": "11 sans",
-            "colour": "muted-foreground"
           },
           {
             "text": "8,6·10⁻⁷",
@@ -7489,36 +7505,20 @@
             "colour": "hour"
           },
           {
-            "text": "Leitungsband W_L in eV",
-            "x0": 6,
-            "x1": 153,
-            "y": 201.3,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
-            "text": "−0,0028",
-            "x0": 847,
+            "text": "0",
+            "x0": 889,
             "x1": 896,
             "y": 205.9,
             "font": "12 mono",
             "colour": "hour"
           },
           {
-            "text": "−0,44",
-            "x0": 861,
+            "text": "−1",
+            "x0": 882,
             "x1": 896,
-            "y": 263.4,
+            "y": 254.4,
             "font": "12 mono",
             "colour": "hour"
-          },
-          {
-            "text": "Ort x im Kanal, Source → Drain",
-            "x0": 684,
-            "x1": 894,
-            "y": 285,
-            "font": "11 sans",
-            "colour": "muted-foreground"
           }
         ],
         "lines": [
@@ -7591,49 +7591,32 @@
           },
           {
             "y": [
-              null,
-              null,
-              null,
-              null,
-              201.9,
-              205.2,
-              208.7,
-              212.3,
-              216,
-              220,
-              224.3,
-              228.8,
-              233.8,
-              239.3,
-              245.5,
-              252.8,
-              259.4,
-              null,
-              null,
-              null,
-              null
+              201.9, 201.9, 201.9, 202, 202.1, 203.6, 205.1, 206.7, 208.3,
+              210.1, 212, 214, 216.2, 218.6, 221.3, 224.5, 227.5, 243.4, 259.3,
+              259.4, 259.4
             ],
-            "from": 180,
-            "to": 720,
+            "from": 0,
+            "to": 900,
             "colour": "foreground",
             "width": 2
           }
         ],
         "areas": [
           { "box": [4, 26, 176, 40], "colour": "card 80 %" },
+          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
+          { "box": [4, 257, 253, 271], "colour": "card 80 %" },
+          { "box": [682, 275, 896, 289], "colour": "card 80 %" },
           { "box": [887, 30.6, 898, 43.6], "colour": "card 80 %" },
           { "box": [887, 88.1, 898, 101.1], "colour": "card 80 %" },
-          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
           { "box": [180, 120.4, 720, 185.3], "colour": "kind-ue-border 20 %" },
           { "box": [838, 114.4, 898, 127.4], "colour": "card 80 %" },
           { "box": [887, 173.3, 898, 186.3], "colour": "card 80 %" },
-          { "box": [4, 191.3, 155, 205.3], "colour": "card 80 %" },
-          { "box": [845, 195.9, 898, 208.9], "colour": "card 80 %" },
-          { "box": [859, 253.4, 898, 266.4], "colour": "card 80 %" },
-          { "box": [682, 275, 896, 289], "colour": "card 80 %" }
+          { "box": [887, 195.9, 898, 208.9], "colour": "card 80 %" },
+          { "box": [880, 244.4, 898, 257.4], "colour": "card 80 %" }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
     },
     {
       "name": "mosfet, Along the channel, UGS 3, UDS 0.1, shadow: initial",
@@ -7649,6 +7632,30 @@
             "x0": 6,
             "x1": 174,
             "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 118.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Leitungsband W_L in eV, 0 bei Source",
+            "x0": 6,
+            "x1": 251,
+            "y": 267,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 684,
+            "x1": 894,
+            "y": 285,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -7669,14 +7676,6 @@
             "colour": "hour"
           },
           {
-            "text": "Kanalladung Q_K in As/cm²",
-            "x0": 6,
-            "x1": 174,
-            "y": 118.7,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
             "text": "3,5·10⁻⁶",
             "x0": 840,
             "x1": 896,
@@ -7693,36 +7692,20 @@
             "colour": "hour"
           },
           {
-            "text": "Leitungsband W_L in eV",
-            "x0": 6,
-            "x1": 153,
-            "y": 201.3,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
-            "text": "−0,0028",
-            "x0": 847,
+            "text": "0",
+            "x0": 889,
             "x1": 896,
             "y": 205.9,
             "font": "12 mono",
             "colour": "hour"
           },
           {
-            "text": "−0,44",
-            "x0": 861,
+            "text": "−1",
+            "x0": 882,
             "x1": 896,
-            "y": 263.4,
+            "y": 254.4,
             "font": "12 mono",
             "colour": "hour"
-          },
-          {
-            "text": "Ort x im Kanal, Source → Drain",
-            "x0": 684,
-            "x1": 894,
-            "y": 285,
-            "font": "11 sans",
-            "colour": "muted-foreground"
           }
         ],
         "lines": [
@@ -7853,78 +7836,43 @@
           },
           {
             "y": [
-              null,
-              null,
-              null,
-              null,
-              201.9,
-              205.2,
-              208.7,
-              212.3,
-              216,
-              220,
-              224.3,
-              228.8,
-              233.8,
-              239.3,
-              245.5,
-              252.8,
-              259.4,
-              null,
-              null,
-              null,
-              null
+              201.9, 201.9, 201.9, 202, 202.1, 203.6, 205.1, 206.7, 208.3,
+              210.1, 212, 214, 216.2, 218.6, 221.3, 224.5, 227.5, 243.4, 259.3,
+              259.4, 259.4
             ],
-            "from": 180,
-            "to": 720,
+            "from": 0,
+            "to": 900,
             "colour": "shadow",
             "width": 1.5
           },
           {
             "y": [
-              null,
-              null,
-              null,
-              null,
-              211.8,
-              212.8,
-              213.8,
-              214.9,
-              216,
-              217,
-              218.1,
-              219.1,
-              220.2,
-              221.3,
-              222.3,
-              223.4,
-              224.5,
-              null,
-              null,
-              null,
-              null
+              201.9, 201.9, 202, 204.2, 206.4, 206.9, 207.4, 207.8, 208.3,
+              208.7, 209.2, 209.7, 210.2, 210.6, 211.1, 211.6, 212, 209.9,
+              207.7, 207.7, 207.7
             ],
-            "from": 180,
-            "to": 720,
+            "from": 0,
+            "to": 900,
             "colour": "foreground",
             "width": 2
           }
         ],
         "areas": [
           { "box": [4, 26, 176, 40], "colour": "card 80 %" },
+          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
+          { "box": [4, 257, 253, 271], "colour": "card 80 %" },
+          { "box": [682, 275, 896, 289], "colour": "card 80 %" },
           { "box": [887, 30.6, 898, 43.6], "colour": "card 80 %" },
           { "box": [887, 88.1, 898, 101.1], "colour": "card 80 %" },
-          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
           { "box": [180, 120.4, 720, 185.3], "colour": "kind-ue-border 20 %" },
           { "box": [838, 114.4, 898, 127.4], "colour": "card 80 %" },
           { "box": [887, 173.3, 898, 186.3], "colour": "card 80 %" },
-          { "box": [4, 191.3, 155, 205.3], "colour": "card 80 %" },
-          { "box": [845, 195.9, 898, 208.9], "colour": "card 80 %" },
-          { "box": [859, 253.4, 898, 266.4], "colour": "card 80 %" },
-          { "box": [682, 275, 896, 289], "colour": "card 80 %" }
+          { "box": [887, 195.9, 898, 208.9], "colour": "card 80 %" },
+          { "box": [880, 244.4, 898, 257.4], "colour": "card 80 %" }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
     },
     {
       "name": "mosfet, Along the channel, UGS 0",
@@ -7939,6 +7887,30 @@
             "x0": 6,
             "x1": 174,
             "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 118.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Leitungsband W_L in eV, 0 bei Source",
+            "x0": 6,
+            "x1": 251,
+            "y": 267,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 684,
+            "x1": 894,
+            "y": 285,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -7959,14 +7931,6 @@
             "colour": "hour"
           },
           {
-            "text": "Kanalladung Q_K in As/cm²",
-            "x0": 6,
-            "x1": 174,
-            "y": 118.7,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
             "text": "6·10⁻¹⁰",
             "x0": 847,
             "x1": 896,
@@ -7975,28 +7939,20 @@
             "colour": "hour"
           },
           {
-            "text": "Leitungsband W_L in eV",
-            "x0": 6,
-            "x1": 153,
-            "y": 201.3,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
             "text": "0,49",
             "x0": 868,
             "x1": 896,
-            "y": 234.7,
+            "y": 205.9,
             "font": "12 mono",
             "colour": "hour"
           },
           {
-            "text": "Ort x im Kanal, Source → Drain",
-            "x0": 684,
-            "x1": 894,
-            "y": 285,
-            "font": "11 sans",
-            "colour": "muted-foreground"
+            "text": "−1",
+            "x0": 882,
+            "x1": 896,
+            "y": 254.4,
+            "font": "12 mono",
+            "colour": "hour"
           }
         ],
         "lines": [
@@ -8069,47 +8025,31 @@
           },
           {
             "y": [
-              null,
-              null,
-              null,
-              null,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              230.7,
-              null,
-              null,
-              null,
-              null
+              220.8, 220.8, 220.7, 211.4, 202, 201.9, 201.9, 201.9, 201.9,
+              201.9, 201.9, 201.9, 201.9, 201.9, 201.9, 201.9, 202.1, 230.7,
+              259.3, 259.4, 259.4
             ],
-            "from": 180,
-            "to": 720,
+            "from": 0,
+            "to": 900,
             "colour": "foreground",
             "width": 2
           }
         ],
         "areas": [
           { "box": [4, 26, 176, 40], "colour": "card 80 %" },
+          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
+          { "box": [4, 257, 253, 271], "colour": "card 80 %" },
+          { "box": [682, 275, 896, 289], "colour": "card 80 %" },
           { "box": [887, 30.6, 898, 43.6], "colour": "card 80 %" },
           { "box": [887, 88.1, 898, 101.1], "colour": "card 80 %" },
-          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
           { "box": [180, 184.2, 720, 185.3], "colour": "kind-ue-border 20 %" },
           { "box": [845, 173.3, 898, 186.3], "colour": "card 80 %" },
-          { "box": [4, 191.3, 155, 205.3], "colour": "card 80 %" },
-          { "box": [866, 224.7, 898, 237.7], "colour": "card 80 %" },
-          { "box": [682, 275, 896, 289], "colour": "card 80 %" }
+          { "box": [866, 195.9, 898, 208.9], "colour": "card 80 %" },
+          { "box": [880, 244.4, 898, 257.4], "colour": "card 80 %" }
         ]
       },
-      "tolerance": 0.6
+      "tolerance": 0.6,
+      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
     },
     {
       "name": "mosfet, Along the channel, type pfet",
@@ -8124,6 +8064,30 @@
             "x0": 6,
             "x1": 174,
             "y": 36,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Kanalladung Q_K in As/cm²",
+            "x0": 6,
+            "x1": 174,
+            "y": 118.7,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Valenzband W_V in eV, 0 bei Source",
+            "x0": 6,
+            "x1": 237,
+            "y": 201.3,
+            "font": "11 sans",
+            "colour": "muted-foreground"
+          },
+          {
+            "text": "Ort x im Kanal, Source → Drain",
+            "x0": 684,
+            "x1": 894,
+            "y": 285,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -8144,14 +8108,6 @@
             "colour": "hour"
           },
           {
-            "text": "Kanalladung Q_K in As/cm²",
-            "x0": 6,
-            "x1": 174,
-            "y": 118.7,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
             "text": "8,6·10⁻⁷",
             "x0": 840,
             "x1": 896,
@@ -8168,36 +8124,20 @@
             "colour": "hour"
           },
           {
-            "text": "Valenzband W_V in eV",
-            "x0": 6,
-            "x1": 139,
-            "y": 201.3,
-            "font": "11 sans",
-            "colour": "muted-foreground"
-          },
-          {
-            "text": "0,47",
-            "x0": 868,
+            "text": "1",
+            "x0": 889,
             "x1": 896,
-            "y": 205.9,
+            "y": 215.9,
             "font": "12 mono",
             "colour": "hour"
           },
           {
-            "text": "0,028",
-            "x0": 861,
+            "text": "0",
+            "x0": 889,
             "x1": 896,
             "y": 263.4,
             "font": "12 mono",
             "colour": "hour"
-          },
-          {
-            "text": "Ort x im Kanal, Source → Drain",
-            "x0": 684,
-            "x1": 894,
-            "y": 285,
-            "font": "11 sans",
-            "colour": "muted-foreground"
           }
         ],
         "lines": [
@@ -8270,50 +8210,32 @@
           },
           {
             "y": [
-              null,
-              null,
-              null,
-              null,
-              259.4,
-              256.1,
-              252.7,
-              249.1,
-              245.3,
-              241.3,
-              237.1,
-              232.5,
-              227.5,
-              222.1,
-              215.8,
-              208.6,
-              201.9,
-              null,
-              null,
-              null,
-              null
+              259.4, 259.4, 259.4, 258.6, 257.7, 256.3, 254.8, 253.2, 251.5,
+              249.8, 247.9, 245.9, 243.7, 241.3, 238.6, 235.4, 232.4, 217.2,
+              202, 201.9, 201.9
             ],
-            "from": 180,
-            "to": 720,
+            "from": 0,
+            "to": 900,
             "colour": "foreground",
             "width": 2
           }
         ],
         "areas": [
           { "box": [4, 26, 176, 40], "colour": "card 80 %" },
+          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
+          { "box": [4, 191.3, 239, 205.3], "colour": "card 80 %" },
+          { "box": [682, 275, 896, 289], "colour": "card 80 %" },
           { "box": [887, 30.6, 898, 43.6], "colour": "card 80 %" },
           { "box": [880, 88.1, 898, 101.1], "colour": "card 80 %" },
-          { "box": [4, 108.7, 176, 122.7], "colour": "card 80 %" },
           { "box": [180, 120.4, 720, 185.3], "colour": "kind-pr-border 20 %" },
           { "box": [838, 114.4, 898, 127.4], "colour": "card 80 %" },
           { "box": [887, 173.3, 898, 186.3], "colour": "card 80 %" },
-          { "box": [4, 191.3, 141, 205.3], "colour": "card 80 %" },
-          { "box": [866, 195.9, 898, 208.9], "colour": "card 80 %" },
-          { "box": [859, 253.4, 898, 266.4], "colour": "card 80 %" },
-          { "box": [682, 275, 896, 289], "colour": "card 80 %" }
+          { "box": [887, 205.9, 898, 218.9], "colour": "card 80 %" },
+          { "box": [887, 253.4, 898, 266.4], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher"
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
     }
   ]
 }

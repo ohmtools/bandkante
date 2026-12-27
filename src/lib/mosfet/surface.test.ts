@@ -106,3 +106,31 @@ it("a pFET turns all that is shown: holes gather where the bands bend upwards", 
   expect(surface.psi).toBeLessThan(0);
   expect(surface.p).toBeGreaterThan(surface.n);
 });
+
+describe("the bands along the channel", () => {
+  const PLACES = Float64Array.from({ length: 321 }, (_, i) => i / 200 - 0.3);
+
+  it("begin at the source with 0 and end at the drain with −U_DS, for a pFET in W_V with the other sign (p. 298)", () => {
+    for (const UDS of [-0.5, 0, 0.1, 3])
+      for (const UBS of [-2, 0]) {
+        const at = [-0.3, 1.3];
+        const { WL } = solved({ UDS, UBS }).bandsAlong(at);
+        const { WV } = solved({ type: "pfet", UDS, UBS }).bandsAlong(at);
+        expectClose(Array.from(WL), [0, -UDS], 1e-9);
+        expectClose(Array.from(WV), [0, UDS], 1e-9);
+      }
+  });
+
+  it("have no step anywhere, and an open channel hardly has a barrier", () => {
+    for (const given of [{}, { UGS: 0 }, { UGS: 3, UDS: 0.1 }, { UBS: -2 }]) {
+      const { WL } = solved(given).bandsAlong(PLACES);
+      const largest = Math.max(...WL) - Math.min(...WL);
+      for (let i = 1; i < WL.length; i++)
+        expect(Math.abs(WL[i] - WL[i - 1])).toBeLessThan(0.06 * largest);
+    }
+    const open = solved({ UGS: 2, UDS: 0.1 }).bandsAlong(PLACES).WL;
+    expect(Math.max(...open)).toBeLessThan(0.1);
+    const closed = solved({ UGS: 0, UDS: 0.1 }).bandsAlong(PLACES).WL;
+    expect(Math.max(...closed)).toBeGreaterThan(0.4);
+  });
+});

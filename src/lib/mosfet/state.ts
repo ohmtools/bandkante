@@ -48,9 +48,9 @@ export interface MosfetState extends DeviceState<"mosfet", MosfetCase> {
     /** Of the carriers, positive for both types */
     QK: Float64Array;
     psi: Float64Array;
-    WL: Float64Array;
-    WV: Float64Array;
   };
+  /** The band edges at the surface against the source, from inside it (place < 0) to inside the drain (> 1) */
+  bandsAlong(place: ArrayLike<number>): { WL: Float64Array; WV: Float64Array };
   /** Down from the oxide at the cut; `depth` in cm holds at least three depletion widths. */
   across: {
     depth: number;

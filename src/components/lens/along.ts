@@ -5,7 +5,7 @@ import type { MosfetState } from "~/lib/mosfet/state";
 import { trimmed } from "~/lib/numbers";
 import { WELL } from "~/lib/places";
 
-import { placeOfCut } from "../device/cut";
+import { placeInChannel, placeOfCut } from "../device/cut";
 import { numberAt, threeRows, titleRow, wayOver } from "./rows";
 import {
   createSheet,
@@ -18,7 +18,9 @@ import {
 import type { View } from "./view";
 
 const STEPS = 144;
-const channel = Float64Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
+const shares = Float64Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
+/** The bands go on into source and drain, over the whole width. */
+const channelAndWells = shares.map(placeInChannel);
 
 /** V: with less a flat channel would show how numbers are rounded. */
 const LEAST_SPAN = 0.05;
@@ -37,7 +39,7 @@ function aroundMiddle(lines: readonly Float64Array[], row: Span) {
   return scaleOver(middle - half, middle + half, inside(row));
 }
 
-/** Channel voltage, charge and band edge at the surface, over the place in the channel */
+/** Channel voltage and charge over the place in the channel, the band edge at the surface from source to drain */
 export function drawAlong(paper: Paper, view: View<MosfetState>) {
   const { state, shadows, head } = view;
   const { ink, width } = paper;
@@ -48,7 +50,8 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
   const isP = state.settings.type === "pfet";
   // One row, one quantity: a shadow of the other type shows the band of this one.
   const curvesOf = (state: MosfetState) => {
-    const { U, QK, WL, WV } = state.along(channel);
+    const { U, QK } = state.along(shares);
+    const { WL, WV } = state.bandsAlong(channelAndWells);
     return { U, QK, W: isP ? WV : WL };
   };
   const all = [
@@ -63,7 +66,8 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
 
   const { Cox, UT } = state.values;
   const mostCharge = Math.max(extentOf(all.map(({ QK }) => QK)).to, Cox * UT);
-  const x = channel.map((place) => placeOfCut(place) * width);
+  const inChannel = shares.map((place) => placeOfCut(place) * width);
+  const overAll = shares.map((u) => u * width);
   const rows = (
     [
       {
@@ -99,7 +103,7 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
     ways: all.map(({ [one.key]: values, colour, thick }) => ({
       colour,
       thick,
-      way: wayOver(x, values, one.scale.y),
+      way: wayOver(one.key === "W" ? overAll : inChannel, values, one.scale.y),
     })),
   }));
   for (const { title, row, ways } of rows)
@@ -119,13 +123,17 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
       curve(paper, way, { colour: ink(colour ?? token), width: thick });
     }
     const { from, to } = extentOf(all.map(({ [key]: values }) => values));
-    const beside = (value: number) =>
-      clamp(scale.y(value) + 4, row.top + 13, row.bottom - 6);
+    const lines = ways.map(({ way }) => way);
+    /** Beside its height, above it or below it */
+    const heights = (value: number) =>
+      [4, -5, 14].map((by) =>
+        clamp(scale.y(value) + by, row.top + 13, row.bottom - 6),
+      );
     const [largest, smallest] = [to, from].map((value) =>
       trimmed(key !== "QK" && Math.abs(value) < NOISE ? 0 : value, 2),
     );
-    numberAt(sheet, largest, beside(to));
-    if (beside(from) - beside(to) >= 12 && smallest !== largest)
-      numberAt(sheet, smallest, beside(from));
+    numberAt(sheet, largest, heights(to), lines);
+    if (heights(from)[0] - heights(to)[0] >= 12 && smallest !== largest)
+      numberAt(sheet, smallest, heights(from), lines);
   }
 }

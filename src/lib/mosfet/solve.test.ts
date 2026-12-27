@@ -112,7 +112,7 @@ describe("profiles", () => {
     expectNear(turned(along.U), ofChannel.U, tolerance!);
     expectNear(along.QK, ofChannel.QK, tolerance!);
     expectNear(turned(along.psi), ofChannel.psiS, tolerance!, 1e-9);
-    expectNear(bands(along).WL, ofChannel.WL, tolerance!);
+    expectNear(bands(state.bandsAlong(x)).WL, ofChannel.WL, tolerance!);
 
     const { y, n, p, rho, psi, WL, WFn, WFgate, Uox } = expected.down;
     const { across, constants, settings } = state;

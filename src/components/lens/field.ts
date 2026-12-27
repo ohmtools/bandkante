@@ -159,9 +159,9 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
     const height = row.bottom - row.top;
     if (largest) {
       const text = trimmed(largest / unit, 2);
-      numberAt(sheet, `+${text}`, row.top + 14);
-      if (height >= 32) numberAt(sheet, `−${text}`, row.bottom - 6);
+      numberAt(sheet, `+${text}`, [row.top + 14]);
+      if (height >= 32) numberAt(sheet, `−${text}`, [row.bottom - 6]);
     }
-    if (height >= 58) numberAt(sheet, "0", y(0) - 3);
+    if (height >= 58) numberAt(sheet, "0", [y(0) - 3]);
   }
 }
