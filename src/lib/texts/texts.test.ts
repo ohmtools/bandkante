@@ -51,6 +51,11 @@ describe("the texts", () => {
     for (const name of names) expect(name).toMatch(/^Äquivalente Zustands/);
   });
 
+  it("do not say that the notes know the substrate diode only blocking (p. 313, 320)", () => {
+    expect(de["limitReasons.substrate"]).not.toMatch(/kennt sie nur gesperrt/);
+    expect(en["limitReasons.substrate"]).not.toMatch(/only treat it reverse/);
+  });
+
   it("are all shown somewhere", () => {
     const sources = import.meta.glob<string>(
       ["/src/**/*.{ts,tsx}", "!/src/lib/texts/{de,en}.ts", "!/src/**/*.test.*"],

@@ -29,7 +29,7 @@ export const en: Record<keyof typeof de, string> = {
     "The oxide would break down (breakdown field in the settings).",
   "limitReasons.doping": "The emitter would be doped less than the base.",
   "limitReasons.substrate":
-    "A substrate diode would be forward biased; the lecture notes only treat it reverse biased.",
+    "A substrate diode would be forward biased and conduct strongly; the model ends there.",
   "limitReasons.range":
     "The collector-emitter voltage would lie beyond its slider.",
   "limitReasons.solver": "The model gives no result here.",

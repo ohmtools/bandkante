@@ -27,7 +27,7 @@ export const de = {
     "Das Oxid bräche durch (Durchbruchfeldstärke in den Einstellungen).",
   "limitReasons.doping": "Der Emitter wäre schwächer dotiert als die Basis.",
   "limitReasons.substrate":
-    "Eine Substratdiode käme in Durchlass; das Skript kennt sie nur gesperrt.",
+    "Eine Substratdiode käme in Durchlass und leitete stark; dort endet das Modell.",
   "limitReasons.range":
     "Die Kollektor-Emitter-Spannung läge jenseits ihres Reglers.",
   "limitReasons.solver": "Hier liefert das Modell kein Ergebnis.",
