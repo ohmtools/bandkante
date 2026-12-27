@@ -1,4 +1,4 @@
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
@@ -24,6 +24,50 @@ const pluginOfPwa = (name: string) =>
   pwa.find((plugin) => plugin.name === name)!;
 delete pluginOfPwa("vite-plugin-pwa:build").closeBundle;
 
+const read = (file: string) =>
+  readFileSync(new URL(file, import.meta.url), "utf8");
+
+/** The styles, their fonts and the service worker's code are none of the modules that Vite asks for theirs. */
+const NO_MODULES = [
+  "@fontsource-variable/geist",
+  "@fontsource-variable/geist-mono",
+  "tailwindcss",
+  "workbox-core",
+];
+
+function licenceOf(name: string) {
+  const { version, license } = JSON.parse(
+    read(`node_modules/${name}/package.json`),
+  );
+  const text = read(`node_modules/${name}/LICENSE`).trim();
+  return `\n## ${name} - ${version} (${license})\n\n${text}\n`;
+}
+
+/** Beside the app lie its own licence and those of all that is in it: they ask to go with every copy. */
+const licences: Plugin = {
+  name: "licences",
+  apply: "build",
+  config: () => ({
+    environments: {
+      client: { build: { license: { fileName: "licenses.md" } } },
+    },
+  }),
+  applyToEnvironment: ({ name }) => name === "client",
+  generateBundle: {
+    order: "post",
+    handler(_, bundle) {
+      const list = bundle["licenses.md"];
+      if (list?.type !== "asset") throw new Error("Where is licenses.md?");
+      list.source = `${list.source}${NO_MODULES.map(licenceOf).join("")}`;
+      this.emitFile({
+        type: "asset",
+        fileName: "LICENSE",
+        source: read("LICENSE"),
+      });
+    },
+  },
+};
+
 /** Solid writes index.html after the bundles, and the service worker keeps it. */
 const afterSolid: Plugin = {
   name: "after-solid",
@@ -45,6 +89,7 @@ export default defineConfig({
   plugins: [
     solid({ start: true, diagnostics: true }),
     tailwindcss(),
+    licences,
     pwa,
     afterSolid,
   ],
