@@ -54,7 +54,7 @@ export function caseOf({
 export function isFlattened(
   state: Pick<JunctionState, "case" | "R" | "values">,
 ): boolean {
-  const { j = 0, UT = 0 } = state.values;
+  const { j, UT } = state.values;
   // So many U_T of voltage take the current e times as high.
   const steepness = ["recombination", "strong"].includes(state.case) ? 2 : 1;
   return state.R * j > steepness * UT;
@@ -69,10 +69,10 @@ export function hints(state: JunctionState) {
   const width = weaker.to - weaker.from;
   const L = (isP ? values.Ln : values.Lp)!;
   const isReverse = state.case === "reverse" || state.case === "photodiode";
-  const generated = Math.abs(values.jRLZ!);
-  const diffused = Math.abs(jn + values.jpS!);
+  const generated = Math.abs(values.jRLZ);
+  const diffused = Math.abs(jn + values.jpS);
   // The avalanche, the Zener effect, the tunnel current and the photocurrent grow in other ways.
-  const others = Math.abs(values.jBR! + values.jT! + values.jph!);
+  const others = Math.abs(values.jBR + values.jT + values.jph);
   /** What a voltage injects into a side, but for what both have in common */
   const injected = (D = 0, LEff = 1, majority = 1) => D / LEff / majority;
   const intoP = injected(values.Dn, values.LnEff, values.pp0);
@@ -95,7 +95,7 @@ export function hints(state: JunctionState) {
       isMoreIntoWeaker,
     // Beyond, C_D hardly grows exponentially with the voltage any more.
     capForward:
-      !metal && U > thEq && values.CD! > values.Cs! && !isFlattened(state),
+      !metal && U > thEq && values.CD > values.Cs && !isFlattened(state),
     capReverse: !metal && U < -thEq,
     shortRegion: !metal && isOfZone && width < thShort * L,
     longRegion: isOfZone && width > thLong * L,
@@ -113,5 +113,5 @@ export function limits({
   constants,
 }: JunctionState): readonly Limit[] {
   if (![j, Uj, w].every(Number.isFinite)) return ["solver"];
-  return Math.abs(j!) > constants.jMax ? ["current"] : [];
+  return Math.abs(j) > constants.jMax ? ["current"] : [];
 }

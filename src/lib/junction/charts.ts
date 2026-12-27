@@ -72,13 +72,13 @@ function iv(state: JunctionState, options: Options): Chart {
     inOrder([...evenly(0, 1, 121).map(valueAt), U, ...bend]),
   );
 
-  const j = values.j!;
+  const j = values.j;
   let note: string | undefined;
   if (breakdown !== undefined && U < 0.9 * breakdown)
     note = `${say(options.language, "marks.breakdown")}: ${withUnit(-breakdown, "UBR")}`;
   else if (Math.abs(U) > constants.thEq && j !== 0)
     note = say(options.language, "comparedTo", {
-      value: `r′_d = ${withUnit(values.rd!, "rd")}`,
+      value: `r′_d = ${withUnit(values.rd, "rd")}`,
       ratio: withUnit(Math.abs(U / j), "rd"),
     });
   return {
@@ -90,7 +90,7 @@ function iv(state: JunctionState, options: Options): Chart {
     curves: [
       {
         x,
-        y: of(({ values }) => shown(values.j!)),
+        y: of(({ values }) => shown(values.j)),
         colour: "foreground",
         width: 2,
       },
@@ -122,29 +122,29 @@ function caps(state: JunctionState, options: Options): Chart {
       {
         name: "C′_s",
         x,
-        y: of(({ values }) => values.Cs!),
+        y: of(({ values }) => values.Cs),
         colour: "kind-tu-border",
         width: 2,
       },
       {
         name: "C′_D",
         x,
-        y: of(({ values }) => values.CD!),
+        y: of(({ values }) => values.CD),
         colour: "kind-s-border",
         width: 2,
       },
     ],
-    point: { x: settings.U, y: values.Cs! },
+    point: { x: settings.U, y: values.Cs },
     guides: [],
-    values: `C′_s = ${withUnit(values.Cs!, "Cs")}, C′_D = ${withUnit(values.CD!, "CD")}`,
+    values: `C′_s = ${withUnit(values.Cs, "Cs")}, C′_D = ${withUnit(values.CD, "CD")}`,
   };
 }
 
-const inverseSquare = ({ values }: JunctionState) => values.Cs! ** -2;
+const inverseSquare = ({ values }: JunctionState) => values.Cs ** -2;
 
 function invC2(state: JunctionState, options: Options): Chart {
   const { U } = state.settings;
-  const UD = state.values.UD!;
+  const UD = state.values.UD;
   const end = 0.95 * UD;
   const { min } = scaleOfVoltage(state);
   const straight = [...evenly(min, end, 61), ...(U < end ? [U] : [])];
@@ -206,7 +206,7 @@ function freq({ values, tauD }: JunctionState, { language }: Options): Chart {
         isLow: true,
       },
     ],
-    values: `g′_d = ${withUnit(values.gd!, "gd")}, C′_D = ${withUnit(values.CD!, "CD")}, τ = ${withUnit(tauD, "tau")}`,
+    values: `g′_d = ${withUnit(values.gd, "gd")}, C′_D = ${withUnit(values.CD, "CD")}, τ = ${withUnit(tauD, "tau")}`,
   };
 }
 

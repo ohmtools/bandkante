@@ -7,7 +7,7 @@ import type { CrystalState } from "./state";
 const ONE_LEVEL = 1e-3;
 
 function levelsPart({ values, excessMax }: CrystalState): boolean {
-  const { n = 0, p = 0, UT = 0 } = values;
+  const { n, p, UT } = values;
   const apart = Math.log1p(excessMax / n) + Math.log1p(excessMax / p);
   return excessMax > 0 && UT * apart > ONE_LEVEL;
 }
@@ -19,7 +19,7 @@ function diffusionCurrent(state: CrystalState, x: number): number {
   const from = Math.max(0, x - step);
   const to = Math.min(settings.length, x + step);
   const slope = (excess(to) - excess(from)) / (to - from);
-  return constants.q * (values.Dn ?? 0) * slope;
+  return constants.q * values.Dn * slope;
 }
 
 /** What one reads off at x in cm, by the names that `readOff` gives their units */

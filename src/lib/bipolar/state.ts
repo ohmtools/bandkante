@@ -1,6 +1,8 @@
 import type { DeviceState } from "~/lib/device";
 import type { Layered } from "~/lib/profile";
 
+import type { valuesOf } from "./solve";
+
 export type BipolarCase =
   | "punch"
   | "avalanche"
@@ -11,7 +13,9 @@ export type BipolarCase =
   | "cutoff";
 
 export interface BipolarState
-  extends DeviceState<"bipolar", BipolarCase>, Layered {
+  extends
+    DeviceState<"bipolar", BipolarCase, ReturnType<typeof valuesOf>>,
+    Layered {
   /** Gain for small signals at low frequencies */
   beta0: number;
   /** The zone fills the collector and grows no further. */

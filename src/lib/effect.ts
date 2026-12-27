@@ -7,7 +7,7 @@ import type { Run } from "~/lib/time";
 function isHeldTogether(state: StateOf["crystal"]) {
   const { settings, values, ambipolar, tau, L } = state;
   const reach = Math.min(L, settings.length);
-  const drift = Math.abs(ambipolar * (values.E ?? 0)) * tau;
+  const drift = Math.abs(ambipolar * values.E) * tau;
   return drift * reach < 0.3 * L * L;
 }
 
@@ -17,7 +17,7 @@ export function effectIn(state: State): string {
     return isHeldTogether(state) ? "fieldLightHeld" : "fieldLight";
   // Only electrons in GaAs get slower again in a strong field.
   if (state.simulation === "crystal" && state.case === "saturation") {
-    const { n = 0, p = 0, mun = 0, mup = 0 } = state.values;
+    const { n, p, mun, mup } = state.values;
     const hasTop =
       state.settings.material === "GaAs" && !carriesByHoles({ n, p, mun, mup });
     return hasTop ? "saturationGaAs" : "saturation";

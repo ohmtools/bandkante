@@ -68,7 +68,7 @@ function output(state: BipolarState, options: Options): Chart {
 
   const values = [
     read(settings, "U_CE", "UCE", UCE),
-    read(settings, "j_C", "jC", jC!),
+    read(settings, "j_C", "jC", jC),
   ];
   const early =
     Uea === undefined ? undefined : read(settings, "U_ea", "Uea", Uea);
@@ -91,7 +91,7 @@ function output(state: BipolarState, options: Options): Chart {
     curves: [
       {
         x: [-Uea!, UCE],
-        y: [0, jnC!],
+        y: [0, jnC],
         colour: "ring",
         width: 1,
         dashed: true,
@@ -144,8 +144,8 @@ function transfer(state: BipolarState, options: Options): Chart {
     guides: [],
     values: [
       read(settings, "U_BE", "UBE", UBE),
-      read(settings, "j_C", "jC", values.jC!),
-      read(settings, "j_B", "jB", values.jB!),
+      read(settings, "j_C", "jC", values.jC),
+      read(settings, "j_B", "jB", values.jB),
     ].join(", "),
   };
 }
@@ -167,13 +167,13 @@ function betaIc(state: BipolarState, options: Options): Chart {
     y: { title: `${say(options.language, "axis.gain")} B`, from: 0 },
     curves: [
       {
-        x: points.map((values) => values!.jC!),
+        x: points.map((values) => values!.jC),
         y: points.map((values) => values!.B!),
         colour: "foreground",
         width: 2,
       },
     ],
-    point: B === undefined ? null : { x: jC!, y: B },
+    point: B === undefined ? null : { x: jC, y: B },
     guides: [],
     values: note ?? `B = ${written(B!)}`,
     ...(note && { note }),

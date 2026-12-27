@@ -2,6 +2,8 @@ import type { DeviceState } from "~/lib/device";
 import type { LitPart } from "~/lib/light";
 import type { Layered } from "~/lib/profile";
 
+import type { valuesOf } from "./describe";
+
 export type JunctionCase =
   | "vanish"
   | "thermal"
@@ -18,7 +20,9 @@ export type JunctionCase =
   | "ideal";
 
 export interface JunctionState
-  extends DeviceState<"junction", JunctionCase>, Layered {
+  extends
+    DeviceState<"junction", JunctionCase, ReturnType<typeof valuesOf>>,
+    Layered {
   light: LitPart | null;
   /** While stored charge flows off after switching into reverse */
   isStoring: boolean;

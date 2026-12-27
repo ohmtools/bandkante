@@ -17,7 +17,7 @@ export const junction: Device<"junction"> = {
   marks,
   // Else it is the zone that charges, and that takes no time beside the lifetime.
   stores: ({ settings, values: { Cs, CD }, light }) =>
-    !settings.metal && (isLit({ light }) || (CD ?? 0) > (Cs ?? 0)),
+    !settings.metal && (isLit({ light }) || CD > Cs),
   charts,
   begin,
 };

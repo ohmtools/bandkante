@@ -72,7 +72,7 @@ export const shiftOf = ({ ambipolar, settings }: CrystalState) =>
 
 function inBar(state: CrystalState, { lit }: Places): Flow[] {
   const { settings, values, excessMax } = state;
-  if (!(values.n0! > 0)) return [];
+  if (!(values.n0 > 0)) return [];
   const toTheRight = settings.U > 0 ? -1 : 1;
   const flows: Flow[] = [
     {
@@ -163,14 +163,14 @@ function inJunction(state: JunctionState, { regions, lit }: Places): Flow[] {
     const u0 = metal ? Math.max(JUNCTION, lit!.u0) : lit!.u0;
     return onDevice(u0 + r * Math.max(0, lit!.u1 - u0), 0);
   };
-  const generated = [jRLZ!, jn, jpS!].reduce(
+  const generated = [jRLZ, jn, jpS].reduce(
     (sum, j) => sum + Math.max(0, -j),
     0,
   );
   const tunnel = { j0: 1e-9, perDecade: 1.4 };
 
   // What flows to a metal is one current, whose parts share its carriers.
-  const all = Math.abs(jTh) + Math.abs(jpS!) + Math.abs(jRLZ!);
+  const all = Math.abs(jTh) + Math.abs(jpS) + Math.abs(jRLZ);
   const countOf = (j: number, options = {}) => {
     if (!(j > 0)) return 0;
     return metal ? passing(all) * (j / all) : passing(j, options);
@@ -195,25 +195,25 @@ function inJunction(state: JunctionState, { regions, lit }: Places): Flow[] {
     },
     {
       name: "holes injected into n",
-      count: countOf(jpS!),
+      count: countOf(jpS),
       rate,
       pass: recombining((r) => inRegion(2, depth(r, Lp!, 2), 0)),
     },
     {
       name: "recombination in the depletion zone",
-      count: countOf(jRLZ!, { perDecade: 0.8, most: 6 }),
+      count: countOf(jRLZ, { perDecade: 0.8, most: 6 }),
       rate,
       pass: recombining(inZone),
     },
     {
       name: "tunnel",
-      count: passing(Math.max(0, jT!), tunnel),
+      count: passing(Math.max(0, jT), tunnel),
       rate,
       pass: recombining(inMiddleFifth),
     },
     {
       name: "tunnel backwards",
-      count: passing(Math.min(0, jT!), tunnel),
+      count: passing(Math.min(0, jT), tunnel),
       rate,
       pass: created(inMiddleFifth),
     },
@@ -243,8 +243,8 @@ function inJunction(state: JunctionState, { regions, lit }: Places): Flow[] {
 function injectionOf({ values, UjBE, UjBC }: BipolarState) {
   const isInverse = UjBC > UjBE;
   const [injected, arriving] = isInverse
-    ? [values.jnC!, values.jnE!]
-    : [values.jnE!, values.jnC!];
+    ? [values.jnC, values.jnE]
+    : [values.jnE, values.jnC];
   return {
     isInverse,
     j: Math.abs(injected),
@@ -281,7 +281,7 @@ function inBipolar(state: BipolarState): Flow[] {
     isInverse ? inRegion(4 - number, 1 - u, v) : inRegion(number, u, v);
   const [near, far] = isInverse ? [RIGHT, LEFT] : [LEFT, RIGHT];
   const recombining = Math.max(LEAST_RECOMBINING, 1 - reached);
-  const L = Math.min(4, state.values.Ln! / state.values.wB!);
+  const L = Math.min(4, state.values.Ln / state.values.wB);
   return [
     {
       name: "through the base",
@@ -351,7 +351,7 @@ function inMosfet(state: MosfetState): Flow[] {
   const { Ich, IBD } = values;
   const end = 1 - WELL - (1 - 2 * WELL) * (pinchedOff / settings.L);
   const ofDiode = (isFlowing: boolean) =>
-    isFlowing ? Math.min(10, 1.5 * Math.log10(Math.abs(IBD!) / 1e-14)) : 0;
+    isFlowing ? Math.min(10, 1.5 * Math.log10(Math.abs(IBD) / 1e-14)) : 0;
   const pairAt = (draw: Draw, top: number, bottom: number) =>
     onDevice(
       height(draw(0), { top: 0.84, bottom: 0.97 }),
@@ -360,7 +360,7 @@ function inMosfet(state: MosfetState): Flow[] {
   return [
     {
       name: "channel",
-      count: clamp(2.2 * Math.log10(Math.abs(Ich!) / 1e-12), 0, 16),
+      count: clamp(2.2 * Math.log10(Math.abs(Ich) / 1e-12), 0, 16),
       rate: 0.3,
       pass(draw) {
         const v = ALONG + 0.02 * draw(0);
@@ -374,12 +374,12 @@ function inMosfet(state: MosfetState): Flow[] {
           onDevice(0.87, 0.4 + below),
           DRAIN_PAD,
         ];
-        return { ways: { [channel]: Ich! < 0 ? way.reverse() : way } };
+        return { ways: { [channel]: Ich < 0 ? way.reverse() : way } };
       },
     },
     {
       name: "drain diode reverse",
-      count: ofDiode(IBD! < -1e-13),
+      count: ofDiode(IBD < -1e-13),
       rate: 0.3,
       pass(draw) {
         const place = pairAt(draw, 0.73, 0.77);
@@ -391,7 +391,7 @@ function inMosfet(state: MosfetState): Flow[] {
     },
     {
       name: "drain diode forward",
-      count: ofDiode(IBD! > 1e-13),
+      count: ofDiode(IBD > 1e-13),
       rate: 0.3,
       pass(draw) {
         const place = pairAt(draw, 0.55, 0.65);

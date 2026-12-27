@@ -80,7 +80,7 @@ function inBar({ values }: CrystalState): Group[] {
       region: 0,
       count: dots(n0!, 1),
       door,
-      drift: driftAt(vn!),
+      drift: driftAt(vn),
       aside: ASIDE,
     },
     {
@@ -90,7 +90,7 @@ function inBar({ values }: CrystalState): Group[] {
       region: 0,
       count: dots(p0!, 1),
       door,
-      drift: driftAt(vp!),
+      drift: driftAt(vp),
       aside: -ASIDE,
     },
   ];

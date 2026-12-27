@@ -31,8 +31,6 @@ function measured(excess: Float64Array): { max: number; mean: number } {
 const perCount = (exact: number, counted: number) =>
   counted > 0 ? exact / counted : 1;
 
-const meanIn = ({ values }: CrystalState) => values.dnMean ?? 0;
-
 /** Straight between the places of the grid */
 const onGrid = (excess: Float64Array, length: number) => (x: number) => {
   const place = clamp((x / length) * STEPS, 0, STEPS);
@@ -83,7 +81,7 @@ export function begin(
   const atFirst = {
     at: shown.excess,
     max: shown.excessMax,
-    mean: meanIn(shown),
+    mean: shown.values.dnMean,
   };
   const sampled = places.map(shown.excess);
   // As many pairs as are shown, though the edges of the light fall between two places
@@ -125,7 +123,7 @@ export function begin(
     return stateWith(bar, {
       at: onGrid(pairs, length),
       max: max * mix(1, perCount(end.excessMax, counted.max), k),
-      mean: mean * mix(1, perCount(meanIn(end), counted.mean), k),
+      mean: mean * mix(1, perCount(end.values.dnMean, counted.mean), k),
     });
   };
   const at = (t: number): CrystalState => {
@@ -148,7 +146,7 @@ export function begin(
       const moments = () => march.until(duration);
       return (current ??= {
         x: moments().map(({ t }) => t),
-        y: moments().map((moment) => stateOf(moment).values.j ?? 0),
+        y: moments().map((moment) => stateOf(moment).values.j),
       });
     },
   };

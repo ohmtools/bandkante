@@ -208,7 +208,7 @@ function firstOf(
   junction: Junction,
   grids: Grids,
 ): Moment {
-  const point = pointAt(junction, values.Uj!);
+  const point = pointAt(junction, values.Uj);
   const [ofP, , ofN] = regions;
   // Places ascend, and those of the p region count from the zone.
   const inP = grids.p.places.map((share) => mix(ofP.to, ofP.from, share));
@@ -226,12 +226,12 @@ function firstOf(
     point: {
       ...point,
       p: { ...point.p!, j: jn },
-      n: { ...point.n, j: values.jpS! },
-      jRLZ: values.jRLZ!,
-      jT: values.jT!,
-      jph: values.jph!,
-      jBR: values.jBR!,
-      j: values.j!,
+      n: { ...point.n, j: values.jpS },
+      jRLZ: values.jRLZ,
+      jT: values.jT,
+      jph: values.jph,
+      jBR: values.jBR,
+      j: values.j,
     },
     stored: { p: storedIn("p"), n: storedIn("n") },
     least: leastIn(junction),
@@ -295,7 +295,7 @@ function isSwitchedIntoReverse(
   { values, settings, constants, tau, isStoring }: JunctionState,
   { U, metal }: SettingsOf["junction"],
 ) {
-  const { Uj = 0, UT = 0, CD = 0 } = values;
+  const { Uj, UT, CD } = values;
   if (metal || U >= 0 || Uj <= 0) return false;
   const byLight = Math.max(0, Uj - settings.U);
   const charge = CD * UT * Math.exp(-byLight / UT);
@@ -314,10 +314,7 @@ export function begin(
   // Only majorities carry the current to a metal: nothing is stored.
   if (to.metal) return { duration: 0, at: () => end };
 
-  const { Uj, Tj, UT, j } = shown.values as Record<
-    "Uj" | "Tj" | "UT" | "j",
-    number
-  >;
+  const { Uj, Tj, UT, j } = shown.values;
   const junctionOn = (t: number, U = to.U) => {
     const k = glide.share(t);
     return junctionAt(

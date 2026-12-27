@@ -72,7 +72,7 @@ type ChartOf = Device<"crystal">["charts"][string];
 
 const densityT: ChartOf = (state, { language }) => {
   const { T } = state.settings;
-  const { ni = 0, n = 0, p = 0 } = state.values;
+  const { ni, n, p } = state.values;
   const [carrier] = majorityFirst(state);
   const density = { n, p }[carrier];
   const values = [
@@ -110,7 +110,7 @@ const densityT: ChartOf = (state, { language }) => {
 
 const sigmaT: ChartOf = (state, { language }) => {
   const { T } = state.settings;
-  const { n = 0, p = 0, mun = 0, mup = 0 } = state.values;
+  const { n, p, mun, mup } = state.values;
   const sigma = conductivityInTheDark({
     material: state.constants,
     n,
@@ -136,7 +136,7 @@ const sigmaT: ChartOf = (state, { language }) => {
 };
 
 const drift: ChartOf = (state, { language }) => {
-  const { mun = 0, mup = 0, E = 0, vn = 0, vp = 0 } = state.values;
+  const { mun, mup, E, vn, vp } = state.values;
   const { electrons, holes } = materialOf(state);
   const speed = {
     n: (field: number) => velocity(electrons, mun, field),

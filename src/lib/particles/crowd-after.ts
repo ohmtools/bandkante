@@ -170,9 +170,9 @@ function changedByPairs(
   const changes = [ELECTRONS, HOLES].map((group) =>
     placesToChange(crowd, group),
   );
-  const minority = values.n0! < values.p0! ? ELECTRONS : HOLES;
+  const minority = values.n0 < values.p0 ? ELECTRONS : HOLES;
   const isDoped =
-    values.ni! <= MOST_INTRINSIC * Math.abs(settings.ND - settings.NA);
+    values.ni <= MOST_INTRINSIC * Math.abs(settings.ND - settings.NA);
 
   /** The place of a pair is that of its minority, between the two partners. */
   const middleOf = (slots: readonly (number | undefined)[], since: number) => {

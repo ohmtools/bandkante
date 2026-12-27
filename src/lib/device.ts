@@ -20,14 +20,20 @@ export interface StateOf {
 }
 export type State = StateOf[Simulation];
 
-/** What every state has */
-export interface DeviceState<S extends Simulation, Case extends string> {
+/** By the keys of `quantities.json`; pnp and pFET as npn and nFET. What is not there means nothing here. */
+export type Values = Readonly<Partial<Record<Quantity, number>>>;
+
+/** What every state has. `Found` are the values as its simulation computes them: it says which are always there. */
+export interface DeviceState<
+  S extends Simulation,
+  Case extends string,
+  Found extends Values,
+> {
   simulation: S;
   settings: SettingsOf[S];
   constants: Constants;
   case: Case;
-  /** By the keys of `quantities.json`; pnp and pFET as npn and nFET. What is not there means nothing here. */
-  values: Readonly<Partial<Record<Quantity, number>>>;
+  values: Readonly<Found> & Values;
   /** Main time of a change, s */
   tau: number;
 }

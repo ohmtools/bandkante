@@ -1,3 +1,4 @@
+import type { Values } from "~/lib/device";
 import { exponentAt, wavelength } from "~/lib/physics";
 
 import { caseOf, givesLight } from "./cases";
@@ -26,18 +27,9 @@ function colourOf(length: number): JunctionState["colour"] {
   return length <= 400e-7 ? "ultraviolet" : "visible";
 }
 
-/** The whole state of a junction in its circuit. `minorities`: those on their way during a process */
-export function describe(
-  operation: Operation,
-  minorities?: Minorities,
-  isStoring = false,
-): JunctionState {
-  const { junction, point, R, gd } = operation;
-  const { settings, constants, material, p, n, weaker, lit } = junction;
-  const { U, metal } = settings;
-  const { zone } = point;
-  const { q, UT } = material;
-
+/** What the injected minorities do for a small signal: dp′/dU in all, and the time that it takes */
+function diffusionOf({ junction, point }: Operation) {
+  const { material, p, n } = junction;
   // dp′/dU = p·n/((M₀ + m₀ + 2p′)·U_T): with n_i² apart nothing is lost to rounding, however deep in reverse.
   const pn = Math.exp(2 * material.lnNi + exponentAt(material, point.Uj));
   const parts = [p && point.p && { ...p, ...point.p }, { ...n, ...point.n }]
@@ -47,9 +39,70 @@ export function describe(
       tau: tau * Math.tanh(diffusing / L) * Math.tanh(diffusing / (2 * L)),
     }));
   const charge = parts.reduce((sum, { weight, tau }) => sum + weight * tau, 0);
-  const tauD = charge / parts.reduce((sum, { weight }) => sum + weight, 0);
+  return {
+    CD: ((material.q * pn) / material.UT) * charge,
+    tau: charge / parts.reduce((sum, { weight }) => sum + weight, 0),
+  };
+}
 
-  const lambda = wavelength(material.Wg, constants);
+export function valuesOf({ junction, point, gd }: Operation, CD: number) {
+  const { settings, constants, material, p, n } = junction;
+  const { zone } = point;
+  const { UT } = material;
+  return {
+    Tj: material.T,
+    UT,
+    kT: UT,
+    NLT: material.NLT,
+    NVT: material.NVT,
+    ni: material.ni,
+    Uj: point.Uj,
+    UD: junction.UD,
+    barrier: zone.barrier,
+    UBR: junction.breakdown.UBR,
+    w: zone.w,
+    wp: zone.wa,
+    wn: zone.wb,
+    Emax: zone.Emax,
+    j: point.j,
+    jpS: point.n.j,
+    jRLZ: point.jRLZ,
+    jBR: point.jBR,
+    jT: point.jT,
+    jph: point.jph,
+    nn0: n.majority,
+    Dp: n.D,
+    Lp: n.L,
+    LpEff: point.n.LEff,
+    pEdge: point.n.excess,
+    ...(p &&
+      point.p && {
+        pp0: p.majority,
+        Dn: p.D,
+        Ln: p.L,
+        LnEff: point.p.LEff,
+        nEdge: point.p.excess,
+      }),
+    Cs: material.eps / zone.w,
+    // In reverse nothing is stored that could flow off.
+    CD: settings.U < 0 ? 0 : CD,
+    gd,
+    rd: 1 / gd,
+    lambda: wavelength(material.Wg, constants),
+  } satisfies Values;
+}
+
+/** The whole state of a junction in its circuit. `minorities`: those on their way during a process */
+export function describe(
+  operation: Operation,
+  minorities?: Minorities,
+  isStoring = false,
+): JunctionState {
+  const { junction, point, R } = operation;
+  const { settings, constants, weaker, lit } = junction;
+  const { U, metal } = settings;
+  const { CD, tau } = diffusionOf(operation);
+  const values = valuesOf(operation, CD);
   const glow = glowOf(U, constants.thEq, point);
   const isNamed = glow >= LEAST_GLOW && !metal && givesLight(settings);
   return {
@@ -58,54 +111,14 @@ export function describe(
     constants,
     case: caseOf(operation),
     tau: metal ? 0 : weaker.tau,
-    values: {
-      Tj: material.T,
-      UT,
-      kT: UT,
-      NLT: material.NLT,
-      NVT: material.NVT,
-      ni: material.ni,
-      Uj: point.Uj,
-      UD: junction.UD,
-      barrier: zone.barrier,
-      UBR: junction.breakdown.UBR,
-      w: zone.w,
-      wp: zone.wa,
-      wn: zone.wb,
-      Emax: zone.Emax,
-      j: point.j,
-      jpS: point.n.j,
-      jRLZ: point.jRLZ,
-      jBR: point.jBR,
-      jT: point.jT,
-      jph: point.jph,
-      nn0: n.majority,
-      Dp: n.D,
-      Lp: n.L,
-      LpEff: point.n.LEff,
-      pEdge: point.n.excess,
-      ...(p &&
-        point.p && {
-          pp0: p.majority,
-          Dn: p.D,
-          Ln: p.L,
-          LnEff: point.p.LEff,
-          nEdge: point.p.excess,
-        }),
-      Cs: material.eps / zone.w,
-      // In reverse nothing is stored that could flow off.
-      CD: U < 0 ? 0 : ((q * pn) / UT) * charge,
-      gd,
-      rd: 1 / gd,
-      lambda,
-    },
+    values,
     jn: point.p?.j ?? 0,
     jTh: point.jTh,
     R,
-    tauD,
-    isAtContact: zone.isAtContact,
+    tauD: tau,
+    isAtContact: point.zone.isAtContact,
     glow,
-    colour: isNamed ? colourOf(lambda) : null,
+    colour: isNamed ? colourOf(values.lambda) : null,
     light: lit,
     isStoring,
     regions: regionsOf(junction, point),

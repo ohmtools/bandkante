@@ -29,7 +29,7 @@ export function hints(state: CrystalState) {
     minorities:
       !lit &&
       caseInEquilibrium(here) !== "intrinsic" &&
-      Math.min(here.n, here.p) < thMinor * (values.ni ?? 0),
+      Math.min(here.n, here.p) < thMinor * values.ni,
     ptc: isPtc,
     ntc: !isPtc,
     scattering: warmer[carrier] > colder[carrier],
@@ -41,7 +41,7 @@ export const hintsOnCard = (state: CrystalState) =>
   onCard(hints(state), ["minorities", "ptc", "ntc"]);
 
 export function limits({
-  values: { j = NaN, sigma = NaN },
+  values: { j, sigma },
   constants: { jMax },
 }: CrystalState): readonly Limit[] {
   if (!Number.isFinite(j) || !Number.isFinite(sigma)) return ["solver"];

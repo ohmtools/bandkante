@@ -1,4 +1,5 @@
 import type { Constants } from "~/lib/constants";
+import type { Values } from "~/lib/device";
 import type { LitPart } from "~/lib/light";
 import { knee } from "~/lib/physics";
 import type { Profile, Region } from "~/lib/profile";
@@ -119,23 +120,53 @@ function profileOf(
   return profile;
 }
 
+export function valuesOf(equilibrium: Equilibrium, { mean }: Excess) {
+  const { settings, material, n, p, mun, mup, tau, WF } = equilibrium;
+  const { q, UT, Wg, NLT, NVT, ni } = material;
+  const E = fieldIn(settings);
+  const { vn, vp } = velocities(equilibrium, E);
+  const [carryingN, carryingP] = [n + mean, p + mean];
+  return {
+    UT,
+    kT: UT,
+    NLT,
+    NVT,
+    ni,
+    n,
+    p,
+    n0: n,
+    p0: p,
+    NDp: equilibrium.donors,
+    NAm: equilibrium.acceptors,
+    WLF: Wg - WF,
+    WFV: WF,
+    mun,
+    mup,
+    Dn: UT * mun,
+    Dp: UT * mup,
+    tau,
+    E,
+    vn,
+    vp,
+    dnMean: mean,
+    sigma: q * (carryingN * mun + carryingP * mup),
+    j: q * (carryingP * vp - carryingN * vn),
+  } satisfies Values;
+}
+
 /** The bar with this excess, whether it is the steady one or on its way there */
 export function stateWith(
   equilibrium: Equilibrium,
   excess: Excess,
 ): CrystalState {
-  const { settings, constants, material, n, p, mun, mup, tau } = equilibrium;
+  const { settings, constants, material, tau, levels } = equilibrium;
+  const { donors, acceptors } = equilibrium;
   const { ND, NA } = settings;
-  const { donors, acceptors, WF, levels } = equilibrium;
-  const { q, UT, Wg, NLT, NVT, ni } = material;
-  const E = fieldIn(settings);
-  const { vn, vp } = velocities(equilibrium, E);
   const light = lightOn(settings, constants);
-  const isInsulator = NLT === 0;
+  const isInsulator = material.NLT === 0;
   const moving = isInsulator
     ? { D: 0, mobility: 0 }
-    : ambipolar(equilibrium, E, excess.max);
-  const [carryingN, carryingP] = [n + excess.mean, p + excess.mean];
+    : ambipolar(equilibrium, fieldIn(settings), excess.max);
   const majorityShare = ND >= NA ? donors / ND : acceptors / NA;
   return {
     simulation: "crystal",
@@ -143,32 +174,7 @@ export function stateWith(
     constants,
     case: caseOf(equilibrium, light, excess.max),
     tau,
-    values: {
-      UT,
-      kT: UT,
-      NLT,
-      NVT,
-      ni,
-      n,
-      p,
-      n0: n,
-      p0: p,
-      NDp: donors,
-      NAm: acceptors,
-      WLF: Wg - WF,
-      WFV: WF,
-      mun,
-      mup,
-      Dn: UT * mun,
-      Dp: UT * mup,
-      tau,
-      E,
-      vn,
-      vp,
-      dnMean: excess.mean,
-      sigma: q * (carryingN * mun + carryingP * mup),
-      j: q * (carryingP * vp - carryingN * vn),
-    },
+    values: valuesOf(equilibrium, excess),
     ionised: ND + NA > 0 && !isInsulator ? majorityShare : 1,
     levels,
     light,
