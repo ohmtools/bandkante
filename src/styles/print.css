@@ -91,6 +91,9 @@
     box-shadow: none;
     translate: none;
   }
+  [data-cover] > :has(+ [data-cover-scroller]) {
+    break-after: avoid;
+  }
   /* Not the cover itself: on a phone Chromium would lose it behind the last sheet. */
   [data-cover-scroller] > * > * {
     break-inside: avoid;
