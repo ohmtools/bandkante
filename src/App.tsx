@@ -68,7 +68,12 @@ export default function App() {
           label={text("simsLabel")}
           views={SIMULATIONS.map((simulation) => ({
             value: simulation,
-            label: text(NAMES[simulation][hasRoom() ? "long" : "short"]),
+            // Never cut: a large font grows only until all four names, some 12em together, fill the bar beside their padding.
+            label: () => (
+              <span class="narrow:text-[min(1em,calc((100vw-6rem-14px)/12.4))]">
+                {text(NAMES[simulation][hasRoom() ? "long" : "short"])}
+              </span>
+            ),
           }))}
           value={app.simulation()}
           onValueChange={(name) => app.setSimulation(name as Simulation)}
