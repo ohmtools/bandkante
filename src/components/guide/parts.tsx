@@ -122,9 +122,9 @@ export function Body(props: { atomsHeight: number }) {
 }
 
 export function Warning() {
-  const { constants } = useApp();
+  const { status } = useApp();
   return (
-    <Show when={Object.keys(constants.changed()).length}>
+    <Show when={status.kind()}>
       <p class="text-xs text-warning">{text("constantsInGuide")}</p>
     </Show>
   );

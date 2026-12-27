@@ -129,16 +129,14 @@ function Violated() {
 }
 
 function ResetAll() {
-  const { constants } = useApp();
+  const { constants, status } = useApp();
   const [isAsking, setAsking] = createSignal(false);
   return (
     <>
       <Button
         variant="outline"
         class="self-start"
-        aria-disabled={
-          Object.keys(constants.changed()).length ? undefined : "true"
-        }
+        aria-disabled={status.kind() ? undefined : "true"}
         onClick={() => setAsking(true)}
       >
         <RotateCcw />
