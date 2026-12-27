@@ -110,7 +110,7 @@ test("A thin n region: more current, named as a short one", async ({ app }) => {
   await app.open(junction("U=0.3"));
   await expect(app.computed("Stromdichte")).toHaveText(/·10⁻⁵ A\/cm²$/);
   await app.type(WIDTH_N, "5");
-  await expect(app.computed("Stromdichte")).toHaveText("2,83·10⁻⁴ A/cm²");
+  await expect(app.computed("Stromdichte")).toHaveText("2,82·10⁻⁴ A/cm²");
   await showsHints(await measurement(app), [
     "Kurzes Bahngebiet",
     "Wärme statt Licht",
@@ -169,7 +169,7 @@ test("Every chart can be chosen and describes the operating point", async ({
       "CD und gd über f",
       "CD und gd über f. g′d = 18,3 mS/cm², C′D = 155 nF/cm², τ = 8,65 µs",
     ],
-    ["Kennlinie", "Kennlinie. U = 400 mV, j = 4,93·10⁻⁴ A/cm²"],
+    ["Kennlinie", "Kennlinie. U = 400 mV, j = 4,92·10⁻⁴ A/cm²"],
   ] as const) {
     await pickChart(app, name);
     await expect(

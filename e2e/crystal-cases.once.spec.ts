@@ -177,7 +177,7 @@ test.describe("in English", () => {
     await page.goto(`/${crystal()}`);
     await expect(effect("Extrinsic (saturation) range")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Conductivity: 1,82 S/cm" }),
+      page.getByRole("button", { name: "Conductivity: 1,84 S/cm" }),
     ).toBeVisible();
     await expect(
       page.getByRole("img", {

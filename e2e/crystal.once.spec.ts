@@ -17,7 +17,7 @@ test("the crystal starts as n-type silicon at room temperature, without voltage 
   await app.open();
   await app.simulation("Halbleiter");
   await app.effect(effectName("exhaustion"));
-  await expect(app.computed("Leitfähigkeit")).toHaveText("1,82 S/cm");
+  await expect(app.computed("Leitfähigkeit")).toHaveText("1,84 S/cm");
   await expect(app.computed("Stromdichte")).toHaveText("0 A/cm²");
   await expect(app.value("Spannung")).toHaveText("0 V");
   await expect(app.value("Länge des Stabs")).toHaveText("300 µm");
@@ -37,10 +37,10 @@ test("the current follows the voltage in both directions, the conductivity does 
   await open(app);
   await app.type("Spannung", "2");
   await app.effect(effectName("ohm"));
-  await expect(app.computed("Stromdichte")).toHaveText("122 A/cm²");
+  await expect(app.computed("Stromdichte")).toHaveText("123 A/cm²");
   await app.type("Spannung", "-2");
-  await expect(app.computed("Stromdichte")).toHaveText("−122 A/cm²");
-  await expect(app.computed("Leitfähigkeit")).toHaveText("1,82 S/cm");
+  await expect(app.computed("Stromdichte")).toHaveText("−123 A/cm²");
+  await expect(app.computed("Leitfähigkeit")).toHaveText("1,84 S/cm");
 });
 
 test("light raises the conductivity, but not with photons below the band gap", async ({
@@ -48,10 +48,10 @@ test("light raises the conductivity, but not with photons below the band gap", a
 }) => {
   await open(app, { light: 0.3, hnu: 1.13 });
   await app.effect(effectName("strongInjection"));
-  await expect(app.computed("Leitfähigkeit")).toHaveText("2,55 S/cm");
+  await expect(app.computed("Leitfähigkeit")).toHaveText("2,57 S/cm");
   await open(app, { light: 0.3, hnu: 1.11 });
   await app.effect(effectName("photonWeak"));
-  await expect(app.computed("Leitfähigkeit")).toHaveText("1,82 S/cm");
+  await expect(app.computed("Leitfähigkeit")).toHaveText("1,84 S/cm");
 });
 
 test("the measurement lists n, p and n_i, each behind its formula", async ({

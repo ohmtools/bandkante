@@ -50,7 +50,9 @@ test("a prefix takes the place of that of the unit, until the field is left", as
   await userEvent.click(
     page.getByRole("button", { name: "Bipolartransistor" }),
   );
-  const row = page.getByRole("group", { name: /^Temperaturgang der Stromverst/ });
+  const row = page.getByRole("group", {
+    name: /^Temperaturgang der Stromverst/,
+  });
   await userEvent.fill(row.getByRole("textbox"), "20m");
   await expect.element(row.getByText("eV", { exact: true })).toBeVisible();
   await userEvent.tab();
