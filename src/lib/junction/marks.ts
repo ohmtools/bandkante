@@ -52,12 +52,15 @@ function marksOf(state: JunctionState): readonly Mark<"junction">[] {
   let isAfterAnother = false;
   for (let k = 1; k <= PLACES && !settings.metal; k++) {
     const U = (k * max) / PLACES;
-    const here = atVoltage(state, U)?.case;
+    const there = atVoltage(state, U);
+    const here = there?.case;
     if (here === "strong") {
       found.set("strong", U);
       break;
     }
-    if (here === "ideal" && isAfterAnother && !found.has("ideal"))
+    // The light moves the characteristic down (p. 179): it is steeper until the current exceeds the photocurrent.
+    const isAsSteep = there && there.values.j! > Math.abs(there.values.jph!);
+    if (here === "ideal" && isAsSteep && isAfterAnother && !found.has("ideal"))
       found.set("ideal", U);
     if (here !== "ideal" && here !== "equilibrium") isAfterAnother = true;
   }

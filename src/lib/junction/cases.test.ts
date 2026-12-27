@@ -95,6 +95,10 @@ describe("marks", () => {
     })),
   ])("stand where their cases begin: %o", (given) => {
     const caseAt = (U: number) => solved({ ...given, U }).case;
+    const isBelowLight = (U: number) => {
+      const { j, jph } = solved({ ...given, U }).values;
+      return j < Math.abs(jph);
+    };
     const { max } = slider(given);
     const { breakdown, ...others } = marksOf(given);
     if (breakdown !== undefined) {
@@ -103,9 +107,24 @@ describe("marks", () => {
     }
     for (const [name, U] of Object.entries(others)) {
       expect(caseAt(U)).toBe(name);
-      expect(caseAt(U - max / 60)).not.toBe(name);
+      const before = U - max / 60;
+      if (!isBelowLight(before)) expect(caseAt(before)).not.toBe(name);
     }
   });
+
+  test.each([0, 0.01, 0.1])(
+    "where the ideal slope begins the current grows about e times per U_T, with a light of %d",
+    (light) => {
+      const { ideal } = marksOf({ light });
+      const [here, next] = [ideal, ideal + 1e-4].map((U) =>
+        solved({ light, U }),
+      );
+      const { UT } = here.values;
+      const slope = (UT * Math.log(next.values.j / here.values.j)) / 1e-4;
+      expect(slope).toBeGreaterThan(0.5);
+      expect(slope).toBeLessThan(2);
+    },
+  );
 
   test("some devices have no mark of a kind", () => {
     expect(marksOf({ T: 450 })).not.toHaveProperty("ideal");
