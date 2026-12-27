@@ -123,7 +123,9 @@ export function profileOf(
 
   const WLAtLeft = p ? Wg - UT * (lnNV - Math.log(p.majority)) : Wg;
   const WFOfElectrons = (WL: number, lnN: number) => WL - UT * (lnNL - lnN);
-  const WFOfMetal = WFOfElectrons(WLAtLeft - barrier, right.n) - Uj;
+  // The barrier U_D − U_j belongs to all majorities, a reverse voltage takes some away in warm germanium.
+  const WFOfMetal =
+    WFOfElectrons(WLAtLeft - barrier, Math.log(n.majority)) - Uj;
 
   const inZone = (x: number) => {
     const { Emax, Ea, Eb, wa, wb } = zone;

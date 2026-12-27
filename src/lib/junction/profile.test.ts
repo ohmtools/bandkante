@@ -194,3 +194,18 @@ test("in a GaN diode in strong forward the two Fermi levels meet at both contact
     }
   }
 });
+
+test("the barrier Φ_B at a metal is as high at a reverse voltage as at 0 V, also in warm germanium", () => {
+  const barrierAt = (U: number) => {
+    const { profile, settings } = solved({
+      material: "Ge",
+      metal: true,
+      T: 350,
+      U,
+    });
+    const { WL, WFn } = profile([settings.Wp / 2, settings.Wp]);
+    return WL[1] - WFn[0];
+  };
+  expect(barrierAt(0)).toBeCloseTo(0.5, 3);
+  expect(barrierAt(-5)).toBeCloseTo(0.5, 2);
+});
