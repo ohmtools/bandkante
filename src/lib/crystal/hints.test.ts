@@ -216,3 +216,37 @@ test("only of electrons in GaAs does the card say that they are fastest in a cer
   expect(j(30)).toBeGreaterThan(j(15));
   expect(j(100)).toBeLessThan(j(30));
 });
+
+test("the card does not say that the excess hardly drifts while the field has dragged it to one end", () => {
+  const state = solved({ ND: 1e15, light: 1, U: 5 });
+  const { length } = state.settings;
+  expect(
+    state.excess(0.9 * length) / state.excess(0.1 * length),
+  ).toBeGreaterThan(10);
+  const { en } = textOf(EFFECTS.crystal[effectIn(state)], state.settings);
+  expect(en).not.toContain("hardly drifts");
+});
+
+test("the card tells whether the field moves the excess, whatever the doping, the bar and the lifetime", () => {
+  const said = { fieldLight: 0, fieldLightHeld: 0 };
+  for (const ND of [0, 1e13, 1e14, 1e15, 1e16])
+    for (const U of [0.05, 0.5, 5])
+      for (const light of [0.01, 1])
+        for (const length of [0.003, 0.03, 0.1])
+          for (const tau0 of [1e-7, 1e-5]) {
+            const state = solved({ ND, U, light, length, tau0 });
+            const effect = effectIn(state);
+            if (!(effect in said)) continue;
+            said[effect as keyof typeof said]++;
+            // Beside the lamp, as far as diffusion carries the excess
+            const far = Math.min(state.L, length / 4);
+            const [left, right] = [-1, 1].map((side) =>
+              state.excess(length / 2 + side * (length / 20 + far)),
+            );
+            const bent = Math.abs(Math.log(left / right));
+            if (effect === "fieldLightHeld") expect(bent).toBeLessThan(0.7);
+            else expect(bent).toBeGreaterThan(0.05);
+          }
+  expect(said.fieldLight).toBeGreaterThan(20);
+  expect(said.fieldLightHeld).toBeGreaterThan(20);
+});
