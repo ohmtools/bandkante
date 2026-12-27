@@ -7,7 +7,9 @@ import {
 
 export { expect };
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** For a pattern that has to find this text */
+export const escaped = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** What a user finds on the screen, by the names a screen reader says; the phone has some of it in other places. */
 export class App {

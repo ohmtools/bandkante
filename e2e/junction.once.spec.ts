@@ -1,14 +1,7 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
-import {
-  deviceArea,
-  junction,
-  mark,
-  MARKS,
-  measurement,
-  pickChart,
-  readAt,
-  showsHints,
-} from "./junction";
+import { measurement } from "./app-parts";
+import { readAt, surface } from "./bench";
+import { junction, mark, MARKS, pickChart, showsHints } from "./junction";
 
 test.use(WITHOUT_MOTION);
 
@@ -188,11 +181,11 @@ test("With light the area over the device tells how the lamp moves", async ({
   app,
 }) => {
   await app.open(junction());
-  await expect(deviceArea(app)).toHaveAccessibleName(
+  await expect(surface(app.page)).toHaveAccessibleName(
     "Tippen oder Ziehen im Bauelement setzt den Lesekopf.",
   );
   await app.setup(() => app.type("Licht", "60"));
-  await expect(deviceArea(app)).toHaveAccessibleName(
+  await expect(surface(app.page)).toHaveAccessibleName(
     "Tippen oder Ziehen im Bauelement setzt den Lesekopf. Umschalt und Pfeiltasten verschieben die Lampe.",
   );
 });

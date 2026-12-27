@@ -1,14 +1,8 @@
 import charts from "../test/reference/crystal-charts.json" with { type: "json" };
 import effects from "../test/reference/crystal-effects.json" with { type: "json" };
 import { expect, test, WITHOUT_MOTION } from "./app";
-import {
-  crystal,
-  EFFECTS,
-  effectName,
-  measurement,
-  onCard,
-  open,
-} from "./crystal";
+import { measurement } from "./app-parts";
+import { crystal, EFFECTS, effectName, onCard, open } from "./crystal";
 
 test.use(WITHOUT_MOTION);
 

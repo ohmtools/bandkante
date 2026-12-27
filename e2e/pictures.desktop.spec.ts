@@ -8,13 +8,12 @@ import {
   test,
   WITHOUT_MOTION,
 } from "./app";
-import { boxOf, middle, surface } from "./bench";
+import { boxOf, link, middle, surface } from "./bench";
 import {
   along,
   clashes,
   column,
   like,
-  link,
   mapOf,
   noteWriting,
   openMap,

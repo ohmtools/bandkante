@@ -25,11 +25,6 @@ export async function closeFormula(app: App, formula: Locator) {
   await expect(formula).toHaveCount(0);
 }
 
-/** On the phone the values below the chart stand on a page of their own. */
-export const measurement = async (app: App) => {
-  if (app.phone) await app.openPanel("Messung");
-};
-
 /** The field of a parameter, opened */
 export async function field(app: App, name: string) {
   await app.press(app.value(name));

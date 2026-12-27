@@ -1,10 +1,9 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
-import { boxOf, middle } from "./bench";
+import { boxOf, link, middle } from "./bench";
 import { textsApart } from "./look-pictures";
 import {
   along,
   clashes,
-  link,
   mixed,
   noteWriting,
   place,

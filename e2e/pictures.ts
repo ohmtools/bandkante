@@ -1,13 +1,13 @@
 import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { type App, expect } from "./app";
-import { type Box, boxOf } from "./bench";
+import { type App, expect, wholeOf } from "./app";
+import { type Box, boxOf, link, openAnew } from "./bench";
 
 export type Rgb = [number, number, number];
 
 /** A part of the screen as one sees it, measured in CSS px */
-export type Seen = {
+type Seen = {
   width: number;
   height: number;
   at: (x: number, y: number) => Rgb;
@@ -60,6 +60,31 @@ export const token = (page: Page, name: string): Promise<Rgb> =>
     const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
     return [r!, g!, b!];
   }, name);
+
+/** The pixels of a canvas that have the colour of a token, between two shares of its width: the row of each (0 top, 1 bottom), and their share of all */
+export const inColour = async (
+  canvas: Locator,
+  name: string,
+  { from = 0, to = 1, by = 2 } = {},
+) =>
+  (await wholeOf(canvas)).evaluate(
+    (whole, { colour, from, to, by }) => {
+      const left = Math.floor(from * whole.width);
+      const width = Math.max(1, Math.floor(to * whole.width) - left);
+      const { data } = whole
+        .getContext("2d")!
+        .getImageData(left, 0, width, whole.height);
+      const rows: number[] = [];
+      for (let i = 0; i < data.length; i += 4)
+        if (
+          data[i + 3]! > 200 &&
+          colour.every((value, k) => Math.abs(data[i + k]! - value) <= by)
+        )
+          rows.push(Math.floor(i / 4 / width) / whole.height);
+      return { rows, share: (rows.length * 4) / data.length };
+    },
+    { colour: await token(canvas.page(), name), from, to, by },
+  );
 
 export const mixed = (over: Rgb, under: Rgb, opacity: number) =>
   over.map((value, k) =>
@@ -283,7 +308,7 @@ export const wordsIn = (target: Locator): Promise<(Box & { text: string })[]> =>
     return found;
   });
 
-export type Reference<Given, Expected> = {
+type Reference<Given, Expected> = {
   letters?: Record<string, Record<string, string>>;
   cases: {
     name: string;
@@ -307,21 +332,8 @@ export const reference = <Given, Expected>(
     ),
   );
 
-/** A link; what it leaves out has its default */
-export function link(sim: string, given: Record<string, unknown> = {}) {
-  const all = Object.entries<unknown>({ sim, ...given });
-  return `#${new URLSearchParams(all.map(([key, value]) => [key, value === true ? "1" : String(value)]))}`;
-}
-
-/** Opens the link in an empty page: else the picture from before is still there for a moment. */
-export async function show(
-  app: App,
-  sim: string,
-  given?: Record<string, unknown>,
-) {
-  await app.page.goto("about:blank");
-  await app.open(link(sim, given));
-}
+export const show = (app: App, sim: string, given?: Record<string, unknown>) =>
+  openAnew(app, link(sim, given));
 
 /** The panel with the map, once the whole of it is computed */
 export async function openMap(app: App) {

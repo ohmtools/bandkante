@@ -1,7 +1,21 @@
 import type { Locator, Page } from "@playwright/test";
 import { type App, expect } from "./app";
 
-/** Another link in an open page only changes the hash: this loads the app anew. */
+/** A link; what it leaves out has its default, and `c.<name>` is a constant. */
+export function link(
+  sim: string,
+  given: Record<string, unknown> = {},
+  lens?: string,
+) {
+  const all = Object.entries<unknown>({
+    sim,
+    ...given,
+    ...(lens && { lens }),
+  });
+  return `#${new URLSearchParams(all.map(([key, value]) => [key, value === true ? "1" : String(value)]))}`;
+}
+
+/** Another link in an open page only changes the hash, and what was there before stays for a moment: this loads the app anew. */
 export async function openAnew(app: App, hash: string) {
   await app.page.goto("about:blank");
   await app.open(hash);
@@ -109,6 +123,15 @@ export async function drag(page: Page, from: Locator, by: number, steps = 4) {
 export const surface = (page: Page) =>
   page.getByRole("group", { name: /^(Tippen|Tap)/ });
 
+/** Puts the read head at a share of the width of the device, below the names of the handles. */
+export async function readAt({ page }: App, share: number) {
+  const { width, height } = await boxOf(surface(page));
+  const position = { x: share * width, y: 0.6 * height };
+  await surface(page).click({ position });
+  // What is under the pointer would be read instead.
+  await page.mouse.move(0, 0);
+}
+
 export const steps = (app: App) => ({
   back: app.button("Schritt zurück"),
   pause: app.button("Pause"),
@@ -127,7 +150,7 @@ export const boxesOf = async (page: Page, all: Locator[]): Promise<Box[]> =>
     await Promise.all(all.map((one) => one.elementHandle())),
   );
 
-export type Touchable = Box & { name: string };
+type Touchable = Box & { name: string };
 
 /** All buttons, sliders and tabs one sees, without what lies on a track or in the device on purpose */
 export const touchables = (page: Page): Promise<Touchable[]> =>

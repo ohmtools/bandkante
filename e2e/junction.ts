@@ -1,29 +1,15 @@
 import type { Locator } from "@playwright/test";
-import { expect, type App } from "./app";
+import { type App, escaped, expect } from "./app";
+import { chartButton } from "./app-parts";
 import { anySpace } from "./spaces";
 
 /** The link of a setting of the pn junction, such as "U=0.45", "metal=1" */
 export const junction = (...settings: string[]) =>
   `#${["sim=junction", ...settings].join("&")}`;
 
-/** The panel "Messung": open from the start, on the phone a page behind its button */
-export async function measurement(app: App) {
-  if (app.phone) return app.openPanel("Messung");
-  const panel = app.panel("Messung");
-  await expect(panel).toBeVisible();
-  return panel;
-}
-
 /** A text with these parts in this order */
 export const inOrder = (...parts: string[]) =>
-  anySpace(
-    new RegExp(
-      parts
-        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-        .join(".*"),
-      "s",
-    ),
-  );
+  anySpace(new RegExp(parts.map(escaped).join(".*"), "s"));
 
 /** The hints of the junction by how their texts begin */
 const HINTS = {
@@ -62,7 +48,7 @@ export const CHARTS = [
 ] as const;
 
 export const pickChart = (app: App, name: (typeof CHARTS)[number]) =>
-  app.pick(/^Diagramm wählen: /, name);
+  app.pick(chartButton, name);
 
 /** A mark beside the voltage slider that moves the slider there */
 export const mark = (app: App, name: string) =>
@@ -73,22 +59,3 @@ export const MARKS = {
   ideal: "Beginn der idealen Steigung",
   strong: "Beginn der starken Injektion",
 } as const;
-
-/** The area over the device that takes the read head and the lamp */
-export const deviceArea = (app: App) =>
-  app.page.getByRole("group", {
-    name: /^Tippen oder Ziehen im Bauelement setzt den Lesekopf\./,
-  });
-
-/** Sets the read head at a share of the width of the device, below the handles' names. */
-export async function readAt(app: App, share: number) {
-  const area = deviceArea(app);
-  const { width, height } = (await area.boundingBox())!;
-  const position = { x: share * width, y: 0.6 * height };
-  if (app.phone) await area.tap({ position });
-  else {
-    await area.click({ position });
-    // What is under the pointer would be read instead
-    await app.page.mouse.move(0, 0);
-  }
-}

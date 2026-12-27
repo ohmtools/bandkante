@@ -1,15 +1,8 @@
 import { drawn, expect, test, WITHOUT_MOTION } from "./app";
-import { height, read } from "./crystal";
-import {
-  BIPOLAR,
-  chart,
-  link,
-  measurement,
-  onCard,
-  openAnew,
-  row,
-  stopped,
-} from "./transistors";
+import { measurement } from "./app-parts";
+import { link, openAnew, readAt } from "./bench";
+import { height } from "./crystal";
+import { BIPOLAR, chart, onCard, row, stopped } from "./transistors";
 
 test.use(WITHOUT_MOTION);
 
@@ -175,14 +168,14 @@ test("the read head names densities, field and distance of the Fermi level, for 
 }) => {
   // deep in the neutral collector
   await app.open(bipolar());
-  await read(app, 0.9);
+  await readAt(app, 0.9);
   await expect(
     page.getByText(
       /^n = 3·10¹⁵ cm⁻³ · p = .* cm⁻³ · E = 0 V\/cm · WL\s−\sWFn = 0,257 eV$/,
     ),
   ).toBeVisible();
   await app.open(bipolar({ type: "pnp" }));
-  await read(app, 0.9);
+  await readAt(app, 0.9);
   await expect(
     page.getByText(/^n = .* cm⁻³ · p = 3·10¹⁵ cm⁻³ · E = 0 V\/cm/),
   ).toBeVisible();

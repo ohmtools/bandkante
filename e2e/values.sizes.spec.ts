@@ -1,13 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test, WITHOUT_MOTION } from "./app";
-import {
-  at,
-  calculated,
-  closeFormula,
-  measurement,
-  openFormula,
-  VALUES,
-} from "./values";
+import { measurement } from "./app-parts";
+import { at, calculated, closeFormula, openFormula, VALUES } from "./values";
 
 test.use({
   ...WITHOUT_MOTION,

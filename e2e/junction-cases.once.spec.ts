@@ -1,13 +1,12 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
+import { measurement } from "./app-parts";
+import { readAt, surface } from "./bench";
 import {
-  deviceArea,
   inOrder,
   junction,
   mark,
   MARKS,
-  measurement,
   pickChart,
-  readAt,
   showsHints,
   type Hint,
 } from "./junction";
@@ -551,7 +550,7 @@ test("Shift and the arrow keys move the lamp, and the current follows", async ({
   app,
 }) => {
   await app.open(junction("light=0.6", "U=-2"));
-  const area = deviceArea(app);
+  const area = surface(app.page);
   await expect(area).toHaveAccessibleName(
     /Umschalt und Pfeiltasten verschieben die Lampe\.$/,
   );

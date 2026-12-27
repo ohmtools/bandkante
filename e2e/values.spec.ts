@@ -1,11 +1,11 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
+import { measurement } from "./app-parts";
 import {
   at,
   closeFormula,
   field,
   formulaOf,
   limit,
-  measurement,
   openFormula,
 } from "./values";
 

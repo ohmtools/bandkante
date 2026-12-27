@@ -6,16 +6,10 @@ import {
   test,
   WITHOUT_MOTION,
 } from "./app";
+import { measurement } from "./app-parts";
+import { link, openAnew } from "./bench";
 import { height, share } from "./crystal";
-import {
-  chart,
-  link,
-  measurement,
-  MOSFET,
-  openAnew,
-  row,
-  stopped,
-} from "./transistors";
+import { chart, MOSFET, row, stopped } from "./transistors";
 
 test.use(WITHOUT_MOTION);
 

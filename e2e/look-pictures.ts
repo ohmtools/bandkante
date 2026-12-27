@@ -1,7 +1,7 @@
 import type { ViewportSize } from "@playwright/test";
 import { App, expect, picture, test } from "./app";
-import { boxOf } from "./bench";
-import { clashes, link, noteWriting, written } from "./pictures";
+import { boxOf, link } from "./bench";
+import { clashes, noteWriting, written } from "./pictures";
 
 const LENSES = {
   crystal: ["bands", "densities"],

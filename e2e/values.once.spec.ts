@@ -1,4 +1,5 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
+import { measurement } from "./app-parts";
 import {
   at,
   calculated,
@@ -6,7 +7,6 @@ import {
   constant,
   field,
   limit,
-  measurement,
   openFormula,
   VALUES,
 } from "./values";

@@ -1,8 +1,10 @@
 import type { Locator } from "@playwright/test";
 
-import { expect, wholeOf, type App } from "./app";
+import type { App } from "./app";
+import { link, openAnew } from "./bench";
+import { inColour } from "./pictures";
 
-export type Given = Record<string, unknown> & {
+type Given = Record<string, unknown> & {
   constants?: Record<string, number>;
 };
 
@@ -11,20 +13,16 @@ export function crystal(
   { constants = {}, ...given }: Given = {},
   lens = "bands",
 ) {
-  const link = new URLSearchParams({ sim: "crystal", material: "Si" });
-  for (const [name, value] of Object.entries(given))
-    link.set(name, String(value));
-  for (const [name, value] of Object.entries(constants))
-    link.set(`c.${name}`, String(value));
-  link.set("lens", lens);
-  return `#${link}`;
+  const changed = Object.entries(constants).map(([name, value]) => [
+    `c.${name}`,
+    value,
+  ]);
+  const all = { material: "Si", ...given, ...Object.fromEntries(changed) };
+  return link("crystal", all, lens);
 }
 
-/** Opens the link in an empty page: from one crystal to the next only the hash changes, and the old one is still there for a moment. */
-export async function open(app: App, given?: Given, lens?: string) {
-  await app.page.goto("about:blank");
-  await app.open(crystal(given, lens));
-}
+export const open = (app: App, given?: Given, lens?: string) =>
+  openAnew(app, crystal(given, lens));
 
 /** Every effect of the crystal: its number and its name */
 export const EFFECTS: Record<string, [string, string]> = {
@@ -52,64 +50,16 @@ export const EFFECTS: Record<string, [string, string]> = {
 
 export const effectName = (key: string) => EFFECTS[key]![1];
 
-/** The panel of the measurement: on the desktop it is there from the start */
-export async function measurement(app: App) {
-  if (app.phone) return app.openPanel("Messung");
-  await expect(app.panel("Messung")).toBeVisible();
-  return app.panel("Messung");
-}
-
 /** The name of an effect on the card of the measurement */
 export const onCard = (panel: Locator, key: string) =>
   panel.getByText(effectName(key), { exact: true });
 
-/** The area of the device that a finger or the mouse reaches */
-export const surface = (app: App) =>
-  app.page.getByRole("group", { name: /^Tippen oder Ziehen im Bauelement/ });
-
-/** Puts the read head at the share u of the width */
-export async function read(app: App, u: number) {
-  const { width, height } = (await surface(app).boundingBox())!;
-  const position = { x: width * u, y: height * 0.7 };
-  if (app.phone) await surface(app).tap({ position });
-  else {
-    await surface(app).click({ position });
-    await app.page.mouse.move(0, 0);
-  }
-}
-
-/** Rows of the canvas (0 top, 1 bottom) with the colour of a token: in the column at u, or the share of all pixels */
-const pixels = async (picture: Locator, name: string, u?: number) =>
-  (await wholeOf(picture)).evaluate(
-    (canvas, { name, u }) => {
-      const probe = new OffscreenCanvas(1, 1).getContext("2d")!;
-      probe.fillStyle = getComputedStyle(document.documentElement)
-        .getPropertyValue(`--${name}`)
-        .trim();
-      probe.fillRect(0, 0, 1, 1);
-      const colour = probe.getImageData(0, 0, 1, 1).data;
-      const x = u === undefined ? 0 : Math.floor(u * canvas.width);
-      const width = u === undefined ? canvas.width : 1;
-      const { data } = canvas
-        .getContext("2d")!
-        .getImageData(x, 0, width, canvas.height);
-      const rows: number[] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        const off = [0, 1, 2].map((k) => Math.abs(data[i + k]! - colour[k]!));
-        if (data[i + 3]! > 200 && Math.max(...off) < (u === undefined ? 3 : 40))
-          rows.push(Math.floor(i / 4 / width) / canvas.height);
-      }
-      return { rows, share: (rows.length * 4) / data.length };
-    },
-    { name, u },
-  );
-
 /** How much of the picture has exactly the colour of the token */
 export const share = async (canvas: Locator, token: string) =>
-  (await pixels(canvas, token)).share;
+  (await inColour(canvas, token)).share;
 
 /** How high a line in this colour stands at u: 0 at the bottom, 1 at the top; the highest, if there are several */
 export async function height(canvas: Locator, token: string, u: number) {
-  const { rows } = await pixels(canvas, token, u);
+  const { rows } = await inColour(canvas, token, { from: u, to: u, by: 39 });
   return rows.length ? 1 - Math.min(...rows) : Number.NaN;
 }

@@ -1,12 +1,11 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
+import { measurement } from "./app-parts";
+import { link, openAnew } from "./bench";
 import {
   chart,
-  link,
-  measurement,
   MOSFET,
   numbersOnCard,
   onCard,
-  openAnew,
   row,
   stopped,
 } from "./transistors";

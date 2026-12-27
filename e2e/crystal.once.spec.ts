@@ -1,13 +1,7 @@
 import { expect, test, WITHOUT_MOTION } from "./app";
-import {
-  effectName,
-  height,
-  measurement,
-  open,
-  read,
-  share,
-  surface,
-} from "./crystal";
+import { measurement } from "./app-parts";
+import { readAt, surface } from "./bench";
+import { effectName, height, open, share } from "./crystal";
 
 test.use(WITHOUT_MOTION);
 
@@ -129,7 +123,7 @@ test("SiO₂ holds no carriers and conducts nothing, whatever acts on it", async
   await app.effect(effectName("insulator"));
   await expect(app.computed("Leitfähigkeit")).toHaveText("0 S/cm");
   await expect(app.computed("Stromdichte")).toHaveText("0 A/cm²");
-  await read(app, 0.7);
+  await readAt(app, 0.7);
   await expect(
     app.page.getByText("n = 0 cm⁻³ · p = 0 cm⁻³ · E = 667 V/cm"),
   ).toBeVisible();
@@ -220,12 +214,12 @@ test("the lamp hangs over a lit crystal, Shift and the arrows move it from end t
   const place = async () => {
     const [box, around] = [
       (await lamp.boundingBox())!,
-      (await surface(app).boundingBox())!,
+      (await surface(app.page).boundingBox())!,
     ];
     return (box.x + box.width / 2 - around.x) / around.width;
   };
   expect(await place()).toBeGreaterThan(0.9);
-  await surface(app).focus();
+  await surface(app.page).focus();
   for (let i = 0; i < 45; i++) await page.keyboard.press("Shift+ArrowLeft");
   await expect.poll(place).toBeCloseTo(0.5, 2);
   await expect(page).toHaveURL(/lamp=0\.(5|50{9}\d*|49{9}\d*)&/);
@@ -236,7 +230,7 @@ test("the read head gives n, p, E and what the lens shows there", async ({
   page,
 }) => {
   await open(app, { U: 5 });
-  await read(app, 0.7);
+  await readAt(app, 0.7);
   await expect(
     page.getByText(
       "n = 9,99·10¹⁵ cm⁻³ · p = 22 500 cm⁻³ · E = 167 V/cm · WL − WF = 0,226 eV",
@@ -245,13 +239,13 @@ test("the read head gives n, p, E and what the lens shows there", async ({
 
   // Between lamp and contact the holes diffuse with the electrons: the electrons' current runs towards the lamp
   await open(app, { light: 0.3, tau0: 1e-6 }, "densities");
-  await read(app, 0.3);
+  await readAt(app, 0.3);
   await expect(page.getByText(/jn,diff\s=\s0,\d+\sA\/cm²$/)).toBeVisible();
-  await read(app, 0.7);
+  await readAt(app, 0.7);
   await expect(page.getByText(/jn,diff\s=\s−0,\d+\sA\/cm²$/)).toBeVisible();
 
   await open(app, { light: 0.3, tau0: 1e-6 });
-  await read(app, 0.5);
+  await readAt(app, 0.5);
   await expect(page.getByText(/WL\s−\sWFn\s=\s0,\d+\seV$/)).toBeVisible();
 });
 
