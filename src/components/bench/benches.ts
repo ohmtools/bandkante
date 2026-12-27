@@ -1,4 +1,4 @@
-import type { Parameter, Values } from "~/lib/parameters";
+import type { Parameter, Settings } from "~/lib/parameters";
 import type { Region } from "~/lib/profile";
 import type { Quantity } from "~/lib/quantities";
 import type { Simulation } from "~/lib/settings";
@@ -124,5 +124,5 @@ export const BENCHES: { readonly [S in Simulation]: Bench } = {
 };
 
 /** Metal has no doping and no width. */
-export const isThere = (parameter: Parameter | undefined, settings: Values) =>
+export const isThere = (parameter: Parameter | undefined, settings: Settings) =>
   settings.metal !== true || (parameter !== "NA" && parameter !== "Wp");

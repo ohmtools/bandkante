@@ -30,7 +30,7 @@ export function drawOccupancy(
   const { context, ink } = paper;
   const { WL, WV, WFn } = state.profile([0]);
   const [Wg, WF] = [WL[0] - WV[0], WFn[0] - WV[0]];
-  const kT = state.values.UT!;
+  const kT = state.values.UT;
   const scale = scaleOver(-0.35 * Wg - 0.1, 1.35 * Wg + 0.1, {
     top: top + 6,
     bottom: top + height - 6,

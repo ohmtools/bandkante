@@ -112,12 +112,11 @@ export function wiresOf(simulation: Simulation, stage: Stage): Wire[] {
 /** Technical, in the directions in which they flow in an npn and an nFET */
 export function currentsIn(state: State): Record<Current, number> {
   if (state.simulation === "crystal" || state.simulation === "junction")
-    return { left: 0, right: 0, whole: state.values.j! };
-  const { values } = state;
+    return { left: 0, right: 0, whole: state.values.j };
   const [left, right] =
     state.simulation === "bipolar"
-      ? [values.jB!, values.jC!]
-      : [state.IBS + values.IBD!, values.ID!];
+      ? [state.values.jB, state.values.jC]
+      : [state.IBS + state.values.IBD, state.values.ID];
   const sign = isMirrored(state.settings) ? -1 : 1;
   return {
     left: sign * left,

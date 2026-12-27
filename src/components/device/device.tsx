@@ -62,7 +62,7 @@ export function Device() {
       : app.setReadHead(rounded(clamp(u)));
   const stepHead = (by: number) => {
     const settings = app.settings();
-    if ("cut" in settings)
+    if (settings.cut !== undefined)
       app.change({ cut: rounded(clamp(settings.cut + by)) });
     else moveHead((app.readHead() ?? 0.5) + by);
   };

@@ -16,7 +16,7 @@ import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import { currentStep } from "~/lib/ohmtools/steps";
 import { INITIAL, type Settings, settingsWith } from "~/lib/parameters";
 import { presetOf, PRESETS } from "~/lib/presets";
-import type { SettingsOf, Simulation } from "~/lib/settings";
+import type { Simulation } from "~/lib/settings";
 import {
   chartsIn,
   lensesIn,
@@ -140,13 +140,7 @@ export function createApp() {
     moment: time.moment,
     numbers: time.numbers,
     /** The device that the present settings lead to: hints, formulas */
-    steady: createMemo(() =>
-      solved(
-        simulation(),
-        settings() as SettingsOf[Simulation],
-        constants.all(),
-      ),
-    ),
+    steady: createMemo(() => solved(simulation(), settings(), constants.all())),
     particles: time.particles,
     current: time.current,
     effect: time.effect,

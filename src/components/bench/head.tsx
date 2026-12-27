@@ -5,9 +5,7 @@ import { createMemo, For, Show } from "solid-js";
 import { ChoiceMenu } from "~/components/choice-menu";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { isMirrored } from "~/lib/mirror";
-import type { Values } from "~/lib/parameters";
 import { materialAt } from "~/lib/physics/material";
-import type { Material } from "~/lib/settings";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
@@ -20,9 +18,8 @@ import { useSimulation } from "./simulation";
 export function Head(props: { gate?: JSX.Element }) {
   const app = useApp();
   const { head } = BENCHES[useSimulation()];
-  const values = () => app.settings() as Values;
   const dopes = ({ dopes, parameter }: HeadControl) => {
-    if (!dopes || !isThere(parameter, values())) return undefined;
+    if (!dopes || !isThere(parameter, app.settings())) return undefined;
     if (!isMirrored(app.settings())) return dopes;
     return dopes === "n" ? "p" : "n";
   };
@@ -44,7 +41,7 @@ export function Head(props: { gate?: JSX.Element }) {
             <Control
               parameter={control.parameter}
               swatch={dopes(control)}
-              isIdle={!isThere(control.parameter, values())}
+              isIdle={!isThere(control.parameter, app.settings())}
               title={control.title && TITLES[control.title]}
               // The light is a share, not a flux.
               hasSymbol={control.title !== "lamp"}
@@ -66,10 +63,8 @@ const TitleButton = (props: ComponentProps<"button">) => (
 
 function Light() {
   const app = useApp();
-  const material = createMemo(
-    () => (app.settings() as Values).material as Material,
-  );
-  const T = createMemo(() => (app.settings() as Values).T as number);
+  const material = createMemo(() => app.settings().material!);
+  const T = createMemo(() => app.settings().T);
   const isDirect = () => ["GaAs", "GaN", "AlN"].includes(material());
   const Wg = createMemo(
     () => materialAt(material(), T(), app.constants.all()).Wg,
@@ -94,7 +89,7 @@ function Light() {
       <Control parameter="hnu" />
       <PhotonSketch
         isDirect={isDirect()}
-        isStrongEnough={((app.settings() as Values).hnu as number) >= Wg()}
+        isStrongEnough={app.settings().hnu! >= Wg()}
       />
       <p class="text-sm text-muted-foreground">
         {text(isDirect() ? "photonHintDirect" : "photonHintIndirect")}
@@ -105,8 +100,7 @@ function Light() {
 
 function Contact() {
   const app = useApp();
-  const present = () =>
-    (app.settings() as Values).metal ? "metal" : "pRegion";
+  const present = () => (app.settings().metal ? "metal" : "pRegion");
   return (
     <ChoiceMenu
       title={text("contactChoose")}

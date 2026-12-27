@@ -40,11 +40,10 @@ function withVoltages<T extends Settings>(
   settings: T,
   change: (voltage: number, name: Parameter) => number,
 ): T {
-  const values: Values = settings;
   const changed = parametersOf(simulation)
     .filter((name) => entryOf(simulation, name).modelUnit === "V")
-    .map((name) => [name, change(values[name] as number, name)] as const)
-    .filter(([name, voltage]) => voltage !== values[name]);
+    .map((name) => [name, change(settings[name] as number, name)] as const)
+    .filter(([name, voltage]) => voltage !== settings[name]);
   return changed.length
     ? { ...settings, ...Object.fromEntries(changed) }
     : settings;
@@ -98,15 +97,15 @@ function wayBetween<T extends Settings>(
   constants: Constants,
 ): (k: number) => T {
   const straight = (k: number) => between(simulation, from, to, k, constants);
-  const UBC = ({ UBE, UCE }: Values) => Number(UBE) - Number(UCE);
+  const UBC = ({ UBE, UCE }: Settings) => UBE! - UCE!;
   const isHeld =
     simulation === "bipolar" &&
-    (from as Values).UBE !== (to as Values).UBE &&
+    from.UBE !== to.UBE &&
     isSameValue(UBC(from), UBC(to));
   if (!isHeld) return straight;
   return (k) => {
     const at = straight(k);
-    return { ...at, UCE: Number((at as Values).UBE) - UBC(to) };
+    return { ...at, UCE: at.UBE! - UBC(to) };
   };
 }
 

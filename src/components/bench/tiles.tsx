@@ -4,8 +4,8 @@ import { type Component, For, omit } from "solid-js";
 import { ChoiceMenu } from "~/components/choice-menu";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { writtenChoice } from "~/lib/names";
-import { entryOf, type Values } from "~/lib/parameters";
-import type { Material, SettingsOf } from "~/lib/settings";
+import { entryOf } from "~/lib/parameters";
+import type { Material } from "~/lib/settings";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
@@ -54,7 +54,7 @@ function MaterialTile() {
   const app = useApp();
   const materials = entryOf(useSimulation(), "material")
     .choices as readonly Material[];
-  const material = () => (app.settings() as Values).material as Material;
+  const material = () => app.settings().material!;
   return (
     <ChoiceMenu
       title={text("materialChoose")}
@@ -74,12 +74,11 @@ function MaterialTile() {
   );
 }
 
-type Type = SettingsOf["bipolar" | "mosfet"]["type"];
 const OTHER = { npn: "pnp", pnp: "npn", nfet: "pfet", pfet: "nfet" } as const;
 
 function TypeTile() {
   const app = useApp();
-  const type = () => (app.settings() as Values).type as Type;
+  const type = () => app.settings().type!;
   return (
     <Tile
       value={writtenChoice(type())}

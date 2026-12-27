@@ -4,12 +4,7 @@ import { DEVICES } from "~/lib/devices";
 import { limitOf } from "~/lib/limits";
 import { isMirrored, turned } from "~/lib/mirror";
 import { clean, toTypeOver } from "~/lib/numbers";
-import {
-  entryOf,
-  hasSameValues,
-  type Parameter,
-  type Values,
-} from "~/lib/parameters";
+import { entryOf, hasSameValues, type Parameter } from "~/lib/parameters";
 import type { Quantity } from "~/lib/quantities";
 import {
   readParameter,
@@ -18,7 +13,6 @@ import {
   writtenParameter,
   writtenRange,
 } from "~/lib/scales";
-import type { SettingsOf, Simulation } from "~/lib/settings";
 import { useApp } from "~/state/app";
 import { inLanguage, language, text } from "~/state/language";
 
@@ -36,9 +30,7 @@ export function createParameter(parameter: () => Parameter) {
   const app = useApp();
   const simulation = useSimulation();
   const entry = () => entryOf(simulation, parameter());
-  const value = createMemo(
-    () => (app.settings() as Values)[parameter()] as number,
-  );
+  const value = createMemo(() => app.settings()[parameter()] as number);
   const settings = createMemo(() => app.settings(), { equals: hasSameScales });
   const scale = createMemo(() =>
     scaleOf(simulation, parameter(), settings(), app.constants.all()),
@@ -75,7 +67,7 @@ function createMarks(parameter: () => Parameter, scale: () => Scale) {
       const isAllowed = (value: number) =>
         !limitOf(
           simulation,
-          { ...app.settings(), [parameter()]: value } as SettingsOf[Simulation],
+          { ...app.settings(), [parameter()]: value },
           app.constants.all(),
         );
       return DEVICES[simulation]

@@ -10,7 +10,6 @@ import {
   parametersOf,
   type Settings,
   SIMULATIONS,
-  type Values,
 } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 
@@ -38,10 +37,9 @@ export function linkOf(
   lens: Lens,
   changed: ChangedConstants,
 ): string {
-  const values: Values = settings;
   const said = new URLSearchParams([
     ["sim", simulation],
-    ...parametersOf(simulation).map((name) => [name, written(values[name])]),
+    ...parametersOf(simulation).map((name) => [name, written(settings[name]!)]),
     ["lens", lens],
     ...Object.entries(changed).map(([key, value]) => [
       `c.${key}`,

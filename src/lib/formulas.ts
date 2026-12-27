@@ -114,7 +114,7 @@ const constantOf = (name: string, material: Material) =>
 
 /** The value of a quantity as it is shown: pnp and pFET with their signs; not a number where it means nothing */
 export function shownValue(state: State, quantity: Quantity): number {
-  const parameter = (state.settings as unknown as Values)[quantity];
+  const parameter = (state.settings as Values)[quantity];
   const value = state.values[quantity] ?? parameter;
   if (typeof value !== "number") return NaN;
   return quantity === "Eox"
@@ -139,7 +139,7 @@ function formulaInCrystal(
   state: StateOf["crystal"],
   quantity: Quantity,
 ): FormulaKey | undefined {
-  const { n = 0, p = 0 } = state.values;
+  const { n, p } = state.values;
   // Without doping both are nᵢ, but for rounding.
   const isMajorityN = n >= p * (1 - 1e-12);
   switch (quantity) {
@@ -188,8 +188,7 @@ function formulaInBipolar(
   state: StateOf["bipolar"],
   quantity: Quantity,
 ): FormulaKey | undefined {
-  const { jE = 0, jnE = 0, jpE = 0, jRLZ = 0 } = state.values;
-  const { jB = 0, jC = 0, jnC = 0, jBC = 0 } = state.values;
+  const { jE, jnE, jpE, jRLZ, jB, jC, jnC, jBC } = state.values;
   const { B = 0, gamma = 0, alphaT = 0 } = state.values;
   // Else what the collector's junction sends is part of the currents that are shown.
   const isRatio = B > 0 && isNear(B * jB, jC);

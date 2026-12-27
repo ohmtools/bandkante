@@ -23,7 +23,8 @@ export const EFFECTS = data as Readonly<
 
 /** In the crystal the majorities decide, else the type of the transistor. */
 const isOfHoles = (settings: Settings) =>
-  isMirrored(settings) || ("length" in settings && settings.NA > settings.ND);
+  isMirrored(settings) ||
+  (settings.length !== undefined && settings.NA > settings.ND);
 
 /** The text of an effect as it is seen with these settings; the guide always has `text`. */
 export const textOf = ({ text, mirrored }: Effect, settings: Settings): Both =>

@@ -2,6 +2,7 @@ import { curve, segments, type Way } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import { decades } from "~/components/canvas/ticks";
 import { clamp } from "~/lib/clamp";
+import { isLit } from "~/lib/light";
 import { powerOfTen } from "~/lib/numbers";
 import type { Span as Part } from "~/lib/places";
 
@@ -49,10 +50,9 @@ type Length = Part & { name: string };
 function lengthsOf(state: LayeredState): Length[] {
   const { places } = sampled(state);
   const { regions } = places;
-  const { values } = state;
   switch (state.simulation) {
     case "crystal": {
-      if (!state.light?.isStrongEnough) return [];
+      if (!isLit(state)) return [];
       const lamp = places.lamp!;
       const length = Math.min(0.5, state.L / state.settings.length);
       // It runs to the side that has room for all of it.
@@ -60,22 +60,23 @@ function lengthsOf(state: LayeredState): Length[] {
       return [{ name: "L", u0: start, u1: start + length }];
     }
     case "junction": {
+      const { Ln, Lp } = state.values;
       const [left, , right] = regions;
       const drawn = (L: number, { from, to, u0, u1 }: typeof left) =>
         Math.min(1, L / (to - from)) * (u1 - u0);
       const inN = {
         name: "L_p",
         u0: right.u0,
-        u1: right.u0 + drawn(values.Lp!, right),
+        u1: right.u0 + drawn(Lp, right),
       };
-      if (left.kind === "metal") return [inN];
-      const start = left.u1 - drawn(values.Ln!, left);
+      if (Ln === undefined) return [inN];
+      const start = left.u1 - drawn(Ln, left);
       return [{ name: "L_n", u0: start, u1: left.u1 }, inN];
     }
     case "bipolar": {
       const base = regions[2];
       if (base.to <= base.from) return [];
-      const share = values.Ln! / (base.to - base.from);
+      const share = state.values.Ln / (base.to - base.from);
       const length = Math.min(0.6, share * (base.u1 - base.u0));
       const name = state.settings.type === "npn" ? "L_n" : "L_p";
       return [{ name, u0: base.u0, u1: base.u0 + length }];
@@ -192,7 +193,7 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
     colour,
     ...sampled(state),
   }));
-  const ni = state.values.ni ?? 0;
+  const ni = state.values.ni;
   const there = [now, ...others]
     .flatMap(({ n, p }) => [n, p])
     .map((line) => line.filter((density) => density > 0));

@@ -1,11 +1,6 @@
 import type { Constants } from "~/lib/constants";
 import { mix } from "~/lib/mix";
-import {
-  entryOf,
-  parametersOf,
-  type Settings,
-  type Values,
-} from "~/lib/parameters";
+import { entryOf, parametersOf, type Settings } from "~/lib/parameters";
 import { scaleOf } from "~/lib/scales";
 import type { Simulation } from "~/lib/settings";
 
@@ -19,12 +14,11 @@ export function between<T extends Settings>(
 ): T {
   if (k <= 0) return from;
   if (k >= 1) return to;
-  const [before, after]: [Values, Values] = [from, to];
   // The voltage of the junction then has another slider.
-  const isOtherMaterial = before.material !== after.material;
-  const at: Record<string, unknown> = { ...after };
+  const isOtherMaterial = from.material !== to.material;
+  const at: Record<string, unknown> = { ...to };
   for (const name of parametersOf(simulation)) {
-    const [a, b] = [before[name], after[name]];
+    const [a, b] = [from[name], to[name]];
     if (a === b || name === "lamp" || name === "cut") continue;
     if (typeof a !== "number" || typeof b !== "number")
       at[name] = k < 0.5 ? a : b;

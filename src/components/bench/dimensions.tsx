@@ -1,7 +1,7 @@
 import { createMemo, For, Show } from "solid-js";
 
 import { Computed, Tex } from "~/components/formula";
-import { entryOf, hasSameValues, type Values } from "~/lib/parameters";
+import { entryOf, hasSameValues } from "~/lib/parameters";
 import { useApp } from "~/state/app";
 
 import { BENCHES, type Dimension, isThere, type Regions } from "./benches";
@@ -13,10 +13,7 @@ export function Dimensions(props: { regions: Regions }) {
   const app = useApp();
   const all = BENCHES[useSimulation()].dimensions;
   const present = createMemo(
-    () =>
-      all.filter(({ parameter }) =>
-        isThere(parameter, app.settings() as Values),
-      ),
+    () => all.filter(({ parameter }) => isThere(parameter, app.settings())),
     { equals: hasSameValues },
   );
   const spans = createMemo(() =>

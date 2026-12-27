@@ -8,10 +8,16 @@ export type ParameterOf<S extends Simulation> = {
 }[S];
 export type Parameter = ParameterOf<Simulation>;
 
-/** The settings of any simulation */
-export type Settings = Readonly<SettingsOf[Simulation]>;
+/** The settings of any simulation; what only others have is undefined. */
+export type Settings = {
+  [S in Simulation]: Readonly<SettingsOf[S]> & {
+    readonly [P in Exclude<Parameter, keyof SettingsOf[S]>]?: undefined;
+  };
+}[Simulation];
 /** The same, to go through by name */
-export type Values = Readonly<Record<string, number | string | boolean>>;
+export type Values = Readonly<
+  Record<string, number | string | boolean | undefined>
+>;
 
 type ValueOf<P extends Parameter> = {
   [S in Simulation]: P extends keyof SettingsOf[S] ? SettingsOf[S][P] : never;
@@ -73,8 +79,8 @@ export const INITIAL = Object.fromEntries(
 ) as unknown as { readonly [S in Simulation]: Readonly<SettingsOf[S]> };
 
 /** What a preset or a step of the guide sets: what it does not name returns to its start. */
-export const settingsWith = (simulation: Simulation, set: Patch) =>
-  ({ ...INITIAL[simulation], ...set }) as Settings;
+export const settingsWith = <S extends Simulation>(simulation: S, set: Patch) =>
+  ({ ...INITIAL[simulation], ...set }) as Readonly<SettingsOf[S]>;
 
 /** Steps of a slider leave a rounding. */
 export const isSameValue = (one: unknown, other: unknown) =>

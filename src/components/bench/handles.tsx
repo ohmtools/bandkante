@@ -1,6 +1,5 @@
 import { For, Show } from "solid-js";
 
-import type { Values } from "~/lib/parameters";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
 
@@ -17,7 +16,7 @@ export function Handles(props: { regions: Regions }) {
     <div class="bench-handles pointer-events-none absolute inset-0">
       <For each={BENCHES[useSimulation()].widths}>
         {(width) => (
-          <Show when={isThere(width.parameter, app.settings() as Values)}>
+          <Show when={isThere(width.parameter, app.settings())}>
             <Handle width={width} regions={props.regions} />
           </Show>
         )}

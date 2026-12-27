@@ -1,7 +1,7 @@
 import { createMemo, For, Show } from "solid-js";
 
 import { turned } from "~/lib/mirror";
-import { hasSameValues, type Parameter, type Values } from "~/lib/parameters";
+import { hasSameValues, type Parameter } from "~/lib/parameters";
 import type { Quantity } from "~/lib/quantities";
 import { writtenEnds } from "~/lib/scales";
 import { useApp } from "~/state/app";
@@ -17,7 +17,7 @@ export function Source(props: { parameter: Parameter; hasSigns: boolean }) {
   const app = useApp();
   const simulation = useSimulation();
   const isPositive = () => {
-    const value = (app.settings() as Values)[props.parameter] as number;
+    const value = app.settings()[props.parameter] as number;
     return turned(props.parameter as Quantity, value, app.settings()) >= 0;
   };
   const hasPlusLeft = () =>

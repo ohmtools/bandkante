@@ -8,7 +8,6 @@ import {
   isSameValue,
   parametersOf,
   type Settings,
-  type Values,
 } from "~/lib/parameters";
 import { QUANTITIES, type Quantity } from "~/lib/quantities";
 import { writtenParameter } from "~/lib/scales";
@@ -66,7 +65,7 @@ export function differencesOf(
   now: Frozen,
   language: Language,
 ): Difference[] {
-  const [frozen, present] = [params, now.params] as unknown as Values[];
+  const [frozen, present] = [params, now.params];
   const differences = parametersOf(simulation)
     .filter((name) => !isSameValue(frozen[name], present[name]))
     .map((name): Difference => {

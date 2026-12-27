@@ -17,7 +17,7 @@ function lengthOf(
   const base = regions[2];
   const neutral = base.to - base.from;
   if (!(neutral > 0)) return null;
-  const share = values.Ln! / neutral;
+  const share = values.Ln / neutral;
   const from = base.u0 * width;
   const length = Math.min(LONGEST, share) * (base.u1 - base.u0) * width;
   return {
