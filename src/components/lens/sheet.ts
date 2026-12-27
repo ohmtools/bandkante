@@ -2,10 +2,10 @@ import { type Way, segments, sharp } from "~/components/canvas/lines";
 import type { Paper } from "~/components/canvas/paper";
 import { createRoom } from "~/components/canvas/room";
 import {
+  type Style,
+  titleWithin,
   widthOf,
   write,
-  writeTitle,
-  type Style,
   type Written,
 } from "~/components/canvas/text";
 import type { Places } from "~/lib/places";
@@ -186,9 +186,7 @@ export function createSheet(paper: Paper, { language }: View) {
     },
   ) {
     const { room: wide = width, else: other, ...at } = place;
-    const whole = say(language, text);
-    const fits = widthOf(paper, whole, "title") <= wide;
-    const shown = fits ? whole : whole.split(",")[0];
+    const shown = titleWithin(paper, say(language, text), wide);
     const wishes = [at, ...(other ? [{ ...at, y: other.y }] : [])].map(
       (at) => ({
         at,
@@ -197,7 +195,9 @@ export function createSheet(paper: Paper, { language }: View) {
     );
     let found = room.first(wishes, other?.lines);
     if (!found) room.take((found = wishes[0]).box);
-    titles.push(() => writeTitle(paper, shown, found.at));
+    titles.push(() =>
+      write(paper, shown, { style: "title", plate: true, ...found.at }),
+    );
   }
 
   return {

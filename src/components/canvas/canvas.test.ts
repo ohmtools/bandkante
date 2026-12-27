@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { recording } from "./testing";
-import { widthOf, write, writeTitle } from "./text";
+import { titleWithin, widthOf, write } from "./text";
 import { decades, ticks } from "./ticks";
 
 describe("ticks", () => {
@@ -108,14 +108,10 @@ describe("texts", () => {
   });
 
   test("a title without room loses what follows its first comma", () => {
-    const { paper, drawn } = recording(900, 290);
+    const { paper } = recording(900, 290);
     const title = "Energie W in eV, 0 bei W_F links";
     const room = widthOf(paper, title, "title");
-    writeTitle(paper, title, { x: 6, y: 14, room });
-    writeTitle(paper, title, { x: 6, y: 14, room: room - 1 });
-    expect(drawn().texts.map(({ text }) => text)).toEqual([
-      title,
-      "Energie W in eV",
-    ]);
+    expect(titleWithin(paper, title, room)).toBe(title);
+    expect(titleWithin(paper, title, room - 1)).toBe("Energie W in eV");
   });
 });

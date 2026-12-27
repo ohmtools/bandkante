@@ -31,14 +31,6 @@ export function fontOf(style: Style, size: number = STYLES[style].size) {
   return `${weight}${size}px ${font}`;
 }
 
-/** Space that a text takes */
-export interface Box {
-  left: number;
-  right: number;
-  /** Its base line */
-  y: number;
-}
-
 export interface Written {
   style: Style;
   x: number;
@@ -116,12 +108,11 @@ export const widthOf = (
 ) => partsOf(paper, text, style, size).width;
 
 /** Writes a text; `_` lowers what follows it. */
-export function write(paper: Paper, text: string, written: Written): Box {
+export function write(paper: Paper, text: string, written: Written) {
   const { context, ink } = paper;
   const { style, x, y, align = "left", halo } = written;
   const { parts, width } = partsOf(paper, text, style, written.size);
   const left = x - { left: 0, center: width / 2, right: width }[align];
-  const box = { left, right: left + width, y };
 
   if (written.plate) {
     context.fillStyle = ink("card", 0.8);
@@ -144,19 +135,8 @@ export function write(paper: Paper, text: string, written: Written): Box {
       if (isEdge) context.strokeText(...at);
       else context.fillText(...at);
     }
-  return box;
 }
 
 /** The title of an axis; without room for the whole, only what stands before its first comma */
-export function writeTitle(
-  paper: Paper,
-  text: string,
-  { room = Infinity, ...at }: Omit<Written, "style"> & { room?: number },
-) {
-  const fits = widthOf(paper, text, "title") <= room;
-  return write(paper, fits ? text : text.split(",")[0], {
-    style: "title",
-    plate: true,
-    ...at,
-  });
-}
+export const titleWithin = (paper: Paper, title: string, room: number) =>
+  widthOf(paper, title, "title") <= room ? title : title.split(",")[0];
