@@ -51,6 +51,8 @@ export const FLOWS = [
   "channel",
   "drain diode reverse",
   "drain diode forward",
+  "source diode reverse",
+  "source diode forward",
 ] as const;
 
 const HEIGHT = { top: 0.12, bottom: 0.88 };
@@ -273,8 +275,7 @@ function inBipolar(state: BipolarState): Flow[] {
     ];
 
   const { isInverse, j, reached, other } = injectionOf(state);
-  const through = clamp(4 * Math.log10(j / 1e-9), 0, 35);
-  if (!(through > 0)) return [];
+  const through = clamp(4 * Math.log10(j / 1e-9) || 0, 0, 35);
 
   // Regions and shares from the junction that injects: all ways are mirrored for the inverse operation.
   const region = (number: number, u: number, v: number) =>
@@ -301,7 +302,7 @@ function inBipolar(state: BipolarState): Flow[] {
     },
     {
       name: "base current into the injecting region",
-      count: 1,
+      count: through > 0 ? 1 : 0,
       rate: 0.12,
       pass(draw) {
         const v = height(draw(0));
@@ -350,13 +351,43 @@ function inMosfet(state: MosfetState): Flow[] {
   const [channel, substrate] = kindsOf(state);
   const { Ich, IBD } = values;
   const end = 1 - WELL - (1 - 2 * WELL) * (pinchedOff / settings.L);
-  const ofDiode = (isFlowing: boolean) =>
-    isFlowing ? Math.min(10, 1.5 * Math.log10(Math.abs(IBD) / 1e-14)) : 0;
-  const pairAt = (draw: Draw, top: number, bottom: number) =>
-    onDevice(
-      height(draw(0), { top: 0.84, bottom: 0.97 }),
-      height(draw(1), { top, bottom }),
-    );
+  const countOf = (current: number) =>
+    current > 1e-13 ? Math.min(10, 1.5 * Math.log10(current / 1e-14)) : 0;
+  /** What crosses the junction between the substrate and the well at one end */
+  const throughWell = (end: "source" | "drain", current: number): Flow[] => {
+    const isSource = end === "source";
+    const pad = isSource ? SOURCE_PAD : DRAIN_PAD;
+    const pairAt = (draw: Draw, top: number, bottom: number) => {
+      const u = height(draw(0), { top: 0.84, bottom: 0.97 });
+      return onDevice(isSource ? 1 - u : u, height(draw(1), { top, bottom }));
+    };
+    return [
+      {
+        name: `${end} diode reverse`,
+        count: countOf(-current),
+        rate: 0.3,
+        pass(draw) {
+          const place = pairAt(draw, 0.73, 0.77);
+          return {
+            ways: { [channel]: [place, pad], [substrate]: [place, BULK] },
+            isCreated: true,
+          };
+        },
+      },
+      {
+        name: `${end} diode forward`,
+        count: countOf(current),
+        rate: 0.3,
+        pass(draw) {
+          const place = pairAt(draw, 0.55, 0.65);
+          return {
+            ways: { [channel]: [pad, place], [substrate]: [BULK, place] },
+            recombines: true,
+          };
+        },
+      },
+    ];
+  };
   return [
     {
       name: "channel",
@@ -377,30 +408,8 @@ function inMosfet(state: MosfetState): Flow[] {
         return { ways: { [channel]: Ich < 0 ? way.reverse() : way } };
       },
     },
-    {
-      name: "drain diode reverse",
-      count: ofDiode(IBD < -1e-13),
-      rate: 0.3,
-      pass(draw) {
-        const place = pairAt(draw, 0.73, 0.77);
-        return {
-          ways: { [channel]: [place, DRAIN_PAD], [substrate]: [place, BULK] },
-          isCreated: true,
-        };
-      },
-    },
-    {
-      name: "drain diode forward",
-      count: ofDiode(IBD > 1e-13),
-      rate: 0.3,
-      pass(draw) {
-        const place = pairAt(draw, 0.55, 0.65);
-        return {
-          ways: { [channel]: [DRAIN_PAD, place], [substrate]: [BULK, place] },
-          recombines: true,
-        };
-      },
-    },
+    ...throughWell("drain", IBD),
+    ...throughWell("source", state.IBS),
   ];
 }
 

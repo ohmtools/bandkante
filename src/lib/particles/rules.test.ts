@@ -16,6 +16,7 @@ import {
   swarmAfter,
   swarmOf,
 } from "./index";
+import { flowsOf } from "./flows";
 import { seatOf } from "./seat";
 import { groupsOf } from "./standing";
 import { distance, isStanding, watched } from "./testing";
@@ -359,4 +360,33 @@ describe("where passing carriers begin and end", () => {
     expect(passing(12)).toBeGreaterThan(0);
     expect(passing(14)).toBe(0);
   });
+});
+
+it("in cut-off the pairs that carry the reverse current are created in the zone of the collector", () => {
+  const state = solved("bipolar", { UBE: -1, UCE: 5 });
+  const { jB, jC } = state.values as Record<string, number>;
+  expect(state.case).toBe("cutoff");
+  expect(jC).toBeGreaterThan(1e-8);
+  expect(jB).toBeLessThan(-1e-8);
+  const flowing = flowsOf(state).filter(({ count }) => count > 0);
+  expect(flowing.map(({ name }) => name)).toContain(
+    "generation at the blocking junction",
+  );
+});
+
+it("without U_DS as many pairs recombine at the source of a MOSFET as at its drain", () => {
+  const state = solved("mosfet", { UDS: 0, UBS: 0.5 });
+  const { IBD } = state.values as Record<string, number>;
+  expect(state).toHaveProperty("IBS", IBD);
+  /** Pairs on their way from one half of the device */
+  const pairsFrom = (isThere: (u: number) => boolean) =>
+    flowsOf(state)
+      .filter(({ pass }) => {
+        const { ways, recombines } = pass(() => 0.5);
+        return recombines && isThere(ways.electron![0].u);
+      })
+      .reduce((sum, { count }) => sum + count, 0);
+  const atDrain = pairsFrom((u) => u > 0.5);
+  expect(atDrain).toBeGreaterThan(1);
+  expect(pairsFrom((u) => u < 0.5)).toBeCloseTo(atDrain, 6);
 });
