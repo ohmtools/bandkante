@@ -264,8 +264,8 @@ test("a guide in a chart names its value; one outside the axis stands in words b
   };
   expect(await inside(/^f_?β|^f_?B/)).toBe(true);
   await show(app, "bipolar", { UBE: 0.25, WB: 1e-3 });
-  await expect(panel.getByText(anySpace(/46,5 Hz/)).first()).toBeVisible();
-  expect(await inside(anySpace(/46,5 Hz/))).toBe(false);
+  await expect(panel.getByText(anySpace(/38,8 Hz/)).first()).toBeVisible();
+  expect(await inside(anySpace(/38,8 Hz/))).toBe(false);
 });
 
 test("the legend of a chart names its curves with a line in their colours", async ({
