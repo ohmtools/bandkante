@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { INITIAL } from "~/lib/parameters";
 import { placesOf } from "~/lib/places";
+import { materialAt } from "~/lib/physics";
 
 import { expectClose } from "../../../test/reference";
 import { bipolar } from ".";
@@ -165,6 +166,17 @@ describe("bands", () => {
     expect(n[1] / n[0]).toBeCloseTo(1, 1);
     expect(p[1] / p[0]).toBeCloseTo(1, 1);
     expect(WFp[1]).toBeCloseTo(WFp[0], 2);
+  });
+
+  it("a pnp's Fermi levels lie as deep below the bands as its carriers tell", () => {
+    const { profile, settings, constants } = solved({ type: "pnp", UBE: 0 });
+    const { NLT, NVT, UT } = materialAt("Si", settings.T, constants);
+    const { WE, WB } = settings;
+    const { n, p, WL, WV, WFn, WFp } = profile([WE / 2, WE + WB / 2]);
+    for (let i = 0; i < 2; i++) {
+      expect(WL[i] - WFn[i]).toBeCloseTo(UT * Math.log(NLT / n[i]), 3);
+      expect(WFp[i] - WV[i]).toBeCloseTo(UT * Math.log(NVT / p[i]), 3);
+    }
   });
 
   it("the Fermi levels of emitter and collector lie |U_CE| apart", () => {

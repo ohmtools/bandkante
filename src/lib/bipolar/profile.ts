@@ -119,8 +119,8 @@ export function layersOf(
 
     const VBE = Math.max(point.barrierBE, LEAST_BARRIER);
     const VBC = Math.max(point.barrierBC, LEAST_BARRIER);
-    const lnNLT = Math.log(NLT);
-    const lnNVT = Math.log(NVT);
+    // Of the band of the mirrored electrons and of that of the holes
+    const [lnNLT, lnNVT] = (isPnp ? [NVT, NLT] : [NLT, NVT]).map(Math.log);
     const start = UT * (lnNLT - Math.log(emitter.majorities));
 
     const lnProduct = (Uj: number) =>
