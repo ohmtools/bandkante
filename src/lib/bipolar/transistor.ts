@@ -3,32 +3,18 @@ import { isMirrored } from "~/lib/mirror";
 import {
   breakdown,
   builtInVoltage,
-  type Carrier,
-  debyeLength,
-  diffusionLength,
+  type Doped,
+  dopedRegion,
   effectiveDoping,
   lifetime,
-  majorities,
   type MaterialAt,
   materialAt,
-  minorities,
-  mobility,
   swapped,
 } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
-/** Emitter, base or collector, whatever the voltages are */
-export interface Part {
-  N: number;
-  W: number;
-  majorities: number;
-  minorities: number;
-  /** Of the minorities */
-  D: number;
-  tau: number;
-  L: number;
-  /** Debye length */
-  LD: number;
+/** Emitter, base or collector */
+export interface Part extends Doped {
   /** Bulk resistance of the whole region, Ω·cm² */
   R: number;
 }
@@ -58,26 +44,15 @@ export function transistorOf(
   const { NE, WE, NB, WB, NC, WC, tau0, T } = settings;
   const silicon = materialAt("Si", T, constants);
   const material = isMirrored(settings) ? swapped(silicon) : silicon;
-  const { UT, q, ni, lnNi, Wg, electrons, holes } = material;
+  const { UT, q, lnNi, Wg } = material;
 
-  const part = (N: number, W: number, more: Carrier, fewer: Carrier): Part => {
-    const D = UT * mobility(fewer, N);
-    const tau = lifetime(tau0, N, constants);
-    return {
-      N,
-      W,
-      majorities: majorities(N, ni),
-      minorities: minorities(N, ni),
-      D,
-      tau,
-      L: diffusionLength(D, tau),
-      LD: debyeLength(material, N),
-      R: W / (q * N * mobility(more, N)),
-    };
+  const part = (type: "n" | "p", N: number, W: number): Part => {
+    const region = dopedRegion(type, N, W, tau0, material, constants);
+    return { ...region, R: W / (q * N * region.mobility.majority) };
   };
-  const emitter = part(NE, WE, electrons, holes);
-  const base = part(NB, WB, holes, electrons);
-  const collector = part(NC, WC, electrons, holes);
+  const emitter = part("n", NE, WE);
+  const base = part("p", NB, WB);
+  const collector = part("n", NC, WC);
 
   const byHeat = (Math.min(constants.dWB, Wg) / UT) * (1 - T / 300);
   return {
@@ -86,7 +61,7 @@ export function transistorOf(
     emitter,
     base,
     collector,
-    pE0: Math.exp(2 * lnNi - Math.log(emitter.majorities) + byHeat),
+    pE0: Math.exp(2 * lnNi - Math.log(emitter.majority) + byHeat),
     UDBE: builtInVoltage(material, NB, NE),
     UDBC: builtInVoltage(material, NB, NC),
     UBR: breakdown(material, effectiveDoping(NB, NC), constants).UBR,

@@ -1,5 +1,11 @@
 import { negated } from "~/lib/mirror";
-import { excessAlong, excessAtEdge, exponentAt, placeIn } from "~/lib/physics";
+import {
+  type Doped,
+  excessAlong,
+  excessAtEdge,
+  exponentAt,
+  placeIn,
+} from "~/lib/physics";
 import type { Layered, Profile, Region } from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
@@ -14,10 +20,10 @@ const minoritiesAlong = (
   c1: number,
   c2: number,
   w: number,
-  { L, minorities }: Part,
+  { L, minority }: Doped,
 ) =>
   excessAlong(x, c1, c2, w, L) +
-  (minorities * (Math.expm1(-x / L) * Math.expm1((x - w) / L))) /
+  (minority * (Math.expm1(-x / L) * Math.expm1((x - w) / L))) /
     (1 + Math.exp(-w / L));
 
 /** −dc/dx of an excess that falls from `c1` at 0 to nothing at w */
@@ -38,20 +44,20 @@ export function layersOf(
   const { q, eps, UT, Wg, NLT, NVT } = material;
   const { zoneBE, zoneBC, drop, wE, wB, wC, UjBE, UjBC } = point;
 
-  const junctionBE = emitter.W;
-  const end = emitter.W + base.W + collector.W;
+  const junctionBE = emitter.width;
+  const end = emitter.width + base.width + collector.width;
   // Edges of the zones; punched through, the first one may be wider than the base.
   const x1 = wE;
   const x4 = end - wC;
   const x2 = Math.min(junctionBE + zoneBE.wb, x4);
-  const x3 = Math.max(x2, emitter.W + base.W - zoneBC.wa);
-  const junctionBC = Math.max(x3, emitter.W + base.W);
+  const x3 = Math.max(x2, emitter.width + base.width - zoneBC.wa);
+  const junctionBC = Math.max(x3, emitter.width + base.width);
 
   const steepnessE = (q * emitter.N) / eps;
   const steepnessB = (q * base.N) / eps;
   const steepnessC = (q * collector.N) / eps;
   /** Each region takes its share of what drops across the bulk, evenly over its width. */
-  const ohmic = ({ R: ofPart, W }: Part) => (drop * ofPart) / R / W;
+  const ohmic = (part: Part) => (drop * part.R) / R / part.width;
   const [ohmicE, ohmicB, ohmicC] = [emitter, base, collector].map(ohmic);
 
   const blocks = [
@@ -99,13 +105,13 @@ export function layersOf(
 
     const [VBE, VBC] = [zoneBE.barrier, zoneBC.barrier];
     const [lnNLT, lnNVT] = [NLT, NVT].map(Math.log);
-    const start = UT * (lnNLT - Math.log(emitter.majorities));
+    const start = UT * (lnNLT - Math.log(emitter.majority));
 
     const lnProduct = (Uj: number) =>
       2 * material.lnNi + exponentAt(material, Uj);
     /** From n·p = n_i²·e^(U_j/U_T): in reverse the sum with the excess would be 0. */
-    const atEdge = ({ majorities }: Part, excess: number, Uj: number) =>
-      Math.exp(lnProduct(Uj) - Math.log(majorities + excess));
+    const atEdge = ({ majority }: Doped, excess: number, Uj: number) =>
+      Math.exp(lnProduct(Uj) - Math.log(majority + excess));
     const excessInEmitter = excessAtEdge(material, emitter.N, UjBE);
     const pE = atEdge(emitter, excessInEmitter, UjBE);
     const nE = atEdge(base, point.excessE, UjBE);
@@ -114,14 +120,14 @@ export function layersOf(
 
     const atBE = {
       V: VBE,
-      lnP: Math.log(base.majorities + point.excessE),
-      lnN: Math.log(emitter.majorities + excessInEmitter),
+      lnP: Math.log(base.majority + point.excessE),
+      lnN: Math.log(emitter.majority + excessInEmitter),
       above: 0,
     };
     const atBC = {
       V: VBC,
-      lnP: Math.log(base.majorities + point.excessC),
-      lnN: Math.log(collector.majorities + point.excessInCollector),
+      lnP: Math.log(base.majority + point.excessC),
+      lnN: Math.log(collector.majority + point.excessInCollector),
       above: 0,
     };
     // The edges lie above Boltzmann where the injection is strong, so that n·p = n_i²·e^(U_j/U_T).
@@ -130,7 +136,7 @@ export function layersOf(
 
     // What U_jBC has beyond U_D drops along ln n in the collector, so its Fermi level stays flat.
     const beyond = Math.max(0, UjBC - UDBC + VBC);
-    const height = atBC.lnN - Math.log(collector.majorities);
+    const height = atBC.lnN - Math.log(collector.majority);
     const perLog = height > 0 ? beyond / height : 0;
 
     for (let i = 0; i < count; i++) {
@@ -140,25 +146,25 @@ export function layersOf(
       let b: number;
       let field = 0;
       if (x < x1) {
-        const c = minoritiesAlong(x, emitter.minorities, pE, wE, emitter);
+        const c = minoritiesAlong(x, emitter.minority, pE, wE, emitter);
         lnP = ln(c);
-        lnN = Math.log(emitter.majorities + c - emitter.minorities);
+        lnN = Math.log(emitter.majority + c - emitter.minority);
         b = 0;
       } else if (x >= x2 && x < x3) {
         const c = minoritiesAlong(x - x2, nE, nC, wB, base);
         lnN = ln(c);
-        lnP = Math.log(base.majorities + c - base.minorities);
+        lnP = Math.log(base.majority + c - base.minority);
         b = VBE;
       } else if (x >= x4) {
         const d = x - x4;
         const c = minoritiesAlong(
           placeIn(d, wC),
           pC,
-          collector.minorities,
+          collector.minority,
           wC,
           collector,
         );
-        const more = collector.majorities + c - collector.minorities;
+        const more = collector.majority + c - collector.minority;
         lnP = ln(c);
         lnN = Math.log(more);
         b = VBE - VBC + perLog * (atBC.lnN - lnN);
@@ -195,7 +201,7 @@ export function layersOf(
         b += ohmicE * x;
         field += ohmicE;
       } else if (x < junctionBC) {
-        b += ohmicE * emitter.W + ohmicB * (x - junctionBE);
+        b += ohmicE * emitter.width + ohmicB * (x - junctionBE);
         field += ohmicB;
       } else {
         b += drop - ohmicC * (end - x);

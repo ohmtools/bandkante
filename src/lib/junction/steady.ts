@@ -1,9 +1,8 @@
 import type { Constants } from "~/lib/constants";
-import { root } from "~/lib/physics";
+import { type Doped, root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
 import {
-  type Doped,
   type Junction,
   junctionAt,
   type Neutral,

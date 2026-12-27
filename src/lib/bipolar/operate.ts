@@ -1,7 +1,6 @@
 import { clamp } from "~/lib/clamp";
 import {
-  diffusionWidth,
-  effectiveLength,
+  diffusionIn,
   excessAtEdge,
   injection,
   multiplication,
@@ -90,14 +89,13 @@ export function operate(
   const zoneBE = zoneBetween(
     material,
     UDBE - UjBE,
-    { N: emitter.N, room: MOST_OF_REGION * emitter.W },
+    { N: emitter.N, room: MOST_OF_REGION * emitter.width },
     { N: base.N, room: Infinity },
   );
-  const wE = emitter.W - zoneBE.wa;
+  const wE = emitter.width - zoneBE.wa;
   const excessE = excessAtEdge(material, base.N, UjBE);
   const jpE =
-    ((q * emitter.D * pE0) /
-      effectiveLength(diffusionWidth(wE, emitter.W, emitter.LD), emitter.L)) *
+    ((q * emitter.D * pE0) / diffusionIn(emitter, wE).LEff) *
     injection(UjBE, UT);
   const jRLZ = zoneCurrent(material, zoneBE.w, transistor.tauBE, UjBE);
 
@@ -111,23 +109,19 @@ export function operate(
       material,
       barrier,
       { N: base.N, room: Infinity },
-      { N: collector.N, room: MOST_OF_REGION * collector.W * share },
+      { N: collector.N, room: MOST_OF_REGION * collector.width * share },
     );
-    const wB = Math.max(base.W - zoneBE.wb - zoneBC.wa, 0);
-    const wC = collector.W - zoneBC.wb;
+    const wB = Math.max(base.width - zoneBE.wb - zoneBC.wa, 0);
+    const wC = collector.width - zoneBC.wb;
     const wDiffusion = Math.hypot(
-      clamp(base.W - zoneBC.wa - base.LD, 0, wB),
-      LEAST_WIDTH * base.LD,
+      clamp(base.width - zoneBC.wa - base.debye, 0, wB),
+      LEAST_WIDTH * base.debye,
     );
     const excessC = excessAtEdge(material, base.N, UjBC);
     const excessInCollector = excessAtEdge(material, collector.N, UjBC);
     const jnC = perSlope * slopeAtEnd(excessE, excessC, wDiffusion, base.L);
     const jpC =
-      (q * collector.D * excessInCollector) /
-      effectiveLength(
-        diffusionWidth(wC, collector.W, collector.LD),
-        collector.L,
-      );
+      (q * collector.D * excessInCollector) / diffusionIn(collector, wC).LEff;
     const jgen = zoneCurrent(material, zoneBC.w, transistor.tauBC, UjBC);
     return {
       UjBC,
@@ -165,15 +159,15 @@ export function operate(
   const jArriving = perSlope * slopeAtEnd(excessE, 0, wDiffusion, base.L);
 
   const M = multiplication(Math.max(0, UCB), UBR, constants, 1000);
-  const toBase = Math.max(0, base.W - zoneBE.wb);
+  const toBase = Math.max(0, base.width - zoneBE.wb);
   const Upt =
     ((toBase * (base.N + collector.N)) / collector.N) ** 2 /
       (((2 * eps) / q) * (1 / base.N + 1 / collector.N)) -
     UDBC;
   const RNeutral =
-    (emitter.R * wE) / emitter.W +
-    (collector.R * wC) / collector.W +
-    base.R * Math.max(wB / base.W, 0.1);
+    (emitter.R * wE) / emitter.width +
+    (collector.R * wC) / collector.width +
+    base.R * Math.max(wB / base.width, 0.1);
   const jPunch = Math.max(0, UCB - Upt) / RNeutral;
   const jBreakdown = Math.max(0, UCB - 0.999 * UBR) / RNeutral;
   const jForward = (UBE - UjBE) / R;

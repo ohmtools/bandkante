@@ -3,19 +3,15 @@ import {
   type Breakdown,
   breakdown,
   builtInVoltage,
-  debyeLength,
-  diffusionLength,
-  diffusionWidth,
+  diffusionIn,
+  type Doped,
+  dopedRegion,
   effectiveDoping,
-  effectiveLength,
   excessAtEdge,
   injection,
   LEAST_BARRIER,
-  lifetime,
-  majorities,
   type MaterialAt,
   materialAt,
-  mobility,
   type Zone,
   zoneAtMetal,
   zoneBetween,
@@ -30,22 +26,6 @@ import {
   shareLight,
   type Stretch,
 } from "./light";
-
-/** One of the two regions; its minorities carry the current. */
-export interface Doped {
-  N: number;
-  width: number;
-  /** In equilibrium, cm⁻³ */
-  majority: number;
-  minority: number;
-  lnMinority: number;
-  /** Of the minorities */
-  D: number;
-  L: number;
-  tau: number;
-  mobility: { majority: number; minority: number };
-  debye: number;
-}
 
 /** All that does not depend on the voltage: the junction at one temperature */
 export interface Junction {
@@ -101,37 +81,6 @@ const LEAST_NEUTRAL = 0.01;
 /** Without any carrier to multiply the avalanche starts from this, A/cm². */
 const LEAST_CURRENT = 1e-30;
 
-function dopedWith(
-  N: number,
-  width: number,
-  tau0: number,
-  material: MaterialAt,
-  constants: Constants,
-  [major, minor]: readonly ["electrons" | "holes", "electrons" | "holes"],
-): Doped {
-  const { ni, lnNi, UT } = material;
-  const majority = majorities(N, ni);
-  const lnMinority = 2 * lnNi - Math.log(majority);
-  const minorityMobility = mobility(material[minor], N);
-  const D = UT * minorityMobility;
-  const tau = lifetime(tau0, N, constants);
-  return {
-    N,
-    width,
-    majority,
-    minority: Math.exp(lnMinority),
-    lnMinority,
-    D,
-    L: diffusionLength(D, tau),
-    tau,
-    mobility: {
-      majority: mobility(material[major], N),
-      minority: minorityMobility,
-    },
-    debye: debyeLength(material, N),
-  };
-}
-
 export function junctionAt(
   settings: SettingsOf["junction"],
   constants: Constants,
@@ -140,13 +89,8 @@ export function junctionAt(
   const { NA, ND, Wp, Wn, tau0, metal } = settings;
   const material = materialAt(settings.material, T, constants);
   const { UT, NLT } = material;
-  const p = metal
-    ? null
-    : dopedWith(NA, Wp, tau0, material, constants, ["holes", "electrons"]);
-  const n = dopedWith(ND, Wn, tau0, material, constants, [
-    "electrons",
-    "holes",
-  ]);
+  const p = metal ? null : dopedRegion("p", NA, Wp, tau0, material, constants);
+  const n = dopedRegion("n", ND, Wn, tau0, material, constants);
   const PhiB = constants[`PhiB_${settings.material}`];
   const Neff = metal ? ND : effectiveDoping(NA, ND);
   const { jP0, kTunnel, NTunnel } = constants;
@@ -176,11 +120,10 @@ function neutralPart(
   Uj: number,
   stretch: Stretch | undefined,
 ): Neutral {
-  const { N, width: W, D, L, debye } = region;
-  const width = W - taken;
-  const diffusing = diffusionWidth(width, W, debye);
-  const LEff = effectiveLength(diffusing, L);
-  const excess = excessAtEdge(material, N, Uj);
+  const { D, L } = region;
+  const width = region.width - taken;
+  const { diffusing, LEff } = diffusionIn(region, width);
+  const excess = excessAtEdge(material, region.N, Uj);
   return {
     width,
     diffusing,

@@ -63,7 +63,7 @@ it("B follows from doping and widths as on p. 205, up to the recombination in th
   const { B, wB } = solved(given).values as Numbers;
   // The emitter is thinner than L_p: its width stands in the place of L_p.
   const intoEmitter =
-    (emitter.D * wB * base.N) / (base.D * emitter.W * emitter.N);
+    (emitter.D * wB * base.N) / (base.D * emitter.width * emitter.N);
   expectClose(1 / B, intoEmitter + wB ** 2 / (2 * base.L ** 2), 0.3);
 });
 

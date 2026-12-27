@@ -47,7 +47,7 @@ it.each(casesOf<Record<string, unknown>>("bipolar"))(
         DB: base.D,
         tauB: base.tau,
         LB: base.L,
-        nB0: base.minorities,
+        nB0: base.minority,
         pE0: transistor.pE0,
       },
       Object.fromEntries(known),
