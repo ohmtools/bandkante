@@ -2410,7 +2410,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 112, fβ = 1,52 MHz, fT = 170 MHz",
+        "description": "β über f. β₀ = 112, fβ = 1,57 MHz, fT = 175 MHz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁴", 71.6],
@@ -2438,12 +2438,12 @@
         ],
         "guides": [
           {
-            "text": "f_β = 1,52 MHz",
+            "text": "f_β = 1,57 MHz",
             "line": [131.7, 22, 131.7, 152],
             "at": [44, 126]
           },
           {
-            "text": "f_T = 170 MHz",
+            "text": "f_T = 175 MHz",
             "line": [188.1, 22, 188.1, 152],
             "at": [192.1, 62]
           }
@@ -2453,7 +2453,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too."
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1"
     },
     {
       "name": "bipolar, output, logarithmic, type pnp, UCE 1",
@@ -2873,7 +2873,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 42,6, fβ = 1,82 MHz, fT = 77,3 MHz",
+        "description": "β über f. β₀ = 42,6, fβ = 1,94 MHz, fT = 82,5 MHz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁴", 71.6],
@@ -2901,13 +2901,13 @@
         ],
         "guides": [
           {
-            "text": "f_β = 1,82 MHz",
+            "text": "f_β = 1,94 MHz",
             "line": [133.8, 22, 133.8, 152],
             "at": [129.8, 126],
             "end": true
           },
           {
-            "text": "f_T = 77,3 MHz",
+            "text": "f_T = 82,5 MHz",
             "line": [178.7, 22, 178.7, 152],
             "at": [182.7, 142]
           }
@@ -2917,7 +2917,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too."
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1"
     },
     {
       "name": "bipolar, output, logarithmic, UBE 0.3, WB 0.001",
@@ -3328,6 +3328,7 @@
     },
     {
       "name": "bipolar, betaF, UBE 0.3, WB 0.001",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "sim": "bipolar",
       "chart": "betaF",
       "size": [300, 190],
@@ -3337,7 +3338,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 0,346, fβ = 111 Hz, fT = 38,4 Hz",
+        "description": "β über f. β₀ = 0,346, fβ = 117 Hz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁴", 71.6],
@@ -3365,7 +3366,7 @@
           }
         ],
         "guides": [],
-        "below": ["f_β = 111 Hz", "f_T = 38,4 Hz"],
+        "below": ["f_β = 117 Hz"],
         "legend": [],
         "point": null
       },

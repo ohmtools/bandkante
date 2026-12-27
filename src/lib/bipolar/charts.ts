@@ -236,7 +236,7 @@ function betaF(state: BipolarState, options: Options): Chart {
     },
     point: null,
   };
-  if (fbeta === undefined || fT === undefined) {
+  if (fbeta === undefined) {
     const note = withoutGain(state, options);
     return {
       ...axes,
@@ -247,10 +247,11 @@ function betaF(state: BipolarState, options: Options): Chart {
       note,
     };
   }
-  const beta0 = fT / fbeta;
+  const { beta0 } = state;
   const f = evenly(3, 12, 81).map((power) => 10 ** power);
-  const limit = read(state, "f_β", "fbeta", fbeta);
-  const transit = read(state, "f_T", "fT", fT);
+  const marked = [{ at: fbeta, text: read(state, "f_β", "fbeta", fbeta) }];
+  if (fT !== undefined)
+    marked.push({ at: fT, text: read(state, "f_T", "fT", fT) });
   return {
     ...axes,
     curves: [
@@ -261,11 +262,10 @@ function betaF(state: BipolarState, options: Options): Chart {
         width: 2,
       },
     ],
-    guides: [
-      { axis: "x", at: fbeta, text: limit, isLow: true },
-      { axis: "x", at: fT, text: transit, isLow: true },
-    ],
-    values: `β₀ = ${written(beta0)}, ${limit}, ${transit}`,
+    guides: marked.map((mark) => ({ axis: "x", isLow: true, ...mark })),
+    values: [`β₀ = ${written(beta0)}`, ...marked.map(({ text }) => text)].join(
+      ", ",
+    ),
   };
 }
 

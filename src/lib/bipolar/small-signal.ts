@@ -7,11 +7,11 @@ export interface SmallSignal {
   rBE: number;
   beta0: number;
   CD: number;
-  /** Capacitances of the depletion zones */
+  /** Of the depletion zone at the emitter */
   CsBE: number;
-  CsBC: number;
   fbeta: number;
-  fT: number;
+  /** Where |β| has fallen to 1: about β₀·f_β, nowhere without a gain above 1 */
+  fT?: number;
 }
 
 const STEP = 1e-4;
@@ -21,16 +21,16 @@ export function smallSignalAt(
   transistor: Transistor,
   point: OperatingPoint,
 ): SmallSignal {
-  const { UBE, UCE, wDiffusion, zoneBE, zoneBC, jB, jC } = point;
+  const { UBE, UCE, wDiffusion, zoneBE, jB, jC } = point;
   const next = operate(transistor, UBE + STEP, UCE + STEP);
   const gm = (next.jC - jC) / STEP;
   const rBE = STEP / (next.jB - jB);
   const beta0 = gm * rBE;
   const CD = (gm * wDiffusion ** 2) / (2 * transistor.base.D);
   const CsBE = transistor.material.eps / zoneBE.w;
-  const CsBC = transistor.material.eps / zoneBC.w;
-  const fbeta = 1 / (2 * Math.PI * rBE * (CD + CsBE + CsBC));
-  return { gm, rBE, beta0, CD, CsBE, CsBC, fbeta, fT: beta0 * fbeta };
+  const fbeta = 1 / (2 * Math.PI * rBE * (CD + CsBE));
+  const fT = beta0 > 1 ? fbeta * Math.sqrt(beta0 ** 2 - 1) : undefined;
+  return { gm, rBE, beta0, CD, CsBE, fbeta, fT };
 }
 
 const WIDER = 0.01;

@@ -17,7 +17,7 @@ it.each(casesOf<Record<string, number | null>>("bipolar-small-signal"))(
       ...signal,
       beta: signal.beta0,
       CSBE: signal.CsBE,
-      CSBC: signal.CsBC,
+      fT: signal.fT ?? null,
       Uea: earlyVoltage(transistor, point) ?? null,
       tau: bipolar.solve(settings, constants).tau,
     };
@@ -46,4 +46,13 @@ describe("the Early voltage", () => {
     ])
       expect(Uea(given)).toBeUndefined();
   });
+});
+
+it("a transit frequency, where |β| has fallen to 1, needs a gain above 1", () => {
+  for (const UBE of [0.2, 0.4]) {
+    const { fT = 0, fbeta = 1 } = solved({ UBE }).values;
+    const gain = fT / fbeta / Math.hypot(1, fT / fbeta);
+    if (fT > 0) expectClose(gain, 1, 0.1, 0, `|β| at f_T, U_BE = ${UBE} V`);
+  }
+  expect(solved().values.fT).toBeGreaterThan(0);
 });

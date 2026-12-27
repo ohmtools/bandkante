@@ -1,9 +1,14 @@
 import { expect, it } from "vitest";
 
+import { DEFAULTS } from "~/lib/constants";
+import { INITIAL } from "~/lib/parameters";
 import { slopeAtEnd, slopeAtStart } from "~/lib/physics";
 
 import { expectClose, reference } from "../../../test/reference";
+import { operate } from "./operate";
+import { smallSignalAt } from "./small-signal";
 import { solved } from "./testing";
+import { transistorOf } from "./transistor";
 
 type Numbers = Record<string, number>;
 
@@ -42,4 +47,12 @@ it("the transistor holds them where they are meant for, in forward active operat
   expectClose(B, EQUATIONS["B = A_V/(1 - A_V)"]({ AV }).B, 0.02);
   const { rBE } = EQUATIONS["r_BE = U_T/I_B"]({ UT, IB: jB });
   expectClose(fT / fbeta / gm, rBE, 0.02);
+});
+
+it("f_beta comes from r_BE, C_D and C_SBE alone (p. 228)", () => {
+  const given = { ...INITIAL.bipolar, UBE: 0.5 };
+  const transistor = transistorOf(given, DEFAULTS);
+  const point = operate(transistor, given.UBE, given.UCE);
+  const { rBE, CD, CsBE, fbeta } = smallSignalAt(transistor, point);
+  expectClose(fbeta, 1 / (2 * Math.PI * rBE * (CD + CsBE)), 0.001);
 });

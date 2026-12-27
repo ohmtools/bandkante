@@ -11,6 +11,7 @@
   "cases": [
     {
       "name": "initial state",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": {},
       "expected": {
         "gm": 246.575,
@@ -19,15 +20,15 @@
         "Uea": 201.095,
         "CD": 5.171007e-8,
         "CSBE": 1.723309e-7,
-        "CSBC": 6.962101e-9,
-        "fbeta": 1518823,
-        "fT": 169883600,
+        "fbeta": 1566021,
+        "fT": 175155700,
         "tau": 2.172805e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "pnp",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "type": "pnp" },
       "expected": {
         "gm": 119.9208,
@@ -36,15 +37,15 @@
         "Uea": 201.0585,
         "CD": 5.170546e-8,
         "CSBE": 1.723309e-7,
-        "CSBC": 6.962101e-9,
-        "fbeta": 1889485,
-        "fT": 82623890,
+        "fbeta": 1948202,
+        "fT": 85169210,
         "tau": 4.387305e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "U_BE = 0.05 V",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "UBE": 0.05 },
       "expected": {
         "gm": 2.179157e-8,
@@ -53,15 +54,15 @@
         "Uea": 200.991,
         "CD": 4.082158e-18,
         "CSBE": 9.737136e-8,
-        "CSBC": 6.583555e-9,
-        "fbeta": 1.194599,
-        "fT": 0.03336288,
+        "fbeta": 1.27537,
+        "fT": null,
         "tau": 1.953296e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "U_BE = 0.2 V",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "UBE": 0.2 },
       "expected": {
         "gm": 0.000007130531,
@@ -70,15 +71,15 @@
         "Uea": 200.6779,
         "CD": 1.368018e-15,
         "CSBE": 1.06891e-7,
-        "CSBC": 6.672379e-9,
-        "fbeta": 17.90441,
-        "fT": 9.993183,
+        "fbeta": 19.02205,
+        "fT": null,
         "tau": 1.997492e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "U_BE = 0.4 V",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "UBE": 0.4 },
       "expected": {
         "gm": 0.01604863,
@@ -87,9 +88,8 @@
         "Uea": 200.5161,
         "CD": 3.189605e-12,
         "CSBE": 1.254034e-7,
-        "CSBC": 6.796603e-9,
-        "fbeta": 779.4326,
-        "fT": 19320.41,
+        "fbeta": 821.6751,
+        "fT": 20350.92,
         "tau": 2.064976e-10
       },
       "tolerance": 0.005
@@ -104,7 +104,6 @@
         "Uea": 201.8732,
         "CD": 0.000002158315,
         "CSBE": 2.146409e-7,
-        "CSBC": 7.03177e-9,
         "fbeta": 6904201,
         "fT": 669601900,
         "tau": 2.230399e-10
@@ -121,7 +120,6 @@
         "Uea": 203.764,
         "CD": 0.00003506512,
         "CSBE": 3.421434e-7,
-        "CSBC": 7.110874e-9,
         "fbeta": 31998290,
         "fT": 702031500,
         "tau": 2.318793e-10
@@ -130,6 +128,7 @@
     },
     {
       "name": "saturation",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "UCE": 0.1 },
       "expected": {
         "gm": 237.0937,
@@ -138,15 +137,15 @@
         "Uea": null,
         "CD": 5.379686e-8,
         "CSBE": 1.723309e-7,
-        "CSBC": 3.783854e-8,
-        "fbeta": 1330759,
-        "fT": 142952500,
+        "fbeta": 1553438,
+        "fT": 166865800,
         "tau": 8.333333e-7
       },
       "tolerance": 0.005
     },
     {
       "name": "edge of saturation",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "UCE": 0.65 },
       "expected": {
         "gm": 239.2608,
@@ -155,9 +154,8 @@
         "Uea": null,
         "CD": 5.330013e-8,
         "CSBE": 1.723309e-7,
-        "CSBC": 1.845607e-8,
-        "fbeta": 1438751,
-        "fT": 156008000,
+        "fbeta": 1556437,
+        "fT": 168761900,
         "tau": 8.333333e-7
       },
       "tolerance": 0.005
@@ -172,7 +170,6 @@
         "Uea": 2.76417,
         "CD": 0.000001272611,
         "CSBE": 2.280013e-8,
-        "CSBC": 4.070586e-9,
         "fbeta": 455886.1,
         "fT": 273401500,
         "tau": 5.830342e-10
@@ -181,6 +178,7 @@
     },
     {
       "name": "before the avalanche",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 4 },
       "expected": {
         "gm": 33.38265,
@@ -189,15 +187,15 @@
         "Uea": 97.90169,
         "CD": 1.205661e-8,
         "CSBE": 3.527532e-7,
-        "CSBC": 7.04982e-8,
-        "fbeta": -875332.6,
-        "fT": 12205180,
+        "fbeta": -1044487,
+        "fT": null,
         "tau": 3.619112e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "shortly before punch-through there is no Early voltage",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "NB": 2e16, "WB": 0.00004, "UCE": 5 },
       "expected": {
         "gm": 19206.35,
@@ -206,15 +204,15 @@
         "Uea": null,
         "CD": 1.594285e-8,
         "CSBE": 8.382004e-8,
-        "CSBC": 6.616048e-9,
-        "fbeta": 3273180,
-        "fT": 2.873487e10,
+        "fbeta": 3490250,
+        "fT": 3.06405e10,
         "tau": 8.793006e-12
       },
       "tolerance": 0.005
     },
     {
       "name": "thin base",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "WB": 0.00002 },
       "expected": {
         "gm": 2254.135,
@@ -223,15 +221,15 @@
         "Uea": 16.94956,
         "CD": 5.364539e-9,
         "CSBE": 1.723309e-7,
-        "CSBC": 6.962101e-9,
-        "fbeta": 1851022,
-        "fT": 1942822000,
+        "fbeta": 1923545,
+        "fT": 2018941000,
         "tau": 9.94699e-12
       },
       "tolerance": 0.005
     },
     {
       "name": "thin base, pnp",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "WB": 0.00002, "type": "pnp" },
       "expected": {
         "gm": 1096.387,
@@ -240,15 +238,15 @@
         "Uea": 16.94952,
         "CD": 5.364533e-9,
         "CSBE": 1.723309e-7,
-        "CSBC": 6.962101e-9,
-        "fbeta": 2315214,
-        "fT": 944967600,
+        "fbeta": 2405924,
+        "fT": 981988400,
         "tau": 1.246004e-11
       },
       "tolerance": 0.005
     },
     {
       "name": "long base",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "WB": 0.002, "tau0": 1e-8 },
       "expected": {
         "gm": 0.75869,
@@ -257,9 +255,8 @@
         "Uea": 913.7548,
         "CD": 7.855561e-8,
         "CSBE": 1.723309e-7,
-        "CSBC": 6.962101e-9,
-        "fbeta": 40177730,
-        "fT": 468295.2,
+        "fbeta": 41292660,
+        "fT": null,
         "tau": 1.035487e-7
       },
       "tolerance": 0.005
@@ -274,7 +271,6 @@
         "Uea": 200.4096,
         "CD": 0.000005364277,
         "CSBE": 2.10402e-7,
-        "CSBC": 7.076399e-9,
         "fbeta": 9026693,
         "fT": 696800900,
         "tau": 2.269537e-10
@@ -283,6 +279,7 @@
     },
     {
       "name": "cold",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": { "T": 250 },
       "expected": {
         "gm": 3.951237,
@@ -291,15 +288,15 @@
         "Uea": 201.5524,
         "CD": 9.455305e-10,
         "CSBE": 1.604491e-7,
-        "CSBC": 6.909062e-9,
-        "fbeta": 46183.26,
-        "fT": 3736453,
+        "fbeta": 48160.3,
+        "fT": 3896107,
         "tau": 2.469251e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "lower saturation velocity",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
       "given": {},
       "constants": { "c.vsat_Si": 5e6 },
       "expected": {
@@ -309,9 +306,8 @@
         "Uea": 201.095,
         "CD": 5.171007e-8,
         "CSBE": 1.723309e-7,
-        "CSBC": 6.962101e-9,
-        "fbeta": 1518823,
-        "fT": 169883600,
+        "fbeta": 1566021,
+        "fT": 175155700,
         "tau": 2.248476e-10
       },
       "tolerance": 0.005

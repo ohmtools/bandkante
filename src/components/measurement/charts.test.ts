@@ -260,7 +260,7 @@ describe("the limits of the gain over f", () => {
     const slow = stateOf("bipolar", { UBE: 0.3, WB: 10e-4 });
     const { guides, below } = layoutOf(chart(slow, "betaF"), SIZE);
     expect(guides).toEqual([]);
-    expect(below.join()).toMatch(/111 Hz.*38,4 Hz/);
+    expect(below.join()).toMatch(/^f_β = \d+ Hz$/);
   });
 });
 

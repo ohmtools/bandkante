@@ -227,7 +227,7 @@ test("the charts of the transistor and what each one reads out", async ({
       "UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0583 A/cm²",
     ],
     ["B über IC", "B = 110"],
-    ["β über f", "β₀ = 112, fβ = 1,52 MHz, fT = 170 MHz"],
+    ["β über f", "β₀ = 112, fβ = 1,57 MHz, fT = 175 MHz"],
   ] as const)
     await expect(await chart(app, name)).toHaveAccessibleName(
       `${name}. ${values}`,
