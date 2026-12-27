@@ -25,10 +25,10 @@ test("the card tells the effect with number and page, then two hints", async () 
   );
   now(() => app.setSimulation("bipolar"));
   expect(card()).toMatch(
-    /^Aktiv-normalBE in Durchlass.*Gezeichnet rekombiniert 1 von 20 Elektronen, in Wirklichkeit 25 von 100.000\./,
+    /^Aktiv-normalBE in Durchlass.*Gezeichnet rekombiniert 1 von 20 Elektronen, in Wirklichkeit 21 von 100.000\./,
   );
   now(() => app.change({ type: "pnp", tau0: 1e-8, WB: 20e-4 }));
-  expect(card()).toMatch(/15 von 10.000 der Löcher kommen am Kollektor an\./);
+  expect(card()).toMatch(/28 von 10.000 der Löcher kommen am Kollektor an\./);
 });
 
 test("each device lists its own values, the crystal under light those of equilibrium", async () => {

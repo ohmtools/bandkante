@@ -365,7 +365,12 @@ describe("shadows", () => {
       expect.anything(),
     );
     now(() => app.setSimulation("junction"));
-    expect(app.shadows.list()).toEqual([...since, ...before.slice(0, 2)]);
+    // Those frozen since have taken the first colours.
+    expect(app.shadows.list()).toEqual([
+      ...since,
+      { ...before[0], color: "violet" },
+      { ...before[1], color: "blue" },
+    ]);
   });
 
   it("of another tab are there at once; each simulation has its own", () => {
