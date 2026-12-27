@@ -10,10 +10,12 @@ import { text } from "~/state/language";
 
 const SCALE = scaleFrom({ min: 0, max: 1, step: 0.01, scale: "linear" });
 const PERCENT = { unit: "%", factor: 0.01 };
-const COLOURS = {
-  "3p": "stroke-kind-ue-border",
-  "3s": "stroke-kind-pr-border",
-} as const;
+const COLOURS = ["stroke-kind-ue-border", "stroke-kind-pr-border"] as const;
+
+function nameOf(name: ReturnType<typeof levelsOf>[number]["name"]) {
+  if (name === "conductionBand") return text("guideConductionBand");
+  return name === "valenceBand" ? text("guideValenceBand") : name;
+}
 
 /** How the levels of single atoms become bands: a sketch with the distance to try out */
 export function Atoms(props: { name: string; height: number }) {
@@ -28,10 +30,10 @@ export function Atoms(props: { name: string; height: number }) {
         class="mx-auto block w-[260px] max-w-full fill-foreground text-[11px]"
       >
         <For each={levelsOf(distance(), props.height)} keyed={false}>
-          {(bundle) => (
+          {(bundle, i) => (
             <>
-              <text x="10" y={bundle().level + 4} class="font-mono">
-                {bundle().name}
+              <text x="10" y={bundle().level + 4} class="tabular-nums">
+                {nameOf(bundle().name)}
               </text>
               <For each={bundle().lines} keyed={false}>
                 {(y) => (
@@ -40,7 +42,7 @@ export function Atoms(props: { name: string; height: number }) {
                     x2="250"
                     y1={y()}
                     y2={y()}
-                    class={COLOURS[bundle().name]}
+                    class={COLOURS[i]}
                     stroke-opacity="0.8"
                   />
                 )}

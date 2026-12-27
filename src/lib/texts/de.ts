@@ -191,6 +191,8 @@ export const de = {
   guideAtomDistance: "Atomabstand",
   guideEnergy: "Energie W ↑",
   guideStates: "Zustände der Atome →",
+  guideConductionBand: "Leitungsband",
+  guideValenceBand: "Valenzband",
   constantsInGuide:
     "Konstanten geändert: Die Ergebnisse weichen vom Skript ab.",
   formulaFor: "Formel zu {{ name }}",

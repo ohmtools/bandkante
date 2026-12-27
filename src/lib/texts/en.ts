@@ -190,6 +190,8 @@ export const en: Record<keyof typeof de, string> = {
   guideAtomDistance: "Atomic distance",
   guideEnergy: "Energy W ↑",
   guideStates: "States of the atoms →",
+  guideConductionBand: "Conduction band",
+  guideValenceBand: "Valence band",
   constantsInGuide: "Constants changed: results differ from the lecture notes.",
   formulaFor: "Formula for {{ name }}",
   substituted: "Substituted",

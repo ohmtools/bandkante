@@ -7,8 +7,8 @@
         "en": "From levels to bands"
       },
       "text": {
-        "de": "Einzelne Si-Atome haben scharfe 3s- und 3p-Niveaus. Nähern sich die Atome an, spalten die Niveaus auf und verschmelzen zu Bändern; dazwischen bleibt die Bandlücke W_g. Zieh den Atomabstand. (S. 24–25)",
-        "en": "Single Si atoms have sharp 3s and 3p levels. As the atoms approach, the levels split and merge into bands; the band gap W_g remains in between. Drag the atomic distance. (p. 24–25)"
+        "de": "Einzelne Si-Atome haben scharfe 3s- und 3p-Niveaus. Nähern sich die Atome an, spalten die Niveaus auf und verschmelzen, dann öffnet sich zwischen zwei Bändern die Bandlücke W_g. Zieh den Atomabstand. (S. 24–25)",
+        "en": "Single Si atoms have sharp 3s and 3p levels. As the atoms approach, the levels split and merge, then the band gap W_g opens between two bands. Drag the atomic distance. (p. 24–25)"
       },
       "set": {},
       "lens": "bands",
