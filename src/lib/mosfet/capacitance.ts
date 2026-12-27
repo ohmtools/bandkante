@@ -5,11 +5,10 @@ import type { MosfetState } from "./state";
 import { bendingBy, seriesCapacitance } from "./surface";
 import type { Transistor } from "./transistor";
 
-/** `psi`: bending at the end that conducts; UDB: drain against the substrate */
+/** UDB: drain against the substrate */
 export function capacitancesOf(
   fet: Transistor,
   { a, U, isSwapped }: Channel,
-  psi: number,
   UDB: number,
   { Cov, AD, Nwell, Umin }: Constants,
 ): MosfetState["capacitances"] {
@@ -26,7 +25,7 @@ export function capacitancesOf(
   return {
     CGS: isSwapped ? away : near,
     CGD: isSwapped ? near : away,
-    CGB: isOpen ? 0 : CoxTotal * seriesCapacitance(psi, Infinity, fet),
+    CGB: isOpen ? 0 : CoxTotal,
     CDB: eps * AD * Math.sqrt((q * NA) / (2 * eps * barrier)),
   };
 }

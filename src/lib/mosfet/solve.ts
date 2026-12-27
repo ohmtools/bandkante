@@ -110,7 +110,7 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
     pinchedOff: isSwapped ? 0 : channel.pinchedOff,
     swing: m * UT * Math.LN10,
     IBS: fet.diode(UBS),
-    capacitances: capacitancesOf(fet, channel, psiNear, UDS - UBS, constants),
+    capacitances: capacitancesOf(fet, channel, UDS - UBS, constants),
     along(place) {
       const U = Float64Array.from(place, voltageAt);
       const psi = U.map((value) => psiAt(value - UBS));

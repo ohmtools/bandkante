@@ -135,6 +135,7 @@
     },
     {
       "name": "nfet, U_GS = 0 V, U_DS = 0 V, U_BS = 0 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "type": "nfet", "UGS": 0, "UDS": 0, "UBS": 0 },
       "expected": {
         "case": "cutoff",
@@ -165,7 +166,7 @@
         "Eox": 363186.1,
         "jG": 0.000891672,
         "dL": 0,
-        "CGB": 1.222109e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -187,6 +188,7 @@
     },
     {
       "name": "nfet, U_GS = 0.2 V, U_DS = 1 V, U_BS = 0 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "type": "nfet", "UGS": 0.2, "UDS": 1, "UBS": 0 },
       "expected": {
         "case": "cutoff",
@@ -217,7 +219,7 @@
         "Eox": 428654.6,
         "jG": 0.001242115,
         "dL": 0.000004962243,
-        "CGB": 1.050309e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -239,6 +241,7 @@
     },
     {
       "name": "nfet, U_GS = -1 V, U_DS = 1 V, U_BS = 0 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "type": "nfet", "UGS": -1, "UDS": 1, "UBS": 0 },
       "expected": {
         "case": "cutoff",
@@ -269,7 +272,7 @@
         "Eox": -1083150,
         "jG": 0.007930924,
         "dL": 0.000005,
-        "CGB": 1.127548e-13,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -291,6 +294,7 @@
     },
     {
       "name": "nfet, U_GS = -3 V, U_DS = 5 V, U_BS = 0 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "type": "nfet", "UGS": -3, "UDS": 5, "UBS": 0 },
       "expected": {
         "case": "cutoff",
@@ -321,7 +325,7 @@
         "Eox": -8372420,
         "jG": 0.4738585,
         "dL": 0.000025,
-        "CGB": 1.297362e-13,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 3.753433e-16,
@@ -343,6 +347,7 @@
     },
     {
       "name": "nfet, U_GS = 0.35 V, U_DS = 0.05 V, U_BS = 0 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "type": "nfet", "UGS": 0.35, "UDS": 0.05, "UBS": 0 },
       "expected": {
         "case": "cutoff",
@@ -373,7 +378,7 @@
         "Eox": 479136.3,
         "jG": 0.001551904,
         "dL": 1.083667e-8,
-        "CGB": 9.613935e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.004693e-16,
@@ -945,7 +950,7 @@
         "Eox": 363186.1,
         "jG": 0.000891672,
         "dL": 0,
-        "CGB": 1.222109e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -964,7 +969,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone"
     },
     {
       "name": "pfet, U_GS = 0.2 V, U_DS = 1 V, U_BS = 0 V",
@@ -998,7 +1003,7 @@
         "Eox": 428654.6,
         "jG": 0.001242115,
         "dL": 0.000004962243,
-        "CGB": 1.050309e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -1017,7 +1022,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone"
     },
     {
       "name": "pfet, U_GS = -1 V, U_DS = 1 V, U_BS = 0 V",
@@ -1051,7 +1056,7 @@
         "Eox": -1083150,
         "jG": 0.007930924,
         "dL": 0.000005,
-        "CGB": 1.127548e-13,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -1070,7 +1075,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone"
     },
     {
       "name": "pfet, U_GS = -3 V, U_DS = 5 V, U_BS = 0 V",
@@ -1104,7 +1109,7 @@
         "Eox": -8372420,
         "jG": 0.4738585,
         "dL": 0.000025,
-        "CGB": 1.297362e-13,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 3.753433e-16,
@@ -1123,7 +1128,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone"
     },
     {
       "name": "pfet, U_GS = 0.35 V, U_DS = 0.05 V, U_BS = 0 V",
@@ -1157,7 +1162,7 @@
         "Eox": 479136.3,
         "jG": 0.001551904,
         "dL": 1.083667e-8,
-        "CGB": 9.613935e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.004693e-16,
@@ -1176,7 +1181,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 0.2 V, U_BS = 0 V",
@@ -1762,6 +1767,7 @@
     },
     {
       "name": "depletion type, U_GS = -3 V, U_DS = 1 V, U_BS = 0 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "NK": 1e18, "UGS": -3, "UDS": 1, "UBS": 0 },
       "expected": {
         "case": "cutoff",
@@ -1792,7 +1798,7 @@
         "Eox": -6115123,
         "jG": 0.2527884,
         "dL": 0.000005,
-        "CGB": 1.286385e-13,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -1814,6 +1820,7 @@
     },
     {
       "name": "depletion type, U_GS = -3 V, U_DS = 0 V, U_BS = -3 V",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "NK": 1e18, "UGS": -3, "UDS": 0, "UBS": -3 },
       "expected": {
         "case": "cutoff",
@@ -1844,7 +1851,7 @@
         "Eox": 538302.3,
         "jG": 0.001958841,
         "dL": 0,
-        "CGB": 8.499858e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 4.598743e-16,
@@ -2231,6 +2238,7 @@
     },
     {
       "name": "dox = 2e-6",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "dox": 0.000002 },
       "expected": {
         "case": "cutoff",
@@ -2261,7 +2269,7 @@
         "Eox": 439404.7,
         "jG": 7.72306e-89,
         "dL": 0.000004934625,
-        "CGB": 6.766966e-15,
+        "CGB": 1.726589e-14,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -2751,6 +2759,7 @@
     },
     {
       "name": "just below the threshold",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UGS": 0.34986 },
       "expected": {
         "case": "cutoff",
@@ -2781,7 +2790,7 @@
         "Eox": 479065.5,
         "jG": 0.001551445,
         "dL": 0.000004761184,
-        "CGB": 9.614625e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -2855,6 +2864,7 @@
     },
     {
       "name": "just below the threshold with body effect",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UBS": -2, "UGS": 0.457174 },
       "expected": {
         "case": "cutoff",
@@ -2885,7 +2895,7 @@
         "Eox": 892028.4,
         "jG": 0.005379031,
         "dL": 0.000004767544,
-        "CGB": 5.285447e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 4.598743e-16,
@@ -2959,6 +2969,7 @@
     },
     {
       "name": "just below the threshold from the drain",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": -0.4, "UGS": -0.0859929 },
       "expected": {
         "case": "cutoff",
@@ -2989,7 +3000,7 @@
         "Eox": 340998.6,
         "jG": 0.0007860533,
         "dL": 0,
-        "CGB": 1.331078e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 1.19513e-15,
@@ -3375,6 +3386,7 @@
     },
     {
       "name": "just below the border from accumulation to flatband",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": -0.631872 },
       "expected": {
         "case": "cutoff",
@@ -3405,7 +3417,7 @@
         "Eox": -74299.47,
         "jG": 0.00003731798,
         "dL": 0,
-        "CGB": 6.213982e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3427,6 +3439,7 @@
     },
     {
       "name": "just above the border from accumulation to flatband",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": -0.629872 },
       "expected": {
         "case": "cutoff",
@@ -3457,7 +3470,7 @@
         "Eox": -70715.73,
         "jG": 0.00003380483,
         "dL": 0,
-        "CGB": 6.161283e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3479,6 +3492,7 @@
     },
     {
       "name": "just below the border from flatband to depletion",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": -0.54783 },
       "expected": {
         "case": "cutoff",
@@ -3509,7 +3523,7 @@
         "Eox": 50694.86,
         "jG": 0.00001737299,
         "dL": 0,
-        "CGB": 4.132657e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3531,6 +3545,7 @@
     },
     {
       "name": "just above the border from flatband to depletion",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": -0.54583 },
       "expected": {
         "case": "cutoff",
@@ -3561,7 +3576,7 @@
         "Eox": 53076.21,
         "jG": 0.00001904348,
         "dL": 0,
-        "CGB": 4.090628e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3583,6 +3598,7 @@
     },
     {
       "name": "just below the border from depletion to weak",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": -0.0956832 },
       "expected": {
         "case": "cutoff",
@@ -3613,7 +3629,7 @@
         "Eox": 327753.6,
         "jG": 0.0007261755,
         "dL": 0,
-        "CGB": 1.340889e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3635,6 +3651,7 @@
     },
     {
       "name": "just above the border from depletion to weak",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": -0.0936832 },
       "expected": {
         "case": "cutoff",
@@ -3665,7 +3682,7 @@
         "Eox": 328529.4,
         "jG": 0.0007296173,
         "dL": 0,
-        "CGB": 1.338042e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3687,6 +3704,7 @@
     },
     {
       "name": "just below the border from weak to threshold",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": 0.320729 },
       "expected": {
         "case": "cutoff",
@@ -3717,7 +3735,7 @@
         "Eox": 466581.3,
         "jG": 0.001471639,
         "dL": 0,
-        "CGB": 9.765101e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -3739,6 +3757,7 @@
     },
     {
       "name": "just above the border from weak to threshold",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UDS": 0, "UGS": 0.322729 },
       "expected": {
         "case": "cutoff",
@@ -3769,7 +3788,7 @@
         "Eox": 467330,
         "jG": 0.001476366,
         "dL": 0,
-        "CGB": 9.75437e-15,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
@@ -4311,6 +4330,7 @@
     },
     {
       "name": "cut at the drain without a channel",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "cut": 1, "UGS": 0.2 },
       "expected": {
         "case": "cutoff",
@@ -4341,7 +4361,7 @@
         "Eox": 428654.6,
         "jG": 0.001242115,
         "dL": 0.000004962243,
-        "CGB": 1.050309e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
@@ -5143,6 +5163,7 @@
     },
     {
       "name": "source junction in forward direction",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UBS": 0.5, "UGS": 0 },
       "expected": {
         "case": "cutoff",
@@ -5173,7 +5194,7 @@
         "Eox": 101608.5,
         "jG": 0.0000697922,
         "dL": 0.000004994699,
-        "CGB": 3.267802e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 7.524014e-16,
@@ -5776,6 +5797,7 @@
     },
     {
       "name": "mIf = 0.6, UGS = 0.2",
+      "corrected": "in cut-off the whole oxide capacitance lies between gate and substrate (p. 292), before in series with the depletion zone",
       "given": { "UGS": 0.2 },
       "constants": { "c.mIf": 0.6 },
       "expected": {
@@ -5807,7 +5829,7 @@
         "Eox": 428654.6,
         "jG": 0.001242115,
         "dL": 0.000004929926,
-        "CGB": 1.050309e-14,
+        "CGB": 1.328145e-13,
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,

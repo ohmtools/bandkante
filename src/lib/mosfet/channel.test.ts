@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { expectClose } from "../../../test/reference";
-import { relativeCapacitance } from "./capacitance";
-import { constantsWith, type Given, settingsWith, solved } from "./testing";
-import { transistorOf } from "./transistor";
+import { solved } from "./testing";
 
 const TYPES = ["nfet", "pfet"] as const;
 
@@ -86,29 +84,4 @@ describe("junctions to the substrate", () => {
     expect(IBD).toBeGreaterThan(1e-5);
     expect(IBD).toBeLessThan(1 / 1000);
   });
-});
-
-it("C_GB is that of C(V) as long as no electrons count", () => {
-  const fet = transistorOf(settingsWith({}), constantsWith());
-  for (let i = 0; i <= 30; i++) {
-    const UGS = -3 + i / 10;
-    const { capacitances, values } = solved({ UGS });
-    const C = relativeCapacitance(fet, UGS);
-    expectClose(capacitances.CGB / values.CoxTotal, C, 0.01);
-  }
-});
-
-it("C_GB is nearly C_ox in accumulation, and falls steadily up to the threshold", () => {
-  const share = (given: Given) => {
-    const { capacitances, values } = solved({ UDS: 0, ...given });
-    return capacitances.CGB / values.CoxTotal;
-  };
-  expect(share({ UGS: -3 })).toBeGreaterThan(0.95);
-  let before = share({ UGS: -3 });
-  for (let i = 1; i <= 335; i++) {
-    const next = share({ UGS: -3 + i / 100 });
-    expect(next).toBeLessThan(before);
-    expect(next).toBeGreaterThan(before - 0.05);
-    before = next;
-  }
 });

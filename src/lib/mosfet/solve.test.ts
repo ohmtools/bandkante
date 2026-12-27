@@ -174,6 +174,11 @@ describe("the example of the lecture notes", () => {
     expectClose(ID / solved().values.ID, 0.5, 0.1);
   });
 
+  it("the whole oxide capacitance lies between gate and bulk in cut-off (p. 292)", () => {
+    const { capacitances, values } = solved({ UGS: 0 });
+    expectClose(capacitances.CGB, values.CoxTotal, 0.01);
+  });
+
   it("are two of them", () => {
     expect(example).toHaveLength(2);
   });

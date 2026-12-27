@@ -15,7 +15,7 @@ const expm1 = (exponent: number) => Math.expm1(Math.min(exponent, MOST));
 
 /**
  * H/U_T at z = ψ/U_T. From z = phi/U_T = (2φ_b + U_CB)/U_T on electrons outnumber the holes of the
- * substrate; ∞ leaves them out.
+ * substrate.
  */
 const field = (z: number, phi: number) =>
   Math.max(0, z + expm1(-z)) +
