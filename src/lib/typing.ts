@@ -1,27 +1,18 @@
-import { clean } from "~/lib/numbers";
+import { clean, withPowers } from "~/lib/numbers";
 
 const POWERS_OF_PREFIXES: Readonly<Record<string, number>> = {
   ...{ a: -18, f: -15, p: -12, n: -9, µ: -6, m: -3 },
   ...{ k: 3, M: 6, G: 9, T: 12, P: 15 },
 };
 
-const DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-
 const SIMPLE_UNIT = /^([afpnµmkMGTP])?(m|s|V|eV|A|F|S|Ω|Hz|W|J|K)$/;
 
 /** Without spaces, all minus signs, raised digits and powers in one form */
 const normalised = (text: string) =>
-  text
-    .replace(/\s/g, "")
+  withPowers(text.replace(/\s/g, ""), (power) => `^${power}`)
     .replace(/[−–]/g, "-")
     .replace(/[uμ]/g, "µ")
     .replace(/\*\*/g, "^")
-    .replace(/[⁻⁰¹²³⁴-⁹]+/g, (raised) => {
-      const plain = [...raised].map((sign) =>
-        sign === "⁻" ? "-" : DIGITS.indexOf(sign),
-      );
-      return `^${plain.join("")}`;
-    })
     .replace(/\^[({]([^(){}]*)[)}]/g, "^$1");
 
 const NUMBER =

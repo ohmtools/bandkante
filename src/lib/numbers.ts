@@ -13,10 +13,20 @@ interface Look {
   notFinite: Readonly<Record<string, string>>;
 }
 
+const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const raised = (exponent: number) =>
   [...String(exponent)]
-    .map((sign) => (sign === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(sign)]))
+    .map((sign) => (sign === "-" ? "⁻" : RAISED[Number(sign)]))
     .join("");
+
+/** Each raised number of a text in another form, given as "-3" */
+export const withPowers = (text: string, form: (power: string) => string) =>
+  text.replace(/[⁻⁰¹²³⁴-⁹]+/g, (raised) => {
+    const signs = [...raised].map((sign) =>
+      sign === "⁻" ? "-" : RAISED.indexOf(sign),
+    );
+    return form(signs.join(""));
+  });
 
 /** At an axis with powers of ten: "10⁻³", "10⁰", "10¹" */
 export const powerOfTen = (exponent: number) => `10${raised(exponent)}`;
@@ -139,14 +149,10 @@ const LATEX_OF: Readonly<Record<string, string>> = {
 };
 
 const unitInLatex = (unit: string) =>
-  unit
-    .replace(/[⁻⁰¹²³⁴-⁹]+/g, (power) => {
-      const plain = [...power].map((sign) =>
-        sign === "⁻" ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(sign),
-      );
-      return `^{${plain.join("")}}`;
-    })
-    .replace(/[·µΩ%]/g, (sign) => LATEX_OF[sign]);
+  withPowers(unit, (power) => `^{${power}}`).replace(
+    /[·µΩ%]/g,
+    (sign) => LATEX_OF[sign],
+  );
 
 export const joinedInLatex = (number: string, unit: string) =>
   unit ? `${number}\\,\\mathrm{${unitInLatex(unit)}}` : number;
