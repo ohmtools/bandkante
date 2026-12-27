@@ -16,7 +16,7 @@ beforeEach(() => page.viewport(1440, 900));
 const renderVoltage = (hash = "#sim=junction&U=0.3") =>
   renderInApp(hash, () => (
     <SimulationContext value="junction">
-      <div style={{ width: "300px", padding: "100px" }}>
+      <div style={{ width: "500px", padding: "100px" }}>
         <Control parameter="U" />
       </div>
     </SimulationContext>
