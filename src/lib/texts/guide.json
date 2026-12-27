@@ -322,8 +322,7 @@
       },
       "set": {
         "U": 0
-      },
-      "lens": "densities"
+      }
     },
     {
       "key": "driftDiffusion",

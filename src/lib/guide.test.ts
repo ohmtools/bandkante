@@ -48,3 +48,8 @@ describe.each(SIMULATIONS)("the guide: %s", (simulation) => {
     expect([state.case, ...device.hintsOnCard(state as never)]).toContain(key);
   });
 });
+
+it("sends the eye to the device while the two crystals meet there, not to a lens in which nothing happens", () => {
+  const step = GUIDE.junction.find(({ key }) => key === "thoughtExperiment")!;
+  expect(step.chart ?? step.lens).toBeUndefined();
+});
