@@ -20,10 +20,13 @@ export function caseOf(
   return UBC > 0 ? "inverse" : "cutoff";
 }
 
+/** Around its maximum B hardly changes, and nobody sees it fall. */
+const CLEARLY_LESS = 0.95;
+
 export function hints(state: BipolarState) {
   const { settings, constants, case: shown, values, jInjected } = state;
   const { NE, NB, NC, T, type } = settings;
-  const { wB, Ln, nEdge, jnE, jnC, jpE, jRLZ } = values;
+  const { wB, Ln, jnE, jnC, jpE, jRLZ } = values;
   const isActive = shown === "active";
   const isForward = isActive || shown === "saturation";
   const jBase = jpE + jRLZ + jnE - jnC;
@@ -33,10 +36,7 @@ export function hints(state: BipolarState) {
     lowCurrent: isActive && isLow,
     // B falls as the current grows where the next base current brings less than all before it (p. 218).
     highCurrent:
-      isActive &&
-      !isLow &&
-      nEdge > constants.thStrong * NB &&
-      state.beta0 < (values.B ?? 0),
+      isActive && !isLow && state.beta0 < CLEARLY_LESS * (values.B ?? 0),
     earlyStrong: isActive && NB <= NC,
     shortBase: isForward && wB < constants.thShortBase * Ln,
     longBase: isForward && wB > constants.thLongBase * Ln,

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { limitOf } from "~/lib/limits";
 import effects from "~/lib/texts/effects.json";
 import guide from "~/lib/texts/guide.json";
 
@@ -78,4 +79,19 @@ it("earlyWeak only where the collector has room for its zone to grow into", () =
   expect(far.from).toBeLessThan(near.from);
   expect(hintsIn({})).toContain("earlyWeak");
   expect(hintsIn(thin)).not.toContain("earlyWeak");
+});
+
+it("says that B falls at high currents wherever it clearly does, also in a highly doped or thin base (p. 218)", () => {
+  for (const [given, peak, UBE] of [
+    [{}, 0.765, 0.815],
+    [{ NB: 5e17 }, 0.825, 0.9],
+    [{ NB: 1e18 }, 0.85, 0.925],
+  ] as const) {
+    const [most, now] = [peak, UBE].map((at) => solved({ ...given, UBE: at }));
+    expect(limitOf("bipolar", now.settings, now.constants)).toBeUndefined();
+    expect(now.values.B! / most.values.B!).toBeLessThan(0.9);
+    expect(hintsIn({ ...given, UBE }), JSON.stringify(given)).toContain(
+      "highCurrent",
+    );
+  }
 });
