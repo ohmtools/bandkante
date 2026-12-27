@@ -5,7 +5,12 @@ import {
   type MaterialAt,
   placeIn,
 } from "~/lib/physics";
-import type { ChargeBlock, Profile, Region } from "~/lib/profile";
+import {
+  type ChargeBlock,
+  emptyProfile,
+  type Profile,
+  type Region,
+} from "~/lib/profile";
 
 import { excessByLight, shareLight } from "./light";
 import type { Junction, Neutral, Point } from "./model";
@@ -100,8 +105,6 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
   };
 }
 
-const PARTS = ["n", "p", "WL", "WV", "WFn", "WFp", "E", "phi"] as const;
-
 export function profileOf(
   junction: Junction,
   point: Point,
@@ -143,9 +146,7 @@ export function profileOf(
   };
 
   return (x: ArrayLike<number>): Profile => {
-    const profile = Object.fromEntries(
-      PARTS.map((part) => [part, new Float64Array(x.length)]),
-    ) as unknown as Profile;
+    const profile = emptyProfile(x.length);
     for (let i = 0; i < x.length; i++) {
       if (!p && x[i] < settings.Wp) {
         profile.WL[i] = profile.WV[i] = NaN;

@@ -2,7 +2,7 @@ import type { Constants } from "~/lib/constants";
 import type { Values } from "~/lib/device";
 import type { LitPart } from "~/lib/light";
 import { knee } from "~/lib/physics";
-import type { Profile, Region } from "~/lib/profile";
+import { emptyProfile, type Profile, type Region } from "~/lib/profile";
 import type { SettingsOf } from "~/lib/settings";
 
 import {
@@ -92,17 +92,7 @@ function profileOf(
   const [lnNL, lnNV] = [Math.log(NLT), Math.log(NVT)];
   const E = fieldIn(settings);
   const rise = tilt(Wg, settings.U);
-  const on = () => new Float64Array(places.length);
-  const profile: Profile = {
-    n: on(),
-    p: on(),
-    WL: on(),
-    WV: on(),
-    WFn: on(),
-    WFp: on(),
-    E: on(),
-    phi: on(),
-  };
+  const profile = emptyProfile(places.length);
   for (let i = 0; i < places.length; i++) {
     const x = places[i];
     const more = excess.at(x);

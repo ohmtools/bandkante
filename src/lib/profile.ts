@@ -26,6 +26,13 @@ export interface Profile {
   phi: Float64Array;
 }
 
+const CURVES = ["n", "p", "WL", "WV", "WFn", "WFp", "E", "phi"] as const;
+
+export const emptyProfile = (places: number) =>
+  Object.fromEntries(
+    CURVES.map((curve) => [curve, new Float64Array(places)]),
+  ) as unknown as Profile;
+
 /** What crystal, junction and bipolar transistor have in common for the pictures, signs as shown (pnp mirrored) */
 export interface Layered {
   regions: readonly Region[];
