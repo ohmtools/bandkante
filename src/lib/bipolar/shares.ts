@@ -9,7 +9,8 @@ const LEAST_LOST = 0.05;
 export function sharesOf(point: OperatingPoint): Shares {
   const { UjBE, UjBC, jE, jC, jnE, jnC, jLost } = point;
   const atEmitter = point.jpE + point.jRLZ;
-  const atCollector = point.jpC + point.jgen;
+  // An avalanche is reverse current of this junction, too (p. 143, 188).
+  const atCollector = point.jpC + point.jgen - point.jAvalanche;
   const isInverse = UjBC > UjBE;
   // What recombines in the zone lowers the emitter efficiency like the carriers sent back (p. 218).
   const [injected, back, other] = isInverse
@@ -26,12 +27,14 @@ export function sharesOf(point: OperatingPoint): Shares {
     largest === 0 ? 0 : Math.min(1, Math.abs(j) / largest);
   const lost = injected === 0 ? 1 : clamp(jLost / injected);
   const isExaggerated = lost < LEAST_LOST;
+  const least = (ofInjected: number) =>
+    isExaggerated ? ofInjected * share(injected) : 0;
   const recombined = Math.max(lost, LEAST_LOST) * share(injected);
   return {
     injected: share(injected) - recombined,
-    back: Math.max(share(back), isExaggerated ? 0.05 : 0),
+    back: Math.max(share(back), least(0.05)),
     recombined,
-    other: Math.max(share(other), isExaggerated ? 0.04 : 0),
+    other: Math.max(share(other), least(0.04)),
     isInverse,
     isExaggerated,
   };

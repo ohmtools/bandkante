@@ -42,3 +42,16 @@ it("the base current is not drawn smaller than it is where recombination in the 
   const ofBase = (back + recombined) / (injected + back + recombined);
   expect(ofBase).toBeGreaterThan((0.8 * values.jB!) / values.jE!);
 });
+
+it("the avalanche is part of the reverse current of the collector's junction (p. 143, 188)", () => {
+  const doping = { NB: 5e17, NC: 5e17, UBE: 0.65 };
+  for (const type of ["npn", "pnp"] as const) {
+    const { shares } = solved({ ...doping, type, UCE: 6.3 });
+    expect(shares.back).toBeLessThan(shares.injected);
+    expect(shares.other).toBeGreaterThan(0.99);
+  }
+  // Where the avalanche carries about as much as the emitter sends
+  const { shares, jAvalanche, values } = solved({ ...doping, UCE: 5.9 });
+  const { injected, recombined, other } = shares;
+  expectClose(other / (injected + recombined), jAvalanche / values.jnE!, 0.01);
+});

@@ -18,7 +18,7 @@
   "cases": [
     {
       "name": "initial state",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {},
       "expected": {
         "case": "active",
@@ -65,9 +65,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9484505,
-          "two": 0.05,
+          "two": 0.049922525,
           "three": 0.04991845,
-          "four": 0.04,
+          "four": 0.03993802,
           "inverse": false,
           "exaggerated": true
         },
@@ -78,7 +78,7 @@
     },
     {
       "name": "pnp",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp" },
       "expected": {
         "case": "active",
@@ -125,9 +125,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.946206,
-          "two": 0.05,
+          "two": 0.049789532,
           "three": 0.04980031,
-          "four": 0.04,
+          "four": 0.039831625,
           "inverse": false,
           "exaggerated": true
         },
@@ -198,7 +198,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = 0.1 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.65, "UCE": 0.1 },
       "expected": {
         "case": "saturation",
@@ -245,7 +245,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.948354,
-          "two": 0.05,
+          "two": 0.049917703,
           "three": 0.04991337,
           "four": 0.04330832,
           "inverse": false,
@@ -258,7 +258,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.65, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -305,7 +305,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.24135551,
-          "two": 0.05,
+          "two": 0.012702985,
           "three": 0.012702922,
           "four": 1,
           "inverse": false,
@@ -318,7 +318,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = 0.02 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.65, "UCE": 0.02 },
       "expected": {
         "case": "saturation",
@@ -365,7 +365,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.72438521,
-          "two": 0.05,
+          "two": 0.038125767,
           "three": 0.038125537,
           "four": 1,
           "inverse": false,
@@ -378,7 +378,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = -0.05 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.65, "UCE": -0.05 },
       "expected": {
         "case": "saturation",
@@ -427,7 +427,7 @@
           "one": 0.33299062,
           "two": 0.64948356,
           "three": 0.017525822,
-          "four": 0.04,
+          "four": 0.014020658,
           "inverse": true,
           "exaggerated": true
         },
@@ -438,7 +438,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = -0.5 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.65, "UCE": -0.5 },
       "expected": {
         "case": "saturation",
@@ -487,7 +487,7 @@
           "one": 0.76060604,
           "two": 0.19936206,
           "three": 0.040031897,
-          "four": 0.04,
+          "four": 0.032025517,
           "inverse": true,
           "exaggerated": true
         },
@@ -498,7 +498,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = -2 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.65, "UCE": -2 },
       "expected": {
         "case": "saturation",
@@ -547,7 +547,7 @@
           "one": 0.85597702,
           "two": 0.098971558,
           "three": 0.045051422,
-          "four": 0.04,
+          "four": 0.036041138,
           "inverse": true,
           "exaggerated": true
         },
@@ -558,7 +558,7 @@
     },
     {
       "name": "npn, U_BE = 0 V, U_CE = 5 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0, "UCE": 5 },
       "expected": {
         "case": "cutoff",
@@ -605,7 +605,7 @@
         "markUCE": null,
         "currents": {
           "one": 0.00040572522,
-          "two": 0.05,
+          "two": 2.1353857e-05,
           "three": 2.1353959e-5,
           "four": 0.9995799,
           "inverse": false,
@@ -798,7 +798,7 @@
     },
     {
       "name": "npn, U_BE = 0 V, U_CE = -0.65 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0, "UCE": -0.65 },
       "expected": {
         "case": "inverse",
@@ -847,7 +847,7 @@
           "one": 0.37328445,
           "two": 0.607069,
           "three": 0.01964655,
-          "four": 0.04,
+          "four": 0.01571724,
           "inverse": true,
           "exaggerated": true
         },
@@ -858,7 +858,7 @@
     },
     {
       "name": "npn, U_BE = 0.3 V, U_CE = 5 V",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.3, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -907,7 +907,7 @@
           "one": 0.67284616,
           "two": 0.29174088,
           "three": 0.035412956,
-          "four": 0.04,
+          "four": 0.028330636,
           "inverse": false,
           "exaggerated": true
         },
@@ -917,7 +917,7 @@
     },
     {
       "name": "npn, U_BE = 0.4 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.4, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -966,7 +966,7 @@
           "one": 0.89781035,
           "two": 0.054936471,
           "three": 0.047253176,
-          "four": 0.04,
+          "four": 0.037802613,
           "inverse": false,
           "exaggerated": true
         },
@@ -977,7 +977,7 @@
     },
     {
       "name": "npn, U_BE = 0.8 V, U_CE = 5 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.8, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -1024,9 +1024,9 @@
         "markUCE": 0.8,
         "currents": {
           "one": 0.9482659,
-          "two": 0.05,
+          "two": 0.049935005,
           "three": 0.04990873,
-          "four": 0.04,
+          "four": 0.039948004,
           "inverse": false,
           "exaggerated": true
         },
@@ -1037,7 +1037,7 @@
     },
     {
       "name": "npn, U_BE = 0.86 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.86, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -1084,7 +1084,7 @@
         "markUCE": 0.86,
         "currents": {
           "one": 0.90264481,
-          "two": 0.05,
+          "two": 0.049847438,
           "three": 0.047507622,
           "four": 0.94627327,
           "inverse": false,
@@ -1097,7 +1097,7 @@
     },
     {
       "name": "npn, U_BE = 0.86 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.86, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -1144,9 +1144,9 @@
         "markUCE": 0.86,
         "currents": {
           "one": 0.9461494,
-          "two": 0.05,
+          "two": 0.049842593,
           "three": 0.04979734,
-          "four": 0.04,
+          "four": 0.039874074,
           "inverse": false,
           "exaggerated": true
         },
@@ -1157,7 +1157,7 @@
     },
     {
       "name": "npn, U_BE = 0.9 V, U_CE = 1 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0.9, "UCE": 1 },
       "expected": {
         "case": "active",
@@ -1204,9 +1204,9 @@
         "markUCE": 0.9,
         "currents": {
           "one": 0.9435934,
-          "two": 0.05,
+          "two": 0.04966281,
           "three": 0.049662811,
-          "four": 0.04,
+          "four": 0.039730248,
           "inverse": false,
           "exaggerated": true
         },
@@ -1276,7 +1276,7 @@
     },
     {
       "name": "npn, U_BE = 0 V, U_CE = -2 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "npn", "UBE": 0, "UCE": -2 },
       "expected": {
         "case": "inverse",
@@ -1325,7 +1325,7 @@
           "one": 0.83954066,
           "two": 0.11627299,
           "three": 0.04418635,
-          "four": 0.04,
+          "four": 0.03534908,
           "inverse": true,
           "exaggerated": true
         },
@@ -1396,7 +1396,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = 0.1 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": 0.1 },
       "expected": {
         "case": "saturation",
@@ -1443,7 +1443,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9459703,
-          "two": 0.05,
+          "two": 0.049776473,
           "three": 0.04978791,
           "four": 0.2444677,
           "inverse": false,
@@ -1456,7 +1456,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -1503,7 +1503,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.21773255,
-          "two": 0.05,
+          "two": 0.011459638,
           "three": 0.011459608,
           "four": 1,
           "inverse": false,
@@ -1516,7 +1516,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = 0.02 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": 0.02 },
       "expected": {
         "case": "saturation",
@@ -1563,7 +1563,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.32511259,
-          "two": 0.05,
+          "two": 0.017111242,
           "three": 0.017111189,
           "four": 1,
           "inverse": false,
@@ -1576,7 +1576,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = -0.05 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": -0.05 },
       "expected": {
         "case": "saturation",
@@ -1623,7 +1623,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.077348028,
-          "two": 0.05,
+          "two": 0.0040709569,
           "three": 0.0040709489,
           "four": 1,
           "inverse": false,
@@ -1636,7 +1636,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = -0.5 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": -0.5 },
       "expected": {
         "case": "saturation",
@@ -1685,7 +1685,7 @@
           "one": 0.2491248,
           "two": 0.73776337,
           "three": 0.013111832,
-          "four": 0.04,
+          "four": 0.010489465,
           "inverse": true,
           "exaggerated": true
         },
@@ -1696,7 +1696,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = -2 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": -2 },
       "expected": {
         "case": "saturation",
@@ -1745,7 +1745,7 @@
           "one": 0.49360138,
           "two": 0.4804196,
           "three": 0.02597902,
-          "four": 0.04,
+          "four": 0.020783216,
           "inverse": true,
           "exaggerated": true
         },
@@ -1756,7 +1756,7 @@
     },
     {
       "name": "pnp, U_BE = 0 V, U_CE = 5 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0, "UCE": 5 },
       "expected": {
         "case": "cutoff",
@@ -1803,7 +1803,7 @@
         "markUCE": null,
         "currents": {
           "one": 0.00019289788,
-          "two": 0.05,
+          "two": 1.0152334e-05,
           "three": 1.015252e-5,
           "four": 0.9997959,
           "inverse": false,
@@ -1996,7 +1996,7 @@
     },
     {
       "name": "pnp, U_BE = 0 V, U_CE = -0.65 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0, "UCE": -0.65 },
       "expected": {
         "case": "inverse",
@@ -2045,7 +2045,7 @@
           "one": 0.084221286,
           "two": 0.91134601,
           "three": 0.0044326993,
-          "four": 0.04,
+          "four": 0.0035461594,
           "inverse": true,
           "exaggerated": true
         },
@@ -2056,7 +2056,7 @@
     },
     {
       "name": "pnp, U_BE = 0.3 V, U_CE = 5 V",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.3, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -2105,7 +2105,7 @@
           "one": 0.50911075,
           "two": 0.46409394,
           "three": 0.026795303,
-          "four": 0.04,
+          "four": 0.023983154,
           "inverse": false,
           "exaggerated": true
         },
@@ -2115,7 +2115,7 @@
     },
     {
       "name": "pnp, U_BE = 0.4 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.4, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -2164,7 +2164,7 @@
           "one": 0.84590868,
           "two": 0.10956981,
           "three": 0.044521509,
-          "four": 0.04,
+          "four": 0.035617462,
           "inverse": false,
           "exaggerated": true
         },
@@ -2175,7 +2175,7 @@
     },
     {
       "name": "pnp, U_BE = 0.8 V, U_CE = 5 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.8, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -2222,9 +2222,9 @@
         "markUCE": 0.8,
         "currents": {
           "one": 0.9455451,
-          "two": 0.05,
+          "two": 0.049810381,
           "three": 0.04976553,
-          "four": 0.04,
+          "four": 0.039848305,
           "inverse": false,
           "exaggerated": true
         },
@@ -2235,7 +2235,7 @@
     },
     {
       "name": "pnp, U_BE = 0.86 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.86, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -2282,7 +2282,7 @@
         "markUCE": 0.86,
         "currents": {
           "one": 0.918179,
-          "two": 0.05,
+          "two": 0.048326238,
           "three": 0.04832521,
           "four": 0.96649224,
           "inverse": false,
@@ -2295,7 +2295,7 @@
     },
     {
       "name": "pnp, U_BE = 0.86 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0.86, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -2342,9 +2342,9 @@
         "markUCE": 0.86,
         "currents": {
           "one": 0.94128204,
-          "two": 0.05,
+          "two": 0.049541161,
           "three": 0.04954116,
-          "four": 0.04,
+          "four": 0.039632929,
           "inverse": false,
           "exaggerated": true
         },
@@ -2401,16 +2401,16 @@
         "markUCE": 0.9,
         "currents": {
           "one": 0.93144578,
-          "two": 0.05,
+          "two": 0.049023462,
           "three": 0.049023462,
-          "four": 0.04,
+          "four": 0.03921877,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.2398812, 0.2518812, 0.478133, 0.5422325]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "pnp, U_BE = 0.2 V, U_CE = 10 V",
@@ -2473,7 +2473,7 @@
     },
     {
       "name": "pnp, U_BE = 0 V, U_CE = -2 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "UBE": 0, "UCE": -2 },
       "expected": {
         "case": "inverse",
@@ -2522,7 +2522,7 @@
           "one": 0.43977511,
           "two": 0.53707883,
           "three": 0.023146059,
-          "four": 0.04,
+          "four": 0.018516847,
           "inverse": true,
           "exaggerated": true
         },
@@ -2581,14 +2581,14 @@
           "one": 0.65256701,
           "two": 0.31278944,
           "three": 0.034345632,
-          "four": 0.04,
+          "four": 0.027492507,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.2274658, 0.2525342, 0.4753618, 0.6346053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "NE = 1e20",
@@ -2652,7 +2652,7 @@
     },
     {
       "name": "WE = 1e-5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "WE": 0.00001 },
       "expected": {
         "case": "active",
@@ -2699,9 +2699,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9381999,
-          "two": 0.05,
+          "two": 0.049416931,
           "three": 0.04937894,
-          "four": 0.04,
+          "four": 0.039533545,
           "inverse": false,
           "exaggerated": true
         },
@@ -2772,7 +2772,7 @@
     },
     {
       "name": "NB = 1e15",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 1e15 },
       "expected": {
         "case": "punch",
@@ -2819,9 +2819,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.68543707,
-          "two": 0.05,
+          "two": 0.036075634,
           "three": 0.036075635,
-          "four": 0.04,
+          "four": 0.028860507,
           "inverse": false,
           "exaggerated": true
         },
@@ -2878,20 +2878,20 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.92144776,
-          "two": 0.05,
+          "two": 0.048498313,
           "three": 0.048497251,
-          "four": 0.04,
+          "four": 0.038798651,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.2366976, 0.2730244, 0.4795209, 0.6396961]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "WB = 5e-6",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "WB": 0.000005 },
       "expected": {
         "case": "punch",
@@ -2938,9 +2938,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.31256924,
-          "two": 0.05,
+          "two": 0.016461115,
           "three": 0.016451013,
-          "four": 0.04,
+          "four": 0.013168892,
           "inverse": false,
           "exaggerated": true
         },
@@ -2999,18 +2999,18 @@
           "one": 0.87898761,
           "two": 0.029418254,
           "three": 0.091594132,
-          "four": 5.6799984e-7,
+          "four": 1.1065613e-06,
           "inverse": false,
           "exaggerated": false
         },
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "NC = 1e14",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e14 },
       "expected": {
         "case": "active",
@@ -3057,9 +3057,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9483884,
-          "two": 0.05,
+          "two": 0.049919417,
           "three": 0.04991518,
-          "four": 0.04,
+          "four": 0.039935534,
           "inverse": false,
           "exaggerated": true
         },
@@ -3070,7 +3070,7 @@
     },
     {
       "name": "NC = 1e18",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e18 },
       "expected": {
         "case": "active",
@@ -3117,9 +3117,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9324403,
-          "two": 0.05,
+          "two": 0.049075727,
           "three": 0.0490758,
-          "four": 0.04,
+          "four": 0.039260582,
           "inverse": false,
           "exaggerated": true
         },
@@ -3130,7 +3130,7 @@
     },
     {
       "name": "WC = 1e-5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "WC": 0.00001 },
       "expected": {
         "case": "active",
@@ -3177,9 +3177,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9486821,
-          "two": 0.05,
+          "two": 0.049934107,
           "three": 0.04993064,
-          "four": 0.04,
+          "four": 0.039947286,
           "inverse": false,
           "exaggerated": true
         },
@@ -3190,7 +3190,7 @@
     },
     {
       "name": "WC = 0.03",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "WC": 0.03 },
       "expected": {
         "case": "active",
@@ -3237,9 +3237,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9484505,
-          "two": 0.05,
+          "two": 0.049922525,
           "three": 0.04991845,
-          "four": 0.04,
+          "four": 0.03993802,
           "inverse": false,
           "exaggerated": true
         },
@@ -3250,7 +3250,7 @@
     },
     {
       "name": "tau0 = 1e-8",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 1e-8 },
       "expected": {
         "case": "active",
@@ -3297,9 +3297,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.91916008,
-          "two": 0.05,
+          "two": 0.048376846,
           "three": 0.048376846,
-          "four": 0.04,
+          "four": 0.038701477,
           "inverse": false,
           "exaggerated": true
         },
@@ -3310,7 +3310,7 @@
     },
     {
       "name": "tau0 = 1e-4",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 0.0001 },
       "expected": {
         "case": "active",
@@ -3357,9 +3357,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9488539,
-          "two": 0.05,
+          "two": 0.049943498,
           "three": 0.04993968,
-          "four": 0.04,
+          "four": 0.039954798,
           "inverse": false,
           "exaggerated": true
         },
@@ -3370,7 +3370,7 @@
     },
     {
       "name": "T = 250",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "T": 250 },
       "expected": {
         "case": "active",
@@ -3423,9 +3423,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.94580768,
-          "two": 0.05,
+          "two": 0.049749007,
           "three": 0.049779352,
-          "four": 0.04,
+          "four": 0.039799206,
           "inverse": false,
           "exaggerated": true
         },
@@ -3436,7 +3436,7 @@
     },
     {
       "name": "T = 450",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "T": 450 },
       "expected": {
         "case": "active",
@@ -3489,9 +3489,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.948589,
-          "two": 0.05,
+          "two": 0.04994488,
           "three": 0.04992574,
-          "four": 0.04,
+          "four": 0.039955904,
           "inverse": false,
           "exaggerated": true
         },
@@ -3622,7 +3622,7 @@
     },
     {
       "name": "U_BC just above it, U_BE = 0",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0, "UCE": -0.021 },
       "expected": {
         "case": "inverse",
@@ -3671,7 +3671,7 @@
           "one": 0.0027787595,
           "two": 0.9970922,
           "three": 0.0001462505,
-          "four": 0.04,
+          "four": 0.00011700419,
           "inverse": true,
           "exaggerated": true
         },
@@ -3682,7 +3682,7 @@
     },
     {
       "name": "U_BC = 0 is saturation",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.5, "UCE": 0.5 },
       "expected": {
         "case": "saturation",
@@ -3729,9 +3729,9 @@
         "markUCE": 0.5,
         "currents": {
           "one": 0.94187381,
-          "two": 0.05,
+          "two": 0.049572318,
           "three": 0.049572306,
-          "four": 0.04,
+          "four": 0.039657855,
           "inverse": false,
           "exaggerated": true
         },
@@ -3742,7 +3742,7 @@
     },
     {
       "name": "U_BC just below 0 is forward active",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.5, "UCE": 0.501 },
       "expected": {
         "case": "active",
@@ -3789,9 +3789,9 @@
         "markUCE": 0.5,
         "currents": {
           "one": 0.94187392,
-          "two": 0.05,
+          "two": 0.049572324,
           "three": 0.049572311,
-          "four": 0.04,
+          "four": 0.039657859,
           "inverse": false,
           "exaggerated": true
         },
@@ -3848,7 +3848,7 @@
         "markUCE": 0.001,
         "currents": {
           "one": 0.00042172918,
-          "two": 0.05,
+          "two": 0.0013491181,
           "three": 2.2196273e-5,
           "four": 0.9995633,
           "inverse": false,
@@ -3857,7 +3857,7 @@
         "zonesU": [0.2394058, 0.2994183, 0.475074, 0.6441997]
       },
       "tolerance": 0.001,
-      "corrected": "α_T is the share of the injected carriers that cross the base, so at most 1; here the emptied base generates carriers of its own, and there is no such share; the old version showed 1.0002; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "α_T is the share of the injected carriers that cross the base, so at most 1; here the emptied base generates carriers of its own, and there is no such share; the old version showed 1.0002; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "just before punch-through",
@@ -3981,7 +3981,7 @@
     },
     {
       "name": "beyond the voltage of punch-through",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 1e16, "WB": 0.00005, "UCE": 4.55915012043406 },
       "expected": {
         "case": "punch",
@@ -4028,9 +4028,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.87909417,
-          "two": 0.05,
+          "two": 0.046268114,
           "three": 0.046268114,
-          "four": 0.04,
+          "four": 0.037014491,
           "inverse": false,
           "exaggerated": true
         },
@@ -4041,7 +4041,7 @@
     },
     {
       "name": "just before the avalanche",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.143587233127841 },
       "expected": {
         "case": "active",
@@ -4088,9 +4088,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.01371884,
-          "two": 0.05,
+          "two": 0.00072204158,
           "three": 0.0007220444,
-          "four": 0.04,
+          "four": 0.98556911,
           "inverse": false,
           "exaggerated": true
         },
@@ -4101,7 +4101,7 @@
     },
     {
       "name": "just after the avalanche",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.18358723312784 },
       "expected": {
         "case": "avalanche",
@@ -4148,9 +4148,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.0004752214,
-          "two": 0.05,
+          "two": 2.5014759e-05,
           "three": 0.00002501165,
-          "four": 0.04,
+          "four": 0.99950005,
           "inverse": false,
           "exaggerated": true
         },
@@ -4161,7 +4161,7 @@
     },
     {
       "name": "avalanche, j_B reversed",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.3 },
       "expected": {
         "case": "avalanche",
@@ -4208,9 +4208,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.000144892,
-          "two": 0.05,
+          "two": 7.6275182e-06,
           "three": 0.000007625897,
-          "four": 0.04,
+          "four": 0.99984755,
           "inverse": false,
           "exaggerated": true
         },
@@ -4221,7 +4221,7 @@
     },
     {
       "name": "avalanche, pnp",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.3, "type": "pnp" },
       "expected": {
         "case": "avalanche",
@@ -4268,9 +4268,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.0001338053,
-          "two": 0.05,
+          "two": 7.0439999e-06,
           "three": 0.000007042387,
-          "four": 0.04,
+          "four": 0.99985929,
           "inverse": false,
           "exaggerated": true
         },
@@ -4327,16 +4327,16 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.92242042,
-          "two": 0.05,
+          "two": 0.048549398,
           "three": 0.048548443,
-          "four": 0.04,
+          "four": 0.038839518,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.2366976, 0.2730244, 0.4265984, 0.5334016]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "emitter below base is a limit",
@@ -4388,14 +4388,14 @@
           "one": 0.43648344,
           "two": 0.54007776,
           "three": 0.022972813,
-          "four": 0.04,
+          "four": 0.018378251,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.2223896, 0.2488052, 0.4776425, 0.637167]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "base-emitter junction near its breakdown",
@@ -4459,7 +4459,7 @@
     },
     {
       "name": "25 K off: no hint",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "T": 325 },
       "expected": {
         "case": "active",
@@ -4506,9 +4506,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9488394,
-          "two": 0.05,
+          "two": 0.049941229,
           "three": 0.04993892,
-          "four": 0.04,
+          "four": 0.039952983,
           "inverse": false,
           "exaggerated": true
         },
@@ -4519,7 +4519,7 @@
     },
     {
       "name": "26 K off: temperature",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "T": 326 },
       "expected": {
         "case": "active",
@@ -4566,9 +4566,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9488495,
-          "two": 0.05,
+          "two": 0.049941746,
           "three": 0.04993945,
-          "four": 0.04,
+          "four": 0.039953396,
           "inverse": false,
           "exaggerated": true
         },
@@ -4579,7 +4579,7 @@
     },
     {
       "name": "lowCurrent: below its border in UBE",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.60156 },
       "expected": {
         "case": "active",
@@ -4626,9 +4626,9 @@
         "markUCE": 0.60156,
         "currents": {
           "one": 0.9478033,
-          "two": 0.05,
+          "two": 0.049888648,
           "three": 0.04988438,
-          "four": 0.04,
+          "four": 0.039910918,
           "inverse": false,
           "exaggerated": true
         },
@@ -4639,7 +4639,7 @@
     },
     {
       "name": "lowCurrent: above its border in UBE",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.61371 },
       "expected": {
         "case": "active",
@@ -4686,9 +4686,9 @@
         "markUCE": 0.61371,
         "currents": {
           "one": 0.9480314,
-          "two": 0.05,
+          "two": 0.049900535,
           "three": 0.04989639,
-          "four": 0.04,
+          "four": 0.039920428,
           "inverse": false,
           "exaggerated": true
         },
@@ -4699,7 +4699,7 @@
     },
     {
       "name": "highCurrent: below its border in UBE",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.786 },
       "expected": {
         "case": "active",
@@ -4746,9 +4746,9 @@
         "markUCE": 0.786,
         "currents": {
           "one": 0.9486733,
-          "two": 0.05,
+          "two": 0.049939859,
           "three": 0.04993017,
-          "four": 0.04,
+          "four": 0.039951887,
           "inverse": false,
           "exaggerated": true
         },
@@ -4759,7 +4759,7 @@
     },
     {
       "name": "highCurrent: above its border in UBE",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.788 },
       "expected": {
         "case": "active",
@@ -4806,9 +4806,9 @@
         "markUCE": 0.788,
         "currents": {
           "one": 0.9486185,
-          "two": 0.05,
+          "two": 0.049939591,
           "three": 0.04992729,
-          "four": 0.04,
+          "four": 0.039951673,
           "inverse": false,
           "exaggerated": true
         },
@@ -4819,7 +4819,7 @@
     },
     {
       "name": "shortBase: below its border in WB",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 1e-7, "WB": 0.00042319 },
       "expected": {
         "case": "active",
@@ -4866,9 +4866,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.93157463,
-          "two": 0.05,
+          "two": 0.049030243,
           "three": 0.049030243,
-          "four": 0.04,
+          "four": 0.039224195,
           "inverse": false,
           "exaggerated": true
         },
@@ -4879,7 +4879,7 @@
     },
     {
       "name": "shortBase: above its border in WB",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 1e-7, "WB": 0.00043174 },
       "expected": {
         "case": "active",
@@ -4926,9 +4926,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.93122223,
-          "two": 0.05,
+          "two": 0.049011694,
           "three": 0.049011696,
-          "four": 0.04,
+          "four": 0.039209355,
           "inverse": false,
           "exaggerated": true
         },
@@ -4939,7 +4939,7 @@
     },
     {
       "name": "longBase: below its border in WB",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 1e-7, "WB": 0.0013864 },
       "expected": {
         "case": "active",
@@ -4988,7 +4988,7 @@
           "one": 0.62080014,
           "two": 0.049356225,
           "three": 0.32984363,
-          "four": 3.1392152e-6,
+          "four": 3.5195837e-06,
           "inverse": false,
           "exaggerated": false
         },
@@ -5047,14 +5047,14 @@
           "one": 0.61097683,
           "two": 0.049881946,
           "three": 0.33914122,
-          "four": 3.1726527e-6,
+          "four": 3.5470024e-06,
           "inverse": false,
           "exaggerated": false
         },
         "zonesU": [0.2396732, 0.2726768, 0.58148726, 0.74073075]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "emitterDoping: below its border in NE",
@@ -5106,14 +5106,14 @@
           "one": 0.853609,
           "two": 0.10128289,
           "three": 0.04492679,
-          "four": 0.04,
+          "four": 0.035948685,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.233453, 0.2607244, 0.4753618, 0.6346053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "emitterDoping: above its border in NE",
@@ -5165,18 +5165,18 @@
           "one": 0.8557808,
           "two": 0.099021176,
           "three": 0.04504109,
-          "four": 0.04,
+          "four": 0.036039153,
           "inverse": false,
           "exaggerated": true
         },
         "zonesU": [0.2335434, 0.2608515, 0.4753618, 0.6346053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "baseLifetime: below its border in WB",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 1e-7, "WB": 0.00045489 },
       "expected": {
         "case": "active",
@@ -5223,9 +5223,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.93027583,
-          "two": 0.05,
+          "two": 0.048961886,
           "three": 0.048961886,
-          "four": 0.04,
+          "four": 0.039169509,
           "inverse": false,
           "exaggerated": true
         },
@@ -5236,7 +5236,7 @@
     },
     {
       "name": "baseLifetime: above its border in WB",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "tau0": 1e-7, "WB": 0.00046408 },
       "expected": {
         "case": "active",
@@ -5285,7 +5285,7 @@
           "one": 0.92893468,
           "two": 0.021154388,
           "three": 0.049910933,
-          "four": 1.3454873e-6,
+          "four": 1.9146517e-06,
           "inverse": false,
           "exaggerated": false
         },
@@ -5524,18 +5524,18 @@
           "one": 0.87898761,
           "two": 0.029418254,
           "three": 0.091594132,
-          "four": 5.6799984e-7,
+          "four": 1.1065613e-06,
           "inverse": false,
           "exaggerated": false
         },
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③"
     },
     {
       "name": "no emitter doping hint at low current",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.3, "NE": 1e20 },
       "expected": {
         "case": "active",
@@ -5584,7 +5584,7 @@
           "one": 0.66637858,
           "two": 0.29854886,
           "three": 0.035072557,
-          "four": 0.04,
+          "four": 0.028058319,
           "inverse": false,
           "exaggerated": true
         },
@@ -5594,7 +5594,7 @@
     },
     {
       "name": "the zone fills a thin collector",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e14, "WC": 0.00001, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -5641,9 +5641,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9488525,
-          "two": 0.05,
+          "two": 0.049942624,
           "three": 0.0499396,
-          "four": 0.04,
+          "four": 0.039954099,
           "inverse": false,
           "exaggerated": true
         },
@@ -5654,7 +5654,7 @@
     },
     {
       "name": "the zone fills a thin collector, pnp",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "type": "pnp", "NC": 1e14, "WC": 0.00001, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -5701,9 +5701,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9471882,
-          "two": 0.05,
+          "two": 0.049844012,
           "three": 0.04985201,
-          "four": 0.04,
+          "four": 0.039875209,
           "inverse": false,
           "exaggerated": true
         },
@@ -5773,7 +5773,7 @@
     },
     {
       "name": "base-emitter zone across the whole base",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NB": 1e15, "WB": 0.00002, "UBE": 0, "UCE": 5 },
       "expected": {
         "case": "punch",
@@ -5820,9 +5820,9 @@
         "markUCE": null,
         "currents": {
           "one": 9.91509e-11,
-          "two": 0.05,
+          "two": 5.2184684e-12,
           "three": 5.218469e-12,
-          "four": 0.04,
+          "four": 1.0338091e-10,
           "inverse": false,
           "exaggerated": true
         },
@@ -5833,7 +5833,7 @@
     },
     {
       "name": "nearly filled thin collector",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e15, "WC": 0.00003, "UCE": 1 },
       "expected": {
         "case": "active",
@@ -5880,9 +5880,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9484152,
-          "two": 0.05,
+          "two": 0.049920761,
           "three": 0.04991659,
-          "four": 0.04,
+          "four": 0.039936608,
           "inverse": false,
           "exaggerated": true
         },
@@ -5893,7 +5893,7 @@
     },
     {
       "name": "punched through, zones of very different widths",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {
         "NE": 1.2e18,
         "WE": 0.00021,
@@ -5949,9 +5949,9 @@
         "markUCE": 0.62,
         "currents": {
           "one": 0.57677679,
-          "two": 0.05,
+          "two": 0.030356673,
           "three": 0.030356673,
-          "four": 0.04,
+          "four": 0.024285339,
           "inverse": false,
           "exaggerated": true
         },
@@ -5962,7 +5962,7 @@
     },
     {
       "name": "a neutral base stays visible",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e18, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -6009,9 +6009,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.572286,
-          "two": 0.05,
+          "two": 0.03012028,
           "three": 0.03012031,
-          "four": 0.04,
+          "four": 0.39766042,
           "inverse": false,
           "exaggerated": true
         },
@@ -6082,7 +6082,7 @@
     },
     {
       "name": "U_BE beyond U_D, hot pnp",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {
         "type": "pnp",
         "NE": 1e18,
@@ -6144,9 +6144,9 @@
         "markUCE": 0.9,
         "currents": {
           "one": 0.80662192,
-          "two": 0.05,
+          "two": 0.042453786,
           "three": 0.042453785,
-          "four": 0.04,
+          "four": 0.033963029,
           "inverse": false,
           "exaggerated": true
         },
@@ -6157,7 +6157,7 @@
     },
     {
       "name": "hot, thin, lightly doped pnp in saturation",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {
         "type": "pnp",
         "NE": 1.7e17,
@@ -6213,7 +6213,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9420186,
-          "two": 0.05,
+          "two": 0.04958474,
           "three": 0.04957993,
           "four": 0.1755852,
           "inverse": false,
@@ -6226,7 +6226,7 @@
     },
     {
       "name": "UBR0 = 30, NC = 1e17, UCE = 5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e17, "UCE": 5 },
       "constants": { "c.UBR0": 30 },
       "expected": {
@@ -6274,9 +6274,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9030472,
-          "two": 0.05,
+          "two": 0.047528713,
           "three": 0.0475288,
-          "four": 0.04,
+          "four": 0.049594104,
           "inverse": false,
           "exaggerated": true
         },
@@ -6287,7 +6287,7 @@
     },
     {
       "name": "expAval = 2, NC = 1e17, UCE = 5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "NC": 1e17, "UCE": 5 },
       "constants": { "c.expAval": 2 },
       "expected": {
@@ -6335,9 +6335,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.89727,
-          "two": 0.05,
+          "two": 0.047224647,
           "three": 0.04722474,
-          "four": 0.04,
+          "four": 0.055674336,
           "inverse": false,
           "exaggerated": true
         },
@@ -6348,7 +6348,7 @@
     },
     {
       "name": "Wg_Si = 1.3, UBE = 0.8",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UBE": 0.8 },
       "constants": { "c.Wg_Si": 1.3 },
       "expected": {
@@ -6396,9 +6396,9 @@
         "markUCE": 0.8,
         "currents": {
           "one": 0.9481287,
-          "two": 0.05,
+          "two": 0.049905605,
           "three": 0.04990151,
-          "four": 0.04,
+          "four": 0.039924484,
           "inverse": false,
           "exaggerated": true
         },
@@ -6409,7 +6409,7 @@
     },
     {
       "name": "epsr_Si = 16",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {},
       "constants": { "c.epsr_Si": 16 },
       "expected": {
@@ -6457,9 +6457,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9484202,
-          "two": 0.05,
+          "two": 0.049920891,
           "three": 0.04991685,
-          "four": 0.04,
+          "four": 0.039936712,
           "inverse": false,
           "exaggerated": true
         },
@@ -6470,7 +6470,7 @@
     },
     {
       "name": "k = 6.9022e-24, T = 400",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "T": 400 },
       "constants": { "c.k": 6.9022e-24 },
       "expected": {
@@ -6524,9 +6524,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.90506811,
-          "two": 0.05,
+          "two": 0.047635314,
           "three": 0.047635164,
-          "four": 0.04,
+          "four": 0.038108251,
           "inverse": false,
           "exaggerated": true
         },
@@ -6537,7 +6537,7 @@
     },
     {
       "name": "q = 3.20412e-19, UCE = -1",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UCE": -1 },
       "constants": { "c.q": 3.20412e-19 },
       "expected": {
@@ -6587,7 +6587,7 @@
           "one": 0.84041086,
           "two": 0.11535699,
           "three": 0.04423215,
-          "four": 0.04,
+          "four": 0.03538572,
           "inverse": true,
           "exaggerated": true
         },
@@ -6658,7 +6658,7 @@
     },
     {
       "name": "muMaxN_Si = 700",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {},
       "constants": { "c.muMaxN_Si": 700 },
       "expected": {
@@ -6706,9 +6706,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9469855,
-          "two": 0.05,
+          "two": 0.049850631,
           "three": 0.04984134,
-          "four": 0.04,
+          "four": 0.039880505,
           "inverse": false,
           "exaggerated": true
         },
@@ -6719,7 +6719,7 @@
     },
     {
       "name": "thShortBase = 0.01",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {},
       "constants": { "c.thShortBase": 0.01 },
       "expected": {
@@ -6767,9 +6767,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9484505,
-          "two": 0.05,
+          "two": 0.049922525,
           "three": 0.04991845,
-          "four": 0.04,
+          "four": 0.03993802,
           "inverse": false,
           "exaggerated": true
         },
@@ -6780,7 +6780,7 @@
     },
     {
       "name": "thEqBip = 0.7, UCE = 0.1",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": { "UCE": 0.1 },
       "constants": { "c.thEqBip": 0.7 },
       "expected": {
@@ -6828,7 +6828,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.948354,
-          "two": 0.05,
+          "two": 0.049917703,
           "three": 0.04991337,
           "four": 0.04330832,
           "inverse": false,
@@ -6841,7 +6841,7 @@
     },
     {
       "name": "jMax = 5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; ④ holds the avalanche, which is reverse current of the collector's junction (p. 143, 188), and the least widths of ② and ④ are shares of ① and ③",
       "given": {},
       "constants": { "c.jMax": 5 },
       "expected": {
@@ -6889,9 +6889,9 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.9484505,
-          "two": 0.05,
+          "two": 0.049922525,
           "three": 0.04991845,
-          "four": 0.04,
+          "four": 0.03993802,
           "inverse": false,
           "exaggerated": true
         },
