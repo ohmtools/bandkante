@@ -347,32 +347,35 @@
       "expected": {
         "UBR300": 62.105532,
         "UBR": 62.105532,
-        "alpha": 0.00091144106,
-        "avalanche": 1
+        "alpha": 0.00091949187,
+        "isAvalanche": true
       },
-      "tolerance": 0.000001
+      "tolerance": 0.000001,
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "breakdown: light doping, hot",
       "given": { "material": "Si", "NA": 1e18, "ND": 1e14, "T": 450 },
       "expected": {
         "UBR300": 1949.4937,
-        "UBR": 2241.0927,
-        "alpha": 0.00099717875,
-        "avalanche": 1
+        "UBR": 2241.1677,
+        "alpha": 0.00099743523,
+        "isAvalanche": true
       },
-      "tolerance": 0.000001
+      "tolerance": 0.000001,
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
-      "name": "breakdown: between Zener and avalanche",
+      "name": "breakdown: just above 5 V",
       "given": { "material": "Si", "NA": 5e17, "ND": 5e17, "T": 350 },
       "expected": {
         "UBR300": 5.5135872,
-        "UBR": 5.5142666,
-        "alpha": 0.0000024643182,
-        "avalanche": 0.51358723
+        "UBR": 5.5392666,
+        "alpha": 9.314938e-05,
+        "isAvalanche": true
       },
-      "tolerance": 0.000001
+      "tolerance": 0.000001,
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "breakdown: Zener",
@@ -381,7 +384,7 @@
         "UBR300": 2.0937931,
         "UBR": 2.1984828,
         "alpha": -0.001,
-        "avalanche": 0
+        "isAvalanche": false
       },
       "tolerance": 0.000001
     },
@@ -392,7 +395,7 @@
         "UBR300": 0.58299087,
         "UBR": 0.49554224,
         "alpha": -0.001,
-        "avalanche": 0
+        "isAvalanche": false
       },
       "tolerance": 0.000001
     },
@@ -402,10 +405,11 @@
       "expected": {
         "UBR300": 8.5299586,
         "UBR": 8.5299586,
-        "alpha": 0.00035521375,
-        "avalanche": 1
+        "alpha": 0.00041383068,
+        "isAvalanche": true
       },
-      "tolerance": 0.000001
+      "tolerance": 0.000001,
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "breakdown: GaN",
@@ -413,10 +417,11 @@
       "expected": {
         "UBR300": 99.236716,
         "UBR": 99.236716,
-        "alpha": 0.00094457696,
-        "avalanche": 1
+        "alpha": 0.00094961542,
+        "isAvalanche": true
       },
-      "tolerance": 0.000001
+      "tolerance": 0.000001,
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "breakdown: changed",
@@ -426,16 +431,16 @@
         "expBRN": 0.5,
         "expBRg": 1,
         "alphaBR": 0.002,
-        "UZener": 4,
-        "UAval": 9
+        "UZener": 4
       },
       "expected": {
         "UBR300": 13.660343,
-        "UBR": 15.292411,
-        "alpha": 0.0011947493,
-        "avalanche": 1
+        "UBR": 15.592411,
+        "alpha": 0.0014143631,
+        "isAvalanche": true
       },
-      "tolerance": 0.000001
+      "tolerance": 0.000001,
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "multiplication 0 V of 10 V",

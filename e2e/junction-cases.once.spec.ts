@@ -76,19 +76,11 @@ const CASES: Case[] = [
     hints: ["Sperrschichtkapazität", "Langes Bahngebiet"],
   },
   {
-    title: "Zener und Lawine",
-    link: ["ND=3.5e17", "U=-7"],
-    id: "K3.5",
-    pages: "S. 143–149",
-    text: "Zwischen 5 und 6 V wirken beide Effekte",
-    hints: ["Sperrschichtkapazität", "Langes Bahngebiet"],
-  },
-  {
     title: "Lawinendurchbruch",
     link: ["ND=1e17", "U=-16"],
     id: "K3.5",
     pages: "S. 143–149",
-    text: "Über etwa 6 V entsteht eine Stoßionisations-Kaskade",
+    text: "Über etwa 5 V entsteht eine Stoßionisations-Kaskade",
     hints: ["Sperrschichtkapazität", "Langes Bahngebiet"],
   },
   {

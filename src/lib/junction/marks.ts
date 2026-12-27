@@ -8,7 +8,6 @@ import { operateAt } from "./steady";
 
 const BROKEN: readonly (JunctionCase | undefined)[] = [
   "zener",
-  "zenerAvalanche",
   "avalanche",
   "thermal",
 ];

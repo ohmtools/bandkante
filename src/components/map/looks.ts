@@ -48,7 +48,6 @@ const LOOK_OF: {
     equilibrium: "neutral",
     zener: "breakdown",
     avalanche: "breakdown",
-    zenerAvalanche: "strongBreakdown",
     thermal: "strongBreakdown",
     vanish: "lime",
     solar: "strongLime",
@@ -79,7 +78,7 @@ const LOOK_OF: {
   },
 };
 
-const STRIPED = ["avalanche", "zenerAvalanche"];
+const STRIPED = ["avalanche"];
 
 /** `undefined`: not simulated */
 export function lookOf(simulation: Simulation, name: string): Look | undefined {

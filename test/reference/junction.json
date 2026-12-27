@@ -5962,11 +5962,11 @@
         "Emax": 707595.1,
         "Cs": 6.113047e-8,
         "js": 1.7714392e-13,
-        "j": -0.0007234351,
+        "j": -9.8076613e-07,
         "jn": -1.001217e-13,
         "jp": -7.680521e-14,
         "jRLZ": -4.307681e-9,
-        "jBR": -0.0007234308,
+        "jBR": -9.7645827e-07,
         "jT": -1.062056e-23,
         "jph": 0,
         "R": 0.0022350448,
@@ -5982,7 +5982,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "both, N_A = N_D, just behind U_BR",
@@ -6015,7 +6015,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -6054,7 +6054,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -6099,7 +6099,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -6267,11 +6267,11 @@
         "Emax": 316830.4,
         "Cs": 2.528261e-8,
         "js": 0.05462142,
-        "j": -6.1647722,
+        "j": -5.6910386,
         "jp": -6.0531067e-06,
         "jTh": -0.05461534,
         "jRLZ": -0.00001540322,
-        "jBR": -6.1101354,
+        "jBR": -5.6364018,
         "jT": 0,
         "jph": 0,
         "R": 0.0015601028,
@@ -6287,7 +6287,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, Schottky on warm Ge, just behind U_BR",
@@ -6306,11 +6306,11 @@
         "Emax": 316987.7,
         "Cs": 2.527007e-8,
         "js": 0.05467348,
-        "j": -11.459761,
+        "j": -10.537133,
         "jp": -6.0608395e-06,
         "jTh": -0.05466739,
         "jRLZ": -0.00001542082,
-        "jBR": -11.405072,
+        "jBR": -10.482444,
         "jT": 0,
         "jph": 0,
         "R": 0.001560209,
@@ -6326,7 +6326,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, Schottky on warm Ge, beyond U_BR",
@@ -6345,11 +6345,11 @@
         "Emax": 317224.5,
         "Cs": 2.52512e-8,
         "js": 0.05999543,
-        "j": -951.8618,
+        "j": -949.94382,
         "jp": -0.000006907741,
         "jTh": -0.05998852,
         "jRLZ": -0.00001643489,
-        "jBR": -951.80179,
+        "jBR": -949.88381,
         "jT": 0,
         "jph": 0,
         "R": 0.0015707831,
@@ -6365,7 +6365,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, Schottky on warm Ge, beyond U_BR: g_d",
@@ -6389,22 +6389,22 @@
       },
       "expected": {
         "UD": 0.2581626,
-        "Uj": -8.933758,
-        "UB": 9.19192,
-        "w": 0.00005702048,
-        "wn": 0.00005702048,
-        "Emax": 322407.7,
-        "Cs": 2.484525e-8,
+        "Uj": -9.0031513,
+        "UB": 9.2613139,
+        "w": 5.7235307e-05,
+        "wn": 5.7235307e-05,
+        "Emax": 323622.41,
+        "Cs": 2.4751994e-08,
         "js": 55.99253,
-        "j": -2297.5119,
+        "j": -2273.5023,
         "jp": -0.062090155,
         "jTh": -55.92733,
-        "jRLZ": -0.001734604,
-        "jBR": -2241.5207,
+        "jRLZ": -0.001741139,
+        "jBR": -2217.5112,
         "jT": 0,
         "jph": 0,
         "R": 0.0030775874,
-        "UBR": 8.984452,
+        "UBR": 9.0594524,
         "Tj": 450,
         "lambda": 1850.397,
         "reach": false,
@@ -6416,7 +6416,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, 400 K, just before U_BR",
@@ -6431,15 +6431,15 @@
         "Emax": 602876.4,
         "Cs": 2.415782e-8,
         "js": 4.7149694e-08,
-        "j": -0.0005069681,
+        "j": -0.00010967833,
         "jn": -7.3033233e-09,
         "jp": -3.9846371e-08,
         "jRLZ": -0.000002177991,
-        "jBR": -0.000504741,
+        "jBR": -0.00010745319,
         "jT": 0,
         "jph": 0,
         "R": 0.0050963376,
-        "UBR": 12.40169,
+        "UBR": 12.451692,
         "Tj": 400.0003,
         "lambda": 1106.934,
         "reach": false,
@@ -6451,7 +6451,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, 400 K, just behind U_BR",
@@ -6466,50 +6466,50 @@
         "Emax": 603189.1,
         "Cs": 2.41453e-8,
         "js": 4.7149697e-08,
-        "j": -2.1903945,
-        "jn": -8.089023e-9,
-        "jp": -4.100235e-8,
+        "j": -0.00017933548,
+        "jn": -7.3033238e-09,
+        "jp": -3.9846374e-08,
         "jRLZ": -0.000002179121,
-        "jBR": -2.1903923,
+        "jBR": -0.00017710828,
         "jT": 0,
         "jph": 0,
         "R": 0.0050963327,
-        "UBR": 12.40169,
+        "UBR": 12.451692,
         "Tj": 400.0003,
         "lambda": 1106.934,
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "avalanche",
+        "case": "reverse",
         "hints": ["asymmetric", "capReverse", "longRegion", "temperature"],
         "card": ["capReverse", "longRegion"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, 400 K, beyond U_BR",
       "given": { "ND": 100000000000000000, "T": 400, "U": -13.900452 },
       "expected": {
         "UD": 0.7594055,
-        "Uj": -12.40169,
-        "UB": 13.1611,
-        "w": 0.00004363838,
-        "wp": 0.000003967125,
-        "wn": 0.00003967125,
-        "Emax": 603189.1,
-        "Cs": 2.41453e-8,
+        "Uj": -12.451693,
+        "UB": 13.211098,
+        "w": 4.3721193e-05,
+        "wp": 3.9746539e-06,
+        "wn": 3.9746539e-05,
+        "Emax": 604333.83,
+        "Cs": 2.4099564e-08,
         "js": 4.7149834e-08,
-        "j": -294.10246,
+        "j": -284.2909,
         "jn": -8.089059e-9,
         "jp": -4.100253e-8,
         "jRLZ": -0.000002179126,
-        "jBR": -294.10246,
+        "jBR": -284.2909,
         "jT": 0,
         "jph": 0,
         "R": 0.0050960458,
-        "UBR": 12.40169,
+        "UBR": 12.451693,
         "Tj": 400.0003,
         "lambda": 1106.934,
         "reach": false,
@@ -6521,7 +6521,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "avalanche, 400 K, beyond U_BR: g_d",
@@ -6535,23 +6535,23 @@
       "given": { "ND": 100000000000000000, "T": 400, "U": -16 },
       "expected": {
         "UD": 0.7594054,
-        "Uj": -12.40169,
-        "UB": 13.1611,
-        "w": 0.00004363838,
-        "wp": 0.000003967125,
-        "wn": 0.00003967125,
-        "Emax": 603189.1,
-        "Cs": 2.41453e-8,
+        "Uj": -12.451693,
+        "UB": 13.211098,
+        "w": 4.3721194e-05,
+        "wp": 3.974654e-06,
+        "wn": 3.974654e-05,
+        "Emax": 604333.83,
+        "Cs": 2.4099564e-08,
         "js": 4.7150027e-08,
-        "j": -706.15076,
+        "j": -696.33843,
         "jn": -8.089113e-9,
         "jp": -4.10028e-8,
         "jRLZ": -0.000002179133,
-        "jBR": -706.15076,
+        "jBR": -696.33843,
         "jT": 0,
         "jph": 0,
         "R": 0.0050956647,
-        "UBR": 12.40169,
+        "UBR": 12.451693,
         "Tj": 400.0004,
         "lambda": 1106.934,
         "reach": false,
@@ -6563,7 +6563,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "Zener effect, 400 K, just before U_BR",
@@ -6578,15 +6578,15 @@
         "Emax": 722375.3,
         "Cs": 7.392556e-8,
         "js": 1.6576992e-08,
-        "j": -0.000924732,
+        "j": -0.0004025724,
         "jn": -7.3031782e-09,
         "jp": -9.2738137e-09,
         "jRLZ": -0.000001186216,
-        "jBR": -0.0009235279,
+        "jBR": -0.00040136961,
         "jT": -2.046878e-20,
         "jph": 0,
         "R": 0.0023847985,
-        "UBR": 4.337906,
+        "UBR": 4.3879064,
         "Tj": 400.0001,
         "lambda": 1106.934,
         "reach": false,
@@ -6598,7 +6598,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "Zener effect, 400 K, just behind U_BR",
@@ -6613,50 +6613,50 @@
         "Emax": 722983.7,
         "Cs": 7.386336e-8,
         "js": 1.6576992e-08,
-        "j": -0.00106839,
+        "j": -0.0004650085,
         "jn": -7.3031783e-09,
         "jp": -9.2738138e-09,
         "jRLZ": -0.000001187215,
-        "jBR": -0.001067185,
+        "jBR": -0.00046380471,
         "jT": -2.050975e-20,
         "jph": 0,
         "R": 0.002384798,
-        "UBR": 4.337906,
+        "UBR": 4.3879064,
         "Tj": 400.0001,
         "lambda": 1106.934,
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zener",
+        "case": "reverse",
         "hints": ["capReverse", "longRegion", "temperature"],
         "card": ["capReverse", "longRegion"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "Zener effect, 400 K, beyond U_BR",
       "given": { "ND": 500000000000000000, "T": 400, "U": -5.837473 },
       "expected": {
         "UD": 0.8148777,
-        "Uj": -5.0966892,
-        "UB": 5.9115669,
-        "w": 0.00001528452,
-        "wp": 0.00000509484,
-        "wn": 0.00001018968,
-        "Emax": 774654.7,
-        "Cs": 6.893652e-8,
+        "Uj": -5.1428306,
+        "UB": 5.9577083,
+        "w": 1.5332976e-05,
+        "wp": 5.1109919e-06,
+        "wn": 1.0221984e-05,
+        "Emax": 777110.5,
+        "Cs": 6.871867e-08,
         "js": 1.6577026e-08,
-        "j": -310.63726,
+        "j": -291.28853,
         "jn": -8.08888e-9,
         "jp": -9.785374e-9,
         "jRLZ": -0.000001272066,
-        "jBR": -310.63726,
+        "jBR": -291.28853,
         "jT": -2.411602e-20,
         "jph": 0,
         "R": 0.0023847229,
-        "UBR": 4.337906,
+        "UBR": 4.3879064,
         "Tj": 400.0001,
         "lambda": 1106.934,
         "reach": false,
@@ -6668,7 +6668,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "Zener effect, 400 K, beyond U_BR: g_d",
@@ -6682,23 +6682,23 @@
       "given": { "ND": 500000000000000000, "T": 400, "U": -16 },
       "expected": {
         "UD": 0.8148774,
-        "Uj": -5.2571556,
-        "UB": 6.0720331,
-        "w": 0.0000154911,
-        "wp": 0.000005163701,
-        "wn": 0.0000103274,
-        "Emax": 785124.7,
-        "Cs": 6.801722e-8,
+        "Uj": -5.3068773,
+        "UB": 6.1217549,
+        "w": 1.5542641e-05,
+        "wp": 5.1808802e-06,
+        "wn": 1.036176e-05,
+        "Emax": 787736.79,
+        "Cs": 6.7791679e-08,
         "js": 1.6577222e-08,
-        "j": -4505.5603,
+        "j": -4484.707,
         "jn": -8.089073e-9,
         "jp": -9.785604e-9,
         "jRLZ": -0.000001289274,
-        "jBR": -4505.5603,
+        "jBR": -4484.707,
         "jT": -2.487707e-20,
         "jph": 0,
         "R": 0.0023843526,
-        "UBR": 4.337906,
+        "UBR": 4.3879063,
         "Tj": 400.0003,
         "lambda": 1106.934,
         "reach": false,
@@ -6710,7 +6710,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "U_BR = 4.98 V",
@@ -6774,7 +6774,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -6809,7 +6809,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -6844,7 +6844,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -9083,7 +9083,7 @@
         "jn": -1.0959296e-05,
         "jp": -0.0054129705,
         "jRLZ": -0.1336064,
-        "jBR": -3.601889e-7,
+        "jBR": -3.5969581e-07,
         "jT": 0,
         "jph": 0,
         "R": 0.35338948,
@@ -9105,7 +9105,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction; mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "just running away",
@@ -9124,7 +9124,7 @@
         "jn": -0.014545395,
         "jp": -3.2564484,
         "jRLZ": -4.570184,
-        "jBR": -7.3261836e-06,
+        "jBR": -7.3169909e-06,
         "jT": 0,
         "jph": 0,
         "R": 0.28967188,
@@ -9140,7 +9140,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
       "name": "Ge heats itself up",
@@ -9279,7 +9279,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -9665,7 +9665,7 @@
         "jn": -0.00052647172,
         "jp": -0.22715938,
         "jRLZ": -0.9142596,
-        "jBR": -2.1422952e-06,
+        "jBR": -2.1401471e-06,
         "jT": 0,
         "jph": 0,
         "R": 0.44445168,
@@ -9681,13 +9681,12 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; one border at 5 V between Zener effect and avalanche, p. 146 and 149"
     },
     {
-      "name": "changed: U_Z, U_L",
+      "name": "changed: U_Z",
       "given": {
         "c.UZener": 4,
-        "c.UAval": 8,
         "ND": 400000000000000000,
         "U": -6
       },
@@ -9715,7 +9714,7 @@
         "reach": false,
         "glow": 0,
         "light": null,
-        "case": "zenerAvalanche",
+        "case": "avalanche",
         "hints": ["capReverse", "longRegion"],
         "card": ["capReverse", "longRegion"],
         "limit": null
@@ -9799,10 +9798,10 @@
       "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
-      "name": "changed: α₀, U_α",
+      "name": "changed: α₀",
       "given": {
         "c.alphaBR": 0.002,
-        "c.UalphaBR": 4,
+        "c.UZener": 4,
         "ND": 100000000000000000,
         "T": 400,
         "U": -9

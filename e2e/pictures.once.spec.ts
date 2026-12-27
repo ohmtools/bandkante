@@ -54,7 +54,6 @@ const CASES: Record<string, Record<string, keyof typeof LOOKS>> = {
   junction: {
     equilibrium: "neutral",
     zener: "breakdown",
-    zenerAvalanche: "strong breakdown",
     ideal: "strong teal",
     recombination: "strong violet",
     strong: "blue",

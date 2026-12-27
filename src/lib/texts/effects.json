@@ -470,19 +470,6 @@
         "en": "At high doping the bands overlap below about 5 V: valence electrons tunnel, |U_Z| falls with T."
       }
     },
-    "zenerAvalanche": {
-      "id": "K3.5",
-      "kind": "case",
-      "pages": "p. 143–149",
-      "title": {
-        "de": "Zener und Lawine",
-        "en": "Zener and avalanche"
-      },
-      "text": {
-        "de": "Zwischen 5 und 6 V wirken beide Effekte, der Temperaturkoeffizient ist fast null.",
-        "en": "Between 5 and 6 V both act, the temperature coefficient is almost zero."
-      }
-    },
     "avalanche": {
       "id": "K3.5",
       "kind": "case",
@@ -492,8 +479,8 @@
         "en": "Avalanche breakdown"
       },
       "text": {
-        "de": "Über etwa 6 V entsteht eine Stoßionisations-Kaskade; |U_Z| steigt mit T.",
-        "en": "Above about 6 V an impact-ionisation cascade sets in; |U_Z| rises with T."
+        "de": "Über etwa 5 V entsteht eine Stoßionisations-Kaskade; |U_Z| steigt mit T.",
+        "en": "Above about 5 V an impact-ionisation cascade sets in; |U_Z| rises with T."
       }
     },
     "tunnel": {

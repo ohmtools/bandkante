@@ -110,8 +110,8 @@ export function conductance(
   U: number,
   R: number,
 ) {
-  const { UBR, avalanche } = junction.breakdown;
-  const untilEndless = Uj < 0 && avalanche > 0 ? UBR + Uj : Infinity;
+  const { UBR, isAvalanche } = junction.breakdown;
+  const untilEndless = Uj < 0 && isAvalanche ? UBR + Uj : Infinity;
   const step = Math.min(1e-5, untilEndless / 1000);
   const g = step > 1e-12 ? slopeOfCurrent(junction, Uj, step) : Infinity;
   if (junction.p) {

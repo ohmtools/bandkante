@@ -289,13 +289,12 @@ describe("excess in a region", () => {
   });
 });
 
-it("a breakdown voltage never turns its sign, and Zener may begin where avalanche does", () => {
-  const constants = { ...DEFAULTS, alphaBR: 1, UZener: 6, UAval: 6 };
+it("a breakdown voltage never turns its sign", () => {
+  const constants = { ...DEFAULTS, alphaBR: 1 };
   for (const T of [250, 300, 450])
     for (const Neff of [1e14, 4.5e17, 1e19]) {
-      const { UBR, avalanche } = breakdown({ T, Wg: 1.12 }, Neff, constants);
+      const { UBR } = breakdown({ T, Wg: 1.12 }, Neff, constants);
       expect(UBR).toBeGreaterThan(0);
-      expect([0, 1]).toContain(avalanche);
     }
 });
 
@@ -314,15 +313,16 @@ it("every result is finite with any constant at either of its limits", () => {
             velocity(m.electrons, mobility(m.electrons, 1e13), 2e5),
             velocity(m.holes, mobility(m.holes, 1e13), 2e5),
           ];
-          if (m.eps > 0 && m.NLT > 0 && T > 200)
+          if (m.eps > 0 && m.NLT > 0 && T > 200) {
+            const Neff = effectiveDoping(1e14, 1e19);
+            const { UBR300, UBR, alpha } = breakdown(m, Neff, constants);
             results.push(
+              ...[UBR300, UBR, alpha],
               builtInVoltage(m, 1e14, 1e19),
               excessAtEdge(m, 1e14, 5),
               zoneCurrent(m, 1e-4, 1e-6, 5),
-              ...Object.values(
-                breakdown(m, effectiveDoping(1e14, 1e19), constants),
-              ),
             );
+          }
           const wrong = results.filter((result) => !Number.isFinite(result));
           expect(wrong, `${key} ${value} ${material} ${T}`).toEqual([]);
         }

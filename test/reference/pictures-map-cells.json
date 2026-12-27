@@ -251,22 +251,12 @@
       "tolerance": 0
     },
     {
-      "name": "rare neighbours: zener and zenerAvalanche",
+      "name": "rare neighbours: zener and avalanche",
       "sim": "junction",
       "axes": ["ND", "NA"],
       "given": { "U": -16 },
-      "expected": { "column": 46, "neighbours": ["zener", "zenerAvalanche"] },
-      "tolerance": 0
-    },
-    {
-      "name": "rare neighbours: avalanche and zenerAvalanche",
-      "sim": "junction",
-      "axes": ["ND", "NA"],
-      "given": { "U": -16 },
-      "expected": {
-        "column": 46,
-        "neighbours": ["avalanche", "zenerAvalanche"]
-      },
+      "expected": { "column": 46, "neighbours": ["zener", "avalanche"] },
+      "corrected": "one border at 5 V between Zener effect and avalanche, p. 146 and 149",
       "tolerance": 0
     },
     {
@@ -275,14 +265,6 @@
       "axes": ["T", "ND"],
       "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
       "expected": { "column": 26, "neighbours": ["avalanche", "thermal"] },
-      "tolerance": 0
-    },
-    {
-      "name": "rare neighbours: thermal and zenerAvalanche",
-      "sim": "junction",
-      "axes": ["T", "ND"],
-      "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
-      "expected": { "column": 27, "neighbours": ["thermal", "zenerAvalanche"] },
       "tolerance": 0
     },
     {

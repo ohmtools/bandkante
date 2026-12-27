@@ -21,14 +21,13 @@ const isAllowed = (given: Given) => {
 
 test("every case and hint is reached by a setting that the controls allow", () => {
   const atBorders = reference<Given, unknown>("junction-cases").cases;
-  const allowed = [{ ND: 3e17, U: -6 }, ...atBorders.map(({ given }) => given)]
+  const allowed = [{ ND: 3e17, U: -7 }, ...atBorders.map(({ given }) => given)]
     .filter(isAllowed)
     .map(solved);
   const cases: Record<JunctionCase, true> = {
     vanish: true,
     thermal: true,
     zener: true,
-    zenerAvalanche: true,
     avalanche: true,
     photodiode: true,
     solar: true,
@@ -61,7 +60,7 @@ test("every case and hint is reached by a setting that the controls allow", () =
 });
 
 describe("marks", () => {
-  const BROKEN = ["zener", "zenerAvalanche", "avalanche", "thermal"];
+  const BROKEN = ["zener", "avalanche", "thermal"];
   const marksOf = (given: Given) =>
     Object.fromEntries(
       junction.marks(solved(given)).map(({ name, value }) => [name, value]),
@@ -212,6 +211,17 @@ test("asymmetric is a junction with its zone and its injection in the weaker dop
     const [into, other] = isP ? [jn, jpS] : [jpS, jn];
     expect(Math.abs(into)).toBeGreaterThan(Math.abs(other));
   }
+});
+
+test("beyond 5 V a breakdown is an avalanche, and its voltage grows with T (p. 146, 149)", () => {
+  const at = (T: number) => solved({ NA: 1e19, ND: 2.8e17, U: -7, T });
+  const [cold, warm] = [at(300), at(350)];
+  expect(cold.values.UBR).toBeGreaterThan(5.1);
+  expect(cold.values.UBR).toBeLessThan(6);
+  expect(cold.case).toBe("avalanche");
+  expect(warm.values.UBR).toBeGreaterThan(cold.values.UBR!);
+  const { de } = textOf(EFFECTS.junction.avalanche, cold.settings);
+  expect(de).toContain("5 V");
 });
 
 describe("heavily doped on both sides", () => {

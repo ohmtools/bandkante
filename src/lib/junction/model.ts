@@ -199,26 +199,19 @@ function neutralPart(
 const tunnelCurrent = (jP: number, U: number, { UP }: Constants) =>
   jP * (U / UP) * Math.exp(1 - Math.max(0, U / UP));
 
-/** Counted positive; endless from U_BR on where the avalanche has a share */
+/** Counted positive; endless from U_BR on in the avalanche */
 function breakdownCurrent(
-  { breakdown: { UBR, avalanche }, constants }: Junction,
+  { breakdown: { UBR, isAvalanche }, constants }: Junction,
   U: number,
   current: number,
 ) {
   const { expAval, jZener, UsZener } = constants;
-  let j = 0;
-  if (avalanche > 0) {
+  if (isAvalanche) {
     const share = (U / UBR) ** expAval;
     const more = share < 1 ? share / (1 - share) : Infinity;
-    j += avalanche * more * Math.max(Math.abs(current), LEAST_CURRENT);
+    return more * Math.max(Math.abs(current), LEAST_CURRENT);
   }
-  if (avalanche < 1)
-    j -=
-      (1 - avalanche) *
-      jZener *
-      Math.exp((U - UBR) / UsZener) *
-      Math.expm1(-U / UsZener);
-  return j;
+  return -jZener * Math.exp((U - UBR) / UsZener) * Math.expm1(-U / UsZener);
 }
 
 /** What the avalanche multiplies and what heats a junction in reverse */

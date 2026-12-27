@@ -79,7 +79,7 @@ export function limits(state: BipolarState): readonly Limit[] {
     ["current", currents.some((j) => Math.abs(j) > constants.jMax)],
     ["punch", state.case === "punch"],
     ["doping", NE < NB],
-    ["zener", breakdownOf(NB, NC).avalanche === 0],
+    ["zener", !breakdownOf(NB, NC).isAvalanche],
     ["breakdown", UBE < 0 && -UBE > breakdownOf(NB, NE).UBR],
     ["range", UCE < min - 1e-9 || UCE > max + 1e-9],
   ];

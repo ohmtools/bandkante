@@ -6,7 +6,6 @@ export type JunctionCase =
   | "vanish"
   | "thermal"
   | "zener"
-  | "zenerAvalanche"
   | "avalanche"
   | "photodiode"
   | "solar"

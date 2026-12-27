@@ -30,7 +30,7 @@ export function caseOf({
   const { settings, constants, p, lit } = junction;
   const { material, NA, ND, T, U } = settings;
   const { thVanish, thEq, thTunnelN, thStrong } = constants;
-  const { avalanche, UBR } = junction.breakdown;
+  const { isAvalanche, UBR } = junction.breakdown;
   const { n, jRLZ, jT, j } = point;
   const isLit = lit !== null && lit.isStrongEnough;
   const injected = (point.p?.j ?? 0) + n.j;
@@ -45,10 +45,7 @@ export function caseOf({
 
   if (ni > thVanish * (p ? Math.min(NA, ND) : ND)) return "vanish";
   if (isRunaway) return "thermal";
-  if (U < -UBR * (1 - 1e-4)) {
-    if (avalanche === 0) return "zener";
-    return avalanche === 1 ? "avalanche" : "zenerAvalanche";
-  }
+  if (U < -UBR * (1 - 1e-4)) return isAvalanche ? "avalanche" : "zener";
   if (isLit && U <= 0) return "photodiode";
   if (isLit && j < 0) return "solar";
   if (Math.abs(U) <= thEq) return "equilibrium";

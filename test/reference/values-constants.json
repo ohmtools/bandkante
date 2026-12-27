@@ -405,10 +405,10 @@
     },
     {
       "name": "trust before order",
-      "constants": { "UZener": 6, "Wg_Si": 0.01 },
+      "constants": { "thPinchLo": 1.2, "Wg_Si": 0.01 },
       "expected": {
-        "kept": { "Wg_Si": 0.01, "UZener": 6 },
-        "warnings": { "Wg_Si": "trust", "UZener": "order" }
+        "kept": { "Wg_Si": 0.01, "thPinchLo": 1.2 },
+        "warnings": { "Wg_Si": "trust", "thPinchLo": "order" }
       }
     },
     {
@@ -421,8 +421,8 @@
     },
     {
       "name": "order: equal is wrong, too",
-      "constants": { "UZener": 6 },
-      "expected": { "kept": { "UZener": 6 }, "warnings": { "UZener": "order" } }
+      "constants": { "thPinchLo": 1.05 },
+      "expected": { "kept": { "thPinchLo": 1.05 }, "warnings": { "thPinchLo": "order" } }
     },
     {
       "name": "order: both changed",

@@ -90,7 +90,6 @@
   "ordered": [
     ["thShort", "thLong"],
     ["thPinchLo", "thPinchHi"],
-    ["UZener", "UAval"],
     ["thShortBase", "thLongBase"],
     ["thSubLo", "thSubHi"]
   ],
@@ -1783,23 +1782,9 @@
       "min": 0.005,
       "max": 5000,
       "trust": [0.5, 50],
-      "source": "p. 145",
-      "de": "Grenze Zener-Effekt",
-      "en": "Zener limit"
-    },
-    "UAval": {
-      "group": "breakdown",
-      "kind": "model",
-      "tex": "U_L",
-      "unit": "V",
-      "scale": 1,
-      "value": 6,
-      "min": 0.006,
-      "max": 6000,
-      "trust": [0.6, 60],
-      "source": "literature",
-      "de": "Grenze Lawine",
-      "en": "Avalanche limit"
+      "source": "p. 146, 149",
+      "de": "Grenze zwischen Zener-Effekt und Lawine",
+      "en": "Limit between Zener effect and avalanche"
     },
     "alphaBR": {
       "group": "breakdown",
@@ -1814,20 +1799,6 @@
       "source": "model",
       "de": "Temperaturkoeffizient des Durchbruchs",
       "en": "Temperature coefficient of breakdown"
-    },
-    "UalphaBR": {
-      "group": "breakdown",
-      "kind": "model",
-      "tex": "U_\\alpha",
-      "unit": "V",
-      "scale": 1,
-      "value": 5.5,
-      "min": 0.0055,
-      "max": 5500,
-      "trust": [0.55, 55],
-      "source": "model",
-      "de": "Spannung ohne Temperaturgang",
-      "en": "Voltage without temperature dependence"
     },
     "expAval": {
       "group": "breakdown",
