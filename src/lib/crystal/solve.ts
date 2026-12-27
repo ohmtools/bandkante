@@ -31,10 +31,6 @@ function lightOn(
   };
 }
 
-/** Light that creates pairs */
-export const isLit = ({ light }: Pick<CrystalState, "light">) =>
-  light?.isStrongEnough ?? false;
-
 export const conductivityInTheDark = ({
   material: { q },
   n,
@@ -45,9 +41,13 @@ export const conductivityInTheDark = ({
   material: { q: number };
 }) => q * (n * mun + p * mup);
 
-type Conduction = Record<"n" | "p" | "mun" | "mup", number>;
-
-const carriesByHoles = ({ n, p, mun, mup }: Conduction) => p * mup > n * mun;
+/** Holes carry more of the current than electrons. */
+export const carriesByHoles = ({
+  n,
+  p,
+  mun,
+  mup,
+}: Pick<Equilibrium, "n" | "p" | "mun" | "mup">) => p * mup > n * mun;
 
 function caseOf(
   equilibrium: Equilibrium,
@@ -61,7 +61,6 @@ function caseOf(
   const { thInjection, thSat } = constants;
   if (isVoltage(settings.U)) {
     if (light) return "fieldLight";
-    // Of the carriers that carry more of the current
     const [mobility, carrier] = carriesByHoles(equilibrium)
       ? [mup, material.holes]
       : [mun, material.electrons];

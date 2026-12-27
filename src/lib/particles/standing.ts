@@ -3,6 +3,7 @@ import { clamp } from "~/lib/clamp";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";
+import { isMirrored } from "~/lib/mirror";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { placesOf, type Places } from "~/lib/places";
 import type { Region } from "~/lib/profile";
@@ -147,9 +148,11 @@ function inJunction(state: JunctionState, { regions }: Places): Group[] {
 export const BASE_CONTACT = inRegion(2, 0.5, 1);
 const NARROWEST_BASE = 0.005;
 
-/** Majorities of emitter and collector, and those of the base */
-export const kindsOf = ({ settings }: BipolarState): readonly [Kind, Kind] =>
-  settings.type === "npn" ? ["electron", "hole"] : ["hole", "electron"];
+/** Majorities of emitter, collector and channel, and those of base and substrate */
+export const kindsOf = ({
+  settings,
+}: BipolarState | MosfetState): readonly [Kind, Kind] =>
+  isMirrored(settings) ? ["hole", "electron"] : ["electron", "hole"];
 
 function inBipolar(state: BipolarState, { regions }: Places): Group[] {
   const [major, minor] = kindsOf(state);
@@ -199,9 +202,8 @@ export const SOURCE_PAD = onDevice(0.09, SURFACE);
 export const DRAIN_PAD = onDevice(0.91, SURFACE);
 export const BULK = onDevice(0.5, 1);
 
-function inMosfet({ settings, surface }: MosfetState): Group[] {
-  const [channel, substrate]: Kind[] =
-    settings.type === "nfet" ? ["electron", "hole"] : ["hole", "electron"];
+function inMosfet(state: MosfetState): Group[] {
+  const [channel, substrate] = kindsOf(state);
   const well = { ...WHOLE, kind: channel, count: 7, top: 0.37, bottom: 0.62 };
   return [
     { ...well, name: "source", region: 0, door: SOURCE_PAD },
@@ -221,7 +223,7 @@ function inMosfet({ settings, surface }: MosfetState): Group[] {
     {
       name: "accumulation layer",
       kind: substrate,
-      count: surface.state === "accumulation" ? 6 : 0,
+      count: state.surface.state === "accumulation" ? 6 : 0,
       region: null,
       from: 0.2,
       to: 0.8,

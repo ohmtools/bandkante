@@ -1,4 +1,5 @@
 import type { Limit } from "~/lib/device";
+import { isLit } from "~/lib/light";
 import { effectiveDoping, materialAt } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
@@ -32,7 +33,7 @@ export function caseOf({
   const { thVanish, thEq, thTunnelN, thStrong } = constants;
   const { isAvalanche, UBR } = junction.breakdown;
   const { n, jRLZ, jT, j } = point;
-  const isLit = lit !== null && lit.isStrongEnough;
+  const hasPairs = isLit({ light: lit });
   const injected = (point.p?.j ?? 0) + n.j;
   const isTunnel = p !== null && Math.abs(jT) > Math.abs(injected + jRLZ);
   const isStrong =
@@ -46,8 +47,8 @@ export function caseOf({
   if (ni > thVanish * (p ? Math.min(NA, ND) : ND)) return "vanish";
   if (isRunaway) return "thermal";
   if (U < -UBR * (1 - 1e-4)) return isAvalanche ? "avalanche" : "zener";
-  if (isLit && U <= 0) return "photodiode";
-  if (isLit && j < 0) return "solar";
+  if (hasPairs && U <= 0) return "photodiode";
+  if (hasPairs && j < 0) return "solar";
   if (Math.abs(U) <= thEq) return "equilibrium";
   if (U < 0) {
     // With less doping so little tunnels that the diode still blocks.
@@ -91,7 +92,7 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
   const isMoreIntoWeaker = isP ? intoP > intoN : intoN > intoP;
   const doesGlow = U > thEq && state.case !== "tunnel";
   // Light puts pairs of its own all along a region: neither a straight line nor a decay from the zone.
-  const isLit = !!state.light?.isStrongEnough;
+  const isOfZone = !isLit(state);
 
   const holds: Record<JunctionHint, boolean> = {
     reverseGen: !metal && isReverse && generated > diffused + others,
@@ -108,8 +109,8 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
     capForward:
       !metal && U > thEq && values.CD! > values.Cs! && !isFlattened(state),
     capReverse: !metal && U < -thEq,
-    shortRegion: !metal && !isLit && width < thShort * L,
-    longRegion: !isLit && width > thLong * L,
+    shortRegion: !metal && isOfZone && width < thShort * L,
+    longRegion: isOfZone && width > thLong * L,
     temperature: Math.abs(T - 300) > thTempDev && state.case !== "thermal",
   };
   return (Object.keys(holds) as JunctionHint[]).filter((hint) => holds[hint]);

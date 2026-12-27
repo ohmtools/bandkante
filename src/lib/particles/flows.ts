@@ -3,6 +3,7 @@ import { clamp } from "~/lib/clamp";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";
+import { isLit } from "~/lib/light";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { JUNCTION, placesOf, type Places, WELL } from "~/lib/places";
 
@@ -70,7 +71,7 @@ export const shiftOf = ({ ambipolar, settings }: CrystalState) =>
   Math.sign(ambipolar) * clamp(settings.U / 40, -0.25, 0.25);
 
 function inBar(state: CrystalState, { lit }: Places): Flow[] {
-  const { settings, values, light, excessMax } = state;
+  const { settings, values, excessMax } = state;
   if (!(values.n0! > 0)) return [];
   const toTheRight = settings.U > 0 ? -1 : 1;
   const flows: Flow[] = [
@@ -98,7 +99,7 @@ function inBar(state: CrystalState, { lit }: Places): Flow[] {
       },
     },
   ];
-  if (!light?.isStrongEnough || !(excessMax > 0)) return flows;
+  if (!isLit(state) || !(excessMax > 0)) return flows;
   const shift = shiftOf(state);
   flows.push({
     name: "light pairs",
@@ -344,9 +345,9 @@ export function noteOf(
 const ALONG = 0.35;
 const LEFT_BY = 0.06;
 
-function inMosfet({ settings, values, pinchedOff }: MosfetState): Flow[] {
-  const [channel, substrate]: Kind[] =
-    settings.type === "nfet" ? ["electron", "hole"] : ["hole", "electron"];
+function inMosfet(state: MosfetState): Flow[] {
+  const { settings, values, pinchedOff } = state;
+  const [channel, substrate] = kindsOf(state);
   const { Ich, IBD } = values;
   const end = 1 - WELL - (1 - 2 * WELL) * (pinchedOff / settings.L);
   const ofDiode = (isFlowing: boolean) =>

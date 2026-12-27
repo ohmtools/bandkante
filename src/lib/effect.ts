@@ -1,3 +1,4 @@
+import { carriesByHoles } from "~/lib/crystal/solve";
 import type { State, StateOf } from "~/lib/device";
 import { isFlattened } from "~/lib/junction/cases";
 import type { Run } from "~/lib/time";
@@ -17,7 +18,8 @@ export function effectIn(state: State): string {
   // Only electrons in GaAs get slower again in a strong field.
   if (state.simulation === "crystal" && state.case === "saturation") {
     const { n = 0, p = 0, mun = 0, mup = 0 } = state.values;
-    const hasTop = state.settings.material === "GaAs" && p * mup <= n * mun;
+    const hasTop =
+      state.settings.material === "GaAs" && !carriesByHoles({ n, p, mun, mup });
     return hasTop ? "saturationGaAs" : "saturation";
   }
   if (state.simulation === "junction") {

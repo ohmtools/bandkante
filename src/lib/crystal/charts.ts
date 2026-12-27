@@ -2,13 +2,14 @@ import type { Axis, Curve } from "~/lib/chart";
 import type { Constants } from "~/lib/constants";
 import type { Device } from "~/lib/device";
 import type { Language } from "~/lib/language";
+import { isLit } from "~/lib/light";
 import { trimmed, withUnit, written } from "~/lib/numbers";
 import { materialAt, mobility, velocity } from "~/lib/physics";
 import type { Material } from "~/lib/settings";
 import { say } from "~/lib/texts";
 
 import { type Equilibrium, equilibriumOf } from "./equilibrium";
-import { conductivityInTheDark, isLit } from "./solve";
+import { conductivityInTheDark } from "./solve";
 import type { CrystalState } from "./state";
 
 const evenly = (from: number, to: number, steps: number) =>

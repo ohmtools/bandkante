@@ -4,3 +4,7 @@ export interface LitPart {
   to: number;
   isStrongEnough: boolean;
 }
+
+/** Light that creates pairs */
+export const isLit = ({ light }: { light: LitPart | null }) =>
+  !!light?.isStrongEnough;

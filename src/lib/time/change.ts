@@ -2,6 +2,7 @@ import type { Constants } from "~/lib/constants";
 import type { Device, Process, State, StateOf } from "~/lib/device";
 import { DEVICES, solved } from "~/lib/devices";
 import type { Line } from "~/lib/chart";
+import { isLit } from "~/lib/light";
 import { isSameValue, type Settings } from "~/lib/parameters";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
@@ -56,8 +57,7 @@ const MAKING: Readonly<Record<Simulation, readonly string[]>> = {
 /** Nobody changes these within a lifetime. */
 const NEVER_SO_FAST: readonly string[] = ["T", "tau0", "WB"];
 
-const isPairing = (state: State) =>
-  "light" in state && !!state.light?.isStrongEnough;
+const isPairing = (state: State) => "light" in state && isLit(state);
 
 /** The steady state of the moment, or what the device knows better */
 function processOf<S extends Simulation>(

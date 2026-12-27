@@ -1,8 +1,9 @@
 import type { Limit, Mark } from "~/lib/device";
+import { isLit } from "~/lib/light";
 import { remembered } from "~/lib/remembered";
 
 import { caseInEquilibrium, equilibriumOf } from "./equilibrium";
-import { conductivityInTheDark, isLit, isVoltage } from "./solve";
+import { carriesByHoles, conductivityInTheDark, isVoltage } from "./solve";
 import type { CrystalState } from "./state";
 
 export type CrystalHint =
@@ -31,7 +32,7 @@ export function hints(state: CrystalState): readonly CrystalHint[] {
   const lit = isLit(state);
   const behindLight = length * Math.max(lamp, 1 - lamp);
   const isPtc = conductivityInTheDark(warmer) < conductivityInTheDark(colder);
-  const carrier = here.p * here.mup > here.n * here.mun ? "mup" : "mun";
+  const carrier = carriesByHoles(here) ? "mup" : "mun";
 
   const all: [CrystalHint, boolean][] = [
     ["electronHole", isVoltage(U)],

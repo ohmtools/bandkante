@@ -1,6 +1,6 @@
+import { isLit } from "~/lib/light";
 import type { Quantity } from "~/lib/quantities";
 
-import { isLit } from "./solve";
 import type { CrystalState } from "./state";
 
 /** Closer together the two Fermi levels are one line, eV. */

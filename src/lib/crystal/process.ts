@@ -2,11 +2,12 @@ import type { Line } from "~/lib/chart";
 import { clamp } from "~/lib/clamp";
 import type { Glide, Process } from "~/lib/device";
 import { diffusionAt, evenPlaces, marching, stepAfter } from "~/lib/diffusion";
+import { isLit } from "~/lib/light";
 import { fadeAt, LASTS } from "~/lib/time/glide";
 
 import { type Equilibrium, equilibriumOf, lnSum } from "./equilibrium";
 import { ambipolar } from "./excess";
-import { fieldIn, isLit, isVoltage, solve, stateWith } from "./solve";
+import { fieldIn, isVoltage, solve, stateWith } from "./solve";
 import type { CrystalState } from "./state";
 
 /** The lens draws as many: a coarser grid shows steps where the light ends. */
