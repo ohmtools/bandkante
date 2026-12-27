@@ -86,8 +86,8 @@ export function Track(
           class={[
             "pointer-events-none absolute rounded-full bg-muted ring-1 ring-border/70 forced-colors:border",
             props.isVertical
-              ? "inset-x-[11px] inset-y-2"
-              : "inset-x-2 inset-y-[11px]",
+              ? "inset-y-[8px] left-1/2 w-[6px] -translate-x-1/2"
+              : "inset-x-[8px] top-1/2 h-[6px] -translate-y-1/2",
           ]}
         >
           <div
@@ -99,7 +99,7 @@ export function Track(
           />
           <div
             class={[
-              "absolute size-4 rounded-full border border-foreground bg-white shadow-sm ring-ring/50 group-focus-visible:ring-3",
+              "absolute size-[16px] rounded-full border border-foreground bg-white shadow-sm ring-ring/50 group-focus-visible:ring-3",
               props.isVertical
                 ? "left-1/2 -translate-x-1/2 translate-y-1/2"
                 : "top-1/2 -translate-1/2",
@@ -112,7 +112,7 @@ export function Track(
       <div
         class={[
           "pointer-events-none absolute",
-          props.isVertical ? "inset-y-2 left-0" : "inset-x-2 top-0",
+          props.isVertical ? "inset-y-[8px] left-0" : "inset-x-[8px] top-0",
         ]}
       >
         <For each={props.marks ?? []} keyed={(mark) => mark.name}>

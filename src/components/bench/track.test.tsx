@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
@@ -12,6 +12,9 @@ import { Handles } from "./handles";
 import { ParameterTrack } from "./parameter";
 import { SimulationContext } from "./simulation";
 import { Source } from "./sources";
+
+// A toast at a limit has no host here, and says so on the console a test later.
+vi.mock(import("~/state/tell"));
 
 beforeEach(() => page.viewport(1440, 900));
 
@@ -263,4 +266,21 @@ test("the plus stands where the voltage is positive, for U_CE and U_DS on the ri
   expect(signs()).toBe("−+" + "+−");
   now(() => app.change({ UBE: 0, UCE: 0 }));
   expect(signs()).toBe("+−" + "−+");
+});
+
+test("the thumb stays under the pointer with a larger font of the browser: pressing its centre changes nothing", async () => {
+  document.documentElement.style.fontSize = "24px";
+  try {
+    await renderTrack("#sim=junction&U=-10", "U");
+    const track = slider("Spannung").element();
+    const before = track.getAttribute("aria-valuetext");
+    const thumb = track.firstElementChild!.lastElementChild!;
+    const { left, width } = thumb.getBoundingClientRect();
+    const pointer = pointerOn(track);
+    pointer.press(left + width / 2 - track.getBoundingClientRect().left);
+    pointer.letGo();
+    expect(track.getAttribute("aria-valuetext")).toBe(before);
+  } finally {
+    document.documentElement.style.fontSize = "";
+  }
 });

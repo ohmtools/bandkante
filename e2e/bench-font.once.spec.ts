@@ -137,3 +137,16 @@ test("390 × 844 with a font of 24px: the popover of a formula does not scroll s
   const { x, width } = await boxOf(pages);
   expect(x + width).toBeLessThanOrEqual(390);
 });
+
+test("the rail of a slider stays thinner than its thumb with a font of 24px", async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openAnew(app, "#sim=junction");
+  const rail = app.slider("Spannung").locator("> *");
+  const thumb = rail.locator("> *").last();
+  expect((await boxOf(rail)).height).toBeLessThanOrEqual(
+    (await boxOf(thumb)).height / 2,
+  );
+});
