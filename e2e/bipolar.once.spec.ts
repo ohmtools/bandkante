@@ -21,8 +21,8 @@ test("the bipolar transistor starts as an npn in forward active mode", async ({
   await app.open();
   await app.simulation("Bipolartransistor");
   await app.effect(BIPOLAR.active[1]);
-  await expect(app.computed("Emitterstromdichte")).toHaveText("6,45 A/cm²");
-  await expect(app.computed("Basisstromdichte")).toHaveText("0,0583 A/cm²");
+  await expect(app.computed("Emitterstromdichte")).toHaveText("6,47 A/cm²");
+  await expect(app.computed("Basisstromdichte")).toHaveText("0,0117 A/cm²");
   await expect(app.computed("Kollektorstromdichte")).toHaveText("6,46 A/cm²");
   await expect(app.value("Basis–Emitter")).toHaveText("650 mV");
   await expect(app.value("Kollektor–Emitter")).toHaveText("5,00 V");
@@ -50,9 +50,9 @@ test("the pnp shows voltages and currents with the other sign, its link those of
   });
   await expect(app.value("Basis–Emitter")).toHaveText("−650 mV");
   await expect(app.value("Kollektor–Emitter")).toHaveText("−5,00 V");
-  await expect(app.computed("Emitterstromdichte")).toHaveText("−3,18 A/cm²");
-  await expect(app.computed("Basisstromdichte")).toHaveText("−0,0721 A/cm²");
-  await expect(app.computed("Kollektorstromdichte")).toHaveText("−3,11 A/cm²");
+  await expect(app.computed("Emitterstromdichte")).toHaveText("−3,09 A/cm²");
+  await expect(app.computed("Basisstromdichte")).toHaveText("−0,0146 A/cm²");
+  await expect(app.computed("Kollektorstromdichte")).toHaveText("−3,08 A/cm²");
   await expect(page).toHaveURL(/type=pnp.*UBE=0\.65&UCE=5/);
   await app.type("Basis–Emitter", "-0,6");
   await expect(page).toHaveURL(/UBE=0\.6&/);
@@ -102,7 +102,7 @@ test("without a current gain the values say so: B, γ and α_T are dashes", asyn
     [{ UCE: -0.05 }, ["–", "–", "–"]],
     [{ UBE: 0, UCE: -0.65 }, ["–", "–", "–"]],
     // the avalanche turns the base current round, and is no part of them
-    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["72,4", "0,987", "0,999"]],
+    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["75,7", "0,987", "0,999"]],
   ] as const) {
     await openAnew(app, bipolar(given));
     const panel = await measurement(app);
@@ -239,10 +239,7 @@ test("where there is no gain the charts of B and β say why", async ({
 }) => {
   for (const [given, note] of [
     [{ UCE: 0 }, "Hier gibt es keine Stromverstärkung."],
-    [
-      { NB: 5e17, NC: 5e17, UCE: 6.3 },
-      "Keine Stromverstärkung: Die Lawine kehrt IB um.",
-    ],
+    [{ UBE: 0 }, "Hier gibt es keine Stromverstärkung."],
   ] as const) {
     await openAnew(app, bipolar(given));
     await measurement(app);

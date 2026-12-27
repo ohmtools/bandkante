@@ -363,8 +363,8 @@ test("what a limit forbids in a link comes with the voltages it allows", async (
   app,
 }) => {
   await app.open(at("mosfet", "dox=2e-7", "UGS=3"));
-  await expect(app.value("Drain–Source")).toHaveText("679 mV");
-  await expect(app.slider("Gate")).toHaveAttribute("aria-valuetext", "2,47 V");
+  await expect(app.value("Drain–Source")).toHaveText("640 mV");
+  await expect(app.slider("Gate")).toHaveAttribute("aria-valuetext", "2,40 V");
   await expect(limit(app)).toHaveCount(0);
 });
 

@@ -49,7 +49,7 @@ for (const [given, found, hints] of SHOWN)
     expect(await numbersOnCard(panel)).toBeLessThanOrEqual(numbered + 2);
   });
 
-test("the formula behind j_C uses B only where there is a gain", async ({
+test("the formula behind j_C uses B only where the collector sends nothing back", async ({
   app,
   page,
 }) => {
@@ -58,7 +58,8 @@ test("the formula behind j_C uses B only where there is a gain", async ({
   });
   for (const [UCE, gain] of [
     [5, true],
-    [0.1, true],
+    [0.4, true],
+    [0.1, false],
     [0.02, false],
     [-1, false],
   ] as const) {
