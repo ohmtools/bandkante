@@ -36,6 +36,6 @@
     {"name":"mosfet: accumulation","given":{"sim":"mosfet","UGS":-1},"expected":{"standing":{"source":7,"drain":7,"substrate":9,"accumulation layer":6},"passing":{}},"tolerance":0.01},
     {"name":"mosfet: channel backwards","given":{"sim":"mosfet","UGS":1.5,"UDS":-0.2},"expected":{"standing":{"source":7,"drain":7,"substrate":9},"passing":{"channel":{"count":15.022,"rate":0.3}}},"tolerance":0.01},
     {"name":"mosfet: drain diode forward","given":{"sim":"mosfet","UGS":0,"UDS":-0.7},"expected":{"standing":{"source":7,"drain":7,"substrate":9},"passing":{"channel":{"count":14.052,"rate":0.3},"drain diode forward":{"count":8.9367,"rate":0.3}}},"tolerance":0.01},
-    {"name":"mosfet: pFET","given":{"sim":"mosfet","type":"pfet","UGS":1.5},"expected":{"standing":{"source":7,"drain":7,"substrate":9},"passing":{"channel":{"count":14.921,"rate":0.3}}},"tolerance":0.01}
+    {"name":"mosfet: pFET","corrected":"the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third","given":{"sim":"mosfet","type":"pfet","UGS":1.5},"expected":{"standing":{"source":7,"drain":7,"substrate":9},"passing":{"channel":{"count":15.26131,"rate":0.3}}},"tolerance":0.01}
   ]
 }
