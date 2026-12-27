@@ -103,10 +103,6 @@ const args = gitCommitArgs();
 const isAmend = args.includes("--amend");
 // Git looks only after the hook whether there is anything to commit.
 const merged = tryGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"]);
-// Compared with HEAD, every amend would raise the version again.
-const parents = isAmend
-  ? git(["rev-parse", "HEAD^@"]).split("\n").filter(Boolean)
-  : ["HEAD", merged].filter(Boolean);
 const isRefused =
   !isAmend &&
   !args.includes("--allow-empty") &&
@@ -114,15 +110,17 @@ const isRefused =
   tryGit(["diff", "--cached", "--quiet", "HEAD"]) !== null;
 if (isRefused) process.exit(0);
 
-const given = parents.map((parent) =>
-  versionOf(tryGit(["show", `${parent}:${FILE}`])),
-);
-const [old] = given;
-const isFirstCommit = !old;
+// Compared with HEAD, every amend would raise the version again.
+const base = isAmend ? "HEAD~1" : "HEAD";
+const before = tryGit(["show", `${base}:${FILE}`]);
+const isFirstCommit = before === null;
 if (isFirstCommit) process.exit(0);
 
+const old = versionOf(before);
 const staged = versionOf(git(["show", `:${FILE}`]));
 let target = staged;
+const given = [old];
+if (merged) given.push(versionOf(tryGit(["show", `${merged}:${FILE}`])));
 if (given.includes(staged)) {
   const parts = patchOf(staged);
   if (!parts) {
@@ -131,7 +129,7 @@ if (given.includes(staged)) {
     );
     process.exit(0);
   }
-  const last = highest(parents);
+  const last = highest(merged ? [base, merged] : [base]);
   const [major, minor, patch] = isLater(last, parts) ? last : parts;
   target = `${major}.${minor}.${patch + 1}`;
 }
