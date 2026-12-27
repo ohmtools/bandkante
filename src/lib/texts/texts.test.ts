@@ -185,7 +185,7 @@ describe("the effects", () => {
       expect(text.de).not.toContain("B ist groß");
       expect(text.en).not.toContain("B is large");
     }
-    const long = shownAt("bipolar", { tau0: 1e-7, WB: 13e-4 });
+    const long = shownAt("bipolar", { tau0: 1e-7, WB: 15e-4 });
     expect(long.hints).toContain("longBase");
     expect(1 / Math.cosh(long.values.wB / long.values.Ln)).toBeGreaterThan(0.6);
     for (const text of [bipolar.longBase.text, bipolar.longBase.mirrored!]) {

@@ -1,11 +1,5 @@
 import type { Constants } from "~/lib/constants";
-import {
-  lifetime,
-  type MaterialAt,
-  materialAt,
-  mobility,
-  root,
-} from "~/lib/physics";
+import { type MaterialAt, materialAt, mobility, root } from "~/lib/physics";
 import { remembered } from "~/lib/remembered";
 import type { SettingsOf } from "~/lib/settings";
 
@@ -146,7 +140,7 @@ function compute({
     levels: { donor: donors.depth, acceptor: acceptors.depth },
     mun: mobility(electrons, N),
     mup: mobility(holes, N),
-    tau: lifetime(tau0, N, constants),
+    tau: tau0,
   };
 }
 

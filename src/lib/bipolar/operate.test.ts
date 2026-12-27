@@ -45,7 +45,7 @@ it.each(casesOf<Record<string, unknown>>("bipolar"))(
         wDiff: point.wDiffusion,
         punch: point.isPunched,
         DB: base.D,
-        tauB: base.tau,
+        tauB: transistor.tau,
         LB: base.L,
         nB0: base.minority,
         pE0: transistor.pE0,

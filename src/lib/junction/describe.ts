@@ -29,13 +29,16 @@ function colourOf(length: number): JunctionState["colour"] {
 
 /** What the injected minorities do for a small signal: dp′/dU in all, and the time that it takes */
 function diffusionOf({ junction, point }: Operation) {
-  const { material, p, n } = junction;
+  const { material, p, n, settings } = junction;
   const product = Math.exp(2 * material.lnNi + exponentAt(material, point.Uj));
   const parts = [p && point.p && { ...p, ...point.p }, { ...n, ...point.n }]
     .filter((part) => part !== null)
-    .map(({ D, L, N, tau, LEff, diffusing }) => ({
+    .map(({ D, L, N, LEff, diffusing }) => ({
       weight: (D / LEff) * atEdge(material, N, point.Uj).steepness,
-      tau: tau * Math.tanh(diffusing / L) * Math.tanh(diffusing / (2 * L)),
+      tau:
+        settings.tau0 *
+        Math.tanh(diffusing / L) *
+        Math.tanh(diffusing / (2 * L)),
     }));
   const charge = parts.reduce((sum, { weight, tau }) => sum + weight * tau, 0);
   return {
@@ -98,7 +101,7 @@ export function describe(
   isStoring = false,
 ): JunctionState {
   const { junction, point, R } = operation;
-  const { settings, constants, weaker, lit } = junction;
+  const { settings, constants, lit } = junction;
   const { U, metal } = settings;
   const { CD, tau } = diffusionOf(operation);
   const values = valuesOf(operation, CD);
@@ -109,7 +112,7 @@ export function describe(
     settings,
     constants,
     case: caseOf(operation),
-    tau: metal ? 0 : weaker.tau,
+    tau: metal ? 0 : settings.tau0,
     values,
     jn: point.p?.j ?? 0,
     jTh: point.jTh,

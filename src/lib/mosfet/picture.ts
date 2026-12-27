@@ -44,10 +44,14 @@ export function pictureOf(
   /** From W_F in the substrate to its valence band, and to its conduction band */
   const toWV = UT * Math.log(NVT / NA);
   const toWL = Wg - toWV;
-  const zone =
-    psiCut > 0
-      ? Math.sqrt((2 * eps * Math.min(psiCut, Math.max(phi, UT))) / (q * NA))
-      : 0;
+  /** From the threshold on it stays as deep as it is (supplement p. 74). */
+  const zoneAt = (psi: number, UCB: number) => {
+    const deepest = Math.max(2 * phib + UCB, UT);
+    return Math.sqrt(
+      (2 * eps * Math.min(Math.max(0, psi), deepest)) / (q * NA),
+    );
+  };
+  const zone = zoneAt(psiCut, UCB);
   const LD = debyeLength(fet, NA);
   const psiBelow = (y: number) => {
     if (psiCut <= 0) return psiCut * Math.exp(-y / LD);
@@ -63,10 +67,12 @@ export function pictureOf(
     },
     along(place) {
       const U = Float64Array.from(place, voltageAt);
+      const psi = U.map((value) => psiAt(value - UBS));
       return {
         U,
         QK: U.map((value) => channel.chargeAt(value - Math.min(UDS, 0))),
-        psi: U.map((value) => psiAt(value - UBS)),
+        psi,
+        zone: psi.map((value, i) => zoneAt(value, U[i] - UBS)),
       };
     },
     bandsAlong(place) {
@@ -112,8 +118,8 @@ export const asPfet = (picture: Picture): Picture => {
   return {
     surface: { ...surface, psi: -surface.psi, n: surface.p, p: surface.n },
     along(place) {
-      const { U, QK, psi } = along(place);
-      return { U: negated(U), QK, psi: negated(psi) };
+      const { U, psi, ...rest } = along(place);
+      return { ...rest, U: negated(U), psi: negated(psi) };
     },
     bandsAlong: (place) => turnedBands(bandsAlong(place)),
     across: {

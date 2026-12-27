@@ -1688,20 +1688,6 @@
       "de": "Exponent der Sättigung, Löcher",
       "en": "Saturation exponent, holes"
     },
-    "Ntau": {
-      "group": "transport",
-      "kind": "model",
-      "tex": "N_\\tau",
-      "unit": "cm⁻³",
-      "scale": 1,
-      "value": 5e17,
-      "min": 500000000000000.0,
-      "max": 5e20,
-      "trust": [5e16, 5e18],
-      "source": "model",
-      "de": "Bezugsdotierung der Lebensdauer",
-      "en": "Reference doping of the lifetime"
-    },
     "UBR0": {
       "group": "breakdown",
       "kind": "model",

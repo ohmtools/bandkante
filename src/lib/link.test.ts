@@ -45,6 +45,14 @@ describe("reading", () => {
     );
   });
 
+  it("opens a link with the reference doping of the lifetime, which is no constant any more", () =>
+    expect(
+      readLink("#sim=bipolar&NB=2e17&c.Ntau=1e16&c.dWB=0.1"),
+    ).toMatchObject({
+      settings: { NB: 2e17 },
+      changed: { dWB: 0.1 },
+    }));
+
   it("throws at no text, cut off anywhere", () => {
     // A fixed row of numbers that look random
     let last = 1;

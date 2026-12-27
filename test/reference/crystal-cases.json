@@ -217,13 +217,13 @@
       }
     },
     {
-      "name": "strong injection by N_D, below",
-      "given": { "light": 0.5, "ND": 1.0613e17 },
+      "name": "strong injection by N_D, below", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
+      "given": { "light": 0.5, "ND": 1.2012e17 },
       "expected": { "case": "strongInjection", "hints": ["lifetime", "ptc"] }
     },
     {
-      "name": "strong injection by N_D, above",
-      "given": { "light": 0.5, "ND": 1.1269e17 },
+      "name": "strong injection by N_D, above", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
+      "given": { "light": 0.5, "ND": 1.2755e17 },
       "expected": { "case": "weakInjection", "hints": ["lifetime", "ptc"] }
     },
     {

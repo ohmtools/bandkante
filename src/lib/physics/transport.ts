@@ -1,5 +1,3 @@
-import type { Constants } from "~/lib/constants";
-
 /** What decides how one kind of carriers moves at one temperature */
 export interface Carrier {
   muMax: number;
@@ -43,9 +41,5 @@ export function velocity(
 
 /** cm/s: with µ·E well below it, the velocity grows straight with the field. */
 export const knee = ({ vsat, top }: Carrier) => top?.straight ?? vsat;
-
-/** N: all impurities */
-export const lifetime = (tau0: number, N: number, { Ntau }: Constants) =>
-  tau0 / (1 + N / Ntau);
 
 export const diffusionLength = (D: number, tau: number) => Math.sqrt(D * tau);

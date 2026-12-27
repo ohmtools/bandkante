@@ -11,7 +11,7 @@
   "cases": [
     {
       "name": "initial state",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {},
       "expected": {
         "edges": [0.00009993946, 0.0001060536, 0.000195592, 0.0003469345],
@@ -37,8 +37,8 @@
           3e15, 3e15, 3e15, 3e15, 3e15, 3e15
         ],
         "p": [
-          22.49966, 9.239037e10, 3.003667e11, 5.086544e11, 7.174693e11,
-          9.270279e11, 1.137548e12, 1.349246e12, 1.562344e12, 1.77706e12,
+          22.49966, 93589400000, 304170490000, 514767470000, 725391250000,
+          936052770000, 1146763000000, 1357533000000, 1568373600000, 1779295800000,
           2.210493e13, 9.618764e14, 1.374734e16, 6.453388e16, 1.001854e17,
           1.001714e17, 1.001574e17, 1.001433e17, 1.001293e17, 1.001153e17,
           1.001013e17, 1.000872e17, 1.000732e17, 1.000592e17, 1.000452e17,
@@ -116,7 +116,7 @@
     },
     {
       "name": "pnp",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak; a pnp's holes are counted from N_V and its electrons from N_L (p. 41, 54); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak; a pnp's holes are counted from N_V and its electrons from N_L (p. 41, 54); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "type": "pnp" },
       "expected": {
         "edges": [0.00009993946, 0.0001060536, 0.000195592, 0.0003469345],
@@ -133,8 +133,8 @@
           0.0012
         ],
         "n": [
-          22.49966, 9.265168e10, 3.011957e11, 5.099869e11, 7.191966e11,
-          9.289963e11, 1.139558e12, 1.351055e12, 1.563661e12, 1.777549e12,
+          22.49966, 93607973000, 304229410000, 514862140000, 725513880000,
+          936192430000, 1146905600000, 1357661100000, 1568466700000, 1779330300000,
           2.210493e13, 9.618764e14, 1.374734e16, 6.453388e16, 1.001854e17,
           1.001714e17, 1.001573e17, 1.001433e17, 1.001293e17, 1.001153e17,
           1.001013e17, 1.000872e17, 1.000732e17, 1.000592e17, 1.000452e17,
@@ -323,7 +323,7 @@
     },
     {
       "name": "saturation",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UCE": 0.1 },
       "expected": {
         "edges": [0.00009993946, 0.0001060536, 0.0001991889, 0.0002270352],
@@ -350,8 +350,8 @@
           3.043317e15, 3.032155e15, 3.021014e15, 3.009886e15, 3e15
         ],
         "p": [
-          22.49966, 9.239037e10, 3.003667e11, 5.086544e11, 7.174693e11,
-          9.270279e11, 1.137548e12, 1.349246e12, 1.562344e12, 1.77706e12,
+          22.49966, 93589400000, 304170490000, 514767470000, 725391250000,
+          936052770000, 1146763000000, 1357533000000, 1568373600000, 1779295800000,
           2.210493e13, 9.618764e14, 1.374734e16, 6.453388e16, 1.001854e17,
           1.001717e17, 1.00158e17, 1.001442e17, 1.001305e17, 1.001168e17,
           1.001031e17, 1.000893e17, 1.000756e17, 1.000619e17, 1.000481e17,
@@ -676,8 +676,8 @@
           15564780000000000, 12326670000000000, 9094900000000000, 5867292000000000, 3e15
         ],
         "p": [
-          22.49966, 13343740000, 43382070000, 73467820000, 103633900000,
-          133913200000, 1.644148e11, 1.950125e11, 2.258123e11, 2.568462e11,
+          22.49966, 13526880000, 43963071000, 74401563000, 104843930000,
+          135291750000, 165746610000, 196210100000, 226683800000, 257169290000,
           4.953283e12, 4.210528e14, 9.647972e15, 5.959249e16, 1.001357e17,
           1.011135e17, 1.020912e17, 1.03069e17, 1.040468e17, 1.050246e17,
           1.060024e17, 1.069802e17, 1.079581e17, 108994100000000000, 109978400000000000,
@@ -758,11 +758,11 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "deep saturation",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak; E at the collector contact is the slope of W_L there, not a one-sided difference.; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak; E at the collector contact is the slope of W_L there, not a one-sided difference.; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UBE": 0.86, "UCE": 0 },
       "expected": {
         "edges": [0.00009996951, 0.0001030491, 0.0001999381, 0.0002020632],
@@ -790,8 +790,8 @@
           6.3817427e+16, 4.2743662e+16, 2.1697056e+16, 3e15
         ],
         "p": [
-          22.49966, 311277910000000, 1012002000000000, 1713832000000000, 2417537100000000,
-          3123886600000000, 3833652800000000, 4.552079e15, 5.271033e15, 5.995454e15,
+          22.49966, 315752410000000, 1026212600000000, 1736725200000000, 2447328900000000,
+          3158060100000000, 3868955800000000, 4580052900000000, 5291388600000000, 6002999900000000,
           1.5701065e+16, 6.3099334e+16, 1.6821397e+17, 2.9746848e+17, 3.4971093e+17,
           3.4860345e+17, 3.4749679e+17, 3.4639096e+17, 3.4528591e+17, 3.4418168e+17,
           3.4307824e+17, 3.4197561e+17, 3.4087377e+17, 3.3977271e+17, 3.3867244e+17,
@@ -878,7 +878,7 @@
     },
     {
       "name": "deep saturation, pnp",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak; a pnp's holes are counted from N_V and its electrons from N_L (p. 41, 54); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak; a pnp's holes are counted from N_V and its electrons from N_L (p. 41, 54); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "type": "pnp", "UBE": 0.86, "UCE": 0.1 },
       "expected": {
         "edges": [0.00009996951, 0.0001030491, 0.0001999381, 0.0002020632],
@@ -895,8 +895,8 @@
           0.0012
         ],
         "n": [
-          22.49966, 3.125869e14, 1.01617e15, 1.720587e15, 2.426417e15,
-          3.134239e15, 3.844634e15, 4.558186e15, 5.275479e15, 5.997104e15,
+          22.49966, 315815110000000, 1026411500000000, 1737044800000000, 2447743000000000,
+          3158531600000000, 3869437000000000, 4580485400000000, 5291703100000000, 6003116400000000,
           1.5701065e+16, 6.3099334e+16, 1.6821397e+17, 2.9746848e+17, 3.4786078e+17,
           3.3010217e+17, 3.1234515e+17, 2.9458983e+17, 2.768356e+17, 2.590826e+17,
           2.4133069e+17, 2.2358e+17, 2.0582991e+17, 1.8808056e+17, 1.7033181e+17,
@@ -988,7 +988,7 @@
     },
     {
       "name": "long base",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "WB": 0.002, "tau0": 1e-8 },
       "expected": {
         "edges": [0.00009993946, 0.0001060536, 0.002095592, 0.002246934],
@@ -1006,22 +1006,22 @@
         ],
         "n": [
           1e19, 1e19, 1e19, 1e19, 1e19, 1e19, 1e19, 1e19, 1e19, 1e19,
-          8.473529e17, 1.9493917e+16, 1364575800000000, 290766130000000, 179724010000000,
-          123900480000000, 85410549000000, 58869500000000, 40564268000000, 27933938000000,
-          19211566000000, 13176833000000, 8985569300000, 6051374000000, 3963745600000,
-          2430656200000, 1237605000000, 217702000000, 3.690552e-50, 7.855757e-26,
+          8.473529e17, 1.9493917e+16, 1364575800000000, 290766130000000, 180371330000000,
+          128433640000000, 91440433000000, 65087194000000, 46307483000000, 32916076000000,
+          23354790000000, 16511004000000, 11588475000000, 8014369000000, 5372790800000,
+          3356405300000, 1730557400000, 306087340000, 3.690552e-50, 7.855757e-26,
           3.437139e-7, 3091140, 5.714165e13, 3e15, 3e15, 3e15, 3e15, 3e15, 3e15,
           3e15, 3e15, 3e15, 3e15, 3e15, 3e15
         ],
         "p": [
-          22.49966, 29323500000, 98609907000, 178773120000, 278655210000,
-          409273280000, 585034670000, 825326050000, 1156651800000, 1615557700000,
+          22.49966, 87544443000, 284985800000, 483911160000, 685356310000,
+          890370170000, 1100020300000, 1315398400000, 1537625800000, 1767859900000,
           2.210493e13, 9.618764e14, 1.374734e16, 6.453388e16, 1.001793e17,
           1.001234e17, 1.000849e17, 1.000584e17, 1.000402e17, 1.000276e17,
           1.000189e17, 1.00013e17, 1.000088e17, 1.000059e17, 1.000039e17,
           1.000024e17, 1.000012e17, 1.000002e17, 0.0005041475, 2.368432e-28,
-          5.413172e-47, 6.019082e-60, 3.256088e-67, 3677.0398, 18178.351, 29845.356,
-          39259.917, 46891.894, 53121.847, 58203.28, 62516.95, 66211.73, 69470.83,
+          5.413172e-47, 6.019082e-60, 3.256088e-67, 3667.1142, 18135.368, 29784.159,
+          39190.959, 46822.433, 53056.834, 58203.28, 62516.95, 66211.73, 69470.83,
           72455.82, 74998.87
         ],
         "WL": [
@@ -1039,13 +1039,13 @@
           1.095094e-9, 1.554519e-9, 2.176463e-9, 3.025951e-9, 4.191792e-9,
           -0.00001094248, -0.00002767726, -0.00003947391, -0.00004633242,
           -0.001122231, -0.01078828, -0.02045596, -0.03012707, -0.03980544,
-          -0.04949917, -0.05922542, -0.06902073, -0.07896363, -0.08922613,
-          -0.100201, -0.1128729, -0.1303419, -0.1752733, -5, -5, -5, -5, -5, -5,
+          -0.04949917, -0.053818234, -0.062782357, -0.071933659, -0.081466482,
+          -0.091803589, -0.1039654, -0.12108912, -0.16586975, -5, -5, -5, -5, -5, -5,
           -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5
         ],
         "WFp": [
-          -2.220446e-16, -0.5438547, -0.5751598, -0.5904495, -0.6017957,
-          -0.611575, -0.6206309, -0.6293303, -0.6378485, -0.6462731, -0.6500109,
+          -2.220446e-16, -0.57081673, -0.60132726, -0.61501383, -0.62401059,
+          -0.63077549, -0.63624138, -0.64086363, -0.64489881, -0.6462731, -0.6500109,
           -0.6500277, -0.6500395, -0.6500463, -0.6500463, -0.6500319,
           -0.6500219, -0.6500151, -0.6500104, -0.6500071, -0.6500049,
           -0.6500034, -0.6500023, -0.6500015, -0.650001, -0.6500006, -0.6500003,
@@ -1093,7 +1093,7 @@
     },
     {
       "name": "punched through",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "NB": 1e16, "WB": 0.00005, "UCE": 9 },
       "expected": {
         "edges": [0.00009998293, 0.0001170747, 0.0001170747, 0.0003243447],
@@ -1113,8 +1113,8 @@
           3e15, 3e15, 3e15, 3e15, 3e15, 3e15, 3e15, 3e15, 3e15, 3e15, 3e15
         ],
         "p": [
-          22.49966, 9.238928e10, 3.003632e11, 5.086488e11, 7.174621e11,
-          9.270197e11, 1.137539e12, 1.349239e12, 1.562338e12, 1.777058e12,
+          22.49966, 93589343000, 304170460000, 514767150000, 725390850000,
+          936052340000, 1146762600000, 1357532600000, 1568373300000, 1779295700000,
           14474478000000, 292587670000000, 2435894800000000, 8351463100000000, 6.032746e15,
           8.769947e-31, 7.374376e-73, 2.880208e-104, 5.225078e-125,
           4.402831e-135, 3815.793, 10658.98, 17472.4, 24259.21, 31022.54,
@@ -1181,7 +1181,7 @@
     },
     {
       "name": "the zone fills the collector",
-      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "n and p in the base-emitter zone hold n*p = n_i^2*e^(U_j/U_T); before they were Boltzmann from both sides and too large where the injection is not weak.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "NC": 1e14, "WC": 0.00001, "UCE": 10 },
       "expected": {
         "edges": [0.00009993946, 0.0001060536, 0.000172332, 0.0002099],
@@ -1207,8 +1207,8 @@
           1e14, 1e14, 1e14, 1e14, 1e14, 1e14, 1e14, 1e14
         ],
         "p": [
-          22.49966, 9.239037e10, 3.003667e11, 5.086544e11, 7.174693e11,
-          9.270279e11, 1.137548e12, 1.349246e12, 1.562344e12, 1.77706e12,
+          22.49966, 93589400000, 304170490000, 514767470000, 725391250000,
+          936052770000, 1146763000000, 1357533000000, 1568373600000, 1779295800000,
           2.210493e13, 9.618764e14, 1.374734e16, 6.453388e16, 1.001854e17,
           1.001714e17, 1.001574e17, 1.001433e17, 1.001293e17, 1.001153e17,
           1.001013e17, 1.000872e17, 1.000732e17, 1.000592e17, 1.000452e17,

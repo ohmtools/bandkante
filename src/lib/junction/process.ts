@@ -94,7 +94,8 @@ function minoritiesIn(
   { places, step, settle }: Grid,
 ) {
   const { lit, settings } = junction;
-  const { D, tau, L, minority } = junction[side]!;
+  const { D, L, minority } = junction[side]!;
+  const tau = junction.settings.tau0;
   const { width, LEff } = point[side]!;
   const { from, to } = edgesOf(junction, point);
   const equation: Diffusion = {

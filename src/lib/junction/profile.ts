@@ -73,7 +73,7 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
     lit?.isStrongEnough && shareLight(lit, from, to, settings.Wp + settings.Wn);
 
   const along = (region: Doped, part: Neutral, side: "p" | "n") => {
-    const { L, tau, lnMinority } = region;
+    const { L, lnMinority } = region;
     const { width } = part;
     // Over m₀ and as logarithms nothing is lost, however deep in reverse.
     const lnRise = lnAtZone(region, material, point.Uj) - lnMinority;
@@ -86,7 +86,7 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
           : Math.log(1 - share + share * Math.exp(lnRise));
       const dark = lnMinority + Math.max(Math.min(0, lnRise), lnTimes);
       const byLight = stretches
-        ? lit.g * excessByLight(stretches[side], delta, width, L, tau)
+        ? lit.g * excessByLight(stretches[side], delta, width, L, settings.tau0)
         : 0;
       return byLight > 0 ? Math.log(Math.exp(dark) + byLight) : dark;
     };

@@ -261,11 +261,11 @@
       "tolerance": 0
     },
     {
-      "name": "rare neighbours: avalanche and thermal",
+      "name": "rare neighbours: avalanche and thermal", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "sim": "junction",
       "axes": ["T", "ND"],
       "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
-      "expected": { "column": 26, "neighbours": ["avalanche", "thermal"] },
+      "expected": { "column": 28, "neighbours": ["avalanche", "thermal"] },
       "tolerance": 0
     },
     {
@@ -273,9 +273,9 @@
       "sim": "junction",
       "axes": ["T", "ND"],
       "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
-      "expected": { "column": 29, "neighbours": ["thermal", "zener"] },
+      "expected": { "column": 37, "neighbours": ["thermal", "zener"] },
       "tolerance": 0,
-      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction"
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "rare neighbours: active and equilibrium",

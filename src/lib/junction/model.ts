@@ -35,8 +35,6 @@ export interface Junction {
   /** null: a metal */
   p: Doped | null;
   n: Doped;
-  /** The one with the lower doping */
-  weaker: Doped;
   UD: number;
   breakdown: Breakdown;
   /** Height of the hump of the tunnel current, A/cm² */
@@ -89,8 +87,8 @@ export function junctionAt(
   const { NA, ND, Wp, Wn, tau0, metal } = settings;
   const material = materialAt(settings.material, T, constants);
   const { UT, NLT } = material;
-  const p = metal ? null : dopedRegion("p", NA, Wp, tau0, material, constants);
-  const n = dopedRegion("n", ND, Wn, tau0, material, constants);
+  const p = metal ? null : dopedRegion("p", NA, Wp, tau0, material);
+  const n = dopedRegion("n", ND, Wn, tau0, material);
   const PhiB = constants[`PhiB_${settings.material}`];
   const Neff = metal ? ND : effectiveDoping(NA, ND);
   const { jP0, kTunnel, NTunnel } = constants;
@@ -100,7 +98,6 @@ export function junctionAt(
     material,
     p,
     n,
-    weaker: p && NA < ND ? p : n,
     UD: metal
       ? Math.max(PhiB - UT * Math.log(NLT / n.majority), LEAST_BARRIER)
       : builtInVoltage(material, NA, ND),
@@ -169,7 +166,7 @@ export const thermalCurrent = ({
 
 /** The one model of all: steady states, curves and processes ask it for the voltage across the junction. */
 export function pointAt(junction: Junction, Uj: number): Point {
-  const { constants, material, UD, weaker, lit } = junction;
+  const { settings, constants, material, UD, lit } = junction;
   const sideOf = ({ N, width }: Doped) => ({
     N,
     room: (1 - LEAST_NEUTRAL) * width,
@@ -177,7 +174,7 @@ export function pointAt(junction: Junction, Uj: number): Point {
   const zone = junction.p
     ? zoneBetween(material, UD - Uj, sideOf(junction.p), sideOf(junction.n))
     : zoneAtMetal(material, UD - Uj, sideOf(junction.n));
-  const { Wp, Wn } = junction.settings;
+  const { Wp, Wn } = settings;
   const lights = lit?.g
     ? shareLight(lit, Wp - zone.wa, Wp + zone.wb, Wp + Wn)
     : undefined;
@@ -186,7 +183,7 @@ export function pointAt(junction: Junction, Uj: number): Point {
   const n = neutralPart(junction, junction.n, zone.wb, Uj, lights?.n);
 
   const jTh = junction.jMetal * injection(Uj, material.UT);
-  const jRLZ = zoneCurrent(material, zone.w, weaker.tau, Uj);
+  const jRLZ = zoneCurrent(material, zone.w, settings.tau0, Uj);
   const jT = tunnelCurrent(junction.jP, Uj, constants);
   const thermal = thermalCurrent({ p, n, jTh, jRLZ });
   const jBR = Uj < 0 ? -breakdownCurrent(junction, -Uj, thermal) : 0;

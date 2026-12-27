@@ -16,7 +16,6 @@ import {
   excessAlong,
   atEdge,
   excessAtEdge,
-  lifetime,
   majorities,
   type MaterialAt,
   materialAt,
@@ -37,7 +36,7 @@ type Numbers = Record<string, number>;
 
 const { q, eps0 } = DEFAULTS;
 const minorities = (N: number, material: MaterialAt) =>
-  dopedRegion("n", N, 1, 1, material, DEFAULTS).minority;
+  dopedRegion("n", N, 1, 1, material).minority;
 const MATERIALS: Material[] = ["Si", "Ge", "GaAs", "GaN", "AlN", "SiO2"];
 
 describe("material and transport", () => {
@@ -194,7 +193,6 @@ function resultsOf(
     Leff: effectiveLength(w, L),
     width: diffusionWidth(w, given.W, given.LD, given.room),
     LD: debyeLength(m, N),
-    tau: lifetime(given.tau0, N, constants),
     L: diffusionLength(given.D, tau),
     C: m.eps / w,
     lambda: wavelength(given.W, constants),

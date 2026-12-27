@@ -43,8 +43,8 @@
         "ionized": 0.99662291,
         "mun": 1151.9574,
         "mup": 442.86493,
-        "tau": 0.000009803922,
-        "L": 0.010594137,
+        "tau": 1e-5,
+        "L": 0.010699553,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -54,7 +54,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, undoped, 50 K",
@@ -222,8 +222,8 @@
         "ionized": 0.076114512,
         "mun": 5963.1557,
         "mup": 4813.9655,
-        "tau": 0.000009803922,
-        "L": 0.014259549,
+        "tau": 1e-5,
+        "L": 0.014401438,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -233,7 +233,7 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e16, 300 K",
@@ -248,8 +248,8 @@
         "ionized": 0.99662291,
         "mun": 1151.9574,
         "mup": 442.86493,
-        "tau": 0.000009803922,
-        "L": 0.010594137,
+        "tau": 1e-5,
+        "L": 0.010699553,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -259,7 +259,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e16, 800 K",
@@ -274,8 +274,8 @@
         "ionized": 0.99844131,
         "mun": 130.32367,
         "mup": 45.235155,
-        "tau": 0.000009803922,
-        "L": 0.0065790135,
+        "tau": 1e-5,
+        "L": 0.0066446249,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -285,7 +285,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e19, 50 K",
@@ -300,8 +300,8 @@
         "ionized": 1,
         "mun": 14.429466,
         "mup": 11.526706,
-        "tau": 4.761905e-7,
-        "L": 0.00015377911,
+        "tau": 1e-5,
+        "L": 0.00070470441,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -311,7 +311,7 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e19, 300 K",
@@ -326,8 +326,8 @@
         "ionized": 1,
         "mun": 132.384,
         "mup": 93.952975,
-        "tau": 4.761905e-7,
-        "L": 0.0010754139,
+        "tau": 1e-5,
+        "L": 0.0049281654,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -337,7 +337,7 @@
         "hints": ["minorities", "ntc", "scattering"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e19, 800 K",
@@ -352,8 +352,8 @@
         "ionized": 1,
         "mun": 92.195213,
         "mup": 38.319714,
-        "tau": 4.761905e-7,
-        "L": 0.0011215509,
+        "tau": 1e-5,
+        "L": 0.0051395917,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -363,7 +363,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_A 1e13, 50 K",
@@ -456,8 +456,8 @@
         "ionized": 0.036356896,
         "mun": 5963.1557,
         "mup": 4813.9655,
-        "tau": 0.000009803922,
-        "L": 0.015870564,
+        "tau": 1e-5,
+        "L": 0.016028484,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -467,7 +467,7 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_A 1e16, 300 K",
@@ -482,8 +482,8 @@
         "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 442.86493,
-        "tau": 0.000009803922,
-        "L": 0.017086304,
+        "tau": 1e-5,
+        "L": 0.017256321,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -493,7 +493,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_A 1e16, 800 K",
@@ -508,8 +508,8 @@
         "ionized": 0.99202327,
         "mun": 130.32367,
         "mup": 45.235155,
-        "tau": 0.000009803922,
-        "L": 0.0069056903,
+        "tau": 1e-5,
+        "L": 0.0069744053,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -519,7 +519,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_A 1e19, 50 K",
@@ -534,8 +534,8 @@
         "ionized": 1,
         "mun": 14.429466,
         "mup": 11.526706,
-        "tau": 4.761905e-7,
-        "L": 0.00017205602,
+        "tau": 1e-5,
+        "L": 0.00078845971,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -545,7 +545,7 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_A 1e19, 300 K",
@@ -560,8 +560,8 @@
         "ionized": 1,
         "mun": 132.384,
         "mup": 93.952975,
-        "tau": 4.761905e-7,
-        "L": 0.0012765508,
+        "tau": 1e-5,
+        "L": 0.0058498908,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -571,7 +571,7 @@
         "hints": ["minorities", "ntc", "scattering"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_A 1e19, 800 K",
@@ -586,8 +586,8 @@
         "ionized": 1,
         "mun": 92.195213,
         "mup": 38.319714,
-        "tau": 4.761905e-7,
-        "L": 0.0017396081,
+        "tau": 1e-5,
+        "L": 0.0079718856,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -597,7 +597,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, both, 50 K",
@@ -612,8 +612,8 @@
         "ionized": 0.30510719,
         "mun": 1007.8929,
         "mup": 849.45627,
-        "tau": 0.000007936508,
-        "L": 0.0053893901,
+        "tau": 1e-5,
+        "L": 0.0060495754,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -623,7 +623,7 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, both, 300 K",
@@ -638,8 +638,8 @@
         "ionized": 0.98336819,
         "mun": 692.7045,
         "mup": 340.57032,
-        "tau": 0.000007936508,
-        "L": 0.0083588808,
+        "tau": 1e-5,
+        "L": 0.0093828205,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -649,7 +649,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, both, 800 K",
@@ -664,8 +664,8 @@
         "ionized": 0.99777164,
         "mun": 121.43687,
         "mup": 43.920243,
-        "tau": 0.000007936508,
-        "L": 0.0052709587,
+        "tau": 1e-5,
+        "L": 0.0059171555,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -675,7 +675,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, undoped, 50 K",
@@ -842,8 +842,8 @@
         "ionized": 0.79251947,
         "mun": 15769.924,
         "mup": 7690.8786,
-        "tau": 0.000009803922,
-        "L": 0.01802363,
+        "tau": 1e-5,
+        "L": 0.018202974,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -853,11 +853,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, N_D 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "Ge", "ND": 1e16, "NA": 0, "T": 300 },
       "expected": {
         "n": 9973310500000000,
@@ -869,8 +869,8 @@
         "ionized": 0.99732478,
         "mun": 3177.136,
         "mup": 1548.155,
-        "tau": 0.000009803922,
-        "L": 0.01980787,
+        "tau": 1e-5,
+        "L": 0.020004973,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -894,8 +894,8 @@
         "ionized": 0.98307547,
         "mun": 362.63338,
         "mup": 176.6717,
-        "tau": 0.000009803922,
-        "L": 0.012641541,
+        "tau": 1e-5,
+        "L": 0.012767487,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -905,7 +905,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, N_D 1e19, 50 K",
@@ -920,8 +920,8 @@
         "ionized": 1,
         "mun": 39.873184,
         "mup": 19.613325,
-        "tau": 4.761905e-7,
-        "L": 0.00020059511,
+        "tau": 1e-5,
+        "L": 0.00091924228,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -931,10 +931,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "Ge, N_D 1e19, 300 K",
+      "name": "Ge, N_D 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "Ge", "ND": 1e19, "NA": 0, "T": 300 },
       "expected": {
         "n": 1e19,
@@ -946,8 +946,8 @@
         "ionized": 1,
         "mun": 366.0969,
         "mup": 179.9172,
-        "tau": 4.761905e-7,
-        "L": 0.001488184,
+        "tau": 1e-5,
+        "L": 0.0068197166,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -971,8 +971,8 @@
         "ionized": 1,
         "mun": 256.19251,
         "mup": 125.18175,
-        "tau": 4.761905e-7,
-        "L": 0.0020277642,
+        "tau": 1e-5,
+        "L": 0.0092923831,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -982,7 +982,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, N_A 1e13, 50 K",
@@ -1074,8 +1074,8 @@
         "ionized": 0.68223974,
         "mun": 15769.924,
         "mup": 7690.8786,
-        "tau": 0.000009803922,
-        "L": 0.025808876,
+        "tau": 1e-5,
+        "L": 0.026065687,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1085,11 +1085,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, N_A 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "Ge", "ND": 0, "NA": 1e16, "T": 300 },
       "expected": {
         "n": 63012737000,
@@ -1101,8 +1101,8 @@
         "ionized": 0.99179355,
         "mun": 3177.136,
         "mup": 1548.155,
-        "tau": 0.000009803922,
-        "L": 0.02837569,
+        "tau": 1e-5,
+        "L": 0.02865804,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1126,8 +1126,8 @@
         "ionized": 0.94683155,
         "mun": 362.63338,
         "mup": 176.6717,
-        "tau": 0.000009803922,
-        "L": 0.012700927,
+        "tau": 1e-5,
+        "L": 0.012826862,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1137,7 +1137,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, N_A 1e19, 50 K",
@@ -1152,8 +1152,8 @@
         "ionized": 1,
         "mun": 39.873184,
         "mup": 19.613325,
-        "tau": 4.761905e-7,
-        "L": 0.00028601262,
+        "tau": 1e-5,
+        "L": 0.0013106745,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1163,10 +1163,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "Ge, N_A 1e19, 300 K",
+      "name": "Ge, N_A 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "Ge", "ND": 0, "NA": 1e19, "T": 300 },
       "expected": {
         "n": 62496020,
@@ -1178,8 +1178,8 @@
         "ionized": 1,
         "mun": 366.0969,
         "mup": 179.9172,
-        "tau": 4.761905e-7,
-        "L": 0.002122845,
+        "tau": 1e-5,
+        "L": 0.0097280999,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1203,8 +1203,8 @@
         "ionized": 1,
         "mun": 256.19251,
         "mup": 125.18175,
-        "tau": 4.761905e-7,
-        "L": 0.0028979919,
+        "tau": 1e-5,
+        "L": 0.013280267,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1214,7 +1214,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, both, 50 K",
@@ -1229,8 +1229,8 @@
         "ionized": 0.64652589,
         "mun": 2781.9602,
         "mup": 1357.7893,
-        "tau": 0.000007936508,
-        "L": 0.006813736,
+        "tau": 1e-5,
+        "L": 0.0076483997,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1240,11 +1240,11 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Ge, both, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "Ge", "ND": 1e17, "NA": 3e16, "T": 300 },
       "expected": {
         "n": 6.8664685e+16,
@@ -1256,8 +1256,8 @@
         "ionized": 0.98664675,
         "mun": 1920.61,
         "mup": 936.5568,
-        "tau": 0.000007936508,
-        "L": 0.01386155,
+        "tau": 1e-5,
+        "L": 0.015559552,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1281,8 +1281,8 @@
         "ionized": 0.98573613,
         "mun": 338.01415,
         "mup": 164.70011,
-        "tau": 0.000007936508,
-        "L": 0.010827997,
+        "tau": 1e-5,
+        "L": 0.012154623,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1292,7 +1292,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, undoped, 50 K",
@@ -1459,8 +1459,8 @@
         "ionized": 0.64328145,
         "mun": 20769.443,
         "mup": 2370.7103,
-        "tau": 0.000009803922,
-        "L": 0.010006761,
+        "tau": 1e-5,
+        "L": 0.010106333,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1470,11 +1470,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, N_D 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaAs", "ND": 1e16, "NA": 0, "T": 300 },
       "expected": {
         "n": 9723214900000000,
@@ -1486,8 +1486,8 @@
         "ionized": 0.97232149,
         "mun": 5767.724,
         "mup": 332.511,
-        "tau": 0.000009803922,
-        "L": 0.009179794,
+        "tau": 1e-5,
+        "L": 0.009271137,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1511,8 +1511,8 @@
         "ionized": 0.99390716,
         "mun": 716.95761,
         "mup": 35.613561,
-        "tau": 0.000009803922,
-        "L": 0.0049074492,
+        "tau": 1e-5,
+        "L": 0.0049562692,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1522,7 +1522,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, N_D 1e19, 50 K",
@@ -1537,8 +1537,8 @@
         "ionized": 1,
         "mun": 221.30811,
         "mup": 13.259499,
-        "tau": 4.761905e-7,
-        "L": 0.00016493328,
+        "tau": 1e-5,
+        "L": 0.00075581925,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1548,10 +1548,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "GaAs, N_D 1e19, 300 K",
+      "name": "GaAs, N_D 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaAs", "ND": 1e19, "NA": 0, "T": 300 },
       "expected": {
         "n": 1e19,
@@ -1563,8 +1563,8 @@
         "ionized": 1,
         "mun": 1742.049,
         "mup": 99.28432,
-        "tau": 4.761905e-7,
-        "L": 0.001105505,
+        "tau": 1e-5,
+        "L": 0.0050660601,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1588,8 +1588,8 @@
         "ionized": 1,
         "mun": 638.34836,
         "mup": 31.925232,
-        "tau": 4.761905e-7,
-        "L": 0.0010236978,
+        "tau": 1e-5,
+        "L": 0.0046911725,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1599,7 +1599,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, N_A 1e13, 50 K",
@@ -1691,8 +1691,8 @@
         "ionized": 0.19276237,
         "mun": 20769.443,
         "mup": 2370.7103,
-        "tau": 0.000009803922,
-        "L": 0.02961875,
+        "tau": 1e-5,
+        "L": 0.029913471,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1702,10 +1702,10 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "GaAs, N_A 1e16, 300 K",
+      "name": "GaAs, N_A 1e16, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaAs", "ND": 0, "NA": 1e16, "T": 300 },
       "expected": {
         "n": 0.0003274806,
@@ -1717,8 +1717,8 @@
         "ionized": 0.9894365,
         "mun": 5767.724,
         "mup": 332.511,
-        "tau": 0.000009803922,
-        "L": 0.03823245,
+        "tau": 1e-5,
+        "L": 0.038612885,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1742,8 +1742,8 @@
         "ionized": 0.9986193,
         "mun": 716.95761,
         "mup": 35.613561,
-        "tau": 0.000009803922,
-        "L": 0.021879093,
+        "tau": 1e-5,
+        "L": 0.022096812,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1753,7 +1753,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, N_A 1e19, 50 K",
@@ -1768,8 +1768,8 @@
         "ionized": 1,
         "mun": 221.30811,
         "mup": 13.259499,
-        "tau": 4.761905e-7,
-        "L": 0.00067381922,
+        "tau": 1e-5,
+        "L": 0.0030878276,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1779,10 +1779,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "GaAs, N_A 1e19, 300 K",
+      "name": "GaAs, N_A 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaAs", "ND": 0, "NA": 1e19, "T": 300 },
       "expected": {
         "n": 3.240213e-7,
@@ -1794,8 +1794,8 @@
         "ionized": 1,
         "mun": 1742.049,
         "mup": 99.28432,
-        "tau": 4.761905e-7,
-        "L": 0.004630742,
+        "tau": 1e-5,
+        "L": 0.021220726,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1819,8 +1819,8 @@
         "ionized": 1,
         "mun": 638.34836,
         "mup": 31.925232,
-        "tau": 4.761905e-7,
-        "L": 0.0045775553,
+        "tau": 1e-5,
+        "L": 0.020976994,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1830,7 +1830,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, both, 50 K",
@@ -1845,8 +1845,8 @@
         "ionized": 1,
         "mun": 6849.3328,
         "mup": 553.94436,
-        "tau": 0.000007936508,
-        "L": 0.0043521332,
+        "tau": 1e-5,
+        "L": 0.0048852574,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1856,11 +1856,11 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaAs, both, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaAs", "ND": 1e17, "NA": 3e16, "T": 300 },
       "expected": {
         "n": 7e+16,
@@ -1872,8 +1872,8 @@
         "ionized": 1,
         "mun": 4249.982,
         "mup": 253.4743,
-        "tau": 0.000007936508,
-        "L": 0.00721127,
+        "tau": 1e-5,
+        "L": 0.00809463,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1897,8 +1897,8 @@
         "ionized": 1,
         "mun": 687.43738,
         "mup": 34.492418,
-        "tau": 0.000007936508,
-        "L": 0.0043440421,
+        "tau": 1e-5,
+        "L": 0.0048761704,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -1908,7 +1908,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, undoped, 50 K",
@@ -2075,8 +2075,8 @@
         "ionized": 0.36768556,
         "mun": 4389.3491,
         "mup": 825.15531,
-        "tau": 0.000009803922,
-        "L": 0.0059036709,
+        "tau": 1e-5,
+        "L": 0.0059624154,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2086,11 +2086,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, N_D 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaN", "ND": 1e16, "NA": 0, "T": 300 },
       "expected": {
         "n": 9869376700000000,
@@ -2102,8 +2102,8 @@
         "ionized": 0.98693767,
         "mun": 827.4331,
         "mup": 163.5692,
-        "tau": 0.000009803922,
-        "L": 0.006438441,
+        "tau": 1e-5,
+        "L": 0.0065025064,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2127,8 +2127,8 @@
         "ionized": 0.99793567,
         "mun": 93.146911,
         "mup": 18.604869,
-        "tau": 0.000009803922,
-        "L": 0.003545909,
+        "tau": 1e-5,
+        "L": 0.0035811926,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2138,7 +2138,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, N_D 1e19, 50 K",
@@ -2153,8 +2153,8 @@
         "ionized": 1,
         "mun": 18.289617,
         "mup": 2.4268712,
-        "tau": 4.761905e-7,
-        "L": 7.0561547e-05,
+        "tau": 1e-5,
+        "L": 0.00032335363,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2164,10 +2164,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "GaN, N_D 1e19, 300 K",
+      "name": "GaN, N_D 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaN", "ND": 1e19, "NA": 0, "T": 300 },
       "expected": {
         "n": 1e19,
@@ -2179,8 +2179,8 @@
         "ionized": 1,
         "mun": 156.3627,
         "mup": 21.89878,
-        "tau": 4.761905e-7,
-        "L": 0.0005191948,
+        "tau": 1e-5,
+        "L": 0.0023792495,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2204,8 +2204,8 @@
         "ionized": 1,
         "mun": 76.034336,
         "mup": 13.808756,
-        "tau": 4.761905e-7,
-        "L": 0.00067325874,
+        "tau": 1e-5,
+        "L": 0.0030852591,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2215,7 +2215,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, N_A 1e13, 50 K",
@@ -2305,8 +2305,8 @@
         "ionized": 5.4320211e-08,
         "mun": 4389.3491,
         "mup": 825.15531,
-        "tau": 0.000009803922,
-        "L": 0.013616151,
+        "tau": 1e-5,
+        "L": 0.013751638,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2316,11 +2316,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, N_A 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaN", "ND": 0, "NA": 1e16, "T": 300 },
       "expected": {
         "n": 2.2813844e-36,
@@ -2332,8 +2332,8 @@
         "ionized": 0.74522744,
         "mun": 827.4331,
         "mup": 163.5692,
-        "tau": 0.000009803922,
-        "L": 0.01448093,
+        "tau": 1e-5,
+        "L": 0.01462502,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2357,8 +2357,8 @@
         "ionized": 0.99796673,
         "mun": 93.146911,
         "mup": 18.604869,
-        "tau": 0.000009803922,
-        "L": 0.0079341154,
+        "tau": 1e-5,
+        "L": 0.0080130638,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2368,7 +2368,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, N_A 1e19, 50 K",
@@ -2381,8 +2381,8 @@
         "ionized": 1,
         "mun": 18.289617,
         "mup": 2.4268712,
-        "tau": 4.761905e-7,
-        "L": 0.00019370777,
+        "tau": 1e-5,
+        "L": 0.00088768052,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2392,10 +2392,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "GaN, N_A 1e19, 300 K",
+      "name": "GaN, N_A 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaN", "ND": 0, "NA": 1e19, "T": 300 },
       "expected": {
         "n": 1.70015e-39,
@@ -2407,8 +2407,8 @@
         "ionized": 1,
         "mun": 156.3627,
         "mup": 21.89878,
-        "tau": 4.761905e-7,
-        "L": 0.001387353,
+        "tau": 1e-5,
+        "L": 0.0063576486,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2432,8 +2432,8 @@
         "ionized": 1,
         "mun": 76.034336,
         "mup": 13.808756,
-        "tau": 4.761905e-7,
-        "L": 0.0015798273,
+        "tau": 1e-5,
+        "L": 0.007239678,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2443,7 +2443,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, both, 50 K",
@@ -2458,8 +2458,8 @@
         "ionized": 0.52728644,
         "mun": 819.42507,
         "mup": 147.69609,
-        "tau": 0.000007936508,
-        "L": 0.0022472615,
+        "tau": 1e-5,
+        "L": 0.0025225447,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2469,11 +2469,11 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "GaN, both, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "GaN", "ND": 1e17, "NA": 3e16, "T": 300 },
       "expected": {
         "n": 6.667591e+16,
@@ -2485,8 +2485,8 @@
         "ionized": 0.9667591,
         "mun": 527.4666,
         "mup": 100.2429,
-        "tau": 0.000007936508,
-        "L": 0.004534941,
+        "tau": 1e-5,
+        "L": 0.0050904585,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2510,8 +2510,8 @@
         "ionized": 0.99336325,
         "mun": 87.674238,
         "mup": 17.386438,
-        "tau": 0.000007936508,
-        "L": 0.0030841423,
+        "tau": 1e-5,
+        "L": 0.0034619412,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2521,7 +2521,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, undoped, 50 K",
@@ -2689,8 +2689,8 @@
         "ionized": 1.3334609e-12,
         "mun": 1316.8047,
         "mup": 64.930604,
-        "tau": 0.000009803922,
-        "L": 0.0016560712,
+        "tau": 1e-5,
+        "L": 0.00167255,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2700,11 +2700,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, N_D 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "AlN", "ND": 1e16, "NA": 0, "T": 300 },
       "expected": {
         "n": 1403548300000000,
@@ -2716,8 +2716,8 @@
         "ionized": 0.14035483,
         "mun": 248.2299,
         "mup": 11.69911,
-        "tau": 0.000009803922,
-        "L": 0.001721894,
+        "tau": 1e-5,
+        "L": 0.0017390272,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2741,8 +2741,8 @@
         "ionized": 0.97694409,
         "mun": 27.944073,
         "mup": 1.3054997,
-        "tau": 0.000009803922,
-        "L": 0.00093929644,
+        "tau": 1e-5,
+        "L": 0.00094864291,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2752,7 +2752,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, N_D 1e19, 50 K",
@@ -2767,8 +2767,8 @@
         "ionized": 1,
         "mun": 5.4868851,
         "mup": 0.33790628,
-        "tau": 4.761905e-7,
-        "L": 2.6329516e-05,
+        "tau": 1e-5,
+        "L": 0.000120657,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2778,10 +2778,10 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "AlN, N_D 1e19, 300 K",
+      "name": "AlN, N_D 1e19, 300 K", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "AlN", "ND": 1e19, "NA": 0, "T": 300 },
       "expected": {
         "n": 1e19,
@@ -2793,8 +2793,8 @@
         "ionized": 1,
         "mun": 46.9088,
         "mup": 2.751502,
-        "tau": 4.761905e-7,
-        "L": 0.0001840371,
+        "tau": 1e-5,
+        "L": 0.00084336374,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2818,8 +2818,8 @@
         "ionized": 1,
         "mun": 22.810301,
         "mup": 1.1185622,
-        "tau": 4.761905e-7,
-        "L": 0.00019161733,
+        "tau": 1e-5,
+        "L": 0.00087810094,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2829,7 +2829,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, N_A 1e13, 50 K",
@@ -2918,8 +2918,8 @@
         "ionized": 1.2715126e-30,
         "mun": 1316.8047,
         "mup": 64.930604,
-        "tau": 0.000009803922,
-        "L": 0.007457873,
+        "tau": 1e-5,
+        "L": 0.0075320825,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2929,11 +2929,11 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, N_A 1e16, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "AlN", "ND": 0, "NA": 1e16, "T": 300 },
       "expected": {
         "n": 3.1660765e-78,
@@ -2945,8 +2945,8 @@
         "ionized": 0.00065532795,
         "mun": 248.2299,
         "mup": 11.69911,
-        "tau": 0.000009803922,
-        "L": 0.00793153,
+        "tau": 1e-5,
+        "L": 0.0080104531,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2970,8 +2970,8 @@
         "ionized": 0.87880972,
         "mun": 27.944073,
         "mup": 1.3054997,
-        "tau": 0.000009803922,
-        "L": 0.004345694,
+        "tau": 1e-5,
+        "L": 0.0043889358,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -2981,7 +2981,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, N_A 1e19, 50 K",
@@ -2994,8 +2994,8 @@
         "ionized": 8.3304464e-20,
         "mun": 5.4868851,
         "mup": 0.33790628,
-        "tau": 4.761905e-7,
-        "L": 0.00010609812,
+        "tau": 1e-5,
+        "L": 0.00048620264,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3005,11 +3005,11 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, N_A 1e19, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "AlN", "ND": 0, "NA": 1e19, "T": 300 },
       "expected": {
         "n": 7.2279035e-82,
@@ -3021,8 +3021,8 @@
         "ionized": 0.0028705674,
         "mun": 46.9088,
         "mup": 2.751502,
-        "tau": 4.761905e-7,
-        "L": 0.0007598843,
+        "tau": 1e-5,
+        "L": 0.0034822275,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3046,8 +3046,8 @@
         "ionized": 0.44218383,
         "mun": 22.810301,
         "mup": 1.1185622,
-        "tau": 4.761905e-7,
-        "L": 0.00086530703,
+        "tau": 1e-5,
+        "L": 0.003965335,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3057,7 +3057,7 @@
         "hints": ["minorities", "ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, both, 50 K",
@@ -3072,8 +3072,8 @@
         "ionized": 0.3,
         "mun": 245.82752,
         "mup": 12.546189,
-        "tau": 0.000007936508,
-        "L": 0.00065497544,
+        "tau": 1e-5,
+        "L": 0.0007352081,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3083,11 +3083,11 @@
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "AlN, both, 300 K",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "AlN", "ND": 1e17, "NA": 3e16, "T": 300 },
       "expected": {
         "n": 6942962100000000,
@@ -3099,8 +3099,8 @@
         "ionized": 0.36942962,
         "mun": 158.24,
         "mup": 7.699554,
-        "tau": 0.000007936508,
-        "L": 0.001256833,
+        "tau": 1e-5,
+        "L": 0.0014107914,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3124,8 +3124,8 @@
         "ionized": 0.95739058,
         "mun": 26.302272,
         "mup": 1.2356788,
-        "tau": 0.000007936508,
-        "L": 0.00082220836,
+        "tau": 1e-5,
+        "L": 0.0009229266,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3135,7 +3135,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 60 K",
@@ -3150,8 +3150,8 @@
         "ionized": 0.41520034,
         "mun": 19147.019,
         "mup": 11757.597,
-        "tau": 0.00000998004,
-        "L": 0.024630341,
+        "tau": 1e-5,
+        "L": 0.024654959,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3161,7 +3161,7 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 75 K",
@@ -3176,8 +3176,8 @@
         "ionized": 0.74645287,
         "mun": 15914.523,
         "mup": 8618.1055,
-        "tau": 0.00000998004,
-        "L": 0.023576105,
+        "tau": 1e-5,
+        "L": 0.023599669,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3187,7 +3187,7 @@
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 100 K",
@@ -3202,8 +3202,8 @@
         "ionized": 0.94999476,
         "mun": 11322.892,
         "mup": 5252.3237,
-        "tau": 0.00000998004,
-        "L": 0.021252561,
+        "tau": 1e-5,
+        "L": 0.021273802,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3213,7 +3213,7 @@
         "hints": ["minorities", "ptc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 150 K",
@@ -3228,8 +3228,8 @@
         "ionized": 0.99440895,
         "mun": 5797.487,
         "mup": 2293.9726,
-        "tau": 0.00000998004,
-        "L": 0.017201854,
+        "tau": 1e-5,
+        "L": 0.017219048,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3239,7 +3239,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 200 K",
@@ -3254,8 +3254,8 @@
         "ionized": 0.99841496,
         "mun": 3256.4757,
         "mup": 1207.0035,
-        "tau": 0.00000998004,
-        "L": 0.014408036,
+        "tau": 1e-5,
+        "L": 0.014422436,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3265,7 +3265,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 400 K",
@@ -3280,8 +3280,8 @@
         "ionized": 0.9999364,
         "mun": 684.06684,
         "mup": 238.28935,
-        "tau": 0.00000998004,
-        "L": 0.0090536073,
+        "tau": 1e-5,
+        "L": 0.0090626564,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3291,7 +3291,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 500 K",
@@ -3306,8 +3306,8 @@
         "ionized": 0.9999629,
         "mun": 404.68233,
         "mup": 140.05279,
-        "tau": 0.00000998004,
-        "L": 0.0078418652,
+        "tau": 1e-5,
+        "L": 0.0078497115,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3317,7 +3317,7 @@
         "hints": ["ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 600 K",
@@ -3332,8 +3332,8 @@
         "ionized": 0.9999371,
         "mun": 262.66292,
         "mup": 90.603625,
-        "tau": 0.00000998004,
-        "L": 0.0079121258,
+        "tau": 1e-5,
+        "L": 0.0079200684,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3343,7 +3343,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "Si, N_D 1e15, 700 K",
@@ -3358,8 +3358,8 @@
         "ionized": 0.99946619,
         "mun": 181.98625,
         "mup": 62.657743,
-        "tau": 0.00000998004,
-        "L": 0.0074202178,
+        "tau": 1e-5,
+        "L": 0.0074276564,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3369,7 +3369,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "ND = NA",
@@ -3384,8 +3384,8 @@
         "ionized": 1,
         "mun": 1053.1327,
         "mup": 425.06958,
-        "tau": 0.000009615385,
-        "L": 0.012251792,
+        "tau": 1e-5,
+        "L": 0.012494425,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3395,7 +3395,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "ND = NA in the cold",
@@ -3410,8 +3410,8 @@
         "ionized": 1,
         "mun": 3879.1253,
         "mup": 3203.3256,
-        "tau": 0.000009615385,
-        "L": 0.01170482,
+        "tau": 1e-5,
+        "L": 0.011936621,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3421,7 +3421,7 @@
         "hints": ["ntc", "fermiEdge"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "ND = NA = 1e19",
@@ -3436,8 +3436,8 @@
         "ionized": 1,
         "mun": 106.38427,
         "mup": 76.444312,
-        "tau": 2.439024e-7,
-        "L": 0.00074893189,
+        "tau": 1e-5,
+        "L": 0.0047955039,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3447,7 +3447,7 @@
         "hints": ["ntc", "scattering"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "ND = NA to 1e-7",
@@ -3462,8 +3462,8 @@
         "ionized": 1,
         "mun": 1053.1327,
         "mup": 425.06958,
-        "tau": 0.000009615385,
-        "L": 0.012338292,
+        "tau": 1e-5,
+        "L": 0.012582638,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3473,7 +3473,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "ND = NA to 1e-5",
@@ -3488,8 +3488,8 @@
         "ionized": 0.9999999,
         "mun": 1053.1319,
         "mup": 425.06943,
-        "tau": 0.000009615383,
-        "L": 0.015924816,
+        "tau": 1e-5,
+        "L": 0.016240191,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3499,7 +3499,7 @@
         "hints": ["ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "just below N_ion",
@@ -3514,8 +3514,8 @@
         "ionized": 0.9999894,
         "mun": 191.65969,
         "mup": 131.2106,
-        "tau": 0.00000119076,
-        "L": 0.0020096783,
+        "tau": 1e-5,
+        "L": 0.0058239076,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3525,7 +3525,7 @@
         "hints": ["minorities", "ntc", "scattering"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "N_ion",
@@ -3540,8 +3540,8 @@
         "ionized": 1,
         "mun": 191.63912,
         "mup": 131.19829,
-        "tau": 0.000001190476,
-        "L": 0.0020093447,
+        "tau": 1e-5,
+        "L": 0.0058236343,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3551,7 +3551,7 @@
         "hints": ["minorities", "ntc", "scattering"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "p just below N_ion",
@@ -3566,8 +3566,8 @@
         "ionized": 0.999943,
         "mun": 191.65969,
         "mup": 131.2106,
-        "tau": 0.00000119076,
-        "L": 0.0024288879,
+        "tau": 1e-5,
+        "L": 0.0070387477,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3577,7 +3577,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "SiO2, 50 K",
@@ -3656,8 +3656,8 @@
         "ionized": 0.98180531,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.012500752,
+        "tau": 1e-5,
+        "L": 0.012625141,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3667,7 +3667,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant k = 1.2e-23",
@@ -3682,8 +3682,8 @@
         "ionized": 0.98063169,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.012354207,
+        "tau": 1e-5,
+        "L": 0.012477137,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3693,7 +3693,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant Wg_Si = 0.9",
@@ -3708,8 +3708,8 @@
         "ionized": 0.98638223,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3719,7 +3719,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant Wg_Si = 15",
@@ -3734,8 +3734,8 @@
         "ionized": 0.98638223,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3745,7 +3745,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant NL_Si = 10000000000000000000",
@@ -3760,8 +3760,8 @@
         "ionized": 0.96361046,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3771,7 +3771,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant NV_Si = 50000000000000000000",
@@ -3786,8 +3786,8 @@
         "ionized": 0.98638223,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3797,7 +3797,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant match_Si = 1",
@@ -3812,8 +3812,8 @@
         "ionized": 0.98638223,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3823,7 +3823,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant gD = 4",
@@ -3838,8 +3838,8 @@
         "ionized": 0.9734727,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3849,7 +3849,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant dWD_Si = 0.1",
@@ -3864,8 +3864,8 @@
         "ionized": 0.80334617,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3875,7 +3875,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant Nion = 100000000000000000",
@@ -3890,8 +3890,8 @@
         "ionized": 0.99491043,
         "mun": 2358.5459,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3901,7 +3901,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant muMaxN_Si = 1000",
@@ -3916,8 +3916,8 @@
         "ionized": 0.98638223,
         "mun": 1696.8894,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3927,7 +3927,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant muMinN_Si = 2000",
@@ -3942,8 +3942,8 @@
         "ionized": 0.98638223,
         "mun": 3704.649,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3953,7 +3953,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant NrefN_Si = 10000000000000000",
@@ -3968,8 +3968,8 @@
         "ionized": 0.98638223,
         "mun": 1073.7458,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3979,7 +3979,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant aN_Si = 1",
@@ -3994,8 +3994,8 @@
         "ionized": 0.98638223,
         "mun": 3010.2619,
         "mup": 1039.1959,
-        "tau": 0.000009803922,
-        "L": 0.013250523,
+        "tau": 1e-5,
+        "L": 0.013382372,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4005,7 +4005,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant expLattice = 1.5",
@@ -4020,8 +4020,8 @@
         "ionized": 0.98638223,
         "mun": 1842.0724,
         "mup": 763.9382,
-        "tau": 0.000009803922,
-        "L": 0.011360917,
+        "tau": 1e-5,
+        "L": 0.011473964,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4031,7 +4031,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant expImpurity = 0.5",
@@ -4046,8 +4046,8 @@
         "ionized": 0.98638223,
         "mun": 2359.5921,
         "mup": 1039.4266,
-        "tau": 0.000009803922,
-        "L": 0.013251993,
+        "tau": 1e-5,
+        "L": 0.013383857,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4057,33 +4057,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
-    },
-    {
-      "name": "constant Ntau = 1000000000000000",
-      "given": { "T": 200, "constants": { "Ntau": 1e15 } },
-      "expected": {
-        "n": 9863822300000000,
-        "p": 2.6395606e-06,
-        "lnN": 36.83687,
-        "lnP": -12.85412,
-        "ni": 161357.2,
-        "WF": 0.97947734,
-        "ionized": 0.98638223,
-        "mun": 2358.5459,
-        "mup": 1039.1959,
-        "tau": 9.090909e-7,
-        "L": 0.0040349369,
-        "vn": 0,
-        "vp": 0,
-        "E": 0,
-        "sigma": 3.7270769,
-        "j": 0,
-        "case": "exhaustion",
-        "hints": ["minorities", "ptc"]
-      },
-      "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant gA = 1",
@@ -4098,8 +4072,8 @@
         "ionized": 0.96135879,
         "mun": 1745.8769,
         "mup": 880.7316,
-        "tau": 0.000009433962,
-        "L": 0.016847608,
+        "tau": 1e-5,
+        "L": 0.017345674,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4109,7 +4083,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant dWA_Si = 0.1",
@@ -4129,8 +4103,8 @@
         "ionized": 0.46084584,
         "mun": 1745.8769,
         "mup": 880.7316,
-        "tau": 0.000009433962,
-        "L": 0.016847608,
+        "tau": 1e-5,
+        "L": 0.017345674,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4140,7 +4114,7 @@
         "hints": ["minorities", "ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant muMaxP_Si = 1000",
@@ -4160,8 +4134,8 @@
         "ionized": 0.87264524,
         "mun": 1745.8769,
         "mup": 1804.1196,
-        "tau": 0.000009433962,
-        "L": 0.016847608,
+        "tau": 1e-5,
+        "L": 0.017345674,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4171,7 +4145,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant muMinP_Si = 200",
@@ -4191,8 +4165,8 @@
         "ionized": 0.87264524,
         "mun": 1745.8769,
         "mup": 1003.8145,
-        "tau": 0.000009433962,
-        "L": 0.016847608,
+        "tau": 1e-5,
+        "L": 0.017345674,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4202,7 +4176,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant NrefP_Si = 10000000000000000",
@@ -4222,8 +4196,8 @@
         "ionized": 0.87264524,
         "mun": 1745.8769,
         "mup": 245.42441,
-        "tau": 0.000009433962,
-        "L": 0.016847608,
+        "tau": 1e-5,
+        "L": 0.017345674,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4233,7 +4207,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "constant aP_Si = 1",
@@ -4248,8 +4222,8 @@
         "ionized": 0.87264524,
         "mun": 1745.8769,
         "mup": 1090.0154,
-        "tau": 0.000009433962,
-        "L": 0.016847608,
+        "tau": 1e-5,
+        "L": 0.017345674,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -4259,7 +4233,7 @@
         "hints": ["minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     }
   ]
 }

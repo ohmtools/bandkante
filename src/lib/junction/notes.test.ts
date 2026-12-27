@@ -26,7 +26,7 @@ const EQUATIONS: Record<string, (given: Numbers) => Numbers> = {
     ({ mup, taup, ND, A }) => {
       const D = Si.UT * mup;
       const L = diffusionLength(D, taup);
-      const { minority } = dopedRegion("n", ND, 1, 1, Si, DEFAULTS);
+      const { minority } = dopedRegion("n", ND, 1, 1, Si);
       return { Is: (A * Si.q * D * minority) / L };
     },
   "I = I_s (e^(U/U_T) - 1) (300 K)": ({ Is, U }) => ({
@@ -100,4 +100,10 @@ describe("the voltage at which light and diode cancel", () => {
       expect(Math.abs(open.j!)).toBeLessThan(1e-9 * Math.abs(open.jph!));
     },
   );
+});
+
+it("the diffusion lengths follow from the lifetime that is set, L = √(D·τ), as in the exercise of p. 92", () => {
+  const { Dp, Dn, Lp, Ln } = solved({ NA: 1e18, ND: 4e16, tau0: 1e-6 }).values;
+  expectClose({ Dp, Lp }, { Dp: 10.4, Lp: 32.2e-4 }, 0.02);
+  expectClose(Ln, Math.sqrt(Dn! * 1e-6), 0.02);
 });

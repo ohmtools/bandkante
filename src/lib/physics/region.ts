@@ -1,8 +1,6 @@
-import type { Constants } from "~/lib/constants";
-
 import { majorities, type MaterialAt } from "./material";
 import { debyeLength, diffusionWidth, effectiveLength } from "./minorities";
-import { diffusionLength, lifetime, mobility } from "./transport";
+import { diffusionLength, mobility } from "./transport";
 
 /** A region with one kind of doping, whatever the voltages are; its minorities carry the current of a junction. */
 export interface Doped {
@@ -15,7 +13,6 @@ export interface Doped {
   mobility: { majority: number; minority: number };
   /** Of the minorities */
   D: number;
-  tau: number;
   L: number;
   debye: number;
 }
@@ -26,7 +23,6 @@ export function dopedRegion(
   width: number,
   tau0: number,
   material: MaterialAt,
-  constants: Constants,
 ): Doped {
   const { ni, lnNi, UT, electrons, holes } = material;
   const [more, fewer] = type === "n" ? [electrons, holes] : [holes, electrons];
@@ -34,7 +30,6 @@ export function dopedRegion(
   const lnMinority = 2 * lnNi - Math.log(majority);
   const ofMinority = mobility(fewer, N);
   const D = UT * ofMinority;
-  const tau = lifetime(tau0, N, constants);
   return {
     N,
     width,
@@ -43,8 +38,7 @@ export function dopedRegion(
     lnMinority,
     mobility: { majority: mobility(more, N), minority: ofMinority },
     D,
-    tau,
-    L: diffusionLength(D, tau),
+    L: diffusionLength(D, tau0),
     debye: debyeLength(material, N),
   };
 }

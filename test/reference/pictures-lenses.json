@@ -1382,8 +1382,8 @@
           },
           {
             "text": "L",
-            "x0": 623.4,
-            "x1": 630.4,
+            "x0": 624.7,
+            "x1": 631.7,
             "y": 263,
             "font": "13 symbol",
             "colour": "muted-foreground",
@@ -1492,7 +1492,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "crystal, Densities, material SiO2",
@@ -2018,7 +2018,7 @@
           { "ways": [[270, 0, 270, 290]], "colour": "accent-red", "width": 2 },
           {
             "y": [
-              196, 151.5, 148.2, 145.5, 143, 140.5, 138, 135.5, 133, 131.9,
+              196, 144.9, 142, 140.1, 138.5, 137, 135.5, 134, 133, 131.9,
               131.9, 131.9, 131.9, 132, 132, 132, 132, 132, 132, 132, 132
             ],
             "from": 0,
@@ -2065,7 +2065,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there"
+      "corrected": "carriers run through the names of the bands, so they have a halo like the other names there; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction, Bands, U -5, shadow: initial; U 0.5",
@@ -3318,8 +3318,8 @@
           },
           {
             "text": "L_n",
-            "x0": 338.6,
-            "x1": 353.6,
+            "x0": 314,
+            "x1": 329,
             "y": 282,
             "font": "13 symbol",
             "colour": "muted-foreground",
@@ -3400,7 +3400,7 @@
               null,
               null,
               null,
-              null,
+              268,
               268,
               268,
               null,
@@ -3416,7 +3416,7 @@
               null,
               null
             ],
-            "from": 311.2,
+            "from": 262,
             "to": 378,
             "colour": "muted-foreground"
           },
@@ -3455,7 +3455,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves.; the title of the densities says that the axis is logarithmic"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves.; the title of the densities says that the axis is logarithmic; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction, Densities, U -5, shadow: initial",
@@ -3540,8 +3540,8 @@
           },
           {
             "text": "L_n",
-            "x0": 338.5,
-            "x1": 353.5,
+            "x0": 313.9,
+            "x1": 328.9,
             "y": 263,
             "font": "13 symbol",
             "colour": "muted-foreground",
@@ -3621,11 +3621,11 @@
               241.3,
               241.4,
               241.4,
-              241.6,
-              241.9,
-              242.6,
+              242.4,
+              243,
               244.1,
-              249.5,
+              246.2,
+              252.3,
               null,
               null,
               null,
@@ -3681,7 +3681,7 @@
               null,
               null,
               null,
-              null,
+              268,
               268,
               268,
               null,
@@ -3697,7 +3697,7 @@
               null,
               null
             ],
-            "from": 311.1,
+            "from": 261.9,
             "to": 377.9,
             "colour": "muted-foreground"
           },
@@ -3736,7 +3736,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction, Densities, material GaN, U -8",
@@ -3838,8 +3838,8 @@
           },
           {
             "text": "L_n",
-            "x0": 340.4,
-            "x1": 355.4,
+            "x0": 317.4,
+            "x1": 332.4,
             "y": 263,
             "font": "13 symbol",
             "colour": "muted-foreground",
@@ -3959,7 +3959,7 @@
               null,
               null,
               null,
-              null,
+              268,
               268,
               268,
               null,
@@ -3975,7 +3975,7 @@
               null,
               null
             ],
-            "from": 315,
+            "from": 269,
             "to": 377.9,
             "colour": "muted-foreground"
           },
@@ -4014,7 +4014,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction, Densities, metal true, U -5",

@@ -11,16 +11,16 @@
   "cases": [
     {
       "name": "initial state",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {},
       "expected": {
         "gm": 249.21822,
-        "rBE": 2.512953,
-        "beta": 626.27368,
+        "rBE": 2.682918,
+        "beta": 671.14365,
         "Uea": 201.095,
         "CD": 5.171007e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 282688.56,
+        "fbeta": 264549.84,
         "fT": 177040180,
         "tau": 2.1505644e-10
       },
@@ -28,16 +28,16 @@
     },
     {
       "name": "pnp",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "type": "pnp" },
       "expected": {
         "gm": 118.64102,
-        "rBE": 1.9465649,
-        "beta": 230.94243,
+        "rBE": 2.0474044,
+        "beta": 243.8223,
         "Uea": 201.0585,
         "CD": 5.170546e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 364949.64,
+        "fbeta": 346672.17,
         "fT": 84281566,
         "tau": 4.4338072e-10
       },
@@ -45,16 +45,16 @@
     },
     {
       "name": "U_BE = 0.05 V",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UBE": 0.05 },
       "expected": {
         "gm": 2.2025168e-08,
-        "rBE": 1281601,
-        "beta": 0.028227791,
+        "rBE": 1538208.9,
+        "beta": 0.033888534,
         "Uea": 200.991,
         "CD": 4.082158e-18,
         "CSBE": 9.737136e-8,
-        "fbeta": 1.27537,
+        "fbeta": 1.0626092,
         "fT": null,
         "tau": 1.9334298e-10
       },
@@ -62,16 +62,16 @@
     },
     {
       "name": "U_BE = 0.2 V",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UBE": 0.2 },
       "expected": {
         "gm": 7.2069695e-06,
-        "rBE": 78274.79,
-        "beta": 0.56425243,
+        "rBE": 94286.745,
+        "beta": 0.67952541,
         "Uea": 200.6779,
         "CD": 1.368018e-15,
         "CSBE": 1.06891e-7,
-        "fbeta": 19.02205,
+        "fbeta": 15.791685,
         "fT": null,
         "tau": 1.9771456e-10
       },
@@ -79,16 +79,16 @@
     },
     {
       "name": "U_BE = 0.4 V",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UBE": 0.4 },
       "expected": {
         "gm": 0.016220672,
-        "rBE": 1871.019,
-        "beta": 30.404563,
+        "rBE": 2236.3252,
+        "beta": 36.274904,
         "Uea": 200.5161,
         "CD": 3.189605e-12,
         "CSBE": 1.254034e-7,
-        "fbeta": 678.2995,
+        "fbeta": 567.49865,
         "fT": 20574.705,
         "tau": 2.0438985e-10
       },
@@ -100,17 +100,17 @@
       "given": { "UBE": 0.75 },
       "expected": {
         "gm": 11731.957,
-        "rBE": 0.058183908,
-        "beta": 682.61071,
+        "rBE": 0.061443725,
+        "beta": 720.86504,
         "Uea": 201.8732,
         "CD": 2.5020094e-06,
         "CSBE": 2.146409e-7,
-        "fbeta": 1006893.4,
+        "fbeta": 953461.42,
         "fT": 687315490,
         "tau": 2.2075398e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "U_BE = 0.86 V",
@@ -118,49 +118,49 @@
       "given": { "UBE": 0.86 },
       "expected": {
         "gm": 163603.16,
-        "rBE": 0.00097531902,
-        "beta": 159.28832,
+        "rBE": 0.0010065156,
+        "beta": 164.67154,
         "Uea": 203.764,
         "CD": 3.6335044e-05,
         "CSBE": 3.421434e-7,
-        "fbeta": 4456887.1,
+        "fbeta": 4311189.3,
         "fT": 709684100,
         "tau": 2.2949874e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "saturation",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UCE": 0.1 },
       "expected": {
         "gm": 239.63534,
-        "rBE": 2.4962842,
-        "beta": 598.19791,
+        "rBE": 2.6679469,
+        "beta": 641.69699,
         "Uea": null,
         "CD": 5.379686e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 281950.02,
+        "fbeta": 263576.12,
         "fT": 168661680,
-        "tau": 8.333333e-7
+        "tau": 1e-6
       },
       "tolerance": 0.005
     },
     {
       "name": "edge of saturation",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "UCE": 0.65 },
       "expected": {
         "gm": 241.82568,
-        "rBE": 2.5000047,
-        "beta": 604.56532,
+        "rBE": 2.671477,
+        "beta": 648.45952,
         "Uea": null,
         "CD": 5.330013e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 282150.23,
+        "fbeta": 263805.07,
         "fT": 170578010,
-        "tau": 8.333333e-7
+        "tau": 1e-6
       },
       "tolerance": 0.005
     },
@@ -170,7 +170,7 @@
       "given": { "NB": 1e15, "NC": 1e17, "WB": 0.0005 },
       "expected": {
         "gm": 2244.5738,
-        "rBE": 0.51736401,
+        "rBE": 0.5203183,
         "beta": 1171.6588,
         "Uea": 2.76417,
         "CD": 1.2790122e-06,
@@ -180,20 +180,20 @@
         "tau": 5.7991503e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "before the avalanche",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 4 },
       "expected": {
         "gm": 33.56903,
-        "rBE": 2.867672,
-        "beta": 83.14568,
+        "rBE": 3.203729,
+        "beta": 92.914334,
         "Uea": 97.90169,
         "CD": 1.041351e-8,
         "CSBE": 3.527532e-7,
-        "fbeta": 152821.6,
+        "fbeta": 136790.2,
         "fT": 12705530,
         "tau": 3.599065e-10
       },
@@ -201,16 +201,16 @@
     },
     {
       "name": "shortly before punch-through there is no Early voltage",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "NB": 2e16, "WB": 0.00004, "UCE": 5 },
       "expected": {
         "gm": 21156.993,
-        "rBE": 2.566003,
-        "beta": 54035.642,
+        "rBE": 2.6317832,
+        "beta": 55680.594,
         "Uea": null,
         "CD": 1.755478e-08,
         "CSBE": 8.382004e-8,
-        "fbeta": 614700.37,
+        "fbeta": 596540.5,
         "fT": 33215729000,
         "tau": 8.793006e-12
       },
@@ -218,16 +218,16 @@
     },
     {
       "name": "thin base",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "WB": 0.00002 },
       "expected": {
         "gm": 2278.2971,
-        "rBE": 2.9318831,
-        "beta": 6679.7007,
+        "rBE": 3.0655127,
+        "beta": 7006.8409,
         "Uea": 16.94956,
         "CD": 5.364539e-9,
         "CSBE": 1.723309e-7,
-        "fbeta": 305490.15,
+        "fbeta": 292134.46,
         "fT": 2040582800,
         "tau": 9.94699e-12
       },
@@ -235,16 +235,16 @@
     },
     {
       "name": "thin base, pnp",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "WB": 0.00002, "type": "pnp" },
       "expected": {
         "gm": 1084.688,
-        "rBE": 2.1857006,
-        "beta": 2370.8033,
+        "rBE": 2.2629221,
+        "beta": 2462.5401,
         "Uea": 16.94952,
         "CD": 5.364533e-9,
         "CSBE": 1.723309e-7,
-        "fbeta": 409782.31,
+        "fbeta": 395745.8,
         "fT": 971513160,
         "tau": 1.246004e-11
       },
@@ -252,16 +252,16 @@
     },
     {
       "name": "long base",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "WB": 0.002, "tau0": 1e-8 },
       "expected": {
-        "gm": 0.78323636,
-        "rBE": 0.016521352,
-        "beta": 0.012984305,
-        "Uea": 918.66111,
-        "CD": 8.0237108e-08,
+        "gm": 1.1056248,
+        "rBE": 0.018492728,
+        "beta": 0.020446007,
+        "Uea": 1006.6835,
+        "CD": 1.132635e-7,
         "CSBE": 1.723309e-7,
-        "fbeta": 38108310,
+        "fbeta": 30134880,
         "fT": null,
         "tau": 1.024506e-07
       },
@@ -273,30 +273,30 @@
       "given": { "T": 400 },
       "expected": {
         "gm": 31986.511,
-        "rBE": 0.027271206,
-        "beta": 872.31037,
+        "rBE": 0.028994685,
+        "beta": 927.45367,
         "Uea": 200.4096,
         "CD": 7.8041148e-06,
         "CSBE": 2.10402e-7,
-        "fbeta": 728179.49,
+        "fbeta": 684884.67,
         "fT": 635198110,
         "tau": 2.5142223e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "cold",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "T": 250 },
       "expected": {
         "gm": 4.7177833,
-        "rBE": 60.150572,
-        "beta": 283.77737,
+        "rBE": 66.949629,
+        "beta": 315.8742,
         "Uea": 201.5524,
         "CD": 9.455305e-10,
         "CSBE": 1.604491e-7,
-        "fbeta": 16394.238,
+        "fbeta": 14729.318,
         "fT": 4652284.7,
         "tau": 2.0804673e-10
       },
@@ -304,17 +304,17 @@
     },
     {
       "name": "lower saturation velocity",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {},
       "constants": { "c.vsat_Si": 5e6 },
       "expected": {
         "gm": 249.21822,
-        "rBE": 2.512953,
-        "beta": 626.27368,
+        "rBE": 2.682918,
+        "beta": 671.14365,
         "Uea": 201.095,
         "CD": 5.171007e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 282688.56,
+        "fbeta": 264549.84,
         "fT": 177040180,
         "tau": 2.2262357e-10
       },

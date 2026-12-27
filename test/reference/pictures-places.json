@@ -315,13 +315,13 @@
             "from": 0.03,
             "to": 0.0300273,
             "u0": 0.41999,
-            "u1": 0.442443
+            "u1": 0.44197332
           },
           {
             "kind": "n",
             "from": 0.0300273,
             "to": 0.06,
-            "u0": 0.442443,
+            "u0": 0.44197332,
             "u1": 1
           }
         ],
@@ -331,13 +331,13 @@
             "u1": 0.42,
             "rho": -0.160206,
             "E0": 0,
-            "E1": -1843.372
+            "E1": -1830.5583
           },
           {
             "u0": 0.42,
-            "u1": 0.442443,
+            "u1": 0.44197332,
             "rho": 0.0000720927,
-            "E0": -1843.372,
+            "E0": -1830.5583,
             "E1": 0
           }
         ],
@@ -355,7 +355,7 @@
         "wavelength": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction, U -5",
@@ -639,7 +639,7 @@
     },
     {
       "name": "junction, material GaAs, U 1.2",
-      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "sim": "junction",
       "size": [900, 200],
       "given": { "material": "GaAs", "U": 1.2 },
@@ -667,13 +667,13 @@
             "u1": 0.42,
             "rho": -0.160206,
             "E0": 0,
-            "E1": -2438.667
+            "E1": -2430.0785
           },
           {
             "u0": 0.42,
             "u1": 0.450629,
             "rho": 0.0000720927,
-            "E0": -2438.667,
+            "E0": -2430.0785,
             "E1": 0
           }
         ],
@@ -694,7 +694,7 @@
     },
     {
       "name": "junction, material GaN, U 3.4",
-      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "sim": "junction",
       "size": [900, 200],
       "given": { "material": "GaN", "U": 3.4 },
@@ -722,13 +722,13 @@
             "u1": 0.42,
             "rho": -0.160206,
             "E0": 0,
-            "E1": -3279.011
+            "E1": -3271.004
           },
           {
             "u0": 0.42,
             "u1": 0.453631,
             "rho": 0.0000720927,
-            "E0": -3279.011,
+            "E0": -3271.004,
             "E1": 0
           }
         ],

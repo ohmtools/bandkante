@@ -97,7 +97,7 @@ export function operate(
   const jpE =
     ((q * emitter.D * pE0) / diffusionIn(emitter, wE).LEff) *
     injection(UjBE, UT);
-  const jRLZ = zoneCurrent(material, zoneBE.w, transistor.tauBE, UjBE);
+  const jRLZ = zoneCurrent(material, zoneBE.w, transistor.tau, UjBE);
 
   const perSlope = q * base.D;
   /** All that depends on the voltage at the collector's junction */
@@ -122,7 +122,7 @@ export function operate(
     const jnC = perSlope * slopeAtEnd(excessE, excessC, wDiffusion, base.L);
     const jpC =
       (q * collector.D * excessInCollector) / diffusionIn(collector, wC).LEff;
-    const jgen = zoneCurrent(material, zoneBC.w, transistor.tauBC, UjBC);
+    const jgen = zoneCurrent(material, zoneBC.w, transistor.tau, UjBC);
     return {
       UjBC,
       zoneBC,

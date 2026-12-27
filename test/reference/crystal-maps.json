@@ -427,7 +427,7 @@
       }
     },
     {
-      "name": "ND over light, material Ge, T 400, tau0 1e-7",
+      "name": "ND over light, material Ge, T 400, tau0 1e-7", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": { "material": "Ge", "T": 400, "tau0": 1e-7 },
       "x": { "light": [0, 0.01, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1] },
       "y": {
@@ -448,10 +448,10 @@
           "eeeeeeeee",
           "eeeeeelll",
           "eeeelllll",
-          "eeellllll",
           "eelllllll",
           "eelllllll",
-          "eelllllll"
+          "ellllllll",
+          "ellllllll"
         ]
       }
     },

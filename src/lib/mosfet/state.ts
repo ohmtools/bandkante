@@ -30,6 +30,8 @@ export interface MosfetState extends DeviceState<
     /** Of the carriers, positive for both types */
     QK: Float64Array;
     psi: Float64Array;
+    /** Depth of the depletion zone, cm */
+    zone: Float64Array;
   };
   /** The band edges at the surface against the source, from inside it (place < 0) to inside the drain (> 1) */
   bandsAlong(place: ArrayLike<number>): { WL: Float64Array; WV: Float64Array };

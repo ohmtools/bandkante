@@ -113,8 +113,8 @@ describe("constants from a link or the storage", () => {
 });
 
 describe("the register", () => {
-  it("has 183 constants, each with unit, source, symbol and both names", () => {
-    expect(ENTRIES).toHaveLength(183);
+  it("has 182 constants, each with unit, source, symbol and both names", () => {
+    expect(ENTRIES).toHaveLength(182);
     for (const [key, entry] of ENTRIES) {
       for (const text of [entry.source, entry.tex, entry.de, entry.en])
         expect(text, key).toMatch(/\S/);

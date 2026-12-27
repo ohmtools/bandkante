@@ -47,14 +47,14 @@ it("starts as an ordinary transistor", () => {
   const { case: shown, values } = solved();
   expect(shown).toBe("active");
   expectClose(values.wB, 0.9e-4, 0.05);
-  expect(values.B).toBeGreaterThan(500);
-  expect(values.B).toBeLessThan(560);
+  expect(values.B).toBeGreaterThan(550);
+  expect(values.B).toBeLessThan(650);
 });
 
 it("a long base loses the injected carriers the more the shorter they live", () => {
   expectClose(solved({ WB: 20e-4 }).values.alphaT, 0.89, 0.03);
   const short = solved({ WB: 20e-4, tau0: 1e-8 });
-  expectClose(short.values.alphaT, 0.014, 0.05);
+  expectClose(short.values.alphaT, 0.0216, 0.05);
 });
 
 it("j_E = j_B + j_C, and all that is computed is finite, everywhere", () => {

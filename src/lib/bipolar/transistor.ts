@@ -6,7 +6,6 @@ import {
   type Doped,
   dopedRegion,
   effectiveDoping,
-  lifetime,
   type MaterialAt,
   materialAt,
   swapped,
@@ -31,9 +30,7 @@ export interface Transistor {
   UDBE: number;
   UDBC: number;
   UBR: number;
-  /** Lifetimes in the two depletion zones */
-  tauBE: number;
-  tauBC: number;
+  tau: number;
   R: number;
 }
 
@@ -47,7 +44,7 @@ export function transistorOf(
   const { UT, q, lnNi, Wg } = material;
 
   const part = (type: "n" | "p", N: number, W: number): Part => {
-    const region = dopedRegion(type, N, W, tau0, material, constants);
+    const region = dopedRegion(type, N, W, tau0, material);
     return { ...region, R: W / (q * N * region.mobility.majority) };
   };
   const emitter = part("n", NE, WE);
@@ -65,8 +62,7 @@ export function transistorOf(
     UDBE: builtInVoltage(material, NB, NE),
     UDBC: builtInVoltage(material, NB, NC),
     UBR: breakdown(material, effectiveDoping(NB, NC), constants).UBR,
-    tauBE: lifetime(tau0, Math.min(NE, NB), constants),
-    tauBC: lifetime(tau0, Math.min(NB, NC), constants),
+    tau: tau0,
     R: emitter.R + base.R + collector.R,
   };
 }

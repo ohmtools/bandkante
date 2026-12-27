@@ -648,7 +648,7 @@
           "LpEff": 0.010968019,
           "Dn": 8.4748481,
           "nEdge": 0,
-          "LnEff": 0.0053148922,
+          "LnEff": 0.0091787324,
           "jRLZ": 0,
           "jBR": 0,
           "jT": 0,
@@ -666,7 +666,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: U 0.6",
@@ -693,7 +693,7 @@
           "LpEff": 0.010969422,
           "Dn": 8.4748481,
           "nEdge": 930048260000,
-          "LnEff": 0.0053148922,
+          "LnEff": 0.0091787324,
           "jRLZ": 0.00052855405,
           "jBR": 0,
           "jT": 0,
@@ -711,7 +711,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: U -5, ND 3e16",
@@ -725,7 +725,7 @@
           "w": "w"
         },
         "results": {
-          "j": -6.5496031e-9,
+          "j": -6.1788799e-9,
           "UD": 0.84074148,
           "barrier": 5.8407415,
           "Emax": 227446.78,
@@ -735,12 +735,12 @@
         "numbers": {
           "Dp": 10.639053,
           "pEdge": -7499.8872,
-          "LpEff": 0.0099678133,
+          "LpEff": 0.010252765,
           "Dn": 8.4748481,
           "nEdge": -224.99662,
-          "LnEff": 0.0053148922,
-          "jRLZ": -6.5412511e-9,
-          "jBR": -7.0047085e-12,
+          "LnEff": 0.009178726,
+          "jRLZ": -6.1709916e-9,
+          "jBR": -6.6082252e-12,
           "jT": 0,
           "jph": 0,
           "UT": 0.025849968,
@@ -756,7 +756,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: U -12, ND 1e14, Wn 0.0001",
@@ -773,7 +773,7 @@
           "w": "wReach"
         },
         "results": {
-          "j": -6.6051185e-8,
+          "j": -6.5982855e-8,
           "UD": 0.69329887,
           "barrier": 12.693299,
           "Emax": 128419.97,
@@ -786,7 +786,7 @@
           "LpEff": 0.000082463782,
           "Dn": 8.4748482,
           "nEdge": -224.99688,
-          "LnEff": 0.0053148923,
+          "LnEff": 0.00917873,
           "jRLZ": -1.1999095e-8,
           "jBR": -9.4824011e-17,
           "jT": 0,
@@ -806,7 +806,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: material Ge, T 400",
@@ -833,7 +833,7 @@
           "LpEff": 0.016712837,
           "Dn": 26.693739,
           "nEdge": 0,
-          "LnEff": 0.0094003255,
+          "LnEff": 0.015528242,
           "jRLZ": 0,
           "jBR": 0,
           "jT": 0,
@@ -851,11 +851,11 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: material GaAs, ND 1e16, U 1.3",
-      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {
         "sim": "junction",
         "from": { "material": "GaAs", "ND": 1e16, "U": 1.3 }
@@ -870,11 +870,11 @@
           "lambda": "lambda"
         },
         "results": {
-          "j": 11.800988,
+          "j": 11.331595,
           "UD": 1.2790883,
-          "barrier": 0.02681364,
-          "Emax": 8629.7778,
-          "w": 6.2142133e-06,
+          "barrier": 0.024881027,
+          "Emax": 8312.9637,
+          "w": 5.9860787e-6,
           "lambda": 0.000086696926
         },
         "digits": {
@@ -887,12 +887,12 @@
         },
         "numbers": {
           "Dp": 8.5953982,
-          "pEdge": 5.9521139e+16,
-          "LpEff": 0.0091531732,
+          "pEdge": 6.1789935e16,
+          "LpEff": 0.0092424673,
           "Dn": 76.192355,
-          "nEdge": 3544164800000000,
-          "LnEff": 0.015214781,
-          "jRLZ": 0.003023708,
+          "nEdge": 3819290600000000,
+          "LnEff": 0.021964123,
+          "jRLZ": 0.0029633527,
           "jBR": 0,
           "jT": 8.5852889e-172,
           "jph": 0,
@@ -903,8 +903,8 @@
           "UD": 1.2790883,
           "Uj": 1.2532672,
           "ND": 1e16,
-          "wn": 6.1526864e-06,
-          "barrier": 0.02681364,
+          "wn": 5.9268106e-6,
+          "barrier": 0.024881027,
           "NA": 1e18
         }
       },
@@ -935,11 +935,11 @@
         "numbers": {
           "Dp": 2.4286814,
           "pEdge": 986.27706,
-          "LpEff": 0.0010754139,
+          "LpEff": 0.0049281145,
           "Dn": 3.4221222,
           "nEdge": 986.27706,
-          "LnEff": 0.0012765508,
-          "jRLZ": 2.2746084e-8,
+          "LnEff": 0.0058494797,
+          "jRLZ": 1.0828875e-9,
           "jBR": 0,
           "jT": 4.9992755,
           "jph": 0,
@@ -956,7 +956,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: U 0.9, T 351",
@@ -970,21 +970,21 @@
           "w": "w"
         },
         "results": {
-          "j": 2.7025141,
+          "j": 2.6974694,
           "UD": 0.65200426,
-          "barrier": 0.015497944,
-          "Emax": 1455.9598,
-          "w": 2.1288972e-05
+          "barrier": 0.014914598,
+          "Emax": 1428.2957,
+          "w": 2.0884468e-5
         },
         "digits": { "j": 3, "UD": 3, "barrier": 5, "Emax": 3, "w": 3 },
         "numbers": {
           "Dp": 9.8784985,
-          "pEdge": 1.6418568e+16,
+          "pEdge": 1.6577672e16,
           "LpEff": 0.0098871578,
           "Dn": 9.1778272,
-          "nEdge": 269569440000000,
-          "LnEff": 0.0055308568,
-          "jRLZ": 0.0028023204,
+          "nEdge": 274819270000000,
+          "LnEff": 0.009543653,
+          "jRLZ": 0.0027732194,
           "jBR": 0,
           "jT": 0,
           "jph": 0,
@@ -993,15 +993,15 @@
           "nn0": 4.5000043e14,
           "ni": 4.4196553e11,
           "UD": 0.65200426,
-          "Uj": 0.63605627,
+          "Uj": 0.63708966,
           "ND": 4.5e14,
-          "wn": 2.1279396e-05,
-          "barrier": 0.015497944,
+          "wn": 2.0875074e-5,
+          "barrier": 0.014914598,
           "NA": 1e18
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: U 0, light 1",
@@ -1015,38 +1015,38 @@
           "w": "w"
         },
         "results": {
-          "j": -0.026496879,
+          "j": -0.029094861,
           "UD": 0.73217924,
-          "barrier": 0.72403682,
+          "barrier": 0.72327369,
           "Emax": 9951.5947,
           "w": 0.00014551172
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
           "Dp": 12.261287,
-          "pEdge": 184373.49,
+          "pEdge": 205645.26,
           "LpEff": 0.010968034,
           "Dn": 8.4748481,
-          "nEdge": 82.96807,
-          "LnEff": 0.0053148922,
-          "jRLZ": 2.9849481e-9,
+          "nEdge": 92.540366,
+          "LnEff": 0.0091787324,
+          "jRLZ": 3.2848657e-9,
           "jBR": 0,
           "jT": 0,
-          "jph": -0.026496882,
+          "jph": -0.029094864,
           "UT": 0.025849968,
           "pp0": 1e18,
           "nn0": 4.5e14,
           "ni": 14999887000,
           "UD": 0.73217924,
-          "Uj": 0.0081142991,
+          "Uj": 0.0089055452,
           "ND": 4.5e14,
           "wn": 0.00014544627,
-          "barrier": 0.72403682,
+          "barrier": 0.72327369,
           "NA": 1e18
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: material Ge, NA 1.58e14, ND 3.39e14, T 405.57, U -15",
@@ -1167,7 +1167,7 @@
           "UT": 0.025850087,
           "Uj": -7.9999976,
           "jpS": -4.0175672e-11,
-          "jRLZ": -4.0057745e-8,
+          "jRLZ": -3.997779e-8,
           "jBR": -4.887633e-12,
           "jph": 0,
           "NLT": 6.3020034e19,
@@ -1179,7 +1179,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: metal true, U -8, ND 1e14, Wn 0.0001",
@@ -1240,7 +1240,7 @@
           "w": "wS"
         },
         "results": {
-          "j": -1.1085288e-06,
+          "j": -2.3987807e-6,
           "UD": 0.39368541,
           "barrier": 0.21878393,
           "Emax": 5471.643,
@@ -1264,7 +1264,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "junction: metal true, material GaN, U 0.3, T 258",
@@ -1323,13 +1323,13 @@
         },
         "results": {
           "jE": 6.4857148,
-          "jB": 0.011654459,
+          "jB": 0.010766281,
           "jC": 6.4740573,
-          "B": 555.15903,
+          "B": 601.10348,
           "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": {
           "jE": 3,
@@ -1343,20 +1343,20 @@
         },
         "numbers": {
           "jC": 6.4740573,
-          "jB": 0.011654459,
+          "jB": 0.010766281,
           "jE": 6.4857148,
-          "B": 555.15903,
+          "B": 601.10348,
           "jnE": 6.4756652,
           "jnC": 6.4740532,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 5",
@@ -1375,13 +1375,13 @@
         },
         "results": {
           "jE": 6.4857148,
-          "jB": 0.011654459,
+          "jB": 0.010766281,
           "jC": 6.4740573,
-          "B": 555.15903,
+          "B": 601.10348,
           "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": {
           "jE": 3,
@@ -1395,20 +1395,20 @@
         },
         "numbers": {
           "jC": 6.4740573,
-          "jB": 0.011654459,
+          "jB": 0.010766281,
           "jE": 6.4857148,
-          "B": 555.15903,
+          "B": 601.10348,
           "jnE": 6.4756652,
           "jnC": 6.4740532,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 0",
@@ -1433,7 +1433,7 @@
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000093399058,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": {
           "jE": 4,
@@ -1454,11 +1454,11 @@
           "bBE": 0.0000060536412,
           "bBC": 5.5370926e-07,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, UBE 0",
@@ -1477,13 +1477,13 @@
         },
         "results": {
           "jE": 8.2597107e-11,
-          "jB": -1.9447823e-7,
-          "jC": 1.9455995e-7,
+          "jB": -1.9331831e-7,
+          "jC": 1.9340091e-7,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000084304381,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
@@ -1491,18 +1491,18 @@
           "jpE": 0,
           "jRLZ": 0,
           "jE": 8.2597107e-11,
-          "jC": 1.9455995e-7,
-          "jB": -1.9447823e-7,
+          "jC": 1.9340091e-7,
+          "jB": -1.9331831e-7,
           "jnC": 8.2615339e-11,
           "WB": 0.0001,
           "bBE": 0.000011013627,
           "bBC": 0.0000046819922,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, UBE -1",
@@ -1520,31 +1520,31 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -2.3096809e-8,
-          "jB": -2.3387386e-7,
-          "jC": 2.1077705e-7,
+          "jE": -1.9246886e-8,
+          "jB": -2.2876681e-7,
+          "jC": 2.0951993e-7,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000079065446,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": { "jE": 5, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jC": 2.1077705e-7,
-          "jB": -2.3387386e-7,
-          "jE": -2.3096809e-8,
-          "jnE": -1.7099307e-14,
-          "jnC": 1.7099307e-14,
+          "jC": 2.0951993e-7,
+          "jB": -2.2876681e-7,
+          "jE": -1.9246886e-8,
+          "jnE": -1.4249625e-14,
+          "jnC": 1.4249625e-14,
           "WB": 0.0001,
           "bBE": 0.000015859885,
           "bBC": 0.000005074669,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, UBE 0.5, UCE 7, NC 1e17",
@@ -1568,11 +1568,11 @@
           "jE": 0.02473846,
           "jB": -0.0001844449,
           "jC": 0.024922904,
-          "B": 124.2875,
-          "gamma": 0.9920404,
+          "B": 146.3489,
+          "gamma": 0.99334142,
           "alphaT": 0.99984367,
           "wB": 0.000070574494,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": {
           "jE": 3,
@@ -1585,19 +1585,19 @@
         },
         "numbers": {
           "jC": 0.025190066,
-          "jB": -0.00018977527,
-          "jE": 0.025000291,
+          "jB": -0.00021984571,
+          "jE": 0.0249703,
           "jnE": 0.024804584,
           "jnC": 0.024800747,
           "WB": 0.0001,
           "bBE": 0.0000074954634,
           "bBC": 0.000021930042,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, UBE 0.3, UCE -1",
@@ -1622,7 +1622,7 @@
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000090870073,
-          "Ln": 0.0040124116
+          "Ln": 0.0043953766
         },
         "digits": { "jE": 3, "jB": 4, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
@@ -1635,11 +1635,11 @@
           "bBE": 0.0000090680302,
           "bBC": 6.1896803e-8,
           "DB": 19.319336,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, NB 1e16, WB 0.000055, UCE 4",
@@ -1661,13 +1661,13 @@
         },
         "results": {
           "jE": 2770.4871,
-          "jB": 0.013737834,
+          "jB": 0.013411219,
           "jC": 2770.4734,
-          "B": 197397.65,
+          "B": 202100.86,
           "gamma": 0.99993481,
           "alphaT": 0.99999882,
           "wB": 0.0000030269429,
-          "Ln": 0.0054031637
+          "Ln": 0.0054569279
         },
         "digits": {
           "jE": 3,
@@ -1681,20 +1681,20 @@
         },
         "numbers": {
           "jC": 2770.4734,
-          "jB": 0.013737834,
+          "jB": 0.013411219,
           "jE": 2770.4871,
-          "B": 197397.65,
+          "B": 202100.86,
           "jnE": 2770.4736,
           "jnC": 2770.4731,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
           "DB": 29.778062,
-          "tauBase": 9.8039216e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type npn, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
@@ -1722,33 +1722,33 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -1.6825555e-8,
+          "jE": -1.1291938e-8,
           "jB": -1041.5974,
           "jC": 1041.5974,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.00010206821,
-          "Ln": 0.0031278051
+          "Ln": 0.0038179726
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jnE": -1.1186555e-14,
-          "jpE": -6.3550873e-13,
-          "jRLZ": -1.6824033e-8,
-          "jE": -1.6825555e-8,
+          "jnE": -7.507993e-15,
+          "jpE": -6.3312998e-13,
+          "jRLZ": -1.1291298e-8,
+          "jE": -1.1291938e-8,
           "jC": 1041.5974,
           "jB": -1041.5974,
-          "jnC": 1.1186566e-14,
+          "jnC": 7.5080042e-15,
           "WB": 0.000128,
           "bBE": 0.0000084928649,
           "bBC": 0.000017438929,
           "DB": 14.576915,
-          "tauBase": 6.7114094e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp",
@@ -1767,13 +1767,13 @@
         },
         "results": {
           "jE": -3.0966393,
-          "jB": -0.014641782,
+          "jB": -0.013753285,
           "jC": -3.0819945,
-          "B": 210.4199,
+          "B": 224.06414,
           "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": {
           "jE": 3,
@@ -1787,20 +1787,20 @@
         },
         "numbers": {
           "jC": -3.0819945,
-          "jB": -0.014641782,
+          "jB": -0.013753285,
           "jE": -3.0966393,
-          "B": 210.4199,
+          "B": 224.06414,
           "jnE": -3.0836044,
           "jnC": -3.0819925,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 5",
@@ -1819,13 +1819,13 @@
         },
         "results": {
           "jE": -3.0966393,
-          "jB": -0.014641782,
+          "jB": -0.013753285,
           "jC": -3.0819945,
-          "B": 210.4199,
+          "B": 224.06414,
           "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": {
           "jE": 3,
@@ -1839,20 +1839,20 @@
         },
         "numbers": {
           "jC": -3.0819945,
-          "jB": -0.014641782,
+          "jB": -0.013753285,
           "jE": -3.0966393,
-          "B": 210.4199,
+          "B": 224.06414,
           "jnE": -3.0836044,
           "jnC": -3.0819925,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 0",
@@ -1877,7 +1877,7 @@
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000093331561,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": {
           "jE": 4,
@@ -1898,11 +1898,11 @@
           "bBE": 0.0000060536412,
           "bBC": 6.297846e-07,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, UBE 0",
@@ -1921,13 +1921,13 @@
         },
         "results": {
           "jE": -3.9321008e-11,
-          "jB": 1.947708e-7,
-          "jC": -1.9481055e-7,
+          "jB": 1.9361569e-7,
+          "jC": -1.9365501e-7,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000084304381,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
@@ -1935,18 +1935,18 @@
           "jpE": 0,
           "jRLZ": 0,
           "jE": -3.9321008e-11,
-          "jC": -1.9481055e-7,
-          "jB": 1.947708e-7,
+          "jC": -1.9365501e-7,
+          "jB": 1.9361569e-7,
           "jnC": -3.933924e-11,
           "WB": 0.0001,
           "bBE": 0.000011013627,
           "bBC": 0.0000046819922,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, UBE -1",
@@ -1964,31 +1964,31 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 2.3096975e-8,
-          "jB": 2.3417121e-7,
-          "jC": -2.1107424e-7,
+          "jE": 1.9246922e-8,
+          "jB": 2.2906891e-7,
+          "jC": -2.0982199e-7,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000079065446,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": { "jE": 5, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jC": -2.1107424e-7,
-          "jB": 2.3417121e-7,
-          "jE": 2.3096975e-8,
-          "jnE": 1.7098717e-14,
-          "jnC": -1.7098717e-14,
+          "jC": -2.0982199e-7,
+          "jB": 2.2906891e-7,
+          "jE": 1.9246922e-8,
+          "jnE": 1.4249203e-14,
+          "jnC": -1.4249203e-14,
           "WB": 0.0001,
           "bBE": 0.000015859885,
           "bBC": 0.000005074669,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.5, UCE 7, NC 1e17",
@@ -2009,18 +2009,18 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -0.01201544,
-          "jB": -2.318112e-5,
+          "jE": -0.011985509,
+          "jB": 6.8913545e-6,
           "jC": -0.01199225,
-          "B": 56.61225,
-          "gamma": 0.9832776,
+          "B": 66.154597,
+          "gamma": 0.98537573,
           "alphaT": 0.99967865,
           "wB": 0.000070574494,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": {
           "jE": 3,
-          "jB": 5,
+          "jB": 7,
           "jC": 3,
           "B": 5,
           "gamma": 3,
@@ -2030,20 +2030,20 @@
         },
         "numbers": {
           "jC": -0.01199225,
-          "jB": -2.318112e-5,
-          "jE": -0.01201544,
-          "B": 56.61225,
+          "jB": 6.8913545e-6,
+          "jE": -0.011985509,
+          "B": 66.154597,
           "jnE": -0.01181071,
           "jnC": -0.01180688,
           "WB": 0.0001,
           "bBE": 0.0000074954634,
           "bBC": 0.000021930042,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.3, UCE -1",
@@ -2071,7 +2071,7 @@
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000090794444,
-          "Ln": 0.0027685537
+          "Ln": 0.0030327987
         },
         "digits": { "jE": 4, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
@@ -2084,11 +2084,11 @@
           "bBE": 0.0000090680302,
           "bBC": 1.5796933e-07,
           "DB": 9.1978678,
-          "tauBase": 8.3333333e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4",
@@ -2110,13 +2110,13 @@
         },
         "results": {
           "jE": -1065.1131,
-          "jB": -0.016905956,
+          "jB": -0.016578996,
           "jC": -1065.0962,
-          "B": 62577.957,
+          "B": 63803.626,
           "gamma": 0.99979552,
           "alphaT": 0.999997,
           "wB": 0.0000030269429,
-          "Ln": 0.0033501601
+          "Ln": 0.0033834959
         },
         "digits": {
           "jE": 3,
@@ -2130,20 +2130,20 @@
         },
         "numbers": {
           "jC": -1065.0962,
-          "jB": -0.016905956,
+          "jB": -0.016578996,
           "jE": -1065.1131,
-          "B": 62577.957,
+          "B": 63803.626,
           "jnE": -1065.0965,
           "jnC": -1065.096,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
           "DB": 11.448044,
-          "tauBase": 9.8039216e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "bipolar: type pnp, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
@@ -2172,33 +2172,33 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 1.6826265e-8,
+          "jE": 1.1292255e-8,
           "jB": 716.20897,
           "jC": -716.20897,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.00010206821,
-          "Ln": 0.0022818446
+          "Ln": 0.0027853463
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jnE": 1.1185705e-14,
-          "jpE": 9.5261099e-13,
-          "jRLZ": 1.6824033e-8,
-          "jE": 1.6826265e-8,
+          "jnE": 7.5076027e-15,
+          "jpE": 9.5023139e-13,
+          "jRLZ": 1.1291298e-8,
+          "jE": 1.1292255e-8,
           "jC": -716.20897,
           "jB": 716.20897,
-          "jnC": -1.1185711e-14,
+          "jnC": -7.5076086e-15,
           "WB": 0.000128,
           "bBE": 0.0000084928649,
           "bBC": 0.000017438929,
           "DB": 7.7581538,
-          "tauBase": 6.7114094e-7
+          "tauBase": 1e-6
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "mosfet: type nfet",

@@ -180,12 +180,12 @@
       "tolerance": 0
     },
     {
-      "name": "tunnel | recombination, before",
-      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
+      "name": "tunnel | ideal, before",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
-        "U": 0.590731
+        "U": 0.62753
       },
       "expected": {
         "case": "tunnel",
@@ -195,15 +195,15 @@
       "tolerance": 0
     },
     {
-      "name": "tunnel | recombination, behind",
-      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
+      "name": "tunnel | ideal, behind",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
-        "U": 0.591913
+        "U": 0.62879
       },
       "expected": {
-        "case": "recombination",
+        "case": "ideal",
         "hints": ["heat", "longRegion"],
         "card": ["longRegion", "heat"]
       },
@@ -214,7 +214,7 @@
       "given": {
         "NA": 10000000000000000000,
         "U": 0.1,
-        "ND": 1244600000000000000
+        "ND": 1050000000000000000
       },
       "expected": {
         "case": "recombination",
@@ -222,10 +222,10 @@
         "card": ["longRegion", "heat"]
       },
       "tolerance": 0,
-      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out"
+      "corrected": "the card names what carries the current: the hump of the tunnel current at any doping, and generation or diffusion only where they are greater than tunnel current and breakdown together; the old version left these out; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
-      "name": "recombination | tunnel, by doping, behind",
+      "name": "recombination | tunnel, by doping, behind", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {
         "NA": 10000000000000000000,
         "U": 0.1,
@@ -392,12 +392,12 @@
       "tolerance": 0
     },
     {
-      "name": "thermal, by voltage, before",
+      "name": "thermal, by voltage, before", "corrected": "the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
       "given": {
         "ND": 1000000000000000,
         "tau0": 1e-8,
         "T": 450,
-        "U": -9.00849
+        "U": -9.0411
       },
       "expected": {
         "case": "reverse",
@@ -418,7 +418,7 @@
         "ND": 1000000000000000,
         "tau0": 1e-8,
         "T": 450,
-        "U": -9.06289
+        "U": -9.0957
       },
       "expected": {
         "case": "thermal",
@@ -426,7 +426,7 @@
         "card": ["capReverse", "longRegion"]
       },
       "tolerance": 0,
-      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction"
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction; the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
     },
     {
       "name": "light needs hν ≥ W_g, before",
