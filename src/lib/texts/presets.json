@@ -324,7 +324,7 @@
     "depletion": {
       "name": {
         "de": "Verarmungstyp",
-        "en": "Depletion mode"
+        "en": "Depletion type"
       },
       "line": {
         "de": "dotierter Kanal, U_GS = 0",

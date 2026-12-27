@@ -180,7 +180,7 @@ for (const { rule, link, hints } of MORE_HINTS)
     await showsHints(await measurement(app), hints);
   });
 
-test("The card names the series resistance where it flattens the characteristic", async ({
+test("The card names the bulk resistance where it flattens the characteristic", async ({
   app,
 }) => {
   await app.open(junction("NA=1e18", "ND=1e17", "Wn=1e-4", "U=0.8"));

@@ -249,6 +249,8 @@ export const de = {
     "Direkter Halbleiter: Das Photon hebt das Elektron senkrecht über die Lücke.",
   photonHintIndirect:
     "Indirekter Halbleiter: Absorption nur mit Hilfe eines Phonons.",
+  photonHintInsulator:
+    "Isolator: Die Lücke ist so groß, dass das Licht hier keine Paare erzeugt.",
   lightColour: "λ = {{ length }}",
   lightColourInfrared: "λ = {{ length }}, infrarot",
   lightColourUltraviolet: "λ = {{ length }}, ultraviolett",

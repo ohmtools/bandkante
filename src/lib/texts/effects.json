@@ -381,7 +381,7 @@
       },
       "text": {
         "de": "Diffusion der injizierten Minoritäten. Am Bahnwiderstand fällt schon mehr als U_T ab: Die Kennlinie ist in der log-Darstellung viel flacher als mit der idealen Steigung 1/U_T.",
-        "en": "Diffusion of the injected minorities. More than U_T already drops across the series resistance: on a log scale the characteristic is much flatter than 1/U_T."
+        "en": "Diffusion of the injected minorities. More than U_T already drops across the bulk resistance: on a log scale the characteristic is much flatter than 1/U_T."
       }
     },
     "recombination": {
@@ -407,7 +407,7 @@
       },
       "text": {
         "de": "Die Rekombination in der RLZ überwiegt. Am Bahnwiderstand fällt schon mehr als 2U_T ab: Die Kennlinie ist in der log-Darstellung viel flacher als 1/(2U_T).",
-        "en": "Recombination in the depletion zone dominates. More than 2U_T already drops across the series resistance: on a log scale the characteristic is much flatter than 1/(2U_T)."
+        "en": "Recombination in the depletion zone dominates. More than 2U_T already drops across the bulk resistance: on a log scale the characteristic is much flatter than 1/(2U_T)."
       }
     },
     "strong": {
@@ -420,7 +420,7 @@
       },
       "text": {
         "de": "Die injizierten Minoritäten erreichen die Dotierung: Die Kennlinie flacht auf 1/(2U_T) ab, die RLZ schrumpft, danach schert der Bahnwiderstand die Kennlinie.",
-        "en": "The injected minorities reach the doping: the characteristic flattens to 1/(2U_T), the depletion zone shrinks, then the series resistance shears the curve."
+        "en": "The injected minorities reach the doping: the characteristic flattens to 1/(2U_T), the depletion zone shrinks, then the bulk resistance shears the curve."
       }
     },
     "reverse": {

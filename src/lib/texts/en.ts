@@ -245,6 +245,8 @@ export const en: Record<keyof typeof de, string> = {
     "Direct semiconductor: the photon lifts the electron straight across the gap.",
   photonHintIndirect:
     "Indirect semiconductor: absorption only with the help of a phonon.",
+  photonHintInsulator:
+    "Insulator: the gap is so large that the light creates no pairs here.",
   lightColour: "λ = {{ length }}",
   lightColourInfrared: "λ = {{ length }}, infrared",
   lightColourUltraviolet: "λ = {{ length }}, ultraviolet",

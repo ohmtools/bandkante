@@ -14,6 +14,7 @@ import {
   SIMULATIONS,
 } from "~/lib/parameters";
 import { chance } from "~/lib/particles/random";
+import { PRESETS } from "~/lib/presets";
 import { QUANTITIES } from "~/lib/quantities";
 import { scaleOf } from "~/lib/scales";
 import type { Simulation } from "~/lib/settings";
@@ -75,6 +76,22 @@ describe("the texts", () => {
   it("do not say that the notes know the substrate diode only blocking (p. 313, 320)", () => {
     expect(de["limitReasons.substrate"]).not.toMatch(/kennt sie nur gesperrt/);
     expect(en["limitReasons.substrate"]).not.toMatch(/only treat it reverse/);
+  });
+
+  it.each([
+    [/Bahnwiderst/, /(\w+) resistances?\b/i],
+    [/Verarmungstyp/, /depletion[ -](\w+)/i],
+  ])("have one English name for what has one in German: %s", (german, name) => {
+    const texts = [
+      ...bothIn([EFFECTS, PRESETS, CONSTANTS]),
+      ...Object.keys(de).map((key) => ({
+        de: de[key as keyof typeof de],
+        en: en[key as keyof typeof de],
+      })),
+    ].filter((text) => german.test(text.de));
+    expect(texts.length).toBeGreaterThan(1);
+    const names = texts.map((text) => name.exec(text.en)?.[1].toLowerCase());
+    expect([...new Set(names)]).toHaveLength(1);
   });
 
   it("are all shown somewhere", () => {

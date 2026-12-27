@@ -341,7 +341,7 @@ test("the card names the ideal slope only where the current has it", () => {
   expect(state.case).toBe("ideal");
   const { en } = textOf(EFFECTS.junction[effectIn(state)], state.settings);
   expect(en).not.toContain("the ideal slope");
-  expect(en).toContain("series resistance");
+  expect(en).toContain("bulk resistance");
   expect(effectIn(solved({ U: 0.35 }))).toBe("ideal");
 });
 
