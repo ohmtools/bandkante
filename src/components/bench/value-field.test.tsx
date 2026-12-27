@@ -164,3 +164,19 @@ test("a typed ratio of the slow motion switches the automatic off, and Esc on ag
   await userEvent.click(auto);
   expect(app.tempo.now().auto).toBe(false);
 });
+
+test("Tab that is held goes on past the values", async () => {
+  renderInApp("#sim=junction", () => (
+    <SimulationContext value="junction">
+      <Control parameter="T" />
+      <Control parameter="U" />
+    </SimulationContext>
+  ));
+  const first = page.getByRole("button", { name: /^Temperatur: / });
+  (first.element() as HTMLElement).focus();
+  // Its slider, the next value, its slider
+  await userEvent.keyboard("{Tab>3}{/Tab}");
+  await expect
+    .element(page.getByRole("slider", { name: "Spannung" }))
+    .toHaveFocus();
+});

@@ -59,7 +59,7 @@ export function ValueField(props: {
           onClick={open}
           onKeyDown={(event) => {
             // The press of Enter that closed the field
-            if (event.repeat) event.preventDefault();
+            if (event.repeat && event.key === "Enter") event.preventDefault();
           }}
           class="relative h-6 shrink-0 cursor-text rounded-sm border bg-muted px-[7px] font-mono text-xs font-medium whitespace-nowrap text-foreground outline-none before:absolute before:-inset-2.5 before:-z-1 hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
