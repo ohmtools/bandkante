@@ -265,8 +265,8 @@
       "given": { "ND": 3e15, "NA": 1e15, "U": -5, "length": 0.001 },
       "expected": {
         "description": {
-          "de": "Driftgeschwindigkeit über Feld. E = −5,00 kV/cm, v_n = −5,26·10⁶ cm/s",
-          "en": "Drift velocity over field. E = −5,00 kV/cm, v_n = −5,26·10⁶ cm/s"
+          "de": "Driftgeschwindigkeit über Feld. E = −5,00 kV/cm, v_n = 5,26·10⁶ cm/s",
+          "en": "Drift velocity over field. E = −5,00 kV/cm, v_n = 5,26·10⁶ cm/s"
         },
         "point": [5000, 5257800],
         "curves": {
@@ -275,7 +275,8 @@
           "vp": [4612.1, 45930, 441070, 3157400, 8218800, 9787900]
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
     },
     {
       "name": "drift, undoped GaAs",

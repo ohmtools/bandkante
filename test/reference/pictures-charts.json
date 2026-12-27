@@ -413,7 +413,7 @@
           "x": "Feldstärke E in V/cm",
           "y": "Driftgeschwindigkeit v_D in cm/s"
         },
-        "description": "Driftgeschwindigkeit über Feld. E = 167 V/cm, vn = 2,21·10⁵ cm/s",
+        "description": "Driftgeschwindigkeit über Feld. E = 167 V/cm, vn = −2,21·10⁵ cm/s",
         "area": [44, 22, 292, 152],
         "x": [
           ["10¹", 44],
@@ -456,7 +456,8 @@
         "legend": ["Elektronen", "Löcher"],
         "point": { "x": 104.6, "y": 75.8, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
     },
     {
       "name": "crystal, mobility, ND 1e15, NA 0, U 5",

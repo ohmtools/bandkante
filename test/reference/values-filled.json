@@ -72,9 +72,9 @@
         "result": 0
       },
       "expected": {
-        "latex": "j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
+        "latex": "j = q\\,\\big(-(n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
         "digits": 3,
-        "filled": "\\begin{aligned}j &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s}) \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s})\\bigr]\\end{aligned}",
+        "filled": "\\begin{aligned}j &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[-(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s}) \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s})\\bigr]\\end{aligned}",
         "result": "0 A/cm²",
         "legend": [
           {
@@ -105,7 +105,8 @@
             "value": "0 cm/s"
           }
         ]
-      }
+      },
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
     },
     {
       "name": "nMaj, crystal: initial state",

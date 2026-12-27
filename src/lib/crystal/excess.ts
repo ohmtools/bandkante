@@ -13,9 +13,9 @@ export interface Excess {
 
 const NO_EXCESS: Excess = { at: () => 0, max: 0, mean: 0 };
 
-/** Velocities in the field E, with the sign of the current they carry */
+/** Velocities in the field E: electrons move against it, holes along it */
 export const velocities = ({ material, mun, mup }: Equilibrium, E: number) => ({
-  vn: velocity(material.electrons, mun, E),
+  vn: velocity(material.electrons, mun, -E),
   vp: velocity(material.holes, mup, E),
 });
 
@@ -24,7 +24,7 @@ export function ambipolar(equilibrium: Equilibrium, E: number, max: number) {
   const { n, p, mun, mup, material } = equilibrium;
   const { vn, vp } = velocities(equilibrium, E);
   // Saturation holds for the excess, too: else it would outrun the carriers it consists of.
-  const [inFieldN, inFieldP] = E === 0 ? [mun, mup] : [vn / E, vp / E];
+  const [inFieldN, inFieldP] = E === 0 ? [mun, mup] : [-vn / E, vp / E];
   // Shares of the total, for both may lie below the smallest number
   const all = n + p + 2 * max;
   const electrons = all > 0 ? (n + max) / all : 0.5;

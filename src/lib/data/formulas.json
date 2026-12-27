@@ -36,8 +36,8 @@
       "result": "j",
       "pages": "70, 73",
       "legend": ["q", "n", "dnMean", "vn", "p", "vp"],
-      "tex": "j = q\\,\\big((n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
-      "filled": "\\begin{aligned}j &= <q> \\\\ &\\quad \\cdot \\bigl[(<n> + <dnMean>) \\\\ &\\quad \\cdot (<vn>) \\\\ &\\quad + (<p> + <dnMean>) \\\\ &\\quad \\cdot (<vp>)\\bigr]\\end{aligned}"
+      "tex": "j = q\\,\\big(-(n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
+      "filled": "\\begin{aligned}j &= <q> \\\\ &\\quad \\cdot \\bigl[-(<n> + <dnMean>) \\\\ &\\quad \\cdot (<vn>) \\\\ &\\quad + (<p> + <dnMean>) \\\\ &\\quad \\cdot (<vp>)\\bigr]\\end{aligned}"
     },
     "nMaj": {
       "result": "n",

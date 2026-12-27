@@ -369,3 +369,12 @@ it("a negative barrier of a metal contact has brackets behind the minus", () => 
   expect(filled).not.toMatch(/-\s*-/);
   expect(filled).not.toContain("((");
 });
+
+it("the electrons of a crystal drift against the field, the holes along it (p. 63, 70)", () => {
+  const state = stateOf("crystal", { U: 2 });
+  const { legend } = explanationOf(state, "j")!;
+  const shown = (symbol: string) =>
+    legend.find((line) => line.symbol === symbol)!.value;
+  expect(shown("v_p")).not.toMatch(/^[-−]/);
+  expect(shown("v_n")).toMatch(/^[-−]/);
+});

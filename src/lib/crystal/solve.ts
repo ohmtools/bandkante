@@ -162,7 +162,7 @@ export function stateWith(
       vp,
       dnMean: excess.mean,
       sigma: q * (carryingN * mun + carryingP * mup),
-      j: q * (carryingN * vn + carryingP * vp),
+      j: q * (carryingP * vp - carryingN * vn),
     },
     ionised: ND + NA > 0 && !isInsulator ? majorityShare : 1,
     levels,

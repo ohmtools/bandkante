@@ -135,7 +135,7 @@ const sigmaT: ChartOf = (state, { language }) => {
 };
 
 const drift: ChartOf = (state, { language }) => {
-  const { mun = 0, mup = 0, E = 0 } = state.values;
+  const { mun = 0, mup = 0, E = 0, vn = 0, vp = 0 } = state.values;
   const { electrons, holes } = materialOf(state);
   const speed = {
     n: (field: number) => velocity(electrons, mun, field),
@@ -146,7 +146,7 @@ const drift: ChartOf = (state, { language }) => {
   const shown = Math.max(Math.abs(E), x[0]);
   const values = [
     `E = ${withUnit(E, "E")}`,
-    `v_${carrier} = ${withUnit(speed[carrier](E), "vn")}`,
+    `v_${carrier} = ${withUnit({ n: vn, p: vp }[carrier], "vn")}`,
   ];
   return {
     x: {

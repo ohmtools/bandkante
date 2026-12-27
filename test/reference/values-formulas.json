@@ -63,7 +63,7 @@
           "mun": 1139.2323,
           "p": 22526.227,
           "mup": 446.90231,
-          "vn": -75946.627,
+          "vn": 75946.627,
           "vp": -29704.986,
           "NDp": 9.9882066e15,
           "NAm": 0,
@@ -73,7 +73,8 @@
           "kT": 0.025849968
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
     },
     {
       "name": "crystal: ND 0, NA 0",
@@ -137,7 +138,7 @@
           "mun": 966.61034,
           "p": 2.8537363e16,
           "mup": 415.09866,
-          "vn": 32220.177,
+          "vn": -32220.177,
           "vp": 13817.503,
           "ni": 14999887000,
           "NAm": 2.9537363e16,
@@ -147,7 +148,8 @@
           "kT": 0.025849968
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
     },
     {
       "name": "crystal: material Ge, T 500",
@@ -214,7 +216,7 @@
           "mun": 5767.7243,
           "p": 0.00033938416,
           "mup": 332.51098,
-          "vn": 575815.46,
+          "vn": -575815.46,
           "vp": 33140.901,
           "NDp": 9.5473307e15,
           "NAm": 0,
@@ -224,7 +226,8 @@
           "kT": 0.025849968
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
     },
     {
       "name": "crystal: ND 0, NA 1e16, light 1",
