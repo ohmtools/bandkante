@@ -29,7 +29,10 @@ export function createStandingToast<Given>(
           ...options,
           id,
           duration: Infinity,
-          onDismiss: () => void setRaised([]),
+          onDismiss: (...about) => {
+            setRaised([]);
+            options.onDismiss?.(...about);
+          },
         });
     },
   );

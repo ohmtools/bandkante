@@ -16,7 +16,7 @@ import { cn } from "~/lib/utils";
 
 type TabsProps<Value extends string> = Omit<
   ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
-  "class" | "value" | "defaultValue" | "onValueChange"
+  "class" | "value" | "defaultValue" | "onValueChange" | "orientation"
 > & {
   class?: string;
   value: Value;
@@ -27,7 +27,7 @@ const Tabs = <Value extends string>(props: TabsProps<Value>) => (
   <TabsPrimitive.Tabs<Value>
     {...props}
     onValueChange={(value) => value !== null && props.onValueChange(value)}
-    class={cn("gap-2 flex flex-col", props.class)}
+    class={cn("gap-2 flex min-w-0 flex-col", props.class)}
   />
 );
 

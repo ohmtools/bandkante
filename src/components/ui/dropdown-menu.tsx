@@ -14,7 +14,7 @@ const DropdownMenuRadioGroup = MenuPrimitive.MenuRadioGroup;
 
 /** An entry of a menu or a list: on phones and under a finger high enough for it */
 const entryClass =
-  "relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:outline-hidden select-none wrap-anywhere data-disabled:pointer-events-none data-disabled:opacity-50 narrow:min-h-11 pointer-coarse:min-h-11 narrow:rounded-md narrow:py-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:outline-hidden contrast-more:focus:inset-ring-2 contrast-more:focus:inset-ring-ring select-none wrap-anywhere data-disabled:pointer-events-none data-disabled:opacity-50 narrow:min-h-11 pointer-coarse:min-h-11 narrow:rounded-md narrow:py-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 type DropdownMenuItemProps = Omit<
   ComponentProps<typeof MenuPrimitive.MenuItem>,

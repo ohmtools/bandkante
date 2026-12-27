@@ -88,7 +88,7 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
       <div
         ref={(element) => (frame = element)}
         tabindex={-1}
-        class="grid h-full min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] outline-none wide:grid-cols-[15rem_minmax(0,1fr)] wide:short:grid-cols-[11.5rem_minmax(0,1fr)]"
+        class="grid h-full min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] outline-none wide:grid-cols-[15rem_minmax(0,1fr)] wide:short:grid-cols-[11.5rem_minmax(0,1fr)]"
       >
         <Show when={!isDialog()}>
           <PageHeader title={pageTitle()} onBack={goBack} />
@@ -115,7 +115,7 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
                     ? "page"
                     : undefined
                 }
-                class="group flex h-14 w-full shrink-0 items-center gap-3 px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold compact:px-6 wide:h-9 wide:pointer-coarse:h-11 wide:gap-2 wide:rounded-md wide:px-2.5 wide:focus-visible:ring-[3px] wide:focus-visible:ring-ring/50"
+                class="group flex h-14 w-full shrink-0 items-center gap-3 px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent contrast-more:focus-visible:inset-ring-2 contrast-more:focus-visible:inset-ring-ring active:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold compact:px-6 wide:h-9 wide:pointer-coarse:h-11 wide:gap-2 wide:rounded-md wide:px-2.5 wide:focus-visible:ring-[3px] wide:focus-visible:ring-ring/50"
                 onClick={() => props.onSectionChange(section().value)}
               >
                 <Dynamic

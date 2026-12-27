@@ -14,7 +14,7 @@ const Switch = (props: SwitchProps) => (
   <SwitchPrimitive.Switch
     {...props}
     class={cn(
-      "relative inline-flex h-5 w-8 shrink-0 items-center rounded-full border border-transparent p-px shadow-xs outline-none transition-colors after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:bg-primary data-unchecked:bg-foreground/50 data-disabled:cursor-not-allowed data-disabled:opacity-50 group-has-disabled/field:opacity-50",
+      "relative inline-flex h-5 w-8 shrink-0 items-center rounded-full border border-transparent p-px shadow-xs outline-none transition-colors after:absolute after:-inset-x-[9px] after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:bg-primary data-unchecked:bg-foreground/50 data-disabled:cursor-not-allowed data-disabled:opacity-50 group-has-disabled/field:opacity-50",
       props.class,
     )}
   >

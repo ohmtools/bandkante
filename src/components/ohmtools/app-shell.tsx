@@ -93,7 +93,7 @@ export function AppShell(props: {
             // On paper always two: its width is not known before.
             oneRow()
               ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_minmax(0,max-content)] compact:print:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_max-content]"
-              : "compact:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_minmax(0,max-content)]",
+              : "compact:[grid-template:'brand_actions'_auto_'views_views'_auto_'content_content'_minmax(0,1fr)_/_minmax(0,1fr)_minmax(0,max-content)]",
             "supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:[--safe-top:calc(env(safe-area-inset-top,0px)+2px)]",
           ]}
         >
@@ -101,7 +101,7 @@ export function AppShell(props: {
             <h1 class="sr-only">{props.title}</h1>
             <div
               ref={setBrand}
-              class="isolate flex h-14 min-w-0 items-center gap-2 pr-4 pl-[max(1rem,env(safe-area-inset-left))] [grid-area:brand] short:h-12 compact:pr-0 compact:pl-[max(1.5rem,env(safe-area-inset-left))]"
+              class="isolate flex h-14 min-w-0 max-w-full items-center gap-2 justify-self-start pr-4 pl-[max(1rem,env(safe-area-inset-left))] [grid-area:brand] short:h-12 compact:pr-0 compact:pl-[max(1.5rem,env(safe-area-inset-left))]"
             >
               {props.brand}
             </div>
@@ -109,13 +109,13 @@ export function AppShell(props: {
               class={[
                 BOTTOM_BAR,
                 "isolate flex min-w-0 items-center [grid-area:views]",
-                "narrow:border-t narrow:pt-4 narrow:pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[max(1rem,env(safe-area-inset-bottom))] narrow:pl-[max(1rem,env(safe-area-inset-left))] narrow:has-[>*>:empty]:hidden",
+                "narrow:border-t narrow:pt-4 narrow:pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[max(1rem,env(safe-area-inset-bottom))] narrow:pl-[max(1rem,env(safe-area-inset-left))] has-[>*>:empty]:hidden",
                 oneRow()
                   ? "compact:pr-4 compact:print:h-12 compact:print:px-6 compact:print:pb-2"
                   : "compact:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-2 compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
               ]}
             >
-              <Show when={oneRow() && widths().views}>
+              <Show when={oneRow()}>
                 <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block compact:print:hidden" />
               </Show>
               <div

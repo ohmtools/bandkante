@@ -56,14 +56,18 @@ const PICKED = "[aria-checked=true], [aria-selected=true]";
 /** The picked entry of a list, scrolled to the middle */
 export function scrollToPicked(list: HTMLElement) {
   const picked = list.querySelector<HTMLElement>(PICKED);
-  const scroller = picked && scrollerOf(picked);
-  if (!scroller) return undefined;
+  if (picked) scrollToMiddle(picked);
+  return picked ?? undefined;
+}
+
+export function scrollToMiddle(one: HTMLElement) {
+  const scroller = scrollerOf(one);
+  if (!scroller) return;
   const [entry, all] = [
-    picked.getBoundingClientRect(),
+    one.getBoundingClientRect(),
     scroller.getBoundingClientRect(),
   ];
   scroller.scrollTop += entry.top - all.top - (all.height - entry.height) / 2;
-  return picked;
 }
 
 type Watched = {

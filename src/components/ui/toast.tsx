@@ -10,7 +10,14 @@ import {
 } from "@lucide/solid";
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
-import { createSignal, For, onSettled, Show, useContext } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  For,
+  onSettled,
+  Show,
+  useContext,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import { bottomBar, heightOf } from "~/lib/ohmtools/bottom-bar";
 import { QUERIES } from "~/lib/ohmtools/steps";
@@ -71,6 +78,8 @@ export function Toasters() {
       document.removeEventListener("focusout", lookIfLost);
     };
   });
+  /** How high the toasts of the corner stand, with the gap above them */
+  const [corner, setCorner] = createSignal(0);
   return (
     <For each={PLACES}>
       {({ name, ...place }) => (
@@ -78,6 +87,8 @@ export function Toasters() {
           {...place}
           name={name}
           shortcut={place.toaster === newest() ? "F6" : null}
+          onHeight={place.toaster === toast ? setCorner : undefined}
+          corner={place.toaster === centeredToast.bottom ? corner() : 0}
         />
       )}
     </For>
@@ -98,7 +109,11 @@ function Toaster(
     ComponentProps<typeof ToastPrimitive.ToastRegion>,
     "side" | "align" | "shortcut"
   > &
-    Pick<(typeof PLACES)[number], "toaster" | "name">,
+    Pick<(typeof PLACES)[number], "toaster" | "name"> & {
+      onHeight: ((height: number) => void) | undefined;
+      /** What it stands on where the window has no room for both beside each other */
+      corner: number;
+    },
 ) {
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
@@ -106,6 +121,10 @@ function Toaster(
     hover() && (item.action !== undefined || item.duration === Infinity);
   const [maxVisible, setMaxVisible] = createSignal(toastsWithRoom([]));
   let region!: HTMLElement;
+  createEffect(
+    () => props.corner,
+    (corner) => region.style.setProperty("--corner", `${corner}px`),
+  );
   // Safari does from 26 on, Firefox from 147 on.
   const knowsAnchors = CSS.supports("top", "anchor(--bar top)");
   onSettled(() => {
@@ -136,8 +155,17 @@ function Toaster(
       if (region.style.getPropertyValue("--bar") !== height)
         region.style.setProperty("--bar", height);
     };
+    // Another region moves by it: within the picture the browser would report a loop.
+    const tellHeight = () =>
+      requestAnimationFrame(() => {
+        const height = region.offsetHeight;
+        props.onHeight?.(
+          height && height + parseFloat(getComputedStyle(room).rowGap),
+        );
+      });
     const look = () => {
       if (!knowsAnchors) standOnBar();
+      tellHeight();
       for (const one of region.querySelectorAll("li"))
         sizes.set(one.dataset.id, [ownHeight(one), one.offsetWidth]);
       setMaxVisible(
@@ -177,11 +205,12 @@ function Toaster(
       aria-label={words()[props.name]}
       expanded
       // Anchored only with a toast in it: an anchor costs a second layout whenever the page is laid out.
-      class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] [--taken:max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar))] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=center]:inset-x-0 data-[align=center]:mx-auto data-[align=center]:translate-none data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(var(--taken),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
+      class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] [--below:0px] [@media(width<70rem)]:[--below:var(--corner,0px)] [--taken:calc(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar))+var(--below))] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=center]:inset-x-0 data-[align=center]:mx-auto data-[align=center]:translate-none data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(var(--taken),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
     >
       {(item) => (
         <ToastPrimitive.Toast
           data-id={item.id}
+          data-surface=""
           class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none"
         >
           <Dynamic

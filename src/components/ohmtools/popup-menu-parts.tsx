@@ -50,7 +50,14 @@ export function Menu(props: MenuProps & LateTrigger) {
   // UI SDK leaves the focus outside if the menu opens by its state and not by a press on its own trigger.
   createEffect(popup.opening, (now) => {
     if (!now) return;
-    const frame = requestAnimationFrame(popup.takeFocus);
+    const frame = requestAnimationFrame(() => {
+      popup.takeFocus();
+      const key = props.takeKey();
+      if (key)
+        popup
+          .surface()
+          ?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
     return () => cancelAnimationFrame(frame);
   });
   return (

@@ -58,7 +58,8 @@ export function LatePopover(
     if (!isPress || !(props.anchor instanceof Element)) return false;
     const target =
       event.type === "focusout" ? event.relatedTarget : event.target;
-    return controlAt(target)?.contains(props.anchor) ?? false;
+    const pressed = controlAt(target);
+    return pressed !== undefined && pressed === controlAt(props.anchor);
   };
   const popup = createPopup({
     place: "anchored",

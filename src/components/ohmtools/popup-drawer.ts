@@ -34,7 +34,9 @@ window.addEventListener(
   "pointerup",
   (event) => {
     const opener = pressed();
-    const target = event.target as Element;
+    const { target } = event;
+    // Let go outside the window, Firefox tells the document.
+    if (!(target instanceof Element)) return;
     const popup = target.closest("[data-popup]");
     if (!opener || !popup || popup === target || popup.contains(opener)) return;
     const { left, right, top, bottom } = opener.getBoundingClientRect();
@@ -50,15 +52,18 @@ window.addEventListener(
 const SPEAKS =
   "[data-slot=toast-region], [aria-live], [role=status], [role=alert], [role=log], output";
 
-/** Makes all but `one` and what speaks `inert`, in the landmark `main` its parts; the returned function ends it. */
+/** Their parts are made `inert`: a page opened meanwhile makes these `inert` itself, and for longer. */
+const IN_PARTS = "main, header";
+
+/** Makes all but `one` and what speaks `inert`; the returned function ends it. */
 function makeRestInert(one: Element) {
   const rest = (within: Element): Element[] =>
     [...within.children].flatMap((other) => {
       if (other === one || other.matches(SPEAKS)) return [];
       const isKept =
         other.contains(one) ||
-        other.matches("main") ||
-        other.querySelector(`main, ${SPEAKS}`);
+        other.matches(IN_PARTS) ||
+        other.querySelector(`${IN_PARTS}, ${SPEAKS}`);
       return isKept ? rest(other) : [other];
     });
   const changed = rest(document.body).filter(

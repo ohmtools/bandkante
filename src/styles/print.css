@@ -100,6 +100,9 @@
   }
   [data-cover-scroller] {
     overflow: visible;
+    /* Reaching up under the heading, it would let the sheet end between the two. */
+    margin-top: 0;
+    padding-top: 0;
   }
 }
 

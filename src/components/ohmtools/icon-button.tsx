@@ -35,8 +35,16 @@ export function IconButton(props: IconButtonProps) {
     get ref() {
       return [props.ref, tipped().ref];
     },
+    // The tooltip's own is always "button".
+    get type() {
+      return props.type ?? "button";
+    },
     get "aria-describedby"() {
-      const ids = [props["aria-describedby"], tipped()["aria-describedby"]];
+      const saysMore = props.tip !== undefined && props.tip !== props.name;
+      const ids = [
+        props["aria-describedby"],
+        saysMore && tipped()["aria-describedby"],
+      ];
       return ids.filter(Boolean).join(" ") || undefined;
     },
   });

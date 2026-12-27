@@ -117,11 +117,12 @@ export function PageContent(props: {
       ref={element}
       data-surface={props.inSubView ? "" : undefined}
       data-cover-scroller=""
+      // `-mt-2 pt-2`: else the scroller cuts off what is drawn beyond the first control, such as its focus ring.
       // Going into a view inside gives it the focus: it says where one is.
       role="group"
       aria-label={props.title}
       tabindex={-1}
-      class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none compact:px-6"
+      class="relative -mt-2 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none compact:px-6"
     >
       <Loading>{props.children}</Loading>
     </div>
