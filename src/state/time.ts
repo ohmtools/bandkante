@@ -62,6 +62,12 @@ const thoughtShown = ({ thought }: Place) =>
     ? Math.max(0, thought)
     : null;
 
+/** What is read stays as it was `before`, until it is its turn again. */
+const asRead = (run: Run, before?: Place): Pick<Place, "numbers" | "t"> =>
+  before && !run.isForText
+    ? { numbers: before.numbers, t: before.t }
+    : { numbers: momentOf(run), t: run.t };
+
 export function createTime(options: {
   simulation: Accessor<Simulation>;
   settings: Accessor<Settings>;
@@ -108,46 +114,37 @@ export function createTime(options: {
       ? adjusted(tempos[shown], pace(run.change), isRunning(last))
       : tempos[shown];
     const thought = before ? before.thought : isNew ? 0 : null;
-    const { numbers, t } =
-      before && !run.isForText ? before : { numbers: momentOf(run), t: run.t };
     return (place = {
       simulation: shown,
       run,
       tempos: tempo === tempos[shown] ? tempos : { ...tempos, [shown]: tempo },
       thought: thoughtNow(thought),
-      numbers,
-      t,
+      ...asRead(run, before),
     });
   });
 
-  const [run, setRun] = createSignal(() => begin().run);
-  const [moment, setMoment] = createSignal(() => momentOf(begin().run));
-  const [numbers, setNumbers] = createSignal(() => begin().numbers);
-  const [t, setT] = createSignal(() => begin().t);
-  const [isUnderWay, setUnderWay] = createSignal(() => isRunning(begin().run));
-  const [current, setCurrent] = createSignal(() => currentShown(begin().run));
-  const [effect, setEffect] = createSignal(() => effectOf(begin().run));
-  const [thought, setThought] = createSignal(() => thoughtShown(begin()));
-  const [tempo, setTempo] = createSignal(
-    () => begin().tempos[begin().simulation],
-  );
+  const readers: ((place: Place) => void)[] = [];
+  /** A signal of its own for each part of the place: a frame wakes only who reads what it has changed. */
+  function read<T>(part: (place: Place) => T): Accessor<T> {
+    const [value, setValue] = createSignal(() => part(begin()));
+    readers.push((place) => void setValue(() => part(place)));
+    return value;
+  }
+  const run = read(({ run }) => run);
+  const moment = read(({ run }) => momentOf(run));
+  const numbers = read(({ numbers }) => numbers);
+  const t = read(({ t }) => t);
+  const isUnderWay = read(({ run }) => isRunning(run));
+  const current = read(({ run }) => currentShown(run));
+  const effect = read(({ run }) => effectOf(run));
+  const thought = read(thoughtShown);
+  const tempo = read(({ tempos, simulation }) => tempos[simulation]);
 
   function move(change: (place: Place) => Partial<Place>) {
     if (!place) return;
     const next = { ...place, ...change(place) };
-    const shown = momentOf(next.run);
-    if (next.run.isForText)
-      Object.assign(next, { numbers: shown, t: next.run.t });
-    place = next;
-    setRun(next.run);
-    setMoment(shown);
-    setNumbers(next.numbers);
-    setT(next.t);
-    setUnderWay(isRunning(next.run));
-    setCurrent(currentShown(next.run));
-    setEffect(effectOf(next.run));
-    setThought(thoughtShown(next));
-    setTempo(next.tempos[next.simulation]);
+    const now = (place = { ...next, ...asRead(next.run, place) });
+    for (const reader of readers) reader(now);
   }
 
   let last: number | undefined;
