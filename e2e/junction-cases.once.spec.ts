@@ -57,7 +57,7 @@ const CASES: Case[] = [
     id: "K3.3",
     pages: "S. 138–139",
     text: "Die injizierten Minoritäten erreichen die Dotierung",
-    hints: ["Diffusionskapazität", "Wärme statt Licht"],
+    hints: ["Wärme statt Licht", "Asymmetrischer Übergang"],
   },
   {
     title: "Sperrbetrieb",

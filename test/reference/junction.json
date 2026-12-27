@@ -719,12 +719,12 @@
         "glow": 0.9705593,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "initial, 0.7 V: g_d",
@@ -762,12 +762,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "initial, 0.85 V: g_d",
@@ -805,12 +805,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "initial, 1 V: g_d",
@@ -988,11 +988,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "Ge, 0.6 V: g_d",
@@ -1030,11 +1031,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "Ge, 1 V: g_d",
@@ -1302,11 +1304,12 @@
         "glow": 1,
         "light": "infrared",
         "case": "strong",
-        "hints": ["led", "asymmetric", "capForward", "longRegion"],
-        "card": ["led", "capForward"],
+        "hints": ["led", "asymmetric", "longRegion"],
+        "card": ["led", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "GaAs, 1.4994 V: g_d",
@@ -1538,11 +1541,12 @@
         "glow": 1,
         "light": "ultraviolet",
         "case": "strong",
-        "hints": ["led", "asymmetric", "capForward", "longRegion"],
-        "card": ["led", "capForward"],
+        "hints": ["led", "asymmetric", "longRegion"],
+        "card": ["led", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "GaN, 3.2 V: g_d",
@@ -1580,11 +1584,12 @@
         "glow": 1,
         "light": "ultraviolet",
         "case": "strong",
-        "hints": ["led", "asymmetric", "capForward", "longRegion"],
-        "card": ["led", "capForward"],
+        "hints": ["led", "asymmetric", "longRegion"],
+        "card": ["led", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "GaN, 3.5 V: g_d",
@@ -1730,12 +1735,12 @@
         "glow": 0.8058283,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat"],
+        "card": ["heat"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "N_A = 100000000000000, N_D = 10000000000000000000, -5 V",
@@ -1876,12 +1881,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "N_A = 10000000000000000000, N_D = 100000000000000, -5 V",
@@ -2022,12 +2027,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "N_A = 100000000000000000, N_D = 100000000000000000, -5 V",
@@ -2314,12 +2319,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "U_j beyond U_D: the barrier stays at 1 mV",
@@ -2351,12 +2356,12 @@
         "glow": 0.8386661,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat"],
+        "card": ["heat"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "reaches the contact: thin n region, reverse",
@@ -3266,12 +3271,12 @@
         "glow": 0.9336994,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward", "longRegion"],
-        "card": ["capForward", "longRegion"],
+        "hints": ["heat", "asymmetric", "longRegion"],
+        "card": ["longRegion", "heat"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "τ₀ = 0.000001 s, -5 V",
@@ -3375,12 +3380,12 @@
         "glow": 0.8911122,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward", "longRegion"],
-        "card": ["capForward", "longRegion"],
+        "hints": ["heat", "asymmetric", "longRegion"],
+        "card": ["longRegion", "heat"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "τ₀ = 0.0001 s, -5 V",
@@ -3829,18 +3834,12 @@
         "glow": 0.9939641,
         "light": null,
         "case": "strong",
-        "hints": [
-          "heat",
-          "asymmetric",
-          "capForward",
-          "longRegion",
-          "temperature"
-        ],
-        "card": ["capForward", "longRegion"],
+        "hints": ["heat", "asymmetric", "longRegion", "temperature"],
+        "card": ["longRegion", "temperature"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "450 K, -1 V",
@@ -3956,18 +3955,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": [
-          "heat",
-          "asymmetric",
-          "capForward",
-          "longRegion",
-          "temperature"
-        ],
-        "card": ["capForward", "longRegion"],
+        "hints": ["heat", "asymmetric", "longRegion", "temperature"],
+        "card": ["longRegion", "temperature"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "light 0.01, -5 V",
@@ -10183,12 +10176,12 @@
         "glow": 1,
         "light": null,
         "case": "strong",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"],
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "changed: W_g of GaAs 1.6 eV: 775 nm is infrared",
@@ -10225,12 +10218,12 @@
         "glow": 1,
         "light": "infrared",
         "case": "strong",
-        "hints": ["led", "asymmetric", "capForward", "longRegion"],
-        "card": ["led", "capForward"],
+        "hints": ["led", "asymmetric", "longRegion"],
+        "card": ["led", "longRegion"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "infrared from 760 nm, ultraviolet up to 400 nm (p. 181); the old version drew the borders at 780 and 380 nm"
+      "corrected": "infrared from 760 nm, ultraviolet up to 400 nm (p. 181); the old version drew the borders at 780 and 380 nm; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "changed: W_g of GaN 3.2 eV: 387 nm is ultraviolet",
@@ -10267,12 +10260,12 @@
         "glow": 1,
         "light": "ultraviolet",
         "case": "strong",
-        "hints": ["led", "asymmetric", "capForward", "longRegion"],
-        "card": ["led", "capForward"],
+        "hints": ["led", "asymmetric", "longRegion"],
+        "card": ["led", "longRegion"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "infrared from 760 nm, ultraviolet up to 400 nm (p. 181); the old version drew the borders at 780 and 380 nm"
+      "corrected": "infrared from 760 nm, ultraviolet up to 400 nm (p. 181); the old version drew the borders at 780 and 380 nm; capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "changed: W_g of GaN 2.7 eV: 459 nm is visible",
@@ -10309,11 +10302,12 @@
         "glow": 1,
         "light": "visible",
         "case": "strong",
-        "hints": ["led", "asymmetric", "capForward", "longRegion"],
-        "card": ["led", "capForward"],
+        "hints": ["led", "asymmetric", "longRegion"],
+        "card": ["led", "longRegion"],
         "limit": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "capForward only while the bulk takes little voltage: its sentence belongs to the ideal diode, p. 154-160"
     },
     {
       "name": "below j_max",

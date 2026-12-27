@@ -1,11 +1,6 @@
 import type { State, StateOf } from "~/lib/device";
+import { isFlattened } from "~/lib/junction/cases";
 import type { Run } from "~/lib/time";
-
-/** How many U_T of voltage take the current e times as high */
-const STEEPNESS: Readonly<Record<string, number>> = {
-  ideal: 1,
-  recombination: 2,
-};
 
 /** With nearly as many electrons as holes an excess drifts ten times more slowly than either. */
 function isHeldTogether({ values, ambipolar }: StateOf["crystal"]) {
@@ -23,10 +18,9 @@ export function effectIn(state: State): string {
     const hasTop = state.settings.material === "GaAs" && p * mup <= n * mun;
     return hasTop ? "saturationGaAs" : "saturation";
   }
-  if (state.simulation === "junction" && state.case in STEEPNESS) {
-    const { j = 0, UT = 0 } = state.values;
-    const isHalfAsSteep = state.R * j > STEEPNESS[state.case] * UT;
-    return isHalfAsSteep ? `${state.case}WithBulk` : state.case;
+  if (state.simulation === "junction") {
+    const hasOwnText = ["ideal", "recombination"].includes(state.case);
+    if (hasOwnText && isFlattened(state)) return `${state.case}WithBulk`;
   }
   return state.case;
 }

@@ -60,6 +60,16 @@ export function caseOf({
   return jRLZ > injected ? "recombination" : "ideal";
 }
 
+/** In forward the bulk takes so much of the voltage that the current grows less than half as steeply as at the zone. */
+export function isFlattened(
+  state: Pick<JunctionState, "case" | "R" | "values">,
+): boolean {
+  const { j = 0, UT = 0 } = state.values;
+  // So many U_T of voltage take the current e times as high.
+  const steepness = ["recombination", "strong"].includes(state.case) ? 2 : 1;
+  return state.R * j > steepness * UT;
+}
+
 /** All that apply, in their order */
 export function hints(state: JunctionState): readonly JunctionHint[] {
   const { settings, constants, values, regions, jn } = state;
@@ -94,7 +104,9 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
       Math.max(NA / ND, ND / NA) >= thAsym &&
       !state.isAtContact &&
       isMoreIntoWeaker,
-    capForward: !metal && U > thEq && values.CD! > values.Cs!,
+    // Beyond, C_D hardly grows exponentially with the voltage any more.
+    capForward:
+      !metal && U > thEq && values.CD! > values.Cs! && !isFlattened(state),
     capReverse: !metal && U < -thEq,
     shortRegion: !metal && !isLit && width < thShort * L,
     longRegion: !isLit && width > thLong * L,

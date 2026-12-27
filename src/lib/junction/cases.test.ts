@@ -342,3 +342,15 @@ test("a cold silicon diode is not said to have a large n_i or a high temperature
     .map((hint) => textOf(EFFECTS.junction[hint], state.settings).en);
   expect(texts.join("\n")).not.toContain("With a large n_i (Ge, high T)");
 });
+
+test("capForward only where C_D still grows about exponentially with the voltage", () => {
+  const steepnessAt = (U: number) => {
+    const [state, next] = [solved({ U }), solved({ U: U + 0.001 })];
+    const { CD, UT } = state.values as Record<string, number>;
+    return (UT * Math.log(next.values.CD! / CD)) / 0.001;
+  };
+  expect(junction.hints(solved({ U: 0.5 }))).toContain("capForward");
+  expect(steepnessAt(0.5)).toBeGreaterThan(0.5);
+  expect(steepnessAt(0.9)).toBeLessThan(0.25);
+  expect(junction.hints(solved({ U: 0.9 }))).not.toContain("capForward");
+});
