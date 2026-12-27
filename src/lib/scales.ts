@@ -1,7 +1,7 @@
 import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import type { Language } from "~/lib/language";
-import { isMirrored } from "~/lib/mirror";
+import { real } from "~/lib/mirror";
 import { clean, trimmed, withUnit, written } from "~/lib/numbers";
 import {
   entryOf,
@@ -164,11 +164,12 @@ export function afterKey(
   return scale.valueAt(share);
 }
 
-const isVoltage = (entry: ParameterEntry) => entry.modelUnit === "V";
-
-/** A voltage as it is shown, or one that is shown as it is computed: pnp and pFET turn its sign. */
-const real = (entry: ParameterEntry, value: number, settings: Settings) =>
-  isVoltage(entry) && isMirrored(settings) ? -value + 0 : value;
+/** Of the parameters only voltages have a sign to turn. */
+const realOf = (
+  { modelUnit }: ParameterEntry,
+  value: number,
+  settings: Settings,
+) => (modelUnit === "V" ? real(value, settings) : value);
 
 /** What is typed for a parameter, or the key of the message why it is not taken */
 export function readParameter(
@@ -182,7 +183,7 @@ export function readParameter(
   const { factor } = entry.field!;
   const typed = readValue(text, entry.field!);
   if (typed === null) return { error: "notANumber" };
-  const value = real(entry, typed, settings);
+  const value = realOf(entry, typed, settings);
   const { min, max, none } = scaleOf(
     simulation,
     parameter,
@@ -221,7 +222,7 @@ export function writtenParameter(
     return `${percent < 1 ? trimmed(percent, 1) : Math.round(percent)} %`;
   }
   if (entry.scale === "logWithNone" && value === 0) return NONE_TEXT[language];
-  return withUnit(real(entry, value, settings), parameter as Quantity);
+  return withUnit(realOf(entry, value, settings), parameter as Quantity);
 }
 
 /** What stands below the track of a voltage: "−16 V", "0", "+1 V" */
@@ -234,7 +235,7 @@ export function writtenEnds(
   const entry = entryOf(simulation, parameter);
   const { min, max } = scaleOf(simulation, parameter, settings, constants);
   const end = (value: number) => {
-    const shown = real(entry, value, settings);
+    const shown = realOf(entry, value, settings);
     return `${shown > 0 ? "+" : ""}${trimmed(shown)} V`;
   };
   return [end(min), "0", end(max)];
@@ -251,7 +252,7 @@ export function writtenRange(
   const scale = scaleOf(simulation, parameter, settings, constants);
   const { unit, factor } = entry.field!;
   const [min, max] = [scale.min, scale.max]
-    .map((value) => real(entry, value, settings))
+    .map((value) => realOf(entry, value, settings))
     .sort((one, other) => one - other)
     .map((value) => `${written(clean(value / factor))} ${unit}`);
   return { key: scale.none ? "rangeWithNone" : "range", min, max };
