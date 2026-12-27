@@ -4,9 +4,9 @@ import { DEFAULTS } from "~/lib/constants";
 import {
   builtInVoltage,
   diffusionLength,
+  dopedRegion,
   injection,
   materialAt,
-  minorities,
   zoneBetween,
 } from "~/lib/physics";
 
@@ -25,7 +25,8 @@ const EQUATIONS: Record<string, (given: Numbers) => Numbers> = {
     ({ mup, taup, ND, A }) => {
       const D = Si.UT * mup;
       const L = diffusionLength(D, taup);
-      return { Is: (A * Si.q * D * minorities(ND, Si.ni)) / L };
+      const { minority } = dopedRegion("n", ND, 1, 1, Si, DEFAULTS);
+      return { Is: (A * Si.q * D * minority) / L };
     },
   "I = I_s (e^(U/U_T) - 1) (300 K)": ({ Is, U }) => ({
     I: Is * injection(U, Si.UT),

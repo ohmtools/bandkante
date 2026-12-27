@@ -103,6 +103,3 @@ export const swapped = (material: MaterialAt): MaterialAt => ({
 /** Density of the majorities with full ionisation; N = |N_D − N_A| */
 export const majorities = (N: number, ni: number) =>
   N / 2 + Math.sqrt((N / 2) ** 2 + ni ** 2);
-
-export const minorities = (N: number, ni: number) =>
-  ni === 0 ? 0 : ni * (ni / majorities(N, ni));

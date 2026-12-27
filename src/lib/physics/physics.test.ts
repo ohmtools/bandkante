@@ -10,14 +10,15 @@ import {
   debyeLength,
   diffusionLength,
   diffusionWidth,
+  dopedRegion,
   effectiveDoping,
   effectiveLength,
   excessAlong,
   excessAtEdge,
   lifetime,
   majorities,
+  type MaterialAt,
   materialAt,
-  minorities,
   mobility,
   multiplication,
   root,
@@ -34,6 +35,8 @@ type Changed = { constants?: Partial<Constants> };
 type Numbers = Record<string, number>;
 
 const { q, eps0 } = DEFAULTS;
+const minorities = (N: number, material: MaterialAt) =>
+  dopedRegion("n", N, 1, 1, material, DEFAULTS).minority;
 const MATERIALS: Material[] = ["Si", "Ge", "GaAs", "GaN", "AlN", "SiO2"];
 
 describe("material and transport", () => {
@@ -157,13 +160,13 @@ function resultsOf(
   const { material = "Si", T = 300 } = given;
   const m = {
     ...materialAt(material, T, constants),
-    ...("ni" in given && { ni: given.ni }),
+    ...("ni" in given && { ni: given.ni, lnNi: Math.log(given.ni) }),
     ...("UT" in given && { UT: given.UT }),
     ...("epsr" in given && { eps: eps0 * given.epsr }),
   };
   const { NA = 0, ND = 0, N = 0, U = 0, w = 0, L = 1, tau = 1 } = given;
   const net = Math.abs(ND - NA);
-  const [most, least] = [majorities(net, m.ni), minorities(net, m.ni)];
+  const [most, least] = [majorities(net, m.ni), minorities(net, m)];
   const zone = () => {
     const b = { N: given.Nb, room: given.Wb };
     const found = given.Na
@@ -276,7 +279,7 @@ describe("excess in a region", () => {
     const N = 1e16;
     for (const U of [-1, 0.2, 0.7, 0.9]) {
       const excess = excessAtEdge(m, N, U);
-      const p = minorities(N, m.ni) + excess;
+      const p = minorities(N, m) + excess;
       const n = majorities(N, m.ni) + excess;
       if (U > 0) expectClose(p * n, m.ni ** 2 * Math.exp(U / m.UT), 1e-9);
       if (U <= 0.2)
