@@ -33,7 +33,7 @@ function multiples(from: number, to: number, step: number) {
   );
 }
 
-/** Exponents of powers of ten; the step doubles until there are `least` px between two lines. */
+/** Exponents of powers of ten; the step doubles until there are `least` px between two lines, as long as at least two of them are left. */
 export function decades(
   from: number,
   to: number,
@@ -41,6 +41,10 @@ export function decades(
   { length = Infinity, least = 14 } = {},
 ): number[] {
   let wide = step;
-  while ((wide / (to - from)) * length < least) wide *= 2;
+  while (
+    (wide / (to - from)) * length < least &&
+    multiples(from, to, 2 * wide).length > 1
+  )
+    wide *= 2;
   return multiples(from, to, wide).map((at) => at * wide);
 }

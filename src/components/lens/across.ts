@@ -37,6 +37,8 @@ function sampledDown({ across }: MosfetState, deepest: number) {
 const UPPER = 0.56;
 /** Height of the title over the densities, px */
 const TITLE_ROOM = 18;
+/** Between the title of the depth and the edge, where the densities have few numbers, px */
+const NUMBERS_ROOM = 36;
 /** cm⁻³; less is nothing, and would only press the rest together. */
 const LEAST_DENSITY = 1;
 
@@ -84,6 +86,10 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
     top: lower.top + (isLow ? 3 : TITLE_ROOM),
     bottom: lower.bottom - 3,
   });
+  const exponents = decades(span.from, span.to, stepOf(span.to - span.from), {
+    length: density.bottom - density.top,
+    least: 12,
+  });
   const densities = logs.map((line) => wayOf(now, line, density.y));
   const lowest = Math.max(...logs.map((line) => density.y(line.at(-1)!)));
 
@@ -94,12 +100,12 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
   });
   sheet.title("axis.densitiesLog", {
     x: text,
-    y: lower.top + 14,
+    y: lower.top + (isLow ? 10 : 14),
     room: width - 6 - text,
   });
   sheet.title("axis.depth", {
-    x: width - 6,
-    y: height - 10,
+    x: width - 6 - (exponents.length < 3 ? NUMBERS_ROOM : 0),
+    y: height - (isLow ? 8 : 10),
     align: "right",
     else: { y: lowest - 5, lines: densities },
   });
@@ -178,17 +184,13 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
       bottom: area.bottom,
     },
   );
-  const step = stepOf(span.to - span.from);
-  const length = density.bottom - density.top;
-  for (const exponent of decades(span.from, span.to, step, {
-    length,
-    least: 12,
-  }))
+  for (const exponent of exponents)
     sheet.name(powerOfTen(exponent), {
       style: "number",
       align: "right",
-      lines: densities,
-      at: [4, 0, -4, 12]
+      // So low, a number that gives way to a curve takes the room of the other.
+      lines: isLow ? [] : densities,
+      at: [4, 0, -4, -7, 12]
         .map((by) => ({ x: width - 4, y: density.y(exponent) + by }))
         .filter(({ y }) => y <= lower.bottom - 2),
     });

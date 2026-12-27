@@ -44,6 +44,8 @@ describe("ticks", () => {
     expect(decades(0, 8, 2)).toEqual([0, 2, 4, 6, 8]);
     expect(decades(-16, 0, 4)).toEqual([-16, -12, -8, -4, 0]);
     expect(decades(0, 20, 4, { length: 60, least: 14 })).toEqual([0, 8, 16]);
+    // One number alone is no scale.
+    expect(decades(0, 20, 6, { length: 18, least: 12 })).toEqual([0, 12]);
   });
 });
 

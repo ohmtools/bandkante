@@ -331,7 +331,7 @@ describe("Across, below the gate", () => {
             height < 290 ? /^(Dichten|Tiefe)/ : /^(Dichten|Tiefe|10¹)/;
           expect(
             texts.filter(({ text }) => /^10/.test(text)).length,
-          ).toBeGreaterThan(height < 200 ? 0 : 1);
+          ).toBeGreaterThan(1);
           for (const { text, x0, x1, y } of texts.filter(({ text }) =>
             wanted.test(text),
           ))
@@ -679,3 +679,23 @@ describe("Currents", () => {
       expect(pinches(ways), colour).toEqual([]);
   });
 });
+
+it.each([
+  ["844 × 390", [390, 175]],
+  ["360 × 740", [326, 138]],
+  ["360 × 640", [326, 96]],
+  ["375 × 667", [341, 87]],
+] as const)(
+  "Across, below the gate, the axis of the densities has at least two numbers on a phone of %s",
+  (_, size) => {
+    for (const given of [{}, { UGS: 3 }, { UGS: -2 }, { NA: 1e18 }]) {
+      const { texts } = drawnLens("mosfet", "cross", given, { size });
+      const title = texts.find(({ text }) => /^Dichten/.test(text))!;
+      const numbers = texts.filter(
+        (text) =>
+          isNumber(text) && text.y > title.y - 14 && /^1/.test(text.text),
+      );
+      expect(numbers.length, JSON.stringify(given)).toBeGreaterThan(1);
+    }
+  },
+);
