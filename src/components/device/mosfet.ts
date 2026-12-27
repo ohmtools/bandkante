@@ -47,8 +47,8 @@ function partsOf(
     surface,
     left,
     right,
-    /** Heights of the names of the wells */
-    names: [0.25, 0.3].map((share) => surface + share * (height - surface)),
+    /** Height of the names of the wells */
+    names: surface + 0.25 * (height - surface),
     oxide: { x: left - 4, y: surface - oxide, w: right - left + 8, h: oxide },
     gate: { x: left, y: surface - oxide - gate, w: right - left, h: gate },
     contacts: [contact(0.03), contact(0.85)],
@@ -77,7 +77,7 @@ export function layoutOf(
   const [atSource, atDrain] = Array.from(state.along([0, 1]).psi, (psi) =>
     Math.sqrt(Math.max(0, sign * psi) / 1.5),
   );
-  const pull = Math.sqrt(Math.max(0, settings.UDS)) * Math.min(1, atDrain);
+  const reverse = Math.sqrt(Math.max(0, settings.UDS));
   const { QK } = state.along(
     Float64Array.from(
       { length: CHANNEL_STEPS + 1 },
@@ -85,7 +85,12 @@ export function layoutOf(
     ),
   );
   /** Depth of the depletion zone below source and drain, shares of `depth` */
-  const [dS, dD] = [0.42 * atSource, 0.42 * atDrain + 0.08 * pull];
+  const [dS, dD] = [
+    0.42 * atSource,
+    0.42 * atDrain + 0.08 * reverse * Math.min(1, atDrain),
+  ];
+  /** As at the source, and the more the higher the drain is blocked (p. 266) */
+  const wider = 0.04 * reverse;
   const down = (share: number, more = 0) => surface + share * depth + more;
   return {
     ...parts,
@@ -100,8 +105,8 @@ export function layoutOf(
       ],
       [
         [right - 8, surface],
-        [right - 6, down(0.58)],
-        [width, down(0.6)],
+        [right - 6, down(0.48)],
+        [width, down(0.5)],
       ],
     ] as const satisfies Curve[],
     /** Lower edge of the depletion zone around them; between the two it is straight. */
@@ -113,8 +118,8 @@ export function layoutOf(
       ],
       [
         [right - 20, down(dD)],
-        [right - 10, down(0.62, 14)],
-        [width, down(0.6, 14)],
+        [right - 10, down(0.55 + wider, 10)],
+        [width, down(0.5 + wider, 10)],
       ],
     ] as const satisfies Curve[],
     /** Depth of the channel at even places. By the charge: the density would bring it late. */
@@ -268,10 +273,10 @@ function drawNames(
     isMiddle: true,
     halo: { ground: well.colour, opacity: 1 },
   } as const;
-  name(well.asWell, { x: 0.1 * width, y: names[0], ...inWell });
+  name(well.asWell, { x: 0.1 * width, y: names, ...inWell });
   name(well.asWell, {
     x: 0.9 * width,
-    y: names[1],
+    y: names,
     align: "right",
     ...inWell,
   });

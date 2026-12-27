@@ -28,6 +28,22 @@ describe("The MOSFET", () => {
     },
   );
 
+  it("shows source and drain alike without a voltage between them (p. 266)", () => {
+    const state = stateWith("mosfet", { UDS: 0 });
+    const { paper, drawn } = recording(900, 234);
+    drawDevice(paper, state);
+    const wells = drawn().areas.filter(({ colour }) => colour === "kind-ue");
+    expect(wells).toHaveLength(2);
+    const [source, drain] = wells.map(
+      ({ box: [left, top, right, bottom] }) => ({
+        width: right - left,
+        height: bottom - top,
+      }),
+    );
+    expect(drain.width).toBeCloseTo(source.width, 6);
+    expect(drain.height).toBeCloseTo(source.height, 6);
+  });
+
   it("has its names over the carriers, everything else below them", () => {
     const state = stateWith("mosfet", {});
     const [below, over] = [recording(900, 234), recording(900, 234)];

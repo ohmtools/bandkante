@@ -103,7 +103,6 @@
     },
     {
       "name": "crystal, T 60",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "size": [900, 200],
       "given": { "T": 60 },
@@ -111,13 +110,12 @@
         "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
         "blocks": [],
         "effect": 0.5,
-        "ions": { "acceptor": [0, 0], "donor": [60, 0], "neutral": [490, 0] }
+        "ions": { "acceptor": [0, 0], "donor": [202, 0], "neutral": [348, 0] }
       },
       "tolerance": 0.001
     },
     {
       "name": "crystal, T 60, NA 3e15",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "size": [900, 200],
       "given": { "T": 60, "NA": 3000000000000000 },
@@ -125,7 +123,7 @@
         "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
         "blocks": [],
         "effect": 0.5,
-        "ions": { "acceptor": [90, 0], "donor": [90, 0], "neutral": [370, 0] }
+        "ions": { "acceptor": [139, 0], "donor": [140, 0], "neutral": [271, 0] }
       },
       "tolerance": 0.001
     },
@@ -2102,7 +2100,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [183, 137], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [192, 136], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.339783,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
@@ -2156,7 +2154,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2174,7 +2172,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS 0",
@@ -2189,7 +2187,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [232, 88], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [240, 88], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.240477,
         "dD": 0.286282,
         "channel": [0.0041969, 0.00363158, 0.00296019, 0.00208258, 0],
@@ -2243,7 +2241,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2261,7 +2259,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS -2",
@@ -2276,7 +2274,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [298, 22], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [305, 23], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0,
         "dD": 0,
         "channel": [0, 0, 0, 0, 0],
@@ -2330,7 +2328,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2348,7 +2346,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS -2, UDS 5",
@@ -2363,7 +2361,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [298, 22], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [300, 28], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0,
         "dD": 0,
         "channel": [0, 0, 0, 0, 0],
@@ -2417,7 +2415,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2435,7 +2433,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS 3, UDS 0",
@@ -2450,7 +2448,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [202, 118], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [210, 118], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.352565,
         "dD": 0.352565,
         "channel": [14, 14, 14, 14, 14],
@@ -2504,7 +2502,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2522,7 +2520,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS 3, UDS 0.2",
@@ -2537,7 +2535,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [194, 126], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [203, 125], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.352565,
         "dD": 0.41653,
         "channel": [14, 14, 14, 14, 14],
@@ -2591,7 +2589,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2609,7 +2607,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS 2, UDS 5",
@@ -2624,7 +2622,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [152, 168], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [152, 176], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.348321,
         "dD": 0.707282,
         "channel": [14, 13.2919, 10.7906, 7.4967, 0],
@@ -2678,7 +2676,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2696,7 +2694,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UGS 0.4, UDS 0",
@@ -2711,7 +2709,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [203, 117], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [212, 116], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.316485,
         "dD": 0.316485,
         "channel": [0.719407, 0.719407, 0.719407, 0.719407, 0.719407],
@@ -2765,7 +2763,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2783,7 +2781,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UDS -0.5",
@@ -2798,7 +2796,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [216, 104], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [225, 103], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.339783,
         "dD": 0.245514,
         "channel": [6.50078, 7.92925, 9.13706, 10.2029, 11.1674],
@@ -2852,7 +2850,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -2870,7 +2868,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, type pfet",
@@ -2885,7 +2883,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [80, 0], "donor": [183, 137], "neutral": [0, 0] },
+        "ions": { "acceptor": [72, 0], "donor": [192, 136], "neutral": [0, 0] },
         "dS": 0.339783,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
@@ -2939,7 +2937,7 @@
             "text": "p⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-pr",
@@ -2957,7 +2955,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, dox 0.000002",
@@ -2972,7 +2970,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [204, 116], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [212, 116], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.288419,
         "dD": 0.343399,
         "channel": [0.122033, 0.105596, 0.086076, 0.0605608, 0],
@@ -3026,7 +3024,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -3044,7 +3042,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, UBS -3",
@@ -3059,7 +3057,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [97, 223], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [103, 225], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.683928,
         "dD": 0.791125,
         "channel": [4.70165, 4.07006, 3.32043, 2.34204, 0],
@@ -3113,7 +3111,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -3131,7 +3129,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, NK 1e18, UGS 0",
@@ -3146,7 +3144,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [195, 125], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [204, 124], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.330934,
         "dD": 0.418197,
         "channel": [2.37154, 2.05253, 1.67379, 1.17909, 0],
@@ -3200,7 +3198,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -3218,7 +3216,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, cut 0",
@@ -3233,7 +3231,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [183, 137], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [192, 136], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.339783,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
@@ -3287,7 +3285,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -3305,7 +3303,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "mosfet, cut 1",
@@ -3320,7 +3318,7 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [183, 137], "donor": [80, 0], "neutral": [0, 0] },
+        "ions": { "acceptor": [192, 136], "donor": [72, 0], "neutral": [0, 0] },
         "dS": 0.339783,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
@@ -3374,7 +3372,7 @@
             "text": "n⁺",
             "x0": 796,
             "x1": 810,
-            "y": 124.8,
+            "y": 117,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "kind-ue",
@@ -3392,7 +3390,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
     },
     {
       "name": "wires of the junction",
