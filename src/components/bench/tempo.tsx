@@ -116,7 +116,10 @@ export function Tempo() {
             <span>{text("faster")}</span>
           </p>
         </Part>
-        <label for={auto} class="flex min-w-46 flex-1 items-start gap-2">
+        <label
+          for={auto}
+          class="flex min-w-[min(100%,11.5rem)] flex-1 items-start gap-2"
+        >
           <Switch
             id={auto}
             checked={tempo.now().auto}
@@ -169,7 +172,7 @@ function Part(props: {
     return undefined;
   }
   return (
-    <div class="isolate min-w-46 flex-1">
+    <div class="isolate min-w-[min(100%,11.5rem)] flex-1">
       <div class="flex h-6 items-center gap-1.5">
         <span class="flex-1 text-sm font-medium">{props.name}</span>
         <span class="font-mono text-xs">{props.before}</span>
