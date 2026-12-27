@@ -98,16 +98,16 @@
         "a": 0.6491395,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
-        "Ich": 0.000001968629,
+        "Ich": 2.812327e-6,
         "IBD": -1.099076e-20,
         "IBS": 0,
-        "ID": 0.000001968629,
-        "gm": 0.000006065192,
+        "ID": 2.812327e-6,
+        "gm": 8.663892e-6,
         "Uox": 0.6044298,
         "Eox": 2324730,
         "jG": 0.03653354,
@@ -116,7 +116,7 @@
         "CGS": 8.8843e-14,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
-        "tau": 2.200715e-8,
+        "tau": 1.540501e-8,
         "surface": {
           "state": "strong",
           "psiS": 1.153195,
@@ -131,7 +131,7 @@
         "markUDS": 0.6491395
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "nfet, U_GS = 0 V, U_DS = 0 V, U_BS = 0 V",
@@ -931,8 +931,8 @@
         "a": -0.3508605,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0,
@@ -949,7 +949,7 @@
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.22908e-16,
-        "tau": 1.381599e-7,
+        "tau": 9.671192e-8,
         "surface": {
           "state": "weak",
           "psiS": 0.4917428,
@@ -964,7 +964,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 0.2 V, U_DS = 1 V, U_BS = 0 V",
@@ -984,16 +984,16 @@
         "a": -0.1508605,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0,
-        "Ich": 2.663973e-10,
+        "Ich": 3.805675e-10,
         "IBD": -1.099076e-20,
         "IBS": 0,
-        "ID": 2.663973e-10,
-        "gm": 7.261418e-9,
+        "ID": 3.805675e-10,
+        "gm": 1.035972e-8,
         "Uox": 0.1114502,
         "Eox": 428654.6,
         "jG": 0.001242115,
@@ -1002,7 +1002,7 @@
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
-        "tau": 1.381599e-7,
+        "tau": 9.671192e-8,
         "surface": {
           "state": "weak",
           "psiS": 0.6747218,
@@ -1017,7 +1017,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = -1 V, U_DS = 1 V, U_BS = 0 V",
@@ -1037,16 +1037,16 @@
         "a": -1.35086,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0,
-        "Ich": 3.185167e-25,
+        "Ich": 4.550239e-25,
         "IBD": -1.099076e-20,
         "IBS": 0,
         "ID": 1.099108e-20,
-        "gm": 9.16242e-24,
+        "gm": 1.307038e-23,
         "Uox": -0.281619,
         "Eox": -1083150,
         "jG": 0.007930924,
@@ -1055,7 +1055,7 @@
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
-        "tau": 1.381599e-7,
+        "tau": 9.671192e-8,
         "surface": {
           "state": "accumulation",
           "psiS": -0.1322098,
@@ -1070,7 +1070,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = -3 V, U_DS = 5 V, U_BS = 0 V",
@@ -1090,16 +1090,16 @@
         "a": -3.35086,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0,
-        "Ich": 3.645992e-50,
+        "Ich": 5.208561e-50,
         "IBD": -1.099076e-20,
         "IBS": 0,
         "ID": 1.099076e-20,
-        "gm": 1.048803e-48,
+        "gm": 1.496138e-48,
         "Uox": -2.176829,
         "Eox": -8372420,
         "jG": 0.4738585,
@@ -1108,7 +1108,7 @@
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 3.753433e-16,
-        "tau": 1.381599e-7,
+        "tau": 9.671192e-8,
         "surface": {
           "state": "accumulation",
           "psiS": -0.2369996,
@@ -1123,7 +1123,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 0.35 V, U_DS = 0.05 V, U_BS = 0 V",
@@ -1143,16 +1143,16 @@
         "a": -0.000860455,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0,
-        "Ich": 7.153694e-9,
+        "Ich": 1.021956e-8,
         "IBD": -9.40222e-21,
         "IBS": 0,
-        "ID": 7.153694e-9,
-        "gm": 1.383772e-7,
+        "ID": 1.021956e-8,
+        "gm": 1.97531e-7,
         "Uox": 0.1245754,
         "Eox": 479136.3,
         "jG": 0.001551904,
@@ -1161,7 +1161,7 @@
         "CGS": 3e-16,
         "CGD": 3e-16,
         "CDB": 9.004693e-16,
-        "tau": 1.381599e-7,
+        "tau": 9.671192e-8,
         "surface": {
           "state": "threshold",
           "psiS": 0.8123178,
@@ -1176,7 +1176,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 0.2 V, U_BS = 0 V",
@@ -1196,16 +1196,16 @@
         "a": 1.64914,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 1.64914,
-        "Ich": 0.000002883355,
+        "Ich": 4.119079e-6,
         "IBD": -1.098597e-20,
         "IBS": 0,
-        "ID": 0.000002883355,
-        "gm": 0.000001861262,
+        "ID": 4.119079e-6,
+        "gm": 2.658946e-6,
         "Uox": 1.554473,
         "Eox": 5978740,
         "jG": 0.2416385,
@@ -1214,7 +1214,7 @@
         "CGS": 6.947282e-14,
         "CGD": 6.37572e-14,
         "CDB": 8.418524e-16,
-        "tau": 8.662526e-9,
+        "tau": 6.063768e-9,
         "surface": {
           "state": "strong",
           "psiS": 1.125217,
@@ -1229,7 +1229,7 @@
         "markUDS": 1.64914
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 0 V, U_BS = 0 V",
@@ -1249,8 +1249,8 @@
         "a": 1.64914,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 1.64914,
@@ -1267,7 +1267,7 @@
         "CGS": 6.670725e-14,
         "CGD": 6.670725e-14,
         "CDB": 9.22908e-16,
-        "tau": 8.662526e-9,
+        "tau": 6.063768e-9,
         "surface": {
           "state": "strong",
           "psiS": 1.031699,
@@ -1282,7 +1282,7 @@
         "markUDS": 1.64914
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 3 V, U_DS = 5 V, U_BS = 0 V",
@@ -1302,16 +1302,16 @@
         "a": 2.64914,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 2.64914,
-        "Ich": 0.00003343852,
+        "Ich": 4.776932e-5,
         "IBD": -1.099076e-20,
         "IBS": 0,
-        "ID": 0.00003343852,
-        "gm": 0.00002524529,
+        "ID": 4.776932e-5,
+        "gm": 3.606402e-5,
         "Uox": 2.52918,
         "Eox": 9727616,
         "jG": 0.6396753,
@@ -1320,7 +1320,7 @@
         "CGS": 8.8843e-14,
         "CGD": 3e-16,
         "CDB": 3.753433e-16,
-        "tau": 5.392587e-9,
+        "tau": 3.774811e-9,
         "surface": {
           "state": "strong",
           "psiS": 1.825155,
@@ -1335,7 +1335,7 @@
         "markUDS": 2.64914
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 1 V, U_DS = -0.4 V, U_BS = 0 V",
@@ -1355,16 +1355,16 @@
         "a": 1.084993,
         "m": 1.377721,
         "S": 0.08200437,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 1.084993,
-        "Ich": -0.000003297669,
+        "Ich": -4.710956e-6,
         "IBD": 5.77112e-14,
         "IBS": 0,
-        "ID": -0.000003297669,
-        "gm": -0.000003726622,
+        "ID": -4.710956e-6,
+        "gm": -5.323746e-6,
         "Uox": 0.9784986,
         "Eox": 3763456,
         "jG": 0.09574595,
@@ -1373,7 +1373,7 @@
         "CGS": 5.55718e-14,
         "CGD": 7.558168e-14,
         "CDB": 1.19513e-15,
-        "tau": 1.316664e-8,
+        "tau": 9.21665e-9,
         "surface": {
           "state": "strong",
           "psiS": 0.7753678,
@@ -1388,7 +1388,7 @@
         "markUDS": 0.6491395
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 0.2 V, U_DS = -0.4 V, U_BS = 0 V",
@@ -1408,16 +1408,16 @@
         "a": 0.2849929,
         "m": 1.377721,
         "S": 0.08200437,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0.2849929,
-        "Ich": -3.809694e-7,
+        "Ich": -5.442419e-7,
         "IBD": 5.77112e-14,
         "IBS": 0,
-        "ID": -3.809694e-7,
-        "gm": -0.000002599475,
+        "ID": -5.44242e-7,
+        "gm": -3.712882e-6,
         "Uox": 0.2525039,
         "Eox": 971168.8,
         "jG": 0.006375821,
@@ -1426,7 +1426,7 @@
         "CGS": 3e-16,
         "CGD": 8.8843e-14,
         "CDB": 1.19513e-15,
-        "tau": 5.012656e-8,
+        "tau": 3.508859e-8,
         "surface": {
           "state": "strong",
           "psiS": 0.5973527,
@@ -1441,7 +1441,7 @@
         "markUDS": null
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 1 V, U_DS = -1 V, U_BS = 0 V",
@@ -1461,16 +1461,16 @@
         "a": 1.730081,
         "m": 1.488741,
         "S": 0.08861245,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 1.730081,
-        "Ich": -0.00001149322,
+        "Ich": -1.641888e-5,
         "IBD": 0.0000623187,
         "IBS": 0,
-        "ID": -0.00007381192,
-        "gm": -0.000009343963,
+        "ID": -7.873758e-5,
+        "gm": -1.334852e-5,
         "Uox": 1.539047,
         "Eox": 5919413,
         "jG": 0.2368667,
@@ -1479,7 +1479,7 @@
         "CGS": 4.505453e-14,
         "CGD": 8.104526e-14,
         "CDB": 2.905193e-15,
-        "tau": 8.257253e-9,
+        "tau": 5.780077e-9,
         "surface": {
           "state": "strong",
           "psiS": 0.419202,
@@ -1494,7 +1494,7 @@
         "markUDS": 0.6491395
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = 1 V, U_BS = -3 V",
@@ -1514,16 +1514,16 @@
         "a": 1.50371,
         "m": 1.305427,
         "S": 0.0777013,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 1.50371,
-        "Ich": 0.000009377979,
+        "Ich": 1.339711e-5,
         "IBD": -1.099076e-20,
         "IBS": -1.099076e-20,
-        "ID": 0.000009377979,
-        "gm": 0.000009345836,
+        "ID": 1.339711e-5,
+        "gm": 1.33512e-5,
         "Uox": 1.555078,
         "Eox": 5981070,
         "jG": 0.2418268,
@@ -1532,7 +1532,7 @@
         "CGS": 8.326808e-14,
         "CGD": 3.91602e-14,
         "CDB": 4.112304e-16,
-        "tau": 9.500315e-9,
+        "tau": 6.65022e-9,
         "surface": {
           "state": "strong",
           "psiS": 4.398754,
@@ -1547,7 +1547,7 @@
         "markUDS": 1.50371
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 0.6 V, U_DS = 1 V, U_BS = -3 V",
@@ -1567,16 +1567,16 @@
         "a": 0.1037096,
         "m": 1.305427,
         "S": 0.0777013,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0.1037096,
-        "Ich": 6.3797e-8,
+        "Ich": 9.113857e-8,
         "IBD": -1.099076e-20,
         "IBS": -1.099076e-20,
-        "ID": 6.3797e-8,
-        "gm": 8.990172e-7,
+        "ID": 9.113857e-8,
+        "gm": 1.28369e-6,
         "Uox": 0.2924727,
         "Eox": 1124895,
         "jG": 0.008554026,
@@ -1585,7 +1585,7 @@
         "CGS": 8.8843e-14,
         "CGD": 3e-16,
         "CDB": 4.112304e-16,
-        "tau": 1.377473e-7,
+        "tau": 9.642308e-8,
         "surface": {
           "state": "strong",
           "psiS": 3.905137,
@@ -1600,7 +1600,7 @@
         "markUDS": 0.1037096
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 1 V, U_DS = 1 V, U_BS = 0.5 V",
@@ -1620,16 +1620,16 @@
         "a": 0.6965118,
         "m": 1.39377,
         "S": 0.08295961,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0.6965118,
-        "Ich": 0.000002266425,
+        "Ich": 3.237749e-6,
         "IBD": -1.099076e-20,
         "IBS": 2.762601e-12,
-        "ID": 0.000002266425,
-        "gm": 0.000006507811,
+        "ID": 3.237749e-6,
+        "gm": 9.296205e-6,
         "Uox": 0.6037842,
         "Eox": 2322247,
         "jG": 0.03645553,
@@ -1638,7 +1638,7 @@
         "CGS": 8.8843e-14,
         "CGD": 3e-16,
         "CDB": 7.524014e-16,
-        "tau": 2.051037e-8,
+        "tau": 1.435726e-8,
         "surface": {
           "state": "strong",
           "psiS": 0.666696,
@@ -1653,7 +1653,7 @@
         "markUDS": 0.6965118
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "pfet, U_GS = 2 V, U_DS = -0.4 V, U_BS = -1 V",
@@ -1673,16 +1673,16 @@
         "a": 2.009418,
         "m": 1.328205,
         "S": 0.07905708,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 2.009418,
-        "Ich": -0.000006742333,
+        "Ich": -9.631905e-6,
         "IBD": -1.099076e-20,
         "IBS": -1.099076e-20,
-        "ID": -0.000006742333,
-        "gm": -0.000003726244,
+        "ID": -9.631905e-6,
+        "gm": -5.323205e-6,
         "Uox": 1.942946,
         "Eox": 7472869,
         "jG": 0.3775039,
@@ -1691,7 +1691,7 @@
         "CGS": 6.154336e-14,
         "CGD": 7.133026e-14,
         "CDB": 7.283708e-16,
-        "tau": 7.109378e-9,
+        "tau": 4.976565e-9,
         "surface": {
           "state": "strong",
           "psiS": 1.826992,
@@ -1706,7 +1706,7 @@
         "markUDS": 1.587586
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "depletion type, U_GS = 0 V, U_DS = 1 V, U_BS = 0 V",
@@ -1934,16 +1934,16 @@
         "a": 0.2522589,
         "m": 1.346747,
         "S": 0.08016072,
-        "mu": 70,
-        "K": 0.000009297015,
+        "mu": 100,
+        "K": 1.328145e-5,
         "lambda": 0.005,
         "sigma": 3.720076e-45,
         "UDSsat": 0.2522589,
-        "Ich": 3.016251e-7,
+        "Ich": 4.30893e-7,
         "IBD": -1.099076e-20,
         "IBS": 0,
-        "ID": 3.016251e-7,
-        "gm": 0.000002312866,
+        "ID": 4.30893e-7,
+        "gm": 3.303399e-6,
         "Uox": 0.2580235,
         "Eox": 992398.1,
         "jG": 0.006657613,
@@ -1952,7 +1952,7 @@
         "CGS": 8.8843e-14,
         "CGD": 3e-16,
         "CDB": 6.511026e-16,
-        "tau": 5.663115e-8,
+        "tau": 3.964181e-8,
         "surface": {
           "state": "strong",
           "psiS": 0.9861956,
@@ -1967,7 +1967,7 @@
         "markUDS": 0.2522589
       },
       "tolerance": 0.001,
-      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate"
+      "corrected": "the bands of the n substrate count from N_L; the old version took N_V there as in a p substrate; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "NA = 1e15",

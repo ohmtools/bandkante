@@ -13,6 +13,7 @@ const WORDS = {
   "p.": "page",
   supplement: "supplementGap",
   "supplement MOS": "supplementMos",
+  "supplement CMOS": "supplementCmos",
 } as const;
 
 /** "S. 43", "derived from p. 127, 140"; `undefined` where there is nothing to name */
@@ -21,7 +22,7 @@ export function writtenReference(
   language: Language,
 ): string | undefined {
   if (how === "beyond") return say(language, "beyond");
-  const where = pages?.replace(/p\.|supplement( MOS)?/g, (word) =>
+  const where = pages?.replace(/p\.|supplement( C?MOS)?/g, (word) =>
     say(language, WORDS[word as keyof typeof WORDS]),
   );
   return where && how ? `${say(language, "derived")} ${where}` : where;

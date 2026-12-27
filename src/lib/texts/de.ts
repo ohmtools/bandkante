@@ -208,6 +208,7 @@ export const de = {
   beyond: "über das Skript hinaus",
   supplementGap: "Zusatz Bandlücke",
   supplementMos: "Zusatz MOS",
+  supplementCmos: "Zusatz CMOS",
   shadow: "Schatten",
   shadowTip:
     "Neuer Schatten: die aktuellen Einstellungen als dünne Linien einfrieren",

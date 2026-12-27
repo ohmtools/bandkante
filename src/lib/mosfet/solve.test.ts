@@ -169,6 +169,11 @@ describe("the example of the lecture notes", () => {
     },
   );
 
+  it("a pFET of the same size carries about half the current (cmos_gatter p. 6)", () => {
+    const { ID } = solved({ type: "pfet" }).values;
+    expectClose(ID / solved().values.ID, 0.5, 0.1);
+  });
+
   it("are two of them", () => {
     expect(example).toHaveLength(2);
   });

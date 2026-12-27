@@ -4037,6 +4037,7 @@
     },
     {
       "name": "mosfet, output, logarithmic, type pfet, UGS 2, UDS 3",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
       "sim": "mosfet",
       "chart": "output",
       "log": true,
@@ -4047,7 +4048,7 @@
           "x": "Spannung −U_DS in V",
           "y": "Drainstrom je Weite |I_D| in A/µm"
         },
-        "description": "Ausgangskennlinien. UDS = −3,00 V, ID = −12,8 µA",
+        "description": "Ausgangskennlinien. UDS = −3,00 V, ID = −18,3 µA",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -4068,25 +4069,25 @@
             "y": [
               null,
               null,
-              76.5,
-              105,
-              94.4,
-              79.7,
-              73.9,
-              71.6,
-              71.2,
-              71.2,
-              71.2,
-              71.2,
-              71.1,
-              71.1,
-              71.1,
-              71.1,
-              71,
-              71,
-              71,
-              70.9,
-              70.9
+              69.75777,
+              98.27706,
+              87.64643,
+              73.00658,
+              67.19594,
+              64.86032,
+              64.53379,
+              64.50509,
+              64.47712,
+              64.44919,
+              64.4213,
+              64.39346,
+              64.36565,
+              64.33789,
+              64.31016,
+              64.28248,
+              64.25484,
+              64.22724,
+              64.19968
             ]
           },
           {
@@ -4095,25 +4096,25 @@
             "y": [
               null,
               null,
-              74.1,
-              102.3,
-              91.3,
-              76.3,
-              69.9,
-              66.8,
-              65.7,
-              65.6,
-              65.6,
-              65.6,
-              65.5,
-              65.5,
-              65.5,
-              65.5,
-              65.4,
-              65.4,
-              65.4,
-              65.3,
-              65.3
+              67.37991,
+              95.59755,
+              84.62679,
+              69.57265,
+              63.21432,
+              60.09968,
+              58.99649,
+              58.91519,
+              58.88718,
+              58.85926,
+              58.83137,
+              58.80352,
+              58.77572,
+              58.74795,
+              58.72023,
+              58.69255,
+              58.66491,
+              58.6373,
+              58.60974
             ]
           },
           {
@@ -4122,25 +4123,25 @@
             "y": [
               null,
               null,
-              72,
-              100,
-              88.7,
-              73.4,
-              66.6,
-              63,
-              61.2,
-              60.8,
-              60.7,
-              60.7,
-              60.7,
-              60.6,
-              60.6,
-              60.6,
-              60.6,
-              60.5,
-              60.5,
-              60.5,
-              60.5
+              65.26907,
+              93.25244,
+              82.02533,
+              66.66969,
+              59.93053,
+              56.31706,
+              54.51836,
+              54.05425,
+              54.0211,
+              53.99316,
+              53.96528,
+              53.93743,
+              53.90963,
+              53.88186,
+              53.85414,
+              53.82646,
+              53.79881,
+              53.77121,
+              53.74365
             ]
           },
           {
@@ -4149,25 +4150,25 @@
             "y": [
               null,
               null,
-              70.1,
-              97.9,
-              86.5,
-              70.9,
-              63.8,
-              59.9,
-              57.6,
-              56.6,
-              56.4,
-              56.4,
-              56.4,
-              56.3,
-              56.3,
-              56.3,
-              56.3,
-              56.2,
-              56.2,
-              56.2,
-              56.1
+              63.3713,
+              91.16744,
+              79.74019,
+              64.15526,
+              57.13556,
+              53.17072,
+              50.91363,
+              49.8766,
+              49.71301,
+              49.68477,
+              49.65688,
+              49.62903,
+              49.60123,
+              49.57346,
+              49.54574,
+              49.51806,
+              49.49042,
+              49.46282,
+              49.43525
             ]
           },
           {
@@ -4176,25 +4177,25 @@
             "y": [
               null,
               null,
-              68.4,
-              96,
-              84.4,
-              68.6,
-              61.4,
-              57.2,
-              54.6,
-              53.1,
-              52.6,
-              52.5,
-              52.5,
-              52.5,
-              52.4,
-              52.4,
-              52.4,
-              52.4,
-              52.3,
-              52.3,
-              52.3
+              61.64748,
+              89.29057,
+              77.70273,
+              61.93753,
+              54.70251,
+              50.47597,
+              47.89345,
+              46.43108,
+              45.87385,
+              45.81929,
+              45.79139,
+              45.76354,
+              45.73573,
+              45.70797,
+              45.68025,
+              45.65257,
+              45.62492,
+              45.59732,
+              45.56976
             ]
           },
           {
@@ -4211,9 +4212,9 @@
               null,
               null,
               null,
-              67,
-              59.6,
-              53.5,
+              60.26496,
+              52.92162,
+              46.77223,
               null,
               null,
               null,
@@ -4230,12 +4231,13 @@
         "guides": [],
         "below": [],
         "legend": ["U_DSsat"],
-        "point": { "x": 209.3, "y": 60.6, "foot": 152 }
+        "point": { "x": 209.3, "y": 53.92816, "foot": 152 }
       },
       "tolerance": 1.5
     },
     {
       "name": "mosfet, output, linear, type pfet, UGS 2, UDS 3",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
       "sim": "mosfet",
       "chart": "output",
       "log": false,
@@ -4246,20 +4248,15 @@
           "x": "Spannung −U_DS in V",
           "y": "Drainstrom je Weite −I_D in A/µm"
         },
-        "description": "Ausgangskennlinien. UDS = −3,00 V, ID = −12,8 µA",
-        "area": [44, 22, 292, 152],
+        "description": "Ausgangskennlinien. UDS = −3,00 V, ID = −18,3 µA",
+        "area": [50.2, 22, 292, 152],
         "x": [
-          ["0", 85.3],
-          ["2", 168],
+          ["0", 90.5],
+          ["2", 171.1],
           ["4", 250.7]
         ],
-        "y": [
-          ["−10⁻⁵", 134.9],
-          ["0", 99.7],
-          ["10⁻⁵", 64.4],
-          ["2·10⁻⁵", 29.1]
-        ],
-        "zero": { "x": 85.3, "y": 99.7 },
+        "y": [["−2·10⁻⁵", 149.0613], ["0", 99.65905], ["2·10⁻⁵", 50.25677]],
+        "zero": { "x": 90.5, "y": 99.7 },
         "curves": [
           {
             "colour": "ring",
@@ -4429,12 +4426,13 @@
         "guides": [],
         "below": [],
         "legend": ["U_DSsat"],
-        "point": { "x": 209.3, "y": 54.4, "foot": 99.7 }
+        "point": { "x": 211.4, "y": 54.4, "foot": 99.7 }
       },
       "tolerance": 1.5
     },
     {
       "name": "mosfet, transfer, logarithmic, type pfet, UGS 2, UDS 3",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
       "sim": "mosfet",
       "chart": "transfer",
       "log": true,
@@ -4445,8 +4443,8 @@
           "x": "Spannung −U_GS in V",
           "y": "Drainstrom je Weite |I_D| in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = −351 mV, S = 80,2 mV/dec, gm = 15,6 µS",
-        "note": "MOSFET 15,6 µS, Bipolartransistor bei gleichem Strom 496 µS (I_C/U_T).",
+        "description": "Übertragungskennlinie. Uth = −351 mV, S = 80,2 mV/dec, gm = 22,2 µS",
+        "note": "MOSFET 22,2 µS, Bipolartransistor bei gleichem Strom 709 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
           ["−3", 44],
@@ -4494,8 +4492,8 @@
           "x": "Spannung −U_GS in V",
           "y": "Drainstrom je Weite −I_D in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = −351 mV, S = 80,2 mV/dec, gm = 15,6 µS",
-        "note": "MOSFET 15,6 µS, Bipolartransistor bei gleichem Strom 496 µS (I_C/U_T).",
+        "description": "Übertragungskennlinie. Uth = −351 mV, S = 80,2 mV/dec, gm = 22,2 µS",
+        "note": "MOSFET 22,2 µS, Bipolartransistor bei gleichem Strom 709 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
           ["−3", 44],
@@ -4504,12 +4502,7 @@
           ["1", 209.3],
           ["3", 292]
         ],
-        "y": [
-          ["0", 152],
-          ["10⁻⁵", 115],
-          ["2·10⁻⁵", 77.9],
-          ["3·10⁻⁵", 40.9]
-        ],
+        "y": [["0", 152], ["2·10⁻⁵", 100.1467], ["4·10⁻⁵", 48.29343]],
         "zero": { "x": 168, "y": null },
         "curves": [
           {
@@ -4538,7 +4531,7 @@
         "point": { "x": 250.7, "y": 104.5, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower"
+      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
     },
     {
       "name": "mosfet, cv, type pfet, UGS 2, UDS 3",

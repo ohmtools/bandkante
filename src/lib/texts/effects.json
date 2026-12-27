@@ -1114,14 +1114,14 @@
     "pfet": {
       "id": "K5.9",
       "kind": "hint",
-      "pages": "p. 260, 63",
+      "pages": "p. 260, supplement CMOS p. 6",
       "title": {
         "de": "nFET gegen pFET",
         "en": "nFET versus pFET"
       },
       "text": {
-        "de": "Im Kanal wandern Löcher, μ_p ist kleiner: Bei gleichem W/L fließt etwa ⅓ des Stroms. Alle Vorzeichen drehen sich.",
-        "en": "Holes travel in the channel, μ_p is smaller: with the same W/L about ⅓ of the current flows. All signs change."
+        "de": "Im Kanal wandern Löcher, μ_p ist kleiner: Bei gleichem W/L fließt etwa die Hälfte des Stroms. Alle Vorzeichen drehen sich.",
+        "en": "Holes travel in the channel, μ_p is smaller: with the same W/L about half of the current flows. All signs change."
       }
     },
     "depletionType": {

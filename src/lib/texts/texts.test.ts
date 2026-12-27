@@ -253,6 +253,11 @@ describe("the effects", () => {
       "S. 50, Zusatz Bandlücke S. 7",
       "p. 50, Supplement band gap p. 7",
     ],
+    [
+      { pages: "p. 260, supplement CMOS p. 6" },
+      "S. 260, Zusatz CMOS S. 6",
+      "p. 260, Supplement CMOS p. 6",
+    ],
   ] as const)("name their pages: %o", (reference, german, english) => {
     expect(writtenReference(reference, "de")).toBe(german);
     expect(writtenReference(reference, "en")).toBe(english);

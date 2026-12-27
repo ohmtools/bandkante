@@ -206,6 +206,7 @@ export const en: Record<keyof typeof de, string> = {
   beyond: "beyond the lecture notes",
   supplementGap: "Supplement band gap",
   supplementMos: "Supplement MOS",
+  supplementCmos: "Supplement CMOS",
   shadow: "Shadow",
   shadowTip: "New shadow: freeze the current settings as thin lines",
   shadowList: "Manage shadows",
