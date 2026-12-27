@@ -702,7 +702,7 @@
     },
     {
       "name": "more current than the limit: transistor, both voltages go back",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "hash": "#sim=bipolar&UBE=0.9&UCE=5" },
       "expected": {
         "sim": "bipolar",
@@ -710,7 +710,7 @@
         "lens": null,
         "constants": {},
         "ownConstants": true,
-        "limited": { "UBE": 0.8769596, "UCE": 4.7421816 }
+        "limited": { "UBE": 0.86917992, "UCE": 4.6634181 }
       },
       "tolerance": 0.001
     },

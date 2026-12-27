@@ -111,7 +111,8 @@ describe("n and p", () => {
         );
         n.forEach((_, i) => {
           const ln = Math.log(n[i]) + Math.log(p[i]);
-          expect(ln).toBeCloseTo(2 * Math.log(ni) + U / UT, 6);
+          // Between the two laws of p. 127 and 139 at most half of U_T more
+          expectClose(ln, 2 * Math.log(ni) + U / UT, 0, 0.5);
         });
       }
 

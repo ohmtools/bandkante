@@ -299,9 +299,9 @@ const PRESETS: { name: string; effect: string; values: [string, string][] }[] =
       name: "Leuchtdiode",
       effect: "Starke Injektion",
       values: [
-        ["Stromdichte", "11,4 A/cm²"],
+        ["Stromdichte", "11,8 A/cm²"],
         ["Diffusionsspannung", "1,28 V"],
-        ["Barriere", "25,8 mV"],
+        ["Barriere", "26,8 mV"],
       ],
     },
   ];

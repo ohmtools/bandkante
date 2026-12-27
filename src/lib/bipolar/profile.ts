@@ -1,9 +1,9 @@
 import { negated } from "~/lib/mirror";
+import { mix } from "~/lib/mix";
 import {
+  atEdge,
   type Doped,
   excessAlong,
-  excessAtEdge,
-  exponentAt,
   placeIn,
   type Zone,
 } from "~/lib/physics";
@@ -109,36 +109,27 @@ export function layersOf(
     const [lnNLT, lnNVT] = [NLT, NVT].map(Math.log);
     const start = UT * (lnNLT - Math.log(emitter.majority));
 
-    /** The holes at the edge in the base, the electrons at the one outside */
-    const edgesOf = (
-      { barrier }: Zone,
-      Uj: number,
-      outside: Doped,
-      excessInBase: number,
-      excessOutside: number,
-    ) => {
-      const lnP = Math.log(base.majority + excessInBase);
-      const lnN = Math.log(outside.majority + excessOutside);
-      const lnProduct = 2 * material.lnNi + exponentAt(material, Uj);
+    /** Majorities and minorities at the edge in the base and at the one outside */
+    const edgesOf = ({ barrier }: Zone, Uj: number, outside: Doped) => {
+      const [inBase, beside] = [base, outside].map(({ N, majority }) => {
+        const { excess, lnDensity } = atEdge(material, N, Uj);
+        return { majority: Math.log(majority + excess), minority: lnDensity };
+      });
       return {
         barrier,
-        lnP,
-        lnN,
-        /** The edges lie above Boltzmann where the injection is strong, so that n·p = n_i²·e^(U_j/U_T). */
-        above: lnProduct + barrier / UT - lnP - lnN,
-        // From that product: in reverse the sum with the excess would be 0.
-        minorityInBase: Math.exp(lnProduct - lnP),
-        minorityOutside: Math.exp(lnProduct - lnN),
+        inBase,
+        beside,
+        minorityInBase: Math.exp(inBase.minority),
+        minorityOutside: Math.exp(beside.minority),
       };
     };
-    const { excessE, excessC, excessInCollector } = point;
-    const excessInEmitter = excessAtEdge(material, emitter.N, UjBE);
-    const atBE = edgesOf(zoneBE, UjBE, emitter, excessE, excessInEmitter);
-    const atBC = edgesOf(zoneBC, UjBC, collector, excessC, excessInCollector);
+    const { excessInCollector } = point;
+    const atBE = edgesOf(zoneBE, UjBE, emitter);
+    const atBC = edgesOf(zoneBC, UjBC, collector);
 
     // What U_jBC has beyond U_D drops along ln n in the collector, so its Fermi level stays flat.
     const beyond = Math.max(0, UjBC - UDBC + VBC);
-    const height = atBC.lnN - Math.log(collector.majority);
+    const height = atBC.beside.majority - Math.log(collector.majority);
     const perLog = height > 0 ? beyond / height : 0;
 
     const inEmitter = (x: number) => {
@@ -172,18 +163,18 @@ export function layersOf(
       return {
         lnN,
         lnP: ln(c),
-        rise: VBE - VBC + perLog * (atBC.lnN - lnN),
+        rise: VBE - VBC + perLog * (atBC.beside.majority - lnN),
         field: (perLog * slopeAlong(d, excessInCollector, wC, L)) / more,
       };
     };
-    /** `depth`: from the energy in the base down to that outside, 0 to the barrier */
+    /** `depth`: from the energy in the base down to that outside, 0 to the barrier; ln n and ln p go with it */
     const inZone = (
-      { barrier, lnP, lnN, above }: typeof atBE,
+      { barrier, inBase, beside }: typeof atBE,
       depth: number,
       field: number,
     ) => ({
-      lnN: lnN - (barrier - depth) / UT + above * (1 - depth / barrier),
-      lnP: lnP - depth / UT + (above * depth) / barrier,
+      lnN: mix(inBase.minority, beside.majority, depth / barrier),
+      lnP: mix(inBase.majority, beside.minority, depth / barrier),
       rise: VBE - depth,
       field,
     });

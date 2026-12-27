@@ -680,21 +680,21 @@
           "w": "w"
         },
         "results": {
-          "j": 0.14633546,
+          "j": 0.17147473,
           "UD": 0.73217924,
-          "barrier": 0.15731543,
-          "Emax": 4638.7185,
-          "w": 0.00006782711
+          "barrier": 0.15979846,
+          "Emax": 4675.1834,
+          "w": 6.8360298e-05
         },
         "digits": { "j": 3, "UD": 3, "barrier": 4, "Emax": 3, "w": 3 },
         "numbers": {
           "Dp": 12.261287,
-          "pEdge": 812747410000000,
+          "pEdge": 953287530000000,
           "LpEff": 0.010969422,
           "Dn": 8.4748481,
-          "nEdge": 1026293600000,
+          "nEdge": 930048260000,
           "LnEff": 0.0053148922,
-          "jRLZ": 0.00055079005,
+          "jRLZ": 0.00052855405,
           "jBR": 0,
           "jT": 0,
           "jph": 0,
@@ -703,15 +703,15 @@
           "nn0": 4.5e14,
           "ni": 14999887000,
           "UD": 0.73217924,
-          "Uj": 0.5748638,
+          "Uj": 0.57238077,
           "ND": 4.5e14,
-          "wn": 0.000067796601,
-          "barrier": 0.15731543,
+          "wn": 6.8329549e-05,
+          "barrier": 0.15979846,
           "NA": 1e18
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction: U -5, ND 3e16",
@@ -855,6 +855,7 @@
     },
     {
       "name": "junction: material GaAs, ND 1e16, U 1.3",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {
         "sim": "junction",
         "from": { "material": "GaAs", "ND": 1e16, "U": 1.3 }
@@ -869,11 +870,11 @@
           "lambda": "lambda"
         },
         "results": {
-          "j": 11.355593,
+          "j": 11.800988,
           "UD": 1.2790883,
-          "barrier": 0.025821123,
-          "Emax": 8468.5546,
-          "w": 0.0000060981181,
+          "barrier": 0.02681364,
+          "Emax": 8629.7778,
+          "w": 6.2142133e-06,
           "lambda": 0.000086696926
         },
         "digits": {
@@ -886,10 +887,10 @@
         },
         "numbers": {
           "Dp": 8.5953982,
-          "pEdge": 5.5892543e16,
+          "pEdge": 5.9521139e+16,
           "LpEff": 0.0091531732,
           "Dn": 76.192355,
-          "nEdge": 3.669437e15,
+          "nEdge": 3544164800000000,
           "LnEff": 0.015214781,
           "jRLZ": 0.003023708,
           "jBR": 0,
@@ -902,8 +903,8 @@
           "UD": 1.2790883,
           "Uj": 1.2532672,
           "ND": 1e16,
-          "wn": 0.0000060377407,
-          "barrier": 0.025821123,
+          "wn": 6.1526864e-06,
+          "barrier": 0.02681364,
           "NA": 1e18
         }
       },
@@ -969,21 +970,21 @@
           "w": "w"
         },
         "results": {
-          "j": 2.6434952,
+          "j": 2.7025141,
           "UD": 0.65200426,
-          "barrier": 0.016007819,
-          "Emax": 1479.7162,
-          "w": 2.1636336e-05
+          "barrier": 0.015497944,
+          "Emax": 1455.9598,
+          "w": 2.1288972e-05
         },
         "digits": { "j": 3, "UD": 3, "barrier": 5, "Emax": 3, "w": 3 },
         "numbers": {
           "Dp": 9.8784985,
-          "pEdge": 16057310000000000,
+          "pEdge": 1.6418568e+16,
           "LpEff": 0.0098871578,
           "Dn": 9.1778272,
-          "nEdge": 264992790000000,
+          "nEdge": 269569440000000,
           "LnEff": 0.0055308568,
-          "jRLZ": 0.0028216453,
+          "jRLZ": 0.0028023204,
           "jBR": 0,
           "jT": 0,
           "jph": 0,
@@ -994,13 +995,13 @@
           "UD": 0.65200426,
           "Uj": 0.63605627,
           "ND": 4.5e14,
-          "wn": 2.1626604e-05,
-          "barrier": 0.016007819,
+          "wn": 2.1279396e-05,
+          "barrier": 0.015497944,
           "NA": 1e18
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction: U 0, light 1",
@@ -1321,10 +1322,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 6.4736791,
+          "jE": 6.4857148,
           "jB": 0.011654459,
-          "jC": 6.4620247,
-          "B": 554.45927,
+          "jC": 6.4740573,
+          "B": 555.15903,
           "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
@@ -1341,12 +1342,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 6.4620247,
+          "jC": 6.4740573,
           "jB": 0.011654459,
-          "jE": 6.4736791,
-          "B": 554.45927,
-          "jnE": 6.4636296,
-          "jnC": 6.4620205,
+          "jE": 6.4857148,
+          "B": 555.15903,
+          "jnE": 6.4756652,
+          "jnC": 6.4740532,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
@@ -1355,7 +1356,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 5",
@@ -1373,10 +1374,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 6.4736791,
+          "jE": 6.4857148,
           "jB": 0.011654459,
-          "jC": 6.4620247,
-          "B": 554.45927,
+          "jC": 6.4740573,
+          "B": 555.15903,
           "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
@@ -1393,12 +1394,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 6.4620247,
+          "jC": 6.4740573,
           "jB": 0.011654459,
-          "jE": 6.4736791,
-          "B": 554.45927,
-          "jnE": 6.4636296,
-          "jnC": 6.4620205,
+          "jE": 6.4857148,
+          "B": 555.15903,
+          "jnE": 6.4756652,
+          "jnC": 6.4740532,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
@@ -1407,7 +1408,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 0",
@@ -1425,9 +1426,9 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 1.370183,
-          "jB": 5.2346485,
-          "jC": -3.865585,
+          "jE": 1.721101,
+          "jB": 6.7478231,
+          "jC": -5.026722,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
@@ -1444,20 +1445,20 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -3.865585,
-          "jB": 5.2346485,
-          "jE": 1.370183,
-          "jnE": 1.359735,
-          "jnC": 1.3567501,
+          "jC": -5.026722,
+          "jB": 6.7478231,
+          "jE": 1.721101,
+          "jnE": 1.7110515,
+          "jnC": 1.7081517,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
-          "bBC": 5.473008e-7,
+          "bBC": 5.5370926e-07,
           "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type npn, UBE 0",
@@ -1614,9 +1615,9 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -276.49613,
-          "jB": 55.841279,
-          "jC": -332.33741,
+          "jE": -276.92572,
+          "jB": 56.579607,
+          "jC": -333.50532,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
@@ -1625,11 +1626,11 @@
         },
         "digits": { "jE": 3, "jB": 4, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jC": -332.33741,
-          "jB": 55.841279,
-          "jE": -276.49613,
-          "jnE": -276.49614,
-          "jnC": -276.56705,
+          "jC": -333.50532,
+          "jB": 56.579607,
+          "jE": -276.92572,
+          "jnE": -276.92572,
+          "jnC": -276.99674,
           "WB": 0.0001,
           "bBE": 0.0000090680302,
           "bBC": 6.1896803e-8,
@@ -1638,7 +1639,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type npn, NB 1e16, WB 0.000055, UCE 4",
@@ -1659,10 +1660,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 2406.351,
-          "jB": 0.0137131,
-          "jC": 2406.337,
-          "B": 172235.3,
+          "jE": 2770.4871,
+          "jB": 0.013737834,
+          "jC": 2770.4734,
+          "B": 197397.65,
           "gamma": 0.99993481,
           "alphaT": 0.99999882,
           "wB": 0.0000030269429,
@@ -1679,12 +1680,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 2406.337,
-          "jB": 0.0137131,
-          "jE": 2406.351,
-          "B": 172235.3,
-          "jnE": 2406.338,
-          "jnC": 2406.337,
+          "jC": 2770.4734,
+          "jB": 0.013737834,
+          "jE": 2770.4871,
+          "B": 197397.65,
+          "jnE": 2770.4736,
+          "jnC": 2770.4731,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
@@ -1693,7 +1694,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type npn, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
@@ -1765,10 +1766,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.0909081,
+          "jE": -3.0966393,
           "jB": -0.014641782,
-          "jC": -3.0762664,
-          "B": 210.09926,
+          "jC": -3.0819945,
+          "B": 210.4199,
           "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
@@ -1785,12 +1786,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -3.0762664,
+          "jC": -3.0819945,
           "jB": -0.014641782,
-          "jE": -3.0909081,
-          "B": 210.09926,
-          "jnE": -3.0778732,
-          "jnC": -3.0762643,
+          "jE": -3.0966393,
+          "B": 210.4199,
+          "jnE": -3.0836044,
+          "jnC": -3.0819925,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
@@ -1799,7 +1800,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 5",
@@ -1817,10 +1818,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.0909081,
+          "jE": -3.0966393,
           "jB": -0.014641782,
-          "jC": -3.0762664,
-          "B": 210.09926,
+          "jC": -3.0819945,
+          "B": 210.4199,
           "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
@@ -1837,12 +1838,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -3.0762664,
+          "jC": -3.0819945,
           "jB": -0.014641782,
-          "jE": -3.0909081,
-          "B": 210.09926,
-          "jnE": -3.0778732,
-          "jnC": -3.0762643,
+          "jE": -3.0966393,
+          "B": 210.4199,
+          "jnE": -3.0836044,
+          "jnC": -3.0819925,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
@@ -1851,7 +1852,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 0",
@@ -1869,9 +1870,9 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -1.9343623,
-          "jB": -7.9599334,
-          "jC": 6.0255712,
+          "jE": -2.108595,
+          "jB": -9.1584504,
+          "jC": 7.0498554,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
@@ -1888,20 +1889,20 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 6.0255712,
-          "jB": -7.9599334,
-          "jE": -1.9343623,
-          "jnE": -1.9213274,
-          "jnC": -1.9190641,
+          "jC": 7.0498554,
+          "jB": -9.1584504,
+          "jE": -2.108595,
+          "jnE": -2.0955601,
+          "jnC": -2.0933897,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
-          "bBC": 6.1555832e-07,
+          "bBC": 6.297846e-07,
           "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type pnp, UBE 0",
@@ -2063,9 +2064,9 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 45.315923,
-          "jB": -83.031202,
-          "jC": 128.34712,
+          "jE": 42.388386,
+          "jB": -86.498995,
+          "jC": 128.88738,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
@@ -2074,20 +2075,20 @@
         },
         "digits": { "jE": 4, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jC": 128.34712,
-          "jB": -83.031202,
-          "jE": 45.315923,
-          "jnE": 45.315927,
-          "jnC": 45.340297,
+          "jC": 128.88738,
+          "jB": -86.498995,
+          "jE": 42.388386,
+          "jnE": 42.388391,
+          "jnC": 42.411177,
           "WB": 0.0001,
           "bBE": 0.0000090680302,
-          "bBC": 1.3943081e-07,
+          "bBC": 1.5796933e-07,
           "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4",
@@ -2108,10 +2109,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -925.1225,
-          "jB": -0.01685719,
-          "jC": -925.1057,
-          "B": 54557.45,
+          "jE": -1065.1131,
+          "jB": -0.016905956,
+          "jC": -1065.0962,
+          "B": 62577.957,
           "gamma": 0.99979552,
           "alphaT": 0.999997,
           "wB": 0.0000030269429,
@@ -2128,12 +2129,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -925.1057,
-          "jB": -0.01685719,
-          "jE": -925.1225,
-          "B": 54557.45,
-          "jnE": -925.106,
-          "jnC": -925.1056,
+          "jC": -1065.0962,
+          "jB": -0.016905956,
+          "jE": -1065.1131,
+          "B": 62577.957,
+          "jnE": -1065.0965,
+          "jnC": -1065.096,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
@@ -2142,7 +2143,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar: type pnp, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",

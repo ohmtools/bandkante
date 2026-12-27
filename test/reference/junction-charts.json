@@ -34,17 +34,17 @@
           -5.932023e-8, -5.443241e-8, -4.9596e-8, -4.482768e-8, -4.015176e-8,
           -3.560476e-8, -3.124319e-8, -2.715682e-8, -2.348985e-8, -2.030956e-8,
           -1.294208e-8, 0, 4.04636e-8, 1.750031e-7, 6.82016e-7, 0.000003206117,
-          0.00002155958, 0.00019538912, 0.0019677608, 0.015915, 0.071457,
-          0.2307508, 0.5880141, 1.017048, 1.526238, 2.0915573, 2.6924182, 3.3193679
+          0.00002155958, 0.00019578093, 0.0020119157, 0.01829171, 0.089867249,
+          0.25768737, 0.61725894, 1.0530585, 1.5741949, 2.1528213, 2.770647, 3.4161064
         ],
         "Cs": [
           1.506286e-9, 1.601883e-9, 1.710054e-9, 1.833355e-9, 1.975052e-9,
           2.139359e-9, 2.331783e-9, 2.559581e-9, 2.832389e-9, 3.162977e-9,
           3.567933e-9, 4.067453e-9, 4.681523e-9, 5.41505e-9, 6.217105e-9,
           6.911744e-9, 7.200702e-9, 7.529222e-9, 7.907243e-9, 8.348589e-9,
-          8.873171e-9, 9.510895e-9, 1.03087e-8, 1.133875e-8, 1.266127e-8,
-          1.427954e-8, 1.662277e-8, 2.014206e-8, 2.384821e-8, 2.8578404e-08,
-          3.511072e-08, 4.5707097e-08, 7.0153463e-08
+          8.873171e-9, 9.510895e-9, 1.03087e-8, 1.133875e-8, 1.2644863e-08,
+          1.4173719e-08, 1.6512274e-08, 2.0063078e-08, 2.384821e-8, 2.8646981e-08,
+          3.5403781e-08, 4.661992e-08, 7.4344145e-08
         ],
         "CD": [
           null,
@@ -69,21 +69,21 @@
           4.23942e-11,
           4.757243e-10,
           5.335594e-9,
-          5.951459e-8,
-          6.271265e-7,
-          0.00000453583,
-          0.00001620859,
-          0.00004422926,
-          0.0001044171,
-          0.00017632034,
-          0.00026138278,
-          0.00035529397,
-          0.00045520199,
-          0.00055929766
+          5.9728555e-08,
+          6.558184e-07,
+          5.9260395e-06,
+          1.9665779e-05,
+          4.3433065e-05,
+          0.00010308583,
+          0.00017576661,
+          0.00026260992,
+          0.00035891334,
+          0.00046160766,
+          0.00056874824
         ]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "Z diode",
@@ -107,8 +107,8 @@
           -2.375481e-9, -2.088302e-9, -1.834074e-9, -1.615494e-9, -1.046251e-9,
           0, 3.273628e-9, 1.371818e-8, 4.725748e-8, 1.558056e-7, 5.172454e-7,
           0.000001842519, 0.000008053451, 0.0000504584, 0.000441008,
-          0.004558554, 0.0497963, 0.5357373, 4.4990307, 18.408465, 40.886956,
-          67.626417
+          0.004558554, 0.0497963, 0.53740894, 4.5664955, 19.013392, 42.454037,
+          70.149766
         ],
         "Cs": [
           6.686329e-8, 6.692716e-8, 6.700137e-8, 6.709054e-8, 6.720339e-8,
@@ -117,7 +117,7 @@
           1.697839e-7, 1.754962e-7, 1.818267e-7, 1.888958e-7, 1.968591e-7,
           2.059228e-7, 2.163658e-7, 2.28578e-7, 2.431227e-7, 2.608515e-7,
           2.831262e-7, 3.122909e-7, 3.527812e-7, 4.13648e-7, 5.08132e-7,
-          6.290508e-7, 7.623004e-7, 9.19554e-7
+          6.2453632e-07, 7.4178863e-07, 8.642971e-07
         ],
         "CD": [
           null,
@@ -148,15 +148,15 @@
           6.508598e-8,
           7.301014e-7,
           0.000008163388,
-          0.00008815965,
-          0.0007258929,
-          0.0028036176,
-          0.0058023051,
-          0.009022078
+          8.865196e-05,
+          0.00075427215,
+          0.0031253575,
+          0.0068325646,
+          0.01083088
         ]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "avalanche",
@@ -180,7 +180,7 @@
           -3.068946e-9, -2.707313e-9, -2.373453e-9, -2.077572e-9, -1.822856e-9,
           -1.176408e-9, 0, 3.670907e-9, 1.537486e-8, 5.311587e-8, 1.778006e-7,
           6.238913e-7, 2.5983923e-06, 1.5197132e-05, 0.00012660041, 0.0012834335,
-          0.013948997, 0.15152839, 1.3735516, 6.61671, 16.560989, 29.457564, 44.059355
+          0.013948997, 0.15252659, 1.4420041, 7.4331771, 18.331644, 31.439423, 45.968865
         ],
         "Cs": [
           2.463201e-8, 2.463201e-8, 2.463201e-8, 2.590435e-8, 2.787912e-8,
@@ -188,8 +188,8 @@
           4.957602e-8, 5.614174e-8, 6.402381e-8, 7.313899e-8, 8.270057e-8,
           9.061927e-8, 9.38111e-8, 9.736585e-8, 1.01358e-7, 1.058851e-7,
           1.110787e-7, 1.171201e-7, 1.242681e-7, 1.329082e-7, 1.436436e-7,
-          1.574855e-7, 1.762817e-7, 2.037155e-7, 2.462326e-7, 3.073057e-7,
-          3.8697288e-07, 4.9685247e-07, 6.8144461e-07
+          1.574855e-7, 1.762817e-7, 2.037155e-7, 2.462326e-7, 3.0305346e-07,
+          3.6852088e-07, 4.5762607e-07, 5.9873825e-07
         ],
         "CD": [
           null,
@@ -218,17 +218,17 @@
           2.7272157e-09,
           3.0601789e-08,
           3.4329796e-07,
-          3.8410835e-06,
-          4.1771414e-05,
-          0.00035864125,
-          0.001473774,
-          0.003183879,
-          0.0051625827,
-          0.0072746673
+          3.8462073e-06,
+          4.2373855e-05,
+          0.0004003941,
+          0.0019345604,
+          0.0037265396,
+          0.00515093,
+          0.0069346064
         ]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "tunnel diode",
@@ -278,8 +278,8 @@
           0.07536014,
           0.80096496,
           8.0613163,
-          50.968668,
-          151.05065
+          51.163958,
+          151.99904
         ],
         "Cs": [
           null,
@@ -314,7 +314,7 @@
           0.000001331003,
           0.000001539059,
           0.000001800361,
-          0.000002036966
+          2.0321844e-06
         ],
         "CD": [
           null,
@@ -347,13 +347,13 @@
           1.164607e-07,
           1.3046664e-06,
           1.4502403e-05,
-          0.00014764057,
-          0.0009322323,
-          0.0027290584
+          0.00014795955,
+          0.00094102985,
+          0.0027972813
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there; mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
+      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there; mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "Schottky",
@@ -449,18 +449,18 @@
           -0.01616738, -0.01613647, -0.01610571, -0.01607521, -0.01604515,
           -0.01601576, -0.01598742, -0.01596074, -0.01593669, -0.01591681,
           -0.01590327, -0.01589839, -0.01589325, -0.01588777, -0.01588157,
-          -0.01587269, -0.01584459, -0.01562905, -0.01350579, 0.0022594107,
-          0.06050628, 0.2213303, 0.5801699, 1.011231, 1.521791, 2.0880306,
-          2.6895347, 3.316948
+          -0.01587269, -0.01584459, -0.01562905, -0.013455105, 0.0051998861,
+          0.079275095, 0.24799364, 0.60922447, 1.0471046, 1.5696557, 2.1492352,
+          2.7677219, 3.4136562
         ],
         "Cs": [
           1.506507e-9, 1.602149e-9, 1.710378e-9, 1.833754e-9, 1.975551e-9,
           2.139993e-9, 2.332603e-9, 2.560665e-9, 2.833858e-9, 3.165021e-9,
           3.570866e-9, 4.071798e-9, 4.688147e-9, 5.425304e-9, 6.232631e-9,
           6.93309e-9, 7.224847e-9, 7.556835e-9, 7.939241e-9, 8.386271e-9,
-          8.918445e-9, 9.56669e-9, 1.037965e-8, 1.143077e-8, 1.276879e-8,
-          1.437752e-8, 1.669789e-8, 2.021264e-8, 2.393509e-8, 2.8692689e-08,
-          3.5278803e-08, 4.6011122e-08, 7.1085137e-08
+          8.918445e-9, 9.56669e-9, 1.037965e-8, 1.143077e-8, 1.2746174e-08,
+          1.4259777e-08, 1.6584249e-08, 2.013215e-08, 2.393509e-8, 2.8760667e-08,
+          3.5573523e-08, 4.6937007e-08, 7.5433886e-08
         ],
         "CD": [
           null,
@@ -485,24 +485,25 @@
           5.113536e-11,
           5.7379246e-10,
           6.434554e-09,
-          7.1676437e-08,
-          7.4563552e-07,
-          0.000005089129,
-          0.00001712688,
-          0.00004532268,
-          0.0001057537,
-          0.00017799028,
-          0.00026327717,
-          0.00035733835,
-          0.00045734953,
-          0.00056151792
+          7.2057142e-08,
+          7.8685093e-07,
+          6.7709477e-06,
+          2.0239229e-05,
+          4.4432168e-05,
+          0.00010438607,
+          0.0001774124,
+          0.00026448846,
+          0.000360947,
+          0.00046374764,
+          0.00057096304
         ]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "LED",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "material": "GaAs", "ND": 10000000000000000 },
       "expected": {
         "s": [
@@ -525,7 +526,7 @@
           -8.426061e-13, -7.574119e-13, -6.846954e-13, -4.534876e-13, 0,
           3.124541e-12, 2.141409e-11, 1.28614e-10, 7.546976e-10, 4.394036e-9,
           2.550448e-8, 1.50763e-7, 0.000001032354, 0.0000125234, 0.0003246051,
-          0.01134257, 0.3376572, 3.442701, 13.24866, 28.89327, 47.37924
+          0.011417451, 0.39482891, 3.9371536, 13.696132, 29.494755, 48.294796
         ],
         "Cs": [
           7.240612e-9, 7.684233e-9, 8.18279e-9, 8.746427e-9, 9.387682e-9,
@@ -533,8 +534,8 @@
           1.602155e-8, 1.78548e-8, 1.993678e-8, 2.217887e-8, 2.433993e-8,
           2.59852e-8, 2.661248e-8, 2.764596e-8, 2.881002e-8, 3.01347e-8,
           3.166069e-8, 3.344476e-8, 3.556897e-8, 3.815724e-8, 4.140756e-8,
-          4.56608e-8, 5.156797e-8, 6.057781e-8, 7.659851e-8, 1.111784e-7,
-          2.138996e-7, 9.51778e-7, 9.51778e-7
+          4.56608e-8, 5.156797e-8, 6.057781e-8, 7.659851e-8, 1.098712e-07,
+          2.0937196e-07, 9.51778e-7, 9.51778e-7
         ],
         "CD": [
           null,
@@ -564,12 +565,12 @@
           7.102596e-11,
           2.679481e-9,
           1.010438e-7,
-          0.000003753977,
-          0.00009635144,
-          0.0006680773,
-          0.002127109,
-          0.004201211,
-          0.006466336
+          3.8061218e-06,
+          0.0001289363,
+          0.00067186573,
+          0.002094705,
+          0.0041951371,
+          0.0065239177
         ]
       },
       "tolerance": 0.001
@@ -626,7 +627,7 @@
           0.78897022,
           8.7996221,
           98.188634,
-          1089.2601,
+          1090.458,
           null,
           null
         ],
@@ -696,16 +697,17 @@
           4.710158e-10,
           5.309544e-9,
           5.985087e-8,
-          6.713337e-7,
+          6.7278892e-07,
           null,
           null
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there; mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
+      "corrected": "the tunnel current goes on backwards through 0 V (figure on p. 174); the old version let it end there; mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "capacitances end at j_max",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {
         "material": "Ge",
         "ND": 1000000000000000000,
@@ -748,9 +750,9 @@
           0.05114914,
           0.5727097,
           6.409472,
-          71.31989,
-          748.6493,
-          5561.87,
+          71.407733,
+          757.8474,
+          5952.4604,
           null,
           null,
           null,
@@ -785,7 +787,7 @@
           4.909985e-7,
           5.727083e-7,
           7.12245e-7,
-          9.901502e-7,
+          9.8528361e-07,
           null,
           null,
           null,
@@ -818,9 +820,9 @@
           5.374627e-10,
           6.040536e-9,
           6.786089e-8,
-          7.5747e-7,
-          0.000007898668,
-          0.00005491024,
+          7.5934101e-07,
+          8.0979078e-06,
+          6.3621262e-05,
           null,
           null,
           null,
@@ -835,31 +837,32 @@
     },
     {
       "name": "marks: initial",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {},
       "expected": {
-        "marks": [
-          { "mark": "ideal", "U": 0.2666667 },
-          { "mark": "strong", "U": 0.4833333 }
-        ]
+        "marks": [{"mark": "ideal", "U": 0.2666667}, {"mark": "strong", "U": 0.5666667}]
       },
       "tolerance": 0.05
     },
     {
       "name": "marks: 450 K: no ideal slope",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "T": 450 },
-      "expected": { "marks": [{ "mark": "strong", "U": 0.1166667 }] },
+      "expected": { "marks": [{"mark": "strong", "U": 0.25}] },
       "tolerance": 0.05
     },
     {
       "name": "marks: Ge",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "material": "Ge" },
-      "expected": { "marks": [{ "mark": "strong", "U": 0.1 }] },
+      "expected": { "marks": [{"mark": "strong", "U": 0.1833333}] },
       "tolerance": 0.05
     },
     {
       "name": "marks: thin n region",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "Wn": 0.00001 },
-      "expected": { "marks": [{ "mark": "strong", "U": 0.5 }] },
+      "expected": { "marks": [{"mark": "strong", "U": 0.6333333}] },
       "tolerance": 0.05
     },
     {
@@ -871,44 +874,36 @@
     },
     {
       "name": "marks: avalanche",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "ND": 100000000000000000 },
       "expected": {
-        "marks": [
-          { "mark": "breakdown", "U": -11.77426 },
-          { "mark": "ideal", "U": 0.4166667 },
-          { "mark": "strong", "U": 0.7666667 }
-        ]
+        "marks": [{"mark": "breakdown", "U": -11.77426}, {"mark": "ideal", "U": 0.4166667}, {"mark": "strong", "U": 0.9}]
       },
       "tolerance": 0.05
     },
     {
       "name": "marks: Zener effect",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "ND": 500000000000000000 },
       "expected": {
-        "marks": [
-          { "mark": "breakdown", "U": -4.443551 },
-          { "mark": "ideal", "U": 0.4666667 },
-          { "mark": "strong", "U": 0.8833333 }
-        ]
+        "marks": [{"mark": "breakdown", "U": -4.443551}, {"mark": "ideal", "U": 0.4666667}]
       },
       "tolerance": 0.05
     },
     {
       "name": "marks: GaAs, avalanche",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "material": "GaAs", "ND": 500000000000000000 },
       "expected": {
-        "marks": [
-          { "mark": "breakdown", "U": -6.410726 },
-          { "mark": "ideal", "U": 0.9009 },
-          { "mark": "strong", "U": 1.35135 }
-        ]
+        "marks": [{"mark": "breakdown", "U": -6.410726}, {"mark": "ideal", "U": 0.9009}]
       },
       "tolerance": 0.05
     },
     {
       "name": "marks: light",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "light": 0.6 },
-      "expected": { "marks": [{ "mark": "strong", "U": 0.5 }] },
+      "expected": { "marks": [{"mark": "ideal", "U": 0.5}, {"mark": "strong", "U": 0.5666667}] },
       "tolerance": 0.05
     },
     {
@@ -1053,11 +1048,11 @@
           440743000000000000, 282696700000000000, 150991600000000000,
           71968440000000000, 32456880000000000, 19286360000000000
         ],
-        "here": 203189740000000,
+        "here": 180928280000000,
         "UD": 0.7321792
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "1/C_s²: Schottky",

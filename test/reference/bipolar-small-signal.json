@@ -99,36 +99,36 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "UBE": 0.75 },
       "expected": {
-        "gm": 10120.505,
-        "rBE": 0.05964078,
-        "beta": 603.59483,
+        "gm": 11731.957,
+        "rBE": 0.058183908,
+        "beta": 682.61071,
         "Uea": 201.8732,
-        "CD": 0.000002158315,
+        "CD": 2.5020094e-06,
         "CSBE": 2.146409e-7,
-        "fbeta": 1124570.5,
-        "fT": 678784020,
+        "fbeta": 1006893.4,
+        "fT": 687315490,
         "tau": 2.2075398e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "U_BE = 0.86 V",
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "UBE": 0.86 },
       "expected": {
-        "gm": 157887.19,
+        "gm": 163603.16,
         "rBE": 0.00097531902,
-        "beta": 153.99038,
+        "beta": 159.28832,
         "Uea": 203.764,
-        "CD": 0.00003506512,
+        "CD": 3.6335044e-05,
         "CSBE": 3.421434e-7,
-        "fbeta": 4608723.4,
+        "fbeta": 4456887.1,
         "fT": 709684100,
         "tau": 2.2949874e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "saturation",
@@ -170,17 +170,17 @@
       "given": { "NB": 1e15, "NC": 1e17, "WB": 0.0005 },
       "expected": {
         "gm": 2244.5738,
-        "rBE": 0.52199613,
+        "rBE": 0.51736401,
         "beta": 1171.6588,
         "Uea": 2.76417,
-        "CD": 0.000001272611,
+        "CD": 1.2790122e-06,
         "CSBE": 2.280013e-8,
         "fbeta": 235366.64,
         "fT": 275769300,
         "tau": 5.7991503e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "before the avalanche",
@@ -201,17 +201,17 @@
     },
     {
       "name": "shortly before punch-through there is no Early voltage",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201)",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "NB": 2e16, "WB": 0.00004, "UCE": 5 },
       "expected": {
-        "gm": 19442.95,
+        "gm": 21156.993,
         "rBE": 2.566003,
-        "beta": 49890.64,
+        "beta": 54035.642,
         "Uea": null,
-        "CD": 1.605971e-8,
+        "CD": 1.755478e-08,
         "CSBE": 8.382004e-8,
-        "fbeta": 621718.8,
-        "fT": 3.084174e10,
+        "fbeta": 614700.37,
+        "fT": 33215729000,
         "tau": 8.793006e-12
       },
       "tolerance": 0.005
@@ -252,11 +252,11 @@
     },
     {
       "name": "long base",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "WB": 0.002, "tau0": 1e-8 },
       "expected": {
         "gm": 0.78323636,
-        "rBE": 0.01664651,
+        "rBE": 0.016521352,
         "beta": 0.012984305,
         "Uea": 918.66111,
         "CD": 8.0237108e-08,
@@ -272,18 +272,18 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "T": 400 },
       "expected": {
-        "gm": 21986.567,
-        "rBE": 0.029664775,
-        "beta": 651.3264,
+        "gm": 31986.511,
+        "rBE": 0.027271206,
+        "beta": 872.31037,
         "Uea": 200.4096,
-        "CD": 0.000005364277,
+        "CD": 7.8041148e-06,
         "CSBE": 2.10402e-7,
-        "fbeta": 962417.12,
-        "fT": 627713280,
+        "fbeta": 728179.49,
+        "fT": 635198110,
         "tau": 2.5142223e-10
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "cold",

@@ -14,6 +14,7 @@ import {
   effectiveDoping,
   effectiveLength,
   excessAlong,
+  atEdge,
   excessAtEdge,
   lifetime,
   majorities,
@@ -274,21 +275,40 @@ describe("excess in a region", () => {
     }
   });
 
-  it("follows the notes where the injection is weak, and p·n = n_i²·e^(U/U_T) always", () => {
+  it("follows both laws of the notes: p. 127 below the doping, p. 139 beyond, and bends between them", () => {
     const m = materialAt("Si", 300, DEFAULTS);
     const N = 1e16;
-    for (const U of [-1, 0.2, 0.7, 0.9]) {
-      const excess = excessAtEdge(m, N, U);
-      const p = minorities(N, m) + excess;
-      const n = majorities(N, m.ni) + excess;
-      if (U > 0) expectClose(p * n, m.ni ** 2 * Math.exp(U / m.UT), 1e-9);
-      if (U <= 0.2)
-        expectClose(
-          excess,
-          (m.ni ** 2 / N) * (Math.exp(U / m.UT) - 1),
-          U < 0 ? 1e-6 : 1e-3,
-        );
-    }
+    const ideal = (U: number) => (m.ni ** 2 / N) * Math.expm1(U / m.UT);
+    const at = (U: number) => excessAtEdge(m, N, U);
+    for (const U of [-1, -0.1, 0.2, 0.5]) expectClose(at(U), ideal(U), 1e-3);
+    // A quarter of the doping still is on the ideal characteristic (p. 163, 164).
+    const quarter = m.UT * Math.log((N / m.ni) ** 2 / 4);
+    expectClose(at(quarter), N / 4, 0.02);
+    for (const U of [0.85, 0.9, 1.1])
+      expectClose(at(U), m.ni * Math.exp(U / (2 * m.UT)), 0.01);
+    const steps = Array.from({ length: 200 }, (_, i) => i / 200);
+    const slopes = steps.map((U) => Math.log(at(U + 0.005) / at(U + 1e-4)));
+    for (const [i, slope] of slopes.slice(21).entries())
+      expect(slope, `${steps[i + 21]}`).toBeLessThan(slopes[i + 20] * 1.0001);
+  });
+
+  it("the density and its steepness at the edge fit the excess, whatever the doping", () => {
+    for (const material of ["Si", "Ge", "GaAs"] as const)
+      for (const T of [250, 300, 500])
+        for (const N of [1e13, 1e16, 1e19])
+          for (const U of [-0.3, -0.01, 0.01, 0.4, 0.8, 1.2]) {
+            const m = materialAt(material, T, DEFAULTS);
+            const { excess, lnDensity, steepness } = atEdge(m, N, U);
+            const what = `${material} ${T} ${N} ${U}`;
+            const all = minorities(N, m) + excess;
+            if (U > -0.1) expectClose(Math.exp(lnDensity), all, 1e-6, 0, what);
+            const h = 1e-6;
+            const slope =
+              (excessAtEdge(m, N, U + h) - excessAtEdge(m, N, U - h)) / (2 * h);
+            const product = Math.exp(2 * m.lnNi + U / m.UT) / m.UT;
+            if (U > -0.1)
+              expectClose(steepness * product, slope, 1e-4, 0, what);
+          }
   });
 });
 

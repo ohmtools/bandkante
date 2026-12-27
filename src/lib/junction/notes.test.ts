@@ -7,6 +7,7 @@ import {
   dopedRegion,
   injection,
   materialAt,
+  root,
   zoneBetween,
 } from "~/lib/physics";
 
@@ -72,6 +73,17 @@ describe("numbers of the lecture notes", () => {
   it.each(cases)("$name (p. $page)", ({ name, given, expected, tolerance }) =>
     expectClose(EQUATIONS[name](given), expected, tolerance!),
   );
+});
+
+test("the diode of the exercise on capacitances has the values of its solution, but for what the bulk takes (p. 163, 164)", () => {
+  // The solution has a long region.
+  const given = { NA: 1e18, ND: 4.5e14, tau0: 1e-5, Wn: 0.1 };
+  expect(solved({ ...given, U: 0.497 }).case).toBe("ideal");
+  const atZone = (U: number) => solved({ ...given, U }).values.Uj! - 0.497;
+  const { values, R } = solved({ ...given, U: root(atZone, 0.49, 0.53, 1e-9) });
+  // 0.2 mA, 77.2 nF and 7.72 mS at 0.01 cm²
+  expectClose(values, { j: 0.02, CD: 7.72e-6 }, 0.06);
+  expectClose(1 / (1 / values.gd! - R), 0.772, 0.06);
 });
 
 describe("the voltage at which light and diode cancel", () => {

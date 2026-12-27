@@ -5794,7 +5794,7 @@
             "text": "①",
             "x0": 885,
             "x1": 892,
-            "y": 92.4,
+            "y": 98.3,
             "font": "12 sans",
             "colour": "foreground",
             "halo": "card 85 %"
@@ -5856,8 +5856,8 @@
           }
         ],
         "areas": [
-          { "box": [900, 98.4, 1800, 145.2], "colour": "kind-ue-border 35 %" },
-          { "box": [1368.5, 142.2, 1451, 290], "colour": "kind-s-border 40 %" },
+          { "box": [900, 104.3, 1800, 139.3], "colour": "kind-ue-border 35 %" },
+          { "box": [1368.5, 136.3, 1451, 290], "colour": "kind-s-border 40 %" },
           { "box": [900, 232, 1444, 290], "colour": "kind-pr-border 40 %" },
           { "box": [1536.5, 232, 1800, 290], "colour": "kind-tu-border 40 %" },
           { "box": [4, 4, 225, 18], "colour": "card 80 %" },
@@ -5865,7 +5865,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the band of the recombination leaves the base as wide as it is at the lower edge; before half as wide"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the band of the recombination leaves the base as wide as it is at the lower edge; before half as wide; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, Currents, UBE 0, UCE 5",

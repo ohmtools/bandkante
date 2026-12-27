@@ -1,5 +1,5 @@
 import type { Values } from "~/lib/device";
-import { exponentAt, wavelength } from "~/lib/physics";
+import { atEdge, exponentAt, wavelength } from "~/lib/physics";
 
 import { caseOf, givesLight } from "./cases";
 import type { Point } from "./model";
@@ -30,17 +30,16 @@ function colourOf(length: number): JunctionState["colour"] {
 /** What the injected minorities do for a small signal: dp′/dU in all, and the time that it takes */
 function diffusionOf({ junction, point }: Operation) {
   const { material, p, n } = junction;
-  // dp′/dU = p·n/((M₀ + m₀ + 2p′)·U_T): with n_i² apart nothing is lost to rounding, however deep in reverse.
-  const pn = Math.exp(2 * material.lnNi + exponentAt(material, point.Uj));
+  const product = Math.exp(2 * material.lnNi + exponentAt(material, point.Uj));
   const parts = [p && point.p && { ...p, ...point.p }, { ...n, ...point.n }]
     .filter((part) => part !== null)
-    .map(({ D, L, tau, LEff, diffusing, majority, minority, excess }) => ({
-      weight: D / (LEff * (majority + minority + 2 * excess)),
+    .map(({ D, L, N, tau, LEff, diffusing }) => ({
+      weight: (D / LEff) * atEdge(material, N, point.Uj).steepness,
       tau: tau * Math.tanh(diffusing / L) * Math.tanh(diffusing / (2 * L)),
     }));
   const charge = parts.reduce((sum, { weight, tau }) => sum + weight * tau, 0);
   return {
-    CD: ((material.q * pn) / material.UT) * charge,
+    CD: ((material.q * product) / material.UT) * charge,
     tau: charge / parts.reduce((sum, { weight }) => sum + weight, 0),
   };
 }

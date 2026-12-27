@@ -146,12 +146,18 @@ describe("densities and Fermi levels", () => {
     }
   });
 
-  test.each([-16, -3, 0.3, 0.6])("part by U_j in the zone at %f V", (U) => {
-    const { regions, profile, values } = solved({ U });
-    const [, { from, to }] = regions;
-    const { WFn, WFp } = profile([(from + to) / 2]);
-    expect(WFn[0] - WFp[0]).toBeCloseTo(values.Uj!, 9);
-  });
+  test.each([-16, -3, 0.3, 0.45, 0.6, 1])(
+    "part by U_j in the zone at %f V",
+    (U) => {
+      const { regions, profile, values } = solved({ U });
+      const [, { from, to }] = regions;
+      const { WFn, WFp } = profile([(from + to) / 2]);
+      const apart = WFn[0] - WFp[0];
+      if (U <= 0.3) expect(apart).toBeCloseTo(values.Uj!, 4);
+      // Between the two laws of p. 127 and 139 at most half of U_T more
+      expectClose(apart, values.Uj!, 0, values.UT! / 2);
+    },
+  );
 
   test.each([-2, 0, 0.3])("end at a metal at %f V", (U) => {
     const { regions, profile, settings } = solved({ metal: true, U });

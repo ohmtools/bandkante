@@ -218,9 +218,13 @@ test("where e^(U/U_T) exceeds every number, the injection grows on", () => {
   const cold = (U: number) => solved({ material: "GaN", "c.k": k, U });
   for (const U of [2.9, 2.98, 3.02, 3.1, 3.2]) {
     const [here, further] = [U, U + 0.05].map(cold);
+    // Between e^(U/2U_T) of the strong injection and e^(U/U_T)
     const rise = Math.exp(0.05 / here.values.UT!);
-    for (const name of ["pEdge", "jpS", "CD"] as const)
-      expectClose(further.values[name], rise * here.values[name]!, 1e-6);
+    for (const name of ["pEdge", "jpS", "CD"] as const) {
+      const found = further.values[name]! / here.values[name]!;
+      expect(found, name).toBeGreaterThan(0.99 * Math.sqrt(rise));
+      expect(found, name).toBeLessThan(1.01 * rise);
+    }
   }
   expect(cold(3.5).case).toBe("strong");
 });

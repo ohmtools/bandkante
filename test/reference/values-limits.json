@@ -14,9 +14,9 @@
         "from": { "NA": 1e19, "ND": 1e19, "Wp": 0.00001, "Wn": 0.00001 },
         "patch": { "U": 1 }
       },
-      "expected": { "params": { "U": 0.9336853 }, "limit": "current" },
+      "expected": { "params": { "U": 0.93341827 }, "limit": "current" },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "current, crystal",
@@ -49,13 +49,13 @@
     },
     {
       "name": "current, bipolar",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {
         "sim": "bipolar",
         "from": { "UBE": 0.65 },
         "patch": { "UBE": 0.9 }
       },
-      "expected": { "params": { "UBE": 0.8764328 }, "limit": "current" },
+      "expected": { "params": { "UBE": 0.86909714 }, "limit": "current" },
       "tolerance": 0.0001
     },
     {
@@ -342,6 +342,7 @@
     },
     {
       "name": "another material, then too much current",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {
         "sim": "junction",
         "from": {
@@ -354,7 +355,7 @@
         "patch": { "material": "Ge" }
       },
       "expected": {
-        "params": { "material": "Ge", "U": 0.526430511 },
+        "params": { "material": "Ge", "U": 0.52632065 },
         "limit": "current"
       },
       "tolerance": 0.0001

@@ -75,7 +75,8 @@
     },
     {
       "name": "ideal | strong, before",
-      "given": { "U": 0.477888 },
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "given": { "U": 0.557 },
       "expected": {
         "case": "ideal",
         "hints": ["heat", "asymmetric", "capForward"],
@@ -85,7 +86,8 @@
     },
     {
       "name": "ideal | strong, behind",
-      "given": { "U": 0.478845 },
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "given": { "U": 0.558 },
       "expected": {
         "case": "strong",
         "hints": ["heat", "asymmetric", "capForward"],
@@ -95,24 +97,26 @@
     },
     {
       "name": "ideal | strong in the p region, before",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {
         "NA": 1000000000000000,
         "ND": 1000000000000000000,
-        "U": 0.527577
+        "U": 0.6155
       },
       "expected": {
         "case": "ideal",
-        "hints": ["heat", "asymmetric", "capForward"],
-        "card": ["capForward", "heat"]
+        "hints": ["heat", "asymmetric"],
+        "card": ["heat", "asymmetric"]
       },
       "tolerance": 0
     },
     {
       "name": "ideal | strong in the p region, behind",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": {
         "NA": 1000000000000000,
         "ND": 1000000000000000000,
-        "U": 0.528634
+        "U": 0.6165
       },
       "expected": {
         "case": "strong",
@@ -166,9 +170,10 @@
     },
     {
       "name": "solar | beyond the open-circuit voltage, behind",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "light": 0.6, "U": 0.500188 },
       "expected": {
-        "case": "strong",
+        "case": "ideal",
         "hints": ["heat", "asymmetric", "capForward"],
         "card": ["capForward", "heat"]
       },

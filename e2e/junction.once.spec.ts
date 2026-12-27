@@ -77,8 +77,8 @@ test("The voltage leads through the cases", async ({ app }) => {
 
 test("A press on a mark moves the voltage there", async ({ app }) => {
   await app.open(junction("ND=5e17"));
-  await app.press(mark(app, MARKS.strong));
-  await app.effect("Starke Injektion");
+  await app.press(mark(app, MARKS.ideal));
+  await app.effect("Ideale Diode");
   await app.press(mark(app, MARKS.breakdown));
   await app.effect("Zener-Effekt");
   await expect(app.value("Spannung")).toHaveText("−4,44 V");

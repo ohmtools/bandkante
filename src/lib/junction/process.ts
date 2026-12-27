@@ -179,8 +179,8 @@ function advance(
 
   const flowing = (Uj: number) => {
     const point = pointAt(junction, Uj);
-    const edgeOfP = Math.exp(lnAtZone(p!, point.p!, material, Uj));
-    const edgeOfN = Math.exp(lnAtZone(n, point.n, material, Uj));
+    const edgeOfP = Math.exp(lnAtZone(p!, material, Uj));
+    const edgeOfN = Math.exp(lnAtZone(n, material, Uj));
     const jn = material.q * inP.flux(edgeOfP) + point.p!.j + point.p!.jph;
     const jp = material.q * inN.flux(edgeOfN) + point.n.j + point.n.jph;
     const j = jn + jp + point.jRLZ + point.jT + point.jBR + point.jphZone;

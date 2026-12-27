@@ -293,7 +293,7 @@
         "glowDrawn": {
           "radius": 70,
           "stops": [
-            [0, "warning 23.3 %"],
+            [0, "warning 23.4 %"],
             [1, "warning 0 %"]
           ],
           "waves": 3
@@ -331,13 +331,13 @@
             "u1": 0.42,
             "rho": -0.160206,
             "E0": 0,
-            "E1": -1865.3157
+            "E1": -1843.372
           },
           {
             "u0": 0.42,
             "u1": 0.442443,
             "rho": 0.0000720927,
-            "E0": -1865.3157,
+            "E0": -1843.372,
             "E1": 0
           }
         ],
@@ -355,7 +355,7 @@
         "wavelength": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, U -5",
@@ -639,6 +639,7 @@
     },
     {
       "name": "junction, material GaAs, U 1.2",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "junction",
       "size": [900, 200],
       "given": { "material": "GaAs", "U": 1.2 },
@@ -666,13 +667,13 @@
             "u1": 0.42,
             "rho": -0.160206,
             "E0": 0,
-            "E1": -2450.77
+            "E1": -2438.667
           },
           {
             "u0": 0.42,
             "u1": 0.450629,
             "rho": 0.0000720927,
-            "E0": -2450.77,
+            "E0": -2438.667,
             "E1": 0
           }
         ],
@@ -693,6 +694,7 @@
     },
     {
       "name": "junction, material GaN, U 3.4",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "junction",
       "size": [900, 200],
       "given": { "material": "GaN", "U": 3.4 },
@@ -720,13 +722,13 @@
             "u1": 0.42,
             "rho": -0.160206,
             "E0": 0,
-            "E1": -3239.71
+            "E1": -3279.011
           },
           {
             "u0": 0.42,
             "u1": 0.453631,
             "rho": 0.0000720927,
-            "E0": -3239.71,
+            "E0": -3279.011,
             "E1": 0
           }
         ],
@@ -1351,6 +1353,7 @@
     },
     {
       "name": "bipolar, UBE 0, UCE -0.65",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "bipolar",
       "size": [900, 200],
       "given": { "UBE": 0, "UCE": -0.65 },
@@ -1405,21 +1408,21 @@
             "u1": 0.29945,
             "rho": -0.0160206,
             "E0": 167460,
-            "E1": 1.41577
+            "E1": 1.620095
           },
           {
             "u0": 0.479398,
             "u1": 0.48,
             "rho": -0.0160206,
-            "E0": 1.41577,
-            "E1": -8691.59
+            "E0": 1.620095,
+            "E1": -8776.428
           },
           {
             "u0": 0.48,
             "u1": 0.500053,
             "rho": 0.000480618,
-            "E0": -8679.52,
-            "E1": 13.4758
+            "E0": -8762.916,
+            "E1": 15.13266
           }
         ],
         "effect": 0.389424,

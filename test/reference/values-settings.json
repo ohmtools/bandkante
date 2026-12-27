@@ -12,24 +12,24 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UBE": 0.9 } },
       "expected": {
-        "params": { "UBE": 0.87648926, "UCE": 4.7421816 },
+        "params": { "UBE": 0.86917992, "UCE": 4.6634181 },
         "wanted": ["current"],
         "left": []
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "both voltages move together",
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UBE": 0.9, "UCE": 8 } },
       "expected": {
-        "params": { "UBE": 0.87592964, "UCE": 7.5778048 },
+        "params": { "UBE": 0.86855164, "UCE": 7.4506859 },
         "wanted": ["current"],
         "left": []
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "punch-through",

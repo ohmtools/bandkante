@@ -1,7 +1,7 @@
 import {
+  atEdge,
   type Doped,
   excessAlong,
-  exponentAt,
   type MaterialAt,
   placeIn,
 } from "~/lib/physics";
@@ -61,16 +61,9 @@ export function blocksOf(junction: Junction, point: Point): ChargeBlock[] {
   ];
 }
 
-/** ln of the density of the minorities at the edge of the zone, where n·p = n_i²·e^(U_j/U_T) */
-export const lnAtZone = (
-  { majority, lnMinority }: Doped,
-  { excess }: Neutral,
-  material: MaterialAt,
-  Uj: number,
-) =>
-  lnMinority +
-  exponentAt(material, Uj) +
-  Math.log(majority / (majority + excess));
+/** ln of the density of the minorities at the edge of the zone */
+export const lnAtZone = ({ N }: Doped, material: MaterialAt, Uj: number) =>
+  atEdge(material, N, Uj).lnDensity;
 
 /** In the steady state: what diffuses from the zone to the contact, and what the light creates on the way */
 export function steadyMinorities(junction: Junction, point: Point): Minorities {
@@ -83,7 +76,7 @@ export function steadyMinorities(junction: Junction, point: Point): Minorities {
     const { L, tau, lnMinority } = region;
     const { width } = part;
     // Over m₀ and as logarithms nothing is lost, however deep in reverse.
-    const lnRise = lnAtZone(region, part, material, point.Uj) - lnMinority;
+    const lnRise = lnAtZone(region, material, point.Uj) - lnMinority;
     return (from: number) => {
       const delta = placeIn(from, width);
       const share = excessAlong(delta, 1, 0, width, L);

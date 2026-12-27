@@ -486,14 +486,16 @@
     },
     {
       "name": "excess at the edge: n_i 15000000000, N 10000000000000000, 0.8 V",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "ni": 1.5e10, "N": 1e16, "U": 0.8, "UT": 0.02585 },
-      "expected": { "excess": 7.3920296e16 },
+      "expected": { "excess": 7.8756633e+16 },
       "tolerance": 0.000001
     },
     {
       "name": "excess at the edge: n_i 15000000000, N 10000000000000000, 1.2 V",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "ni": 1.5e10, "N": 1e16, "U": 1.2, "UT": 0.02585 },
-      "expected": { "excess": 1.804743e20 },
+      "expected": { "excess": 1.804793e+20 },
       "tolerance": 0.000001
     },
     {
@@ -510,8 +512,9 @@
     },
     {
       "name": "excess at the edge: n_i 100000000000000, N 100000000000000, 0.1 V",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "ni": 1e14, "N": 1e14, "U": 0.1, "UT": 0.0345 },
-      "expected": { "excess": 3.1712346e14 },
+      "expected": { "excess": 411720770000000 },
       "tolerance": 0.000001
     },
     {
@@ -522,8 +525,9 @@
     },
     {
       "name": "excess at the edge: n_i 1.3e-10, N 10000000000000000, 3 V",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "given": { "ni": 1.3e-10, "N": 1e16, "U": 3, "UT": 0.02585 },
-      "expected": { "excess": 4.0939443e14 },
+      "expected": { "excess": 425961540000000 },
       "tolerance": 0.000001
     },
     {

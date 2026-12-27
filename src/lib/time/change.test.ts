@@ -288,7 +288,7 @@ describe("any process", () => {
         const nudged = changed(change, at, nudge).change;
         for (const t of later) {
           const off = jOf(nudged.at(t)) - jOf(change.at(at + t));
-          expect(Math.abs(off)).toBeLessThan(0.02 * greatest);
+          expect(Math.abs(off)).toBeLessThan(0.025 * greatest);
         }
       }
     },

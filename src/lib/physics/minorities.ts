@@ -1,4 +1,4 @@
-import type { MaterialAt } from "./material";
+import { majorities, type MaterialAt } from "./material";
 
 /** e^(U/U_T) − 1, finite for every U */
 export const injection = (U: number, UT: number) =>
@@ -10,23 +10,45 @@ export const exponentAt = (
   U: number,
 ) => Math.min(U / UT, 700 - 2 * lnNi);
 
-/** Excess at the edge of a zone with the voltage U across it, however strong the injection is; N: doping there */
-export function excessAtEdge(
+/**
+ * The minorities at the edge of a zone with the voltage U across it, in a region with the doping N:
+ * n_i²/N·e^(U/U_T) (p. 127) where they are fewer than N, n_i·e^(U/2U_T) (p. 139) where they are more.
+ */
+export function atEdge(
+  { ni, lnNi, UT }: Pick<MaterialAt, "ni" | "lnNi" | "UT">,
+  N: number,
+  U: number,
+) {
+  const majority = majorities(N, ni);
+  const lnMinority = 2 * lnNi - Math.log(majority);
+  const exponent = exponentAt({ lnNi, UT }, U);
+  const ideal =
+    // There −1 is less than a rounding, and n_i² may be too small for a number.
+    exponent > 40
+      ? Math.exp(lnMinority + exponent)
+      : ((ni * ni) / majority) * Math.expm1(exponent);
+  const share = ideal / majority;
+  const isForward = share > 0;
+  const bend = isForward ? 1 / Math.sqrt(Math.hypot(1, share)) : 1;
+  const strength = isForward ? share / Math.hypot(1, share) : 0;
+  return {
+    excess: ideal * bend,
+    /** ln of all of them, finite however few they are */
+    lnDensity:
+      lnMinority +
+      exponent +
+      Math.log(bend + (isForward ? (1 - bend) * Math.exp(-exponent) : 0)),
+    /** d(excess)/dU over n_i²·e^(U/U_T)/U_T, which would be lost to rounding deep in reverse */
+    steepness: (bend * (1 - strength ** 2 / 2)) / majority,
+  };
+}
+
+/** Excess of the minorities at the edge of a zone with the voltage U across it; N: doping there */
+export const excessAtEdge = (
   material: Pick<MaterialAt, "ni" | "lnNi" | "UT">,
   N: number,
   U: number,
-): number {
-  const square = material.ni * material.ni;
-  const exponent = exponentAt(material, U);
-  const more =
-    exponent > 700
-      ? Math.exp(2 * material.lnNi + exponent)
-      : square * Math.expm1(exponent);
-  const quarter = (N * N) / 4;
-  return (
-    more / (Math.sqrt(quarter + square + more) + Math.sqrt(quarter + square))
-  );
-}
+) => atEdge(material, N, U).excess;
 
 /** A place in a region of width w. A rounding beside its end is the end: 10⁻¹⁶ of the excess would still outnumber the minorities there. */
 export const placeIn = (x: number, w: number) => (x > w * (1 - 1e-9) ? w : x);

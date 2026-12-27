@@ -24,7 +24,7 @@ const SHOWN = [
   [{ NE: 1e17 }, "active", ["emitterDoping", "shortBase"]],
   [{ NB: 1e15, NC: 1e17, WB: 5e-4 }, "active", ["earlyStrong"]],
   [{ UBE: 0.4 }, "active", ["lowCurrent", "shortBase"]],
-  [{ UBE: 0.8 }, "active", ["highCurrent"]],
+  [{ UBE: 0.85 }, "active", ["highCurrent"]],
   [{ T: 400 }, "active", ["temperature"]],
   [{ type: "pnp" }, "active", ["pnp", "shortBase"]],
   [AVALANCHE, "avalanche", []],

@@ -630,6 +630,7 @@
     },
     {
       "name": "junction, iv, linear, initial",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "junction",
       "chart": "iv",
       "log": false,
@@ -650,8 +651,8 @@
         "y": [
           ["0", 145],
           ["1", 110],
-          ["2", 75],
-          ["3", 40]
+          ["2", 77.080319],
+          ["3", 43.102622]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -914,8 +915,8 @@
       "given": { "U": 0.45 },
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
-        "description": "Kennlinie. U = 450 mV, j = 0,00309 A/cm²",
-        "note": "r′_d = 9,07 Ω·cm² im Vergleich zu U/I = 146 Ω·cm²",
+        "description": "Kennlinie. U = 450 mV, j = 0,00320 A/cm²",
+        "note": "r′_d = 8,48 Ω·cm² im Vergleich zu U/I = 141 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -968,7 +969,7 @@
         "point": { "x": 223.8, "y": 67.6, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, iv, linear, U 0.45",
@@ -979,8 +980,8 @@
       "given": { "U": 0.45 },
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Kennlinie. U = 450 mV, j = 0,00309 A/cm²",
-        "note": "r′_d = 9,07 Ω·cm² im Vergleich zu U/I = 146 Ω·cm²",
+        "description": "Kennlinie. U = 450 mV, j = 0,00320 A/cm²",
+        "note": "r′_d = 8,48 Ω·cm² im Vergleich zu U/I = 141 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -993,8 +994,8 @@
         "y": [
           ["0", 145],
           ["1", 110],
-          ["2", 75],
-          ["3", 40]
+          ["2", 77.080319],
+          ["3", 43.102622]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -1013,7 +1014,7 @@
         "point": { "x": 223.8, "y": 144.9, "foot": 145 }
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, caps, U 0.45",
@@ -1026,7 +1027,7 @@
           "x": "Spannung U in V",
           "y": "Kapazität je Fläche C′ in F/cm²"
         },
-        "description": "Kapazitäten über U. C′s = 11,6 nF/cm², C′D = 977 nF/cm²",
+        "description": "Kapazitäten über U. C′s = 11,6 nF/cm², C′D = 1,05 µF/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1090,7 +1091,7 @@
         "point": { "x": 223.8, "y": 75.5, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, invC2, U 0.45",
@@ -1196,7 +1197,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 110 mS/cm², C′D = 977 nF/cm², τ = 8,65 µs",
+        "description": "CD und gd über f. g′d = 118 mS/cm², C′D = 1,05 µF/cm², τ = 8,65 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -1247,7 +1248,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too.; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too.; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, iv, logarithmic, U -5",
@@ -1316,6 +1317,7 @@
     },
     {
       "name": "junction, iv, linear, U -5",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "junction",
       "chart": "iv",
       "log": false,
@@ -1337,8 +1339,8 @@
         "y": [
           ["0", 145],
           ["1", 110],
-          ["2", 75],
-          ["3", 40]
+          ["2", 77.080319],
+          ["3", 43.102622]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -1601,8 +1603,8 @@
       "given": { "material": "GaAs", "U": 0.9 },
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
-        "description": "Kennlinie. U = 900 mV, j = 0,00151 A/cm²",
-        "note": "r′_d = 17,8 Ω·cm² im Vergleich zu U/I = 595 Ω·cm²",
+        "description": "Kennlinie. U = 900 mV, j = 0,00154 A/cm²",
+        "note": "r′_d = 17,1 Ω·cm² im Vergleich zu U/I = 583 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1654,10 +1656,11 @@
         "point": { "x": 242.3, "y": 57.5, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down"
+      "corrected": "the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, iv, linear, material GaAs, U 0.9",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "junction",
       "chart": "iv",
       "log": false,
@@ -1665,8 +1668,8 @@
       "given": { "material": "GaAs", "U": 0.9 },
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Kennlinie. U = 900 mV, j = 0,00151 A/cm²",
-        "note": "r′_d = 17,8 Ω·cm² im Vergleich zu U/I = 595 Ω·cm²",
+        "description": "Kennlinie. U = 900 mV, j = 0,00154 A/cm²",
+        "note": "r′_d = 17,1 Ω·cm² im Vergleich zu U/I = 583 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1678,7 +1681,7 @@
         ],
         "y": [
           ["0", 145],
-          ["5", 67.7]
+          ["5", 70.656687]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -1709,7 +1712,7 @@
           "x": "Spannung U in V",
           "y": "Kapazität je Fläche C′ in F/cm²"
         },
-        "description": "Kapazitäten über U. C′s = 11,7 nF/cm², C′D = 501 nF/cm²",
+        "description": "Kapazitäten über U. C′s = 11,7 nF/cm², C′D = 522 nF/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1770,7 +1773,7 @@
         "point": { "x": 242.3, "y": 81.3, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "junction, invC2, material GaAs, U 0.9",
@@ -1876,7 +1879,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 56,2 mS/cm², C′D = 501 nF/cm², τ = 9,04 µs",
+        "description": "CD und gd über f. g′d = 58,4 mS/cm², C′D = 522 nF/cm², τ = 9,04 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -1927,7 +1930,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too.; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, output, logarithmic, initial",
@@ -1941,7 +1944,7 @@
           "x": "Spannung U_CE in V",
           "y": "Kollektorstromdichte |j_C| in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,46 A/cm², Uea = 201 V",
+        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,47 A/cm², Uea = 201 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2008,7 +2011,7 @@
         "point": { "x": 188.7, "y": 105.1, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, output, linear, initial",
@@ -2022,7 +2025,7 @@
           "x": "Spannung U_CE in V",
           "y": "Kollektorstromdichte j_C in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,46 A/cm², Uea = 201 V",
+        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,47 A/cm², Uea = 201 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2031,7 +2034,7 @@
         ],
         "y": [
           ["0", 111.4],
-          ["50", 48.7]
+          ["50", 50.52779]
         ],
         "zero": { "x": 85.3, "y": 111.4 },
         "curves": [
@@ -2177,7 +2180,7 @@
         "point": { "x": 188.7, "y": 103.4, "foot": 111.4 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, transfer, logarithmic, initial",
@@ -2192,7 +2195,7 @@
           "x": "Spannung U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,46 A/cm², jB = 0,0117 A/cm²",
+        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,47 A/cm², jB = 0,0117 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2276,7 +2279,7 @@
         "point": { "x": 257.6, "y": 56.6, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, transfer, linear, initial",
@@ -2288,7 +2291,7 @@
       "given": {},
       "expected": {
         "titles": { "x": "Spannung U_BE in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,46 A/cm², jB = 0,0117 A/cm²",
+        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,47 A/cm², jB = 0,0117 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2300,7 +2303,7 @@
         ],
         "y": [
           ["0", 145],
-          ["5 000", 67.3]
+          ["5 000", 80.723258]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -2328,7 +2331,7 @@
               145,
               145,
               143.6,
-              115,
+              110.96079,
               null
             ]
           },
@@ -2367,7 +2370,7 @@
         "point": { "x": 257.6, "y": 144.9, "foot": 145 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, betaIc, initial",
@@ -2381,7 +2384,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 554",
+        "description": "B über IC. B = 555",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 54.1],
@@ -2390,25 +2393,25 @@
           ["10⁰", 197.1],
           ["10²", 244.8]
         ],
-        "y": [["0", 152], ["200", 114.09207], ["400", 76.184138], ["600", 38.276207]],
+        "y": [["0", 152], ["200", 115.79455], ["400", 79.589103], ["600", 43.383655]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
             "colour": "foreground",
             "width": 2,
             "y": [
-              151.1, 151, 150.4, 151.5002, 151.0664, 150.2624, 148.7911, 146.1098, 141.3282, 133.2414,
-              120.515, 102.6548, 81.5548, 61.02579, 44.84152, 34.35624, 30.5, 31.78601, 45.5393, 76.56026, 114.1672
+              151.1, 151, 150.4, 151.5002, 151.0664, 150.2624, 148.7911, 146.1098, 141.3282, 134.84121,
+              123.09977, 106.39632, 86.362871, 66.517386, 50.485778, 39.581016, 33.133288, 29.943266, 30.043154, 44.828161, 102.48266
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 216.4, "y": 46.16038, "foot": 152 }
+        "point": { "x": 216.4, "y": 51.501092, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, betaF, initial",
@@ -2421,7 +2424,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 626, fβ = 283 kHz, fT = 177 MHz",
+        "description": "β über f. β₀ = 628, fβ = 283 kHz, fT = 178 MHz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 44],
@@ -2449,7 +2452,7 @@
             "at": [135.558, 126]
           },
           {
-            "text": "f_T = 177 MHz",
+            "text": "f_T = 178 MHz",
             "line": [216.0415, 22, 216.0415, 152],
             "at": [220.0415, 78]
           }
@@ -2459,7 +2462,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, output, logarithmic, type pnp, UCE 1",
@@ -2797,7 +2800,7 @@
         ],
         "y": [
           ["0", 145],
-          ["5 000", 69.6]
+          ["5 000", 75.405253]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -2807,7 +2810,7 @@
             "width": 2,
             "y": [
               145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145,
-              145, 145, 145, 145, 145, 144.4, 131.2, 29
+              145, 145, 145, 145, 145, 144.4, 127.93369, 29
             ]
           },
           {
@@ -2826,7 +2829,7 @@
         "point": { "x": 257.6, "y": 145, "foot": 145 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, betaIc, type pnp, UCE 1",
@@ -2851,8 +2854,8 @@
         ],
         "y": [
           ["0", 152],
-          ["100", 98.23832],
-          ["200", 44.476641]
+          ["100", 100.31369],
+          ["200", 48.627382]
         ],
         "zero": { "x": null, "y": null },
         "curves": [
@@ -2861,17 +2864,17 @@
             "width": 2,
             "y": [
               151, 150.8, 151.6613, 151.3517, 150.7733, 149.6999, 147.6859, 144.0409, 137.6038, 126.9318,
-              111.0648, 90.62523, 69.1061, 50.73693, 37.99511, 29.6, 29.65596, 36.60421, 58.86463, 96.51571, 129.1173
+              111.0648, 90.62523, 69.1061, 53.03133, 41.161472, 34.098232, 29.65596, 29.360279, 34.759803, 77.469695, 129.1173
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 212, "y": 42.97093, "foot": 152 }
+        "point": { "x": 212, "y": 46.369875, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, betaF, type pnp, UCE 1",
@@ -2884,7 +2887,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 224, fβ = 364 kHz, fT = 81,6 MHz",
+        "description": "β über f. β₀ = 225, fβ = 364 kHz, fT = 81,8 MHz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 44],
@@ -2918,7 +2921,7 @@
             "end": true
           },
           {
-            "text": "f_T = 81,6 MHz",
+            "text": "f_T = 81,8 MHz",
             "line": [207.0285, 22, 207.0285, 152],
             "at": [211.0285, 62]
           }
@@ -2928,7 +2931,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, output, logarithmic, UBE 0.3, WB 0.001",
@@ -3222,7 +3225,7 @@
             "width": 2,
             "y": [
               136.6, 136.8, 137, 137.2, 137.4, 137.6, 137.7, 137.9, 138, 138,
-              138, 138.1, 137.9, 134.3, 120.6, 104.3, 88, 71.6, 55.3, 41, 30.9
+              138, 138.1, 137.9, 134.3, 120.6, 104.3, 88, 71.6, 55.3, 39.499444, 30.9
             ]
           },
           {
@@ -3242,7 +3245,7 @@
         "point": { "x": 209.3, "y": 130.6, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, transfer, linear, UBE 0.3, WB 0.001",
@@ -3266,9 +3269,9 @@
         ],
         "y": [
           ["0", 145],
-          ["500", 106.7],
-          ["1 000", 68.4],
-          ["1 500", 30.1]
+          ["500", 110.45014],
+          ["1 000", 75.86456],
+          ["1 500", 41.278983]
         ],
         "zero": { "x": 168, "y": 145 },
         "curves": [
@@ -3278,7 +3281,7 @@
             "width": 2,
             "y": [
               145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145,
-              145, 145, 145, 145, 145, 144.4, 131.5, 29
+              145, 145, 145, 145, 145, 144.4, 128.26345, 29
             ]
           },
           {
@@ -3297,11 +3300,11 @@
         "point": { "x": 209.3, "y": 145, "foot": 145 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
     },
     {
       "name": "bipolar, betaIc, UBE 0.3, WB 0.001",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -3320,7 +3323,7 @@
           ["10⁰", 207.4],
           ["10²", 256.3]
         ],
-        "y": [["0", 152], ["10", 95.4443], ["20", 41.837087]],
+        "y": [["0", 152], ["10", 97.951753], ["20", 43.903506]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
@@ -3328,7 +3331,7 @@
             "width": 2,
             "y": [
               151.6, 149.9, 150.4088, 149.0076, 146.5597, 142.2759, 135.1011, 123.9119, 108.2268, 89.2417,
-              70.08081, 53.98424, 42.43476, 35.12632, 31.06826, 30.3, 30.45548, 36.69219, 53.88938, 85.92543, 120.4806
+              71.7576, 55.884944, 44.478337, 37.223506, 33.015799, 30.3, 30.45548, 29.663353, 37.171525, 75.88777, 118.94049
             ]
           }
         ],
