@@ -2,6 +2,7 @@ import type { Line } from "~/lib/chart";
 import { clamp } from "~/lib/clamp";
 import type { Glide, Process } from "~/lib/device";
 import { diffusionAt, evenPlaces, marching, stepAfter } from "~/lib/diffusion";
+import { fadeAt, LASTS } from "~/lib/time/glide";
 
 import { type Equilibrium, equilibriumOf, lnSum } from "./equilibrium";
 import { ambipolar } from "./excess";
@@ -11,9 +12,6 @@ import type { CrystalState } from "./state";
 /** The lens draws as many: a coarser grid shows steps where the light ends. */
 const STEPS = 240;
 const SHARES = evenPlaces(1, STEPS + 1);
-
-/** From this share of the time on the pairs fade into the steady state, whatever little is still on its way. */
-const FADE = 0.85;
 
 const CONTACT = { value: 0 };
 
@@ -70,7 +68,7 @@ export function begin(
 ): Process<"crystal"> {
   const { constants } = shown;
   const { tau } = glide;
-  const duration = 6 * tau;
+  const duration = LASTS * tau;
   const end = solve(glide.to, constants);
   if (glide.isSteady || (shown.excessMax === 0 && !isLit(end)))
     return { duration, at: (t) => solve(glide.at(t), constants) };
@@ -121,7 +119,7 @@ export function begin(
   const steady = places.map(end.excess);
   const counted = measured(steady);
   const stateOf = ({ t, bar, excess }: Moment) => {
-    const k = Math.max(0, (t / duration - FADE) / (1 - FADE));
+    const k = fadeAt(t, duration);
     const pairs = k > 0 ? faded(bar, excess, steady, k) : excess;
     const { max, mean } = measured(pairs);
     return stateWith(bar, {

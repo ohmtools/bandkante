@@ -1,4 +1,3 @@
-import { clamp } from "~/lib/clamp";
 import type { Glide, Process } from "~/lib/device";
 import {
   type Diffusion,
@@ -10,7 +9,7 @@ import {
 } from "~/lib/diffusion";
 import { effectiveLength, placeIn, root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
-import { LASTS } from "~/lib/time/glide";
+import { fadeAt, LASTS } from "~/lib/time/glide";
 
 import { describe } from "./describe";
 import { shareLight } from "./light";
@@ -37,9 +36,6 @@ import {
 const PLACES = 60;
 /** From the zone, as a share of the diffusion length */
 const FIRST_STEP = 1 / 200;
-
-/** From this share of the time on the solution fades into the steady state, whatever little is still on its way. */
-const FADE = 0.85;
 
 /** V, for the voltage of the junction */
 const TOLERANCE = 1e-7;
@@ -414,8 +410,8 @@ export function begin(
   let found: { storage: number | undefined } | undefined;
   const storage = () => (found ??= { storage: findStorage() }).storage;
   const duration = () => (storage() ?? 0) + LASTS * tau;
-  const fadeAt = (t: number) =>
-    t <= FADE * LASTS * tau ? 0 : clamp((t / duration() - FADE) / (1 - FADE));
+  // The duration may cost the whole process: not before it counts.
+  const fadeOf = (t: number) => fadeAt(t, LASTS * tau) && fadeAt(t, duration());
 
   return {
     get duration() {
@@ -426,7 +422,7 @@ export function begin(
     },
     at(t) {
       if (t <= 0) return shown;
-      const fade = fadeAt(t);
+      const fade = fadeOf(t);
       if (fade === 1) return end;
       const junction = junctionOn(t, mix(U, to.U, glide.share(t)));
       const { from, to: next, share } = march.around(t);
@@ -468,7 +464,7 @@ export function begin(
       const moments = [...march.until(last.t), last];
       return {
         x: moments.map(({ t }) => t),
-        y: moments.map(({ t, point }) => mix(point.j, last.point.j, fadeAt(t))),
+        y: moments.map(({ t, point }) => mix(point.j, last.point.j, fadeOf(t))),
       };
     },
   };

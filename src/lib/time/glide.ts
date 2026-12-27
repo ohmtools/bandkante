@@ -1,8 +1,16 @@
+import { clamp } from "~/lib/clamp";
 import type { Glide } from "~/lib/device";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 /** A process lasts so many main times. */
 export const LASTS = 6;
+
+/** From this share of a process on it fades into the steady state, whatever little is still on its way. */
+const FADE = 0.85;
+
+/** How far it has faded into that, 0 to 1 */
+export const fadeAt = (t: number, duration: number) =>
+  clamp((t / duration - FADE) / (1 - FADE));
 
 /** 0 at the beginning, 1 from 6τ on */
 const shareAt = (t: number, tau: number) => {
