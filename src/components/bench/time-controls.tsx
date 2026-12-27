@@ -33,7 +33,7 @@ export function TimeControls() {
     <div
       role="group"
       aria-label={text("speed")}
-      class="bench-time flex items-center gap-1"
+      class="bench-time flex items-center justify-end gap-1 narrow:flex-wrap"
     >
       {/* Before the buttons, which stand at the right: there it moves none of them. */}
       <Show when={time()}>
