@@ -59,9 +59,6 @@ export interface OperatingPoint {
   Upt: number;
   /** What drops across the bulk because the collector injects */
   drop: number;
-  /** Barrier that is left of U_D at the two junctions */
-  barrierBE: number;
-  barrierBC: number;
 }
 
 /** The voltage at a junction whose diffusion voltage is U_D: a smooth minimum of both */
@@ -90,10 +87,9 @@ export function operate(
   const UBC = UjBE - UCE;
   const UCB = -UBC;
 
-  const barrierBE = UDBE - UjBE;
   const zoneBE = zoneBetween(
     material,
-    barrierBE,
+    UDBE - UjBE,
     { N: emitter.N, room: MOST_OF_REGION * emitter.W },
     { N: base.N, room: Infinity },
   );
@@ -135,7 +131,6 @@ export function operate(
     const jgen = zoneCurrent(material, zoneBC.w, transistor.tauBC, UjBC);
     return {
       UjBC,
-      barrierBC: barrier,
       zoneBC,
       wB,
       wC,
@@ -189,7 +184,6 @@ export function operate(
     UBE,
     UCE,
     UjBE,
-    barrierBE,
     zoneBE,
     wE,
     isPunched: wB === 0,

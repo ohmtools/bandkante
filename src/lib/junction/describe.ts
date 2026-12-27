@@ -67,7 +67,7 @@ export function describe(
       ni: material.ni,
       Uj: point.Uj,
       UD: junction.UD,
-      barrier: point.barrier,
+      barrier: zone.barrier,
       UBR: junction.breakdown.UBR,
       w: zone.w,
       wp: zone.wa,

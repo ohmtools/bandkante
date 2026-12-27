@@ -108,7 +108,8 @@ export function profileOf(
 ) {
   const { material, p, n, settings } = junction;
   const { UT, Wg, NLT, NVT } = material;
-  const { Uj, barrier, zone } = point;
+  const { Uj, zone } = point;
+  const { barrier } = zone;
   const { from, to } = edgesOf(junction, point);
   const [lnNL, lnNV] = [Math.log(NLT), Math.log(NVT)];
   /** As neutral as before: as many majorities more as minorities */

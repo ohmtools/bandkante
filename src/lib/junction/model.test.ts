@@ -248,7 +248,7 @@ describe("depletion zone", () => {
   test("keeps a barrier of 1 mV at least", () => {
     const at = junctionAt(settingsOf({}), constantsOf({}), 300);
     for (const Uj of [at.UD - 5e-4, at.UD, at.UD + 0.5])
-      expect(pointAt(at, Uj).barrier).toBe(1e-3);
+      expect(pointAt(at, Uj).zone.barrier).toBe(1e-3);
   });
 });
 

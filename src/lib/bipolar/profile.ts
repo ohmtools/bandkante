@@ -1,10 +1,4 @@
-import {
-  excessAlong,
-  excessAtEdge,
-  exponentAt,
-  LEAST_BARRIER,
-  placeIn,
-} from "~/lib/physics";
+import { excessAlong, excessAtEdge, exponentAt, placeIn } from "~/lib/physics";
 import type { ChargeBlock, Layered, Profile, Region } from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
@@ -117,8 +111,7 @@ export function layersOf(
     const array = () => new Float64Array(count);
     const [n, p, WL, WV, WFn, WFp, E, phi] = Array.from({ length: 8 }, array);
 
-    const VBE = Math.max(point.barrierBE, LEAST_BARRIER);
-    const VBC = Math.max(point.barrierBC, LEAST_BARRIER);
+    const [VBE, VBC] = [zoneBE.barrier, zoneBC.barrier];
     // Of the band of the mirrored electrons and of that of the holes
     const [lnNLT, lnNVT] = (isPnp ? [NVT, NLT] : [NLT, NVT]).map(Math.log);
     const start = UT * (lnNLT - Math.log(emitter.majorities));

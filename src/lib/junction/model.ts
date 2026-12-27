@@ -82,7 +82,6 @@ export interface Neutral {
 /** The junction with one voltage across it */
 export interface Point {
   Uj: number;
-  barrier: number;
   zone: Zone;
   p: Neutral | null;
   n: Neutral;
@@ -225,14 +224,13 @@ export const thermalCurrent = ({
 /** The one model of all: steady states, curves and processes ask it for the voltage across the junction. */
 export function pointAt(junction: Junction, Uj: number): Point {
   const { constants, material, UD, weaker, lit } = junction;
-  const barrier = Math.max(UD - Uj, LEAST_BARRIER);
   const sideOf = ({ N, width }: Doped) => ({
     N,
     room: (1 - LEAST_NEUTRAL) * width,
   });
   const zone = junction.p
-    ? zoneBetween(material, barrier, sideOf(junction.p), sideOf(junction.n))
-    : zoneAtMetal(material, barrier, sideOf(junction.n));
+    ? zoneBetween(material, UD - Uj, sideOf(junction.p), sideOf(junction.n))
+    : zoneAtMetal(material, UD - Uj, sideOf(junction.n));
   const { Wp, Wn } = junction.settings;
   const lights = lit?.g
     ? shareLight(lit, Wp - zone.wa, Wp + zone.wb, Wp + Wn)
@@ -250,7 +248,6 @@ export function pointAt(junction: Junction, Uj: number): Point {
   const jph = jphZone + (p?.jph ?? 0) + n.jph;
   return {
     Uj,
-    barrier,
     zone,
     p,
     n,
