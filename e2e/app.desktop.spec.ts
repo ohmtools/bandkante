@@ -141,6 +141,26 @@ test.describe("without motion", () => {
     await expect(steps.title).toHaveCount(0);
   });
 
+  test("Alt and an arrow leave the guide and the device alone behind the open settings", async ({
+    app,
+    page,
+  }) => {
+    await app.open();
+    const steps = guide(app);
+    await steps.open();
+    await expect(steps.count).toHaveText("Schritt 1 von 17");
+    await app.press(app.button("Einstellungen"));
+    const settings = page.getByRole("dialog", { name: "Einstellungen" });
+    await expect(settings).toBeVisible();
+    const before = await page.evaluate(() => location.hash);
+    await page.keyboard.press("Alt+ArrowRight");
+    await page.keyboard.press("Alt+ArrowRight");
+    await page.keyboard.press("Escape");
+    await expect(settings).toHaveCount(0);
+    await expect(steps.count).toHaveText("Schritt 1 von 17");
+    expect(await page.evaluate(() => location.hash)).toBe(before);
+  });
+
   test("the guide opens the measurement for its chart, gives it the focus and is back when it closes", async ({
     app,
   }) => {

@@ -18,6 +18,8 @@ import { writtenReference } from "~/lib/texts/references";
 import { language } from "./language";
 import type { Glide, SettingsState } from "./settings";
 
+/** What a modal dialog makes of the page behind it */
+const COVERED = "main[inert], main > [inert]";
 const FIELDS = "input:not([type=range]), textarea, select, [contenteditable]";
 
 export function createGuide(options: {
@@ -58,6 +60,7 @@ export function createGuide(options: {
     if (key !== "ArrowRight" && key !== "ArrowLeft") return;
     // Alt and ← would leave the app.
     event.preventDefault();
+    if (document.querySelector(COVERED)) return;
     (key === "ArrowRight" ? next : back)();
   });
 
