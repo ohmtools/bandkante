@@ -109,10 +109,9 @@
           ["50 K", 292]
         ],
         "y": [
-          ["10⁻¹²", 152],
-          ["10⁻⁸", 112],
-          ["10⁻⁴", 72],
-          ["10⁰", 32]
+          ["10⁻¹", 152],
+          ["10⁰", 87],
+          ["10¹", 22]
         ],
         "zero": { "x": null, "y": null },
         "curves": [
@@ -120,18 +119,18 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              30.3, 33, 29.9, 28.2, 27.5, 25.214553, 24.496758, 24.007943, 23.698992, 23.545546, 23.53922,
-              23.678861, 25.713285, 26.475069, 27.327688, 28.248374, 29.219399, 30.227307, 31.26202, 32.316033, 33.383776
+              76.1, 94.9, 73.4, 59.4, 49.9, 43.4, 39.2, 36.8, 36.1, 36.7, 38.8,
+              42, 46.1, 51.1, 56.6, 62.6, 68.9, 75.5, 82.2, 89.1, 96
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 71.6, "y": 29.4, "foot": 152 }
+        "point": { "x": 71.6, "y": 70.1, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the axis begins at the least value of the curve, so that one sees σ fall with T (p. 73)"
     },
     {
       "name": "crystal, drift, initial",
@@ -383,10 +382,10 @@
           ["50 K", 292]
         ],
         "y": [
-          ["10⁻¹²", 152],
-          ["10⁻⁸", 112],
-          ["10⁻⁴", 72],
-          ["10⁰", 32]
+          ["10⁻²", 152],
+          ["10⁻¹", 108.7],
+          ["10⁰", 65.3],
+          ["10¹", 22]
         ],
         "zero": { "x": null, "y": null },
         "curves": [
@@ -394,18 +393,18 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              30.5, 42.9, 39.4, 37, 35.3, 34.4, 32.081377, 31.100125, 30.307935, 29.672098, 29.172044,
-              28.797889, 28.549464, 28.434222, 28.462692, 28.642029, 30.638998, 31.365407, 32.179239, 33.060776, 33.994272
+              58.7, 112.8, 97.2, 86.1, 77.6, 71, 65.8, 61.6, 58.3, 55.8, 54,
+              53, 52.7, 53.3, 54.7, 56.8, 59.4, 62.6, 66.1, 69.9, 74
             ]
           }
         ],
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 71.6, "y": 38.7, "foot": 152 }
+        "point": { "x": 71.6, "y": 94.4, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V; the axis begins at the least value of the curve, so that one sees σ fall with T (p. 73)"
     },
     {
       "name": "crystal, drift, ND 1e15, NA 0, U 5",
