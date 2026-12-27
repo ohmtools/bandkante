@@ -57,14 +57,16 @@ const SIZES = [326, 530, 900].flatMap((width) =>
 const HALO = "card 85 %";
 
 describe("Along the channel", () => {
-  it.each<Given>([
-    {},
-    { type: "pfet" },
-    { UDS: 0 },
-    { UDS: 5 },
-    { UGS: 0 },
-    { UGS: 3, UDS: 0.1 },
-  ])("no curve runs through the title of its row: %o", (given) => {
+  const VOLTAGES: Given[] = [-2, 0, 1, 3].flatMap((UGS) =>
+    [-0.3, 0, 0.1, 5].flatMap((UDS) =>
+      [-2, 0].map((UBS) => ({ UGS, UDS, UBS })),
+    ),
+  );
+  it.each<Given>(
+    (["nfet", "pfet"] as const).flatMap((type) =>
+      VOLTAGES.map((voltages) => ({ type, ...voltages })),
+    ),
+  )("no curve runs through the title of its row: %o", (given) => {
     for (const width of [326, 530, 900])
       for (const height of [172, 200, 290]) {
         const { texts, lines } = drawnLens("mosfet", "along", given, {

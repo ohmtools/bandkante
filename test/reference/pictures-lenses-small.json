@@ -3574,7 +3574,7 @@
             "text": "Kanalladung Q_K in As/cm²",
             "x0": 6,
             "x1": 174,
-            "y": 124.3,
+            "y": 88.7,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3582,7 +3582,7 @@
             "text": "Leitungsband W_L in eV, 0 bei Source",
             "x0": 6,
             "x1": 251,
-            "y": 177,
+            "y": 141.3,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3598,7 +3598,7 @@
             "text": "1",
             "x0": 347,
             "x1": 354,
-            "y": 37.2,
+            "y": 48.7,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3614,7 +3614,7 @@
             "text": "8,6·10⁻⁷",
             "x0": 298,
             "x1": 354,
-            "y": 90.5,
+            "y": 101.8,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3630,7 +3630,7 @@
             "text": "0",
             "x0": 347,
             "x1": 354,
-            "y": 142.5,
+            "y": 154,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3638,14 +3638,14 @@
             "text": "−1",
             "x0": 340,
             "x1": 354,
-            "y": 167.8,
+            "y": 169.3,
             "font": "12 mono",
             "colour": "hour"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row.; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
+      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row.; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves"
     },
     {
       "name": "mosfet, Along the channel, UGS 3, UDS 0.1, shadow: initial",
@@ -3676,7 +3676,7 @@
             "text": "Leitungsband W_L in eV, 0 bei Source",
             "x0": 6,
             "x1": 251,
-            "y": 177,
+            "y": 141.3,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3692,7 +3692,7 @@
             "text": "1",
             "x0": 347,
             "x1": 354,
-            "y": 37.2,
+            "y": 48.7,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3708,7 +3708,7 @@
             "text": "3,5·10⁻⁶",
             "x0": 298,
             "x1": 354,
-            "y": 90.5,
+            "y": 101.8,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3724,7 +3724,7 @@
             "text": "0",
             "x0": 347,
             "x1": 354,
-            "y": 152.5,
+            "y": 145,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3732,14 +3732,14 @@
             "text": "−1",
             "x0": 340,
             "x1": 354,
-            "y": 167.8,
+            "y": 169.3,
             "font": "12 mono",
             "colour": "hour"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row.; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
+      "corrected": "A title of a row at the top of which a curve runs through it stands at the bottom of its row.; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves"
     },
     {
       "name": "mosfet, Along the channel, UGS 0",
@@ -3769,7 +3769,7 @@
             "text": "Leitungsband W_L in eV, 0 bei Source",
             "x0": 6,
             "x1": 251,
-            "y": 177,
+            "y": 141.3,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3785,7 +3785,7 @@
             "text": "1",
             "x0": 347,
             "x1": 354,
-            "y": 37.2,
+            "y": 48.7,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3809,7 +3809,7 @@
             "text": "0,49",
             "x0": 326,
             "x1": 354,
-            "y": 142.5,
+            "y": 154,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3817,14 +3817,14 @@
             "text": "−1",
             "x0": 340,
             "x1": 354,
-            "y": 167.8,
+            "y": 169.3,
             "font": "12 mono",
             "colour": "hour"
           }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
+      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves"
     },
     {
       "name": "mosfet, Along the channel, type pfet",
@@ -3838,7 +3838,7 @@
             "text": "Spannung im Kanal U in V",
             "x0": 6,
             "x1": 174,
-            "y": 71.7,
+            "y": 36,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3846,7 +3846,7 @@
             "text": "Kanalladung Q_K in As/cm²",
             "x0": 6,
             "x1": 174,
-            "y": 124.3,
+            "y": 88.7,
             "font": "11 sans",
             "colour": "muted-foreground"
           },
@@ -3870,7 +3870,7 @@
             "text": "0",
             "x0": 347,
             "x1": 354,
-            "y": 37.2,
+            "y": 48.7,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3886,7 +3886,7 @@
             "text": "8,6·10⁻⁷",
             "x0": 298,
             "x1": 354,
-            "y": 90.5,
+            "y": 101.8,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3902,7 +3902,7 @@
             "text": "1",
             "x0": 347,
             "x1": 354,
-            "y": 152.5,
+            "y": 145,
             "font": "12 mono",
             "colour": "hour"
           },
@@ -3917,7 +3917,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; A title of a row at the top of which a curve runs through it stands at the bottom of its row.; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304)"
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; A title of a row at the top of which a curve runs through it stands at the bottom of its row.; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves"
     }
   ]
 }

@@ -181,26 +181,23 @@ export function createSheet(paper: Paper, { language }: View) {
     place: Place & {
       align?: "right";
       room?: number;
-      /** It stands there if one of the lines runs through it here and none there, without its part after the comma if need be. */
+      /** It stands there if one of the lines runs through it here and none there. */
       else?: { y: number; lines: readonly Way[] };
     },
   ) {
     const { room: wide = width, else: other, ...at } = place;
     const whole = say(language, text);
     const fits = widthOf(paper, whole, "title") <= wide;
-    const [short] = whole.split(",");
-    const places = [at, ...(other ? [{ ...at, y: other.y }] : [])];
-    const wishes = (fits ? [...new Set([whole, short])] : [short]).flatMap(
-      (shown) =>
-        places.map((at) => ({
-          at,
-          shown,
-          box: boxOf(shown, { style: "title", align: at.align }, at),
-        })),
+    const shown = fits ? whole : whole.split(",")[0];
+    const wishes = [at, ...(other ? [{ ...at, y: other.y }] : [])].map(
+      (at) => ({
+        at,
+        box: boxOf(shown, { style: "title", align: at.align }, at),
+      }),
     );
     let found = room.first(wishes, other?.lines);
     if (!found) room.take((found = wishes[0]).box);
-    titles.push(() => writeTitle(paper, found.shown, found.at));
+    titles.push(() => writeTitle(paper, shown, found.at));
   }
 
   return {

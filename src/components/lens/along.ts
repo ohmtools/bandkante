@@ -27,8 +27,10 @@ const LEAST_SPAN = 0.05;
 /** V: what rounding leaves of 0 */
 const NOISE = 1e-9;
 
+/** Room for the title, which no curve of the row reaches; in a very low one half of it */
+const TITLE = 17;
 const inside = ({ top, bottom }: Span): Span => ({
-  top: top + 4,
+  top: top + Math.min(TITLE, (bottom - top) / 2),
   bottom: bottom - 4,
 });
 
@@ -106,13 +108,7 @@ export function drawAlong(paper: Paper, view: View<MosfetState>) {
       way: wayOver(one.key === "W" ? overAll : inChannel, values, one.scale.y),
     })),
   }));
-  for (const { title, row, ways } of rows)
-    titleRow(
-      sheet,
-      title,
-      row,
-      ways.map(({ way }) => way),
-    );
+  for (const { title, row } of rows) titleRow(sheet, title, row);
   sheet.titleBelow("axis.positionChannel");
   sheet.writeTitles();
 
