@@ -51,6 +51,22 @@ export function refusalOf(shadows: readonly Shadow[], wanted: Frozen) {
   return shadows.length >= MOST_SHADOWS ? "shadowsFull" : undefined;
 }
 
+/** With those again that were deleted from `before`, each ahead of what followed it, as far as there is room */
+export function restored(
+  shadows: readonly Shadow[],
+  deleted: readonly Shadow[],
+  before: readonly Shadow[],
+) {
+  let all = [...shadows];
+  for (const shadow of deleted) {
+    if (refusalOf(all, shadow)) continue;
+    const followers = before.slice(before.indexOf(shadow) + 1);
+    const at = all.findIndex(({ id }) => followers.some((it) => it.id === id));
+    all = all.toSpliced(at < 0 ? all.length : at, 0, shadow);
+  }
+  return all;
+}
+
 export const freeColour = (shadows: readonly Shadow[]): Colour =>
   COLOURS.find((colour) => shadows.every(({ color }) => color !== colour)) ??
   COLOURS[0];

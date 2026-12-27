@@ -7,6 +7,7 @@ import {
   freeColour,
   isSameShadow,
   refusalOf,
+  restored,
   type Shadow,
 } from "./shadows";
 
@@ -46,6 +47,21 @@ it("refuses a duplicate and a seventh, and names a duplicate as such also then",
   }
   expect(refusalOf(shadows, frozen(0.6))).toBe("shadowsFull");
   expect(refusalOf(shadows, frozen(0.5))).toBe("shadowExists");
+});
+
+it("brings deleted ones back to their places, but no duplicate and no seventh", () => {
+  let all: Shadow[] = [];
+  for (const U of [0, 0.1, 0.2]) all = add(all, U);
+  const [a, b, c] = all as [Shadow, Shadow, Shadow];
+  expect(restored([a, c], [b], all)).toEqual(all);
+  expect(restored([b], [a], [a, b])).toEqual([a, b]);
+  expect(restored([], all, all)).toEqual(all);
+  expect(restored(all, [b], all)).toEqual(all);
+  const again = { ...b, id: "again" };
+  expect(restored([again], [b], all)).toEqual([again]);
+  let others: Shadow[] = [];
+  for (const U of [0.3, 0.4, 0.5, 0.6, 0.7]) others = add(others, U);
+  expect(restored(others, [a, b], all)).toEqual([...others, a]);
 });
 
 it("gives each colour once, one that is free again next", () => {

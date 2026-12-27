@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { type Constants, DEFAULTS } from "~/lib/constants";
-import { centeredToast } from "~/lib/ohmtools/toasts";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { INITIAL, type Patch, settingsWith } from "~/lib/parameters";
 import { PRESETS } from "~/lib/presets";
 import { scaleOf } from "~/lib/scales";
@@ -341,6 +341,31 @@ describe("shadows", () => {
     }
     const [one, other] = app.shadows.list();
     expect(one.id).not.toBe(other.id);
+  });
+
+  it("come back to their own simulation, and those without room say so", () => {
+    const app = open();
+    for (const U of [0, 0.1, 0.2, 0.3]) {
+      now(() => app.change({ U }));
+      now(app.shadows.freeze);
+    }
+    const before = app.shadows.list();
+    now(app.shadows.clear);
+    const undo = vi.mocked(toast).mock.lastCall![1]!.action!.onAction;
+    for (const U of [0.4, 0.5, 0.6, 0.7]) {
+      now(() => app.change({ U }));
+      now(app.shadows.freeze);
+    }
+    const since = app.shadows.list();
+    now(() => app.setSimulation("crystal"));
+    now(() => undo!(undefined, {} as never));
+    expect(app.shadows.list()).toEqual([]);
+    expect(toast).toHaveBeenLastCalledWith(
+      text("shadowsFull", { n: "6" }),
+      expect.anything(),
+    );
+    now(() => app.setSimulation("junction"));
+    expect(app.shadows.list()).toEqual([...since, ...before.slice(0, 2)]);
   });
 
   it("of another tab are there at once; each simulation has its own", () => {

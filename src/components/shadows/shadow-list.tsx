@@ -1,4 +1,4 @@
-import { Check, Trash2, Undo2 } from "@lucide/solid";
+import { Check, Ghost, Trash2, Undo2 } from "@lucide/solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
 
 import { Subscripted } from "~/components/formula";
@@ -34,9 +34,9 @@ export default function ShadowList() {
     without(() => shadows.remove(id));
   };
   /** The pressed button is gone afterwards, and the focus with it. */
-  const without = (remove: () => void) => {
+  const without = (act: () => void) => {
     list.focus();
-    remove();
+    act();
   };
   return (
     <div ref={list} tabindex={-1} class="flex flex-col gap-2 outline-none">
@@ -54,7 +54,19 @@ export default function ShadowList() {
       </div>
       <Show
         when={shadows.list().length}
-        fallback={<p class="text-muted-foreground">{text("shadowEmpty")}</p>}
+        fallback={
+          <>
+            <p class="text-muted-foreground">{text("shadowEmpty")}</p>
+            <Button
+              variant="secondary"
+              class="self-start"
+              onClick={() => without(shadows.freeze)}
+            >
+              <Ghost />
+              {text("shadow")}
+            </Button>
+          </>
+        }
       >
         <ul class="divide-y">
           <For each={shadows.list()} keyed={(shadow) => shadow.id}>

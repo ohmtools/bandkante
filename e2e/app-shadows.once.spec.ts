@@ -100,3 +100,32 @@ test("each simulation has its own shadows", async ({ app, page }) => {
   await app.simulation("pn-Übergang");
   await expect((await shadowList(app)).getByText("wie jetzt")).toBeVisible();
 });
+
+test("shadows that are deleted can be brought back, one and all", async ({
+  app,
+  page,
+}) => {
+  await app.open();
+  await addShadowAt(app, "0,1", "100 mV");
+  await addShadowAt(app, "0,2", "200 mV");
+  const kept = expect.poll(() =>
+    page.evaluate(() => {
+      const all = JSON.parse(localStorage.getItem("bandkante:shadows")!);
+      return Object.values(all).flat().length;
+    }),
+  );
+  const undo = page
+    .getByRole("region", { name: "Meldungen" })
+    .getByRole("button", { name: "Rückgängig" });
+  for (const [name, left] of [
+    ["Schatten löschen", 1],
+    ["Alle löschen", 0],
+  ] as const) {
+    const list = await shadowList(app);
+    await app.press(list.getByRole("button", { name }).first());
+    await kept.toBe(left);
+    await undo.click({ timeout: 5000 });
+    await kept.toBe(2);
+    await page.reload();
+  }
+});

@@ -10,6 +10,7 @@ import {
   freeColour,
   MOST_SHADOWS,
   refusalOf,
+  restored,
   type Shadow,
 } from "~/lib/shadows";
 import { shadowsIn } from "~/lib/storage";
@@ -18,6 +19,9 @@ import type { ConstantsState } from "./constants";
 import { text } from "./language";
 import type { SettingsState } from "./settings";
 import { createStored } from "./stored";
+
+/** How long a toast stays that offers to undo, in milliseconds */
+const OFFERED_FOR = 8000;
 
 /** A shadow as lens and charts draw it */
 export interface ShadowState {
@@ -49,8 +53,8 @@ export function createShadows(options: {
     followsTabs: true,
   });
   const list = createMemo(() => all.value()[simulation()]);
-  const store = (next: readonly Shadow[]) =>
-    all.store({ ...all.value(), [simulation()]: next });
+  const store = (next: readonly Shadow[], of = simulation()) =>
+    all.store({ ...all.value(), [of]: next });
   const now = () => ({
     params: settings.settings(),
     constants: constants.changed(),
@@ -59,6 +63,27 @@ export function createShadows(options: {
     const reason = refusalOf(list(), now());
     return reason && text(reason, { n: String(MOST_SHADOWS) });
   });
+
+  /** Deletes these, and offers to bring them back. */
+  const remove = (deleted: readonly Shadow[], message: string) => {
+    const [of, before] = [simulation(), list()];
+    if (!deleted.length) return;
+    store(before.filter((shadow) => !deleted.includes(shadow)));
+    toast(message, {
+      duration: OFFERED_FOR,
+      action: {
+        label: text("undo"),
+        onAction: () => {
+          const next = restored(all.value()[of], deleted, before);
+          store(next, of);
+          if (deleted.some((it) => refusalOf(next, it) === "shadowsFull"))
+            toast(text("shadowsFull", { n: String(MOST_SHADOWS) }), {
+              id: "shadow",
+            });
+        },
+      },
+    });
+  };
 
   return {
     /** Of the simulation shown */
@@ -84,8 +109,12 @@ export function createShadows(options: {
           shadow.id === id ? { ...shadow, color } : shadow,
         ),
       ),
-    remove: (id: string) => store(list().filter((shadow) => shadow.id !== id)),
-    clear: () => store([]),
+    remove: (id: string) =>
+      remove(
+        list().filter((shadow) => shadow.id === id),
+        text("shadowDeleted"),
+      ),
+    clear: () => remove(list(), text("shadowsDeleted")),
     /** Its settings and its constants, as by hand */
     apply: (shadow: Shadow) => {
       constants.replace(shadow.constants);
