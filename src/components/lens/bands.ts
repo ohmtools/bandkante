@@ -17,6 +17,7 @@ import {
   extentOf,
   heightAt,
   scaleOver,
+  type Sheet,
   widened,
 } from "./sheet";
 import {
@@ -71,10 +72,49 @@ export function drawOnBands(paper: Paper, { carriers, ...bands }: OnBands) {
   }
 }
 
-const impurityLevels = (state: State) =>
-  state.simulation === "crystal"
-    ? state.levels
-    : { donor: null, acceptor: null };
+/** At the left, from x0 on: each on its own side of its band, or where it still is nearer to it than to the other one */
+function nameBands({ paper, name }: Sheet, WL: Way, WV: Way, x0: number) {
+  const { width } = paper;
+  const steps = Math.max(0, Math.floor((FARTHEST * width - x0) / ASIDE));
+  const starts = Array.from({ length: steps + 1 }, (_, i) => x0 + i * ASIDE);
+  for (const [text, band, other, ways] of [
+    ["W_L", WL, WV, [-8, -20, -32, 18]],
+    ["W_V", WV, WL, [18, 30, 42, -8]],
+  ] as const)
+    name(text, {
+      style: "symbol",
+      lines: [WL, WV],
+      at: starts.flatMap((x) => {
+        const place = evenFrom((x + 3) / width) * width;
+        const [own, across] = [band, other].map((way) => heightAt(way, place));
+        return ways
+          .map((by) => ({ x, y: own + by }))
+          .filter(({ y }) => Math.abs(y - 4 - own) < Math.abs(y - 4 - across));
+      }),
+    });
+}
+
+/** At the right, over or below its line */
+function nameLevel(
+  { paper, area, name }: Sheet,
+  text: string,
+  level: Way,
+  ways: readonly [number, number],
+  others: readonly Way[],
+) {
+  const own = heightAt(level, paper.width - 50);
+  name(text, {
+    style: "symbol",
+    align: "right",
+    own,
+    lines: others,
+    at: [paper.width - 40, paper.width - 72].flatMap((x) =>
+      ways
+        .map((by) => ({ x, y: own + by }))
+        .filter(({ y }) => y > area.top + 8 && y < area.bottom),
+    ),
+  });
+}
 
 export function drawBands(paper: Paper, view: View<LayeredState>) {
   const { state, shadows, head } = view;
@@ -121,68 +161,28 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
     for (const W of [other.WL, other.WV].map(wayOf(other)))
       curve(paper, W, { colour: ink(colour), width: 1.5 });
 
-  const { donor, acceptor } = impurityLevels(state);
-  const level = (
-    W: Float64Array,
-    colour: "kind-pr-border" | "kind-ue-border",
-  ) => curve(paper, way(W), { colour: ink(colour), width: 1, dash: [2, 4] });
-  if (donor !== null)
-    level(
-      now.WL.map((W) => W - donor),
-      "kind-pr-border",
-    );
-  if (acceptor !== null)
-    level(
-      now.WV.map((W) => W + acceptor),
-      "kind-ue-border",
-    );
+  if (state.simulation === "crystal") {
+    const { donor, acceptor } = state.levels;
+    const look = { width: 1, dash: [2, 4] };
+    if (donor !== null) {
+      const W = now.WL.map((W) => W - donor);
+      curve(paper, way(W), { ...look, colour: ink("kind-pr-border") });
+    }
+    if (acceptor !== null) {
+      const W = now.WV.map((W) => W + acceptor);
+      curve(paper, way(W), { ...look, colour: ink("kind-ue-border") });
+    }
+  }
   const isOne = hasOneLevel(now);
   for (const W of isOne ? [WFn] : [WFn, WFp])
     curve(paper, W, { colour: ink("kind-s-border"), dash: [6, 4] });
   for (const W of [WL, WV]) curve(paper, W, { colour: ink("foreground") });
 
-  // Symbols: the bands at the left, the Fermi levels at the right
-  const x0 = metal ? metal.u1 * width + 6 : left;
-  const steps = Math.max(0, Math.floor((FARTHEST * width - x0) / ASIDE));
-  const starts = Array.from({ length: steps + 1 }, (_, i) => x0 + i * ASIDE);
-  for (const [text, band, other, ways] of [
-    ["W_L", WL, WV, [-8, -20, -32, 18]],
-    ["W_V", WV, WL, [18, 30, 42, -8]],
-  ] as const)
-    sheet.name(text, {
-      style: "symbol",
-      lines: [WL, WV],
-      at: starts.flatMap((x) => {
-        const place = evenFrom((x + 3) / width) * width;
-        const [own, across] = [band, other].map((way) => heightAt(way, place));
-        return ways
-          .map((by) => ({ x, y: own + by }))
-          .filter(({ y }) => Math.abs(y - 4 - own) < Math.abs(y - 4 - across));
-      }),
-    });
-  const nameLevel = (
-    text: string,
-    level: Way,
-    other: Way[],
-    ways: [number, number],
-  ) => {
-    const own = heightAt(level, width - 50);
-    sheet.name(text, {
-      style: "symbol",
-      align: "right",
-      own,
-      lines: [WL, WV, ...other],
-      at: [width - 40, width - 72].flatMap((x) =>
-        ways
-          .map((by) => ({ x, y: own + by }))
-          .filter(({ y }) => y > sheet.area.top + 8 && y < sheet.area.bottom),
-      ),
-    });
-  };
-  if (isOne) nameLevel("W_F", WFn, [], [-6, 16]);
+  nameBands(sheet, WL, WV, metal ? metal.u1 * width + 6 : left);
+  if (isOne) nameLevel(sheet, "W_F", WFn, [-6, 16], [WL, WV]);
   else {
-    nameLevel("W_Fp", WFp, [WFn], [16, -6]);
-    nameLevel("W_Fn", WFn, [WFp], [-6, 16]);
+    nameLevel(sheet, "W_Fp", WFp, [16, -6], [WL, WV, WFn]);
+    nameLevel(sheet, "W_Fn", WFn, [-6, 16], [WL, WV, WFp]);
   }
 
   sheet.numbers(
