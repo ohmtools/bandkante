@@ -2,7 +2,12 @@
 import { controlsIn } from "./controls";
 
 const SCROLLERS =
-  "main, [data-section], [data-cover-scroller], [data-popup-scroller]";
+  "main, [data-section], [data-cover-scroller], [data-popup-scroller], [data-slot=table-container] > *";
+
+const scrolls = (one: Element) =>
+  one.scrollHeight > one.clientHeight ||
+  (one.scrollWidth > one.clientWidth &&
+    getComputedStyle(one).overflowX !== "hidden");
 
 /**
  * Tab stops, too, at what scrolls and holds nothing it could stop at: from beside it no key would move its text.
@@ -10,14 +15,13 @@ const SCROLLERS =
  */
 export function stopAtTexts() {
   const stop = new AbortController();
-  const before = new Map<Element, string | null>();
+  const before = new WeakMap<Element, string | null>();
   window.addEventListener(
     "keydown",
     ({ key }) => {
       if (key !== "Tab") return;
       for (const one of document.querySelectorAll<HTMLElement>(SCROLLERS)) {
-        const isText =
-          one.scrollHeight > one.clientHeight && controlsIn(one).length === 0;
+        const isText = scrolls(one) && controlsIn(one).length === 0;
         if (isText === before.has(one)) continue;
         if (isText) {
           before.set(one, one.getAttribute("tabindex"));

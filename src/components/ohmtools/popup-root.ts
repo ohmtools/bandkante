@@ -9,7 +9,13 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
-import { focusQuietly, homeIn, topmost } from "~/lib/ohmtools/last-used";
+import { controlAt } from "~/lib/ohmtools/controls";
+import {
+  focusQuietly,
+  homeIn,
+  lastInput,
+  topmost,
+} from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
@@ -39,7 +45,45 @@ const isSpent = (event: Event | undefined) =>
   event !== undefined &&
   (event === spent || (event instanceof KeyboardEvent && event.repeat));
 
-type Shown = { order: number; place: PopupOptions["place"] };
+/**
+ * A phone's drawer comes under a mouse that still holds the button it opened from. UI SDK would take the release
+ * for one on the entry there, as after drawing the mouse onto it: over the button it counts only as on the popup.
+ */
+let pressed: Element | undefined;
+window.addEventListener(
+  "pointerdown",
+  ({ target }) => (pressed = controlAt(target)),
+  true,
+);
+window.addEventListener(
+  "pointerup",
+  (event) => {
+    const opener = pressed;
+    pressed = undefined;
+    const button = opener?.getBoundingClientRect();
+    const target = event.target as Element;
+    const popup = target.closest("[data-popup]");
+    if (!button || !popup || popup === target || popup.contains(opener!))
+      return;
+    const { clientX: x, clientY: y } = event;
+    const isOver =
+      x >= button.left &&
+      x <= button.right &&
+      y >= button.top &&
+      y <= button.bottom;
+    if (!isOver) return;
+    event.stopImmediatePropagation();
+    popup.dispatchEvent(new PointerEvent("pointerup", event));
+  },
+  true,
+);
+
+type Shown = {
+  order: number;
+  place: PopupOptions["place"];
+  /** Does it fill the window? */
+  isPage: boolean;
+};
 /** One for all, as the browser's top layer is */
 const [popups, setPopups] = createRoot(() =>
   createSignal<readonly Accessor<Shown | undefined>[]>([], {
@@ -54,13 +98,41 @@ function createUnder(popup: Accessor<Shown | undefined>) {
   return createMemo<"dark" | "anchored" | undefined>((before) => {
     const own = popup();
     if (!own) return before;
-    const under = popups().flatMap((other) => other() ?? []);
+    const under = popups()
+      .flatMap((other) => other() ?? [])
+      .filter(({ order }) => order < own.order);
+    // A page darkens nothing, and what does lies under it.
+    const page = Math.max(
+      0,
+      ...under.filter(({ isPage }) => isPage).map(({ order }) => order),
+    );
     const places = under
-      .filter(({ order }) => order < own.order)
+      .filter(({ order }) => order > page)
       .map(({ place }) => place);
     if (places.length === 0) return undefined;
     return places.every((place) => place === "anchored") ? "anchored" : "dark";
   });
+}
+
+/** As UI SDK itself: what speaks up goes on doing so. */
+const SPEAKS =
+  "[data-slot=toast-region], [aria-live], [role=status], [role=alert], [role=log], output";
+
+/** Makes all but `one` and what speaks `inert`; the returned function ends it. */
+function makeRestInert(one: Element) {
+  const rest = (within: Element): Element[] =>
+    [...within.children].flatMap((other) => {
+      if (other === one || other.matches(SPEAKS)) return [];
+      const holdsOne = other.contains(one) || other.querySelector(SPEAKS);
+      return holdsOne ? rest(other) : [other];
+    });
+  const changed = rest(document.body).filter(
+    (other) => !other.hasAttribute("inert"),
+  );
+  for (const other of changed) other.toggleAttribute("inert", true);
+  return () => {
+    for (const other of changed) other.removeAttribute("inert");
+  };
 }
 
 /** What every popup does: spread `root` and `content` on UI SDK's parts and put a `PopupFrame` in. */
@@ -73,12 +145,17 @@ export function createPopup(options: PopupOptions) {
   const lastOpening = createMemo<Opening | undefined>(
     (before) => opening() ?? before,
   );
-  const under = createUnder(
-    createMemo(() => {
-      const now = opening();
-      return now && { order: now.order, place: options.place };
-    }),
-  );
+  const shown = createMemo<Shown | undefined>(() => {
+    const now = opening();
+    return (
+      now && {
+        order: now.order,
+        place: options.place,
+        isPage: page() && narrow(),
+      }
+    );
+  });
+  const under = createUnder(shown);
 
   /** What the app does as it closes may take the popup away, too. */
   let isGone = false;
@@ -94,13 +171,17 @@ export function createPopup(options: PopupOptions) {
     return !options.open();
   };
 
+  const leaveWithFocus = (event?: Event) => {
+    if (leavable()) options.onOpenChange(false, event);
+  };
+
   const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
     // The dialog it is declared in closes: it goes along, and nobody has left it.
     if (reason === "parent-close") return;
     if (reason === "focus-out") {
       // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
       cancel();
-      if (leavable()) options.onOpenChange(false, event);
+      leaveWithFocus(event);
       return;
     }
     if (open) {
@@ -140,11 +221,47 @@ export function createPopup(options: PopupOptions) {
   createEffect(
     () => ({
       narrow: narrow(),
+      isOpen: options.open(),
       anchor: options.open() ? options.anchor?.() : undefined,
     }),
-    ({ narrow, anchor }, before) => {
-      if (before?.narrow && !narrow)
-        anchor?.scrollIntoView({ block: "nearest" });
+    ({ narrow, isOpen, anchor }, before) => {
+      if (!before || before.narrow === narrow || !isOpen) return;
+      if (!narrow) anchor?.scrollIntoView({ block: "nearest" });
+      // An anchored popup gets its height with the next picture.
+      const showFocused = () => {
+        const focused = document.activeElement;
+        if (surface !== focused && surface?.contains(focused))
+          focused?.scrollIntoView({ block: "nearest" });
+      };
+      showFocused();
+      requestAnimationFrame(() => requestAnimationFrame(showFocused));
+    },
+  );
+
+  // UI SDK decides at the opening what a popover or a drawer needs, and the phone may be turned later.
+  let openedNarrow: boolean | undefined;
+  createEffect(
+    () => ({
+      isOpen: opening() !== undefined,
+      narrow: narrow(),
+      isTop: !popups().some(
+        (other) => (other()?.order ?? 0) > (shown()?.order ?? 0),
+      ),
+    }),
+    ({ isOpen, narrow, isTop }) => {
+      openedNarrow = isOpen ? (openedNarrow ?? narrow) : undefined;
+      if (options.place !== "anchored" || !isOpen || !isTop) return undefined;
+      if (openedNarrow === narrow || !surface) return undefined;
+      if (narrow) return makeRestInert(surface);
+      const follow = (event: FocusEvent) => {
+        if (
+          lastInput() === "keyboard" &&
+          !surface?.contains(event.target as Node)
+        )
+          leaveWithFocus(event);
+      };
+      document.addEventListener("focusin", follow);
+      return () => document.removeEventListener("focusin", follow);
     },
   );
 
@@ -154,6 +271,8 @@ export function createPopup(options: PopupOptions) {
     page,
     leavable,
     leave,
+    /** Its element, while that is there */
+    surface: () => surface,
     firstFocus: (options: Omit<FirstFocus, "narrow"> = {}) =>
       surface && firstFocus(surface, { ...options, narrow: narrow() }),
     /** Unless something in it has it */

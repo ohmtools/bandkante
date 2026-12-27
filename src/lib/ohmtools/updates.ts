@@ -100,7 +100,8 @@ export function createOffline(address: string, options: OfflineOptions) {
     action: { label: text("reload"), onAction: given.accept },
   }));
   createEffect(lost, (parts) => {
-    if (parts) offer({ because: "partMissing", accept: reloadNewest });
+    if (!parts) return undefined;
+    return offer({ because: "partMissing", accept: reloadNewest });
   });
 
   async function register() {

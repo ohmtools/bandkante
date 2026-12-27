@@ -33,7 +33,9 @@ export async function untilLoaded<Parts>(
   // How often in a row although the server answers
   for (let failures = 0; ;) {
     try {
-      return await load();
+      const parts = await load();
+      if (failures > 1) setLost((lost) => lost - 1);
+      return parts;
     } catch {
       const [isThere] = await Promise.all([
         failures > 1 || isServerThere(),

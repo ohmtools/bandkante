@@ -5,7 +5,8 @@ import { DURATION_OUT } from "./motion";
 
 /** In px/ms: faster than this the finger throws the drawer. */
 const THROWN = 0.5;
-const HELD = "[type=range], [role=slider], [data-no-swipe]";
+const HELD =
+  "[type=range], [role=slider], [data-slot=slider-control], [data-no-swipe]";
 /** Does a finger move or pick something in it itself? */
 const holdsFinger = (target: Element) => {
   const control = controlAt(target);
@@ -52,6 +53,14 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
     drawer.style.removeProperty("--sheet-drag");
   };
 
+  // The rest of a touch goes to what it began on, also once that has been taken out of the drawer.
+  const goOnAlone = (event: TouchEvent) => {
+    if (drawer.contains(event.currentTarget as Element)) return;
+    if (event.type === "touchmove") pull(event);
+    else if (event.type === "touchend") release(event);
+    else cancel();
+  };
+
   drawer.addEventListener(
     "touchstart",
     (event) => {
@@ -69,52 +78,56 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       scrollers = scrollersBetween(target, drawer);
       pulled = 0;
       speed.reset();
+      for (const type of ["touchmove", "touchend", "touchcancel"] as const)
+        target.addEventListener(type, goOnAlone as EventListener, {
+          passive: false,
+        });
     },
     { passive: true },
   );
 
-  drawer.addEventListener(
-    "touchmove",
-    (event) => {
-      const finger = event.touches[0];
-      if (!start || !finger) return;
-      const { clientX: x, clientY: y } = finger;
-      speed.add(event.timeStamp, y);
-      if (from === undefined) {
-        upright ||= Math.abs(y - start.y) >= Math.abs(x - start.x);
-        if (!upright) return void (start = undefined);
-        if (y <= start.y || scrollers.some((one) => one.scrollTop > 0)) {
-          start = { x, y };
-          return;
-        }
-        from = start.y;
-        drawer.dataset.pulled = "";
+  function pull(event: TouchEvent) {
+    const finger = event.touches[0];
+    if (!start || !finger) return;
+    const { clientX: x, clientY: y } = finger;
+    speed.add(event.timeStamp, y);
+    if (from === undefined) {
+      upright ||= Math.abs(y - start.y) >= Math.abs(x - start.x);
+      if (!upright) return void (start = undefined);
+      if (y <= start.y || scrollers.some((one) => one.scrollTop > 0)) {
+        start = { x, y };
+        return;
       }
-      // Without this on the first of them, the browser takes the gesture over.
-      if (event.cancelable) event.preventDefault();
-      pulled = Math.max(0, y - from);
-      drawer.style.translate = `0 ${pulled}px`;
-      drawer.style.setProperty(
-        "--sheet-drag",
-        String(pulled / drawer.offsetHeight),
-      );
-    },
-    { passive: false },
-  );
+      from = start.y;
+      drawer.dataset.pulled = "";
+    }
+    // Without this on the first of them, the browser takes the gesture over.
+    if (event.cancelable) event.preventDefault();
+    pulled = Math.max(0, y - from);
+    drawer.style.translate = `0 ${pulled}px`;
+    drawer.style.setProperty(
+      "--sheet-drag",
+      String(pulled / drawer.offsetHeight),
+    );
+  }
 
-  drawer.addEventListener("touchend", (event) => {
+  function release(event: TouchEvent) {
     if (from === undefined) return;
     const height = drawer.offsetHeight;
-    const release = { pulled, height, speed: speed.velocity(event.timeStamp) };
+    const end = { pulled, height, speed: speed.velocity(event.timeStamp) };
     letGo();
-    if (!leaves(release)) return;
+    if (!leaves(end)) return;
     drawer.style.setProperty(
       "--sheet-exit",
-      `${exitDuration(height - pulled, release.speed)}ms`,
+      `${exitDuration(height - pulled, end.speed)}ms`,
     );
     if (!leave()) drawer.style.removeProperty("--sheet-exit");
-  });
-  drawer.addEventListener("touchcancel", () => from !== undefined && letGo());
+  }
+  const cancel = () => from !== undefined && letGo();
+
+  drawer.addEventListener("touchmove", pull, { passive: false });
+  drawer.addEventListener("touchend", release);
+  drawer.addEventListener("touchcancel", cancel);
 }
 
 function scrollersBetween(target: Element, drawer: Element) {

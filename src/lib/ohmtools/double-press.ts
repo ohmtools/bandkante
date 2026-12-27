@@ -58,20 +58,21 @@ export function watchPresses() {
     }
   };
   let wentDown: EventTarget | null = null;
-  // A held key would press what it has opened, too, and then its opener again.
+  // A held key would press what it has opened, too, and then its opener again. Enter does so even if it is not
+  // held: its `keypress` goes to what has the focus by then.
   const followKey = (event: KeyboardEvent) => {
-    if (!["Enter", " "].includes(event.key)) return;
-    if (!event.repeat) wentDown = event.target;
-    else if (event.target !== wentDown) {
+    if (event.type === "keydown" && !event.repeat) wentDown = event.target;
+    if (["Enter", " "].includes(event.key) && event.target !== wentDown) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
   };
   const stop = new AbortController();
-  window.addEventListener("keydown", followKey, {
-    capture: true,
-    signal: stop.signal,
-  });
+  for (const type of ["keydown", "keypress"] as const)
+    window.addEventListener(type, followKey, {
+      capture: true,
+      signal: stop.signal,
+    });
   for (const type of [
     "pointerdown",
     "mousedown",

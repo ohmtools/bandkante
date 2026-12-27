@@ -3,6 +3,7 @@ import {
   type Accessor,
   createContext,
   createMemo,
+  createRoot,
   createSignal,
   onCleanup,
 } from "solid-js";
@@ -34,6 +35,19 @@ export type Shell = {
 };
 
 export const ShellContext = createContext<Shell>();
+
+const [editors, setEditors] = createRoot(() =>
+  createSignal<readonly Accessor<boolean>[]>([], { ownedWrite: true }),
+);
+/** Is an editor open as a drawer or a sheet? It lies in the shell, and its modal dialog makes the rest `inert`. */
+export const hasEditor = () => editors().some((isOpen) => isOpen());
+/** For `PageEditor`, which also stands without a shell */
+export function createEditor(isOpen: Accessor<boolean>) {
+  setEditors((others) => [...others, isOpen]);
+  onCleanup(() =>
+    setEditors((others) => others.filter((one) => one !== isOpen)),
+  );
+}
 
 type Covers = { now: readonly Covering[]; inPlace: Covering | undefined };
 

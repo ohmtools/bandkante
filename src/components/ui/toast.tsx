@@ -54,13 +54,18 @@ export function Toasters() {
     const [first] = PLACES.toSorted((a, b) => newestIn(b) - newestIn(a));
     setNewest(() => first?.toaster);
   };
+  // Without a `focusin` after it. The focus has gone only once the event is over.
+  const lookIfLost = ({ relatedTarget }: FocusEvent) =>
+    relatedTarget ?? queueMicrotask(look);
   onSettled(() => {
     look();
     const stop = PLACES.map(({ toaster }) => toaster.subscribe(look));
     document.addEventListener("focusin", look);
+    document.addEventListener("focusout", lookIfLost);
     return () => {
       stop.forEach((one) => one());
       document.removeEventListener("focusin", look);
+      document.removeEventListener("focusout", lookIfLost);
     };
   });
   return (
@@ -99,9 +104,10 @@ function Toaster(
       class="group/toaster fixed h-(--height) w-89 [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar)),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"
     >
       {(item) => (
-        <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
+        <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
           <Dynamic component={ICONS[item.type]} class="size-4 shrink-0" />
-          <div class="min-w-0 flex-1">
+          {/* The button goes below where that leaves no room for words. */}
+          <div class="min-w-0 flex-1 basis-[min(8rem,100%-1.5rem)]">
             <ToastPrimitive.ToastTitle class="font-medium" />
             <Show when={item.description !== undefined || hasKey(item)}>
               <ToastPrimitive.ToastDescription class="text-xs text-muted-foreground">
@@ -114,7 +120,7 @@ function Toaster(
             </Show>
           </div>
           <ToastPrimitive.ToastAction
-            render={(part) => <Button {...part} size="xs" />}
+            render={(part) => <Button {...part} size="xs" class="ml-auto" />}
           />
           {item.duration === Infinity && (
             <ToastPrimitive.ToastClose

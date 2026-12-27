@@ -18,7 +18,7 @@ export type OpenLevel = (level: Level) => () => void;
 
 type Entry = Pick<NavigationHistoryEntry, "key" | "index" | "getState">;
 type Address = { url: string; state: unknown };
-type Held = { key: string; order: number };
+type Held = Pick<Level, "layer" | "order"> & { key: string };
 
 type Doing =
   | { kind: "resting" }
@@ -81,7 +81,7 @@ export function followBack(browser: Window | undefined): OpenLevel {
 
   let doing: Doing = RESTING;
   let open: readonly Level[] = [];
-  /** The open levels' entries, bottom to top, with the number of the opening */
+  /** The open levels' entries, bottom to top, with whose they are */
   let held: readonly Held[] = [];
   let appAddress = address();
   /** Between `currententrychange` and `popstate` */
@@ -106,10 +106,10 @@ export function followBack(browser: Window | undefined): OpenLevel {
   function addEntries() {
     if (doing.kind !== "resting" || !navigation.currentEntry) return;
     const levels = levelsWithEntry(open);
-    held = freeOrOwn(held).map(({ key, order }, i) => ({
-      key,
-      order: levels[i]?.order ?? order,
-    }));
+    held = freeOrOwn(held).map((one, i) => {
+      const { layer, order } = levels[i] ?? one;
+      return { key: one.key, layer, order };
+    });
     levels.slice(held.length).every(addEntry);
   }
 
@@ -118,8 +118,8 @@ export function followBack(browser: Window | undefined): OpenLevel {
     const entries = navigation.entries();
     const newest = appEntryAt(entries, here());
     return all.filter(
-      ({ key, order }) =>
-        open.some((one) => one.order === order) ||
+      ({ key, layer, order }) =>
+        open.some((one) => one.order === order && one.layer === layer) ||
         entries.findIndex((one) => one.key === key) > newest,
     );
   }
@@ -129,7 +129,7 @@ export function followBack(browser: Window | undefined): OpenLevel {
     return held.filter(({ key }) => !above.some((one) => one.key === key));
   }
 
-  function addEntry({ order }: Level) {
+  function addEntry({ layer, order }: Level) {
     // Chromium's back button skips what was added without a press.
     if (!navigator.userActivation.isActive) return false;
     const before = navigation.currentEntry!.key;
@@ -141,7 +141,7 @@ export function followBack(browser: Window | undefined): OpenLevel {
     const { key } = navigation.currentEntry!;
     if (key === before) return false;
     navigation.updateCurrentEntry({ state: MARK });
-    held = [...held, { key, order }];
+    held = [...held, { key, layer, order }];
     return true;
   }
 

@@ -1,6 +1,6 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-popover-parts.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
-import { createSignal, Loading, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, Loading, onSettled, Show } from "solid-js";
 import {
   Popover,
   PopoverContent,
@@ -33,6 +33,11 @@ export type PopoverProps = {
   children: JSX.Element;
 };
 
+const edges = (anchor: Element | Point) =>
+  anchor instanceof Element
+    ? anchor.getBoundingClientRect()
+    : { left: anchor.x, right: anchor.x + (anchor.width ?? 0) };
+
 export function LatePopover(
   props: PopoverProps & LateTrigger & { hasTrigger: boolean },
 ) {
@@ -46,6 +51,41 @@ export function LatePopover(
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
+  const gap = () => (props.hasTrigger ? 4 : 8);
+  const [missing, setMissing] = createSignal(0);
+  /** UI SDK moves it only along its anchor: with room on neither side it would run over the window's edge. */
+  function KeepInWindow() {
+    createEffect(
+      () => ({
+        side: props.side,
+        anchor: props.anchor ?? trigger(),
+        around: gap() + (popup.content.collisionPadding ?? 0),
+      }),
+      ({ side, anchor, around }) => {
+        const element = popup.surface();
+        if (!anchor || !element || (side !== "left" && side !== "right")) {
+          setMissing(0);
+          return undefined;
+        }
+        const look = () => {
+          const { left, right } = edges(anchor);
+          const room = { left, right: window.innerWidth - right };
+          const needed = element.offsetWidth + around;
+          setMissing(
+            needed > Math.max(room.left, room.right) ? needed - room[side] : 0,
+          );
+        };
+        const sizes = new ResizeObserver(look);
+        sizes.observe(element);
+        window.addEventListener("resize", look);
+        return () => {
+          sizes.disconnect();
+          window.removeEventListener("resize", look);
+        };
+      },
+    );
+    return null;
+  }
   const staysOutside = () =>
     !props.hasTrigger && !popup.narrow() && lastInput() !== "keyboard";
   return (
@@ -59,9 +99,10 @@ export function LatePopover(
           anchor={props.anchor}
           align={props.align ?? "center"}
           side={props.side ?? "bottom"}
-          sideOffset={props.hasTrigger ? 4 : 8}
+          sideOffset={gap() - missing()}
           initialFocus={staysOutside() ? "none" : () => popup.firstFocus()}
         >
+          <KeepInWindow />
           <PopupFrame
             popup={popup}
             class={cn("flex flex-col gap-4 p-4 compact:w-72", props.class)}
