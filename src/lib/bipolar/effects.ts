@@ -23,8 +23,7 @@ export function caseOf(
 export function hints(state: BipolarState) {
   const { settings, constants, case: shown, values, jInjected } = state;
   const { NE, NB, NC, T, type } = settings;
-  const { wB = 0, Ln = 0, nEdge = 0 } = values;
-  const { jnE = 0, jnC = 0, jpE = 0, jRLZ = 0 } = values;
+  const { wB, Ln, nEdge, jnE, jnC, jpE, jRLZ } = values;
   const isActive = shown === "active";
   const isForward = isActive || shown === "saturation";
   const jBase = jpE + jRLZ + jnE - jnC;
@@ -55,7 +54,7 @@ export const hintsOnCard = (state: BipolarState) =>
 export function limits(state: BipolarState): readonly Limit[] {
   const { settings, constants, values } = state;
   const { NE, NB, NC, T, UBE, UCE } = settings;
-  const currents = [values.jE, values.jB, values.jC] as number[];
+  const currents = [values.jE, values.jB, values.jC];
   if (!currents.every(Number.isFinite)) return ["solver"];
 
   const breakdownOf = (NA: number, ND: number) =>
