@@ -302,6 +302,70 @@ function isSwitchedIntoReverse(
   return isStoring || charge > LEAST_STORAGE * tau * (-U / constants.RV);
 }
 
+/** The junction at the moment t of a change, by itself with the voltage that it ends at */
+type JunctionOn = (t: number, U?: number) => Junction;
+
+/** One steady state after the other */
+function gliding(
+  glide: Glide<"junction">,
+  end: JunctionState,
+  junctionOn: JunctionOn,
+): Process<"junction"> {
+  const duration = LASTS * glide.tau;
+  const operationAt = (t: number): Operation => {
+    const { U } = glide.at(t);
+    const junction = junctionOn(t, U);
+    const { point, R } = operate(junction, U);
+    const gd = conductance(junction, point, U, R);
+    return { junction, point, R, gd, isRunaway: false };
+  };
+  return {
+    duration,
+    at: (t) => (t >= duration ? end : describe(operationAt(t))),
+    get current() {
+      const x = evenPlaces(duration, LASTS * 10 + 1);
+      return { x, y: x.map((t) => operationAt(t).point.j) };
+    },
+  };
+}
+
+/** What stands around the junction during a change: the source, and what is in the way of the current */
+function sourceOf(
+  shown: JunctionState,
+  { to, share }: Glide<"junction">,
+  steady: Operation,
+  junctionOn: JunctionOn,
+) {
+  const { Uj, Tj, j } = shown.values;
+  const { RV } = shown.constants;
+  // The source switches at once, and the resistor of the circuit limits the current.
+  const isReversing = isSwitchedIntoReverse(shown, to);
+  /** The resistor holds back all but the photocurrent. Once the charge is used up, it gives way to the bulk, softly at first. */
+  const reversing = (t: number, storage = t): Circuit => {
+    const R = RV * (steady.R / RV) ** (share(t - storage) ** 3);
+    return { U: to.U + (R - steady.R) * steady.point.jph, R };
+  };
+  // The bulk is that of the new steady state. One that heated itself up has to cool first: with the
+  // resistance of the cold one its current would ask for a voltage that nobody applied.
+  const isHot = Tj - shown.settings.T > 1;
+  const bulkOf = (junction: Junction) =>
+    isHot ? bulkResistance(junction, to.U) : steady.R;
+  const across = Uj + bulkOf(junctionOn(0)) * j;
+  // While charge is stored the source has another voltage than the junction and its bulk.
+  const isHeldUp = shown.isStoring && Uj > 0;
+  const before = isReversing ? to.U : isHeldUp ? across : shown.settings.U;
+  return {
+    isReversing,
+    /** The voltage that is shown for the source */
+    voltageAt: (t: number) => mix(before, to.U, share(t)),
+    /** What the current goes by; `storage`: when the stored charge was used up */
+    circuitAt: (t: number, junction: Junction, storage?: number): Circuit =>
+      isReversing
+        ? reversing(t, storage)
+        : { U: mix(across, to.U, share(t)), R: bulkOf(junction) },
+  };
+}
+
 /** A change of a pn junction: the minorities follow the diffusion equation, and the circuit tells the voltage. */
 export function begin(
   shown: JunctionState,
@@ -314,8 +378,8 @@ export function begin(
   // Only majorities carry the current to a metal: nothing is stored.
   if (to.metal) return { duration: 0, at: () => end };
 
-  const { Uj, Tj, UT, j } = shown.values;
-  const junctionOn = (t: number, U = to.U) => {
+  const { Uj, Tj, UT } = shown.values;
+  const junctionOn: JunctionOn = (t, U = to.U) => {
     const k = glide.share(t);
     return junctionAt(
       { ...glide.at(t), U },
@@ -323,45 +387,10 @@ export function begin(
       1 / mix(1 / Tj, 1 / steady.junction.material.T, k),
     );
   };
+  if (glide.isSteady) return gliding(glide, end, junctionOn);
 
-  if (glide.isSteady) {
-    const duration = LASTS * tau;
-    const operationAt = (t: number): Operation => {
-      const { U } = glide.at(t);
-      const junction = junctionOn(t, U);
-      const { point, R } = operate(junction, U);
-      const gd = conductance(junction, point, U, R);
-      return { junction, point, R, gd, isRunaway: false };
-    };
-    return {
-      duration,
-      at: (t) => (t >= duration ? end : describe(operationAt(t))),
-      get current() {
-        const x = evenPlaces(duration, LASTS * 10 + 1);
-        return { x, y: x.map((t) => operationAt(t).point.j) };
-      },
-    };
-  }
-
-  // The source switches at once, and the resistor of the circuit limits the current.
-  const isReversing = isSwitchedIntoReverse(shown, to);
-  /** The resistor holds back all but the photocurrent. Once the charge is used up, it gives way to the bulk, softly at first. */
-  const reversing = (t: number, storage = t): Circuit => {
-    const R =
-      constants.RV *
-      (steady.R / constants.RV) ** (glide.share(t - storage) ** 3);
-    return { U: to.U + (R - steady.R) * steady.point.jph, R };
-  };
-  // The bulk is that of the new steady state. One that heated itself up has to cool first: with the
-  // resistance of the cold one its current would ask for a voltage that nobody applied.
-  const isHot = Tj - shown.settings.T > 1;
-  const bulkOf = (junction: Junction) =>
-    isHot ? bulkResistance(junction, to.U) : steady.R;
-  const across = Uj + bulkOf(junctionOn(0)) * j;
-  // While charge is stored the source has another voltage than the junction and its bulk.
-  const isHeldUp = shown.isStoring && Uj > 0;
-  const U = isReversing ? to.U : isHeldUp ? across : shown.settings.U;
-
+  const source = sourceOf(shown, glide, steady, junctionOn);
+  const { isReversing } = source;
   const ends = [junctionOn(0), steady.junction];
   const grids = gridsFor(ends);
   const pointBefore = pointAt(ends[0], Uj);
@@ -372,9 +401,7 @@ export function begin(
   const after = (last: Moment, dt: number) => {
     const t = last.t + dt;
     const junction = junctionOn(t);
-    const circuit = isReversing
-      ? reversing(t, last.storage)
-      : { U: mix(across, to.U, glide.share(t)), R: bulkOf(junction) };
+    const circuit = source.circuitAt(t, junction, last.storage);
     return advance(last, dt, junction, circuit, grids);
   };
   const holdsCharge = ({ point }: Moment) => point.Uj > USED_UP * UT;
@@ -420,7 +447,7 @@ export function begin(
       if (t <= 0) return shown;
       const fade = fadeOf(t);
       if (fade === 1) return end;
-      const junction = junctionOn(t, mix(U, to.U, glide.share(t)));
+      const junction = junctionOn(t, source.voltageAt(t));
       const { from, to: next, share } = march.around(t);
       const UjOf = mix(from.point.Uj, next.point.Uj, share);
       const point = withCurrents(
