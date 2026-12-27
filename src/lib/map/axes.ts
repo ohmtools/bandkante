@@ -172,14 +172,15 @@ export const settingsAt = <T extends Settings>(
 
 const STEP = 1 / 50;
 
-/** One arrow key along an axis; between none and the smallest value there is no other stop. */
+/** Some steps along an axis; between none and the smallest value there is no other stop. */
 export function stepped<T extends Settings>(
   { scale, read, set }: Axis,
   settings: T,
   direction: 1 | -1,
+  count = 1,
 ): T {
   const share = scale.shareOf(read(settings));
-  const next = clamp(share + direction * STEP);
+  const next = clamp(share + direction * count * STEP);
   // At the end of the axis, or beyond it, there is no further stop.
   if (direction * (next - share) <= 0) return settings;
   if (next >= scale.none) return set(settings, scale.valueAt(next));

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
 import { now } from "~/state/testing";
@@ -43,4 +43,21 @@ test("the value of the x axis covers neither a name of the map nor the point at 
   expect(app.settings()).toHaveProperty("NA", 1e19);
   expect(lowest).toBeLessThanOrEqual(rectOf(point.element()).top + 0.5);
   expect(lowest).toBeLessThanOrEqual(rectOf(map).top);
+});
+
+test("Home and End move the point as they move every slider", async () => {
+  renderInApp("#sim=junction&U=0", () => <EffectsMap pair={["U", "ND"]} />);
+  const point = page.getByRole("slider");
+  await expect.element(point).toBeVisible();
+  now(() => (point.element() as HTMLElement).focus());
+  const share = () => Number(point.element().getAttribute("aria-valuenow"));
+  const middle = share();
+  await userEvent.keyboard("{End}");
+  expect(share()).toBeGreaterThan(middle + 1);
+  await userEvent.keyboard("{Home}");
+  expect(share()).toBe(0);
+  await userEvent.keyboard("{PageUp}");
+  expect(share()).toBeCloseTo(20, 0);
+  await userEvent.keyboard("{PageDown}");
+  expect(share()).toBe(0);
 });

@@ -13,7 +13,13 @@ import { Picture } from "~/components/canvas/picture";
 import { widthOf } from "~/components/canvas/text";
 import { clamp } from "~/lib/clamp";
 import { areasOf } from "~/lib/map/areas";
-import { axesOf, type Pair, settingsAt, stepped } from "~/lib/map/axes";
+import {
+  type Axes,
+  axesOf,
+  type Pair,
+  settingsAt,
+  stepped,
+} from "~/lib/map/axes";
 import {
   type Cells,
   computeCells,
@@ -96,11 +102,26 @@ function createNames(
   return () => names().all;
 }
 
-const KEYS: Readonly<Record<string, readonly [axis: 0 | 1, by: 1 | -1]>> = {
-  ArrowLeft: [0, -1],
-  ArrowRight: [0, 1],
-  ArrowDown: [1, -1],
-  ArrowUp: [1, 1],
+type Move = (axes: Axes, settings: Settings) => Settings;
+const along =
+  (axis: 0 | 1, direction: 1 | -1, count?: number): Move =>
+  (axes, settings) =>
+    stepped(axes[axis], settings, direction, count);
+const toEnd =
+  (share: 0 | 1): Move =>
+  ([x], settings) =>
+    x.set(settings, x.scale.valueAt(share));
+
+/** Those of a slider that have no axis move it along x, which its value tells. */
+const KEYS: Readonly<Record<string, Move>> = {
+  ArrowLeft: along(0, -1),
+  ArrowRight: along(0, 1),
+  ArrowDown: along(1, -1),
+  ArrowUp: along(1, 1),
+  PageDown: along(0, -1, 10),
+  PageUp: along(0, 1, 10),
+  Home: toEnd(0),
+  End: toEnd(1),
 };
 
 /** Which effect holds where over two parameters; its point stands at the settings and moves them. */
@@ -153,10 +174,10 @@ export function EffectsMap(props: { pair: Pair }) {
     onMove: moveTo,
   });
   const step = (event: KeyboardEvent) => {
-    const key = KEYS[event.key];
-    if (!key || event.altKey || event.ctrlKey || event.metaKey) return;
+    const move = KEYS[event.key];
+    if (!move || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    app.change(stepped<Settings>(axes()[key[0]], app.settings(), key[1]));
+    app.change(move(axes(), app.settings()));
   };
 
   const values = () =>
