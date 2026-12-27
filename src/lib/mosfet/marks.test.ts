@@ -22,6 +22,15 @@ it("the mark at the gate opens the channel exactly", () => {
   }
 });
 
+it("the mark at the gate leads to the same effect from wherever one comes", () => {
+  for (const given of SETTINGS) {
+    const caseFrom = (UGS: number) =>
+      solved({ ...given, UGS: markOf({ ...given, UGS }, "UGS") }).case;
+    const cases = new Set([0, 0.5, 1, 2, 3, 5].map(caseFrom));
+    expect(cases.size).toBe(1);
+  }
+});
+
 it("the mark at the drain pinches the channel off exactly", () => {
   for (const given of SETTINGS) {
     const UDS = markOf(given, "UDS")!;
