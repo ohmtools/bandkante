@@ -67,10 +67,14 @@ function drawRow(sheet: Sheet, row: Row, layers: readonly Layer[]) {
   const { from, to } = extentOf(lines);
   const { y } = row.scaleOf({ from, to }, inside(row));
   const ways = lines.map((values) => wayOver(x, values, y));
-  for (const [i, { colour, thick }] of layers.entries()) {
+  for (const [i, { colour, dash, thick }] of layers.entries()) {
     if (isFilled && !colour)
       areaTo(paper, ways[i], y(0), paper.ink(token, 0.2));
-    curve(paper, ways[i], { colour: paper.ink(colour ?? token), width: thick });
+    curve(paper, ways[i], {
+      colour: paper.ink(colour ?? token),
+      width: thick,
+      dash,
+    });
   }
   /** Beside its height, above it or below it */
   const heights = (value: number) =>

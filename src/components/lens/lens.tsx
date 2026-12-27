@@ -1,5 +1,6 @@
 import { createMemo, For, Show } from "solid-js";
 
+import { SHADOW_DASHES } from "~/components/canvas/dashes";
 import { SHADOW_TOKENS } from "~/components/canvas/paper";
 import { Picture } from "~/components/canvas/picture";
 import { headOf } from "~/components/device/cut";
@@ -24,9 +25,11 @@ export function Lens() {
   const isMosfet = () => app.simulation() === "mosfet";
   const head = createMemo(() => headOf(app.moment(), app.readHead()));
   const shadows = createMemo(() =>
-    app.shadows
-      .states()
-      .map(({ colour, state }) => ({ colour: SHADOW_TOKENS[colour], state })),
+    app.shadows.states().map(({ colour, state }) => ({
+      colour: SHADOW_TOKENS[colour],
+      dash: SHADOW_DASHES[colour],
+      state,
+    })),
   );
   const shows = createMemo(() => ({
     lens: app.lens(),

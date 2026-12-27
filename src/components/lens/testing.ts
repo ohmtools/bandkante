@@ -1,3 +1,4 @@
+import type { Dash } from "~/components/canvas/dashes";
 import { recording } from "~/components/canvas/testing";
 import { DEFAULTS } from "~/lib/constants";
 import { solved } from "~/lib/devices";
@@ -24,10 +25,12 @@ export function drawnLens(
   {
     size: [width, height] = [900, 290],
     shadows = [],
+    dash = [],
     head = null,
   }: {
     size?: readonly [number, number];
     shadows?: readonly Given[];
+    dash?: Dash;
     head?: number | null;
   } = {},
 ) {
@@ -37,6 +40,7 @@ export function drawnLens(
     state,
     shadows: shadows.map((given, i) => ({
       colour: (i ? `shadow ${i + 1}` : "shadow") as "ring",
+      dash,
       state: stateWith(simulation, given),
     })),
     head: state.simulation === "mosfet" ? 0.2 + 0.6 * state.settings.cut : head,

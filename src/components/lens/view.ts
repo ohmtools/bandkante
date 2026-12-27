@@ -1,3 +1,4 @@
+import type { Dash } from "~/components/canvas/dashes";
 import type { Token } from "~/components/canvas/paper";
 import type { State } from "~/lib/device";
 import { type Places, placesOf } from "~/lib/places";
@@ -7,13 +8,14 @@ import type { View as ViewOfDevice } from "../device/view";
 
 /** What a lens shows */
 export interface View<S extends State = State> extends ViewOfDevice<S> {
-  shadows: readonly { colour: Token; state: S }[];
+  shadows: readonly { colour: Token; dash: Dash; state: S }[];
 }
 
 /** One of the devices that lie over each other in a picture */
 export interface Layer {
   /** Of a shadow; the state has colours of its own. */
   colour: Token | null;
+  dash: Dash;
   /** Width of its lines, px */
   thick: number;
 }
@@ -23,8 +25,12 @@ export const layersOf = <S extends State, T>(
   { state, shadows }: View<S>,
   of: (state: S) => T,
 ): (T & Layer)[] => [
-  ...shadows.map(({ colour, state }) => ({ ...of(state), colour, thick: 1.5 })),
-  { ...of(state), colour: null, thick: 2 },
+  ...shadows.map(({ state, ...look }) => ({
+    ...of(state),
+    ...look,
+    thick: 1.5,
+  })),
+  { ...of(state), colour: null, dash: [], thick: 2 },
 ];
 
 export type LayeredState = Extract<State, Layered>;

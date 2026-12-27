@@ -733,3 +733,23 @@ it("along the channel in cut-off W_L rises from the source to a barrier and fall
   expect(source - inTheMiddle(band)).toBeGreaterThan(3);
   expect(drain - source).toBeGreaterThan(3);
 });
+
+it.each(
+  (["crystal", "junction", "bipolar", "mosfet"] as const).flatMap(
+    (simulation) =>
+      LENSES[simulation].map((lens) => [simulation, lens] as const),
+  ),
+)("a shadow has its dashes in every line: %s, %s", (simulation, lens) => {
+  const { lines } = drawnLens(
+    simulation,
+    lens,
+    {},
+    {
+      shadows: [{ T: 350 }],
+      dash: [8, 3],
+    },
+  );
+  const own = lines.filter(({ colour }) => colour === "shadow");
+  expect(own.every(({ dash }) => dash === "8 3")).toBe(true);
+  expect(lines.filter(({ dash }) => dash === "8 3")).toEqual(own);
+});

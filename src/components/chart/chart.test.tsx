@@ -103,11 +103,11 @@ test("a shadow lies behind the curves in its colour, with its own operating poin
   expect(Number(shadow.getAttribute("cx"))).toBeGreaterThan(
     Number(own.getAttribute("cx")),
   );
-  // Dashed where the curve is, or one could not tell which of them it belongs to
+  // In its own dashes, but for a limit, or one could not tell which of the curves it belongs to
   const dashes = all("path").map((path) =>
     path.getAttribute("stroke-dasharray"),
   );
-  expect(dashes).toEqual(["4 3", null, "4 3", null]);
+  expect(dashes).toEqual(["4 3", "18 3", "4 3", null]);
   const inks = all("path").map((path) =>
     path.closest("[stroke]")!.getAttribute("stroke")!,
   );
@@ -124,4 +124,29 @@ test("it takes the width of its place", async () => {
   setWidth(500);
   flush();
   await expect.poll(right).toBe(492);
+});
+
+test("curves with names differ in their dashes, too, and the legend has the same", async () => {
+  const curves = (["foreground", "kind-ue-border", "ring"] as const).map(
+    (colour, i) => ({ x: [0, 4], y: [i + 1, i + 1], colour, name: `C_${i}` }),
+  );
+  const { all } = shown({ curves });
+  await expect.poll(() => all("path").length).toBe(3);
+  const looksOf = (paths: Element[]) =>
+    paths
+      .map(
+        (path) =>
+          `${path.getAttribute("stroke")} ${path.getAttribute("stroke-dasharray")}`,
+      )
+      .sort();
+  const inLegend = page
+    .getByRole("listitem")
+    .elements()
+    .map((item) => item.querySelector("path")!);
+  expect(looksOf(all("path"))).toEqual([
+    "var(--foreground) null",
+    "var(--kind-ue-border) 8 3",
+    "var(--ring) 2 3",
+  ]);
+  expect(looksOf(inLegend)).toEqual(looksOf(all("path")));
 });

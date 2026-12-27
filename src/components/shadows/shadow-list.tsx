@@ -14,7 +14,7 @@ import {
 import { useApp } from "~/state/app";
 import { language, text } from "~/state/language";
 
-import { Dot } from "./dot";
+import { Dot, LineOf } from "./dot";
 
 const DOUBLE_PRESS = 500;
 
@@ -118,8 +118,9 @@ function Row(props: {
           <Dot colour={props.shadow.color} class="size-4" />
         </IconButton>
         <div class="min-w-0 flex-1">
-          <p class="text-xs text-muted-foreground">
+          <p class="flex items-center gap-2 text-xs text-muted-foreground">
             {text("shadowName", { n: String(props.number) })}
+            <LineOf colour={props.shadow.color} />
           </p>
           <Show
             when={differences().length}

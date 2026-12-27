@@ -128,8 +128,9 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
   sheet.titleAbove("axis.energyLeft", left);
   sheet.titleBelow("axis.position");
 
-  const others = shadows.map(({ colour, state }) => ({
+  const others = shadows.map(({ colour, dash, state }) => ({
     colour,
+    dash,
     ...sampled(state),
   }));
   const scale = scaleOf(paper, view);
@@ -157,9 +158,9 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
     paper.context.fillStyle = ink("ring", 0.3);
     paper.context.fillRect(0, top, metal.u1 * width, sheet.area.bottom - top);
   }
-  for (const { colour, ...other } of others)
+  for (const { colour, dash, ...other } of others)
     for (const W of [other.WL, other.WV].map(wayOf(other)))
-      curve(paper, W, { colour: ink(colour), width: 1.5 });
+      curve(paper, W, { colour: ink(colour), width: 1.5, dash });
 
   if (state.simulation === "crystal") {
     const { donor, acceptor } = state.levels;

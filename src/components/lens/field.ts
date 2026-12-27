@@ -5,6 +5,7 @@ import {
   sharp,
   type Way,
 } from "~/components/canvas/lines";
+import type { Dash } from "~/components/canvas/dashes";
 import type { Paper, Token } from "~/components/canvas/paper";
 import { trimmed } from "~/lib/numbers";
 import type { Places } from "~/lib/places";
@@ -112,13 +113,16 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
     return { x: [left, left, right, right], y: [zero, y, y, zero] };
   };
   const across = (u: Float64Array) => u.map((u) => u * width);
-  const drawn = all.map(({ colour, thick, places, field: line, u, phi }) => ({
-    colour,
-    thick,
-    outlines: places.blocks.map(outlineOf),
-    field: wayOver(across(line.u), line.E, field.y),
-    potential: wayOver(across(u), phi, potential.y),
-  }));
+  const drawn = all.map(
+    ({ colour, dash, thick, places, field: line, u, phi }) => ({
+      colour,
+      dash,
+      thick,
+      outlines: places.blocks.map(outlineOf),
+      field: wayOver(across(line.u), line.E, field.y),
+      potential: wayOver(across(u), phi, potential.y),
+    }),
+  );
   for (const [title, row, lines] of [
     ["axis.charge", first, drawn.flatMap(({ outlines }) => outlines)],
     ["axis.fieldRow", second, drawn.map(({ field }) => field)],
@@ -129,8 +133,8 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
   // On phones they would hide the field at the emitter.
   sheet.writeTitles();
 
-  const outline = (way: Way, colour: Token) =>
-    curve(paper, way, { colour: ink(colour), width: 1.5 });
+  const outline = (way: Way, colour: Token, dash?: Dash) =>
+    curve(paper, way, { colour: ink(colour), width: 1.5, dash });
   for (const block of now.places.blocks) {
     const kind = block.rho > 0 ? "kind-pr" : "kind-ue";
     const [left, right] = sidesOf(block, width);
@@ -140,18 +144,23 @@ export function drawField(paper: Paper, view: View<LayeredState>) {
     outline(outlineOf(block), `${kind}-border`);
   }
   // Over the fills: a wide box would hide a narrow one.
-  for (const { colour, outlines } of drawn)
-    if (colour) for (const way of outlines) outline(way, colour);
+  for (const { colour, dash, outlines } of drawn)
+    if (colour) for (const way of outlines) outline(way, colour, dash);
 
-  for (const { colour, thick, field: way } of drawn) {
+  for (const { colour, dash, thick, field: way } of drawn) {
     if (!colour) areaTo(paper, way, field.y(0), ink("kind-tu-border", 0.15));
     curve(paper, way, {
       colour: ink(colour ?? "kind-tu-border"),
       width: thick,
+      dash,
     });
   }
-  for (const { colour, thick, potential: way } of drawn)
-    curve(paper, way, { colour: ink(colour ?? "foreground"), width: thick });
+  for (const { colour, dash, thick, potential: way } of drawn)
+    curve(paper, way, {
+      colour: ink(colour ?? "foreground"),
+      width: thick,
+      dash,
+    });
 
   for (const [{ row, largest, y }, unit] of [
     [charge, 1],

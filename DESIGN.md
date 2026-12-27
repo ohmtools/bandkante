@@ -44,7 +44,8 @@ A pair flashes amber where it is created and violet where it recombines.
   logarithm of the density.
 - Two areas of the map that meet always look different, also to those who do not
   tell red from green.
-- A shadow is a thin line in its own colour and always the steady state.
+- A shadow is a thin line in its own colour and dashes and always the steady
+  state. What is there now is solid; of several curves in a chart the first.
 
 ## Time
 

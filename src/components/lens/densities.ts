@@ -187,8 +187,9 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
   sheet.titleBelow("axis.position");
 
   const now = sampled(state);
-  const others = shadows.map(({ colour, state }) => ({
+  const others = shadows.map(({ colour, dash, state }) => ({
     colour,
+    dash,
     ...sampled(state),
   }));
   const ni = state.values.ni;
@@ -222,9 +223,9 @@ export function drawDensities(paper: Paper, view: View<LayeredState>) {
   context.beginPath();
   context.rect(0, area.top, width, length);
   context.clip();
-  for (const { colour, ...other } of others)
+  for (const { colour, dash, ...other } of others)
     for (const line of linesOf(other))
-      curve(paper, line, { colour: ink(colour), width: 1.5 });
+      curve(paper, line, { colour: ink(colour), width: 1.5, dash });
   curve(paper, n, { colour: ink("kind-ue-border") });
   curve(paper, p, { colour: ink("kind-pr-border") });
   context.restore();

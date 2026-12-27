@@ -1,6 +1,11 @@
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 
+import {
+  CURVE_DASHES,
+  SHADOW_DASHES,
+  written,
+} from "~/components/canvas/dashes";
 import { SHADOW_TOKENS } from "~/components/canvas/paper";
 import { Subscripted } from "~/components/formula";
 import type { Chart, Curve, Line } from "~/lib/chart";
@@ -19,7 +24,15 @@ export interface ShadowChart {
 
 /** A curve on the edge of the area keeps its width. */
 const ROOM = 1.5;
+/** Of a limit or a reference */
 const DASHES = "4 3";
+
+/** Curves with names look different also to those who do not see their colours. */
+function dashOf(curve: Curve, curves: readonly Curve[]) {
+  if (curve.dashed) return DASHES;
+  const named = curves.filter(({ name, dashed }) => name && !dashed);
+  return written(CURVE_DASHES[named.indexOf(curve)] ?? []);
+}
 
 /** Those to compare with lie behind: where all run together one sees the curve of the state. */
 const fromBackToFront = (curves: readonly Curve[]) => {
@@ -91,15 +104,15 @@ export function ChartPicture(props: {
               <li class="flex items-center gap-1.5">
                 <svg
                   aria-hidden="true"
-                  width="12"
+                  width="24"
                   height="2"
                   class="forced-color-adjust-none"
                 >
                   <path
-                    d="M0 1H12"
+                    d="M0 1H24"
                     stroke={token(curve().colour)}
                     stroke-width="2"
-                    stroke-dasharray={curve().dashed ? DASHES : undefined}
+                    stroke-dasharray={dashOf(curve(), props.chart.curves)}
                   />
                 </svg>
                 <Subscripted text={curve().name!} />
@@ -157,7 +170,11 @@ function Layers(props: {
                   <path
                     d={pathOf(props.layout, curve())}
                     stroke-width="1.5"
-                    stroke-dasharray={curve().dashed ? DASHES : undefined}
+                    stroke-dasharray={
+                      curve().dashed
+                        ? DASHES
+                        : written(SHADOW_DASHES[shadow().colour])
+                    }
                     opacity={curve().colour === "ring" ? 0.5 : undefined}
                   />
                 )}
@@ -182,7 +199,13 @@ function Layers(props: {
       </For>
       <g clip-path={`url(#${clip})`} fill="none" stroke-linejoin="round">
         <For each={fromBackToFront(props.chart.curves)} keyed={false}>
-          {(curve) => <CurveOf curve={curve()} layout={props.layout} />}
+          {(curve) => (
+            <CurveOf
+              curve={curve()}
+              dash={dashOf(curve(), props.chart.curves)}
+              layout={props.layout}
+            />
+          )}
         </For>
       </g>
       <For each={props.layout.guides} keyed={false}>
@@ -230,12 +253,12 @@ const Straight = (props: { at: readonly [number, number, number, number] }) => (
   <line x1={props.at[0]} y1={props.at[1]} x2={props.at[2]} y2={props.at[3]} />
 );
 
-const CurveOf = (props: { curve: Curve; layout: Layout }) => (
+const CurveOf = (props: { curve: Curve; dash?: string; layout: Layout }) => (
   <path
     d={pathOf(props.layout, props.curve)}
     stroke={token(props.curve.colour)}
     stroke-width={props.curve.width ?? 2}
-    stroke-dasharray={props.curve.dashed ? DASHES : undefined}
+    stroke-dasharray={props.dash}
   />
 );
 

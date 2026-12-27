@@ -1,4 +1,5 @@
 import { curve, segments } from "~/components/canvas/lines";
+import type { Dash } from "~/components/canvas/dashes";
 import type { Paper, Token } from "~/components/canvas/paper";
 import { decades, ticks } from "~/components/canvas/ticks";
 import type { MosfetState } from "~/lib/mosfet/state";
@@ -139,7 +140,7 @@ function drawBands(
   layout: Layout,
   { WF, WFn, WFGate, Uox }: MosfetState["across"],
   now: Down,
-  others: readonly (Down & { colour: Token })[],
+  others: readonly (Down & { colour: Token; dash: Dash })[],
 ) {
   const { paper } = sheet;
   const { ink } = paper;
@@ -170,9 +171,9 @@ function drawBands(
   segments(paper, [[gate, y(atGate), start, y(now.WL[0])]], {
     colour: ink("foreground"),
   });
-  for (const { x, WL, WV, colour } of others)
+  for (const { x, WL, WV, colour, dash } of others)
     for (const W of [WL, WV])
-      curve(paper, wayOver(x, W, y), { colour: ink(colour), width: 1.5 });
+      curve(paper, wayOver(x, W, y), { colour: ink(colour), width: 1.5, dash });
   const [WL, WV] = [now.WL, now.WV].map((W) => wayOver(now.x, W, y));
   for (const band of [WL, WV])
     curve(paper, band, { colour: ink("foreground") });
@@ -255,9 +256,10 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
     ...[view, ...shadows].map(({ state }) => state.across.depth),
   );
   const now = sampledDown(state, deepest, layout);
-  const others = shadows.map(({ colour, state }) => ({
+  const others = shadows.map(({ colour, dash, state }) => ({
     ...sampledDown(state, deepest, layout),
     colour,
+    dash,
   }));
   const densities = densitiesOf(now, layout);
 
