@@ -232,7 +232,7 @@ test("the presets: each with a line on what it sets, the present one marked", as
     "Ausgangszustand Si-Diode p⁺n, ohne Spannung",
     "Diode in Durchlass U = 0,45 V",
     "Z-Diode hoch dotiert, im Durchbruch bei −5 V",
-    "Tunneldiode beide Seiten entartet, U = 0,1 V",
+    "Tunneldiode Germanium, beide Seiten entartet, U = 0,1 V",
     "Schottky-Diode Metall auf n-Si, U = 0,25 V",
     "Solarzelle mit Licht, U = 0,4 V",
     "Leuchtdiode GaAs, U = 1,3 V",

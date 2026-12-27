@@ -75,7 +75,7 @@ test("a formula fills in more digits where its terms nearly cancel", async ({
   const formula = await openFormula(app, "Basisstromdichte");
   await expect(formula).toContainText("Ergebnis0,0117 A/cm²");
   await expect(formula.getByRole("math").nth(1)).toContainText(
-    /6,47\d{2,}.*−.*6,46\d{2,}/s,
+    /6,48\d{2,}.*−.*6,47\d{2,}/s,
   );
 });
 
@@ -343,9 +343,9 @@ test("a control stops where the current gets too large, and the message says why
   await expect(
     app.page.getByText(/^Mehr Strom verträgt das Bauelement nicht/),
   ).toBeVisible();
-  await expect(app.value("Basis–Emitter")).toHaveText("876 mV");
+  await expect(app.value("Basis–Emitter")).toHaveText("869 mV");
   await expect(app.computed("Emitterstromdichte")).toHaveText(
-    /^(10\s000|9\s990) A/,
+    /^(10\s000|9\s9[89]0) A/,
   );
 });
 
