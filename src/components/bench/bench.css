@@ -291,5 +291,6 @@
   position-try-fallbacks: flip-block;
   inset: auto;
   top: calc(anchor(bottom) + 4px);
-  right: clamp(8px, anchor(right), 100vw - 14rem - 8px);
+  right: clamp(8px, anchor(right), 100vw - min(14rem, 100vw - 16px) - 8px);
+  max-width: calc(100vw - 16px);
 }

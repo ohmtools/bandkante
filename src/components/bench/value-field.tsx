@@ -1,3 +1,4 @@
+import { createEventListener } from "@solid-primitives/event-listener";
 import {
   createUniqueId,
   flush,
@@ -11,6 +12,7 @@ import { Input } from "~/components/ui/input";
 import { createDraft } from "~/state/draft";
 import { text } from "~/state/language";
 
+import { keepBeside } from "./beside-field";
 import { awaitField, handOver, isMoving, takenOver } from "./moving";
 
 export type Mistake = "notANumber" | "outOfRange";
@@ -42,6 +44,13 @@ export function ValueField(props: {
   let input!: HTMLInputElement;
   let range!: HTMLSpanElement;
 
+  const placeRange = () => keepBeside(range, input);
+  createEventListener(
+    () => (isOpen() ? window : undefined),
+    ["scroll", "resize"],
+    placeRange,
+    { capture: true, passive: true },
+  );
   onSettled(() => {
     if (before) awaitField(input);
   });
@@ -97,7 +106,10 @@ export function ValueField(props: {
           autocapitalize="off"
           spellcheck={false}
           enterkeyhint="done"
-          onFocus={() => range.showPopover()}
+          onFocus={() => {
+            range.showPopover();
+            placeRange();
+          }}
           onBlur={() => {
             if (isMoving() || !isOpen()) return;
             if (document.hasFocus()) draft.end();
