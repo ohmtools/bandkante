@@ -33,7 +33,9 @@ export const awaitField = (field: HTMLElement) => {
 /** The field or the popup's button in use, until the setup that opens around it is there */
 let awaited: HTMLElement | null = null;
 
-const IN_USE = "[data-setup] :is([aria-expanded=true], input)";
+/** The gate stands in the setup, but stays on the bench. */
+const IN_USE =
+  "[data-setup] :is([aria-expanded=true], input):not([data-source] *)";
 const POPUP = "[data-popup]";
 
 /**

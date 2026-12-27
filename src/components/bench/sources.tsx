@@ -33,7 +33,10 @@ export function Source(props: { parameter: Parameter; hasSigns: boolean }) {
     { equals: hasSameValues },
   );
   return (
-    <div class="@container h-(--source) rounded-lg border border-ring bg-background">
+    <div
+      data-source=""
+      class="@container h-(--source) rounded-lg border border-ring bg-background"
+    >
       <div class="flex h-full items-center gap-1 px-2 @[13rem]:gap-2 @[13rem]:px-3">
         <Show when={props.hasSigns}>
           <Sign isPlus={hasPlusLeft()} />

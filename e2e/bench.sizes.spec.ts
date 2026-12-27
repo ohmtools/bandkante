@@ -357,6 +357,22 @@ test("turned: what is typed in a popup of the setup goes on being typed there, n
   await expect(field).toHaveValue("2,2");
 });
 
+test("turned: the gate's field, which stays on the bench, keeps what is typed, and the setup stays shut", async ({
+  app,
+  page,
+}) => {
+  await openAt(app, MINI, "mosfet");
+  await app.value("Gate").click();
+  const field = page.getByRole("textbox", { name: "Gate" });
+  await field.fill("2,");
+  await page.setViewportSize(MINI_TURNED);
+  await expect(app.button("Aufbau")).toBeVisible();
+  await expect(field).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Aufbau" })).toBeHidden();
+  await page.keyboard.type("5");
+  await expect(field).toHaveValue("2,5");
+});
+
 test("the lens menu hands its focus to the tabs and takes it back", async ({
   app,
   page,
