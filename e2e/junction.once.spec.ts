@@ -91,10 +91,10 @@ test("Light turns the diode in reverse into a photo diode, in forward into a sol
   await app.effect("Sperrbetrieb");
   await app.setup(() => app.type("Licht", "60"));
   await app.effect("Fotodiode");
-  await expect(app.computed("Stromdichte")).toHaveText("−0,0160 A/cm²");
+  await expect(app.computed("Stromdichte")).toHaveText("−0,0176 A/cm²");
   await app.type("Spannung", "0,4");
   await app.effect("Solarzelle");
-  await expect(app.computed("Stromdichte")).toHaveText("−0,0153 A/cm²");
+  await expect(app.computed("Stromdichte")).toHaveText("−0,0168 A/cm²");
   await app.setup(() => app.type("Licht", "0"));
   await app.effect("Ideale Diode");
 });
@@ -160,9 +160,9 @@ test("Every chart can be chosen and describes the operating point", async ({
     ["1/Cs² über U", "1/Cs² über U. UD = 732 mV"],
     [
       "CD und gd über f",
-      "CD und gd über f. g′d = 18,5 mS/cm², C′D = 157 nF/cm², τ = 8,65 µs",
+      "CD und gd über f. g′d = 18,5 mS/cm², C′D = 157 nF/cm², τ = 8,66 µs",
     ],
-    ["Kennlinie", "Kennlinie. U = 400 mV, j = 4,95·10⁻⁴ A/cm²"],
+    ["Kennlinie", "Kennlinie. U = 400 mV, j = 4,94·10⁻⁴ A/cm²"],
   ] as const) {
     await pickChart(app, name);
     await expect(

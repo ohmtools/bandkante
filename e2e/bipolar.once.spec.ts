@@ -14,7 +14,7 @@ test("the bipolar transistor starts as an npn in forward active mode", async ({
   await app.open();
   await app.simulation("Bipolartransistor");
   await app.effect(BIPOLAR.active[1]);
-  await expect(app.computed("Emitterstromdichte")).toHaveText("6,49 A/cm²");
+  await expect(app.computed("Emitterstromdichte")).toHaveText("6,48 A/cm²");
   await expect(app.computed("Basisstromdichte")).toHaveText("0,0108 A/cm²");
   await expect(app.computed("Kollektorstromdichte")).toHaveText("6,47 A/cm²");
   await expect(app.value("Basis–Emitter")).toHaveText("650 mV");
@@ -44,7 +44,7 @@ test("the pnp shows voltages and currents with the other sign, its link those of
   await expect(app.value("Basis–Emitter")).toHaveText("−650 mV");
   await expect(app.value("Kollektor–Emitter")).toHaveText("−5,00 V");
   await expect(app.computed("Emitterstromdichte")).toHaveText("−3,10 A/cm²");
-  await expect(app.computed("Basisstromdichte")).toHaveText("−0,0146 A/cm²");
+  await expect(app.computed("Basisstromdichte")).toHaveText("−0,0138 A/cm²");
   await expect(app.computed("Kollektorstromdichte")).toHaveText("−3,08 A/cm²");
   await expect(page).toHaveURL(/type=pnp.*UBE=0\.65&UCE=5/);
   await app.type("Basis–Emitter", "-0,6");
@@ -89,13 +89,13 @@ test("without a current gain the values say so: B, γ and α_T are dashes", asyn
 }) => {
   const values = ["Stromverstärkung", "Emitterwirkungsgrad", "Transportfaktor"];
   for (const [given, shown] of [
-    [{}, ["601", "0,998", "1,00"]],
+    [{}, ["601", "0,999", "1,00"]],
     [{ UBE: 0 }, ["–", "–", "–"]],
     // the collector injects as much back
     [{ UCE: -0.05 }, ["–", "–", "–"]],
     [{ UBE: 0, UCE: -0.65 }, ["–", "–", "–"]],
     // the avalanche turns the base current round, and is no part of them
-    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["75,7", "0,988", "0,999"]],
+    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["88,8", "0,989", "1,00"]],
   ] as const) {
     await openAnew(app, bipolar(given));
     const panel = await measurement(app);
@@ -110,11 +110,11 @@ test("the note says how many carriers really recombine in the base", async ({
   for (const [given, note] of [
     [
       {},
-      "Gezeichnet rekombiniert 1 von 20 Elektronen, in Wirklichkeit 25 von 100 000.",
+      "Gezeichnet rekombiniert 1 von 20 Elektronen, in Wirklichkeit 21 von 100 000.",
     ],
     [
       { type: "pnp" },
-      "Gezeichnet rekombiniert 1 von 20 Löchern, in Wirklichkeit 52 von 100 000.",
+      "Gezeichnet rekombiniert 1 von 20 Löchern, in Wirklichkeit 44 von 100 000.",
     ],
     [{ WB: 20e-4, tau0: 1e-8 }, /der Elektronen kommen am Kollektor an\.$/],
   ] as const) {

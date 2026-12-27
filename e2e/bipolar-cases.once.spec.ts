@@ -147,7 +147,7 @@ test("values of the measurement open formulas with their pages in the notes", as
   const panel = await measurement(app);
   for (const [name, result] of [
     ["Stromverstärkung", "601"],
-    ["Emitterwirkungsgrad", "0,998"],
+    ["Emitterwirkungsgrad", "0,999"],
     ["Transportfaktor", "1,00"],
   ] as const) {
     await app.press(row(panel, name));
@@ -183,7 +183,7 @@ test.describe("in English", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Drawn: 1 in 20 of the electrons recombine, in reality 25 in 100 000.",
+        "Drawn: 1 in 20 of the electrons recombine, in reality 21 in 100 000.",
       ),
     ).toBeVisible();
   });

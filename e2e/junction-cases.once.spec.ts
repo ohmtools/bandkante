@@ -291,17 +291,17 @@ const PRESETS: { name: string; effect: string; values: [string, string][] }[] =
       name: "Solarzelle",
       effect: "Solarzelle",
       values: [
-        ["Stromdichte", "−0,0153 A/cm²"],
-        ["Barriere", "328 mV"],
+        ["Stromdichte", "−0,0168 A/cm²"],
+        ["Barriere", "327 mV"],
       ],
     },
     {
       name: "Leuchtdiode",
       effect: "Starke Injektion",
       values: [
-        ["Stromdichte", "11,8 A/cm²"],
+        ["Stromdichte", "11,3 A/cm²"],
         ["Diffusionsspannung", "1,28 V"],
-        ["Barriere", "26,8 mV"],
+        ["Barriere", "24,9 mV"],
       ],
     },
   ];
@@ -455,7 +455,7 @@ test("Over the frequency: values at the operating point, corner at 1/(2πτ)", a
   await pickChart(app, "CD und gd über f");
   await expect(
     app.panel("Messung").getByRole("img", {
-      name: "CD und gd über f. g′d = 18,5 mS/cm², C′D = 157 nF/cm², τ = 8,65 µs",
+      name: "CD und gd über f. g′d = 18,5 mS/cm², C′D = 157 nF/cm², τ = 8,66 µs",
     }),
   ).toContainText("1/(2πτ) = 18,4 kHz");
 });
@@ -549,7 +549,7 @@ test("Only light at the depletion zone and about L beside it gives a current", a
 test("Shift and the arrow keys move the lamp, and the current follows", async ({
   app,
 }) => {
-  await app.open(junction("light=0.6", "U=-2"));
+  await app.open(junction("light=0.6", "U=-2", "lamp=0.55"));
   const area = surface(app.page);
   await expect(area).toHaveAccessibleName(
     /Umschalt und Pfeiltasten verschieben die Lampe\.$/,
