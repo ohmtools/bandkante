@@ -100,7 +100,7 @@
           "x": "Temperatur T in K (Skala ∝ 1/T)",
           "y": "Leitfähigkeit σ in S/cm"
         },
-        "description": "Leitfähigkeit über T. σ = 1,82 S/cm",
+        "description": "Leitfähigkeit über T. σ = 1,84 S/cm",
         "area": [44, 22, 292, 152],
         "x": [
           ["300 K", 71.6],
@@ -119,8 +119,8 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              30.3, 33, 29.9, 28.2, 27.5, 27.5, 27.9, 28.4, 29, 29.7, 30.4,
-              31.2, 32.1, 33.1, 34.1, 35.3, 36.4, 37.6, 38.8, 40.1, 41.3
+              30.3, 33, 29.9, 28.2, 27.5, 25.214553, 24.496758, 24.007943, 23.698992, 23.545546, 23.53922,
+              23.678861, 23.962392, 24.381717, 24.9222, 25.56535, 26.292086, 27.084979, 27.92925, 28.812908, 29.726472
             ]
           }
         ],
@@ -129,7 +129,8 @@
         "legend": [],
         "point": { "x": 71.6, "y": 29.4, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal, drift, initial",
@@ -198,7 +199,7 @@
           "x": "Dotierung N in cm⁻³",
           "y": "Beweglichkeit μ in cm²/(V·s)"
         },
-        "description": "Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μn = 1 140, μp = 447 cm²/(V·s)",
+        "description": "Beweglichkeit über Dotierung. N = 10¹⁶ cm⁻³, μn = 1 150, μp = 443 cm²/(V·s)",
         "note": "bei 300 K",
         "area": [44, 22, 292, 152],
         "x": [
@@ -221,7 +222,7 @@
             "width": 2,
             "y": [
               59.1, 59.1, 59.2, 59.3, 59.5, 59.8, 60.2, 60.9, 62, 63.7, 66,
-              69.3, 73.6, 78.7, 84.7, 91, 97.5, 103.6, 109.1, 113.8, 117.5
+              69.3, 73.6, 78.7, 84.7, 91, 97.5, 103.6, 107.48912, 111.353, 114.22878
             ]
           },
           {
@@ -230,7 +231,7 @@
             "width": 2,
             "y": [
               79.2, 79.2, 79.2, 79.2, 79.3, 79.3, 79.5, 79.7, 80.1, 80.8, 81.9,
-              83.6, 86.1, 89.6, 93.9, 98.8, 103.7, 108.3, 112, 114.8, 116.7
+              83.6, 86.1, 89.6, 93.9, 98.8, 103.7, 108.3, 113.70941, 117.44731, 120.27753
             ]
           }
         ],
@@ -239,7 +240,8 @@
         "legend": ["μ_n", "μ_p"],
         "point": { "x": 150.3, "y": 62.9, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal, gaps, initial",
@@ -371,7 +373,7 @@
           "x": "Temperatur T in K (Skala ∝ 1/T)",
           "y": "Leitfähigkeit σ in S/cm"
         },
-        "description": "Leitfähigkeit über T. σ = 0,212 S/cm",
+        "description": "Leitfähigkeit über T. σ = 0,213 S/cm",
         "area": [44, 22, 292, 152],
         "x": [
           ["300 K", 71.6],
@@ -390,8 +392,8 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              30.5, 42.9, 39.4, 37, 35.3, 34.4, 33.9, 33.8, 33.9, 34.2, 34.5,
-              35, 35.5, 36.1, 36.7, 37.5, 38.4, 39.4, 40.5, 41.6, 42.7
+              30.5, 42.9, 39.4, 37, 35.3, 34.4, 32.081377, 31.100125, 30.307935, 29.672098, 29.172044,
+              28.797889, 28.549464, 28.434222, 28.462692, 28.642029, 28.970737, 29.437641, 30.02489, 30.712211, 31.480162
             ]
           }
         ],
@@ -400,7 +402,8 @@
         "legend": [],
         "point": { "x": 71.6, "y": 38.7, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal, drift, ND 1e15, NA 0, U 5",
@@ -413,7 +416,7 @@
           "x": "Feldstärke E in V/cm",
           "y": "Driftgeschwindigkeit v_D in cm/s"
         },
-        "description": "Driftgeschwindigkeit über Feld. E = 167 V/cm, vn = −2,21·10⁵ cm/s",
+        "description": "Driftgeschwindigkeit über Feld. E = 167 V/cm, vn = −2,22·10⁵ cm/s",
         "area": [44, 22, 292, 152],
         "x": [
           ["10¹", 44],
@@ -457,7 +460,7 @@
         "point": { "x": 104.6, "y": 75.8, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal, mobility, ND 1e15, NA 0, U 5",
@@ -470,7 +473,7 @@
           "x": "Dotierung N in cm⁻³",
           "y": "Beweglichkeit μ in cm²/(V·s)"
         },
-        "description": "Beweglichkeit über Dotierung. N = 10¹⁵ cm⁻³, μn = 1 320, μp = 472 cm²/(V·s)",
+        "description": "Beweglichkeit über Dotierung. N = 10¹⁵ cm⁻³, μn = 1 330, μp = 471 cm²/(V·s)",
         "note": "bei 300 K",
         "area": [44, 22, 292, 152],
         "x": [
@@ -493,7 +496,7 @@
             "width": 2,
             "y": [
               59.1, 59.1, 59.2, 59.3, 59.5, 59.8, 60.2, 60.9, 62, 63.7, 66,
-              69.3, 73.6, 78.7, 84.7, 91, 97.5, 103.6, 109.1, 113.8, 117.5
+              69.3, 73.6, 78.7, 84.7, 91, 97.5, 103.6, 107.48912, 111.353, 114.22878
             ]
           },
           {
@@ -502,7 +505,7 @@
             "width": 2,
             "y": [
               79.2, 79.2, 79.2, 79.2, 79.3, 79.3, 79.5, 79.7, 80.1, 80.8, 81.9,
-              83.6, 86.1, 89.6, 93.9, 98.8, 103.7, 108.3, 112, 114.8, 116.7
+              83.6, 86.1, 89.6, 93.9, 98.8, 103.7, 108.3, 113.70941, 117.44731, 120.27753
             ]
           }
         ],
@@ -511,7 +514,8 @@
         "legend": ["μ_n", "μ_p"],
         "point": { "x": 114.9, "y": 60.1, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal, gaps, ND 1e15, NA 0, U 5",
@@ -846,7 +850,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 3,44·10⁻⁴ mS/cm², C′D = 0,0300 pF/cm², τ = 8,64 µs",
+        "description": "CD und gd über f. g′d = 3,44·10⁻⁴ mS/cm², C′D = 0,0300 pF/cm², τ = 8,65 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -897,7 +901,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too.; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, iv, logarithmic, U 0.45",
@@ -909,7 +913,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
         "description": "Kennlinie. U = 450 mV, j = 0,00309 A/cm²",
-        "note": "r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm²",
+        "note": "r′_d = 9,07 Ω·cm² im Vergleich zu U/I = 146 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -962,7 +966,7 @@
         "point": { "x": 223.8, "y": 67.6, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, iv, linear, U 0.45",
@@ -974,7 +978,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
         "description": "Kennlinie. U = 450 mV, j = 0,00309 A/cm²",
-        "note": "r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm²",
+        "note": "r′_d = 9,07 Ω·cm² im Vergleich zu U/I = 146 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1007,7 +1011,7 @@
         "point": { "x": 223.8, "y": 144.9, "foot": 145 }
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, caps, U 0.45",
@@ -1020,7 +1024,7 @@
           "x": "Spannung U in V",
           "y": "Kapazität je Fläche C′ in F/cm²"
         },
-        "description": "Kapazitäten über U. C′s = 11,6 nF/cm², C′D = 978 nF/cm²",
+        "description": "Kapazitäten über U. C′s = 11,6 nF/cm², C′D = 977 nF/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1084,7 +1088,7 @@
         "point": { "x": 223.8, "y": 75.5, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe"
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, invC2, U 0.45",
@@ -1190,7 +1194,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 110 mS/cm², C′D = 978 nF/cm², τ = 8,65 µs",
+        "description": "CD und gd über f. g′d = 110 mS/cm², C′D = 977 nF/cm², τ = 8,65 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -1241,7 +1245,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too.; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, iv, logarithmic, U -5",
@@ -1533,7 +1537,7 @@
           "x": "Frequenz f in Hz",
           "y": "g′_d und C′_D, bezogen auf f → 0"
         },
-        "description": "CD und gd über f. g′d = 4,29·10⁻⁶ mS/cm², C′D = 0 pF/cm², τ = 8,61 µs",
+        "description": "CD und gd über f. g′d = 4,29·10⁻⁶ mS/cm², C′D = 0 pF/cm², τ = 8,62 µs",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 71.6],
@@ -1584,7 +1588,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too."
+      "corrected": "the names in the legend have the prime of the axis title, no apostrophe; the text of a guide stands where no curve runs through it; The text of a guide gives way to the lines of the guides, too.; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, iv, logarithmic, material GaAs, U 0.9",
@@ -1935,7 +1939,7 @@
           "x": "Spannung U_CE in V",
           "y": "Kollektorstromdichte |j_C| in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,39 A/cm², Uea = 201 V",
+        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,46 A/cm², Uea = 201 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2001,7 +2005,8 @@
         "legend": [],
         "point": { "x": 188.7, "y": 105.1, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, output, linear, initial",
@@ -2015,7 +2020,7 @@
           "x": "Spannung U_CE in V",
           "y": "Kollektorstromdichte j_C in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,39 A/cm², Uea = 201 V",
+        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 6,46 A/cm², Uea = 201 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2169,7 +2174,8 @@
         "legend": [],
         "point": { "x": 188.7, "y": 103.4, "foot": 111.4 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, transfer, logarithmic, initial",
@@ -2184,7 +2190,7 @@
           "x": "Spannung U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0121 A/cm²",
+        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,46 A/cm², jB = 0,0117 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2267,7 +2273,8 @@
         "legend": ["j_C", "j_B"],
         "point": { "x": 257.6, "y": 56.6, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, transfer, linear, initial",
@@ -2279,7 +2286,7 @@
       "given": {},
       "expected": {
         "titles": { "x": "Spannung U_BE in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0121 A/cm²",
+        "description": "Übertragungskennlinie. UBE = 650 mV, jC = 6,46 A/cm², jB = 0,0117 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2357,7 +2364,8 @@
         "legend": ["j_C", "j_B"],
         "point": { "x": 257.6, "y": 144.9, "foot": 145 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, betaIc, initial",
@@ -2371,7 +2379,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 530",
+        "description": "B über IC. B = 554",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 54.1],
@@ -2380,7 +2388,7 @@
           ["10⁰", 197.1],
           ["10²", 244.8]
         ],
-        "y": [["0", 152], ["200", 112.095], ["400", 72.18998], ["600", 32.28497]],
+        "y": [["0", 152], ["200", 114.09207], ["400", 76.184138], ["600", 38.276207]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
@@ -2397,7 +2405,8 @@
         "legend": [],
         "point": { "x": 216.4, "y": 46.16038, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, betaF, initial",
@@ -2410,7 +2419,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 597, fβ = 294 kHz, fT = 175 MHz",
+        "description": "β über f. β₀ = 626, fβ = 283 kHz, fT = 177 MHz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 44],
@@ -2433,12 +2442,12 @@
         ],
         "guides": [
           {
-            "text": "f_β = 294 kHz",
+            "text": "f_β = 283 kHz",
             "line": [139.558, 22, 139.558, 152],
             "at": [135.558, 126]
           },
           {
-            "text": "f_T = 175 MHz",
+            "text": "f_T = 177 MHz",
             "line": [216.0415, 22, 216.0415, 152],
             "at": [220.0415, 78]
           }
@@ -2448,7 +2457,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, output, logarithmic, type pnp, UCE 1",
@@ -2462,7 +2471,7 @@
           "x": "Spannung −U_CE in V",
           "y": "Kollektorstromdichte |j_C| in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = −1,00 V, jC = −3,03 A/cm², Uea = 96,4 V",
+        "description": "Ausgangskennlinien. UCE = −1,00 V, jC = −3,00 A/cm², Uea = 96,4 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2528,7 +2537,7 @@
         "point": { "x": 106, "y": 103.9, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins"
+      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, output, linear, type pnp, UCE 1",
@@ -2542,7 +2551,7 @@
           "x": "Spannung −U_CE in V",
           "y": "Kollektorstromdichte −j_C in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = −1,00 V, jC = −3,03 A/cm², Uea = 96,4 V",
+        "description": "Ausgangskennlinien. UCE = −1,00 V, jC = −3,00 A/cm², Uea = 96,4 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2696,7 +2705,8 @@
         "legend": [],
         "point": { "x": 106, "y": 103.6, "foot": 111.4 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, transfer, logarithmic, type pnp, UCE 1",
@@ -2710,7 +2720,7 @@
           "x": "Spannung −U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,03 A/cm², jB = −0,0141 A/cm²",
+        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,00 A/cm², jB = −0,0147 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2758,7 +2768,7 @@
         "point": { "x": 257.6, "y": 60.1, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218"
+      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, transfer, linear, type pnp, UCE 1",
@@ -2773,7 +2783,7 @@
           "x": "Spannung −U_BE in V",
           "y": "Stromdichte −j in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,03 A/cm², jB = −0,0141 A/cm²",
+        "description": "Übertragungskennlinie. UBE = −650 mV, jC = −3,00 A/cm², jB = −0,0147 A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -2813,7 +2823,8 @@
         "legend": ["j_C", "j_B"],
         "point": { "x": 257.6, "y": 145, "foot": 145 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, betaIc, type pnp, UCE 1",
@@ -2827,7 +2838,7 @@
           "x": "Kollektorstromdichte −j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 214",
+        "description": "B über IC. B = 204",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 60.9],
@@ -2838,8 +2849,8 @@
         ],
         "y": [
           ["0", 152],
-          ["100", 101.1498],
-          ["200", 50.29965]
+          ["100", 98.23832],
+          ["200", 44.476641]
         ],
         "zero": { "x": null, "y": null },
         "curves": [
@@ -2857,7 +2868,8 @@
         "legend": [],
         "point": { "x": 212, "y": 42.97093, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, betaF, type pnp, UCE 1",
@@ -2870,7 +2882,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 237, fβ = 349 kHz, fT = 82,5 MHz",
+        "description": "β über f. β₀ = 224, fβ = 364 kHz, fT = 81,6 MHz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 44],
@@ -2898,13 +2910,13 @@
         ],
         "guides": [
           {
-            "text": "f_β = 349 kHz",
+            "text": "f_β = 364 kHz",
             "line": [141.6109, 22, 141.6109, 152],
             "at": [137.6109, 126],
             "end": true
           },
           {
-            "text": "f_T = 82,5 MHz",
+            "text": "f_T = 81,6 MHz",
             "line": [207.0285, 22, 207.0285, 152],
             "at": [211.0285, 62]
           }
@@ -2914,7 +2926,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, output, logarithmic, UBE 0.3, WB 0.001",
@@ -2928,7 +2940,7 @@
           "x": "Spannung U_CE in V",
           "y": "Kollektorstromdichte |j_C| in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 9,48·10⁻⁷ A/cm², Uea = 2 300 V",
+        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 9,56·10⁻⁷ A/cm², Uea = 2 300 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -2997,7 +3009,7 @@
         "point": { "x": 188.7, "y": 128.6, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins"
+      "corrected": "the current passes 0 between two places of the curve; how near one of them lies no longer decides where the axis begins; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, output, linear, UBE 0.3, WB 0.001",
@@ -3011,7 +3023,7 @@
           "x": "Spannung U_CE in V",
           "y": "Kollektorstromdichte j_C in A/cm²"
         },
-        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 9,48·10⁻⁷ A/cm², Uea = 2 300 V",
+        "description": "Ausgangskennlinien. UCE = 5,00 V, jC = 9,56·10⁻⁷ A/cm², Uea = 2 300 V",
         "area": [44, 22, 292, 152],
         "x": [
           ["0", 85.3],
@@ -3165,7 +3177,8 @@
         "legend": [],
         "point": { "x": 188.7, "y": 101.7, "foot": 111.4 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, transfer, logarithmic, UBE 0.3, WB 0.001",
@@ -3180,7 +3193,7 @@
           "x": "Spannung U_BE in V",
           "y": "Stromdichte |j| in A/cm²"
         },
-        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,48·10⁻⁷ A/cm², jB = 4,2·10⁻⁶ A/cm²",
+        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,56·10⁻⁷ A/cm², jB = 4,2·10⁻⁶ A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -3226,7 +3239,8 @@
         "legend": ["j_C", "j_B"],
         "point": { "x": 209.3, "y": 130.6, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, transfer, linear, UBE 0.3, WB 0.001",
@@ -3238,7 +3252,7 @@
       "given": { "UBE": 0.3, "WB": 0.001 },
       "expected": {
         "titles": { "x": "Spannung U_BE in V", "y": "Stromdichte j in A/cm²" },
-        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,48·10⁻⁷ A/cm², jB = 4,2·10⁻⁶ A/cm²",
+        "description": "Übertragungskennlinie. UBE = 300 mV, jC = 9,56·10⁻⁷ A/cm², jB = 4,2·10⁻⁶ A/cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−5", 44],
@@ -3280,11 +3294,12 @@
         "legend": ["j_C", "j_B"],
         "point": { "x": 209.3, "y": 145, "foot": 145 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar, betaIc, UBE 0.3, WB 0.001",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -3294,7 +3309,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 0,173",
+        "description": "B über IC. B = 0,175",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 60.7],
@@ -3303,7 +3318,7 @@
           ["10⁰", 207.4],
           ["10²", 256.3]
         ],
-        "y": [["0", 152], ["10", 95.4443], ["20", 38.88861]],
+        "y": [["0", 152], ["10", 95.4443], ["20", 41.837087]],
         "zero": { "x": null, "y": null },
         "curves": [
           {
@@ -3324,7 +3339,7 @@
     },
     {
       "name": "bipolar, betaF, UBE 0.3, WB 0.001",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "sim": "bipolar",
       "chart": "betaF",
       "size": [300, 190],
@@ -3334,7 +3349,7 @@
           "x": "Frequenz f in Hz",
           "y": "Kleinsignal-Stromverstärkung |β|"
         },
-        "description": "β über f. β₀ = 0,356, fβ = 114 Hz",
+        "description": "β über f. β₀ = 0,360, fβ = 114 Hz",
         "area": [44, 22, 292, 152],
         "x": [
           ["10²", 44],
@@ -3467,7 +3482,7 @@
               75.9,
               75.8,
               75.8,
-              75.8
+              75.791668
             ]
           },
           {
@@ -3559,7 +3574,8 @@
         "legend": ["U_DSsat"],
         "point": { "x": 126.7, "y": 76.2, "foot": 152 }
       },
-      "tolerance": 1.5
+      "tolerance": 1.5,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet, output, linear, initial",

@@ -97,48 +97,54 @@
       "given": { "ND": 1e15, "T": 70.598 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_D 1e15, above",
       "given": { "ND": 1e15, "T": 72.024 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_D 1e16, below",
       "given": { "ND": 1e16, "T": 89.888 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_D 1e16, above",
       "given": { "ND": 1e16, "T": 91.704 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_D 1e17, below",
       "given": { "ND": 1e17, "T": 114.06 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_D 1e17, above",
       "given": { "ND": 1e17, "T": 116.36 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_D 1e18, below",
@@ -161,16 +167,18 @@
       "given": { "ND": 0, "NA": 1e16, "T": 122.77 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering"]
-      }
+        "hints": ["minorities", "ptc"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out, N_A 1e16, above",
       "given": { "ND": 0, "NA": 1e16, "T": 125.25 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering"]
-      }
+        "hints": ["minorities", "ptc"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "freeze-out with both dopings, below",
@@ -185,8 +193,9 @@
       "given": { "ND": 1e17, "NA": 8e16, "T": 119.78 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "strong injection, below",
@@ -436,16 +445,18 @@
     },
     {
       "name": "conductivity falls with T, below",
-      "given": { "T": 181.65 },
+      "given": { "T": 97.3 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "conductivity falls with T, above",
-      "given": { "T": 185.32 },
-      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+      "given": { "T": 99.3 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc", "fermiEdge"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "conductivity rises with T again, below",
@@ -459,55 +470,63 @@
     },
     {
       "name": "conductivity falls with T, N_A, below",
-      "given": { "ND": 0, "NA": 1e16, "T": 147.13 },
-      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] }
+      "given": { "ND": 0, "NA": 1e16, "T": 105.5 },
+      "expected": { "case": "freezeout", "hints": ["minorities", "ntc", "fermiEdge"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "conductivity falls with T, N_A, above",
-      "given": { "ND": 0, "NA": 1e16, "T": 150.1 },
-      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+      "given": { "ND": 0, "NA": 1e16, "T": 107.6 },
+      "expected": { "case": "freezeout", "hints": ["minorities", "ptc", "fermiEdge"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "impurity scattering, n, below",
-      "given": { "ND": 1e18, "T": 357.55 },
+      "given": { "ND": 1e18, "T": 225.4 },
       "expected": {
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
-      }
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "impurity scattering, n, above",
-      "given": { "ND": 1e18, "T": 364.77 },
-      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] }
+      "given": { "ND": 1e18, "T": 229.9 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "impurity scattering, p, below",
-      "given": { "ND": 0, "NA": 1e18, "T": 284.38 },
+      "given": { "ND": 0, "NA": 1e18, "T": 179.6 },
       "expected": {
-        "case": "exhaustion",
+        "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering"]
-      }
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "impurity scattering, p, above",
-      "given": { "ND": 0, "NA": 1e18, "T": 290.12 },
-      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] }
+      "given": { "ND": 0, "NA": 1e18, "T": 183.2 },
+      "expected": { "case": "freezeout", "hints": ["minorities", "ntc"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Fermi edge, below",
       "given": { "T": 119.88 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ptc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Fermi edge, above",
       "given": { "T": 120.12 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering"]
-      }
+        "hints": ["minorities", "ptc"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "0 V is no voltage",
@@ -566,15 +585,17 @@
     {
       "name": "minorities, not in a compensated Ge crystal",
       "given": { "material": "Ge", "ND": 1e18, "NA": 1e18 },
-      "expected": { "case": "compensation", "hints": ["ntc", "scattering"] }
+      "expected": { "case": "compensation", "hints": ["ntc"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "full compensation stays compensation in the cold",
       "given": { "NA": 1e16, "T": 50 },
       "expected": {
         "case": "compensation",
-        "hints": ["ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "undoped is intrinsic, also in the cold",
@@ -596,29 +617,33 @@
     },
     {
       "name": "scattering follows the carrier of the current: Si n",
-      "given": { "ND": 1e18 },
+      "given": { "T": 220, "ND": 1e18 },
       "expected": {
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
-      }
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "scattering follows the carrier of the current: Si p",
       "given": { "ND": 0, "NA": 1e18 },
-      "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] }
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "scattering follows the carrier of the current: GaN n",
       "given": { "material": "GaN", "ND": 1e18, "T": 350 },
-      "expected": { "case": "freezeout", "hints": ["minorities", "ntc"] }
+      "expected": { "case": "freezeout", "hints": ["minorities", "ptc"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "scattering follows the carrier of the current: GaN p",
-      "given": { "material": "GaN", "ND": 0, "NA": 1e18, "T": 350 },
+      "given": { "material": "GaN", "ND": 0, "NA": 1e18, "T": 200 },
       "expected": {
-        "case": "exhaustion",
+        "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering"]
-      }
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light in an intrinsic crystal that changes little keeps the case",
@@ -726,16 +751,18 @@
       "given": { "T": 80 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "thFreeze = 0.5",
       "given": { "T": 80, "constants": { "thFreeze": 0.5 } },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
-      }
+        "hints": ["minorities", "ntc", "fermiEdge"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "thSat default",

@@ -68,6 +68,49 @@ describe("material and transport", () => {
     );
   });
 
+  it("the mobility over the doping is that of p. 65 and 74 of the notes", () => {
+    const N = [1e15, 1e16, 1e17, 1e18, 1e19, 1e20];
+    const { electrons, holes } = materialAt("Si", 300, DEFAULTS);
+    const at = (carrier: typeof electrons) =>
+      N.map((n) => mobility(carrier, n));
+    expectClose(at(electrons), [1400, 1110, 720, 335, 130, 78], 0.08);
+    expectClose(at(holes), [480, 450, 355, 205, 97, 50], 0.08);
+  });
+
+  it("the mobility of silicon over the temperature is that of p. 66 of the notes", () => {
+    const kelvins = [100, 150, 200, 300, 400, 490];
+    const at = (N: number) =>
+      kelvins.map((T) => mobility(materialAt("Si", T, DEFAULTS).electrons, N));
+    for (const [N, onPage] of [
+      [1e13, [16700, 7420, 3920, 1470, 680, 410]],
+      [1e16, [4870, 3620, 2510, 1240, 670, 410]],
+      [1e17, [1690, 1380, 1150, 810, 560, 410]],
+      [1e18, [232, 354, 380, 311, 244, 204]],
+    ] as const)
+      expectClose(at(N), onPage, 0.2);
+  });
+
+  it("only with much doping is the mobility highest at a temperature between, near 200 K (p. 66)", () => {
+    const kelvins = Array.from({ length: 41 }, (_, i) => 100 + 10 * i);
+    const highestAt = (N: number) => {
+      const all = kelvins.map((T) =>
+        mobility(materialAt("Si", T, DEFAULTS).electrons, N),
+      );
+      return kelvins[all.indexOf(Math.max(...all))];
+    };
+    expect([1e13, 1e16, 1e17].map(highestAt)).toEqual([100, 100, 100]);
+    expect(highestAt(1e18)).toBeGreaterThan(170);
+    expect(highestAt(1e18)).toBeLessThan(250);
+  });
+
+  it("electrons are more mobile than holes in silicon, however much it is doped (p. 63)", () => {
+    const { electrons, holes } = materialAt("Si", 300, DEFAULTS);
+    for (const N of [1e14, 1e16, 1e18, 1e19, 5e19, 1e20])
+      expect(mobility(electrons, N), `${N}`).toBeGreaterThan(
+        mobility(holes, N),
+      );
+  });
+
   it("an insulator has no carriers, and none that move", () => {
     const m = materialAt("SiO2", 300, DEFAULTS);
     expect(m.ni).toBe(0);

@@ -695,13 +695,14 @@
         "lens": null,
         "constants": {},
         "ownConstants": true,
-        "limited": { "U": 0.0049851 }
+        "limited": { "U": 0.0047146552 }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "more current than the limit: transistor, both voltages go back",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "hash": "#sim=bipolar&UBE=0.9&UCE=5" },
       "expected": {
         "sim": "bipolar",
@@ -709,7 +710,7 @@
         "lens": null,
         "constants": {},
         "ownConstants": true,
-        "limited": { "UBE": 0.8769596, "UCE": 4.747273 }
+        "limited": { "UBE": 0.8769596, "UCE": 4.7421816 }
       },
       "tolerance": 0.001
     },

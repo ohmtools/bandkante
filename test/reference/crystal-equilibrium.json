@@ -41,19 +41,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
+        "L": 0.010594137,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.822966,
+        "sigma": 1.8433284,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, undoped, 50 K",
@@ -141,19 +142,20 @@
         "ni": 9.273305e-39,
         "WF": 1.06372,
         "ionized": 0.9099825,
-        "mun": 20821.41,
-        "mup": 19749.61,
+        "mun": 84520.972,
+        "mup": 32755.609,
         "tau": 0.0000099998,
-        "L": 0.02916952,
+        "L": 0.03756582,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.03035442,
+        "sigma": 0.12321861,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e13, 300 K",
@@ -166,19 +168,20 @@
         "ni": 1.499989e10,
         "WF": 0.7152833,
         "ionized": 0.9999983,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01113494,
+        "L": 0.011132953,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.002234726,
+        "sigma": 0.0022361822,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e13, 800 K",
@@ -191,19 +194,20 @@
         "ni": 4.957291e16,
         "WF": 0.5258712,
         "ionized": 0.9993319,
-        "mun": 132.9745,
+        "mun": 132.94726,
         "mup": 45.59417,
         "tau": 0.0000099998,
         "L": 0.006841488,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.418241,
+        "sigma": 1.4179925,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e16, 50 K",
@@ -216,19 +220,20 @@
         "ni": 9.273305e-39,
         "WF": 1.086419,
         "ionized": 0.1766842,
-        "mun": 414.4879,
-        "mup": 435.5622,
+        "mun": 5963.1557,
+        "mup": 4813.9655,
         "tau": 0.000009803922,
-        "L": 0.00428923,
+        "L": 0.014259549,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.1173244,
+        "sigma": 1.6879235,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e16, 300 K",
@@ -241,19 +246,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
+        "L": 0.010594137,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.822966,
+        "sigma": 1.8433284,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e16, 800 K",
@@ -266,19 +272,20 @@
         "ni": 4.957291e16,
         "WF": 0.5328012,
         "ionized": 0.9994047,
-        "mun": 132.3244,
-        "mup": 45.52136,
+        "mun": 130.32367,
+        "mup": 45.235155,
         "tau": 0.000009803922,
-        "L": 0.006606288,
+        "L": 0.0065790135,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.489078,
+        "sigma": 1.4694502,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e19, 50 K",
@@ -291,19 +298,20 @@
         "ni": 9.273305e-39,
         "WF": 1.123648,
         "ionized": 1,
-        "mun": 9.352132,
-        "mup": 8.492752,
+        "mun": 14.429466,
+        "mup": 11.526706,
         "tau": 4.761905e-7,
-        "L": 0.0001319985,
+        "L": 0.00015377911,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 14.98268,
+        "sigma": 23.11687,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e19, 300 K",
@@ -316,19 +324,20 @@
         "ni": 1.499989e10,
         "WF": 1.072414,
         "ionized": 1,
-        "mun": 125.1702,
-        "mup": 99.07749,
+        "mun": 132.384,
+        "mup": 93.952975,
         "tau": 4.761905e-7,
-        "L": 0.001104353,
+        "L": 0.0010754139,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 200.5302,
+        "sigma": 212.08711,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e19, 800 K",
@@ -341,19 +350,20 @@
         "ni": 4.957291e16,
         "WF": 0.8916876,
         "ionized": 1,
-        "mun": 108.8112,
-        "mup": 42.06693,
+        "mun": 92.195213,
+        "mup": 38.319714,
         "tau": 4.761905e-7,
-        "L": 0.00117511,
+        "L": 0.0011215509,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 174.3281,
+        "sigma": 147.7074,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e13, 50 K",
@@ -366,19 +376,20 @@
         "ni": 9.273305e-39,
         "WF": 0.05333309,
         "ionized": 0.6698276,
-        "mun": 20821.41,
-        "mup": 19749.61,
+        "mun": 84520.972,
+        "mup": 32755.609,
         "tau": 0.0000099998,
-        "L": 0.02995057,
+        "L": 0.060343748,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.02119339,
+        "sigma": 0.035150173,
         "j": 0,
         "case": "freezeout",
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e13, 300 K",
@@ -391,19 +402,20 @@
         "ni": 1.499989e10,
         "WF": 0.3791151,
         "ionized": 0.9999906,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01898878,
+        "L": 0.018994971,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.0007684269,
+        "sigma": 0.00076815229,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e13, 800 K",
@@ -416,19 +428,20 @@
         "ni": 4.957291e16,
         "WF": 0.5258574,
         "ionized": 0.9963614,
-        "mun": 132.9745,
+        "mun": 132.94726,
         "mup": 45.59417,
         "tau": 0.0000099998,
         "L": 0.006841825,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.418101,
+        "sigma": 1.4178528,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e16, 50 K",
@@ -441,19 +454,20 @@
         "ni": 9.273305e-39,
         "WF": 0.03311546,
         "ionized": 0.07310895,
-        "mun": 414.4879,
-        "mup": 435.5622,
+        "mun": 5963.1557,
+        "mup": 4813.9655,
         "tau": 0.000009803922,
-        "L": 0.004184179,
+        "L": 0.015870564,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.05101518,
+        "sigma": 0.56383534,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e16, 300 K",
@@ -466,19 +480,20 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01699167,
+        "L": 0.017086304,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.7113137,
+        "sigma": 0.70488758,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e16, 800 K",
@@ -491,19 +506,20 @@
         "ni": 4.957291e16,
         "WF": 0.5189457,
         "ionized": 0.9967637,
-        "mun": 132.3244,
-        "mup": 45.52136,
+        "mun": 130.32367,
+        "mup": 45.235155,
         "tau": 0.000009803922,
-        "L": 0.006937524,
+        "L": 0.0069065186,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.350243,
+        "sigma": 1.3333572,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e19, 50 K",
@@ -516,19 +532,20 @@
         "ni": 9.273305e-39,
         "WF": -0.007915162,
         "ionized": 1,
-        "mun": 9.352132,
-        "mup": 8.492752,
+        "mun": 14.429466,
+        "mup": 11.526706,
         "tau": 4.761905e-7,
-        "L": 0.000138516,
+        "L": 0.00017205602,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 13.6059,
+        "sigma": 18.466475,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e19, 300 K",
@@ -541,19 +558,20 @@
         "ni": 1.499989e10,
         "WF": 0.02198442,
         "ionized": 1,
-        "mun": 125.1702,
-        "mup": 99.07749,
+        "mun": 132.384,
+        "mup": 93.952975,
         "tau": 4.761905e-7,
-        "L": 0.001241283,
+        "L": 0.0012765508,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 158.7281,
+        "sigma": 150.5183,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_A 1e19, 800 K",
@@ -566,19 +584,20 @@
         "ni": 4.957291e16,
         "WF": 0.160041,
         "ionized": 1,
-        "mun": 108.8112,
-        "mup": 42.06693,
+        "mun": 92.195213,
+        "mup": 38.319714,
         "tau": 4.761905e-7,
-        "L": 0.001889875,
+        "L": 0.0017396081,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 67.39969,
+        "sigma": 61.39562,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, both, 50 K",
@@ -591,19 +610,20 @@
         "ni": 9.273305e-39,
         "WF": 1.090506,
         "ionized": 0.3456161,
-        "mun": 91.42804,
-        "mup": 82.36022,
+        "mun": 1007.8929,
+        "mup": 849.45627,
         "tau": 0.000007936508,
-        "L": 0.001678139,
+        "L": 0.0053893901,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.06681534,
+        "sigma": 0.73656512,
         "j": 0,
         "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, both, 300 K",
@@ -616,19 +636,20 @@
         "ni": 1.499989e10,
         "WF": 0.9439629,
         "ionized": 0.994945,
-        "mun": 685.9495,
-        "mup": 343.9317,
+        "mun": 692.7045,
+        "mup": 340.57032,
         "tau": 0.000007936508,
-        "L": 0.00840003,
+        "L": 0.0083588808,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 7.636974,
+        "sigma": 7.7121808,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, both, 800 K",
@@ -641,19 +662,20 @@
         "ni": 4.957291e16,
         "WF": 0.5711746,
         "ionized": 0.9992379,
-        "mun": 130.0325,
-        "mup": 45.20479,
+        "mun": 121.43687,
+        "mup": 43.920243,
         "tau": 0.000007936508,
-        "L": 0.00535669,
+        "L": 0.0052709587,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.178747,
+        "sigma": 2.0417356,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, undoped, 50 K",
@@ -741,19 +763,20 @@
         "ni": 1.229494e-16,
         "WF": 0.6206121,
         "ionized": 0.9996771,
-        "mun": 58231.18,
-        "mup": 28389.65,
+        "mun": 226748.78,
+        "mup": 110488.61,
         "tau": 0.0000099998,
-        "L": 0.03497277,
+        "L": 0.068993599,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.09325971,
+        "sigma": 0.36314783,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_D 1e13, 300 K",
@@ -791,19 +814,20 @@
         "ni": 3.585097e17,
         "WF": 0.3160427,
         "ionized": 0.9864002,
-        "mun": 370.4292,
-        "mup": 180.4655,
+        "mun": 370.33074,
+        "mup": 180.4176,
         "tau": 0.0000099998,
-        "L": 0.0129342,
+        "L": 0.012932477,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 31.64101,
+        "sigma": 31.632604,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_D 1e16, 50 K",
@@ -816,19 +840,20 @@
         "ni": 1.229494e-16,
         "WF": 0.6496978,
         "ionized": 0.8546857,
-        "mun": 1161.606,
-        "mup": 566.5392,
+        "mun": 15769.924,
+        "mup": 7690.8786,
         "tau": 0.000009803922,
-        "L": 0.004891807,
+        "L": 0.01802363,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.590539,
+        "sigma": 21.593089,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_D 1e16, 300 K",
@@ -866,19 +891,20 @@
         "ni": 3.585097e17,
         "WF": 0.3169918,
         "ionized": 0.9882029,
-        "mun": 368.6291,
-        "mup": 179.5895,
+        "mun": 362.63338,
+        "mup": 176.6717,
         "tau": 0.000009803922,
-        "L": 0.01274554,
+        "L": 0.012641541,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 31.63979,
+        "sigma": 31.125352,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_D 1e19, 50 K",
@@ -891,19 +917,20 @@
         "ni": 1.229494e-16,
         "WF": 0.6801352,
         "ionized": 1,
-        "mun": 27.48765,
-        "mup": 13.52098,
+        "mun": 39.873184,
+        "mup": 19.613325,
         "tau": 4.761905e-7,
-        "L": 0.0001665516,
+        "L": 0.00020059511,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 44.03686,
+        "sigma": 63.879233,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_D 1e19, 300 K",
@@ -941,19 +968,20 @@
         "ni": 3.585097e17,
         "WF": 0.5455666,
         "ionized": 1,
-        "mun": 306.0219,
-        "mup": 149.3365,
+        "mun": 256.19251,
+        "mup": 125.18175,
         "tau": 4.761905e-7,
-        "L": 0.002214778,
+        "L": 0.0020277642,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 491.2019,
+        "sigma": 411.22006,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_A 1e13, 50 K",
@@ -966,19 +994,20 @@
         "ni": 1.229494e-16,
         "WF": 0.04701981,
         "ionized": 0.9992922,
-        "mun": 58231.18,
-        "mup": 28389.65,
+        "mun": 226748.78,
+        "mup": 110488.61,
         "tau": 0.0000099998,
-        "L": 0.05008732,
+        "L": 0.098837674,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.04544974,
+        "sigma": 0.17688411,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_A 1e13, 300 K",
@@ -1016,19 +1045,20 @@
         "ni": 3.585097e17,
         "WF": 0.3160408,
         "ionized": 0.9556137,
-        "mun": 370.4292,
-        "mup": 180.4655,
+        "mun": 370.33074,
+        "mup": 180.4176,
         "tau": 0.0000099998,
-        "L": 0.01293426,
+        "L": 0.012932538,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 31.64072,
+        "sigma": 31.632309,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_A 1e16, 50 K",
@@ -1041,19 +1071,20 @@
         "ni": 1.229494e-16,
         "WF": 0.01852989,
         "ionized": 0.7440037,
-        "mun": 1161.606,
-        "mup": 566.5392,
+        "mun": 15769.924,
+        "mup": 7690.8786,
         "tau": 0.000009803922,
-        "L": 0.007004607,
+        "L": 0.025808876,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.67528,
+        "sigma": 9.1670552,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_A 1e16, 300 K",
@@ -1091,19 +1122,20 @@
         "ni": 3.585097e17,
         "WF": 0.3151177,
         "ionized": 0.961216,
-        "mun": 368.6291,
-        "mup": 179.5895,
+        "mun": 362.63338,
+        "mup": 176.6717,
         "tau": 0.000009803922,
-        "L": 0.01280542,
+        "L": 0.012700927,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 31.34443,
+        "sigma": 30.834806,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_A 1e19, 50 K",
@@ -1116,19 +1148,20 @@
         "ni": 1.229494e-16,
         "WF": -0.012505,
         "ionized": 1,
-        "mun": 27.48765,
-        "mup": 13.52098,
+        "mun": 39.873184,
+        "mup": 19.613325,
         "tau": 4.761905e-7,
-        "L": 0.0002374726,
+        "L": 0.00028601262,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 21.66142,
+        "sigma": 31.421723,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, N_A 1e19, 300 K",
@@ -1166,19 +1199,20 @@
         "ni": 3.585097e17,
         "WF": 0.08651697,
         "ionized": 1,
-        "mun": 306.0219,
-        "mup": 149.3365,
+        "mun": 256.19251,
+        "mup": 125.18175,
         "tau": 4.761905e-7,
-        "L": 0.003167302,
+        "L": 0.0028979919,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 240.1825,
+        "sigma": 201.33296,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, both, 50 K",
@@ -1191,19 +1225,20 @@
         "ni": 1.229494e-16,
         "WF": 0.6563999,
         "ionized": 0.7049426,
-        "mun": 257.2508,
-        "mup": 125.5582,
+        "mun": 2781.9602,
+        "mup": 1357.7893,
         "tau": 0.000007936508,
-        "L": 0.002072009,
+        "L": 0.006813736,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.668895,
+        "sigma": 18.047755,
         "j": 0,
         "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, both, 300 K",
@@ -1241,19 +1276,20 @@
         "ni": 3.585097e17,
         "WF": 0.3227559,
         "ionized": 0.9898414,
-        "mun": 362.3134,
-        "mup": 176.5188,
+        "mun": 338.01415,
+        "mup": 164.70011,
         "tau": 0.000007936508,
-        "L": 0.01120996,
+        "L": 0.010827997,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 32.136,
+        "sigma": 29.981769,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, undoped, 50 K",
@@ -1341,19 +1377,20 @@
         "ni": 1.061654e-55,
         "WF": 1.39567,
         "ionized": 0.997311,
-        "mun": 15263.97,
-        "mup": 4945.31,
+        "mun": 164511.57,
+        "mup": 21263.536,
         "tau": 0.0000099998,
-        "L": 0.01459644,
+        "L": 0.030266889,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.02438805,
+        "sigma": 0.2628487,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_D 1e13, 300 K",
@@ -1391,19 +1428,20 @@
         "ni": 2.523478e14,
         "WF": 0.8181193,
         "ionized": 0.9997,
-        "mun": 740.3705,
-        "mup": 36.09257,
+        "mun": 738.54268,
+        "mup": 36.081208,
         "tau": 0.0000099998,
-        "L": 0.006827035,
+        "L": 0.0068256299,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.0319607,
+        "sigma": 0.031884872,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_D 1e16, 50 K",
@@ -1416,19 +1454,20 @@
         "ni": 1.061654e-55,
         "WF": 1.422469,
         "ionized": 0.5015263,
-        "mun": 1502.289,
-        "mup": 179.8754,
+        "mun": 20769.443,
+        "mup": 2370.7103,
         "tau": 0.000009803922,
-        "L": 0.002756387,
+        "L": 0.010006761,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.207052,
+        "sigma": 16.687734,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_D 1e16, 300 K",
@@ -1466,19 +1505,20 @@
         "ni": 2.523478e14,
         "WF": 1.069757,
         "ionized": 0.9901258,
-        "mun": 735.2659,
-        "mup": 35.98386,
+        "mun": 716.95761,
+        "mup": 35.613561,
         "tau": 0.000009803922,
-        "L": 0.004932898,
+        "L": 0.0049074492,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.167103,
+        "sigma": 1.1380425,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_D 1e19, 50 K",
@@ -1491,19 +1531,20 @@
         "ni": 1.061654e-55,
         "WF": 1.455203,
         "ionized": 1,
-        "mun": 152.5764,
-        "mup": 9.141742,
+        "mun": 221.30811,
+        "mup": 13.259499,
         "tau": 4.761905e-7,
-        "L": 0.0001369491,
+        "L": 0.00016493328,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 244.4365,
+        "sigma": 354.54887,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_D 1e19, 300 K",
@@ -1541,19 +1582,20 @@
         "ni": 2.523478e14,
         "WF": 1.54657,
         "ionized": 1,
-        "mun": 688.6772,
-        "mup": 33.99908,
+        "mun": 638.34836,
+        "mup": 31.925232,
         "tau": 4.761905e-7,
-        "L": 0.001056424,
+        "L": 0.0010236978,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1103.302,
+        "sigma": 1022.6724,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_A 1e13, 50 K",
@@ -1566,19 +1608,20 @@
         "ni": 1.061654e-55,
         "WF": 0.04721344,
         "ionized": 0.9599928,
-        "mun": 15263.97,
-        "mup": 4945.31,
+        "mun": 164511.57,
+        "mup": 21263.536,
         "tau": 0.0000099998,
-        "L": 0.02564389,
+        "L": 0.084187626,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.00760572,
+        "sigma": 0.032702597,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_A 1e13, 300 K",
@@ -1616,19 +1659,20 @@
         "ni": 2.523478e14,
         "WF": 0.8153883,
         "ionized": 0.9999571,
-        "mun": 740.3705,
-        "mup": 36.09257,
+        "mun": 738.54268,
+        "mup": 36.081208,
         "tau": 0.0000099998,
-        "L": 0.006950806,
+        "L": 0.0069493497,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.0308326,
+        "sigma": 0.030759683,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_A 1e16, 50 K",
@@ -1641,19 +1685,20 @@
         "ni": 1.061654e-55,
         "WF": 0.02387602,
         "ionized": 0.2161533,
-        "mun": 1502.289,
-        "mup": 179.8754,
+        "mun": 20769.443,
+        "mup": 2370.7103,
         "tau": 0.000009803922,
-        "L": 0.007965829,
+        "L": 0.02961875,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.06228914,
+        "sigma": 0.8209545,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_A 1e16, 300 K",
@@ -1691,19 +1736,20 @@
         "ni": 2.523478e14,
         "WF": 0.5631632,
         "ionized": 0.9986193,
-        "mun": 735.2659,
-        "mup": 35.98386,
+        "mun": 716.95761,
+        "mup": 35.613561,
         "tau": 0.000009803922,
-        "L": 0.02215458,
+        "L": 0.021879093,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.05835611,
+        "sigma": 0.057744617,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_A 1e19, 50 K",
@@ -1716,19 +1762,20 @@
         "ni": 1.061654e-55,
         "WF": -0.01248422,
         "ionized": 1,
-        "mun": 152.5764,
-        "mup": 9.141742,
+        "mun": 221.30811,
+        "mup": 13.259499,
         "tau": 4.761905e-7,
-        "L": 0.0005594849,
+        "L": 0.00067381922,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 14.64562,
+        "sigma": 21.242514,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, N_A 1e19, 300 K",
@@ -1766,19 +1813,20 @@
         "ni": 2.523478e14,
         "WF": 0.08693787,
         "ionized": 1,
-        "mun": 688.6772,
-        "mup": 33.99908,
+        "mun": 638.34836,
+        "mup": 31.925232,
         "tau": 4.761905e-7,
-        "L": 0.004754584,
+        "L": 0.0045775553,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 54.46856,
+        "sigma": 51.146137,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, both, 50 K",
@@ -1791,19 +1839,20 @@
         "ni": 1.061654e-55,
         "WF": 1.425899,
         "ionized": 0.4111707,
-        "mun": 634.6652,
-        "mup": 51.70229,
+        "mun": 6849.3328,
+        "mup": 553.94436,
         "tau": 0.000007936508,
-        "L": 0.001329609,
+        "L": 0.0043521332,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.130352,
+        "sigma": 12.198803,
         "j": 0,
         "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, both, 300 K",
@@ -1841,19 +1890,20 @@
         "ni": 2.523478e14,
         "WF": 1.199442,
         "ionized": 0.9501411,
-        "mun": 727.6587,
-        "mup": 35.70717,
+        "mun": 687.43738,
+        "mup": 34.492418,
         "tau": 0.000007936508,
-        "L": 0.004419874,
+        "L": 0.0043440421,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 7.579159,
+        "sigma": 7.1602214,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, undoped, 50 K",
@@ -1941,19 +1991,20 @@
         "ni": 2.904162e-156,
         "WF": 3.398337,
         "ionized": 0.9880335,
-        "mun": 15803.13,
-        "mup": 3027.995,
+        "mun": 59003.402,
+        "mup": 11670.81,
         "tau": 0.0000099998,
-        "L": 0.01142162,
+        "L": 0.022423352,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.0250146,
+        "sigma": 0.093395832,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_D 1e13, 300 K",
@@ -1991,19 +2042,20 @@
         "ni": 652861800,
         "WF": 2.487544,
         "ionized": 0.9999974,
-        "mun": 94.98237,
-        "mup": 18.9964,
+        "mun": 94.958867,
+        "mup": 18.991433,
         "tau": 0.0000099998,
-        "L": 0.003618642,
+        "L": 0.0036181694,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.0001521671,
+        "sigma": 0.0001521294,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_D 1e16, 50 K",
@@ -2016,19 +2068,20 @@
         "ni": 2.904162e-156,
         "WF": 3.423423,
         "ionized": 0.3338016,
-        "mun": 324.811,
-        "mup": 60.84712,
+        "mun": 4389.3491,
+        "mup": 825.15531,
         "tau": 0.000009803922,
-        "L": 0.001603151,
+        "L": 0.0059036709,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.1736992,
+        "sigma": 2.3472928,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_D 1e16, 300 K",
@@ -2066,19 +2119,20 @@
         "ni": 652861800,
         "WF": 2.963566,
         "ionized": 0.9978034,
-        "mun": 94.5592,
-        "mup": 18.90602,
+        "mun": 93.146911,
+        "mup": 18.604869,
         "tau": 0.000009803922,
-        "L": 0.003574492,
+        "L": 0.003545909,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.1511567,
+        "sigma": 0.14889915,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_D 1e19, 50 K",
@@ -2091,19 +2145,20 @@
         "ni": 2.904162e-156,
         "WF": 3.457911,
         "ionized": 1,
-        "mun": 12.60887,
-        "mup": 1.673042,
+        "mun": 18.289617,
+        "mup": 2.4268712,
         "tau": 4.761905e-7,
-        "L": 0.00005858659,
+        "L": 7.0561547e-05,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 20.20016,
+        "sigma": 29.301064,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_D 1e19, 300 K",
@@ -2141,19 +2196,20 @@
         "ni": 652861800,
         "WF": 3.439892,
         "ionized": 1,
-        "mun": 84.98712,
-        "mup": 16.13536,
+        "mun": 76.034336,
+        "mup": 13.808756,
         "tau": 4.761905e-7,
-        "L": 0.0007277699,
+        "L": 0.00067325874,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 136.1545,
+        "sigma": 121.81157,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_A 1e13, 50 K",
@@ -2165,19 +2221,20 @@
         "ni": 2.904162e-156,
         "WF": 0.1140307,
         "ionized": 0.000001001928,
-        "mun": 15803.13,
-        "mup": 3027.995,
+        "mun": 59003.402,
+        "mup": 11670.81,
         "tau": 0.0000099998,
-        "L": 0.02609286,
+        "L": 0.050418342,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 4.860381e-9,
+        "sigma": 1.8733378e-08,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_A 1e13, 300 K",
@@ -2215,19 +2272,20 @@
         "ni": 652861800,
         "WF": 1.158962,
         "ionized": 0.9999978,
-        "mun": 94.98237,
-        "mup": 18.9964,
+        "mun": 94.958867,
+        "mup": 18.991433,
         "tau": 0.0000099998,
-        "L": 0.008091546,
+        "L": 0.0080905452,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.0000304333,
+        "sigma": 3.0425348e-05,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_A 1e16, 50 K",
@@ -2239,19 +2297,20 @@
         "ni": 2.904162e-156,
         "WF": 0.08820137,
         "ionized": 4.022768e-7,
-        "mun": 324.811,
-        "mup": 60.84712,
+        "mun": 4389.3491,
+        "mup": 825.15531,
         "tau": 0.000009803922,
-        "L": 0.003703989,
+        "L": 0.013616151,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 3.921424e-8,
+        "sigma": 5.317891e-07,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_A 1e16, 300 K",
@@ -2289,19 +2348,20 @@
         "ni": 652861800,
         "WF": 0.6828864,
         "ionized": 0.9985684,
-        "mun": 94.5592,
-        "mup": 18.90602,
+        "mun": 93.146911,
+        "mup": 18.604869,
         "tau": 0.000009803922,
-        "L": 0.007994037,
+        "L": 0.0079341154,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.03024522,
+        "sigma": 0.029763447,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_A 1e19, 50 K",
@@ -2312,19 +2372,20 @@
         "ni": 2.904162e-156,
         "WF": -0.00500448,
         "ionized": 1,
-        "mun": 12.60887,
-        "mup": 1.673042,
+        "mun": 18.289617,
+        "mup": 2.4268712,
         "tau": 4.761905e-7,
-        "L": 0.0001608358,
+        "L": 0.00019370777,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.680314,
+        "sigma": 3.8879932,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, N_A 1e19, 300 K",
@@ -2362,19 +2423,20 @@
         "ni": 652861800,
         "WF": 0.2066136,
         "ionized": 1,
-        "mun": 84.98712,
-        "mup": 16.13536,
+        "mun": 76.034336,
+        "mup": 13.808756,
         "tau": 4.761905e-7,
-        "L": 0.001670249,
+        "L": 0.0015798273,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 25.84982,
+        "sigma": 22.122455,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, both, 50 K",
@@ -2387,19 +2449,20 @@
         "ni": 2.904162e-156,
         "WF": 3.426791,
         "ionized": 0.3729518,
-        "mun": 75.87318,
-        "mup": 13.66189,
+        "mun": 819.42507,
+        "mup": 147.69609,
         "tau": 0.000007936508,
-        "L": 0.0006834778,
+        "L": 0.0022472615,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.08867541,
+        "sigma": 0.95768825,
         "j": 0,
         "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaN, both, 300 K",
@@ -2437,19 +2500,20 @@
         "ni": 652861800,
         "WF": 3.096699,
         "ionized": 0.9883508,
-        "mun": 93.16871,
-        "mup": 18.59424,
+        "mun": 87.674238,
+        "mup": 17.386438,
         "tau": 0.000007936508,
-        "L": 0.003189468,
+        "L": 0.0030841423,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.027445,
+        "sigma": 0.96685333,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, undoped, 50 K",
@@ -2537,19 +2601,20 @@
         "ni": 1.208534e-294,
         "WF": 6.037511,
         "ionized": 1.789281e-12,
-        "mun": 4740.939,
-        "mup": 229.8711,
+        "mun": 17701.02,
+        "mup": 833.99961,
         "tau": 0.0000099998,
-        "L": 0.003146968,
+        "L": 0.0059942239,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.359007e-14,
+        "sigma": 5.07406e-14,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_D 1e13, 300 K",
@@ -2587,19 +2652,20 @@
         "ni": 7.056164,
         "WF": 5.178081,
         "ionized": 0.9999605,
-        "mun": 28.49471,
-        "mup": 1.329758,
+        "mun": 28.48766,
+        "mup": 1.3294445,
         "tau": 0.0000099998,
-        "L": 0.0009574064,
+        "L": 0.00095729357,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.00004564844,
+        "sigma": 4.563714e-05,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_D 1e16, 50 K",
@@ -2612,19 +2678,20 @@
         "ni": 1.208534e-294,
         "WF": 6.070236,
         "ionized": 3.559696e-12,
-        "mun": 97.4433,
-        "mup": 4.820857,
+        "mun": 1316.8047,
+        "mup": 64.930604,
         "tau": 0.000009803922,
-        "L": 0.0004512492,
+        "L": 0.0016560712,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 5.557043e-13,
+        "sigma": 7.5095361e-12,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_D 1e16, 300 K",
@@ -2662,19 +2729,20 @@
         "ni": 7.056164,
         "WF": 5.652874,
         "ionized": 0.9801169,
-        "mun": 28.36776,
-        "mup": 1.32417,
+        "mun": 27.944073,
+        "mup": 1.3054997,
         "tau": 0.000009803922,
-        "L": 0.0009459893,
+        "L": 0.00093929644,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.04454323,
+        "sigma": 0.043877953,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_D 1e19, 50 K",
@@ -2687,19 +2755,20 @@
         "ni": 1.208534e-294,
         "WF": 6.21357,
         "ionized": 1,
-        "mun": 3.78266,
-        "mup": 0.2329584,
+        "mun": 5.4868851,
+        "mup": 0.33790628,
         "tau": 4.761905e-7,
-        "L": 0.0000218617,
+        "L": 2.6329516e-05,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 6.060048,
+        "sigma": 8.7903192,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_D 1e19, 300 K",
@@ -2737,19 +2806,20 @@
         "ni": 7.056164,
         "WF": 6.130432,
         "ionized": 1,
-        "mun": 25.49614,
-        "mup": 1.22097,
+        "mun": 22.810301,
+        "mup": 1.1185622,
         "tau": 4.761905e-7,
-        "L": 0.0002001969,
+        "L": 0.00019161733,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 40.84634,
+        "sigma": 36.54347,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_A 1e13, 50 K",
@@ -2760,19 +2830,20 @@
         "ni": 1.208534e-294,
         "WF": 0.3458788,
         "ionized": 4.448639e-29,
-        "mun": 4740.939,
-        "mup": 229.8711,
+        "mun": 17701.02,
+        "mup": 833.99961,
         "tau": 0.0000099998,
-        "L": 0.01429165,
+        "L": 0.027615263,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.638289e-32,
+        "sigma": 5.9439046e-32,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_A 1e13, 300 K",
@@ -2810,19 +2881,20 @@
         "ni": 7.056164,
         "WF": 1.320631,
         "ionized": 0.9998453,
-        "mun": 28.49471,
-        "mup": 1.329758,
+        "mun": 28.48766,
+        "mup": 1.3294445,
         "tau": 0.0000099998,
-        "L": 0.004431922,
+        "L": 0.0044313741,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.000002130022,
+        "sigma": 2.1295204e-06,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_A 1e16, 50 K",
@@ -2833,19 +2905,20 @@
         "ni": 1.208534e-294,
         "WF": 0.2912156,
         "ionized": 1.440361e-26,
-        "mun": 97.4433,
-        "mup": 4.820857,
+        "mun": 1316.8047,
+        "mup": 64.930604,
         "tau": 0.000009803922,
-        "L": 0.002028758,
+        "L": 0.007457873,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.112435e-28,
+        "sigma": 1.498303e-27,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_A 1e16, 300 K",
@@ -2883,19 +2956,20 @@
         "ni": 7.056164,
         "WF": 0.8472325,
         "ionized": 0.960384,
-        "mun": 28.36776,
-        "mup": 1.32417,
+        "mun": 27.944073,
+        "mup": 1.3054997,
         "tau": 0.000009803922,
-        "L": 0.004378515,
+        "L": 0.004345694,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.002037359,
+        "sigma": 0.0020086326,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_A 1e19, 50 K",
@@ -2906,19 +2980,20 @@
         "ni": 1.208534e-294,
         "WF": 0.005099173,
         "ionized": 1,
-        "mun": 3.78266,
-        "mup": 0.2329584,
+        "mun": 5.4868851,
+        "mup": 0.33790628,
         "tau": 4.761905e-7,
-        "L": 0.0000880934,
+        "L": 0.00010609812,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.3732134,
+        "sigma": 0.54134614,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, N_A 1e19, 300 K",
@@ -2956,19 +3031,20 @@
         "ni": 7.056164,
         "WF": 0.3682721,
         "ionized": 1,
-        "mun": 25.49614,
-        "mup": 1.22097,
+        "mun": 22.810301,
+        "mup": 1.1185622,
         "tau": 4.761905e-7,
-        "L": 0.0009148332,
+        "L": 0.00086530703,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.956068,
+        "sigma": 1.7920038,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, both, 50 K",
@@ -2981,19 +3057,20 @@
         "ni": 1.208534e-294,
         "WF": 6.006229,
         "ionized": 0.3,
-        "mun": 22.76195,
-        "mup": 1.162802,
+        "mun": 245.82752,
+        "mup": 12.546189,
         "tau": 0.000007936508,
-        "L": 0.0001993986,
+        "L": 0.00065497544,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 4.5841e-20,
+        "sigma": 4.9507957e-19,
         "j": 0,
         "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AlN, both, 300 K",
@@ -3031,19 +3108,20 @@
         "ni": 7.056164,
         "WF": 5.782906,
         "ionized": 0.9464163,
-        "mun": 27.95061,
-        "mup": 1.30653,
+        "mun": 26.302272,
+        "mup": 1.2356788,
         "tau": 0.000007936508,
-        "L": 0.0008454518,
+        "L": 0.00082220836,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.2894559,
+        "sigma": 0.27238571,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 60 K",
@@ -3056,19 +3134,20 @@
         "ni": 3.121273e-29,
         "WF": 1.07293,
         "ionized": 0.626622,
-        "mun": 2098.636,
-        "mup": 2407.421,
+        "mun": 19147.019,
+        "mup": 11757.597,
         "tau": 0.00000998004,
-        "L": 0.01114518,
+        "L": 0.024630341,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.2106791,
+        "sigma": 1.9221424,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 75 K",
@@ -3081,19 +3160,20 @@
         "ni": 1.11692e-19,
         "WF": 1.061269,
         "ionized": 0.890258,
-        "mun": 2810.119,
-        "mup": 2935.261,
+        "mun": 15914.523,
+        "mup": 8618.1055,
         "tau": 0.00000998004,
-        "L": 0.01375908,
+        "L": 0.023576105,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.4007923,
+        "sigma": 2.2698035,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 100 K",
@@ -3106,19 +3186,20 @@
         "ni": 4.403069e-10,
         "WF": 1.038822,
         "ionized": 0.9823386,
-        "mun": 3764.718,
-        "mup": 3106.82,
+        "mun": 11322.892,
+        "mup": 5252.3237,
         "tau": 0.00000998004,
-        "L": 0.01634533,
+        "L": 0.021252561,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.5924783,
+        "sigma": 1.7819576,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering", "fermiEdge"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 150 K",
@@ -3131,19 +3212,20 @@
         "ni": 2.071179,
         "WF": 0.9905757,
         "ionized": 0.9979808,
-        "mun": 3966.98,
-        "mup": 2046.129,
+        "mun": 5797.487,
+        "mup": 2293.9726,
         "tau": 0.00000998004,
-        "L": 0.01624604,
+        "L": 0.017201854,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.6342508,
+        "sigma": 0.92691679,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 200 K",
@@ -3156,19 +3238,20 @@
         "ni": 161357.2,
         "WF": 0.9400222,
         "ionized": 0.9994067,
-        "mun": 2892.164,
-        "mup": 1178.744,
+        "mun": 3256.4757,
+        "mup": 1207.0035,
         "tau": 0.00000998004,
-        "L": 0.01423837,
+        "L": 0.014408036,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.4630671,
+        "sigma": 0.52139741,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 400 K",
@@ -3181,19 +3264,20 @@
         "ni": 5.194903e12,
         "WF": 0.724228,
         "ionized": 0.9999364,
-        "mun": 688.9353,
-        "mup": 239.4075,
+        "mun": 684.06684,
+        "mup": 238.28935,
         "tau": 0.00000998004,
-        "L": 0.009074825,
+        "L": 0.0090536073,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.1103686,
+        "sigma": 0.10958863,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 500 K",
@@ -3206,19 +3290,20 @@
         "ni": 1.871506e14,
         "WF": 0.6122998,
         "ionized": 0.9999629,
-        "mun": 407.6443,
-        "mup": 140.5595,
+        "mun": 404.68233,
+        "mup": 140.05279,
         "tau": 0.00000998004,
-        "L": 0.0078562,
+        "L": 0.0078418652,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.06828008,
+        "sigma": 0.067786733,
         "j": 0,
         "case": "exhaustion",
         "hints": ["ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 600 K",
@@ -3231,19 +3316,20 @@
         "ni": 2.14682e15,
         "WF": 0.5463323,
         "ionized": 0.9999371,
-        "mun": 264.2276,
-        "mup": 90.84591,
+        "mun": 262.66292,
+        "mup": 90.603625,
         "tau": 0.00000998004,
-        "L": 0.007925007,
+        "L": 0.0079121258,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.1392772,
+        "sigma": 0.13853316,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, N_D 1e15, 700 K",
@@ -3256,19 +3342,20 @@
         "ni": 1.271274e16,
         "WF": 0.5325024,
         "ionized": 0.9997822,
-        "mun": 182.8366,
-        "mup": 62.78308,
+        "mun": 181.98625,
+        "mup": 62.657743,
         "tau": 0.00000998004,
-        "L": 0.007430022,
+        "L": 0.0074202178,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.5102442,
+        "sigma": 0.50819738,
         "j": 0,
         "case": "intrinsic",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "ND = NA",
@@ -3281,19 +3368,20 @@
         "ni": 1.499989e10,
         "WF": 0.5472686,
         "ionized": 1,
-        "mun": 1040.317,
-        "mup": 429.6565,
+        "mun": 1053.1327,
+        "mup": 425.06958,
         "tau": 0.000009615385,
-        "L": 0.01228782,
+        "L": 0.012262669,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.00000353641,
+        "sigma": 3.5562974e-06,
         "j": 0,
         "case": "compensation",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "ND = NA in the cold",
@@ -3306,19 +3394,20 @@
         "ni": 9.273305e-39,
         "WF": 0.5618557,
         "ionized": 1,
-        "mun": 274.7824,
-        "mup": 276.5571,
+        "mun": 3879.1253,
+        "mup": 3203.3256,
         "tau": 0.000009615385,
-        "L": 0.003383296,
+        "L": 0.011658206,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.193222e-54,
+        "sigma": 1.6432317e-53,
         "j": 0,
         "case": "compensation",
-        "hints": ["ntc", "scattering", "fermiEdge"]
+        "hints": ["ntc", "fermiEdge"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "ND = NA = 1e19",
@@ -3331,19 +3420,20 @@
         "ni": 1.499989e10,
         "WF": 0.5471991,
         "ionized": 1,
-        "mun": 97.41479,
-        "mup": 83.81311,
+        "mun": 106.38427,
+        "mup": 76.444312,
         "tau": 2.439024e-7,
-        "L": 0.0007537182,
+        "L": 0.00074893189,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 4.355037e-7,
+        "sigma": 4.3935021e-07,
         "j": 0,
         "case": "compensation",
         "hints": ["ntc", "scattering"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "ND = NA to 1e-7",
@@ -3356,19 +3446,20 @@
         "ni": 1.499989e10,
         "WF": 0.5464104,
         "ionized": 1,
-        "mun": 1040.317,
-        "mup": 429.6565,
+        "mun": 1053.1327,
+        "mup": 425.06958,
         "tau": 0.000009615385,
-        "L": 0.01237332,
+        "L": 0.012349955,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.000003489317,
+        "sigma": 3.5078246e-06,
         "j": 0,
         "case": "compensation",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "ND = NA to 1e-5",
@@ -3381,19 +3472,20 @@
         "ni": 1.499989e10,
         "WF": 0.4977608,
         "ionized": 0.9999999,
-        "mun": 1040.316,
-        "mup": 429.6564,
+        "mun": 1053.1319,
+        "mup": 425.06943,
         "tau": 0.000009615383,
-        "L": 0.01584179,
+        "L": 0.015929779,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.000007359309,
+        "sigma": 7.2892331e-06,
         "j": 0,
         "case": "compensation",
         "hints": ["ntc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below N_ion",
@@ -3406,19 +3498,20 @@
         "ni": 1.499989e10,
         "WF": 1.046705,
         "ionized": 0.9999894,
-        "mun": 187.1596,
-        "mup": 133.1465,
+        "mun": 191.65969,
+        "mup": 131.2106,
         "tau": 0.00000119076,
-        "L": 0.00202445,
+        "L": 0.0020096783,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 110.91,
+        "sigma": 113.57671,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "N_ion",
@@ -3431,19 +3524,20 @@
         "ni": 1.499989e10,
         "WF": 1.046712,
         "ionized": 1,
-        "mun": 187.1383,
-        "mup": 133.135,
+        "mun": 191.63912,
+        "mup": 131.19829,
         "tau": 0.000001190476,
-        "L": 0.002024121,
+        "L": 0.0020093447,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 110.9285,
+        "sigma": 113.59643,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p just below N_ion",
@@ -3456,19 +3550,20 @@
         "ni": 1.499989e10,
         "WF": 0.04769426,
         "ionized": 0.999943,
-        "mun": 187.1596,
-        "mup": 133.1465,
+        "mun": 191.65969,
+        "mup": 131.2106,
         "tau": 0.00000119076,
-        "L": 0.002400204,
+        "L": 0.0024288879,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 78.89841,
+        "sigma": 77.751237,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering"]
+        "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "SiO2, 50 K",
@@ -3545,19 +3640,20 @@
         "ni": 2911.67,
         "WF": 0.9950503,
         "ionized": 0.9941421,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01185067,
+        "L": 0.012500752,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 3.137762,
+        "sigma": 4.2205135,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant k = 1.2e-23",
@@ -3570,19 +3666,20 @@
         "ni": 1218.262,
         "WF": 0.9979574,
         "ionized": 0.9937909,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01171175,
+        "L": 0.012354207,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.791726,
+        "sigma": 3.7550709,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant Wg_Si = 0.9",
@@ -3595,19 +3692,20 @@
         "ni": 95473820,
         "WF": 0.7596363,
         "ionized": 0.9955225,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.796591,
+        "sigma": 3.7616139,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant Wg_Si = 15",
@@ -3620,19 +3718,20 @@
         "ni": 2.059402e-170,
         "WF": 14.85964,
         "ionized": 0.9955225,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.796591,
+        "sigma": 3.7616139,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant NL_Si = 10000000000000000000",
@@ -3645,19 +3744,20 @@
         "ni": 96429.39,
         "WF": 0.9972434,
         "ionized": 0.9876603,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.774504,
+        "sigma": 3.7319063,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant NV_Si = 50000000000000000000",
@@ -3670,19 +3770,20 @@
         "ni": 353799.1,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.796591,
+        "sigma": 3.7616139,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant match_Si = 1",
@@ -3695,19 +3796,20 @@
         "ni": 71692.02,
         "WF": 0.9935214,
         "ionized": 0.9900334,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.781171,
+        "sigma": 3.740873,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant gD = 4",
@@ -3720,19 +3822,20 @@
         "ni": 161357.2,
         "WF": 0.97956,
         "ionized": 0.991124,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.784234,
+        "sigma": 3.744994,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant dWD_Si = 0.1",
@@ -3745,19 +3848,20 @@
         "ni": 161357.2,
         "WF": 0.9785595,
         "ionized": 0.9352218,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.627196,
+        "sigma": 3.5337655,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc"]
+        "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant Nion = 100000000000000000",
@@ -3770,19 +3874,20 @@
         "ni": 161357.2,
         "WF": 0.9796925,
         "ionized": 0.9987759,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.80573,
+        "sigma": 3.7739067,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant muMaxN_Si = 1000",
@@ -3795,19 +3900,20 @@
         "ni": 161357.2,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 1262.065,
-        "mup": 933.9232,
+        "mun": 1696.8894,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.012851,
+        "sigma": 2.7063466,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant muMinN_Si = 2000",
@@ -3821,9 +3927,9 @@
         "WF": 0.9796363,
         "ionized": 0.9955225,
         "mun": 3704.649,
-        "mup": 933.9232,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
@@ -3832,7 +3938,8 @@
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant NrefN_Si = 10000000000000000",
@@ -3845,19 +3952,20 @@
         "ni": 161357.2,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 662.578,
-        "mup": 933.9232,
+        "mun": 1073.7458,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 1.056737,
+        "sigma": 1.7125031,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering"]
+        "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant aN_Si = 1",
@@ -3870,19 +3978,20 @@
         "ni": 161357.2,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 2593.927,
-        "mup": 933.9232,
+        "mun": 3010.2619,
+        "mup": 1039.1959,
         "tau": 0.000009803922,
-        "L": 0.01256145,
+        "L": 0.013250523,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 4.13702,
+        "sigma": 4.801027,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant expLattice = 1.5",
@@ -3895,19 +4004,20 @@
         "ni": 161357.2,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 1451.013,
-        "mup": 705.4794,
+        "mun": 1842.0724,
+        "mup": 763.9382,
         "tau": 0.000009803922,
-        "L": 0.01091758,
+        "L": 0.011360917,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.314202,
+        "sigma": 2.937897,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant expImpurity = 0.5",
@@ -3920,19 +4030,20 @@
         "ni": 161357.2,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 2126.868,
-        "mup": 1024.309,
+        "mun": 2359.5921,
+        "mup": 1039.4266,
         "tau": 0.000009803922,
-        "L": 0.01315527,
+        "L": 0.013251993,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 3.392114,
+        "sigma": 3.7632824,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant Ntau = 1000000000000000",
@@ -3945,19 +4056,20 @@
         "ni": 161357.2,
         "WF": 0.9796363,
         "ionized": 0.9955225,
-        "mun": 1753.473,
-        "mup": 933.9232,
+        "mun": 2358.5459,
+        "mup": 1039.1959,
         "tau": 9.090909e-7,
-        "L": 0.003825107,
+        "L": 0.0040349369,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.796591,
+        "sigma": 3.7616139,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant gA = 1",
@@ -3970,19 +4082,20 @@
         "ni": 161357.2,
         "WF": 0.1045413,
         "ionized": 0.9852821,
-        "mun": 1180.683,
-        "mup": 728.3522,
+        "mun": 1745.8769,
+        "mup": 880.7316,
         "tau": 0.000009433962,
-        "L": 0.01385473,
+        "L": 0.016847608,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 3.44907,
+        "sigma": 4.1706544,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant dWA_Si = 0.1",
@@ -4000,19 +4113,20 @@
         "ni": 161357.2,
         "WF": 0.1114263,
         "ionized": 0.6607754,
-        "mun": 1180.683,
-        "mup": 728.3522,
+        "mun": 1745.8769,
+        "mup": 880.7316,
         "tau": 0.000009433962,
-        "L": 0.01385473,
+        "L": 0.016847608,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 2.313105,
+        "sigma": 2.7970324,
         "j": 0,
         "case": "freezeout",
-        "hints": ["minorities", "ntc"]
+        "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant muMaxP_Si = 1000",
@@ -4030,19 +4144,20 @@
         "ni": 161357.2,
         "WF": 0.1052469,
         "ionized": 0.945757,
-        "mun": 1180.683,
-        "mup": 1468.297,
+        "mun": 1745.8769,
+        "mup": 1804.1196,
         "tau": 0.000009433962,
-        "L": 0.01385473,
+        "L": 0.016847608,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 6.674112,
+        "sigma": 8.2005868,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant muMinP_Si = 200",
@@ -4060,19 +4175,20 @@
         "ni": 161357.2,
         "WF": 0.1052469,
         "ionized": 0.945757,
-        "mun": 1180.683,
-        "mup": 866.5488,
+        "mun": 1745.8769,
+        "mup": 1003.8145,
         "tau": 0.000009433962,
-        "L": 0.01385473,
+        "L": 0.016847608,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 3.938879,
+        "sigma": 4.5628172,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant NrefP_Si = 10000000000000000",
@@ -4090,19 +4206,20 @@
         "ni": 161357.2,
         "WF": 0.1052469,
         "ionized": 0.945757,
-        "mun": 1180.683,
-        "mup": 153.9316,
+        "mun": 1745.8769,
+        "mup": 245.42441,
         "tau": 0.000009433962,
-        "L": 0.01385473,
+        "L": 0.016847608,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.6996928,
+        "sigma": 1.1155714,
         "j": 0,
         "case": "exhaustion",
-        "hints": ["minorities", "ntc", "scattering"]
+        "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant aP_Si = 1",
@@ -4115,19 +4232,20 @@
         "ni": 161357.2,
         "WF": 0.1052469,
         "ionized": 0.945757,
-        "mun": 1180.683,
-        "mup": 962.1935,
+        "mun": 1745.8769,
+        "mup": 1090.0154,
         "tau": 0.000009433962,
-        "L": 0.01385473,
+        "L": 0.016847608,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 4.37363,
+        "sigma": 4.9546418,
         "j": 0,
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     }
   ]
 }

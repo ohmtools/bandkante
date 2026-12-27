@@ -15,7 +15,8 @@
     {
       "name": "K1.1 freezeout",
       "given": { "material": "Si", "ND": 1e15, "NA": 0, "T": 50 },
-      "expected": { "case": "freezeout", "shown": ["scattering", "fermiEdge"] }
+      "expected": { "case": "freezeout", "shown": ["fermiEdge", "minorities"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "K1.2 exhaustion",
@@ -32,8 +33,9 @@
       "given": { "material": "Si", "ND": 1e18, "NA": 0, "T": 300 },
       "expected": {
         "case": "exhaustion",
-        "shown": ["scattering", "minorities"]
-      }
+        "shown": ["minorities", "ptc"]
+      },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "K1.5 ptc",
@@ -48,7 +50,8 @@
     {
       "name": "K1.7 fermiEdge",
       "given": { "material": "Si", "ND": 1e16, "NA": 0, "T": 80 },
-      "expected": { "case": "freezeout", "shown": ["scattering", "fermiEdge"] }
+      "expected": { "case": "freezeout", "shown": ["fermiEdge", "minorities"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "K1.8 compensation",

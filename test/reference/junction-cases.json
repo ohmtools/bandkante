@@ -444,7 +444,7 @@
     },
     {
       "name": "generation | diffusion current, by temperature, before",
-      "given": { "U": -5, "T": 415.391 },
+      "given": { "U": -5, "T": 415.43 },
       "expected": {
         "case": "reverse",
         "hints": [
@@ -456,11 +456,12 @@
         ],
         "card": ["reverseGen", "capReverse"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "generation | diffusion current, by temperature, behind",
-      "given": { "U": -5, "T": 416.223 },
+      "given": { "U": -5, "T": 416.261 },
       "expected": {
         "case": "reverse",
         "hints": [
@@ -472,27 +473,30 @@
         ],
         "card": ["reverseDiff", "capReverse"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "generation | diffusion current, Ge by lifetime, before",
-      "given": { "material": "Ge", "U": -5, "T": 260, "tau0": 0.0000149044 },
+      "given": { "material": "Ge", "U": -5, "T": 260, "tau0": 1.47353e-05 },
       "expected": {
         "case": "reverse",
         "hints": ["reverseGen", "asymmetric", "capReverse", "temperature"],
         "card": ["reverseGen", "capReverse"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "generation | diffusion current, Ge by lifetime, behind",
-      "given": { "material": "Ge", "U": -5, "T": 260, "tau0": 0.0000149342 },
+      "given": { "material": "Ge", "U": -5, "T": 260, "tau0": 1.47648e-05 },
       "expected": {
         "case": "reverse",
         "hints": ["reverseDiff", "asymmetric", "capReverse", "temperature"],
         "card": ["reverseDiff", "capReverse"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "asymmetric, N_A > N_D, before",
@@ -578,23 +582,25 @@
     },
     {
       "name": "short region, before",
-      "given": { "U": 0.3, "Wn": 0.00343366 },
+      "given": { "U": 0.3, "Wn": 0.0034293 },
       "expected": {
         "case": "ideal",
         "hints": ["heat", "asymmetric", "shortRegion"],
         "card": ["shortRegion", "heat"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "short region, behind",
-      "given": { "U": 0.3, "Wn": 0.00344053 },
+      "given": { "U": 0.3, "Wn": 0.0034362 },
       "expected": {
         "case": "ideal",
         "hints": ["heat", "asymmetric"],
         "card": ["heat", "asymmetric"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "short region, the p side counts, before",
@@ -602,14 +608,15 @@
         "NA": 1000000000000000,
         "ND": 1000000000000000000,
         "U": 0.3,
-        "Wp": 0.00561499
+        "Wp": 0.0056302
       },
       "expected": {
         "case": "ideal",
         "hints": ["heat", "asymmetric", "shortRegion"],
         "card": ["shortRegion", "heat"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "short region, the p side counts, behind",
@@ -617,50 +624,55 @@
         "NA": 1000000000000000,
         "ND": 1000000000000000000,
         "U": 0.3,
-        "Wp": 0.00562623
+        "Wp": 0.0056415
       },
       "expected": {
         "case": "ideal",
         "hints": ["heat", "asymmetric"],
         "card": ["heat", "asymmetric"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "long region, before",
-      "given": { "U": 0.3, "tau0": 0.000001, "Wn": 0.0106154 },
+      "given": { "U": 0.3, "tau0": 0.000001, "Wn": 0.0106018 },
       "expected": {
         "case": "recombination",
         "hints": ["heat", "asymmetric"],
         "card": ["heat", "asymmetric"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "long region, behind",
-      "given": { "U": 0.3, "tau0": 0.000001, "Wn": 0.0106367 },
+      "given": { "U": 0.3, "tau0": 0.000001, "Wn": 0.0106231 },
       "expected": {
         "case": "recombination",
         "hints": ["heat", "asymmetric", "longRegion"],
         "card": ["longRegion", "heat"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "long region, Schottky, before",
-      "given": { "U": 0.3, "tau0": 0.000001, "metal": 1, "Wn": 0.0105659 },
+      "given": { "U": 0.3, "tau0": 0.000001, "metal": 1, "Wn": 0.0105523 },
       "expected": { "case": "schottky", "hints": [], "card": [] },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "long region, Schottky, behind",
-      "given": { "U": 0.3, "tau0": 0.000001, "metal": 1, "Wn": 0.0105871 },
+      "given": { "U": 0.3, "tau0": 0.000001, "metal": 1, "Wn": 0.0105735 },
       "expected": {
         "case": "schottky",
         "hints": ["longRegion"],
         "card": ["longRegion"]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cold, before",

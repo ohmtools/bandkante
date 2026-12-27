@@ -131,8 +131,8 @@ describe("marks on the thermometer", () => {
 describe("where the controls stop", () => {
   test("above j_max, with light, too", () => {
     const strong = { ND: 1e18, length: 1e-4 };
-    expect(limits(solved({ ...strong, U: 0.0195 }))).toEqual([]);
-    expect(limits(solved({ ...strong, U: 0.0196 }))).toEqual(["current"]);
+    expect(limits(solved({ ...strong, U: 0.0194 }))).toEqual([]);
+    expect(limits(solved({ ...strong, U: 0.0195 }))).toEqual(["current"]);
     const lit: Given = {
       material: "GaAs",
       ND: 0,
@@ -154,7 +154,10 @@ describe("where the controls stop", () => {
 });
 
 test("the card shows what is special first", () => {
-  expect(hintsOnCard(solved({ T: 50 }))).toEqual(["scattering", "fermiEdge"]);
+  expect(hintsOnCard(solved({ ND: 1e19, T: 100 }))).toEqual([
+    "scattering",
+    "fermiEdge",
+  ]);
   expect(hintsOnCard(solved())).toEqual(["minorities", "ptc"]);
   expect(hintsOnCard(solved({ material: "SiO2", U: 5 }))).toEqual([]);
 });

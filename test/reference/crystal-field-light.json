@@ -41,20 +41,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
-        "vn": 757307.16,
-        "vp": -289315.2,
+        "L": 0.010594137,
+        "vn": 765716.89,
+        "vp": -286776.4,
         "E": -666.6667,
-        "sigma": 1.822966,
-        "j": -1211.821,
+        "sigma": 1.8433284,
+        "j": -1225.2777,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n, -1 V",
@@ -67,20 +67,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
-        "vn": 37974.135,
-        "vp": -14874.59,
+        "L": 0.010594137,
+        "vn": 38398.297,
+        "vp": -14740.404,
         "E": -33.33333,
-        "sigma": 1.822966,
-        "j": -60.7651,
+        "sigma": 1.8433284,
+        "j": -61.443826,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n, 0.01 V",
@@ -93,20 +93,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
-        "vn": -379.74409,
-        "vp": 148.9652,
+        "L": 0.010594137,
+        "vn": -383.9858,
+        "vp": 147.61946,
         "E": 0.3333333,
-        "sigma": 1.822966,
-        "j": 0.6076553,
+        "sigma": 1.8433284,
+        "j": 0.61444279,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n, 1 V",
@@ -119,20 +119,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
-        "vn": -37974.135,
-        "vp": 14874.59,
+        "L": 0.010594137,
+        "vn": -38398.297,
+        "vp": 14740.404,
         "E": 33.33333,
-        "sigma": 1.822966,
-        "j": 60.7651,
+        "sigma": 1.8433284,
+        "j": 61.443826,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n, 20 V",
@@ -145,20 +145,20 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01064232,
-        "vn": -757307.16,
-        "vp": 289315.2,
+        "L": 0.010594137,
+        "vn": -765716.89,
+        "vp": 286776.4,
         "E": 666.6667,
-        "sigma": 1.822966,
-        "j": 1211.821,
+        "sigma": 1.8433284,
+        "j": 1225.2777,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, -20 V",
@@ -171,20 +171,20 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01699167,
-        "vn": 757307.16,
-        "vp": -289315.2,
+        "L": 0.017086304,
+        "vn": 765716.89,
+        "vp": -286776.4,
         "E": -666.6667,
-        "sigma": 0.7113137,
-        "j": -460.4895,
+        "sigma": 0.70488758,
+        "j": -456.44871,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, -1 V",
@@ -197,20 +197,20 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01699167,
-        "vn": 37974.135,
-        "vp": -14874.59,
+        "L": 0.017086304,
+        "vn": 38398.297,
+        "vp": -14740.404,
         "E": -33.33333,
-        "sigma": 0.7113137,
-        "j": -23.67519,
+        "sigma": 0.70488758,
+        "j": -23.461618,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, 0.01 V",
@@ -223,20 +223,20 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01699167,
-        "vn": -379.74409,
-        "vp": 148.9652,
+        "L": 0.017086304,
+        "vn": -383.9858,
+        "vp": 147.61946,
         "E": 0.3333333,
-        "sigma": 0.7113137,
-        "j": 0.237101,
+        "sigma": 0.70488758,
+        "j": 0.23495906,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, 1 V",
@@ -249,20 +249,20 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01699167,
-        "vn": -37974.135,
-        "vp": 14874.59,
+        "L": 0.017086304,
+        "vn": -38398.297,
+        "vp": 14740.404,
         "E": 33.33333,
-        "sigma": 0.7113137,
-        "j": 23.67519,
+        "sigma": 0.70488758,
+        "j": 23.461618,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, 20 V",
@@ -275,20 +275,20 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
-        "mup": 446.9023,
+        "mun": 1151.9574,
+        "mup": 442.86493,
         "tau": 0.000009803922,
-        "L": 0.01699167,
-        "vn": -757307.16,
-        "vp": 289315.2,
+        "L": 0.017086304,
+        "vn": -765716.89,
+        "vp": 286776.4,
         "E": 666.6667,
-        "sigma": 0.7113137,
-        "j": 460.4895,
+        "sigma": 0.70488758,
+        "j": 456.44871,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "undoped, -20 V",
@@ -431,20 +431,20 @@
         "ni": 1.499989e10,
         "WF": 0.7152833,
         "ionized": 0.9999983,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01113494,
-        "vn": 925942.14,
-        "vp": -309858.1,
+        "L": 0.011132953,
+        "vn": 926540.41,
+        "vp": -309750.84,
         "E": -666.6667,
-        "sigma": 0.002234726,
-        "j": -1.483417,
+        "sigma": 0.0022361822,
+        "j": -1.4843753,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n 1e13, -1 V",
@@ -457,20 +457,20 @@
         "ni": 1.499989e10,
         "WF": 0.7152833,
         "ionized": 0.9999983,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01113494,
-        "vn": 46496.358,
-        "vp": -15962.8,
+        "L": 0.011132953,
+        "vn": 46526.66,
+        "vp": -15957.101,
         "E": -33.33333,
-        "sigma": 0.002234726,
-        "j": -0.07449006,
+        "sigma": 0.0022361822,
+        "j": -0.074538601,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n 1e13, 0.01 V",
@@ -483,20 +483,20 @@
         "ni": 1.499989e10,
         "WF": 0.7152833,
         "ionized": 0.9999983,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01113494,
-        "vn": -464.96861,
-        "vp": 159.8806,
+        "L": 0.011132953,
+        "vn": -465.27163,
+        "vp": 159.82349,
         "E": 0.3333333,
-        "sigma": 0.002234726,
-        "j": 0.0007449086,
+        "sigma": 0.0022361822,
+        "j": 0.00074539408,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n 1e13, 1 V",
@@ -509,20 +509,20 @@
         "ni": 1.499989e10,
         "WF": 0.7152833,
         "ionized": 0.9999983,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01113494,
-        "vn": -46496.358,
-        "vp": 15962.8,
+        "L": 0.011132953,
+        "vn": -46526.66,
+        "vp": 15957.101,
         "E": 33.33333,
-        "sigma": 0.002234726,
-        "j": 0.07449006,
+        "sigma": 0.0022361822,
+        "j": 0.074538601,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n 1e13, 20 V",
@@ -535,20 +535,20 @@
         "ni": 1.499989e10,
         "WF": 0.7152833,
         "ionized": 0.9999983,
-        "mun": 1394.906,
-        "mup": 479.6495,
+        "mun": 1395.8149,
+        "mup": 479.47813,
         "tau": 0.0000099998,
-        "L": 0.01113494,
-        "vn": -925942.14,
-        "vp": 309858.1,
+        "L": 0.011132953,
+        "vn": -926540.41,
+        "vp": 309750.84,
         "E": 666.6667,
-        "sigma": 0.002234726,
-        "j": 1.483417,
+        "sigma": 0.0022361822,
+        "j": 1.4843753,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.0001 cm, -5 V",
@@ -561,20 +561,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
+        "L": 0.011112241,
         "vn": 9896597.7,
-        "vp": -7051738,
+        "vp": -7049200.5,
         "E": -5e4,
-        "sigma": 0.02210717,
+        "sigma": 0.022151713,
         "j": -158.5469,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.0001 cm, 20 V",
@@ -587,20 +587,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
+        "L": 0.011112241,
         "vn": -9993442.2,
-        "vp": 9053686,
+        "vp": 9052639.9,
         "E": 2e5,
-        "sigma": 0.02210717,
+        "sigma": 0.022151713,
         "j": 160.0984,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.001 cm, -5 V",
@@ -613,20 +613,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": 5679095.8,
-        "vp": -1930166,
+        "L": 0.011112241,
+        "vn": 5686840,
+        "vp": -1928266.2,
         "E": -5000,
-        "sigma": 0.02210717,
-        "j": -90.98107,
+        "sigma": 0.022151713,
+        "j": -91.10513,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.001 cm, 20 V",
@@ -639,20 +639,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": -9401861.7,
-        "vp": 4889436,
+        "L": 0.011112241,
+        "vn": -9404054.2,
+        "vp": 4886387.8,
         "E": 2e4,
-        "sigma": 0.02210717,
-        "j": 150.6211,
+        "sigma": 0.022151713,
+        "j": 150.65618,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.1 cm, -5 V",
@@ -665,20 +665,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": 68995.542,
-        "vp": -23861.21,
+        "L": 0.011112241,
+        "vn": 69134.546,
+        "vp": -23832.187,
         "E": -50,
-        "sigma": 0.02210717,
-        "j": -1.105332,
+        "sigma": 0.022151713,
+        "j": -1.1075592,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.1 cm, 20 V",
@@ -691,20 +691,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": -275883.69,
-        "vp": 94766.48,
+        "L": 0.011112241,
+        "vn": -276439.11,
+        "vp": 94652.019,
         "E": 200,
-        "sigma": 0.02210717,
-        "j": 4.419751,
+        "sigma": 0.022151713,
+        "j": 4.4286494,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, 10 V on 10 um",
@@ -717,20 +717,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": -8097384.7,
-        "vp": 3235774,
+        "L": 0.011112241,
+        "vn": -8102991,
+        "vp": 3233103.9,
         "E": 1e4,
-        "sigma": 0.02210717,
-        "j": 129.7229,
+        "sigma": 0.022151713,
+        "j": 129.8127,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, 10 V on 10 um",
@@ -852,20 +852,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": -2751192.3,
-        "vp": 1330807,
+        "L": 0.011112241,
+        "vn": -2752071.4,
+        "vp": 1329904.1,
         "E": 5000,
-        "sigma": 0.02210717,
-        "j": 44.07505,
+        "sigma": 0.022151713,
+        "j": 44.089129,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant bN",
@@ -883,20 +883,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": -4082741.7,
-        "vp": 1930166,
+        "L": 0.011112241,
+        "vn": -4087605.1,
+        "vp": 1928266.2,
         "E": 5000,
-        "sigma": 0.02210717,
-        "j": 65.40692,
+        "sigma": 0.022151713,
+        "j": 65.484837,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant bP",
@@ -914,20 +914,20 @@
         "ni": 1.499989e10,
         "WF": 0.7748046,
         "ionized": 0.999984,
-        "mun": 1379.944,
-        "mup": 478.3657,
+        "mun": 1382.724,
+        "mup": 477.7824,
         "tau": 0.000009998,
-        "L": 0.01111902,
-        "vn": -5679095.8,
-        "vp": 2326214,
+        "L": 0.011112241,
+        "vn": -5686840,
+        "vp": 2323531.1,
         "E": 5000,
-        "sigma": 0.02210717,
-        "j": 90.98107,
+        "sigma": 0.022151713,
+        "j": 91.10513,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.01, tau0 1e-8 s",
@@ -940,7 +940,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-9,
         "L": 0.00033655,
@@ -949,12 +949,13 @@
         "E": 0,
         "excessMax": 9.8026e11,
         "excessMean": 1.9608e11,
-        "sigma": 1.823,
+        "sigma": 1.8433556,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.01, tau0 0.00001 s",
@@ -967,7 +968,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010707,
@@ -976,12 +977,13 @@
         "E": 0,
         "excessMax": 2.0771e14,
         "excessMean": 1.0379e14,
-        "sigma": 1.8493,
+        "sigma": 1.8699742,
         "j": 0,
         "case": "weakInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.01, tau0 0.0001 s",
@@ -994,7 +996,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.00009803922,
         "L": 0.033968,
@@ -1003,12 +1005,13 @@
         "E": 0,
         "excessMax": 3.2152e14,
         "excessMean": 1.7447e14,
-        "sigma": 1.8673,
+        "sigma": 1.8882655,
         "j": 0,
         "case": "weakInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.05, tau0 1e-8 s",
@@ -1021,7 +1024,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-9,
         "L": 0.00033659,
@@ -1030,12 +1033,13 @@
         "E": 0,
         "excessMax": 4.9013e12,
         "excessMean": 9.8039e11,
-        "sigma": 1.8232,
+        "sigma": 1.8435789,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.05, tau0 0.00001 s",
@@ -1048,7 +1052,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010926,
@@ -1057,12 +1061,13 @@
         "E": 0,
         "excessMax": 1.0126e15,
         "excessMean": 5.0767e14,
-        "sigma": 1.952,
+        "sigma": 1.9736186,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.05, tau0 0.0001 s",
@@ -1075,7 +1080,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.00009803922,
         "L": 0.034919,
@@ -1084,12 +1089,13 @@
         "E": 0,
         "excessMax": 1.5265e15,
         "excessMean": 8.2883e14,
-        "sigma": 2.0336,
+        "sigma": 2.0566043,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.3, tau0 1e-8 s",
@@ -1102,7 +1108,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-9,
         "L": 0.00033684,
@@ -1111,12 +1117,13 @@
         "E": 0,
         "excessMax": 2.9408e13,
         "excessMean": 5.8824e12,
-        "sigma": 1.8245,
+        "sigma": 1.8448313,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.3, tau0 0.00001 s",
@@ -1129,7 +1136,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.011617,
@@ -1138,12 +1145,13 @@
         "E": 0,
         "excessMax": 5.6142e15,
         "excessMean": 2.8415e15,
-        "sigma": 2.545,
+        "sigma": 2.57196,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 0.3, tau0 0.0001 s",
@@ -1156,7 +1164,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.00009803922,
         "L": 0.037341,
@@ -1165,12 +1173,13 @@
         "E": 0,
         "excessMax": 8.0725e15,
         "excessMean": 4.3881e15,
-        "sigma": 2.938,
+        "sigma": 2.9704044,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 1, tau0 1e-8 s",
@@ -1183,7 +1192,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-9,
         "L": 0.00033753,
@@ -1192,12 +1201,13 @@
         "E": 0,
         "excessMax": 9.8026e13,
         "excessMean": 1.9608e13,
-        "sigma": 1.8279,
+        "sigma": 1.8483382,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 1, tau0 0.00001 s",
@@ -1210,7 +1220,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.01218,
@@ -1224,7 +1234,8 @@
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light 1, tau0 0.0001 s",
@@ -1237,7 +1248,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.00009803922,
         "L": 0.038939,
@@ -1246,12 +1257,13 @@
         "E": 0,
         "excessMax": 2.4855e16,
         "excessMean": 1.352e16,
-        "sigma": 5.2584,
+        "sigma": 5.3121338,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, light, 0 V",
@@ -1264,7 +1276,7 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.014631,
@@ -1278,7 +1290,8 @@
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, light, 2 V",
@@ -1291,22 +1304,22 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.016676,
-        "vn": -75946.627,
+        "vn": -76794.895,
         "vp": 29704.99,
         "E": 66.66667,
-        "excessMax": 2.5741e14,
-        "excessMean": 1.2792e14,
+        "excessMax": 254660730000000,
+        "excessMean": 126560480000000,
         "sigma": 0.74382,
         "j": 49.445,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p, light, -10 V",
@@ -1319,22 +1332,22 @@
         "ni": 1.499989e10,
         "WF": 0.2007181,
         "ionized": 0.9935044,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.016929,
-        "vn": 379470.58,
+        "vn": 383703.03,
         "vp": -146780.9,
         "E": -333.3333,
-        "excessMax": 4.8218e13,
-        "excessMean": 2.4079e13,
+        "excessMax": 47689671000000,
+        "excessMean": 23815707000000,
         "sigma": 0.71743,
         "j": -235.65,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "undoped, light, 0 V",
@@ -1513,21 +1526,22 @@
         "ni": 1.499989e10,
         "WF": 1.072414,
         "ionized": 1,
-        "mun": 125.1702,
-        "mup": 99.07749,
+        "mun": 132.384,
+        "mup": 93.952975,
         "tau": 4.761905e-7,
-        "L": 0.0011044,
+        "L": 0.0010754348,
         "vn": 0,
         "vp": 0,
         "E": 0,
         "excessMax": 1.3341e15,
         "excessMean": 2.8571e14,
-        "sigma": 200.54,
+        "sigma": 212.09747,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ntc", "scattering"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n 1e19, light, 2 V",
@@ -1540,22 +1554,22 @@
         "ni": 1.499989e10,
         "WF": 1.072414,
         "ionized": 1,
-        "mun": 125.1702,
-        "mup": 99.07749,
+        "mun": 132.384,
+        "mup": 93.952975,
         "tau": 4.761905e-7,
-        "L": 0.0011044,
-        "vn": -8344.6789,
-        "vp": 6600.806,
+        "L": 0.0010754318,
+        "vn": -8825.5966,
+        "vp": 6259.6109,
         "E": 66.66667,
-        "excessMax": 1.129e15,
+        "excessMax": 1149378700000000,
         "excessMean": 2.8132e14,
-        "sigma": 200.54,
-        "j": 13369,
+        "sigma": 212.09734,
+        "j": 14139.817,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ntc", "scattering"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "n 1e19, light, -10 V",
@@ -1568,22 +1582,22 @@
         "ni": 1.499989e10,
         "WF": 1.072414,
         "ionized": 1,
-        "mun": 125.1702,
-        "mup": 99.07749,
+        "mun": 132.384,
+        "mup": 93.952975,
         "tau": 4.761905e-7,
-        "L": 0.0011044,
-        "vn": 41723.046,
-        "vp": -32917.12,
+        "L": 0.0010754212,
+        "vn": 44127.57,
+        "vp": -31219.885,
         "E": -333.3333,
-        "excessMax": 4.5071e14,
-        "excessMean": 1.7481e14,
-        "sigma": 200.54,
-        "j": -66845,
+        "excessMax": 470455790000000,
+        "excessMean": 180302530000000,
+        "sigma": 212.09365,
+        "j": -70697.192,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ntc", "scattering"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "both, light, 0 V",
@@ -1596,8 +1610,8 @@
         "ni": 1.499989e10,
         "WF": 0.5472686,
         "ionized": 1,
-        "mun": 1040.317,
-        "mup": 429.6565,
+        "mun": 1053.1327,
+        "mup": 425.06958,
         "tau": 0.000009615385,
         "L": 0.012295,
         "vn": 0,
@@ -1610,7 +1624,8 @@
         "case": "strongInjection",
         "hints": ["lifetime", "ntc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "both, light, 2 V",
@@ -1623,12 +1638,12 @@
         "ni": 1.499989e10,
         "WF": 0.5472686,
         "ionized": 1,
-        "mun": 1040.317,
-        "mup": 429.6565,
+        "mun": 1053.1327,
+        "mup": 425.06958,
         "tau": 0.000009615385,
         "L": 0.012295,
-        "vn": -69352.794,
-        "vp": 28561.96,
+        "vn": -70207.114,
+        "vp": 28257.895,
         "E": 66.66667,
         "excessMax": 5.106e15,
         "excessMean": 2.6048e15,
@@ -1638,7 +1653,7 @@
         "hints": ["electronHole", "lifetime", "ntc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "both, light, -10 V",
@@ -1651,12 +1666,12 @@
         "ni": 1.499989e10,
         "WF": 0.5472686,
         "ionized": 1,
-        "mun": 1040.317,
-        "mup": 429.6565,
+        "mun": 1053.1327,
+        "mup": 425.06958,
         "tau": 0.000009615385,
         "L": 0.012295,
-        "vn": 346564,
-        "vp": -141196.6,
+        "vn": 350828.12,
+        "vp": -139710.31,
         "E": -333.3333,
         "excessMax": 5.106e15,
         "excessMean": 2.6048e15,
@@ -1666,7 +1681,7 @@
         "hints": ["electronHole", "lifetime", "ntc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p 1e18, light, 0 V",
@@ -1691,9 +1706,10 @@
         "sigma": 29.856,
         "j": 0,
         "case": "weakInjection",
-        "hints": ["lifetime", "ntc"]
+        "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p 1e18, light, 2 V",
@@ -1718,10 +1734,10 @@
         "sigma": 29.739,
         "j": 1979.9,
         "case": "fieldLight",
-        "hints": ["electronHole", "lifetime", "ntc"]
+        "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "p 1e18, light, -10 V",
@@ -1746,10 +1762,10 @@
         "sigma": 29.714,
         "j": -9837.8,
         "case": "fieldLight",
-        "hints": ["electronHole", "lifetime", "ntc"]
+        "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.0001 cm, light, 0 V",
@@ -1762,7 +1778,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010642,
@@ -1771,12 +1787,13 @@
         "E": 0,
         "excessMax": 1.9476e11,
         "excessMean": 1.0676e11,
-        "sigma": 1.823,
+        "sigma": 1.8433556,
         "j": 0,
         "case": "weakInjection",
         "hints": ["shortSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.0001 cm, light, 5 V",
@@ -1789,7 +1806,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010642,
@@ -1798,13 +1815,13 @@
         "E": 5e4,
         "excessMax": 1.4475e10,
         "excessMean": 7.2376e9,
-        "sigma": 1.823,
+        "sigma": 1.8433556,
         "j": 15761,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.001 cm, light, 0 V",
@@ -1817,7 +1834,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010649,
@@ -1826,12 +1843,13 @@
         "E": 0,
         "excessMax": 1.9438e13,
         "excessMean": 1.0654e13,
-        "sigma": 1.8257,
+        "sigma": 1.8460751,
         "j": 0,
         "case": "weakInjection",
         "hints": ["shortSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.001 cm, light, 5 V",
@@ -1844,7 +1862,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010642,
@@ -1853,13 +1871,13 @@
         "E": 5000,
         "excessMax": 5.4756e11,
         "excessMean": 2.7378e11,
-        "sigma": 1.823,
+        "sigma": 1.8433556,
         "j": 7920.4,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.1 cm, light, 0 V",
@@ -1872,7 +1890,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.012344,
@@ -1886,7 +1904,8 @@
         "case": "strongInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "length 0.1 cm, light, 5 V",
@@ -1899,22 +1918,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.011853,
-        "vn": -56960.689,
+        "vn": -57596.914,
         "vp": 22295.3,
         "E": 50,
         "excessMax": 8.8086e15,
         "excessMean": 3.8608e15,
-        "sigma": 2.804,
-        "j": 140.17,
+        "sigma": 2.8382025,
+        "j": 141.87748,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0, 0 V",
@@ -1927,7 +1946,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034177,
@@ -1936,13 +1955,13 @@
         "E": 0,
         "excessMax": 5.543e14,
         "excessMean": 9.8296e13,
-        "sigma": 1.8479,
+        "sigma": 1.8685234,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0, 1 V",
@@ -1955,22 +1974,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034039,
-        "vn": -37974.135,
+        "vn": -38398.297,
         "vp": 14874.59,
         "E": 33.33333,
         "excessMax": 3.9891e14,
         "excessMean": 1.86e14,
-        "sigma": 1.8702,
-        "j": 62.34,
+        "sigma": 1.8909856,
+        "j": 63.031743,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0, -1 V",
@@ -1983,22 +2002,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0033973,
-        "vn": 37974.135,
+        "vn": 38398.297,
         "vp": -14874.59,
         "E": -33.33333,
         "excessMax": 3.2688e14,
         "excessMean": 2.8015e13,
-        "sigma": 1.8301,
-        "j": -61.002,
+        "sigma": 1.8505445,
+        "j": -61.684262,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.03, 0 V",
@@ -2011,7 +2030,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034367,
@@ -2020,13 +2039,13 @@
         "E": 0,
         "excessMax": 7.8063e14,
         "excessMean": 1.5366e14,
-        "sigma": 1.862,
+        "sigma": 1.8827018,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.03, 1 V",
@@ -2039,22 +2058,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034169,
-        "vn": -37974.135,
+        "vn": -38398.297,
         "vp": 14874.59,
         "E": 33.33333,
         "excessMax": 5.4583e14,
         "excessMean": 2.587e14,
-        "sigma": 1.8887,
-        "j": 62.955,
+        "sigma": 1.9096102,
+        "j": 63.652305,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.03, -1 V",
@@ -2067,22 +2086,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034088,
-        "vn": 37974.135,
+        "vn": 38398.297,
         "vp": -14874.59,
         "E": -33.33333,
         "excessMax": 4.542e14,
         "excessMean": 4.7058e13,
-        "sigma": 1.8349,
-        "j": -61.164,
+        "sigma": 1.8554474,
+        "j": -61.847625,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.1, 0 V",
@@ -2095,7 +2114,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034739,
@@ -2104,13 +2123,13 @@
         "E": 0,
         "excessMax": 1.2671e15,
         "excessMean": 3.0798e14,
-        "sigma": 1.9012,
+        "sigma": 1.9221979,
         "j": 0,
         "case": "strongInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.1, 1 V",
@@ -2123,22 +2142,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.003444,
-        "vn": -37974.135,
+        "vn": -38398.297,
         "vp": 14874.59,
         "E": 33.33333,
         "excessMax": 8.7135e14,
         "excessMean": 4.2952e14,
-        "sigma": 1.9321,
-        "j": 64.402,
+        "sigma": 1.9533756,
+        "j": 65.110545,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.1, -1 V",
@@ -2151,22 +2170,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034343,
-        "vn": 37974.135,
+        "vn": 38398.297,
         "vp": -14874.59,
         "E": -33.33333,
         "excessMax": 7.5112e14,
         "excessMean": 1.0954e14,
-        "sigma": 1.8508,
-        "j": -61.693,
+        "sigma": 1.8715256,
+        "j": -62.383344,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.3, 0 V",
@@ -2179,7 +2198,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0035017,
@@ -2188,13 +2207,13 @@
         "E": 0,
         "excessMax": 1.676e15,
         "excessMean": 5.3587e14,
-        "sigma": 1.9591,
+        "sigma": 1.9803713,
         "j": 0,
         "case": "strongInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.3, 1 V",
@@ -2207,22 +2226,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034536,
-        "vn": -37974.135,
+        "vn": -38398.297,
         "vp": 14874.59,
         "E": 33.33333,
         "excessMax": 9.9364e14,
         "excessMean": 4.6039e14,
-        "sigma": 1.94,
-        "j": 64.663,
+        "sigma": 1.9613817,
+        "j": 65.377307,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 0.3, -1 V",
@@ -2235,22 +2254,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034536,
-        "vn": 37974.135,
+        "vn": 38398.297,
         "vp": -14874.59,
         "E": -33.33333,
         "excessMax": 9.9326e14,
         "excessMean": 2.8109e14,
-        "sigma": 1.8944,
-        "j": -63.145,
+        "sigma": 1.9155781,
+        "j": -63.851152,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 1, 0 V",
@@ -2263,7 +2282,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034177,
@@ -2272,13 +2291,13 @@
         "E": 0,
         "excessMax": 5.543e14,
         "excessMean": 9.8296e13,
-        "sigma": 1.8479,
+        "sigma": 1.8685234,
         "j": 0,
         "case": "weakInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact"
+      "corrected": "short and long is the side of the sample that is longer behind the light: with the lamp near one contact the profile still decays towards the other; the old version asked for the nearer contact; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 1, 1 V",
@@ -2291,22 +2310,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0033973,
-        "vn": -37974.135,
+        "vn": -38398.297,
         "vp": 14874.59,
         "E": 33.33333,
         "excessMax": 3.2688e14,
         "excessMean": 2.8015e13,
-        "sigma": 1.8301,
-        "j": 61.002,
+        "sigma": 1.8505445,
+        "j": 61.684262,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lamp at 1, -1 V",
@@ -2319,22 +2338,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0034039,
-        "vn": 37974.135,
+        "vn": 38398.297,
         "vp": -14874.59,
         "E": -33.33333,
         "excessMax": 3.9891e14,
         "excessMean": 1.86e14,
-        "sigma": 1.8702,
-        "j": -62.34,
+        "sigma": 1.8909856,
+        "j": -63.031743,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, light, 0 V",
@@ -2353,7 +2372,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0035027,
@@ -2362,12 +2381,13 @@
         "E": 0,
         "excessMax": 1.6911e15,
         "excessMean": 5.6993e14,
-        "sigma": 1.9678,
+        "sigma": 1.9890198,
         "j": 0,
         "case": "strongInjection",
         "hints": ["longSample", "lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Si, light, 10 V",
@@ -2386,22 +2406,22 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 9.803922e-7,
         "L": 0.0033777,
-        "vn": -379470.58,
+        "vn": -383703.03,
         "vp": 146780.9,
         "E": 333.3333,
         "excessMax": 1.2197e14,
         "excessMean": 5.9092e13,
-        "sigma": 1.838,
-        "j": 612.2,
+        "sigma": 1.8585554,
+        "j": 619.04278,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Ge, light, 0 V",
@@ -2678,21 +2698,22 @@
         "ni": 9.273305e-39,
         "WF": 1.086419,
         "ionized": 0.1766842,
-        "mun": 414.4879,
-        "mup": 435.5622,
+        "mun": 5963.1557,
+        "mup": 4813.9655,
         "tau": 0.000009803922,
-        "L": 0.0042387,
+        "L": 0.014857249,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "excessMax": 1.4881e16,
-        "excessMean": 5.5117e15,
-        "sigma": 0.86792,
+        "excessMax": 3976126600000000,
+        "excessMean": 2072367500000000,
+        "sigma": 5.2659893,
         "j": 0,
         "case": "strongInjection",
-        "hints": ["longSample", "lifetime", "ntc", "scattering", "fermiEdge"]
+        "hints": ["lifetime", "ntc", "fermiEdge"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 50 K, 10 V",
@@ -2705,22 +2726,22 @@
         "ni": 9.273305e-39,
         "WF": 1.086419,
         "ionized": 0.1766842,
-        "mun": 414.4879,
-        "mup": 435.5622,
+        "mun": 5963.1557,
+        "mup": 4813.9655,
         "tau": 0.000009803922,
-        "L": 0.0042815,
-        "vn": -138149.44,
-        "vp": 143109.6,
+        "L": 0.014269659,
+        "vn": -1949577.5,
+        "vp": 1382768.5,
         "E": 333.3333,
-        "excessMax": 1.4666e14,
-        "excessMean": 7.3052e13,
-        "sigma": 0.12727,
-        "j": 42.396,
+        "excessMax": 13180362000000,
+        "excessMean": 6587924300000,
+        "sigma": 1.699298,
+        "j": 555.36205,
         "case": "fieldLight",
-        "hints": ["electronHole", "lifetime", "ntc", "scattering", "fermiEdge"]
+        "hints": ["electronHole", "lifetime", "ntc", "fermiEdge"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 150 K, 0 V",
@@ -2733,21 +2754,22 @@
         "ni": 2.071179,
         "WF": 1.02018,
         "ionized": 0.9859343,
-        "mun": 1672.87,
-        "mup": 1203.193,
+        "mun": 3451.9052,
+        "mup": 1754.2416,
         "tau": 0.000009803922,
-        "L": 0.012805,
+        "L": 0.015754674,
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "excessMax": 4.9242e15,
-        "excessMean": 2.5252e15,
-        "sigma": 3.8059,
+        "excessMax": 3638798500000000,
+        "excessMean": 1906656800000000,
+        "sigma": 7.042632,
         "j": 0,
         "case": "strongInjection",
-        "hints": ["lifetime", "ntc", "scattering"]
+        "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 150 K, 10 V",
@@ -2760,22 +2782,22 @@
         "ni": 2.071179,
         "WF": 1.02018,
         "ionized": 0.9859343,
-        "mun": 1672.87,
-        "mup": 1203.193,
+        "mun": 3451.9052,
+        "mup": 1754.2416,
         "tau": 0.000009803922,
-        "L": 0.012356,
-        "vn": -556758.31,
-        "vp": 385599.3,
+        "L": 0.014921485,
+        "vn": -1143092.9,
+        "vp": 552443.25,
         "E": 333.3333,
-        "excessMax": 4.7019e13,
-        "excessMean": 2.3481e13,
-        "sigma": 2.6532,
-        "j": 882.96,
+        "excessMax": 32724222000000,
+        "excessMean": 16348282000000,
+        "sigma": 5.466009,
+        "j": 1809.9856,
         "case": "fieldLight",
-        "hints": ["electronHole", "lifetime", "ntc", "scattering"]
+        "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 500 K, 0 V",
@@ -2788,8 +2810,8 @@
         "ni": 1.871506e14,
         "WF": 0.7100708,
         "ionized": 0.9996943,
-        "mun": 398.4187,
-        "mup": 139.4567,
+        "mun": 386.46259,
+        "mup": 137.48574,
         "tau": 0.000009803922,
         "L": 0.008584,
         "vn": 0,
@@ -2797,12 +2819,13 @@
         "E": 0,
         "excessMax": 8.057e15,
         "excessMean": 3.8523e15,
-        "sigma": 0.97036,
+        "sigma": 0.94473945,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 500 K, 10 V",
@@ -2815,22 +2838,22 @@
         "ni": 1.871506e14,
         "WF": 0.7100708,
         "ionized": 0.9996943,
-        "mun": 398.4187,
-        "mup": 139.4567,
+        "mun": 386.46259,
+        "mup": 137.48574,
         "tau": 0.000009803922,
         "L": 0.0077715,
-        "vn": -132794.53,
-        "vp": 46270.47,
+        "vn": -128810.18,
+        "vp": 45619.511,
         "E": 333.3333,
-        "excessMax": 4.0746e14,
-        "excessMean": 2.0164e14,
-        "sigma": 0.65577,
-        "j": 218.56,
+        "excessMax": 413650520000000,
+        "excessMean": 204668040000000,
+        "sigma": 0.63642075,
+        "j": 212.11581,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 800 K, 0 V",
@@ -2843,7 +2866,7 @@
         "ni": 4.957291e16,
         "WF": 0.5328012,
         "ionized": 0.9994047,
-        "mun": 132.3244,
+        "mun": 130.32367,
         "mup": 45.52136,
         "tau": 0.000009803922,
         "L": 0.0066331,
@@ -2852,12 +2875,13 @@
         "E": 0,
         "excessMax": 1.0405e16,
         "excessMean": 4.6278e15,
-        "sigma": 1.6209,
+        "sigma": 1.5999235,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ntc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "light at 800 K, 10 V",
@@ -2870,22 +2894,22 @@
         "ni": 4.957291e16,
         "WF": 0.5328012,
         "ionized": 0.9994047,
-        "mun": 132.3244,
+        "mun": 130.32367,
         "mup": 45.52136,
         "tau": 0.000009803922,
         "L": 0.0066248,
-        "vn": -44107.714,
+        "vn": -43440.813,
         "vp": 15150.8,
         "E": 333.3333,
         "excessMax": 6.7568e15,
         "excessMean": 3.0047e15,
-        "sigma": 1.5747,
-        "j": 524.72,
+        "sigma": 1.5544298,
+        "j": 517.96545,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ntc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "GaAs, p, light and voltage",
@@ -2963,7 +2987,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010642,
@@ -2972,13 +2996,13 @@
         "E": 2e5,
         "excessMax": 1.1119e10,
         "excessMean": 5.5594e9,
-        "sigma": 1.823,
+        "sigma": 1.8433556,
         "j": 15986,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "the excess drifts like the holes, also in saturation, length 0.001 cm",
@@ -2991,7 +3015,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010642,
@@ -3000,13 +3024,13 @@
         "E": 2e4,
         "excessMax": 2.1189e11,
         "excessMean": 1.0594e11,
-        "sigma": 1.823,
+        "sigma": 1.8433556,
         "j": 14653,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "the excess drifts like the holes, also in saturation, length 0.003 cm",
@@ -3019,7 +3043,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010643,
@@ -3028,13 +3052,13 @@
         "E": 6666.667,
         "excessMax": 1.3071e12,
         "excessMean": 6.5356e11,
-        "sigma": 1.8231,
+        "sigma": 1.8434965,
         "j": 9679.1,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "slow to converge: nearly intrinsic with drift",
@@ -3056,22 +3080,22 @@
         "ni": 632470.9,
         "WF": 0.5297574,
         "ionized": 0.9999734,
-        "mun": 24281.76,
-        "mup": 11830.83,
+        "mun": 26447.211,
+        "mup": 12884.978,
         "tau": 0.00007599696,
-        "L": 0.11644,
-        "vn": -4416614.2,
-        "vp": 2078093,
+        "L": 0.12081579,
+        "vn": -4584635.1,
+        "vp": 2195501.8,
         "E": 268.7225,
-        "excessMax": 1.4682e14,
-        "excessMean": 7.9264e13,
-        "sigma": 0.53638,
-        "j": 96.625,
+        "excessMax": 91668688000000,
+        "excessMean": 49493578000000,
+        "sigma": 0.39660932,
+        "j": 68.450175,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "slow to converge: p, nearly intrinsic with drift",
@@ -3093,22 +3117,22 @@
         "ni": 20.08206,
         "WF": 0.1819945,
         "ionized": 0.9998405,
-        "mun": 6185.935,
+        "mun": 6412.5597,
         "mup": 2211.748,
         "tau": 0.00008999748,
         "L": 0.063975,
-        "vn": -2875234.2,
+        "vn": -2971419.8,
         "vp": 969307.9,
         "E": 485.2941,
-        "excessMax": 1.2813e14,
-        "excessMean": 5.276e13,
-        "sigma": 0.075942,
-        "j": 34.67,
+        "excessMax": 116017720000000,
+        "excessMean": 47399142000000,
+        "sigma": 0.070555417,
+        "j": 32.139942,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant gmaxCrystal = 1e+21",
@@ -3121,7 +3145,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.010824,
@@ -3130,12 +3154,13 @@
         "E": 0,
         "excessMax": 6.1473e14,
         "excessMean": 3.0774e14,
-        "sigma": 1.9012,
+        "sigma": 1.9223188,
         "j": 0,
         "case": "weakInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant coneCrystal = 0.5",
@@ -3148,7 +3173,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.011954,
@@ -3157,12 +3182,13 @@
         "E": 0,
         "excessMax": 1.0746e16,
         "excessMean": 6.4311e15,
-        "sigma": 3.4572,
+        "sigma": 3.4918552,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant coneCrystal = 2",
@@ -3175,7 +3201,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
         "L": 0.012072,
@@ -3189,7 +3215,8 @@
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "constant Ntau = 10000000000000000",
@@ -3202,7 +3229,7 @@
         "ni": 1.499989e10,
         "WF": 0.8938181,
         "ionized": 0.9988207,
-        "mun": 1139.232,
+        "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000005,
         "L": 0.0081994,
@@ -3211,12 +3238,13 @@
         "E": 0,
         "excessMax": 4.3143e15,
         "excessMean": 2.04e15,
-        "sigma": 2.3414,
+        "sigma": 2.3659383,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
-      "tolerance": 0.01
+      "tolerance": 0.01,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     }
   ]
 }

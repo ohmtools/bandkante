@@ -14,8 +14,9 @@
         "from": { "NA": 1e19, "ND": 1e19, "Wp": 0.00001, "Wn": 0.00001 },
         "patch": { "U": 1 }
       },
-      "expected": { "params": { "U": 0.933921814 }, "limit": "current" },
-      "tolerance": 0.0001
+      "expected": { "params": { "U": 0.9336853 }, "limit": "current" },
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "current, crystal",
@@ -24,8 +25,9 @@
         "from": { "ND": 1e18, "length": 0.0001 },
         "patch": { "U": 20 }
       },
-      "expected": { "params": { "U": 0.0195455577 }, "limit": "current" },
-      "tolerance": 0.0001
+      "expected": { "params": { "U": 0.019416977 }, "limit": "current" },
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "current of the light, crystal",
@@ -47,13 +49,13 @@
     },
     {
       "name": "current, bipolar",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": {
         "sim": "bipolar",
         "from": { "UBE": 0.65 },
         "patch": { "UBE": 0.9 }
       },
-      "expected": { "params": { "UBE": 0.8769049 }, "limit": "current" },
+      "expected": { "params": { "UBE": 0.8764328 }, "limit": "current" },
       "tolerance": 0.0001
     },
     {

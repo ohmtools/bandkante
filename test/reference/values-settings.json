@@ -12,22 +12,24 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UBE": 0.9 } },
       "expected": {
-        "params": { "UBE": 0.8769596, "UCE": 4.747273 },
+        "params": { "UBE": 0.87648926, "UCE": 4.7421816 },
         "wanted": ["current"],
         "left": []
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "both voltages move together",
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "sim": "bipolar", "from": { "UBE": 0.9, "UCE": 8 } },
       "expected": {
-        "params": { "UBE": 0.8764, "UCE": 7.585945 },
+        "params": { "UBE": 0.87592964, "UCE": 7.5778048 },
         "wanted": ["current"],
         "left": []
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "punch-through",
@@ -146,11 +148,12 @@
       "given": { "sim": "crystal", "from": { "U": 20 } },
       "constants": { "jMax": 100 },
       "expected": {
-        "params": { "U": 1.64565817 },
+        "params": { "U": 1.6275003 },
         "wanted": ["current"],
         "left": []
       },
-      "tolerance": 0.0001
+      "tolerance": 0.0001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "a smaller band gap ends the slider earlier",

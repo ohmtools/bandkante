@@ -53,7 +53,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -79,7 +79,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "pFET",
@@ -105,7 +106,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 2.812327e-6,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
         "ID": 2.812327e-6,
         "gm": 8.663892e-6,
@@ -212,7 +213,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 7.611351e-10,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 7.611351e-10,
         "gm": 2.074691e-8,
@@ -265,9 +266,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 9.100478e-25,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
-        "ID": 1.576016e-20,
+        "ID": 1.5844399e-20,
         "gm": 2.617834e-23,
         "Uox": -1,
         "Eox": -3846154,
@@ -318,9 +319,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 1.041712e-49,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
-        "ID": 1.575925e-20,
+        "ID": 1.5843489e-20,
         "gm": 2.996579e-48,
         "Uox": -3,
         "Eox": -11538460,
@@ -371,7 +372,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 2.043913e-8,
-        "IBD": -1.34815e-20,
+        "IBD": -1.3553562e-20,
         "IBS": 0,
         "ID": 2.043913e-8,
         "gm": 3.953633e-7,
@@ -424,7 +425,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.64914,
         "Ich": 0.000008238158,
-        "IBD": -1.575238e-20,
+        "IBD": -1.5836575e-20,
         "IBS": 0,
         "ID": 0.000008238158,
         "gm": 0.000005317893,
@@ -450,7 +451,8 @@
         "markUGS": 0.3508605,
         "markUDS": 1.64914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 2 V, U_DS = 0 V, U_BS = 0 V",
@@ -530,7 +532,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.64914,
         "Ich": 0.00009553863,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00009553863,
         "gm": 0.00007212941,
@@ -556,7 +558,8 @@
         "markUGS": 0.3508605,
         "markUDS": 2.64914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 1 V, U_DS = -0.4 V, U_BS = 0 V",
@@ -583,7 +586,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.084993,
         "Ich": -0.000009421912,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -0.000009421912,
         "gm": -0.00001064749,
@@ -609,7 +612,8 @@
         "markUGS": -0.08499291,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 0.2 V, U_DS = -0.4 V, U_BS = 0 V",
@@ -636,7 +640,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.2849929,
         "Ich": -0.000001088484,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -0.000001088484,
         "gm": -0.000007427071,
@@ -662,7 +666,8 @@
         "markUGS": -0.08499291,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 1 V, U_DS = -1 V, U_BS = 0 V",
@@ -689,7 +694,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.730081,
         "Ich": -0.00003283777,
-        "IBD": 0.00006900119,
+        "IBD": 6.9101454e-05,
         "IBS": 0,
         "ID": -0.000101839,
         "gm": -0.00002669704,
@@ -715,7 +720,8 @@
         "markUGS": -0.7300807,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 2 V, U_DS = 1 V, U_BS = -3 V",
@@ -742,8 +748,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.50371,
         "Ich": 0.00002679422,
-        "IBD": -1.575925e-20,
-        "IBS": -1.575925e-20,
+        "IBD": -1.5843489e-20,
+        "IBS": -1.5843489e-20,
         "ID": 0.00002679422,
         "gm": 0.00002670239,
         "Uox": 2,
@@ -768,7 +774,8 @@
         "markUGS": 0.4962904,
         "markUDS": 1.50371
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 0.6 V, U_DS = 1 V, U_BS = -3 V",
@@ -795,8 +802,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.1037096,
         "Ich": 1.822771e-7,
-        "IBD": -1.575925e-20,
-        "IBS": -1.575925e-20,
+        "IBD": -1.5843489e-20,
+        "IBS": -1.5843489e-20,
         "ID": 1.822771e-7,
         "gm": 0.00000256862,
         "Uox": 0.6,
@@ -821,7 +828,8 @@
         "markUGS": 0.4962904,
         "markUDS": 0.1037096
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 1 V, U_DS = 1 V, U_BS = 0.5 V",
@@ -848,8 +856,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6965118,
         "Ich": 0.000006475499,
-        "IBD": -1.575925e-20,
-        "IBS": 3.961193e-12,
+        "IBD": -1.5843489e-20,
+        "IBS": 3.9823665e-12,
         "ID": 0.000006475499,
         "gm": 0.00001859375,
         "Uox": 1,
@@ -874,7 +882,8 @@
         "markUGS": 0.3034882,
         "markUDS": 0.6965118
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "nfet, U_GS = 2 V, U_DS = -0.4 V, U_BS = -1 V",
@@ -901,8 +910,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.009418,
         "Ich": -0.00001926381,
-        "IBD": -1.575925e-20,
-        "IBS": -1.575925e-20,
+        "IBD": -1.5843489e-20,
+        "IBS": -1.5843489e-20,
         "ID": -0.00001926381,
         "gm": -0.00001064641,
         "Uox": 2.4,
@@ -927,7 +936,8 @@
         "markUGS": -0.009418329,
         "markUDS": 1.587586
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "pfet, U_GS = 0 V, U_DS = 0 V, U_BS = 0 V",
@@ -1006,7 +1016,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 3.805675e-10,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
         "ID": 3.805675e-10,
         "gm": 1.035972e-8,
@@ -1059,9 +1069,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 4.550239e-25,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
-        "ID": 1.099108e-20,
+        "ID": 1.0932422e-20,
         "gm": 1.307038e-23,
         "Uox": -1,
         "Eox": -3846154,
@@ -1112,9 +1122,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 5.208561e-50,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
-        "ID": 1.099076e-20,
+        "ID": 1.0931967e-20,
         "gm": 1.496138e-48,
         "Uox": -3,
         "Eox": -11538460,
@@ -1165,7 +1175,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 1.021956e-8,
-        "IBD": -9.40222e-21,
+        "IBD": -9.3519229e-21,
         "IBS": 0,
         "ID": 1.021956e-8,
         "gm": 1.97531e-7,
@@ -1218,7 +1228,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.64914,
         "Ich": 4.119079e-6,
-        "IBD": -1.098597e-20,
+        "IBD": -1.0927197e-20,
         "IBS": 0,
         "ID": 4.119079e-6,
         "gm": 2.658946e-6,
@@ -1324,7 +1334,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.64914,
         "Ich": 4.776932e-5,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
         "ID": 4.776932e-5,
         "gm": 3.606402e-5,
@@ -1377,7 +1387,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.084993,
         "Ich": -4.710956e-6,
-        "IBD": 5.77112e-14,
+        "IBD": 5.7402474e-14,
         "IBS": 0,
         "ID": -4.710956e-6,
         "gm": -5.323746e-6,
@@ -1430,7 +1440,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.2849929,
         "Ich": -5.442419e-7,
-        "IBD": 5.77112e-14,
+        "IBD": 5.7402474e-14,
         "IBS": 0,
         "ID": -5.44242e-7,
         "gm": -3.712882e-6,
@@ -1483,9 +1493,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.730081,
         "Ich": -1.641888e-5,
-        "IBD": 0.0000623187,
+        "IBD": 6.2220719e-05,
         "IBS": 0,
-        "ID": -7.873758e-5,
+        "ID": -7.8639603e-05,
         "gm": -1.334852e-5,
         "Uox": 2,
         "Eox": 7692308,
@@ -1536,8 +1546,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.50371,
         "Ich": 1.339711e-5,
-        "IBD": -1.099076e-20,
-        "IBS": -1.099076e-20,
+        "IBD": -1.0931967e-20,
+        "IBS": -1.0931967e-20,
         "ID": 1.339711e-5,
         "gm": 1.33512e-5,
         "Uox": 2,
@@ -1589,8 +1599,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.1037096,
         "Ich": 9.113857e-8,
-        "IBD": -1.099076e-20,
-        "IBS": -1.099076e-20,
+        "IBD": -1.0931967e-20,
+        "IBS": -1.0931967e-20,
         "ID": 9.113857e-8,
         "gm": 1.28369e-6,
         "Uox": 0.6,
@@ -1642,8 +1652,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6965118,
         "Ich": 3.237749e-6,
-        "IBD": -1.099076e-20,
-        "IBS": 2.762601e-12,
+        "IBD": -1.0931967e-20,
+        "IBS": 2.7478229e-12,
         "ID": 3.237749e-6,
         "gm": 9.296205e-6,
         "Uox": 1,
@@ -1695,8 +1705,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.009418,
         "Ich": -9.631905e-6,
-        "IBD": -1.099076e-20,
-        "IBS": -1.099076e-20,
+        "IBD": -1.0931967e-20,
+        "IBS": -1.0931967e-20,
         "ID": -9.631905e-6,
         "gm": -5.323205e-6,
         "Uox": 2.4,
@@ -1749,7 +1759,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.2522589,
         "Ich": 8.617859e-7,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 8.617859e-7,
         "gm": 0.000006608189,
@@ -1775,7 +1785,8 @@
         "markUGS": -0.2522589,
         "markUDS": 0.2522589
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "depletion type, U_GS = -3 V, U_DS = 1 V, U_BS = 0 V",
@@ -1802,9 +1813,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 3.412451e-42,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
-        "ID": 1.575925e-20,
+        "ID": 1.5843489e-20,
         "gm": 9.816221e-41,
         "Uox": -3,
         "Eox": -11538460,
@@ -1855,9 +1866,9 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 0,
-        "IBD": -1.575925e-20,
-        "IBS": -1.575925e-20,
-        "ID": 1.575925e-20,
+        "IBD": -1.5843489e-20,
+        "IBS": -1.5843489e-20,
+        "ID": 1.5843489e-20,
         "gm": 0,
         "Uox": -3,
         "Eox": -11538460,
@@ -1908,7 +1919,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6881123,
         "Ich": -0.000005187225,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -0.000005187225,
         "gm": -0.00001074495,
@@ -1934,7 +1945,8 @@
         "markUGS": -0.6881123,
         "markUDS": 0.2522589
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "depletion type, pFET",
@@ -1960,7 +1972,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.2522589,
         "Ich": 4.30893e-7,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
         "ID": 4.30893e-7,
         "gm": 3.303399e-6,
@@ -2014,7 +2026,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.8823887,
         "Ich": 0.00001039135,
-        "IBD": -2.108383e-18,
+        "IBD": -2.1141745e-18,
         "IBS": 0,
         "ID": 0.00001039135,
         "gm": 0.00002351743,
@@ -2040,7 +2052,8 @@
         "markUGS": 0.1176113,
         "markUDS": 0.8823887
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "NA = 1e18",
@@ -2067,7 +2080,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.2921011,
         "Ich": 0.000001152604,
-        "IBD": -1.045951e-21,
+        "IBD": -1.0493508e-21,
         "IBS": 0,
         "ID": 0.000001152604,
         "gm": 0.000007670185,
@@ -2093,7 +2106,8 @@
         "markUGS": 0.7078989,
         "markUDS": 0.2921011
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "NK = 1e15",
@@ -2120,7 +2134,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6497427,
         "Ich": 0.000005635109,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005635109,
         "gm": 0.00001734523,
@@ -2146,7 +2160,8 @@
         "markUGS": 0.3502573,
         "markUDS": 0.6497427
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "NK = 1e18",
@@ -2173,7 +2188,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.252259,
         "Ich": 0.00002006969,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00002006969,
         "gm": 0.00002682309,
@@ -2199,7 +2214,8 @@
         "markUGS": -0.2522589,
         "markUDS": 1.252259
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "dox = 2e-7",
@@ -2226,7 +2242,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.677914,
         "Ich": 0.000007974589,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000007974589,
         "gm": 0.00002352706,
@@ -2252,7 +2268,8 @@
         "markUGS": 0.322086,
         "markUDS": 0.677914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "dox = 2e-6",
@@ -2279,7 +2296,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 2.966434e-10,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 2.966434e-10,
         "gm": 5.772991e-9,
@@ -2332,7 +2349,7 @@
         "sigma": 0.06065307,
         "UDSsat": 0.7097926,
         "Ich": 0.002676521,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.002676521,
         "gm": 0.007541764,
@@ -2358,7 +2375,8 @@
         "markUGS": 0.2902074,
         "markUDS": 0.6910541
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "L = 1e-3",
@@ -2385,7 +2403,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -2411,7 +2429,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "T = 250",
@@ -2438,7 +2457,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.5491395,
         "Ich": 0.000005291222,
-        "IBD": -1.464397e-24,
+        "IBD": -1.6001395e-24,
         "IBS": 0,
         "ID": 0.000005291222,
         "gm": 0.00001927106,
@@ -2464,7 +2483,8 @@
         "markUGS": 0.4508605,
         "markUDS": 0.5491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "T = 450",
@@ -2491,7 +2511,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.9491395,
         "Ich": 0.000006527357,
-        "IBD": -9.478581e-14,
+        "IBD": -8.9522235e-14,
         "IBS": 0,
         "ID": 0.000006527357,
         "gm": 0.0000135147,
@@ -2517,7 +2537,8 @@
         "markUGS": 0.05086045,
         "markUDS": 0.9491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "L = 0.1 µm, U_DS = 0.05 V",
@@ -2544,7 +2565,7 @@
         "sigma": 0.03678794,
         "UDSsat": 0.6509789,
         "Ich": 0.00008520797,
-        "IBD": -1.34815e-20,
+        "IBD": -1.3553562e-20,
         "IBS": 0,
         "ID": 0.00008520797,
         "gm": 0.0001362551,
@@ -2570,7 +2591,8 @@
         "markUGS": 0.3490211,
         "markUDS": 0.6739321
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "L = 0.1 µm, U_DS = 1 V",
@@ -2597,7 +2619,7 @@
         "sigma": 0.03678794,
         "UDSsat": 0.6859275,
         "Ich": 0.0009373403,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.0009373403,
         "gm": 0.00273307,
@@ -2623,7 +2645,8 @@
         "markUGS": 0.3140725,
         "markUDS": 0.6739321
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "L = 0.1 µm, U_DS = 3 V",
@@ -2650,7 +2673,7 @@
         "sigma": 0.03678794,
         "UDSsat": 0.7595034,
         "Ich": 0.001915342,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.001915342,
         "gm": 0.005043901,
@@ -2676,7 +2699,8 @@
         "markUGS": 0.2404966,
         "markUDS": 0.6739321
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "L = 0.1 µm, U_DS = -0.4 V",
@@ -2703,7 +2727,7 @@
         "sigma": 0.03678794,
         "UDSsat": 1.099708,
         "Ich": -0.001147137,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -0.001147137,
         "gm": -0.001275127,
@@ -2729,7 +2753,8 @@
         "markUGS": -0.09970809,
         "markUDS": 0.6739321
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "short channel, half of it pinched off",
@@ -2756,7 +2781,7 @@
         "sigma": 0.06065307,
         "UDSsat": 0.1975201,
         "Ich": 0.0001729165,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.0001729165,
         "gm": 0.001557781,
@@ -2782,7 +2807,8 @@
         "markUGS": 0.4024799,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below the threshold",
@@ -2809,7 +2835,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 3.045069e-8,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 3.045069e-8,
         "gm": 6.335133e-7,
@@ -2862,7 +2888,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.000999545,
         "Ich": 3.173911e-8,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 3.173911e-8,
         "gm": 6.561276e-7,
@@ -2888,7 +2914,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.000999545
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below the threshold with body effect",
@@ -2915,8 +2942,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 2.885044e-8,
-        "IBD": -1.575925e-20,
-        "IBS": -1.575925e-20,
+        "IBD": -1.5843489e-20,
+        "IBS": -1.5843489e-20,
         "ID": 2.885044e-8,
         "gm": 6.165376e-7,
         "Uox": 0.457174,
@@ -2968,8 +2995,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.0009998123,
         "Ich": 3.01049e-8,
-        "IBD": -1.575925e-20,
-        "IBS": -1.575925e-20,
+        "IBD": -1.5843489e-20,
+        "IBS": -1.5843489e-20,
         "ID": 3.01049e-8,
         "gm": 6.391524e-7,
         "Uox": 0.459174,
@@ -2994,7 +3021,8 @@
         "markUGS": 0.4581742,
         "markUDS": 0.0009998123
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below the threshold from the drain",
@@ -3021,7 +3049,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": -3.178666e-8,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -3.178674e-8,
         "gm": -6.463733e-7,
@@ -3074,7 +3102,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.00100001,
         "Ich": -3.310073e-8,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -3.310081e-8,
         "gm": -6.689185e-7,
@@ -3100,7 +3128,8 @@
         "markUGS": -0.08499291,
         "markUDS": null
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below 0.95 of pinch-off",
@@ -3127,7 +3156,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005554133,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005554133,
         "gm": 0.00001619256,
@@ -3153,7 +3182,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just above 0.95 of pinch-off",
@@ -3180,7 +3210,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005556362,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005556362,
         "gm": 0.00001622489,
@@ -3206,7 +3236,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below 1.05 of pinch-off",
@@ -3233,7 +3264,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005600045,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005600045,
         "gm": 0.00001694579,
@@ -3259,7 +3290,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just above 1.05 of pinch-off",
@@ -3286,7 +3318,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005600798,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005600798,
         "gm": 0.00001696005,
@@ -3312,7 +3344,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below 0.6 V at the substrate diode",
@@ -3339,7 +3372,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.311229,
         "Ich": -0.00001618399,
-        "IBD": 1.970976e-10,
+        "IBD": 1.9815117e-10,
         "IBS": 0,
         "ID": -0.00001618419,
         "gm": -0.00001601334,
@@ -3365,7 +3398,8 @@
         "markUGS": -0.3112294,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just above 0.6 V at the substrate diode",
@@ -3392,7 +3426,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.308929,
         "Ich": -0.00001610922,
-        "IBD": 1.824234e-10,
+        "IBD": 1.8339848e-10,
         "IBS": 0,
         "ID": -0.00001610941,
         "gm": -0.0000159599,
@@ -3418,7 +3452,8 @@
         "markUGS": -0.3089292,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "just below the border from accumulation to flatband",
@@ -3975,7 +4010,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -4001,7 +4036,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at 0.2",
@@ -4028,7 +4064,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -4054,7 +4090,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at 0.7",
@@ -4081,7 +4118,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -4107,7 +4144,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at 0.71",
@@ -4134,7 +4172,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -4160,7 +4198,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at 0.9",
@@ -4187,7 +4226,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -4213,7 +4252,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at 1",
@@ -4240,7 +4280,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -4266,7 +4306,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at the drain, U_DS = 0.1 V",
@@ -4293,7 +4334,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.00000159201,
-        "IBD": -1.543004e-20,
+        "IBD": -1.5512516e-20,
         "IBS": 0,
         "ID": 0.00000159201,
         "gm": 0.000002661026,
@@ -4319,7 +4360,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at the drain, U_DS = 0.11 V",
@@ -4346,7 +4388,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000001736657,
-        "IBD": -1.553565e-20,
+        "IBD": -1.5618694e-20,
         "IBS": 0,
         "ID": 0.000001736657,
         "gm": 0.000002927557,
@@ -4372,7 +4414,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cut at the drain without a channel",
@@ -4399,7 +4442,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 7.611351e-10,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 7.611351e-10,
         "gm": 2.074691e-8,
@@ -4452,7 +4495,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.084993,
         "Ich": -0.000009421912,
-        "IBD": 8.274998e-14,
+        "IBD": 8.3192298e-14,
         "IBS": 0,
         "ID": -0.000009421912,
         "gm": -0.00001064749,
@@ -4478,7 +4521,8 @@
         "markUGS": -0.08499291,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "oxide: below its border in dox",
@@ -4505,7 +4549,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.530383,
         "Ich": 0.00002776166,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00002776166,
         "gm": 0.00001367312,
@@ -4531,7 +4575,8 @@
         "markUGS": 0.4696174,
         "markUDS": 2.530383
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "oxide: above its border in dox",
@@ -4558,7 +4603,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.525462,
         "Ich": 0.00002714573,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00002714573,
         "gm": 0.00001340224,
@@ -4584,7 +4629,8 @@
         "markUGS": 0.4745378,
         "markUDS": 2.525462
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "shortChannel: below its border in L",
@@ -4611,7 +4657,7 @@
         "sigma": 0.02032538,
         "UDSsat": 0.6694649,
         "Ich": 0.0004908437,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.0004908437,
         "gm": 0.001466367,
@@ -4637,7 +4683,8 @@
         "markUGS": 0.3305351,
         "markUDS": 0.6626073
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "shortChannel: above its border in L",
@@ -4664,7 +4711,7 @@
         "sigma": 0.01968132,
         "UDSsat": 0.6688209,
         "Ich": 0.0004779231,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.0004779231,
         "gm": 0.001429142,
@@ -4690,7 +4737,8 @@
         "markUGS": 0.3311791,
         "markUDS": 0.662172
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "depletionType: below its border in NK",
@@ -4717,7 +4765,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.9964941,
         "Ich": 0.00001322553,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00001322553,
         "gm": 0.00002599745,
@@ -4743,7 +4791,8 @@
         "markUGS": 0.003505906,
         "markUDS": 0.9964941
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "depletionType: above its border in NK",
@@ -4770,7 +4819,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.003508,
         "Ich": 0.00001340826,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00001340826,
         "gm": 0.00002610538,
@@ -4796,7 +4845,8 @@
         "markUGS": -0.003508373,
         "markUDS": 1.003508
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "tempCross: below its border in UGS",
@@ -4823,7 +4873,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.7506395,
         "Ich": 0.00000752096,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00000752096,
         "gm": 0.00002003843,
@@ -4849,7 +4899,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.7506395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "tempCross: above its border in UGS",
@@ -4876,7 +4927,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.7729395,
         "Ich": 0.000007974414,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000007974414,
         "gm": 0.00002063264,
@@ -4902,7 +4953,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.7729395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "substrate: below its border in NA",
@@ -4929,7 +4981,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.523485,
         "Ich": 0.000003658522,
-        "IBD": -4.463226e-21,
+        "IBD": -4.4784228e-21,
         "IBS": 0,
         "ID": 0.000003658522,
         "gm": 0.00001396754,
@@ -4955,7 +5007,8 @@
         "markUGS": 0.476515,
         "markUDS": 0.523485
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "substrate: above its border in NA",
@@ -4982,7 +5035,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.5206012,
         "Ich": 0.000003618363,
-        "IBD": -4.359214e-21,
+        "IBD": -4.373916e-21,
         "IBS": 0,
         "ID": 0.000003618363,
         "gm": 0.0000138902,
@@ -5008,7 +5061,8 @@
         "markUGS": 0.4793988,
         "markUDS": 0.5206012
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "tempCross: below its other border in UGS",
@@ -5035,7 +5089,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.8293395,
         "Ich": 0.000009180279,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000009180279,
         "gm": 0.0000221288,
@@ -5061,7 +5115,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.8293395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "tempCross: above its other border in UGS",
@@ -5088,7 +5143,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.8531395,
         "Ich": 0.000009714358,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000009714358,
         "gm": 0.00002275334,
@@ -5114,7 +5169,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.8531395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "U_th < 0 by heat, not by channel doping",
@@ -5141,7 +5197,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.182389,
         "Ich": 0.000009875653,
-        "IBD": -1.025202e-11,
+        "IBD": -1.0212924e-11,
         "IBS": 0,
         "ID": 0.000009875663,
         "gm": 0.00001471132,
@@ -5167,7 +5223,8 @@
         "markUGS": -0.1823887,
         "markUDS": 1.182389
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "U_th < 0 by heat, with channel doping",
@@ -5194,7 +5251,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.18842,
         "Ich": 0.000009964384,
-        "IBD": -1.025202e-11,
+        "IBD": -1.0212924e-11,
         "IBS": 0,
         "ID": 0.000009964394,
         "gm": 0.00001471276,
@@ -5220,7 +5277,8 @@
         "markUGS": -0.1884199,
         "markUDS": 1.18842
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "source junction in forward direction",
@@ -5247,8 +5305,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 1.500071e-11,
-        "IBD": -1.575925e-20,
-        "IBS": 3.961193e-12,
+        "IBD": -1.5843489e-20,
+        "IBS": 3.9823665e-12,
         "ID": 1.500071e-11,
         "gm": 4.138724e-10,
         "Uox": 0,
@@ -5300,7 +5358,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.427459,
         "Ich": -0.00002010433,
-        "IBD": 9.073813e-9,
+        "IBD": 9.1222973e-09,
         "IBS": 0,
         "ID": -0.0000201134,
         "gm": -0.00001866037,
@@ -5326,7 +5384,8 @@
         "markUGS": -0.4274594,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "oxide breaks down",
@@ -5353,7 +5412,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 2.677914,
         "Ich": 0.00007558326,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00007558326,
         "gm": 0.00003470443,
@@ -5379,7 +5438,8 @@
         "markUGS": 0.322086,
         "markUDS": 2.677914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "current limit",
@@ -5406,7 +5466,7 @@
         "sigma": 0.06065307,
         "UDSsat": 2.952405,
         "Ich": 0.1389244,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.1389244,
         "gm": 0.09411092,
@@ -5432,7 +5492,8 @@
         "markUGS": 0.04759513,
         "markUDS": 2.820193
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "PhiMH = -0.5",
@@ -5460,7 +5521,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.9691395,
         "Ich": 0.00001252082,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00001252082,
         "gm": 0.00002551245,
@@ -5486,7 +5547,8 @@
         "markUGS": 0.03086045,
         "markUDS": 0.9691395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "muChN = 400",
@@ -5514,7 +5576,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.00001124931,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00001124931,
         "gm": 0.00003465824,
@@ -5540,7 +5602,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "muChP = 140, type = pfet",
@@ -5567,7 +5630,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000003937258,
-        "IBD": -1.099076e-20,
+        "IBD": -1.0931967e-20,
         "IBS": 0,
         "ID": 0.000003937258,
         "gm": 0.00001213038,
@@ -5622,7 +5685,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.8491395,
         "Ich": 0.000005411711,
-        "IBD": -1.871645e-15,
+        "IBD": -1.7753117e-15,
         "IBS": 0,
         "ID": 0.000005411711,
         "gm": 0.00001270925,
@@ -5648,7 +5711,8 @@
         "markUGS": 0.1508605,
         "markUDS": 0.8491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cT = -4e-3, T = 400",
@@ -5676,7 +5740,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.04914,
         "Ich": 0.0000094691,
-        "IBD": -1.871645e-15,
+        "IBD": -1.7753117e-15,
         "IBS": 0,
         "ID": 0.0000094691,
         "gm": 0.00001718618,
@@ -5702,7 +5766,8 @@
         "markUGS": -0.04913955,
         "markUDS": 1.04914
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "lambdaL = 2e-5, L = 1e-4",
@@ -5730,7 +5795,7 @@
         "sigma": 0.000004539993,
         "UDSsat": 0.6491441,
         "Ich": 0.00006716099,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00006716099,
         "gm": 0.0002069163,
@@ -5756,7 +5821,8 @@
         "markUGS": 0.3508559,
         "markUDS": 0.6491425
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "sigma0 = 0.5, L = 1e-5",
@@ -5784,7 +5850,7 @@
         "sigma": 0.1839397,
         "UDSsat": 0.8330793,
         "Ich": 0.001382569,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.001382569,
         "gm": 0.003317514,
@@ -5810,7 +5876,8 @@
         "markUGS": 0.1669207,
         "markUDS": 0.7954554
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Lsigma = 2e-5, L = 1e-5",
@@ -5838,7 +5905,7 @@
         "sigma": 0.06065307,
         "UDSsat": 0.7097926,
         "Ich": 0.001003695,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.001003695,
         "gm": 0.002828161,
@@ -5864,7 +5931,8 @@
         "markUGS": 0.2902074,
         "markUDS": 0.6910541
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mIf = 0.6, UGS = 0.2",
@@ -5892,7 +5960,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0,
         "Ich": 2.62171e-9,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 2.62171e-9,
         "gm": 5.590727e-8,
@@ -5946,7 +6014,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.7094515,
         "Ich": 0.000006718297,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000006718297,
         "gm": 0.00001893958,
@@ -5972,7 +6040,8 @@
         "markUGS": 0.2905485,
         "markUDS": 0.7094515
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "epsr_SiO2 = 7.8",
@@ -6000,7 +6069,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.7114842,
         "Ich": 0.00001351368,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.00001351368,
         "gm": 0.0000379882,
@@ -6026,7 +6095,8 @@
         "markUGS": 0.2885158,
         "markUDS": 0.7114842
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "jG0 = 1",
@@ -6054,7 +6124,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6080,7 +6150,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "UG0 = 2",
@@ -6108,7 +6179,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6134,7 +6205,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "ddox = 1e-8, dox = 3e-7",
@@ -6162,7 +6234,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6299566,
         "Ich": 0.000004590892,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000004590892,
         "gm": 0.00001457432,
@@ -6188,7 +6260,8 @@
         "markUGS": 0.3700434,
         "markUDS": 0.6299566
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "dox0 = 3e-7",
@@ -6216,7 +6289,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6242,7 +6315,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Cov = 1e-15",
@@ -6270,7 +6344,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6296,7 +6370,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "AD = 1e-7, UDS = -0.5",
@@ -6324,7 +6399,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.196512,
         "Ich": -0.00001260239,
-        "IBD": 3.961188e-11,
+        "IBD": 3.982361e-11,
         "IBS": 0,
         "ID": -0.00001260243,
         "gm": -0.00001331571,
@@ -6350,7 +6425,8 @@
         "markUGS": -0.1965118,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "tauB = 1e-8, UDS = -0.5",
@@ -6378,7 +6454,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 1.196512,
         "Ich": -0.00001260239,
-        "IBD": 3.961188e-11,
+        "IBD": 3.982361e-11,
         "IBS": 0,
         "ID": -0.00001260243,
         "gm": -0.00001331571,
@@ -6404,7 +6480,8 @@
         "markUGS": -0.1965118,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "RB = 10000, UDS = -1",
@@ -6486,7 +6563,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6512,7 +6589,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Umin = 0.5, UBS = 0.5",
@@ -6540,8 +6618,8 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.676005,
         "Ich": 0.000006099824,
-        "IBD": -1.575925e-20,
-        "IBS": 3.961193e-12,
+        "IBD": -1.5843489e-20,
+        "IBS": 3.9823665e-12,
         "ID": 0.000006099824,
         "gm": 0.00001804644,
         "Uox": 1,
@@ -6566,7 +6644,8 @@
         "markUGS": 0.323995,
         "markUDS": 0.676005
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "epsr_Si = 16",
@@ -6594,7 +6673,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6292464,
         "Ich": 0.000005285248,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005285248,
         "gm": 0.00001679754,
@@ -6620,7 +6699,8 @@
         "markUGS": 0.3707536,
         "markUDS": 0.6292464
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "Wg_Si = 0.6",
@@ -6648,7 +6728,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.9590278,
         "Ich": 0.00001226241,
-        "IBD": -8.586926e-12,
+        "IBD": -8.6328246e-12,
         "IBS": 0,
         "ID": 0.00001226242,
         "gm": 0.00002528912,
@@ -6674,7 +6754,8 @@
         "markUGS": 0.04097225,
         "markUDS": 0.9590278
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "thEox = 1e6",
@@ -6702,7 +6783,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6728,7 +6809,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "IDmax = 5e-6",
@@ -6756,7 +6838,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6782,7 +6864,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "EoxBD = 2e6",
@@ -6810,7 +6893,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6491395,
         "Ich": 0.000005624654,
-        "IBD": -1.575925e-20,
+        "IBD": -1.5843489e-20,
         "IBS": 0,
         "ID": 0.000005624654,
         "gm": 0.00001732912,
@@ -6836,7 +6919,8 @@
         "markUGS": 0.3508605,
         "markUDS": 0.6491395
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "q = 3.20412e-19, NK = 1e17",
@@ -6864,7 +6948,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.6252284,
         "Ich": 0.000005217819,
-        "IBD": -3.399382e-39,
+        "IBD": -3.4175526e-39,
         "IBS": 0,
         "ID": 0.000005217819,
         "gm": 0.00001669225,
@@ -6890,7 +6974,8 @@
         "markUGS": 0.3747716,
         "markUDS": 0.6252284
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "k = 2.76088e-23",
@@ -6918,7 +7003,7 @@
         "sigma": 3.720076e-45,
         "UDSsat": 0.829373,
         "Ich": 0.000009172039,
-        "IBD": -5.70658e-11,
+        "IBD": -5.7370832e-11,
         "IBS": 0,
         "ID": 0.000009172096,
         "gm": 0.00002186255,
@@ -6944,7 +7029,8 @@
         "markUGS": 0.170627,
         "markUDS": 0.829373
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     }
   ]
 }

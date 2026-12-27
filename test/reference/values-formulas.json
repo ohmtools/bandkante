@@ -13,7 +13,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.822966,
+          "sigma": 1.8433284,
           "j": 0,
           "n": 9.9882066e15,
           "p": 22526.227,
@@ -23,9 +23,9 @@
         "numbers": {
           "n": 9.9882066e15,
           "dnMean": 0,
-          "mun": 1139.2323,
+          "mun": 1151.9574,
           "p": 22526.227,
-          "mup": 446.90231,
+          "mup": 442.86493,
           "vn": 0,
           "vp": 0,
           "NDp": 9.9882066e15,
@@ -36,7 +36,8 @@
           "kT": 0.025849968
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: U -2",
@@ -50,8 +51,8 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.822966,
-          "j": -121.52756,
+          "sigma": 1.8433284,
+          "j": -122.88493,
           "n": 9.9882066e15,
           "p": 22526.227,
           "ni": 14999887000
@@ -60,11 +61,11 @@
         "numbers": {
           "n": 9.9882066e15,
           "dnMean": 0,
-          "mun": 1139.2323,
+          "mun": 1151.9574,
           "p": 22526.227,
-          "mup": 446.90231,
-          "vn": 75946.627,
-          "vp": -29704.986,
+          "mup": 442.86493,
+          "vn": 76794.895,
+          "vp": -29437.417,
           "NDp": 9.9882066e15,
           "NAm": 0,
           "ni": 14999887000,
@@ -74,7 +75,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: ND 0, NA 0",
@@ -125,8 +126,8 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.8977716,
-          "j": 63.171646,
+          "sigma": 1.8761392,
+          "j": 62.452547,
           "n": 7884.2815,
           "p": 2.8537363e16,
           "ni": 14999887000
@@ -135,11 +136,11 @@
         "numbers": {
           "n": 7884.2815,
           "dnMean": 0,
-          "mun": 966.61034,
+          "mun": 978.75312,
           "p": 2.8537363e16,
-          "mup": 415.09866,
-          "vn": -32220.177,
-          "vp": 13817.503,
+          "mup": 410.36702,
+          "vn": -32624.93,
+          "vp": 13660.215,
           "ni": 14999887000,
           "NAm": 2.9537363e16,
           "NDp": 1e15,
@@ -149,7 +150,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material Ge, T 500",
@@ -163,7 +164,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 3.316048,
+          "sigma": 3.2051877,
           "j": 0,
           "n": 1.580989e16,
           "p": 5.8213737e15,
@@ -173,9 +174,9 @@
         "numbers": {
           "n": 1.580989e16,
           "dnMean": 0,
-          "mun": 1110.083,
+          "mun": 1072.9654,
           "p": 5.8213737e15,
-          "mup": 540.82779,
+          "mup": 522.76315,
           "vn": 0,
           "vp": 0,
           "NDp": 9.988516e15,
@@ -186,7 +187,8 @@
           "kT": 0.04308328
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material GaAs, light 0.5, U 3",
@@ -254,7 +256,7 @@
         "numbers": {
           "n": 22646.765,
           "dnMean": 7.9028701e15,
-          "mun": 1139.2323,
+          "mun": 1151.9574,
           "p": 9.935044e15,
           "mup": 446.90231,
           "vn": 0,
@@ -267,7 +269,8 @@
           "kT": 0.025849968
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: ND 1.23e17, NA 1.17e17, T 120",
@@ -284,7 +287,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.18982971,
+          "sigma": 0.63940692,
           "j": 0,
           "n": 5.0574163e15,
           "p": 1.6960994e-25,
@@ -294,9 +297,9 @@
         "numbers": {
           "n": 5.0574163e15,
           "dnMean": 0,
-          "mun": 234.2916,
+          "mun": 789.1687,
           "p": 1.6960994e-25,
-          "mup": 199.21997,
+          "mup": 613.02627,
           "vn": 0,
           "vp": 0,
           "NDp": 1.2205742e17,
@@ -307,7 +310,8 @@
           "kT": 0.010339987
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: ND 1.17e17, NA 1.23e17, T 120",
@@ -324,7 +328,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.093282248,
+          "sigma": 0.28704184,
           "j": 0,
           "n": 2.9348955e-25,
           "p": 2.9227209e15,
@@ -334,9 +338,9 @@
         "numbers": {
           "n": 2.9348955e-25,
           "dnMean": 0,
-          "mun": 234.2916,
+          "mun": 789.1687,
           "p": 2.9227209e15,
-          "mup": 199.21997,
+          "mup": 613.02627,
           "vn": 0,
           "vp": 0,
           "ni": 0.000029288019,
@@ -347,7 +351,8 @@
           "kT": 0.010339987
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: T 50",
@@ -361,7 +366,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.11732443,
+          "sigma": 1.6879235,
           "j": 0,
           "n": 1.7668425e15,
           "p": 4.8671109e-92,
@@ -371,9 +376,9 @@
         "numbers": {
           "n": 1.7668425e15,
           "dnMean": 0,
-          "mun": 414.48788,
+          "mun": 5963.1557,
           "p": 4.8671109e-92,
-          "mup": 435.56216,
+          "mup": 4813.9655,
           "vn": 0,
           "vp": 0,
           "NDp": 1.7668425e15,
@@ -384,7 +389,8 @@
           "kT": 0.004308328
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material AlN, ND 1e16, NA 1e17",
@@ -434,7 +440,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.1250195,
+          "sigma": 4.6105462,
           "j": 0,
           "n": 8.1128476e15,
           "p": 2.0042575e-153,
@@ -444,9 +450,9 @@
         "numbers": {
           "n": 8.1128476e15,
           "dnMean": 0,
-          "mun": 865.58146,
+          "mun": 3547.3193,
           "p": 2.0042575e-153,
-          "mup": 162.74623,
+          "mup": 675.24508,
           "vn": 0,
           "vp": 0,
           "NDp": 8.1128476e15,
@@ -457,7 +463,8 @@
           "kT": 0.0086166561
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material AlN, ND 1e16, NA 7.77e16, T 92",
@@ -474,7 +481,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.0947673e-23,
+          "sigma": 5.5809226e-23,
           "j": 0,
           "n": 9.7435427e-298,
           "p": 0.000019406448,
@@ -484,9 +491,9 @@
         "numbers": {
           "n": 9.7435427e-298,
           "dnMean": 0,
-          "mun": 69.55328,
+          "mun": 356.2786,
           "p": 0.000019406448,
-          "mup": 3.521251,
+          "mup": 17.950691,
           "vn": 0,
           "vp": 0,
           "ni": 1.3750911e-151,
@@ -496,7 +503,8 @@
           "NLT": 1.0698932e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material AlN, ND 1e17, NA 3.234567e16, T 183.4567",
@@ -518,7 +526,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.00040609298,
+          "sigma": 0.00072170745,
           "j": 0,
           "n": 1.8577729e13,
           "p": 1.7215355e-145,
@@ -528,9 +536,9 @@
         "numbers": {
           "n": 1.8577729e13,
           "dnMean": 0,
-          "mun": 136.44389,
+          "mun": 242.48774,
           "p": 1.7215355e-145,
-          "mup": 6.8821695,
+          "mup": 12.107429,
           "vn": 0,
           "vp": 0,
           "NLT": 3.0127218e18,
@@ -540,7 +548,8 @@
           "NVT": 2.2954071e20
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material AlN, ND 1.57e14, NA 1.7e13, T 87",
@@ -557,7 +566,7 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 2.6040663e-13,
+          "sigma": 6.3711638e-13,
           "j": 0,
           "n": 927.97861,
           "p": 0,
@@ -567,9 +576,9 @@
         "numbers": {
           "n": 927.97861,
           "dnMean": 0,
-          "mun": 1751.6015,
+          "mun": 4285.5052,
           "p": 0,
-          "mup": 84.615186,
+          "mup": 202.62011,
           "vn": 0,
           "vp": 0,
           "NLT": 9.8386961e17,
@@ -579,7 +588,8 @@
           "NVT": 7.4961494e19
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal: material SiO2",
@@ -632,12 +642,12 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 12.293023,
+          "Dp": 12.261287,
           "pEdge": 0,
-          "LpEff": 0.010981507,
-          "Dn": 8.420019,
+          "LpEff": 0.010968019,
+          "Dn": 8.4748481,
           "nEdge": 0,
-          "LnEff": 0.0052976764,
+          "LnEff": 0.0053148922,
           "jRLZ": 0,
           "jBR": 0,
           "jT": 0,
@@ -654,7 +664,8 @@
           "NA": 1e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: U 0.6",
@@ -676,13 +687,13 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 4, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 12.293023,
-          "pEdge": 8.1155236e14,
-          "LpEff": 0.010982919,
-          "Dn": 8.420019,
-          "nEdge": 1.0238148e12,
-          "LnEff": 0.0052976764,
-          "jRLZ": 0.00055023379,
+          "Dp": 12.261287,
+          "pEdge": 812747410000000,
+          "LpEff": 0.010969422,
+          "Dn": 8.4748481,
+          "nEdge": 1026293600000,
+          "LnEff": 0.0053148922,
+          "jRLZ": 0.00055079005,
           "jBR": 0,
           "jT": 0,
           "jph": 0,
@@ -698,7 +709,8 @@
           "NA": 1e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: U -5, ND 3e16",
@@ -720,12 +732,12 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 10.761279,
+          "Dp": 10.639053,
           "pEdge": -7499.8872,
-          "LpEff": 0.010023149,
-          "Dn": 8.420019,
+          "LpEff": 0.0099678133,
+          "Dn": 8.4748481,
           "nEdge": -224.99662,
-          "LnEff": 0.0052976764,
+          "LnEff": 0.0053148922,
           "jRLZ": -6.5412511e-9,
           "jBR": -7.0047085e-12,
           "jT": 0,
@@ -742,7 +754,8 @@
           "NA": 1e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: U -12, ND 1e14, Wn 0.0001",
@@ -767,12 +780,12 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 12.365737,
+          "Dp": 12.350659,
           "pEdge": -2249968.7,
           "LpEff": 0.000082463782,
-          "Dn": 8.4200194,
+          "Dn": 8.4748482,
           "nEdge": -224.99688,
-          "LnEff": 0.0052976765,
+          "LnEff": 0.0053148923,
           "jRLZ": -1.1999095e-8,
           "jBR": -9.4824011e-17,
           "jT": 0,
@@ -791,7 +804,8 @@
           "wn": 0.000099
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: material Ge, T 400",
@@ -813,12 +827,12 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 32.455919,
+          "Dp": 32.25648,
           "pEdge": 0,
-          "LpEff": 0.016752064,
-          "Dn": 32.846689,
+          "LpEff": 0.016712837,
+          "Dn": 26.693739,
           "nEdge": 0,
-          "LnEff": 0.010396234,
+          "LnEff": 0.0094003255,
           "jRLZ": 0,
           "jBR": 0,
           "jT": 0,
@@ -835,7 +849,8 @@
           "NA": 1e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: material GaAs, ND 1e16, U 1.3",
@@ -916,12 +931,12 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 2.5611499,
+          "Dp": 2.4286814,
           "pEdge": 986.27706,
-          "LpEff": 0.0011043528,
-          "Dn": 3.2356464,
+          "LpEff": 0.0010754139,
+          "Dn": 3.4221222,
           "nEdge": 986.27706,
-          "LnEff": 0.0012412832,
+          "LnEff": 0.0012765508,
           "jRLZ": 2.2746084e-8,
           "jBR": 0,
           "jT": 4.9992755,
@@ -938,7 +953,8 @@
           "NA": 1e19
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: U 0.9, T 351",
@@ -952,20 +968,20 @@
           "w": "w"
         },
         "results": {
-          "j": 2.6549678,
+          "j": 2.6434952,
           "UD": 0.65200426,
-          "barrier": 0.015947988,
-          "Emax": 1476.9483,
-          "w": 0.000021595865
+          "barrier": 0.016007819,
+          "Emax": 1479.7162,
+          "w": 2.1636336e-05
         },
         "digits": { "j": 3, "UD": 3, "barrier": 5, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 9.9093446,
-          "pEdge": 1.607342e16,
-          "LpEff": 0.009902135,
-          "Dn": 10.419687,
-          "nEdge": 2.6551739e14,
-          "LnEff": 0.0058929641,
+          "Dp": 9.8784985,
+          "pEdge": 16057310000000000,
+          "LpEff": 0.0098871578,
+          "Dn": 9.1778272,
+          "nEdge": 264992790000000,
+          "LnEff": 0.0055308568,
           "jRLZ": 0.0028216453,
           "jBR": 0,
           "jT": 0,
@@ -977,12 +993,13 @@
           "UD": 0.65200426,
           "Uj": 0.63605627,
           "ND": 4.5e14,
-          "wn": 0.000021586151,
-          "barrier": 0.015947988,
+          "wn": 2.1626604e-05,
+          "barrier": 0.016007819,
           "NA": 1e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: U 0, light 1",
@@ -1004,12 +1021,12 @@
         },
         "digits": { "j": 3, "UD": 3, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 12.293023,
-          "pEdge": 185118.27,
-          "LpEff": 0.010981522,
-          "Dn": 8.420019,
-          "nEdge": 83.303223,
-          "LnEff": 0.0052976764,
+          "Dp": 12.261287,
+          "pEdge": 184373.49,
+          "LpEff": 0.010968034,
+          "Dn": 8.4748481,
+          "nEdge": 82.96807,
+          "LnEff": 0.0053148922,
           "jRLZ": 2.9849481e-9,
           "jBR": 0,
           "jT": 0,
@@ -1019,14 +1036,15 @@
           "nn0": 4.5e14,
           "ni": 14999887000,
           "UD": 0.73217924,
-          "Uj": 0.0081424159,
+          "Uj": 0.0081142991,
           "ND": 4.5e14,
           "wn": 0.00014544627,
           "barrier": 0.72403682,
           "NA": 1e18
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: material Ge, NA 1.58e14, ND 3.39e14, T 405.57, U -15",
@@ -1049,7 +1067,7 @@
           "w": "w"
         },
         "results": {
-          "j": -15.172722,
+          "j": -15.143399,
           "UD": 0.00048640754,
           "barrier": 14.829029,
           "Emax": 19011.826,
@@ -1057,10 +1075,10 @@
         },
         "digits": { "j": 3, "UD": 6, "barrier": 3, "Emax": 3, "w": 3 },
         "numbers": {
-          "Dp": 20.67145,
+          "Dp": 20.586677,
           "pEdge": -2.4287966e16,
-          "LpEff": 0.013906638,
-          "Dn": 42.473058,
+          "LpEff": 0.013881941,
+          "Dn": 42.36246,
           "nEdge": -2.4378006e16,
           "LnEff": 0.018262255,
           "jRLZ": -0.30570736,
@@ -1079,7 +1097,8 @@
           "NA": 1.58e14
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: metal true, U 0.3",
@@ -1093,7 +1112,7 @@
           "w": "wS"
         },
         "results": {
-          "j": 0.19215389,
+          "j": 0.19268336,
           "UD": 0.39368541,
           "barrier": 0.15271426,
           "Emax": 4571.4064,
@@ -1104,8 +1123,8 @@
           "Tj": 300,
           "UT": 0.025849968,
           "Uj": 0.24097115,
-          "jpS": 0.0000010022902,
-          "jRLZ": 8.4156564e-7,
+          "jpS": 1.0036908e-06,
+          "jRLZ": 8.4253899e-07,
           "jBR": 0,
           "jph": 0,
           "NLT": 6.30196e19,
@@ -1116,7 +1135,8 @@
           "barrier": 0.15271426
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: metal true, U -8, ND 1e15",
@@ -1144,7 +1164,7 @@
           "Tj": 300.00138,
           "UT": 0.025850087,
           "Uj": -7.9999976,
-          "jpS": -4.0254842e-11,
+          "jpS": -4.0175672e-11,
           "jRLZ": -4.0057745e-8,
           "jBR": -4.887633e-12,
           "jph": 0,
@@ -1156,7 +1176,8 @@
           "barrier": 8.4143229
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: metal true, U -8, ND 1e14, Wn 0.0001",
@@ -1184,7 +1205,7 @@
           "Tj": 300.00138,
           "UT": 0.025850087,
           "Uj": -8,
-          "jpS": -5.4063026e-8,
+          "jpS": -5.3997103e-08,
           "jRLZ": -1.1898853e-8,
           "jBR": -4.894974e-15,
           "jph": 0,
@@ -1200,7 +1221,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "a metal has no p region: the old version named w_p = 0 and an N_A that is not there"
+      "corrected": "a metal has no p region: the old version named w_p = 0 and an N_A that is not there; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: metal true, light 1, U 0.1749",
@@ -1217,7 +1238,7 @@
           "w": "wS"
         },
         "results": {
-          "j": -0.0000048111,
+          "j": -1.1085288e-06,
           "UD": 0.39368541,
           "barrier": 0.21878393,
           "Emax": 5471.643,
@@ -1228,7 +1249,7 @@
           "Tj": 300,
           "UT": 0.025849968,
           "Uj": 0.17490148,
-          "jpS": 7.7720759e-8,
+          "jpS": 7.7612068e-08,
           "jRLZ": 2.7370337e-7,
           "jBR": 0,
           "jph": -0.014904751,
@@ -1240,7 +1261,8 @@
           "barrier": 0.21878393
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction: metal true, material GaN, U 0.3, T 258",
@@ -1298,14 +1320,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 6.40554,
-          "jB": 0.01205259,
-          "jC": 6.3934872,
-          "B": 530.4578,
+          "jE": 6.4736791,
+          "jB": 0.011654459,
+          "jC": 6.4620247,
+          "B": 554.45927,
           "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": {
           "jE": 3,
@@ -1318,20 +1340,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 6.3934872,
-          "jB": 0.01205259,
-          "jE": 6.40554,
-          "B": 530.4578,
-          "jnE": 6.3950921,
-          "jnC": 6.3934831,
+          "jC": 6.4620247,
+          "jB": 0.011654459,
+          "jE": 6.4736791,
+          "B": 554.45927,
+          "jnE": 6.4636296,
+          "jnC": 6.4620205,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 5",
@@ -1349,14 +1372,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 6.40554,
-          "jB": 0.01205259,
-          "jC": 6.3934872,
-          "B": 530.4578,
+          "jE": 6.4736791,
+          "jB": 0.011654459,
+          "jC": 6.4620247,
+          "B": 554.45927,
           "gamma": 0.998369,
           "alphaT": 0.9997484,
           "wB": 0.000089538325,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": {
           "jE": 3,
@@ -1369,20 +1392,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 6.3934872,
-          "jB": 0.01205259,
-          "jE": 6.40554,
-          "B": 530.4578,
-          "jnE": 6.3950921,
-          "jnC": 6.3934831,
+          "jC": 6.4620247,
+          "jB": 0.011654459,
+          "jE": 6.4736791,
+          "B": 554.45927,
+          "jnE": 6.4636296,
+          "jnC": 6.4620205,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 0",
@@ -1401,13 +1425,13 @@
         },
         "results": {
           "jE": 1.370183,
-          "jB": 5.254236,
-          "jC": -3.8840538,
+          "jB": 5.2346485,
+          "jC": -3.865585,
           "B": "NaN",
           "gamma": 0.992375,
           "alphaT": 0.99780479,
           "wB": 0.000093399058,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": {
           "jE": 4,
@@ -1419,19 +1443,20 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -3.8840538,
-          "jB": 5.254236,
+          "jC": -3.865585,
+          "jB": 5.2346485,
           "jE": 1.370183,
           "jnE": 1.359735,
           "jnC": 1.3567501,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 5.473008e-7,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, UBE 0",
@@ -1448,32 +1473,33 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 8.1721074e-11,
+          "jE": 8.2597107e-11,
           "jB": -1.9447823e-7,
           "jC": 1.9455995e-7,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000084304381,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jnE": 8.1721074e-11,
+          "jnE": 8.2597107e-11,
           "jpE": 0,
           "jRLZ": 0,
-          "jE": 8.1721074e-11,
+          "jE": 8.2597107e-11,
           "jC": 1.9455995e-7,
           "jB": -1.9447823e-7,
-          "jnC": 8.1739306e-11,
+          "jnC": 8.2615339e-11,
           "WB": 0.0001,
           "bBE": 0.000011013627,
           "bBC": 0.0000046819922,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, UBE -1",
@@ -1497,7 +1523,7 @@
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000079065446,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": { "jE": 5, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
@@ -1509,11 +1535,12 @@
           "WB": 0.0001,
           "bBE": 0.000015859885,
           "bBC": 0.000005074669,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, UBE 0.5, UCE 7, NC 1e17",
@@ -1534,14 +1561,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 0.02473846,
-          "jB": -0.0001844449,
-          "jC": 0.024922904,
+          "jE": 0.025000291,
+          "jB": -0.00018977527,
+          "jC": 0.025190066,
           "B": "NaN",
           "gamma": 0.9920404,
           "alphaT": 0.99984367,
           "wB": 0.000070574494,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": {
           "jE": 3,
@@ -1553,19 +1580,20 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 0.024922904,
-          "jB": -0.0001844449,
-          "jE": 0.02473846,
-          "jnE": 0.024541551,
-          "jnC": 0.024537714,
+          "jC": 0.025190066,
+          "jB": -0.00018977527,
+          "jE": 0.025000291,
+          "jnE": 0.024804584,
+          "jnC": 0.024800747,
           "WB": 0.0001,
           "bBE": 0.0000074954634,
           "bBC": 0.000021930042,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, UBE 0.3, UCE -1",
@@ -1582,30 +1610,31 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -273.5459,
-          "jB": 56.164968,
-          "jC": -329.71087,
+          "jE": -276.49613,
+          "jB": 55.841279,
+          "jC": -332.33741,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000090870073,
-          "Ln": 0.0039910784
+          "Ln": 0.0040124116
         },
         "digits": { "jE": 3, "jB": 4, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jC": -329.71087,
-          "jB": 56.164968,
-          "jE": -273.5459,
-          "jnE": -273.54591,
-          "jnC": -273.61681,
+          "jC": -332.33741,
+          "jB": 55.841279,
+          "jE": -276.49613,
+          "jnE": -276.49614,
+          "jnC": -276.56705,
           "WB": 0.0001,
           "bBE": 0.0000090680302,
           "bBC": 6.1896803e-8,
-          "DB": 19.114448,
+          "DB": 19.319336,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, NB 1e16, WB 0.000055, UCE 4",
@@ -1626,14 +1655,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 922.82791,
-          "jB": 0.01493557,
-          "jC": 922.76676,
-          "B": 61782.41,
+          "jE": 933.08853,
+          "jB": 0.014536377,
+          "jC": 933.07399,
+          "B": 64188.089,
           "gamma": 0.99993481,
           "alphaT": 0.99999882,
           "wB": 0.0000030269429,
-          "Ln": 0.0053732378
+          "Ln": 0.0054031637
         },
         "digits": {
           "jE": 3,
@@ -1646,20 +1675,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 922.76676,
-          "jB": 0.01493557,
-          "jE": 922.82791,
-          "B": 61782.41,
-          "jnE": 922.76775,
-          "jnC": 922.76666,
+          "jC": 933.07399,
+          "jB": 0.014536377,
+          "jE": 933.08853,
+          "B": 64188.089,
+          "jnE": 933.07498,
+          "jnC": 933.07389,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
-          "DB": 29.449118,
+          "DB": 29.778062,
           "tauBase": 9.8039216e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type npn, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
@@ -1688,31 +1718,32 @@
         },
         "results": {
           "jE": -1.6825555e-8,
-          "jB": -1038.3076,
-          "jC": 1038.3076,
+          "jB": -1041.5974,
+          "jC": 1041.5974,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.00010206821,
-          "Ln": 0.0031161588
+          "Ln": 0.0031278051
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
           "jnE": -1.1186555e-14,
-          "jpE": -6.386652e-13,
+          "jpE": -6.3550873e-13,
           "jRLZ": -1.6824033e-8,
           "jE": -1.6825555e-8,
-          "jC": 1038.3076,
-          "jB": -1038.3076,
+          "jC": 1041.5974,
+          "jB": -1041.5974,
           "jnC": 1.1186566e-14,
           "WB": 0.000128,
           "bBE": 0.0000084928649,
           "bBC": 0.000017438929,
-          "DB": 14.468564,
+          "DB": 14.576915,
           "tauBase": 6.7114094e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp",
@@ -1730,14 +1761,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.123532,
-          "jB": -0.01408141,
-          "jC": -3.1094507,
-          "B": 220.8166,
+          "jE": -3.0909081,
+          "jB": -0.014641782,
+          "jC": -3.0762664,
+          "B": 210.09926,
           "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": {
           "jE": 3,
@@ -1750,20 +1781,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -3.1094507,
-          "jB": -0.01408141,
-          "jE": -3.123532,
-          "B": 220.8166,
-          "jnE": -3.1110576,
-          "jnC": -3.1094486,
+          "jC": -3.0762664,
+          "jB": -0.014641782,
+          "jE": -3.0909081,
+          "B": 210.09926,
+          "jnE": -3.0778732,
+          "jnC": -3.0762643,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
-          "DB": 9.29707,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 5",
@@ -1781,14 +1813,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.123532,
-          "jB": -0.01408141,
-          "jC": -3.1094507,
-          "B": 220.8166,
+          "jE": -3.0909081,
+          "jB": -0.014641782,
+          "jC": -3.0762664,
+          "B": 210.09926,
           "gamma": 0.9960063,
           "alphaT": 0.99948283,
           "wB": 0.000089538325,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": {
           "jE": 3,
@@ -1801,20 +1833,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -3.1094507,
-          "jB": -0.01408141,
-          "jE": -3.123532,
-          "B": 220.8166,
-          "jnE": -3.1110576,
-          "jnC": -3.1094486,
+          "jC": -3.0762664,
+          "jB": -0.014641782,
+          "jE": -3.0909081,
+          "B": 210.09926,
+          "jnE": -3.0778732,
+          "jnC": -3.0762643,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
           "bBC": 0.0000044080338,
-          "DB": 9.29707,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 0",
@@ -1832,14 +1865,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -1.944605,
-          "jB": -7.951778,
-          "jC": 6.0071735,
+          "jE": -1.9343623,
+          "jB": -7.9599334,
+          "jC": 6.0255712,
           "B": "NaN",
           "gamma": 0.993585,
           "alphaT": 0.99882571,
           "wB": 0.000093331561,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": {
           "jE": 4,
@@ -1851,19 +1884,20 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 6.0071735,
-          "jB": -7.951778,
-          "jE": -1.944605,
-          "jnE": -1.93213,
-          "jnC": -1.9298612,
+          "jC": 6.0255712,
+          "jB": -7.9599334,
+          "jE": -1.9343623,
+          "jnE": -1.9213274,
+          "jnC": -1.9190641,
           "WB": 0.0001,
           "bBE": 0.0000060536412,
-          "bBC": 6.1479795e-7,
-          "DB": 9.29707,
+          "bBC": 6.1555832e-07,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, UBE 0",
@@ -1880,32 +1914,33 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -3.9745164e-11,
+          "jE": -3.9321008e-11,
           "jB": 1.947708e-7,
           "jC": -1.9481055e-7,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000084304381,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jnE": -3.9745164e-11,
+          "jnE": -3.9321008e-11,
           "jpE": 0,
           "jRLZ": 0,
-          "jE": -3.9745164e-11,
+          "jE": -3.9321008e-11,
           "jC": -1.9481055e-7,
           "jB": 1.947708e-7,
-          "jnC": -3.9763396e-11,
+          "jnC": -3.933924e-11,
           "WB": 0.0001,
           "bBE": 0.000011013627,
           "bBC": 0.0000046819922,
-          "DB": 9.29707,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, UBE -1",
@@ -1929,7 +1964,7 @@
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000079065446,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": { "jE": 5, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
@@ -1941,11 +1976,12 @@
           "WB": 0.0001,
           "bBE": 0.000015859885,
           "bBC": 0.000005074669,
-          "DB": 9.29707,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, UBE 0.5, UCE 7, NC 1e17",
@@ -1966,14 +2002,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -0.0121411,
-          "jB": -1.949035e-5,
-          "jC": -0.012121608,
-          "B": 619.9138,
+          "jE": -0.012015436,
+          "jB": -2.3181115e-05,
+          "jC": -0.011992254,
+          "B": 515.91828,
           "gamma": 0.9832776,
           "alphaT": 0.99967865,
           "wB": 0.000070574494,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": {
           "jE": 3,
@@ -1986,20 +2022,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -0.012121608,
-          "jB": -1.949035e-5,
-          "jE": -0.0121411,
-          "B": 619.9138,
-          "jnE": -0.01193807,
-          "jnC": -0.011934234,
+          "jC": -0.011992254,
+          "jB": -2.3181115e-05,
+          "jE": -0.012015436,
+          "B": 515.91828,
+          "jnE": -0.011810715,
+          "jnC": -0.011806879,
           "WB": 0.0001,
           "bBE": 0.0000074954634,
           "bBC": 0.000021930042,
-          "DB": 9.29707,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, UBE 0.3, UCE -1",
@@ -2019,30 +2056,31 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 46.246664,
-          "jB": -82.810606,
-          "jC": 129.05727,
+          "jE": 45.315923,
+          "jB": -83.031202,
+          "jC": 128.34712,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.000090794444,
-          "Ln": 0.0027834436
+          "Ln": 0.0027685537
         },
         "digits": { "jE": 4, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
-          "jC": 129.05727,
-          "jB": -82.810606,
-          "jE": 46.246664,
-          "jnE": 46.246668,
-          "jnC": 46.271274,
+          "jC": 128.34712,
+          "jB": -83.031202,
+          "jE": 45.315923,
+          "jnE": 45.315927,
+          "jnC": 45.340297,
           "WB": 0.0001,
           "bBE": 0.0000090680302,
-          "bBC": 1.3752535e-7,
-          "DB": 9.29707,
+          "bBC": 1.3943081e-07,
+          "DB": 9.1978678,
           "tauBase": 8.3333333e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4",
@@ -2063,14 +2101,14 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -362.06128,
-          "jB": -0.01702256,
-          "jC": -361.98619,
-          "B": 21264.85,
+          "jE": -358.73353,
+          "jB": -0.017583264,
+          "jC": -358.71595,
+          "B": 20400.775,
           "gamma": 0.99979552,
           "alphaT": 0.999997,
           "wB": 0.0000030269429,
-          "Ln": 0.0033653964
+          "Ln": 0.0033501601
         },
         "digits": {
           "jE": 3,
@@ -2083,20 +2121,21 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -361.98619,
-          "jB": -0.01702256,
-          "jE": -362.06128,
-          "B": 21264.85,
-          "jnE": -361.98724,
-          "jnC": -361.98615,
+          "jC": -358.71595,
+          "jB": -0.017583264,
+          "jE": -358.73353,
+          "B": 20400.775,
+          "jnE": -358.717,
+          "jnC": -358.71591,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
-          "DB": 11.552411,
+          "DB": 11.448044,
           "tauBase": 9.8039216e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "bipolar: type pnp, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
@@ -2126,31 +2165,32 @@
         },
         "results": {
           "jE": 1.6826265e-8,
-          "jB": 717.21534,
-          "jC": -717.21534,
+          "jB": 716.20897,
+          "jC": -716.20897,
           "B": "NaN",
           "gamma": "NaN",
           "alphaT": "NaN",
           "wB": 0.00010206821,
-          "Ln": 0.002289298
+          "Ln": 0.0022818446
         },
         "digits": { "jE": 3, "jB": 3, "jC": 3, "wB": 3, "Ln": 3 },
         "numbers": {
           "jnE": 1.1185705e-14,
-          "jpE": 9.389361e-13,
+          "jpE": 9.5261099e-13,
           "jRLZ": 1.6824033e-8,
           "jE": 1.6826265e-8,
-          "jC": -717.21534,
-          "jB": 717.21534,
+          "jC": -716.20897,
+          "jB": 716.20897,
           "jnC": -1.1185711e-14,
           "WB": 0.000128,
           "bBE": 0.0000084928649,
           "bBC": 0.000017438929,
-          "DB": 7.808919,
+          "DB": 7.7581538,
           "tauBase": 6.7114094e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet",
@@ -2186,7 +2226,7 @@
           "a": 0.64913955,
           "UDS": 1,
           "lambdaM": 0.005,
-          "IBD": -1.5759253e-20,
+          "IBD": -1.5843489e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2201,7 +2241,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UGS 0.35",
@@ -2237,7 +2278,7 @@
           "a": -0.00086045499,
           "UDS": 1,
           "lambdaM": 0.005,
-          "IBD": -1.5759253e-20,
+          "IBD": -1.5843489e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2252,7 +2293,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UGS -0.5",
@@ -2288,7 +2330,7 @@
           "a": -0.85086045,
           "UDS": 1,
           "lambdaM": 0.005,
-          "IBD": -1.5759253e-20,
+          "IBD": -1.5843489e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2304,7 +2346,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UGS 0.4, UDS 0.05",
@@ -2340,7 +2383,7 @@
           "a": 0.049139545,
           "UDS": 0.05,
           "lambdaM": 0.005,
-          "IBD": -1.34815e-20,
+          "IBD": -1.3553562e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2355,7 +2398,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UDS 0.1, T 350",
@@ -2391,7 +2435,7 @@
           "a": 0.74913955,
           "UDS": 0.1,
           "lambdaM": 0.005,
-          "IBD": -1.190178e-17,
+          "IBD": -1.1481422e-17,
           "m": 1.3467467,
           "UT": 0.030158296,
           "Ut0": 0.35086045,
@@ -2406,7 +2450,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UBS -1.5, NK 1e18",
@@ -2442,7 +2487,7 @@
           "a": 1.1665773,
           "UDS": 1,
           "lambdaM": 0.005,
-          "IBD": -1.5759253e-20,
+          "IBD": -1.5843489e-20,
           "m": 1.3154887,
           "UT": 0.025849968,
           "Ut0": -0.25225893,
@@ -2457,7 +2502,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, L 0.000006, UGS 0.5",
@@ -2493,7 +2539,7 @@
           "a": 0.20402071,
           "UDS": 1,
           "lambdaM": 0.83333333,
-          "IBD": -1.5759253e-20,
+          "IBD": -1.5843489e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2508,7 +2554,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UDS -0.4",
@@ -2544,7 +2591,7 @@
           "aRev": 1.0849929,
           "UDS": -0.4,
           "lambdaM": 0.005,
-          "IBD": 8.2749982e-14,
+          "IBD": 8.3192298e-14,
           "m": 1.377721,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2557,7 +2604,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UDS -0.4, UGS -0.1",
@@ -2593,7 +2641,7 @@
           "aRev": -0.01500709,
           "UDS": -0.4,
           "lambdaM": 0.005,
-          "IBD": 8.2749982e-14,
+          "IBD": 8.3192298e-14,
           "m": 1.377721,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2606,7 +2654,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UDS -0.9, UGS 0.2",
@@ -2645,7 +2694,7 @@
           "aRev": 0.47337357,
           "UDS": -0.59999619,
           "lambdaM": 0.005,
-          "IBD": 1.8959067e-10,
+          "IBD": 1.9060407e-10,
           "m": 1.4201092,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2658,7 +2707,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UDS -0.4, UGS -0.5",
@@ -2694,7 +2744,7 @@
           "aRev": -0.41500709,
           "UDS": -0.4,
           "lambdaM": 0.005,
-          "IBD": 8.2749982e-14,
+          "IBD": 8.3192298e-14,
           "m": 1.377721,
           "UT": 0.025849968,
           "Ut0": 0.35086045,
@@ -2708,7 +2758,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, NA 1e15, UBS 0.495, UDS -0.05",
@@ -2747,7 +2798,7 @@
           "aRev": 0.9384975,
           "UDS": -0.05,
           "lambdaM": 0.005,
-          "IBD": 3.0214493e-9,
+          "IBD": 3.0297481e-09,
           "m": 1.2918741,
           "UT": 0.025849968,
           "Ut0": 0.11761133,
@@ -2759,7 +2810,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, dox 2e-7, UGS 2",
@@ -2795,7 +2847,7 @@
           "a": 1.677914,
           "UDS": 1,
           "lambdaM": 0.005,
-          "IBD": -1.5759253e-20,
+          "IBD": -1.5843489e-20,
           "m": 1.329036,
           "UT": 0.025849968,
           "Ut0": 0.32208601,
@@ -2810,7 +2862,8 @@
           "dox": 2e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, UGS -0.5, UDS 0.12, T 320",
@@ -2849,7 +2902,7 @@
           "a": -0.81086045,
           "UDS": 0.12,
           "lambdaM": 0.005,
-          "IBD": -2.8608742e-19,
+          "IBD": -2.8179251e-19,
           "m": 1.3467467,
           "UT": 0.027573299,
           "Ut0": 0.35086045,
@@ -2865,7 +2918,8 @@
           "dox": 2.6e-7
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, NA 1.09e15, NK 4.08e16, dox 0.000001, L 0.0002, T 346.42, UBS -0.101",
@@ -2911,7 +2965,7 @@
           "a": 1.0323284,
           "UDS": 1,
           "lambdaM": 0.025,
-          "IBD": -9.0455468e-16,
+          "IBD": -9.0276264e-16,
           "m": 1.3036905,
           "UT": 0.02984982,
           "Ut0": 0.056972098,
@@ -2926,7 +2980,8 @@
           "dox": 0.000001
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type nfet, NA 1.68e15, NK 2.97e16, dox 7.1e-7, L 0.0000526, T 325.5, UDS -0.313, UBS 0.086",
@@ -3032,7 +3087,7 @@
           "a": 0.910125,
           "UDS": 2.2,
           "lambdaM": 0.005,
-          "IBD": -7.2241079e-18,
+          "IBD": -7.2344344e-18,
           "m": 1.3866218,
           "UT": 0.026685784,
           "Ut0": 0.14234236,
@@ -3046,7 +3101,8 @@
           "dox": 0.000001255
         }
       },
-      "tolerance": 0.001
+      "tolerance": 0.001,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "mosfet: type pfet",
@@ -3082,7 +3138,7 @@
           "a": 0.64913955,
           "UDS": -1,
           "lambdaM": 0.005,
-          "IBD": 1.0990762e-20,
+          "IBD": 1.0931967e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3133,7 +3189,7 @@
           "a": -0.00086045499,
           "UDS": -1,
           "lambdaM": 0.005,
-          "IBD": 1.0990762e-20,
+          "IBD": 1.0931967e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3184,7 +3240,7 @@
           "a": -0.85086045,
           "UDS": -1,
           "lambdaM": 0.005,
-          "IBD": 1.0990762e-20,
+          "IBD": 1.0931967e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3239,7 +3295,7 @@
           "a": 0.049139545,
           "UDS": -0.05,
           "lambdaM": 0.005,
-          "IBD": 9.4022195e-21,
+          "IBD": 9.3519229e-21,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3293,7 +3349,7 @@
           "a": 0.74913955,
           "UDS": -0.1,
           "lambdaM": 0.005,
-          "IBD": 7.8189147e-18,
+          "IBD": 7.63813e-18,
           "m": 1.3467467,
           "UT": 0.030158296,
           "Ut0": -0.35086045,
@@ -3347,7 +3403,7 @@
           "a": 1.1665773,
           "UDS": -1,
           "lambdaM": 0.005,
-          "IBD": 1.0990762e-20,
+          "IBD": 1.0931967e-20,
           "m": 1.3154887,
           "UT": 0.025849968,
           "Ut0": 0.25225893,
@@ -3401,7 +3457,7 @@
           "a": 0.20402071,
           "UDS": -1,
           "lambdaM": 0.83333333,
-          "IBD": 1.0990762e-20,
+          "IBD": 1.0931967e-20,
           "m": 1.3467467,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3452,7 +3508,7 @@
           "aRev": 1.0849929,
           "UDS": 0.4,
           "lambdaM": 0.005,
-          "IBD": -5.7711196e-14,
+          "IBD": -5.7402474e-14,
           "m": 1.377721,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3504,7 +3560,7 @@
           "aRev": -0.01500709,
           "UDS": 0.4,
           "lambdaM": 0.005,
-          "IBD": -5.7711196e-14,
+          "IBD": -5.7402474e-14,
           "m": 1.377721,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3560,7 +3616,7 @@
           "aRev": 0.47337357,
           "UDS": 0.59999619,
           "lambdaM": 0.005,
-          "IBD": -1.3222394e-10,
+          "IBD": -1.3151662e-10,
           "m": 1.4201092,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3612,7 +3668,7 @@
           "aRev": -0.41500709,
           "UDS": 0.4,
           "lambdaM": 0.005,
-          "IBD": -5.7711196e-14,
+          "IBD": -5.7402474e-14,
           "m": 1.377721,
           "UT": 0.025849968,
           "Ut0": -0.35086045,
@@ -3665,7 +3721,7 @@
           "aRev": 0.9384975,
           "UDS": 0.05,
           "lambdaM": 0.005,
-          "IBD": -1.8053217e-9,
+          "IBD": -1.8019391e-09,
           "m": 1.2918741,
           "UT": 0.025849968,
           "Ut0": -0.11761133,
@@ -3716,7 +3772,7 @@
           "a": 1.677914,
           "UDS": -1,
           "lambdaM": 0.005,
-          "IBD": 1.0990762e-20,
+          "IBD": 1.0931967e-20,
           "m": 1.329036,
           "UT": 0.025849968,
           "Ut0": -0.32208601,
@@ -3770,7 +3826,7 @@
           "a": -0.81086045,
           "UDS": -0.12,
           "lambdaM": 0.005,
-          "IBD": 1.9425403e-19,
+          "IBD": 1.9137267e-19,
           "m": 1.3467467,
           "UT": 0.027573299,
           "Ut0": -0.35086045,
@@ -3833,7 +3889,7 @@
           "a": 1.0323284,
           "UDS": -1,
           "lambdaM": 0.025,
-          "IBD": 5.3619015e-16,
+          "IBD": 5.3483182e-16,
           "m": 1.3036905,
           "UT": 0.02984982,
           "Ut0": -0.056972098,
@@ -3896,7 +3952,7 @@
           "aRev": 1.2705275,
           "UDS": 0.313,
           "lambdaM": 0.095057034,
-          "IBD": -4.0620135e-11,
+          "IBD": -4.0498636e-11,
           "m": 1.3244641,
           "UT": 0.028047215,
           "Ut0": -0.10958651,
@@ -3956,7 +4012,7 @@
           "a": 0.910125,
           "UDS": -2.2,
           "lambdaM": 0.005,
-          "IBD": 4.3153255e-18,
+          "IBD": 4.3054588e-18,
           "m": 1.3866218,
           "UT": 0.026685784,
           "Ut0": -0.14234236,

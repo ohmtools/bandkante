@@ -1442,14 +1442,12 @@
       "given": { "ND": 0, "NA": 10000000000000, "T": 50 },
       "expected": {
         "rows": [
-          "rrrrrrrrrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrrrrrrrrr",
-          "s.rrrrrrrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrrrrrrr.s",
-          "sssrrrrrrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrrrrrrsss",
-          "ssssssrrrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrrrssssss",
+          "ssssrrrrrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrrrrrssss",
+          "s.ssssrrrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrrrssss.s",
           "ssssssssrrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrrssssssss",
-          "sssssssssrrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrrsssssssss",
-          "sssssssssssrrrrrrrrrrrrrrfrrrrrrrrrrrrrrsssssssssss",
+          "ssssssssssrrrrrrrrrrrrrrrfrrrrrrrrrrrrrrrssssssssss",
           "ssssssssssssrrrrrrrrrrrrrfrrrrrrrrrrrrrssssssssssss",
+          "sssssssssssssrrrrrrrrrrrrfrrrrrrrrrrrrsssssssssssss",
           "ssssssssssssssrrrrrrrrrrrfrrrrrrrrrrrssssssssssssss",
           "sssssssssssssssrrrrrrrrrrfrrrrrrrrrrsssssssssssssss",
           "ssssssssssssssssrrrrrrrrrfrrrrrrrrrssssssssssssssss",
@@ -1458,12 +1456,12 @@
           "sssssssssssssssssssrrrrrrfrrrrrrsssssssssssssssssss",
           "sssssssssssssssssssrrrrrrfrrrrrrsssssssssssssssssss",
           "ssssssssssssssssssssrrrrrfrrrrrssssssssssssssssssss",
-          "ssssssssssssssssssss.rrrrfrrrr.ssssssssssssssssssss",
           "sssssssssssssssssssssrrrrfrrrrsssssssssssssssssssss",
+          "sssssssssssssssssssssrrrrfrrrrsssssssssssssssssssss",
+          "ssssssssssssssssssss.srrrfrrrs.ssssssssssssssssssss",
+          "ssssssssssssssssssssssrrrfrrrssssssssssssssssssssss",
           "sssssssssssssssssssss.rrrfrrr.sssssssssssssssssssss",
-          "ssssssssssssssssssssssrrrfrrrssssssssssssssssssssss",
-          "ssssssssssssssssssssssrrrfrrrssssssssssssssssssssss",
-          "ssssssssssssssssssssssrrrfrrrssssssssssssssssssssss",
+          "sssssssssssssssssssssssrrfrrsssssssssssssssssssssss",
           "sssssssssssssssssssssssrrfrrsssssssssssssssssssssss",
           "sssssssssssssssssssssssrrfrrsssssssssssssssssssssss",
           "sssssssssssssssssssssssrrfrrsssssssssssssssssssssss",
@@ -1473,12 +1471,14 @@
           "ssssssssssssssssssssssssrfrssssssssssssssssssssssss",
           "ssssssssssssssssssssssssrfrssssssssssssssssssssssss",
           "ssssssssssssssssssssssssrfrssssssssssssssssssssssss",
+          "ssssssssssssssssssssssssrfrssssssssssssssssssssssss",
+          "sssssssssssssssssssssssssfsssssssssssssssssssssssss",
           "ssssssssssssssssssssssss.f.ssssssssssssssssssssssss",
           "sssssssssssssssssssssssssfsssssssssssssssssssssssss"
         ]
       },
       "tolerance": 0,
-      "corrected": "the velocity of the carriers that carry the current decides, here of the holes; the old version asked for the more mobile electrons, also where there are hardly any"
+      "corrected": "the velocity of the carriers that carry the current decides, here of the holes; the old version asked for the more mobile electrons, also where there are hardly any; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "crystal, hnu over light, NA 1e16",
@@ -1709,17 +1709,17 @@
       "given": { "material": "Ge", "T": 380 },
       "expected": {
         "rows": [
-          "---------.zzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
-          "---------zzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
-          "---------zzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
-          "---------zzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
+          "--------z.zzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
           "--------zzzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
-          "--------zzzzzzzzzzbbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
+          "--------zzzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
+          "--------zzzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
+          "-------zzzzzzzzzzzzbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
           "-------zzzzzzzzzzzbbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
-          "------.zzzzzzzzzz.bbbbbbeee.iiiiiiii.hhhhhhhhhhhhhh",
-          "-----zzzzzzzzzzzzbbbbbbbeee.iiiiiiiihhhhhhhhhhhhhhh",
-          "----zzzzzzzzzzzzbbbbbbbbeee.iiiiiiihhhhhhhhhhhhhhhh",
-          "--.zzzzzzzzzzzzbbbbbbbbbeee.iiiiiihhhhhhhhhhhhhhhhh",
+          "------zzzzzzzzzzzzbbbbbbeee.iiiiiiiiihhhhhhhhhhhhhh",
+          "-----z.zzzzzzzzzz.bbbbbbeee.iiiiiiii.hhhhhhhhhhhhhh",
+          "----zzzzzzzzzzzzzbbbbbbbeee.iiiiiiiihhhhhhhhhhhhhhh",
+          "---zzzzzzzzzzzzzbbbbbbbbeee.iiiiiiihhhhhhhhhhhhhhhh",
+          "-z.zzzzzzzzzzzzbbbbbbbbbeee.iiiiiihhhhhhhhhhhhhhhhh",
           ".zzzzzzzzzzzz.bbbbbbbbbbeee.iiiii.hhhhhhhhhhhhhhhhh",
           "zzzzzzzzzzzzbbbbbbbbbbbbeee.iiiiihhhhhhhhhhhhhhhhhh",
           "yyyyyyyyyybbbbbbbbbbbbbbeee.iiiihhhhhhhhhhhhhhhhhhh",
@@ -1744,7 +1744,8 @@
           "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
         ]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, ND over U, metal true",
@@ -1753,7 +1754,7 @@
       "given": { "metal": true },
       "expected": {
         "rows": [
-          "--------------zzzzzzz.bbeee.mmmmmmmmmmmmmmmmmmmmmmm",
+          "---------------zzzzzz.bbeee.mmmmmmmmmmmmmmmmmmmmmmm",
           "-------------.zzzzzzzbbbeee.mmmmmmmmmmmmmmmmmmmmmmm",
           "------------.zzzzzzzbbbbeee.mmmmmmmmmmmmmmmmmmmmmmm",
           "-----------zzzzzzzzzbbbbeee.mmmmmmmmmmmmmmmmmmmmmmm",
@@ -1788,7 +1789,8 @@
           "bbbbbbbbbbbbbbbbbbbbbbbbeee.mmmmmmmmmmmmmmmmmmmmmmm"
         ]
       },
-      "tolerance": 0
+      "tolerance": 0,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, NA over U, ND 1e19",
@@ -1886,19 +1888,19 @@
       "given": { "material": "Ge", "U": -8, "tau0": 1e-8 },
       "expected": {
         "rows": [
-          "--------------------------------------------.tttttt",
-          "-----------------------------------------.ttttttttt",
+          "-------------------------------------ttttttt.tttttt",
+          "-------------------------------------tttt.ttttttttt",
           "-------------------------------------.ttttttttttttt",
-          "zz.---------------------------------ttttttttttttttt",
-          "zzzzzzz----------------------------tttttttttttttttt",
-          "zzzzzzzzzzzzzz---------------------tttttttttttttttt",
+          "--.-------------------------------zzttttttttttttttt",
+          "--------------------------zzzzzzzzzzttttttttttttttt",
+          "--------zzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzz.zzzzttttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttt",
           "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttttt",
-          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzttttttttttttttttttttt",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzztttttttttttttttttttt",
           "yyyyyyyyyyyyyyyyyyyyyyyyyyyyytttttttttttttttttttttt",
           "aaaaaaaaaaaaaaaaaaaaaaaaaaatttttttttttttttttttttttt",
           "bbbbbbbbbbbbbbbbbbbbbbbbbbttttttttttttttttttttttttt",
@@ -1922,7 +1924,7 @@
         ]
       },
       "tolerance": 0,
-      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction"
+      "corrected": "the junction heats itself with the current that flows through the bulk: T_j = T + R_th |U j|; the old version put the whole voltage across the junction; mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "junction, light over U, hnu 1",

@@ -11,86 +11,86 @@
   "cases": [
     {
       "name": "initial state",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": {},
       "expected": {
-        "gm": 246.575,
-        "rBE": 2.419143,
-        "beta": 596.5001,
+        "gm": 249.21822,
+        "rBE": 2.512953,
+        "beta": 626.27368,
         "Uea": 201.095,
         "CD": 5.171007e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 293650.8,
-        "fT": 175155700,
-        "tau": 2.172805e-10
+        "fbeta": 282688.56,
+        "fT": 177040180,
+        "tau": 2.1505644e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "pnp",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "type": "pnp" },
       "expected": {
-        "gm": 119.9208,
-        "rBE": 2.032496,
-        "beta": 243.7386,
+        "gm": 118.64102,
+        "rBE": 1.9465649,
+        "beta": 230.94243,
         "Uea": 201.0585,
         "CD": 5.170546e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 349519.8,
-        "fT": 85169210,
-        "tau": 4.387305e-10
+        "fbeta": 364949.64,
+        "fT": 84281566,
+        "tau": 4.4338072e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "U_BE = 0.05 V",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "UBE": 0.05 },
       "expected": {
-        "gm": 2.179157e-8,
+        "gm": 2.2025168e-08,
         "rBE": 1281601,
-        "beta": 0.02792809,
+        "beta": 0.028227791,
         "Uea": 200.991,
         "CD": 4.082158e-18,
         "CSBE": 9.737136e-8,
         "fbeta": 1.27537,
         "fT": null,
-        "tau": 1.953296e-10
+        "tau": 1.9334298e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "U_BE = 0.2 V",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "UBE": 0.2 },
       "expected": {
-        "gm": 0.000007130531,
+        "gm": 7.2069695e-06,
         "rBE": 78274.79,
-        "beta": 0.5581408,
+        "beta": 0.56425243,
         "Uea": 200.6779,
         "CD": 1.368018e-15,
         "CSBE": 1.06891e-7,
         "fbeta": 19.02205,
         "fT": null,
-        "tau": 1.997492e-10
+        "tau": 1.9771456e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "U_BE = 0.4 V",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "UBE": 0.4 },
       "expected": {
-        "gm": 0.01604863,
+        "gm": 0.016220672,
         "rBE": 1871.019,
-        "beta": 30.0273,
+        "beta": 30.404563,
         "Uea": 200.5161,
         "CD": 3.189605e-12,
         "CSBE": 1.254034e-7,
         "fbeta": 678.2995,
-        "fT": 20350.92,
-        "tau": 2.064976e-10
+        "fT": 20574.705,
+        "tau": 2.0438985e-10
       },
       "tolerance": 0.005
     },
@@ -99,65 +99,67 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "UBE": 0.75 },
       "expected": {
-        "gm": 10013.17,
-        "rBE": 0.05712418,
-        "beta": 571.9938,
+        "gm": 10120.505,
+        "rBE": 0.05964078,
+        "beta": 603.59483,
         "Uea": 201.8732,
         "CD": 0.000002158315,
         "CSBE": 2.146409e-7,
-        "fbeta": 1174114,
-        "fT": 669601900,
-        "tau": 2.230399e-10
+        "fbeta": 1124570.5,
+        "fT": 678784020,
+        "tau": 2.2075398e-10
       },
-      "tolerance": 0.005
+      "tolerance": 0.005,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "U_BE = 0.86 V",
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "UBE": 0.86 },
       "expected": {
-        "gm": 156212.6,
-        "rBE": 0.0009281927,
-        "beta": 144.9954,
+        "gm": 157887.19,
+        "rBE": 0.00097531902,
+        "beta": 153.99038,
         "Uea": 203.764,
         "CD": 0.00003506512,
         "CSBE": 3.421434e-7,
-        "fbeta": 4842723,
-        "fT": 702031500,
-        "tau": 2.318793e-10
+        "fbeta": 4608723.4,
+        "fT": 709684100,
+        "tau": 2.2949874e-10
       },
-      "tolerance": 0.005
+      "tolerance": 0.005,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "saturation",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "UCE": 0.1 },
       "expected": {
-        "gm": 237.0937,
-        "rBE": 2.403701,
-        "beta": 569.9024,
+        "gm": 239.63534,
+        "rBE": 2.4962842,
+        "beta": 598.19791,
         "Uea": null,
         "CD": 5.379686e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 292809.9,
-        "fT": 166865800,
+        "fbeta": 281950.02,
+        "fT": 168661680,
         "tau": 8.333333e-7
       },
       "tolerance": 0.005
     },
     {
       "name": "edge of saturation",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "UCE": 0.65 },
       "expected": {
-        "gm": 239.2608,
-        "rBE": 2.40715,
-        "beta": 575.9368,
+        "gm": 241.82568,
+        "rBE": 2.5000047,
+        "beta": 604.56532,
         "Uea": null,
         "CD": 5.330013e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 293034.1,
-        "fT": 168761900,
+        "fbeta": 282150.23,
+        "fT": 170578010,
         "tau": 8.333333e-7
       },
       "tolerance": 0.005
@@ -167,100 +169,101 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "NB": 1e15, "NC": 1e17, "WB": 0.0005 },
       "expected": {
-        "gm": 2232.291,
-        "rBE": 0.5178256,
-        "beta": 1155.937,
+        "gm": 2244.5738,
+        "rBE": 0.52199613,
+        "beta": 1171.6588,
         "Uea": 2.76417,
         "CD": 0.000001272611,
         "CSBE": 2.280013e-8,
-        "fbeta": 237262.6,
-        "fT": 273401500,
-        "tau": 5.830342e-10
+        "fbeta": 235366.64,
+        "fT": 275769300,
+        "tau": 5.7991503e-10
       },
-      "tolerance": 0.005
+      "tolerance": 0.005,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "before the avalanche",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 4 },
       "expected": {
-        "gm": 33.38265,
-        "rBE": -0.2389288,
+        "gm": 33.569029,
+        "rBE": -0.23662037,
         "beta": -7.976075,
         "Uea": 97.90169,
         "CD": 1.205661e-8,
         "CSBE": 3.527532e-7,
-        "fbeta": -1825935,
+        "fbeta": -1843747.7,
         "fT": null,
-        "tau": 3.619112e-10
+        "tau": 3.5990651e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "shortly before punch-through there is no Early voltage",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "NB": 2e16, "WB": 0.00004, "UCE": 5 },
       "expected": {
-        "gm": 19206.35,
-        "rBE": 2.520886,
-        "beta": 48417.01,
+        "gm": 19442.95,
+        "rBE": 2.6236254,
+        "beta": 51011.017,
         "Uea": null,
         "CD": 1.594285e-8,
         "CSBE": 8.382004e-8,
-        "fbeta": 632845.7,
-        "fT": 3.06405e10,
+        "fbeta": 608063.97,
+        "fT": 31017961000,
         "tau": 8.793006e-12
       },
       "tolerance": 0.005
     },
     {
       "name": "thin base",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "WB": 0.00002 },
       "expected": {
-        "gm": 2254.135,
-        "rBE": 2.804874,
-        "beta": 6322.564,
+        "gm": 2278.2971,
+        "rBE": 2.9318831,
+        "beta": 6679.7007,
         "Uea": 16.94956,
         "CD": 5.364539e-9,
         "CSBE": 1.723309e-7,
-        "fbeta": 319323.2,
-        "fT": 2018941000,
+        "fbeta": 305490.15,
+        "fT": 2040582800,
         "tau": 9.94699e-12
       },
       "tolerance": 0.005
     },
     {
       "name": "thin base, pnp",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "WB": 0.00002, "type": "pnp" },
       "expected": {
-        "gm": 1096.387,
-        "rBE": 2.294667,
-        "beta": 2515.843,
+        "gm": 1084.688,
+        "rBE": 2.1857006,
+        "beta": 2370.8033,
         "Uea": 16.94952,
         "CD": 5.364533e-9,
         "CSBE": 1.723309e-7,
-        "fbeta": 390323,
-        "fT": 981988400,
+        "fbeta": 409782.31,
+        "fT": 971513160,
         "tau": 1.246004e-11
       },
       "tolerance": 0.005
     },
     {
       "name": "long base",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "WB": 0.002, "tau0": 1e-8 },
       "expected": {
-        "gm": 0.75869,
+        "gm": 0.78323636,
         "rBE": 0.01664651,
-        "beta": 0.01262954,
-        "Uea": 913.7548,
-        "CD": 7.855561e-8,
+        "beta": 0.012984305,
+        "Uea": 918.66111,
+        "CD": 8.0237108e-08,
         "CSBE": 1.723309e-7,
         "fbeta": 38108310,
         "fT": null,
-        "tau": 1.035487e-7
+        "tau": 1.024506e-07
       },
       "tolerance": 0.005
     },
@@ -269,50 +272,51 @@
       "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
       "given": { "T": 400 },
       "expected": {
-        "gm": 24437.65,
-        "rBE": 0.02665258,
+        "gm": 21986.567,
+        "rBE": 0.029664775,
         "beta": 651.3264,
         "Uea": 200.4096,
         "CD": 0.000005364277,
         "CSBE": 2.10402e-7,
-        "fbeta": 1071176,
-        "fT": 696800900,
-        "tau": 2.269537e-10
+        "fbeta": 962417.12,
+        "fT": 627713280,
+        "tau": 2.5142223e-10
       },
-      "tolerance": 0.005
+      "tolerance": 0.005,
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
     },
     {
       "name": "cold",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": { "T": 250 },
       "expected": {
-        "gm": 3.951237,
-        "rBE": 60.56858,
-        "beta": 239.3208,
+        "gm": 4.7177833,
+        "rBE": 60.150572,
+        "beta": 283.77737,
         "Uea": 201.5524,
         "CD": 9.455305e-10,
         "CSBE": 1.604491e-7,
-        "fbeta": 16281.09,
-        "fT": 3896107,
-        "tau": 2.469251e-10
+        "fbeta": 16394.238,
+        "fT": 4652284.7,
+        "tau": 2.0804673e-10
       },
       "tolerance": 0.005
     },
     {
       "name": "lower saturation velocity",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
       "given": {},
       "constants": { "c.vsat_Si": 5e6 },
       "expected": {
-        "gm": 246.575,
-        "rBE": 2.419143,
-        "beta": 596.5001,
+        "gm": 249.21822,
+        "rBE": 2.512953,
+        "beta": 626.27368,
         "Uea": 201.095,
         "CD": 5.171007e-8,
         "CSBE": 1.723309e-7,
-        "fbeta": 293650.8,
-        "fT": 175155700,
-        "tau": 2.248476e-10
+        "fbeta": 282688.56,
+        "fT": 177040180,
+        "tau": 2.2262357e-10
       },
       "tolerance": 0.005
     }
