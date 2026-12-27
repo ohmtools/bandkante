@@ -11,6 +11,7 @@ import {
   drawEdges,
   drawGrid,
   edgesOf,
+  type Extent,
   extentOf,
   heightAt,
   type Scale,
@@ -33,11 +34,7 @@ const LEAST_DECADES = 4;
 const EMPTY = { from: -2, to: 20 };
 
 /** Whole powers of ten, half a decade more than the densities */
-function decadesOf(
-  { from, to }: { from: number; to: number },
-  ni: number,
-  floor: number,
-) {
+function decadesOf({ from, to }: Extent, ni: number, floor: number) {
   if (!(to > 0)) return EMPTY;
   const top = Math.ceil(Math.log10(Math.max(to, ni)) + 0.5);
   const below = (density: number) => Math.floor(Math.log10(density) - 0.5);

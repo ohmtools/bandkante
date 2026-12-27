@@ -10,6 +10,23 @@ export interface View<S extends State = State> extends ViewOfDevice<S> {
   shadows: readonly { colour: Token; state: S }[];
 }
 
+/** One of the devices that lie over each other in a picture */
+export interface Layer {
+  /** Of a shadow; the state has colours of its own. */
+  colour: Token | null;
+  /** Width of its lines, px */
+  thick: number;
+}
+
+/** From back to front, with what is drawn of each */
+export const layersOf = <S extends State, T>(
+  { state, shadows }: View<S>,
+  of: (state: S) => T,
+): (T & Layer)[] => [
+  ...shadows.map(({ colour, state }) => ({ ...of(state), colour, thick: 1.5 })),
+  { ...of(state), colour: null, thick: 2 },
+];
+
 export type LayeredState = Extract<State, Layered>;
 
 export interface Sampled extends Profile {

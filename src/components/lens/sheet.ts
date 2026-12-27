@@ -18,9 +18,12 @@ export interface Span {
   bottom: number;
 }
 
-export interface Scale extends Span {
+export interface Extent {
   from: number;
   to: number;
+}
+
+export interface Scale extends Span, Extent {
   y: (value: number) => number;
 }
 
@@ -44,10 +47,7 @@ export function extentOf(lines: readonly ArrayLike<number>[]) {
 }
 
 /** `share` of the extent more at both ends */
-export function widened(
-  { from, to }: { from: number; to: number },
-  share: number,
-) {
+export function widened({ from, to }: Extent, share: number) {
   const more = share * (to - from);
   return { from: from - more, to: to + more };
 }

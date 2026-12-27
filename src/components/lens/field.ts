@@ -19,7 +19,13 @@ import {
   scaleOver,
   type Span,
 } from "./sheet";
-import { type LayeredState, sampled, type Sampled, type View } from "./view";
+import {
+  type LayeredState,
+  layersOf,
+  sampled,
+  type Sampled,
+  type View,
+} from "./view";
 
 type Block = Places["blocks"][number];
 
@@ -67,21 +73,17 @@ function rowOf(row: Span, lines: readonly ArrayLike<number>[]) {
 
 /** Charge, field and potential over the place */
 export function drawField(paper: Paper, view: View<LayeredState>) {
-  const { state, shadows, head } = view;
+  const { state, head } = view;
   const { width, context, ink } = paper;
   const sheet = createSheet(paper, view);
   const now = sampled(state);
   drawEdges(paper, edgesOf(now.places));
   drawHead(paper, head);
 
-  const all = [
-    ...shadows.map(({ colour, state }) => ({
-      colour,
-      thick: 1.5,
-      ...sampled(state),
-    })),
-    { colour: null, thick: 2, ...now },
-  ].map((one) => ({ ...one, field: fieldLine(one) }));
+  const all = layersOf(view, (state) => {
+    const profile = sampled(state);
+    return { ...profile, field: fieldLine(profile) };
+  });
   const [first, second, third] = threeRows(sheet);
   const charge = rowOf(
     first,
