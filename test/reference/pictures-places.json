@@ -2102,8 +2102,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [192, 136], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.339783,
+        "ions": { "acceptor": [196, 132], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -2174,7 +2174,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, UGS 0",
@@ -2450,9 +2450,9 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [210, 118], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.352565,
-        "dD": 0.352565,
+        "ions": { "acceptor": [212, 116], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
+        "dD": 0.309077,
         "channel": [14, 14, 14, 14, 14],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
         "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
@@ -2522,7 +2522,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, UGS 3, UDS 0.2",
@@ -2537,9 +2537,9 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [203, 125], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.352565,
-        "dD": 0.41653,
+        "ions": { "acceptor": [211, 117], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
+        "dD": 0.374425,
         "channel": [14, 14, 14, 14, 14],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
         "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
@@ -2609,7 +2609,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, UGS 2, UDS 5",
@@ -2624,8 +2624,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [152, 176], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.348321,
+        "ions": { "acceptor": [159, 169], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
         "dD": 0.707282,
         "channel": [14, 13.2919, 10.7906, 7.4967, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -2696,7 +2696,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, UGS 0.4, UDS 0",
@@ -2712,8 +2712,8 @@
         "blocks": [],
         "effect": 0.16,
         "ions": { "acceptor": [212, 116], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.316485,
-        "dD": 0.316485,
+        "dS": 0.309077,
+        "dD": 0.309077,
         "channel": [0.719407, 0.719407, 0.719407, 0.719407, 0.719407],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
         "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
@@ -2783,7 +2783,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, UDS -0.5",
@@ -2798,9 +2798,9 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [225, 103], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.339783,
-        "dD": 0.245514,
+        "ions": { "acceptor": [237, 91], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
+        "dD": 0.191652,
         "channel": [6.50078, 7.92925, 9.13706, 10.2029, 11.1674],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
         "gate": { "x": 180, "y": 47.6667, "w": 540, "h": 26 },
@@ -2870,7 +2870,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, type pfet",
@@ -2885,8 +2885,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [72, 0], "donor": [192, 136], "neutral": [0, 0] },
-        "dS": 0.339783,
+        "ions": { "acceptor": [72, 0], "donor": [196, 132], "neutral": [0, 0] },
+        "dS": 0.309077,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -2957,7 +2957,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, dox 0.000002",
@@ -3059,8 +3059,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [103, 225], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.683928,
+        "ions": { "acceptor": [89, 239], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.669566,
         "dD": 0.791125,
         "channel": [4.70165, 4.07006, 3.32043, 2.34204, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -3131,7 +3131,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, NK 1e18, UGS 0",
@@ -3146,8 +3146,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [204, 124], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.330934,
+        "ions": { "acceptor": [206, 122], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
         "dD": 0.418197,
         "channel": [2.37154, 2.05253, 1.67379, 1.17909, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -3218,7 +3218,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, cut 0",
@@ -3233,8 +3233,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [192, 136], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.339783,
+        "ions": { "acceptor": [196, 132], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -3305,7 +3305,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "mosfet, cut 1",
@@ -3320,8 +3320,8 @@
         ],
         "blocks": [],
         "effect": 0.16,
-        "ions": { "acceptor": [192, 136], "donor": [72, 0], "neutral": [0, 0] },
-        "dS": 0.339783,
+        "ions": { "acceptor": [196, 132], "donor": [72, 0], "neutral": [0, 0] },
+        "dS": 0.309077,
         "dD": 0.486941,
         "channel": [6.05869, 5.24545, 4.28038, 3.02135, 0],
         "oxide": { "x": 176, "y": 73.6667, "w": 548, "h": 4.33333 },
@@ -3392,7 +3392,7 @@
         ]
       },
       "tolerance": 0.001,
-      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266)"
+      "corrected": "the ions follow the drawn shapes: donors stand only in the wells, and all ions of the depletion zone are bare, also below source and drain (pFET: the other way round); source and drain are equally deep, only the depletion zone at the drain grows with U_DS (p. 266); from the threshold on the depletion zone stays as deep as it is, as in the lens (supplement p. 74), and a reverse voltage at the substrate widens it below source and drain, too (p. 301)"
     },
     {
       "name": "wires of the junction",

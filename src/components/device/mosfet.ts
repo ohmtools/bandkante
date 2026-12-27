@@ -73,24 +73,29 @@ export function layoutOf(
   const { surface, left, right } = parts;
   const depth = height - surface;
 
-  const sign = settings.type === "nfet" ? 1 : -1;
-  const [atSource, atDrain] = Array.from(state.along([0, 1]).psi, (psi) =>
-    Math.sqrt(Math.max(0, sign * psi) / 1.5),
-  );
-  const reverse = Math.sqrt(Math.max(0, settings.UDS));
+  /** A zone gets shallower with the doping, but by so little that it stays in the picture (p. 321). */
+  const byDoping = (settings.NA / 1e17) ** -0.1;
+  const [atSource, atDrain] = state
+    .along([0, 1])
+    .zone.map((deep) => 2.99e4 * deep * (settings.NA / 1e17) ** 0.4);
+  /** The more, the more its diode is blocked (p. 266, 301) */
+  const widerBy = (share: number, blocked: number) =>
+    share * Math.sqrt(Math.max(0, blocked)) * byDoping;
   const { QK } = state.along(
     Float64Array.from(
       { length: CHANNEL_STEPS + 1 },
       (_, i) => i / CHANNEL_STEPS,
     ),
   );
-  /** Depth of the depletion zone below source and drain, shares of `depth` */
+  /** Depth of the depletion zone at the ends of the gate, shares of `depth` */
   const [dS, dD] = [
-    0.42 * atSource,
-    0.42 * atDrain + 0.08 * reverse * Math.min(1, atDrain),
+    atSource,
+    atDrain + widerBy(0.08, settings.UDS) * Math.min(1, atDrain / 0.42),
   ];
-  /** As at the source, and the more the higher the drain is blocked (p. 266) */
-  const wider = 0.04 * reverse;
+  /** The same below source and drain, from their lower edges on */
+  const belowSource = widerBy(0.04, -settings.UBS);
+  const belowDrain = widerBy(0.04, settings.UDS - settings.UBS);
+  const gap = 10 * byDoping;
   const down = (share: number, more = 0) => surface + share * depth + more;
   return {
     ...parts,
@@ -112,14 +117,14 @@ export function layoutOf(
     /** Lower edge of the depletion zone around them; between the two it is straight. */
     zone: [
       [
-        [0, down(0.5, 10)],
-        [left + 10, down(0.55, 10)],
+        [0, down(0.5 + belowSource, gap)],
+        [left + 10, down(0.55 + belowSource, gap)],
         [left + 20, down(dS)],
       ],
       [
         [right - 20, down(dD)],
-        [right - 10, down(0.55 + wider, 10)],
-        [width, down(0.5 + wider, 10)],
+        [right - 10, down(0.55 + belowDrain, gap)],
+        [width, down(0.5 + belowDrain, gap)],
       ],
     ] as const satisfies Curve[],
     /** Depth of the channel at even places. By the charge: the density would bring it late. */
