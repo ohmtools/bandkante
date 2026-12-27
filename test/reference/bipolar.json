@@ -4752,7 +4752,7 @@
           "inverse": false,
           "exaggerated": true
         },
-        "zonesU": [0.239736, 0.26074283, 0.4754067, 0.63202312]
+        "zonesU": [0.239736, 0.26348819, 0.4754067, 0.63202312]
       },
       "tolerance": 0.001,
       "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); B falls again, by p. 218, before the injected carriers are as many as the doping: from where the small-signal gain is 5 % below B"
@@ -4812,7 +4812,7 @@
           "inverse": false,
           "exaggerated": true
         },
-        "zonesU": [0.2397471, 0.26055907, 0.4754137, 0.63199211]
+        "zonesU": [0.2397471, 0.26332607, 0.4754137, 0.63199211]
       },
       "tolerance": 0.001,
       "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); B falls again, by p. 218, before the injected carriers are as many as the doping: from where the small-signal gain is 5 % below B"
