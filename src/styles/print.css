@@ -104,10 +104,11 @@
   }
 }
 
-/* The design leaves out a sheet on paper. Here it is a panel, which is part of the page. */
+/* The design leaves out a sheet and a page on paper. Here they are panels, which are part of the page. */
 @layer components {
   @media print {
-    div:has(> div > main) [data-cover="sheet"] {
+    div:has(> div > main)
+      [data-cover]:is([data-cover="sheet"], [data-cover="page"]) {
       display: block !important;
     }
   }
