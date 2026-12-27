@@ -197,7 +197,7 @@ function inJunction(state: JunctionState, { regions, lit }: Places): Flow[] {
       name: "holes injected into n",
       count: countOf(jpS),
       rate,
-      pass: recombining((r) => inRegion(2, depth(r, Lp!, 2), 0)),
+      pass: recombining((r) => inRegion(2, depth(r, Lp, 2), 0)),
     },
     {
       name: "recombination in the depletion zone",
@@ -226,13 +226,13 @@ function inJunction(state: JunctionState, { regions, lit }: Places): Flow[] {
     },
     {
       name: "breakdown",
-      count: passing(jBR!, { j0: 1e-9, perDecade: 1.6 }),
+      count: passing(jBR, { j0: 1e-9, perDecade: 1.6 }),
       rate,
       pass: created(inZone),
     },
     {
       name: "light pairs",
-      count: lit ? passing(jph!, tunnel) : 0,
+      count: lit ? passing(jph, tunnel) : 0,
       rate,
       pass: created(inLight),
     },

@@ -48,8 +48,8 @@ whether something runs. Map, limits, shadows and charts use the same functions.
   in `guide.json`, a look in `components/map/looks.ts`.
 - A constant or a parameter: its entry in `lib/data/`. Settings, link and
   legend follow.
-- A value: its key in `quantities.json`, its number in `values` of the state,
-  its formula in `formulas.json`.
+- A value: its key in `quantities.json`, its number in `valuesOf` of the
+  simulation, its formula in `formulas.json`.
 
 Tests say where one of these is missing.
 
