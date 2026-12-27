@@ -59,6 +59,14 @@ test("every case and hint is reached by a setting that the controls allow", () =
   );
 });
 
+test("a lit tunnel diode in reverse shows the tunnelling while that carries the current", () => {
+  const given = { NA: 1e19, ND: 1e19, U: -0.3, light: 0.001 } as const;
+  const { jT, jph } = solved(given).values;
+  expect(jT / jph).toBeGreaterThan(1e6);
+  expect(solved({ ...given, light: 0 }).case).toBe("zener");
+  expect(solved(given).case).toBe("zener");
+});
+
 describe("marks", () => {
   const BROKEN = ["zener", "avalanche", "thermal"];
   const marksOf = (given: Given) =>
@@ -353,4 +361,12 @@ test("capForward only where C_D still grows about exponentially with the voltage
   expect(steepnessAt(0.5)).toBeGreaterThan(0.5);
   expect(steepnessAt(0.9)).toBeLessThan(0.25);
   expect(junction.hints(solved({ U: 0.9 }))).not.toContain("capForward");
+});
+
+test("a lit diode is not said to be without light, also where hardly any voltage lets current flow forward", () => {
+  const state = solved({ material: "Ge", light: 0.1, U: 0.06 });
+  expect(state.values.jph).toBeLessThan(0);
+  expect(state.values.j).toBeGreaterThan(1e-3);
+  const { en } = textOf(EFFECTS.junction[effectIn(state)], state.settings);
+  expect(en).not.toContain("Without voltage and light");
 });

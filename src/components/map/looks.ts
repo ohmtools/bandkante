@@ -78,7 +78,7 @@ const LOOK_OF: {
   },
 };
 
-const STRIPED = ["avalanche"];
+const STRIPED = ["avalanche", "tunnel"];
 
 /** `undefined`: not simulated */
 export function lookOf(simulation: Simulation, name: string): Look | undefined {

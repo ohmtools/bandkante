@@ -1988,14 +1988,14 @@
     },
     {
       "name": "junction, NA over ND, material Ge, T 380, U 0.0035, light 0.4",
-      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); with light that works there is no equilibrium: above the open-circuit voltage the cases of the forward diode follow (p. 179)",
       "sim": "junction",
       "axes": ["ND", "NA"],
       "given": { "material": "Ge", "T": 380, "U": 0.0035, "light": 0.4 },
       "expected": {
         "rows": [
-          "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssseee",
-          "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssse",
+          "vvvvvvvvvvvsssssssssssssssssssssssssssssssssssssuuu",
+          "vvvvvvvvvvvsssssssssssssssssssssssssssssssssssssssu",
           "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssss",
           "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssss",
           "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssss",
@@ -2018,8 +2018,8 @@
           "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssss",
           "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssss",
           "vvvvvvvvvvvssssssssssssssssssssssssssssssssssssssss",
-          "vvvvvvvvvvve.ssssssssssssssssssssssssssssssssssssss",
-          "vvvvvvvvvvveeeeeeessssssssssssssssssssssssseeee.eee",
+          "vvvvvvvvvvvi.ssssssssssssssssssssssssssssssssssssss",
+          "vvvvvvvvvvviiiiiiisssssssssssssssssssssssssiiii.iii",
           "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
           "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
           "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",

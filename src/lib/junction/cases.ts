@@ -22,9 +22,16 @@ export function caseOf({
   const { thVanish, thEq, thTunnelN, thStrong } = constants;
   const { isAvalanche, UBR } = junction.breakdown;
   const { n, jRLZ, jT, j } = point;
+  const jph = (point.p?.jph ?? 0) + n.jph + point.jphZone;
   const hasPairs = isLit({ light: lit });
   const injected = (point.p?.j ?? 0) + n.j;
   const isTunnel = p !== null && Math.abs(jT) > Math.abs(injected + jRLZ);
+  // With less doping so little tunnels that the diode still blocks, and light may give more.
+  const isOpen =
+    U < 0 &&
+    isTunnel &&
+    Math.abs(jT) > Math.abs(jph) &&
+    effectiveDoping(NA, ND) > thTunnelN;
   const isStrong =
     n.excess > thStrong * ND ||
     (point.p !== null && point.p.excess > thStrong * NA);
@@ -36,14 +43,10 @@ export function caseOf({
   if (ni > thVanish * (p ? Math.min(NA, ND) : ND)) return "vanish";
   if (isRunaway) return "thermal";
   if (U < -UBR * (1 - 1e-4)) return isAvalanche ? "avalanche" : "zener";
-  if (hasPairs && U <= 0) return "photodiode";
+  if (hasPairs && U <= 0) return isOpen ? "zener" : "photodiode";
   if (hasPairs && j < 0) return "solar";
-  if (Math.abs(U) <= thEq) return "equilibrium";
-  if (U < 0) {
-    // With less doping so little tunnels that the diode still blocks.
-    const isOpen = isTunnel && effectiveDoping(NA, ND) > thTunnelN;
-    return isOpen ? "zener" : "reverse";
-  }
+  if (!hasPairs && Math.abs(U) <= thEq) return "equilibrium";
+  if (U < 0) return isOpen ? "zener" : "reverse";
   if (isTunnel) return "tunnel";
   if (!p) return "schottky";
   if (isStrong) return "strong";
