@@ -34,9 +34,9 @@
   .bench > :is(.bench-device, .bench-lens) {
     align-self: start;
   }
-  /* Not the bar: at the side it is as high as the bench. */
   .bench
     > :is(
+      .bench-bar,
       .bench-head,
       .bench-device,
       .bench-dimensions,
@@ -45,6 +45,12 @@
       .bench-sources
     ) {
     break-inside: avoid;
+  }
+  /* At the side: whole on the first sheet, also on one that lies across */
+  @media (width >= 64rem) {
+    .bench > .bench-bar {
+      height: 32rem;
+    }
   }
   .bench :is(.device, .lens) {
     container-type: inline-size;

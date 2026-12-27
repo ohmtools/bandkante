@@ -389,6 +389,27 @@ test("no edge of a sheet runs through the slider of a source", async ({
   expect(mayBreak).toBe(false);
 });
 
+test("printed across, the thermometer and the tiles below it stay on the first sheet", async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1123, height: 794 });
+  await app.open("#sim=mosfet");
+  await page.emulateMedia({ media: "print" });
+  // From a phone the pictures are scaled up, and the bench is higher than a sheet.
+  await app.device.evaluate((canvas) => {
+    canvas.closest<HTMLElement>(".bench-device")!.style.height = "900px";
+  });
+  for (const one of [
+    page.getByRole("slider", { name: "Temperatur" }),
+    app.button("Typ: nFET"),
+    app.button("Typ: nFET").locator("..").getByRole("button").last(),
+  ]) {
+    const { y, height } = await boxOf(one);
+    expect(y + height).toBeLessThanOrEqual(794);
+  }
+});
+
 test("printed from a wide window, the step of the open guide is on the sheets, too", async ({
   app,
   page,
