@@ -1,3 +1,4 @@
+import { createEventListener } from "@solid-primitives/event-listener";
 import {
   makeMediaQueryListener,
   usePrefersDark,
@@ -71,7 +72,7 @@ const useScreen = createSingletonRoot(() => {
   return { density: createDensity(), fonts: createFonts(), ink };
 });
 
-/** As large as the box around the canvas in whole px, undefined while that has no size; another one when size, density, colours or fonts change */
+/** As large as the box around the canvas in whole px, undefined while that has no size; another one when size, density, colours or fonts change, or when the browser had taken the canvas away */
 export function createPaper(
   canvas: Accessor<HTMLCanvasElement | undefined>,
 ): Accessor<Paper | undefined> {
@@ -81,9 +82,14 @@ export function createPaper(
     ({ width, height }) =>
       setSize({ width: Math.round(width), height: Math.round(height) }),
   );
+  const [restored, setRestored] = createSignal(0);
+  createEventListener(canvas, "contextrestored", () =>
+    setRestored((count) => count + 1),
+  );
   const { density, fonts, ink } = useScreen();
   return createMemo(() => {
     fonts();
+    restored();
     const { width, height } = size();
     const context = canvas()?.getContext("2d");
     if (!context || !width || !height) return undefined;
