@@ -1996,6 +1996,20 @@
       "de": "Höckerspannung der Tunneldiode",
       "en": "Peak voltage of the tunnel diode"
     },
+    "xT": {
+      "group": "junction",
+      "kind": "model",
+      "tex": "x_T",
+      "unit": "",
+      "scale": 1,
+      "value": 3,
+      "min": 0.003,
+      "max": 3000,
+      "trust": [1, 10],
+      "source": "model",
+      "de": "Abfall des Tunnelstroms hinter dem Höcker",
+      "en": "Fall of the tunnel current behind the peak"
+    },
     "gmaxJunction": {
       "group": "junction",
       "kind": "model",

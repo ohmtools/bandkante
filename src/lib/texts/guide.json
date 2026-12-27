@@ -408,7 +408,7 @@
       "key": "tunnel",
       "effect": "K3.6",
       "set": {
-        "material": "Si",
+        "material": "Ge",
         "NA": 1e19,
         "ND": 1e19,
         "U": 0.1,

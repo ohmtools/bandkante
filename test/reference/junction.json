@@ -7043,7 +7043,7 @@
       },
       "expected": {
         "UD": 1.050429,
-        "Uj": 0.1987466,
+        "Uj": 0.19931439,
         "UB": 0.8516828,
         "w": 0.000001496856,
         "wp": 7.484282e-7,
@@ -7051,17 +7051,17 @@
         "Emax": 1137962,
         "Cs": 7.039163e-7,
         "js": 1.7803477e-14,
-        "j": 3.70185,
+        "j": 2.0120337,
         "jn": 2.050235e-11,
         "jp": 1.824066e-11,
         "jRLZ": 1.726907e-7,
         "jBR": 0,
-        "jT": 3.701849,
+        "jT": 2.0120335,
         "jph": 0,
         "R": 0.00034075413,
         "UBR": 0.5829909,
         "Tj": 300,
-        "CD": 7.1572842e-16,
+        "CD": 7.3185169e-16,
         "tauD": 4.761905e-7,
         "lambda": 1106.934,
         "reach": false,
@@ -7073,16 +7073,17 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "tunnel diode, 0.2 V: g_d",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
         "U": 0.2
       },
-      "expected": { "gd": -18.50789, "rd": -0.05403102 },
+      "expected": { "gd": -30.388124, "rd": -0.032907593 },
       "tolerance": 0.01
     },
     {
@@ -7094,7 +7095,7 @@
       },
       "expected": {
         "UD": 1.050429,
-        "Uj": 0.2993095,
+        "Uj": 0.29988571,
         "UB": 0.7511199,
         "w": 0.00000140571,
         "wp": 7.028552e-7,
@@ -7102,21 +7103,21 @@
         "Emax": 1068670,
         "Cs": 7.495582e-7,
         "js": 1.7803477e-14,
-        "j": 2.039392,
+        "j": 0.33539841,
         "jn": 1.003492e-9,
         "jp": 8.927929e-10,
-        "jRLZ": 0.0000011556,
+        "jRLZ": 1.1681434e-06,
         "jBR": 0,
-        "jT": 2.039391,
+        "jT": 0.33539724,
         "jph": 0,
         "R": 0.00034075464,
         "UBR": 0.5829909,
         "Tj": 300,
-        "CD": 3.5020649e-14,
+        "CD": 3.5816215e-14,
         "tauD": 4.761905e-7,
         "lambda": 1106.934,
         "reach": false,
-        "glow": 0.01058658,
+        "glow": 0.011369732,
         "light": null,
         "case": "tunnel",
         "hints": ["longRegion"],
@@ -7124,16 +7125,17 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "tunnel diode, 0.3 V: g_d",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
         "U": 0.3
       },
-      "expected": { "gd": -13.63954, "rd": -0.07331628 },
+      "expected": { "gd": -6.7220065, "rd": -0.1487651 },
       "tolerance": 0.01
     },
     {
@@ -7153,21 +7155,21 @@
         "Emax": 994721.9,
         "Cs": 8.052803e-7,
         "js": 1.7803477e-14,
-        "j": 0.9982761,
-        "jn": 5.0075964e-08,
-        "jp": 4.2185853e-08,
-        "jRLZ": 0.000007512701,
+        "j": 0.039510754,
+        "jn": 5.0712875e-08,
+        "jp": 4.2722411e-08,
+        "jRLZ": 7.5581465e-06,
         "jBR": 0,
-        "jT": 0.9982685,
+        "jT": 0.039503102,
         "jph": 0,
         "R": 0.00034075519,
         "UBR": 0.5829909,
         "Tj": 300,
-        "CD": 1.6995846e-12,
+        "CD": 1.7212014e-12,
         "tauD": 4.761905e-7,
         "lambda": 1106.934,
         "reach": false,
-        "glow": 0.1468472,
+        "glow": 0.14729187,
         "light": null,
         "case": "tunnel",
         "hints": ["longRegion"],
@@ -7175,16 +7177,17 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "tunnel diode, 0.4 V: g_d",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
         "U": 0.4
       },
-      "expected": { "gd": -7.501265, "rd": -0.1333109 },
+      "expected": { "gd": -0.88893495, "rd": -1.1249417 },
       "tolerance": 0.01
     },
     {
@@ -7204,38 +7207,39 @@
         "Emax": 827628.1,
         "Cs": 9.678622e-7,
         "js": 1.7803477e-14,
-        "j": 0.2027681,
-        "jn": 0.00011595777,
-        "jp": 9.7687134e-05,
-        "jRLZ": 0.0003009105,
+        "j": 0.00084587702,
+        "jn": 0.00011626683,
+        "jp": 9.7947501e-05,
+        "jRLZ": 0.0003012858,
         "jBR": 0,
-        "jT": 0.2022541,
+        "jT": 0.00033037689,
         "jph": 0,
         "R": 0.00034075644,
         "UBR": 0.5829909,
         "Tj": 300,
-        "CD": 3.9356205e-09,
+        "CD": 3.9461102e-09,
         "tauD": 4.761905e-7,
         "lambda": 1106.934,
         "reach": false,
         "glow": 0.4518249,
         "light": null,
-        "case": "tunnel",
-        "hints": ["longRegion"],
-        "card": ["longRegion"],
+        "case": "recombination",
+        "hints": ["heat", "longRegion"],
+        "card": ["longRegion", "heat"],
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "tunnel diode, 0.6 V: g_d",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
         "U": 0.6
       },
-      "expected": { "gd": -1.671934, "rd": -0.5981098 },
+      "expected": { "gd": 0.0055205957, "rd": 181.13987 },
       "tolerance": 0.01
     },
     {
@@ -7255,12 +7259,12 @@
         "Emax": 617288.2,
         "Cs": 0.00000129766,
         "js": 1.7803477e-14,
-        "j": 0.53464962,
+        "j": 0.49835364,
         "jn": 0.26453875,
         "jp": 0.22285728,
         "jRLZ": 0.01072042,
         "jBR": 0,
-        "jT": 0.03653296,
+        "jT": 1.9498077e-06,
         "jph": 0,
         "R": 0.00034075711,
         "UBR": 0.5829909,
@@ -7277,16 +7281,17 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "tunnel diode, 0.8 V: g_d",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
         "U": 0.8
       },
-      "expected": { "gd": 18.58911, "rd": 0.05379493 },
+      "expected": { "gd": 18.925769, "rd": 0.05283801 },
       "tolerance": 0.01
     },
     {
@@ -7722,6 +7727,7 @@
     },
     {
       "name": "tunnel diode of Ge, 0.3 V",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "material": "Ge",
         "NA": 10000000000000000000,
@@ -7738,21 +7744,21 @@
         "Emax": 644404,
         "Cs": 0.000001243056,
         "js": 7.592442e-8,
-        "j": 2.044126,
-        "jn": 0.004836241,
-        "jp": 0.003390363,
-        "jRLZ": 0.001572817,
+        "j": 0.34488131,
+        "jn": 0.004885842,
+        "jp": 0.0034251352,
+        "jRLZ": 0.0015803187,
         "jBR": 0,
-        "jT": 2.034327,
+        "jT": 0.33499001,
         "jph": 0,
         "R": 0.0001552278,
         "UBR": 0.269741,
         "Tj": 300,
-        "CD": 1.51546e-7,
+        "CD": 1.5310031e-07,
         "tauD": 4.761901e-7,
         "lambda": 1850.397,
         "reach": false,
-        "glow": 0.6652001,
+        "glow": 0.66587553,
         "light": null,
         "case": "tunnel",
         "hints": ["longRegion"],
@@ -7844,6 +7850,7 @@
     },
     {
       "name": "tunnel diode of GaAs, 0.3 V",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "material": "GaAs",
         "NA": 10000000000000000000,
@@ -7852,7 +7859,7 @@
       },
       "expected": {
         "UD": 1.517175,
-        "Uj": 0.2995942,
+        "Uj": 0.2999332,
         "UB": 1.217581,
         "w": 0.000001863423,
         "wp": 9.317117e-7,
@@ -7860,17 +7867,17 @@
         "Emax": 1306822,
         "Cs": 6.129604e-7,
         "js": 6.253183e-22,
-        "j": 2.035527,
+        "j": 0.33507888,
         "jn": 5.451011e-17,
         "jp": 1.301323e-17,
         "jRLZ": 1.848507e-10,
         "jBR": 0,
-        "jT": 2.035527,
+        "jT": 0.33507888,
         "jph": 0,
         "R": 0.0001993519,
         "UBR": 0.8410828,
         "Tj": 300,
-        "CD": 1.240795e-21,
+        "CD": 1.2571732e-21,
         "tauD": 4.750092e-7,
         "lambda": 866.9693,
         "reach": false,
@@ -9486,25 +9493,25 @@
       },
       "expected": {
         "UD": 1.038893,
-        "Uj": 0.1478119,
-        "UB": 0.891081,
+        "Uj": 0.14896653,
+        "UB": 0.88992636,
         "w": 0.000001711807,
         "wp": 8.559035e-7,
         "wn": 8.559035e-7,
         "Emax": 1041100,
         "Cs": 6.15526e-7,
         "js": 2.0790512e-14,
-        "j": 5.558277,
+        "j": 2.6138936,
         "jn": 3.347277e-12,
         "jp": 2.940488e-12,
         "jRLZ": 5.749974e-8,
         "jBR": 0,
-        "jT": 5.558277,
+        "jT": 2.6138935,
         "jph": 0,
         "R": 0.00039537534,
         "UBR": 0.6891984,
         "Tj": 300,
-        "CD": 1.439195e-16,
+        "CD": 1.5054991e-16,
         "tauD": 5.882353e-7,
         "lambda": 1106.934,
         "reach": false,
@@ -9516,7 +9523,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "changed: N_T,min",
@@ -10333,7 +10340,7 @@
         "jp": 4046.1175,
         "jRLZ": 0.09493004,
         "jBR": 0,
-        "jT": 0.01135765,
+        "jT": 5.8628124e-08,
         "jph": 0,
         "R": 1.092129e-07,
         "UBR": 0.5829909,
@@ -10350,7 +10357,7 @@
         "limit": null
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     },
     {
       "name": "above j_max",
@@ -10376,7 +10383,7 @@
         "jp": 4332.7418,
         "jRLZ": 0.09753551,
         "jBR": 0,
-        "jT": 0.01117716,
+        "jT": 5.5878737e-08,
         "jph": 0,
         "R": 1.0914866e-07,
         "UBR": 0.5829909,
@@ -10393,7 +10400,7 @@
         "limit": "current"
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; behind its peak the tunnel current falls as steeply as in the figure of p. 174"
     }
   ]
 }

@@ -113,8 +113,8 @@ describe("constants from a link or the storage", () => {
 });
 
 describe("the register", () => {
-  it("has 182 constants, each with unit, source, symbol and both names", () => {
-    expect(ENTRIES).toHaveLength(182);
+  it("has 183 constants, each with unit, source, symbol and both names", () => {
+    expect(ENTRIES).toHaveLength(183);
     for (const [key, entry] of ENTRIES) {
       for (const text of [entry.source, entry.tex, entry.de, entry.en])
         expect(text, key).toMatch(/\S/);
@@ -214,6 +214,7 @@ describe("in the simulations", () => {
     ["junction", { NA: 5e17, ND: 5e17, U: -5 }],
     ["junction", { NA: 5e18, ND: 5e18, U: -3 }],
     ["junction", { NA: 1e20, ND: 1e20, U: 0.1 }],
+    ["junction", { material: "Ge", NA: 1e19, ND: 1e19, U: 0.2 }],
     ["bipolar", {}],
     ["bipolar", { type: "pnp", NE: 1e19, T: 350 }],
     ["mosfet", {}],

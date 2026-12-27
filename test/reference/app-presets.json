@@ -58,9 +58,10 @@
     },
     {
       "name": "junction: tunnel",
+      "corrected": "tunnel diodes are of germanium (p. 174)",
       "given": {
         "sim": "junction",
-        "params": { "NA": 1e19, "ND": 1e19, "U": 0.1 }
+        "params": { "material": "Ge", "NA": 1e19, "ND": 1e19, "U": 0.1 }
       },
       "expected": { "preset": "tunnel" }
     },

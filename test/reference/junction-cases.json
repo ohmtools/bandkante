@@ -176,10 +176,11 @@
     },
     {
       "name": "tunnel | recombination, before",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
-        "U": 0.743027
+        "U": 0.590731
       },
       "expected": {
         "case": "tunnel",
@@ -190,13 +191,14 @@
     },
     {
       "name": "tunnel | recombination, behind",
+      "corrected": "behind its peak the tunnel current falls as steeply as in the figure of p. 174",
       "given": {
         "NA": 10000000000000000000,
         "ND": 10000000000000000000,
-        "U": 0.744514
+        "U": 0.591913
       },
       "expected": {
-        "case": "ideal",
+        "case": "recombination",
         "hints": ["heat", "longRegion"],
         "card": ["longRegion", "heat"]
       },

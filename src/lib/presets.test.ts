@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { reference } from "../../test/reference";
 import { DEFAULTS } from "./constants";
 import { DEVICES } from "./devices";
+import { GUIDE } from "./guide";
 import { INITIAL, type Patch, settingsWith, SIMULATIONS } from "./parameters";
 import { presetOf, PRESETS } from "./presets";
 import type { Simulation } from "./settings";
@@ -31,4 +32,10 @@ it.each(SIMULATIONS)("sets what its line says: %s", (simulation) => {
       name.en,
     ).toBe(effect);
   }
+});
+
+it("the tunnel diode is of germanium, in the presets and in the guide (p. 174)", () => {
+  const step = GUIDE.junction.find(({ key }) => key === "tunnel")!;
+  for (const { set } of [PRESETS.junction.tunnel, step])
+    expect(settingsWith("junction", set!)).toMatchObject({ material: "Ge" });
 });

@@ -138,8 +138,11 @@ function neutralPart(
 }
 
 /** Tangent at 0 V in reverse: the bands overlap there without a voltage, too. */
-const tunnelCurrent = (jP: number, U: number, { UP }: Constants) =>
-  jP * (U / UP) * Math.exp(1 - Math.max(0, U / UP));
+const tunnelCurrent = (jP: number, U: number, { UP, xT }: Constants) => {
+  const u = U / UP;
+  const hump = u * Math.exp(1 - Math.max(0, u));
+  return jP * (u > 1 ? hump ** xT : hump);
+};
 
 /** Counted positive; endless from U_BR on in the avalanche */
 function breakdownCurrent(

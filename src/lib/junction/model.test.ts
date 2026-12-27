@@ -118,6 +118,14 @@ describe("forward", () => {
     expect(gd(0.2)).toBeLessThan(0);
     expect(gd(-0.1)).toBeGreaterThan(0);
   });
+
+  test("the tunnel current is nearly over at 0.3 V, and the valley deep (p. 174)", () => {
+    const at = (U: number) =>
+      solved({ material: "Ge", NA: 1e19, ND: 1e19, U }).values.j!;
+    expect(at(0.2) / at(0.1)).toBeLessThan(0.5);
+    const valley = Math.min(...[0.25, 0.3, 0.35, 0.4].map(at));
+    expect(valley / at(0.1)).toBeLessThan(0.2);
+  });
 });
 
 describe("self-heating", () => {
