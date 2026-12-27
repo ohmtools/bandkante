@@ -43,8 +43,8 @@
         },
         "patch": { "light": 1 }
       },
-      "expected": { "params": { "light": 0.457678 }, "limit": "current" },
-      "corrected": "The old version counted the cone of light in whole cells of its grid, one too wide",
+      "expected": { "params": { "light": 0.45179749 }, "limit": "current" },
+      "corrected": "The old version counted the cone of light in whole cells of its grid, one too wide; electrons in GaAs have their maximum as on p. 72",
       "tolerance": 0.0001
     },
     {

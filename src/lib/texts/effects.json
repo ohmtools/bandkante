@@ -291,6 +291,19 @@
         "en": "Drift stretches the excess profile against the field and compresses it along the field."
       }
     },
+    "saturationGaAs": {
+      "id": "K2.1",
+      "kind": "case",
+      "pages": "p. 72",
+      "title": {
+        "de": "Geschwindigkeitsmaximum in GaAs",
+        "en": "Velocity maximum in GaAs"
+      },
+      "text": {
+        "de": "Elektronen in GaAs sind bei etwa 3 kV/cm am schnellsten, mit rund 2·10⁷ cm/s. In größeren Feldern werden sie wieder langsamer: v_D und Strom sinken, obwohl die Spannung steigt.",
+        "en": "Electrons in GaAs are fastest at about 3 kV/cm, with some 2·10⁷ cm/s. In larger fields they get slower again: v_D and the current fall although the voltage rises."
+      }
+    },
     "fieldLightHeld": {
       "id": "K2.10",
       "kind": "case",

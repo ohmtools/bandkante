@@ -17,6 +17,12 @@ function isHeldTogether({ values, ambipolar }: StateOf["crystal"]) {
 export function effectIn(state: State): string {
   if (state.simulation === "crystal" && state.case === "fieldLight")
     return isHeldTogether(state) ? "fieldLightHeld" : "fieldLight";
+  // Only electrons in GaAs get slower again in a strong field.
+  if (state.simulation === "crystal" && state.case === "saturation") {
+    const { n = 0, p = 0, mun = 0, mup = 0 } = state.values;
+    const hasTop = state.settings.material === "GaAs" && p * mup <= n * mun;
+    return hasTop ? "saturationGaAs" : "saturation";
+  }
   if (state.simulation === "junction" && state.case in STEEPNESS) {
     const { j = 0, UT = 0 } = state.values;
     const isHalfAsSteep = state.R * j > STEEPNESS[state.case] * UT;

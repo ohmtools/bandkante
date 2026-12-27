@@ -22,7 +22,7 @@ export interface MaterialAt {
 }
 
 const BASES = [
-  ...["Wg", "epsr", "match", "NL", "NV", "vsat"],
+  ...["Wg", "epsr", "match", "NL", "NV", "vsat", "vTop"],
   ...["muMaxN", "muMinN", "NrefN", "aN"],
   ...["muMaxP", "muMinP", "NrefP", "aP"],
 ];
@@ -43,7 +43,7 @@ export function materialAt(
   const keys = KEYS[material];
   const of = (base: string) =>
     (constants as Readonly<Record<string, number>>)[keys[base]] ?? 0;
-  const { q, k, eps0, expLattice, expImpurity, Nimp, bN, bP } = constants;
+  const { q, k, eps0, expLattice, expImpurity, Nimp, bN, bP, bTop } = constants;
   const heat = T / 300;
   const UT = (k * T) / q;
   const Wg = of("Wg");
@@ -75,6 +75,7 @@ export function materialAt(
       Nimp,
       vsat,
       b: bN,
+      ...(of("vTop") > 0 && { top: { straight: of("vTop"), b: bTop } }),
     },
     holes: {
       muMax: of("muMaxP"),

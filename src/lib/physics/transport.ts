@@ -13,6 +13,8 @@ export interface Carrier {
   Nimp: number;
   vsat: number;
   b: number;
+  /** Of electrons that get slower again, as in GaAs: near which µ·E they are fastest, and how sharply */
+  top?: { straight: number; b: number };
 }
 
 /** cm²/(V·s), N: all impurities */
@@ -26,11 +28,21 @@ export function mobility(carrier: Carrier, N: number): number {
 }
 
 /** cm/s, with the sign of E; `mu` is the mobility in a small field */
-export function velocity({ vsat, b }: Carrier, mu: number, E: number): number {
+export function velocity(
+  { vsat, b, top }: Carrier,
+  mu: number,
+  E: number,
+): number {
   const straight = mu * E;
   if (straight === 0) return 0;
-  return straight / (1 + (Math.abs(straight) / vsat) ** b) ** (1 / b);
+  if (!top) return straight / (1 + (Math.abs(straight) / vsat) ** b) ** (1 / b);
+  // A share of the electrons, the greater the stronger the field, moves with v_sat only.
+  const slow = (Math.abs(straight) / top.straight) ** top.b;
+  return straight / (1 + slow) + (Math.sign(straight) * vsat) / (1 + 1 / slow);
 }
+
+/** cm/s: with µ·E well below it, the velocity grows straight with the field. */
+export const knee = ({ vsat, top }: Carrier) => top?.straight ?? vsat;
 
 /** N: all impurities */
 export const lifetime = (tau0: number, N: number, { Ntau }: Constants) =>

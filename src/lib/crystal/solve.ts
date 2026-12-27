@@ -1,5 +1,6 @@
 import type { Constants } from "~/lib/constants";
 import type { LitPart } from "~/lib/light";
+import { knee } from "~/lib/physics";
 import type { Profile, Region } from "~/lib/profile";
 import type { SettingsOf } from "~/lib/settings";
 
@@ -44,6 +45,10 @@ export const conductivityInTheDark = ({
   material: { q: number };
 }) => q * (n * mun + p * mup);
 
+type Conduction = Record<"n" | "p" | "mun" | "mup", number>;
+
+const carriesByHoles = ({ n, p, mun, mup }: Conduction) => p * mup > n * mun;
+
 function caseOf(
   equilibrium: Equilibrium,
   light: LitPart | null,
@@ -57,10 +62,11 @@ function caseOf(
   if (isVoltage(settings.U)) {
     if (light) return "fieldLight";
     // Of the carriers that carry more of the current
-    const [mobility, { vsat }] =
-      p * mup > n * mun ? [mup, material.holes] : [mun, material.electrons];
+    const [mobility, carrier] = carriesByHoles(equilibrium)
+      ? [mup, material.holes]
+      : [mun, material.electrons];
     const straight = Math.abs(fieldIn(settings)) * mobility;
-    return straight > thSat * vsat ? "saturation" : "ohm";
+    return straight > thSat * knee(carrier) ? "saturation" : "ohm";
   }
   if (light && max >= thInjection * Math.max(n, p)) return "strongInjection";
   if (light && thInjection * max >= Math.min(n, p)) return "weakInjection";

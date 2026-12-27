@@ -781,13 +781,29 @@
       "tex": "v_{sat}",
       "unit": "cm/s",
       "scale": 1,
-      "value": 10000000.0,
+      "value": 7000000.0,
       "min": 10000.0,
       "max": 10000000000.0,
       "trust": [1000000.0, 100000000.0],
-      "source": "literature",
+      "source": "p. 72",
       "de": "Sättigungsgeschwindigkeit",
       "en": "Saturation velocity"
+    },
+    "vTop_GaAs": {
+      "base": "vTop",
+      "material": "GaAs",
+      "group": "material",
+      "kind": "transport",
+      "tex": "v_{top}",
+      "unit": "cm/s",
+      "scale": 1,
+      "value": 33000000.0,
+      "min": 10000.0,
+      "max": 10000000000.0,
+      "trust": [10000000.0, 100000000.0],
+      "source": "p. 72",
+      "de": "μ·E, ab dem Elektronen langsamer werden",
+      "en": "μ·E from which electrons get slower"
     },
     "vsat_GaN": {
       "base": "vsat",
@@ -1644,6 +1660,20 @@
       "source": "p. 72",
       "de": "Exponent der Sättigung, Elektronen",
       "en": "Saturation exponent, electrons"
+    },
+    "bTop": {
+      "group": "transport",
+      "kind": "exponent",
+      "tex": "b_{top}",
+      "unit": "",
+      "scale": 1,
+      "value": 2.5,
+      "min": 1.1,
+      "max": 20,
+      "trust": [1.5, 4],
+      "source": "p. 72",
+      "de": "Exponent des Maximums der Elektronen in GaAs",
+      "en": "Exponent of the electrons' maximum in GaAs"
     },
     "bP": {
       "group": "transport",

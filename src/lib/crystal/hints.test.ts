@@ -141,8 +141,8 @@ describe("where the controls stop", () => {
       U: 20,
       hnu: 1.6,
     };
-    expect(limits(solved({ ...lit, light: 0.457 }))).toEqual([]);
-    expect(limits(solved({ ...lit, light: 0.458 }))).toEqual(["current"]);
+    expect(limits(solved({ ...lit, light: 0.451 }))).toEqual([]);
+    expect(limits(solved({ ...lit, light: 0.452 }))).toEqual(["current"]);
   });
 
   test("a result that is no number goes before all else", () => {
@@ -201,4 +201,18 @@ test("the card does not say that the current falls behind while it is ohmic", ()
   expect(state.values.j! / ohmic).toBeGreaterThan(0.95);
   const { en } = textOf(EFFECTS.crystal[state.case], state.settings);
   expect(en).not.toContain("falls behind the ohmic line");
+});
+
+test("only of electrons in GaAs does the card say that they are fastest in a certain field (p. 72)", () => {
+  const strong = { U: 20, length: 1e-3 };
+  const shown = (given: Given) => effectIn(solved({ ...strong, ...given }));
+  expect(shown({ material: "GaAs", ND: 1e14 })).toBe("saturationGaAs");
+  expect(shown({ material: "Si", ND: 1e14 })).toBe("saturation");
+  const holes = { material: "GaAs", ND: 0, NA: 1e14, U: 100 } as const;
+  expect(shown(holes)).toBe("saturation");
+  // Up to the maximum the current grows, beyond it falls.
+  const j = (U: number) =>
+    solved({ material: "GaAs", ND: 1e14, length: 0.01, U }).values.j!;
+  expect(j(30)).toBeGreaterThan(j(15));
+  expect(j(100)).toBeLessThan(j(30));
 });

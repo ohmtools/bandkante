@@ -773,16 +773,16 @@
         "mup": 374.7862,
         "tau": 0.000009998,
         "L": 0.009841887,
-        "vn": -9906532.2,
-        "vp": 2726142,
+        "vn": -15017522,
+        "vp": 2440953.7,
         "E": 1e4,
         "sigma": 0.1162847,
-        "j": 158.6176,
+        "j": 240.45176,
         "case": "saturation",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; electrons in GaAs have their maximum as on p. 72"
     },
     {
       "name": "GaN, 10 V on 10 um",
@@ -2544,18 +2544,18 @@
         "mup": 332.511,
         "tau": 9.803922e-7,
         "L": 0.0029257,
-        "vn": -1887998.4,
+        "vn": -1926432.4,
         "vp": 109622,
         "E": 333.3333,
         "excessMax": 1.6225e14,
         "excessMean": 7.7787e13,
         "sigma": 8.898,
-        "j": 2912.7,
+        "j": 2972.0335,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; electrons in GaAs have their maximum as on p. 72"
     },
     {
       "name": "GaN, light, 0 V",
@@ -2934,19 +2934,19 @@
         "mun": 7434.517,
         "mup": 377.1578,
         "tau": 9.9994e-7,
-        "L": 0.010832,
-        "vn": -5966314.1,
-        "vp": 363450,
+        "L": 0.011241885,
+        "vn": -7425014.2,
+        "vp": 357875.62,
         "E": 1000,
-        "excessMax": 1.0974e12,
-        "excessMean": 5.4858e11,
-        "sigma": 0.0024991,
-        "j": 2.303,
+        "excessMax": 883754900000,
+        "excessMean": 441805330000,
+        "sigma": 0.0023655218,
+        "j": 2.2708144,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; electrons in GaAs have their maximum as on p. 72"
     },
     {
       "name": "lightly doped, weak light and voltage",

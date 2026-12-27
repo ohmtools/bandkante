@@ -111,6 +111,36 @@ describe("material and transport", () => {
       );
   });
 
+  it("the electrons of GaAs are fastest at about 3 kV/cm, 2·10⁷ cm/s, and get slower beyond (p. 72)", () => {
+    const { electrons } = materialAt("GaAs", 300, DEFAULTS);
+    const at = (E: number) => velocity(electrons, mobility(electrons, 1e10), E);
+    const onPage = [
+      [150, 1.24e6],
+      [300, 2.45e6],
+      [500, 4.04e6],
+      [1500, 1.26e7],
+      [2000, 1.61e7],
+      [2500, 1.83e7],
+      [3000, 1.98e7],
+      [4000, 1.94e7],
+      [5000, 1.79e7],
+      [1.5e4, 1.17e7],
+      [3e4, 9.7e6],
+      [5e4, 8.3e6],
+      [7e4, 7.8e6],
+      [1e5, 6.9e6],
+      [1.5e5, 6.7e6],
+    ];
+    expectClose(
+      onPage.map(([E]) => at(E)),
+      onPage.map(([, v]) => v),
+      0.12,
+    );
+    expect(at(1e5)).toBeLessThan(at(3e3) / 2);
+    expect(at(-3e3)).toBe(-at(3e3));
+    for (const E of [1e-300, 1e200]) expect(at(E)).toBeGreaterThan(0);
+  });
+
   it("an insulator has no carriers, and none that move", () => {
     const m = materialAt("SiO2", 300, DEFAULTS);
     expect(m.ni).toBe(0);
