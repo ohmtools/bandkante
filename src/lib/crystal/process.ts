@@ -3,6 +3,7 @@ import { clamp } from "~/lib/clamp";
 import type { Glide, Process } from "~/lib/device";
 import { diffusionAt, evenPlaces, marching, stepAfter } from "~/lib/diffusion";
 import { isLit } from "~/lib/light";
+import { mix } from "~/lib/mix";
 import { fadeAt, LASTS } from "~/lib/time/glide";
 
 import { type Equilibrium, equilibriumOf, lnSum } from "./equilibrium";
@@ -15,8 +16,6 @@ const STEPS = 240;
 const SHARES = evenPlaces(1, STEPS + 1);
 
 const CONTACT = { value: 0 };
-
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** A loop, for this is most of the time of a process if a function is called for each place. */
 function measured(excess: Float64Array): { max: number; mean: number } {

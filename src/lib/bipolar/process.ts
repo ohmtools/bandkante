@@ -1,5 +1,6 @@
 import { clamp } from "~/lib/clamp";
 import type { Glide, Process } from "~/lib/device";
+import { mix } from "~/lib/mix";
 import { root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 import { LASTS } from "~/lib/time/glide";
@@ -11,8 +12,6 @@ import { transistorOf } from "./transistor";
 
 /** Of the width of the base: so much stays neutral at least. */
 const LEAST_BASE = 1e-4;
-
-const mix = (a: number, b: number, k: number) => a + (b - a) * clamp(k);
 
 /** The voltages of the moment, but in reverse only as far as the base bears without being punched through */
 function withBase(
@@ -29,7 +28,7 @@ function withBase(
   /** First neither junction stays in reverse, then the emitter goes ahead to where it is most forward. */
   const nearer = (k: number) => ({
     UBE: k < 1 ? mix(UBE, forward, k) : mix(forward, most, k - 1),
-    UCE: mix(UCE, saturated, k),
+    UCE: mix(UCE, saturated, clamp(k)),
   });
   const left = (k: number) => {
     const { UBE, UCE } = nearer(k);

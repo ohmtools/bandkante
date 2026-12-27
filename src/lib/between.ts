@@ -1,4 +1,5 @@
 import type { Constants } from "~/lib/constants";
+import { mix } from "~/lib/mix";
 import {
   entryOf,
   parametersOf,
@@ -19,7 +20,6 @@ export function between<T extends Settings>(
   if (k <= 0) return from;
   if (k >= 1) return to;
   const [before, after]: [Values, Values] = [from, to];
-  const mix = (a: number, b: number) => a + (b - a) * k;
   // The voltage of the junction then has another slider.
   const isOtherMaterial = before.material !== after.material;
   const at: Record<string, unknown> = { ...after };
@@ -29,11 +29,12 @@ export function between<T extends Settings>(
     if (typeof a !== "number" || typeof b !== "number")
       at[name] = k < 0.5 ? a : b;
     else if (isOtherMaterial && entryOf(simulation, name).modelUnit === "V")
-      at[name] = mix(a, b);
+      at[name] = mix(a, b, k);
     else {
       const share = mix(
         shareOf(simulation, name, a, from, constants),
         shareOf(simulation, name, b, to, constants),
+        k,
       );
       at[name] = valueAt(simulation, name, share, to, constants);
     }

@@ -7,6 +7,7 @@ import {
   marching,
   stepAfter,
 } from "~/lib/diffusion";
+import { mix } from "~/lib/mix";
 import { effectiveLength, placeIn, root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 import { fadeAt, LASTS } from "~/lib/time/glide";
@@ -68,8 +69,6 @@ interface Moment {
 }
 
 const leastIn = ({ p, n }: Junction) => ({ p: p!.minority, n: n.minority });
-
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** `point` with currents between those of `a` and `b` */
 function withCurrents(point: Point, a: Point, b: Point, k: number): Point {

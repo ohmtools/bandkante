@@ -1,7 +1,7 @@
 import { clamp } from "~/lib/clamp";
 import type { Span } from "~/lib/places";
 
-import { mix, smooth } from "./mix";
+import { mix, smooth } from "~/lib/mix";
 import { chance } from "./random";
 import type { Group } from "./standing";
 

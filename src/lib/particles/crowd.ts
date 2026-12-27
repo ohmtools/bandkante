@@ -1,7 +1,7 @@
 import type { State } from "~/lib/device";
 import { placesOf, type Span } from "~/lib/places";
 
-import { mix, smooth } from "./mix";
+import { mix, smooth } from "~/lib/mix";
 import { DEVICE, JITTER_V, seatOf, swayAt } from "./seat";
 import { type Carrier, FLASH, type Flash, type Spot, uOf } from "./spot";
 import { type Group, groupsOf } from "./standing";

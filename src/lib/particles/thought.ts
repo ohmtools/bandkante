@@ -3,7 +3,7 @@ import type { JunctionState } from "~/lib/junction/state";
 import { JUNCTION, placesOf, type Span } from "~/lib/places";
 
 import { carriersIn, crowdFrom } from "./crowd";
-import { mix } from "./mix";
+import { mix } from "~/lib/mix";
 import { type Carrier, FLASH, type Flash, type Kind } from "./spot";
 import { type Group, groupsOf } from "./standing";
 

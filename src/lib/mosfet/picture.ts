@@ -1,5 +1,6 @@
 import { clamp } from "~/lib/clamp";
 import { negated } from "~/lib/mirror";
+import { mix, smooth } from "~/lib/mix";
 import { debyeLength } from "~/lib/physics";
 
 import type { Channel } from "./channel";
@@ -16,8 +17,6 @@ const LEAST_DEPTH = 0.3e-4;
 
 /** How far the step of the bands reaches into source and drain, in lengths of the channel */
 const STEP = 1 / 6;
-/** From 0 to 1 without a corner */
-const smoothStep = (share: number) => share * share * (3 - 2 * share);
 
 /** Of the nFET; `asPfet` turns it. */
 export function pictureOf(
@@ -75,9 +74,9 @@ export function pictureOf(
         const inChannel = clamp(at);
         // Source and drain are doped so highly that their edge lies at their Fermi level (p. 298 to 304).
         const outside = at < 0 ? 0 : -UDS;
-        const share = smoothStep(clamp(Math.abs(at - inChannel) / STEP));
+        const share = smooth(Math.abs(at - inChannel) / STEP);
         const barrier = toWL - UBS - psiAt(voltageAt(inChannel) - UBS);
-        return barrier + share * (outside - barrier);
+        return mix(barrier, outside, share);
       });
       return { WL, WV: WL.map((W) => W - Wg) };
     },

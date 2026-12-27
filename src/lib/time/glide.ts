@@ -1,5 +1,6 @@
 import { clamp } from "~/lib/clamp";
 import type { Glide } from "~/lib/device";
+import { mix } from "~/lib/mix";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 /** A process lasts so many main times. */
@@ -20,10 +21,9 @@ const shareAt = (t: number, tau: number) => {
 
 type Way = (from: number, to: number, share: number) => number;
 
-const evenly: Way = (from, to, share) => from + (to - from) * share;
 const byLogarithm: Way = (from, to, share) => from * (to / from) ** share;
 /** So does ln n_i. */
-const byInverse: Way = (from, to, share) => 1 / evenly(1 / from, 1 / to, share);
+const byInverse: Way = (from, to, share) => 1 / mix(1 / from, 1 / to, share);
 
 export const LIGHT: readonly string[] = ["light", "hnu", "lamp"];
 
@@ -32,12 +32,12 @@ const WAYS: Readonly<Record<string, Way>> = {
   T: byInverse,
   tau0: byLogarithm,
   WB: byLogarithm,
-  U: evenly,
-  UBE: evenly,
-  UCE: evenly,
-  UGS: evenly,
-  UDS: evenly,
-  UBS: evenly,
+  U: mix,
+  UBE: mix,
+  UCE: mix,
+  UGS: mix,
+  UDS: mix,
+  UBS: mix,
 };
 
 export function glideOf<S extends Simulation>(
