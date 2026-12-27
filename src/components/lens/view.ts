@@ -25,6 +25,15 @@ const STEPS = 240;
 const evenly = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
 const known = new WeakMap<LayeredState, Sampled>();
 
+/** Nearer to each other two Fermi levels are one line, eV. */
+const ONE_LEVEL = 1e-3;
+export const isOneLevel = (one: number, other: number) =>
+  !(Math.abs(one - other) >= ONE_LEVEL);
+
+/** Electrons and holes have the same one everywhere: W_F */
+export const hasOneLevel = ({ WFn, WFp }: Profile) =>
+  WFn.every((W, i) => isOneLevel(W, WFp[i]));
+
 /** The first even place from there on, and `more` places farther */
 export const evenFrom = (u: number, more = 0) =>
   (Math.ceil(u * STEPS - 1e-9) + more) / STEPS;

@@ -3,17 +3,9 @@ import type { State } from "~/lib/device";
 import type { Lens } from "~/lib/lenses";
 import { placesOf } from "~/lib/places";
 
-import { type LayeredState, sampled } from "./view";
+import { hasOneLevel, type LayeredState, sampled } from "./view";
 
 type Values = readonly (readonly [name: string, value: number])[];
-
-/** Nearer to each other everywhere the two Fermi levels are one line, eV. */
-const ONE_LEVEL = 1e-3;
-
-const levelsPart = (state: LayeredState) => {
-  const { WFn, WFp } = sampled(state);
-  return WFn.some((W, i) => Math.abs(W - WFp[i]) > ONE_LEVEL);
-};
 
 function inLayers(
   state: Exclude<LayeredState, { simulation: "crystal" }>,
@@ -27,7 +19,7 @@ function inLayers(
   // In a metal there are no bands, and densities like those of a semiconductor would be invented.
   if (regions.some(({ kind, to }) => kind === "metal" && x < to))
     return [["E", 0], ...charge];
-  const level = levelsPart(state) ? "W_L − W_Fn" : "W_L − W_F";
+  const level = hasOneLevel(sampled(state)) ? "W_L − W_F" : "W_L − W_Fn";
   return [
     ["n", n[0]],
     ["p", p[0]],

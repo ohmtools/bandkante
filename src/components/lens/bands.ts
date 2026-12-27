@@ -19,18 +19,18 @@ import {
   scaleOver,
   widened,
 } from "./sheet";
-import { evenFrom, type LayeredState, sampled, type View } from "./view";
-
-/** Nearer to each other the two Fermi levels are one line, eV. */
-const ONE_LEVEL = 1e-3;
+import {
+  evenFrom,
+  hasOneLevel,
+  type LayeredState,
+  sampled,
+  type View,
+} from "./view";
 
 /** The name of a band looks for room beside a title or where the band is less steep, in steps of px, */
 const ASIDE = 12;
 /** as far as this share of the width. */
 const FARTHEST = 0.6;
-
-const isOneLevel = (WFn: ArrayLike<number>, WFp: ArrayLike<number>) =>
-  Array.from(WFn).every((W, i) => !(Math.abs(W - WFp[i]) >= ONE_LEVEL));
 
 type Bands<S extends State = LayeredState> = Pick<View<S>, "state" | "shadows">;
 /** What moves on the bands in every frame */
@@ -136,7 +136,7 @@ export function drawBands(paper: Paper, view: View<LayeredState>) {
       now.WV.map((W) => W + acceptor),
       "kind-ue-border",
     );
-  const isOne = isOneLevel(now.WFn, now.WFp);
+  const isOne = hasOneLevel(now);
   for (const W of isOne ? [WFn] : [WFn, WFp])
     curve(paper, W, { colour: ink("kind-s-border"), dash: [6, 4] });
   for (const W of [WL, WV]) curve(paper, W, { colour: ink("foreground") });

@@ -13,11 +13,9 @@ import {
   type Span,
   widened,
 } from "./sheet";
-import type { View } from "./view";
+import { isOneLevel, type View } from "./view";
 
 const STEPS = 120;
-/** Nearer to each other substrate and channel have one Fermi level, eV. */
-const ONE_LEVEL = 1e-3;
 /** Right edges of gate and oxide, shares of the width */
 const GATE = 0.1;
 const OXIDE = 0.18;
@@ -147,7 +145,7 @@ export function drawAcross(paper: Paper, view: View<MosfetState>) {
     });
   level(4, gate - 4, WFGate);
   level(start, width, WF);
-  if (Math.abs(WFn - WF) > ONE_LEVEL) level(start, width, WFn);
+  if (!isOneLevel(WFn, WF)) level(start, width, WFn);
   segments(paper, [[gate, energy.y(atGate), start, energy.y(now.WL[0])]], {
     colour: ink("foreground"),
   });
