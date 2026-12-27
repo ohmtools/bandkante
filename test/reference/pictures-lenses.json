@@ -7834,11 +7834,7 @@
             "width": 1.5
           },
           {
-            "y": [
-              213.4, 213.4, 213.5, 215.3, 217.2, 217.5, 217.9, 218.3, 218.7,
-              219.1, 219.5, 219.8, 220.2, 220.6, 221, 221.4, 221.8, 220, 218.2,
-              218.2, 218.2
-            ],
+            "y": [213.4, 213.4, 213.4, 213.4, 213.5, 213.8, 214.2, 214.6, 215, 215.4, 215.8, 216.2, 216.6, 217, 217.4, 217.8, 218.2, 218.2, 218.2, 218.2, 218.2],
             "from": 0,
             "to": 900,
             "colour": "foreground",
@@ -7860,7 +7856,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves"
+      "corrected": "W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves; the band falls steadily from the source to the drain (p. 298)"
     },
     {
       "name": "mosfet, Along the channel, UGS 0",
@@ -8197,11 +8193,7 @@
             "width": 2
           },
           {
-            "y": [
-              260.9, 260.9, 260.9, 260.2, 259.5, 258.3, 257.1, 255.8, 254.4,
-              253, 251.4, 249.7, 247.9, 245.9, 243.7, 241, 238.6, 226, 213.5,
-              213.4, 213.4
-            ],
+            "y": [260.9, 260.9, 260.9, 260.9, 260.9, 259.6, 258.2, 256.8, 255.2, 253.6, 251.8, 249.9, 247.9, 245.9, 243.7, 241, 238.6, 226, 213.5, 213.4, 213.4],
             "from": 0,
             "to": 900,
             "colour": "foreground",
@@ -8223,7 +8215,7 @@
         ]
       },
       "tolerance": 0.6,
-      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves"
+      "corrected": "the substrate of a pFET is n, so its bands count from N_L: they lie 26 meV higher; W_L (pFET W_V) counts from the source and goes on into source and drain (p. 298 to 304); each row keeps the height of its title free of curves; the band falls steadily from the source to the drain (p. 298)"
     }
   ]
 }

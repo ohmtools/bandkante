@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { negated } from "~/lib/mirror";
 import { materialAt } from "~/lib/physics";
 
 import { expectClose } from "../../../test/reference";
@@ -118,6 +119,23 @@ describe("the bands along the channel", () => {
         const { WV } = solved({ type: "pfet", UDS, UBS }).bandsAlong(at);
         expectClose(Array.from(WL), [0, -UDS], 1e-9);
         expectClose(Array.from(WV), [0, UDS], 1e-9);
+      }
+  });
+
+  it("are flat or fall steadily to the drain while the channel is open, for a pFET those of the holes (p. 298)", () => {
+    for (const UGS of [1, 2, 3])
+      for (const UDS of [0, 0.1, 0.2, 1, 3]) {
+        const { WL } = solved({ UGS, UDS }).bandsAlong(PLACES);
+        const { WV } = solved({ type: "pfet", UGS, UDS }).bandsAlong(PLACES);
+        // A little barrier behind the source is left just above the threshold.
+        const room = UGS > 1 ? 0.001 : 0.1;
+        for (const falling of [WL, negated(WV)]) {
+          const top = Array.from(falling).indexOf(Math.max(...falling));
+          expect(falling[top], `${UGS} V, ${UDS} V`).toBeLessThan(room);
+          expect(Math.min(...falling)).toBeGreaterThan(-UDS - 1e-9);
+          for (let i = top + 1; i < falling.length; i++)
+            expect(falling[i]).toBeLessThan(falling[i - 1] + 1e-9);
+        }
       }
   });
 

@@ -76,7 +76,9 @@ export function pictureOf(
         const outside = at < 0 ? 0 : -UDS;
         const share = smooth(Math.abs(at - inChannel) / STEP);
         const barrier = toWL - UBS - psiAt(voltageAt(inChannel) - UBS);
-        return mix(barrier, outside, share);
+        // Where the channel is open its edge lies there, too.
+        const inside = Math.max(barrier, -voltageAt(inChannel));
+        return mix(inside, outside, share);
       });
       return { WL, WV: WL.map((W) => W - Wg) };
     },
