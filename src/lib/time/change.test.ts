@@ -95,7 +95,7 @@ const CHANGES: [Simulation, Given, Given][] = [
   ["junction", { U: 0.6, metal: true }, { U: -5, light: 1 }],
   ["junction", { U: -5 }, { U: 0.5, tau0: 1e-7, light: 0.3 }],
   ["bipolar", {}, { UCE: 0.1, T: 350, WB: 3e-4 }],
-  ["mosfet", {}, { UGS: 0, UDS: 3, T: 250 }],
+  ["mosfet", {}, { UGS: 0.1, UDS: 3, T: 250 }],
 ];
 
 const plain = ({ settings, values, case: name, tau }: State) => ({

@@ -38,8 +38,8 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
   const voltageAt = (place: number) =>
     Math.min(UDS, 0) + channel.riseAt(isSwapped ? 1 - place : place);
 
-  const psiNear = psiAt(Math.min(UDS, 0) - UBS);
-  const Uox = UGB - fet.UFB - psiNear;
+  // All of it lies across the oxide here (p. 282); in the picture of the bands the silicon takes its part.
+  const Uox = UGS - Math.min(UDS, 0);
   const IBD = fet.diode(UBS - UDS);
 
   const UCB = voltageAt(cut) - UBS;
@@ -98,7 +98,8 @@ export function solve(settings: Settings, constants: Constants): MosfetState {
       gm: channel.gm,
       Uox,
       Eox: Uox / dox,
-      jG: jG0 * (Uox / UG0) ** 2 * 10 ** ((dox0 - dox) / ddox),
+      // Without a voltage nothing flows, not even through no oxide at all.
+      jG: Uox && jG0 * (Uox / UG0) ** 2 * 10 ** ((dox0 - dox) / ddox),
     },
     tau: L ** 2 / (fet.mu * Math.max(a, 4 * UT)),
     surface: {

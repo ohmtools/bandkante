@@ -25,7 +25,7 @@ describe.each(TYPES)("under the gate of a %s", (type) => {
           }
   });
 
-  it("the bending there is the same along the channel, across it and for the oxide's field", () => {
+  it("the bending there is the same along the channel and across it", () => {
     for (const given of [
       { UDS: 1 },
       { UDS: 2, L: 1e-5 },
@@ -33,11 +33,9 @@ describe.each(TYPES)("under the gate of a %s", (type) => {
       { UDS: 3, UGS: -2 },
     ]) {
       const state = conducting(given);
-      const { across, surface, values, settings } = state;
+      const { surface, settings } = state;
       const { psi } = state.along([settings.cut]);
       expectClose(psi[0], surface.psi, 1e-9);
-      expectClose(Math.abs(across.Uox), Math.abs(values.Uox), 1e-9);
-      expectClose(values.Eox, values.Uox / settings.dox, 1e-12);
     }
   });
 

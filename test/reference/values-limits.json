@@ -187,12 +187,13 @@
     },
     {
       "name": "oxide",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "dox": 2e-7 },
         "patch": { "UGS": 3 }
       },
-      "expected": { "params": { "UGS": 2.47224426 }, "limit": "oxide" },
+      "expected": { "params": { "UGS": 2.399994 }, "limit": "oxide" },
       "tolerance": 0.0001
     },
     {
@@ -207,25 +208,27 @@
     },
     {
       "name": "oxide, two values on their line",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "dox": 5e-7, "UGS": 1 },
         "patch": { "dox": 2e-7, "UGS": 3 }
       },
       "expected": {
-        "params": { "dox": 2.31665802e-7, "UGS": 2.78889465 },
+        "params": { "dox": 2.31665802e-7, "UGS": 2.785713 },
         "limit": "oxide"
       },
       "tolerance": 0.0001
     },
     {
       "name": "oxide, negative",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "dox": 2e-7 },
         "patch": { "UGS": -3 }
       },
-      "expected": { "params": { "UGS": -2.83233643 }, "limit": "oxide" },
+      "expected": { "params": { "UGS": -2.399994 }, "limit": "oxide" },
       "tolerance": 0.0001
     },
     {

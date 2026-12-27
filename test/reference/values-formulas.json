@@ -2142,6 +2142,7 @@
     },
     {
       "name": "mosfet: type nfet",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": {} },
       "expected": {
         "formulas": {
@@ -2157,8 +2158,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0.64913955,
           "gm": 0.00001732912,
-          "jG": 0.036533541,
-          "Eox": 2324730.1
+          "jG": 0.1,
+          "Eox": 3846154
         },
         "digits": {
           "ID": 5,
@@ -2184,7 +2185,7 @@
           "T": 300,
           "UGS": 1,
           "Uth": 0.35086045,
-          "Uox": 0.60442982,
+          "Uox": 1,
           "dox": 2.6e-7
         }
       },
@@ -2192,6 +2193,7 @@
     },
     {
       "name": "mosfet: type nfet, UGS 0.35",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "UGS": 0.35 } },
       "expected": {
         "formulas": {
@@ -2207,8 +2209,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0,
           "gm": 6.3507762e-7,
-          "jG": 0.0015519037,
-          "Eox": 479136.26
+          "jG": 0.01225,
+          "Eox": 1346154
         },
         "digits": {
           "ID": 5,
@@ -2234,7 +2236,7 @@
           "T": 300,
           "UGS": 0.35,
           "Uth": 0.35086045,
-          "Uox": 0.12457543,
+          "Uox": 0.35,
           "dox": 2.6e-7
         }
       },
@@ -2242,6 +2244,7 @@
     },
     {
       "name": "mosfet: type nfet, UGS -0.5",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "UGS": -0.5 } },
       "expected": {
         "formulas": {
@@ -2257,8 +2260,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0,
           "gm": 4.5228011e-17,
-          "jG": 0.000069790771,
-          "Eox": 101607.47
+          "jG": 0.025,
+          "Eox": 1923077
         },
         "digits": {
           "ID": 5,
@@ -2285,7 +2288,7 @@
           "UGS": -0.5,
           "Uth": 0.35086045,
           "Ich": 1.5722826e-18,
-          "Uox": 0.026417943,
+          "Uox": -0.5,
           "dox": 2.6e-7
         }
       },
@@ -2293,6 +2296,7 @@
     },
     {
       "name": "mosfet: type nfet, UGS 0.4, UDS 0.05",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "UGS": 0.4, "UDS": 0.05 } },
       "expected": {
         "formulas": {
@@ -2308,8 +2312,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0.049139545,
           "gm": 7.3987978e-7,
-          "jG": 0.0018076247,
-          "Eox": 517107.44
+          "jG": 0.016,
+          "Eox": 1538462
         },
         "digits": {
           "ID": 5,
@@ -2335,7 +2339,7 @@
           "T": 300,
           "UGS": 0.4,
           "Uth": 0.35086045,
-          "Uox": 0.13444793,
+          "Uox": 0.4,
           "dox": 2.6e-7
         }
       },
@@ -2343,6 +2347,7 @@
     },
     {
       "name": "mosfet: type nfet, UDS 0.1, T 350",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "T": 350, "UDS": 0.1 } },
       "expected": {
         "formulas": {
@@ -2358,8 +2363,8 @@
           "Uth": 0.25086045,
           "UDSsat": 0.74913955,
           "gm": 0.0000021116384,
-          "jG": 0.044789069,
-          "Eox": 2574024.5
+          "jG": 0.1,
+          "Eox": 3846154
         },
         "digits": {
           "ID": 5,
@@ -2385,7 +2390,7 @@
           "T": 350,
           "UGS": 1,
           "Uth": 0.25086045,
-          "Uox": 0.66924636,
+          "Uox": 1,
           "dox": 2.6e-7
         }
       },
@@ -2393,6 +2398,7 @@
     },
     {
       "name": "mosfet: type nfet, UBS -1.5, NK 1e18",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "NK": 1e18, "UBS": -1.5 } },
       "expected": {
         "formulas": {
@@ -2408,8 +2414,8 @@
           "Uth": -0.16657734,
           "UDSsat": 1.1665773,
           "gm": 0.00002691073,
-          "jG": 0.1375601,
-          "Eox": 4511000.6
+          "jG": 0.1,
+          "Eox": 3846154
         },
         "digits": {
           "ID": 5,
@@ -2435,7 +2441,7 @@
           "T": 300,
           "UGS": 1,
           "Uth": -0.16657734,
-          "Uox": 1.1728602,
+          "Uox": 1,
           "dox": 2.6e-7
         }
       },
@@ -2443,6 +2449,7 @@
     },
     {
       "name": "mosfet: type nfet, L 0.000006, UGS 0.5",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "L": 0.000006, "UGS": 0.5 } },
       "expected": {
         "formulas": {
@@ -2458,8 +2465,8 @@
           "Uth": 0.29597929,
           "UDSsat": 0.20402071,
           "gm": 0.0016003256,
-          "jG": 0.0027632023,
-          "Eox": 639341.64
+          "jG": 0.025,
+          "Eox": 1923077
         },
         "digits": {
           "ID": 5,
@@ -2485,7 +2492,7 @@
           "T": 300,
           "UGS": 0.5,
           "Uth": 0.29597929,
-          "Uox": 0.16622883,
+          "Uox": 0.5,
           "dox": 2.6e-7
         }
       },
@@ -2493,6 +2500,7 @@
     },
     {
       "name": "mosfet: type nfet, UDS -0.4",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "UDS": -0.4 } },
       "expected": {
         "formulas": {
@@ -2508,8 +2516,8 @@
           "Uth": 0.35086045,
           "UDSsat": 1.0849929,
           "gm": -0.000010647491,
-          "jG": 0.095745952,
-          "Eox": 3763456.2
+          "jG": 0.196,
+          "Eox": 5384615
         },
         "digits": {
           "ID": 5,
@@ -2533,7 +2541,7 @@
           "UBS": 0,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": 0.9784986,
+          "Uox": 1.4,
           "dox": 2.6e-7
         }
       },
@@ -2541,6 +2549,7 @@
     },
     {
       "name": "mosfet: type nfet, UDS -0.4, UGS -0.1",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "UGS": -0.1, "UDS": -0.4 } },
       "expected": {
         "formulas": {
@@ -2556,8 +2565,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0,
           "gm": -5.0384438e-7,
-          "jG": 0.00074613335,
-          "Eox": 332226.96
+          "jG": 0.009,
+          "Eox": 1153846
         },
         "digits": {
           "ID": 5,
@@ -2581,7 +2590,7 @@
           "UBS": 0,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": 0.086379011,
+          "Uox": 0.3,
           "dox": 2.6e-7
         }
       },
@@ -2589,6 +2598,7 @@
     },
     {
       "name": "mosfet: type nfet, UDS -0.9, UGS 0.2",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "UGS": 0.16329879760742183, "UDS": -0.599996189250669 }
@@ -2607,8 +2617,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0.47337357,
           "gm": -0.000012547786,
-          "jG": 0.015220714,
-          "Eox": 1500528.2
+          "jG": 0.05826192,
+          "Eox": 2935750
         },
         "digits": {
           "ID": 5,
@@ -2632,7 +2642,7 @@
           "UBS": 0,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": 0.39013734,
+          "Uox": 0.763295,
           "dox": 2.6e-7
         }
       },
@@ -2640,6 +2650,7 @@
     },
     {
       "name": "mosfet: type nfet, UDS -0.4, UGS -0.5",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "UGS": -0.5, "UDS": -0.4 } },
       "expected": {
         "formulas": {
@@ -2655,8 +2666,8 @@
           "Uth": 0.35086045,
           "UDSsat": 0,
           "gm": -1.6431858e-11,
-          "jG": 0.0000697908,
-          "Eox": 101607.49
+          "jG": 0.001,
+          "Eox": 384615.4
         },
         "digits": {
           "ID": 5,
@@ -2681,7 +2692,7 @@
           "sigmaD": 3.720076e-45,
           "T": 300,
           "Ich": -5.8524624e-13,
-          "Uox": 0.026417948,
+          "Uox": -0.1,
           "dox": 2.6e-7
         }
       },
@@ -2689,6 +2700,7 @@
     },
     {
       "name": "mosfet: type nfet, NA 1e15, UBS 0.495, UDS -0.05",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "NA": 1e15, "UDS": -0.05, "UBS": 0.495 }
@@ -2707,8 +2719,8 @@
           "Uth": 0.1115025,
           "UDSsat": 0.9384975,
           "gm": -0.0000013284952,
-          "jG": 0.042171292,
-          "Eox": 2497670.3
+          "jG": 0.11025,
+          "Eox": 4038462
         },
         "digits": {
           "ID": 5,
@@ -2731,7 +2743,7 @@
           "phib300": 0.28712769,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": 0.64939427,
+          "Uox": 1.05,
           "dox": 2.6e-7
         }
       },
@@ -2739,6 +2751,7 @@
     },
     {
       "name": "mosfet: type nfet, dox 2e-7, UGS 2",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "dox": 2e-7, "UGS": 2 } },
       "expected": {
         "formulas": {
@@ -2754,8 +2767,8 @@
           "Uth": 0.32208601,
           "UDSsat": 1.677914,
           "gm": 0.000034705525,
-          "jG": 237.55084,
-          "Eox": 7706342.2
+          "jG": 400,
+          "Eox": 1e7
         },
         "digits": {
           "ID": 5,
@@ -2781,7 +2794,7 @@
           "T": 300,
           "UGS": 2,
           "Uth": 0.32208601,
-          "Uox": 1.5412684,
+          "Uox": 2,
           "dox": 2e-7
         }
       },
@@ -2789,6 +2802,7 @@
     },
     {
       "name": "mosfet: type nfet, UGS -0.5, UDS 0.12, T 320",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "T": 320, "UGS": -0.5, "UDS": 0.12 }
@@ -2807,8 +2821,8 @@
           "Uth": 0.31086045,
           "UDSsat": 0,
           "gm": 5.6643506e-16,
-          "jG": 0.000084157025,
-          "Eox": 111576.27
+          "jG": 0.025,
+          "Eox": 1923077
         },
         "digits": {
           "ID": 5,
@@ -2835,7 +2849,7 @@
           "UGS": -0.5,
           "Uth": 0.31086045,
           "Ich": 2.100603e-17,
-          "Uox": 0.02900983,
+          "Uox": -0.5,
           "dox": 2.6e-7
         }
       },
@@ -2843,6 +2857,7 @@
     },
     {
       "name": "mosfet: type nfet, NA 1.09e15, NK 4.08e16, dox 0.000001, L 0.0002, T 346.42, UBS -0.101",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -2868,8 +2883,8 @@
           "Uth": -0.032328391,
           "UDSsat": 1.0323284,
           "gm": 0.000028214006,
-          "jG": 6.5573123e-39,
-          "Eox": 809772.33
+          "jG": 1e-38,
+          "Eox": 1e6
         },
         "digits": {
           "ID": 5,
@@ -2895,7 +2910,7 @@
           "T": 346.42,
           "UGS": 1,
           "Uth": -0.032328391,
-          "Uox": 0.80977233,
+          "Uox": 1,
           "dox": 0.000001
         }
       },
@@ -2903,6 +2918,7 @@
     },
     {
       "name": "mosfet: type nfet, NA 1.68e15, NK 2.97e16, dox 7.1e-7, L 0.0000526, T 325.5, UDS -0.313, UBS 0.086",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -2929,8 +2945,8 @@
           "Uth": 0.055765899,
           "UDSsat": 1.2705275,
           "gm": -0.000052740047,
-          "jG": 3.291162e-24,
-          "Eox": 1436866
+          "jG": 5.451669e-24,
+          "Eox": 1849296
         },
         "digits": {
           "ID": 5,
@@ -2954,7 +2970,7 @@
           "UBS": 0.086,
           "sigmaD": 0.00051953047,
           "T": 325.5,
-          "Uox": 1.0201749,
+          "Uox": 1.313,
           "dox": 7.1e-7
         }
       },
@@ -2962,6 +2978,7 @@
     },
     {
       "name": "mosfet: type nfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -2987,8 +3004,8 @@
           "Uth": 0.089874996,
           "UDSsat": 0.910125,
           "gm": 0.0000048278017,
-          "jG": 9.0819819e-52,
-          "Eox": 569438.19
+          "jG": 1.778279e-51,
+          "Eox": 796812.7
         },
         "digits": {
           "ID": 5,
@@ -3013,7 +3030,7 @@
           "T": 309.7,
           "UGS": 1,
           "Uth": 0.089874996,
-          "Uox": 0.71464493,
+          "Uox": 1,
           "dox": 0.000001255
         }
       },
@@ -3021,7 +3038,7 @@
     },
     {
       "name": "mosfet: type pfet",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "type": "pfet" } },
       "expected": {
         "formulas": {
@@ -3037,8 +3054,8 @@
           "Uth": -0.35086045,
           "UDSsat": -0.64913955,
           "gm": 8.663892e-6,
-          "jG": 0.036533541,
-          "Eox": 2324730.1
+          "jG": 0.1,
+          "Eox": 3846154
         },
         "digits": {
           "ID": 5,
@@ -3064,7 +3081,7 @@
           "T": 300,
           "UGS": -1,
           "Uth": -0.35086045,
-          "Uox": -0.60442982,
+          "Uox": -1,
           "dox": 2.6e-7
         }
       },
@@ -3072,7 +3089,7 @@
     },
     {
       "name": "mosfet: type pfet, UGS 0.35",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "type": "pfet", "UGS": 0.35 } },
       "expected": {
         "formulas": {
@@ -3088,8 +3105,8 @@
           "Uth": -0.35086045,
           "UDSsat": 0,
           "gm": 3.172593e-7,
-          "jG": 0.0015519037,
-          "Eox": 479136.26
+          "jG": 0.01225,
+          "Eox": 1346154
         },
         "digits": {
           "ID": 5,
@@ -3115,7 +3132,7 @@
           "T": 300,
           "UGS": -0.35,
           "Uth": -0.35086045,
-          "Uox": -0.12457543,
+          "Uox": -0.35,
           "dox": 2.6e-7
         }
       },
@@ -3123,7 +3140,7 @@
     },
     {
       "name": "mosfet: type pfet, UGS -0.5",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "type": "pfet", "UGS": -0.5 } },
       "expected": {
         "formulas": {
@@ -3139,8 +3156,8 @@
           "Uth": -0.35086045,
           "UDSsat": 0,
           "gm": 2.258154e-17,
-          "jG": 0.000069790771,
-          "Eox": 101607.47
+          "jG": 0.025,
+          "Eox": 1923077
         },
         "digits": {
           "ID": 5,
@@ -3167,7 +3184,7 @@
           "UGS": 0.5,
           "Uth": -0.35086045,
           "Ich": -7.861413e-19,
-          "Uox": -0.026417943,
+          "Uox": 0.5,
           "dox": 2.6e-7
         }
       },
@@ -3175,7 +3192,7 @@
     },
     {
       "name": "mosfet: type pfet, UGS 0.4, UDS 0.05",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "UGS": 0.4, "UDS": 0.05 }
@@ -3194,8 +3211,8 @@
           "Uth": -0.35086045,
           "UDSsat": -0.049139545,
           "gm": 3.697576e-7,
-          "jG": 0.0018076247,
-          "Eox": 517107.44
+          "jG": 0.016,
+          "Eox": 1538462
         },
         "digits": {
           "ID": 5,
@@ -3221,7 +3238,7 @@
           "T": 300,
           "UGS": -0.4,
           "Uth": -0.35086045,
-          "Uox": -0.13444793,
+          "Uox": -0.4,
           "dox": 2.6e-7
         }
       },
@@ -3229,7 +3246,7 @@
     },
     {
       "name": "mosfet: type pfet, UDS 0.1, T 350",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "T": 350, "UDS": 0.1 }
@@ -3248,8 +3265,8 @@
           "Uth": -0.25086045,
           "UDSsat": -0.74913955,
           "gm": 1.05582e-6,
-          "jG": 0.044789069,
-          "Eox": 2574024.5
+          "jG": 0.1,
+          "Eox": 3846154
         },
         "digits": {
           "ID": 5,
@@ -3275,7 +3292,7 @@
           "T": 350,
           "UGS": -1,
           "Uth": -0.25086045,
-          "Uox": -0.66924636,
+          "Uox": -1,
           "dox": 2.6e-7
         }
       },
@@ -3283,7 +3300,7 @@
     },
     {
       "name": "mosfet: type pfet, UBS -1.5, NK 1e18",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "NK": 1e18, "UBS": -1.5 }
@@ -3302,8 +3319,8 @@
           "Uth": 0.16657734,
           "UDSsat": -1.1665773,
           "gm": 1.345539e-5,
-          "jG": 0.1375601,
-          "Eox": 4511000.6
+          "jG": 0.1,
+          "Eox": 3846154
         },
         "digits": {
           "ID": 5,
@@ -3329,7 +3346,7 @@
           "T": 300,
           "UGS": -1,
           "Uth": 0.16657734,
-          "Uox": -1.1728602,
+          "Uox": -1,
           "dox": 2.6e-7
         }
       },
@@ -3337,7 +3354,7 @@
     },
     {
       "name": "mosfet: type pfet, L 0.000006, UGS 0.5",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "L": 0.000006, "UGS": 0.5 }
@@ -3356,8 +3373,8 @@
           "Uth": -0.29597929,
           "UDSsat": -0.20402071,
           "gm": 0.0007999508,
-          "jG": 0.0027632023,
-          "Eox": 639341.64
+          "jG": 0.025,
+          "Eox": 1923077
         },
         "digits": {
           "ID": 5,
@@ -3383,7 +3400,7 @@
           "T": 300,
           "UGS": -0.5,
           "Uth": -0.29597929,
-          "Uox": -0.16622883,
+          "Uox": -0.5,
           "dox": 2.6e-7
         }
       },
@@ -3391,7 +3408,7 @@
     },
     {
       "name": "mosfet: type pfet, UDS -0.4",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "type": "pfet", "UDS": -0.4 } },
       "expected": {
         "formulas": {
@@ -3407,8 +3424,8 @@
           "Uth": -0.35086045,
           "UDSsat": -1.0849929,
           "gm": -5.323746e-6,
-          "jG": 0.095745952,
-          "Eox": 3763456.2
+          "jG": 0.196,
+          "Eox": 5384615
         },
         "digits": {
           "ID": 5,
@@ -3432,7 +3449,7 @@
           "UBS": 0,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": -0.9784986,
+          "Uox": -1.4,
           "dox": 2.6e-7
         }
       },
@@ -3440,7 +3457,7 @@
     },
     {
       "name": "mosfet: type pfet, UDS -0.4, UGS -0.1",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "UGS": -0.1, "UDS": -0.4 }
@@ -3459,8 +3476,8 @@
           "Uth": -0.35086045,
           "UDSsat": 0,
           "gm": -2.516912e-7,
-          "jG": 0.00074613335,
-          "Eox": 332226.96
+          "jG": 0.009,
+          "Eox": 1153846
         },
         "digits": {
           "ID": 5,
@@ -3484,7 +3501,7 @@
           "UBS": 0,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": -0.086379011,
+          "Uox": -0.3,
           "dox": 2.6e-7
         }
       },
@@ -3492,7 +3509,7 @@
     },
     {
       "name": "mosfet: type pfet, UDS -0.9, UGS 0.2",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -3515,8 +3532,8 @@
           "Uth": -0.35086045,
           "UDSsat": -0.47337357,
           "gm": -6.273252e-6,
-          "jG": 0.015220714,
-          "Eox": 1500528.2
+          "jG": 0.05826192,
+          "Eox": 2935750
         },
         "digits": {
           "ID": 5,
@@ -3540,7 +3557,7 @@
           "UBS": 0,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": -0.39013734,
+          "Uox": -0.763295,
           "dox": 2.6e-7
         }
       },
@@ -3548,7 +3565,7 @@
     },
     {
       "name": "mosfet: type pfet, UDS -0.4, UGS -0.5",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "UGS": -0.5, "UDS": -0.4 }
@@ -3567,8 +3584,8 @@
           "Uth": -0.35086045,
           "UDSsat": 0,
           "gm": -8.204425e-12,
-          "jG": 0.0000697908,
-          "Eox": 101607.49
+          "jG": 0.001,
+          "Eox": 384615.4
         },
         "digits": {
           "ID": 5,
@@ -3593,7 +3610,7 @@
           "sigmaD": 3.720076e-45,
           "T": 300,
           "Ich": 2.926231e-13,
-          "Uox": -0.026417948,
+          "Uox": 0.1,
           "dox": 2.6e-7
         }
       },
@@ -3601,7 +3618,7 @@
     },
     {
       "name": "mosfet: type pfet, NA 1e15, UBS 0.495, UDS -0.05",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "NA": 1e15, "UDS": -0.05, "UBS": 0.495 }
@@ -3620,8 +3637,8 @@
           "Uth": -0.1115025,
           "UDSsat": -0.9384975,
           "gm": -6.642476e-7,
-          "jG": 0.042171292,
-          "Eox": 2497670.3
+          "jG": 0.11025,
+          "Eox": 4038462
         },
         "digits": {
           "ID": 5,
@@ -3644,7 +3661,7 @@
           "phib300": 0.28712769,
           "sigmaD": 3.720076e-45,
           "T": 300,
-          "Uox": -0.64939427,
+          "Uox": -1.05,
           "dox": 2.6e-7
         }
       },
@@ -3652,7 +3669,7 @@
     },
     {
       "name": "mosfet: type pfet, dox 2e-7, UGS 2",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "dox": 2e-7, "UGS": 2 }
@@ -3671,8 +3688,8 @@
           "Uth": -0.32208601,
           "UDSsat": -1.677914,
           "gm": 1.735276e-5,
-          "jG": 237.55084,
-          "Eox": 7706342.2
+          "jG": 400,
+          "Eox": 1e7
         },
         "digits": {
           "ID": 5,
@@ -3698,7 +3715,7 @@
           "T": 300,
           "UGS": -2,
           "Uth": -0.32208601,
-          "Uox": -1.5412684,
+          "Uox": -2,
           "dox": 2e-7
         }
       },
@@ -3706,7 +3723,7 @@
     },
     {
       "name": "mosfet: type pfet, UGS -0.5, UDS 0.12, T 320",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "T": 320, "UGS": -0.5, "UDS": 0.12 }
@@ -3725,8 +3742,8 @@
           "Uth": -0.31086045,
           "UDSsat": 0,
           "gm": 2.828364e-16,
-          "jG": 0.000084157025,
-          "Eox": 111576.27
+          "jG": 0.025,
+          "Eox": 1923077
         },
         "digits": {
           "ID": 5,
@@ -3753,7 +3770,7 @@
           "UGS": 0.5,
           "Uth": -0.31086045,
           "Ich": -1.050301e-17,
-          "Uox": -0.02900983,
+          "Uox": 0.5,
           "dox": 2.6e-7
         }
       },
@@ -3761,7 +3778,7 @@
     },
     {
       "name": "mosfet: type pfet, NA 1.09e15, NK 4.08e16, dox 0.000001, L 0.0002, T 346.42, UBS -0.101",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -3788,8 +3805,8 @@
           "Uth": 0.032328391,
           "UDSsat": -1.0323284,
           "gm": 1.410671e-5,
-          "jG": 6.5573123e-39,
-          "Eox": 809772.33
+          "jG": 1e-38,
+          "Eox": 1e6
         },
         "digits": {
           "ID": 5,
@@ -3815,7 +3832,7 @@
           "T": 346.42,
           "UGS": -1,
           "Uth": 0.032328391,
-          "Uox": -0.80977233,
+          "Uox": -1,
           "dox": 0.000001
         }
       },
@@ -3823,7 +3840,7 @@
     },
     {
       "name": "mosfet: type pfet, NA 1.68e15, NK 2.97e16, dox 7.1e-7, L 0.0000526, T 325.5, UDS -0.313, UBS 0.086",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -3851,8 +3868,8 @@
           "Uth": -0.055765899,
           "UDSsat": -1.2705275,
           "gm": -2.637002e-5,
-          "jG": 3.291162e-24,
-          "Eox": 1436866
+          "jG": 5.451669e-24,
+          "Eox": 1849296
         },
         "digits": {
           "ID": 5,
@@ -3876,7 +3893,7 @@
           "UBS": -0.086,
           "sigmaD": 0.00051953047,
           "T": 325.5,
-          "Uox": -1.0201749,
+          "Uox": -1.313,
           "dox": 7.1e-7
         }
       },
@@ -3884,7 +3901,7 @@
     },
     {
       "name": "mosfet: type pfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": {
@@ -3911,8 +3928,8 @@
           "Uth": -0.089874996,
           "UDSsat": -0.910125,
           "gm": 2.413768e-6,
-          "jG": 9.0819819e-52,
-          "Eox": 569438.19
+          "jG": 1.778279e-51,
+          "Eox": 796812.7
         },
         "digits": {
           "ID": 5,
@@ -3937,7 +3954,7 @@
           "T": 309.7,
           "UGS": -1,
           "Uth": -0.089874996,
-          "Uox": -0.71464493,
+          "Uox": -1,
           "dox": 0.000001255
         }
       },

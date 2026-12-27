@@ -996,8 +996,8 @@
       "tex": "U_{ox}",
       "text": "U_ox",
       "units": ["µV", "mV", "V"],
-      "de": "Spannung über dem Oxid",
-      "en": "Voltage across the oxide"
+      "de": "Spannung zwischen Gate und Kanal, ganz über dem Oxid",
+      "en": "Voltage between gate and channel, all across the oxide"
     },
     "m": {
       "kind": "computed",

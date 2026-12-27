@@ -32,7 +32,7 @@ test("the MOSFET starts as an nFET of the enhancement type in saturation", async
   await app.simulation("MOSFET");
   await app.effect(MOSFET.saturation[1]);
   await expect(app.computed("Drainstrom je µm Weite")).toHaveText("5,62 µA");
-  await expect(app.computed("Feldstärke im Oxid")).toHaveText("2,32 MV/cm");
+  await expect(app.computed("Feldstärke im Oxid")).toHaveText("3,85 MV/cm");
   await expect(app.value("Gate")).toHaveText("1,00 V");
   await expect(app.value("Drain–Source")).toHaveText("1,00 V");
   await expect(app.value("Substrat–Source")).toHaveText("0 V");
@@ -53,9 +53,9 @@ test("the measurement lists threshold, saturation voltage, transconductance and 
   app,
 }) => {
   for (const [given, shown] of [
-    [{}, ["351 mV", "649 mV", "17,3 µS", "0,0365 A/cm²"]],
-    [{ type: "pfet" }, ["−351 mV", "−649 mV", "8,66 µS", "0,0365 A/cm²"]],
-    [{ NK: 1e18, UGS: 0 }, ["−252 mV", "252 mV", "6,61 µS", "0,00666 A/cm²"]],
+    [{}, ["351 mV", "649 mV", "17,3 µS", "0,100 A/cm²"]],
+    [{ type: "pfet" }, ["−351 mV", "−649 mV", "8,66 µS", "0,100 A/cm²"]],
+    [{ NK: 1e18, UGS: 0 }, ["−252 mV", "252 mV", "6,61 µS", "0 A/cm²"]],
     // swapped: the threshold of the source stays that without U_DS
     [{ UDS: -0.4 }, ["351 mV", "1,08 V", /^−/, /A\/cm²$/]],
     [{ UGS: 0 }, ["351 mV", "0 V", /S$/, /A\/cm²$/]],
@@ -84,7 +84,7 @@ test("the pFET shows voltages, current and surface potential with the other sign
   await expect(app.value("Gate")).toHaveText("−1,00 V");
   await expect(app.value("Drain–Source")).toHaveText("−1,00 V");
   await expect(app.computed("Drainstrom je µm Weite")).toHaveText("−1,97 µA");
-  await expect(app.computed("Feldstärke im Oxid")).toHaveText("2,32 MV/cm");
+  await expect(app.computed("Feldstärke im Oxid")).toHaveText("3,85 MV/cm");
   await expect(
     page.getByText("ψs = −1,15 V · n = 0,00422 cm⁻³ · p = 3,35·10¹⁹ cm⁻³"),
   ).toBeVisible();

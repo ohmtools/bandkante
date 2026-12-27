@@ -179,6 +179,12 @@ describe("the example of the lecture notes", () => {
     expectClose(capacitances.CGB, values.CoxTotal, 0.01);
   });
 
+  it("the oxide sees 3.8 MV/cm and leaks about 1 nA/µm² (p. 282)", () => {
+    const { Eox, jG } = solved({ UGS: 1, UDS: 0 }).values;
+    expectClose(Math.abs(Eox), 3.85e6, 0.03);
+    expectClose(Math.abs(jG), 0.1, 0.3);
+  });
+
   it("are two of them", () => {
     expect(example).toHaveLength(2);
   });

@@ -1799,6 +1799,7 @@
     },
     {
       "name": "jG, mosfet: type nfet",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "formula": "jG",
         "quantity": "jG",
@@ -1828,7 +1829,7 @@
           },
           {
             "symbol": "U_{ox}",
-            "name": "Spannung über dem Oxid",
+            "name": "Spannung zwischen Gate und Kanal, ganz über dem Oxid",
             "value": "604 mV"
           },
           {
@@ -1855,6 +1856,7 @@
     },
     {
       "name": "Eox, mosfet: type nfet",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "formula": "Eox",
         "quantity": "Eox",
@@ -1871,7 +1873,7 @@
         "legend": [
           {
             "symbol": "U_{ox}",
-            "name": "Spannung über dem Oxid",
+            "name": "Spannung zwischen Gate und Kanal, ganz über dem Oxid",
             "value": "604 mV"
           },
           { "symbol": "d_{ox}", "name": "Oxiddicke", "value": "2,60 nm" }
@@ -2607,6 +2609,7 @@
     },
     {
       "name": "jG mirrored, mosfet: type pfet",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "formula": "jG",
         "quantity": "jG",
@@ -2636,7 +2639,7 @@
           },
           {
             "symbol": "U_{ox}",
-            "name": "Spannung über dem Oxid",
+            "name": "Spannung zwischen Gate und Kanal, ganz über dem Oxid",
             "value": "−604 mV"
           },
           {
@@ -2663,6 +2666,7 @@
     },
     {
       "name": "Eox mirrored, mosfet: type pfet",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "formula": "Eox",
         "quantity": "Eox",
@@ -2679,7 +2683,7 @@
         "legend": [
           {
             "symbol": "U_{ox}",
-            "name": "Spannung über dem Oxid",
+            "name": "Spannung zwischen Gate und Kanal, ganz über dem Oxid",
             "value": "−604 mV"
           },
           { "symbol": "d_{ox}", "name": "Oxiddicke", "value": "2,60 nm" }

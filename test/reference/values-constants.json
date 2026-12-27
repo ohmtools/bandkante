@@ -272,11 +272,12 @@
     },
     {
       "name": "EoxBD: \"10\"",
+      "corrected": "the default is 12 MV/cm, for a field that counts the whole gate voltage across the oxide (p. 282)",
       "given": { "key": "EoxBD", "text": "10" },
       "expected": {
         "value": 1e7,
         "shown": "10",
-        "changed": false,
+        "changed": true,
         "warning": null
       },
       "tolerance": 1e-14

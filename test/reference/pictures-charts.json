@@ -5096,6 +5096,7 @@
     },
     {
       "name": "mosfet, transfer, logarithmic, NK 1e18, UGS 0",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "sim": "mosfet",
       "chart": "transfer",
       "log": true,
@@ -5149,8 +5150,8 @@
               25.1,
               24.4,
               24,
-              null,
-              null
+              23.49526,
+              23.08769
             ]
           }
         ],
@@ -5185,9 +5186,9 @@
         ],
         "y": [
           ["0", 152],
-          ["2·10⁻⁵", 110.6],
-          ["4·10⁻⁵", 69.2],
-          ["6·10⁻⁵", 27.8]
+          ["2·10⁻⁵", 118.6161],
+          ["4·10⁻⁵", 85.23227],
+          ["6·10⁻⁵", 51.8484]
         ],
         "zero": { "x": 168, "y": null },
         "curves": [
@@ -5207,16 +5208,16 @@
               152,
               152,
               150.2,
-              143.6,
-              131.9,
-              116.1,
-              99.4,
-              82.8,
-              66.2,
-              49.6,
-              33.1,
-              null,
-              null
+              145.1794,
+              135.8183,
+              122.987,
+              109.5692,
+              96.19901,
+              82.83086,
+              69.46277,
+              56.09468,
+              42.72658,
+              29.35849
             ]
           },
           {
@@ -5236,16 +5237,16 @@
               152,
               151.7,
               145.1,
-              136.8,
-              128.5,
-              124.2,
-              124.4,
-              124.4,
-              124.4,
-              124.4,
-              124.4,
-              null,
-              null
+              139.6998,
+              133.0304,
+              129.5403,
+              129.707,
+              129.7195,
+              129.7198,
+              129.7198,
+              129.7198,
+              129.7198,
+              129.7198
             ]
           }
         ],
@@ -5255,7 +5256,7 @@
         "point": { "x": 168, "y": 150.2, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower"
+      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage"
     },
     {
       "name": "mosfet, cv, NK 1e18, UGS 0",

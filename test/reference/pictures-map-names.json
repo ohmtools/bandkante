@@ -234,6 +234,7 @@
     },
     {
       "name": "mosfet, UDS over UGS",
+      "corrected": "The limit of the field in the oxide counts the whole voltage between gate and channel (p. 282)",
       "sim": "mosfet",
       "axes": ["UGS", "UDS"],
       "given": {},
@@ -245,7 +246,7 @@
           "y": 130.5,
           "vertical": true
         },
-        { "name": "Hier nicht simulierbar", "x": 192.5, "y": 274.5 },
+        { "name": "Hier nicht simulierbar", "x": 185.5, "y": 274.5 },
         { "name": "Sättigung", "x": 262.5, "y": 31.5 },
         { "name": "Triode", "x": 290.5, "y": 112.5 }
       ],
@@ -253,6 +254,7 @@
     },
     {
       "name": "mosfet, UDS over UGS, point at 94.5,130.5",
+      "corrected": "The limit of the field in the oxide counts the whole voltage between gate and channel (p. 282)",
       "sim": "mosfet",
       "axes": ["UGS", "UDS"],
       "given": {},
@@ -265,7 +267,7 @@
           "y": 130.5,
           "vertical": true
         },
-        { "name": "Hier nicht simulierbar", "x": 192.5, "y": 274.5 },
+        { "name": "Hier nicht simulierbar", "x": 185.5, "y": 274.5 },
         { "name": "Sättigung", "x": 262.5, "y": 31.5 },
         { "name": "Triode", "x": 290.5, "y": 112.5 }
       ],

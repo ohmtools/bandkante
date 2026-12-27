@@ -56,9 +56,10 @@
     },
     {
       "name": "oxide",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": { "sim": "mosfet", "from": { "dox": 2e-7, "UGS": 3 } },
       "expected": {
-        "params": { "dox": 2e-7, "UGS": 2.47224426, "UDS": 0.679110188 },
+        "params": { "dox": 2e-7, "UGS": 2.399998, "UDS": 0.6399988 },
         "wanted": ["oxide"],
         "left": []
       },
@@ -66,6 +67,7 @@
     },
     {
       "name": "oxide, pFET",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
       "given": {
         "sim": "mosfet",
         "from": { "type": "pfet", "dox": 2e-7, "UGS": 3, "UDS": 2 }
@@ -74,8 +76,8 @@
         "params": {
           "type": "pfet",
           "dox": 2e-7,
-          "UGS": 2.47224426,
-          "UDS": 1.35822038
+          "UGS": 2.399998,
+          "UDS": 1.279998
         },
         "wanted": ["oxide"],
         "left": []
@@ -160,13 +162,14 @@
       "tolerance": 0.0001
     },
     {
-      "name": "the initial state is forbidden: as it is",
+      "name": "the field allows next to no voltage",
+      "corrected": "E_ox counts the whole voltage between gate and channel across the oxide (p. 282): without a voltage there is no field, so something is allowed",
       "given": { "sim": "mosfet", "from": { "L": 0.0002 } },
       "constants": { "EoxBD": 1e4 },
       "expected": {
-        "params": { "L": 0.0002 },
+        "params": { "L": 0.0002, "UGS": 0.002598, "UDS": 0.000006749 },
         "wanted": ["oxide"],
-        "left": ["oxide"]
+        "left": []
       },
       "tolerance": 0.0001
     },

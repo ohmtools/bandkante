@@ -727,6 +727,7 @@
     },
     {
       "name": "gate voltage beyond the oxide",
+      "corrected": "The limit of the field in the oxide counts the whole voltage between gate and channel (p. 282)",
       "given": { "hash": "#sim=mosfet&dox=2e-7&UGS=3&UDS=0" },
       "expected": {
         "sim": "mosfet",
@@ -734,7 +735,7 @@
         "lens": null,
         "constants": {},
         "ownConstants": true,
-        "limited": { "UGS": 2.4722 }
+        "limited": { "UGS": 2.399998 }
       },
       "tolerance": 0.001
     },

@@ -589,6 +589,7 @@
     },
     {
       "name": "shadows: beyond the limits: voltages go back",
+      "corrected": "The limit of the field in the oxide counts the whole voltage between gate and channel (p. 282)",
       "given": {
         "bandkante:shadows": "{\"mosfet\":[{\"id\":\"a\",\"params\":{\"type\":\"nfet\",\"NA\":1e17,\"NK\":0,\"dox\":2e-7,\"L\":0.001,\"T\":300,\"UGS\":3,\"UDS\":0,\"UBS\":0,\"cut\":0.5},\"constants\":{},\"color\":\"grey\"}]}"
       },
@@ -599,7 +600,7 @@
               "id": "a",
               "constants": {},
               "color": "grey",
-              "set": { "dox": 2e-7, "UGS": 2.4722442626953125, "UDS": 0 }
+              "set": { "dox": 2e-7, "UGS": 2.399998, "UDS": 0 }
             }
           ]
         }
