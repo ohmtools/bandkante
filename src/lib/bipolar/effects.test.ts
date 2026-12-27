@@ -56,3 +56,12 @@ it("every step of the guide shows what it is about, and is allowed", () => {
     ).toBe(true);
   }
 });
+
+it("earlyWeak only where the collector has room for its zone to grow into", () => {
+  const thin = { WC: 1e-5 };
+  const [near, far] = [5, 10].map((UCE) => solved({ ...thin, UCE }).regions[3]);
+  expect(far.to).toBe(near.to);
+  expect(far.from).toBeLessThan(near.from);
+  expect(hintsIn({})).toContain("earlyWeak");
+  expect(hintsIn(thin)).not.toContain("earlyWeak");
+});

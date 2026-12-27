@@ -14,6 +14,8 @@ export interface BipolarState
   extends DeviceState<"bipolar", BipolarCase>, Layered {
   /** Gain for small signals at low frequencies */
   beta0: number;
+  /** The zone fills the collector and grows no further. */
+  isCollectorFull: boolean;
   /** Voltages at the junctions themselves, V */
   UjBE: number;
   UjBC: number;

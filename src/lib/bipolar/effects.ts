@@ -42,7 +42,7 @@ export function hints(state: BipolarState): readonly string[] {
         NE < constants.thAsym * NB &&
         jInjected < constants.thGamma * (jInjected + jpE),
     ],
-    ["earlyWeak", isActive && NB > NC],
+    ["earlyWeak", isActive && NB > NC && !state.isCollectorFull],
     [
       "baseLifetime",
       isActive && 1 - 1 / Math.cosh(wB / Ln) > constants.thBaseLoss,

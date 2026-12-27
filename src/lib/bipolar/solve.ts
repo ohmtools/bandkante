@@ -65,6 +65,7 @@ export function solve(
       ...(Uea !== undefined && { Uea }),
     },
     beta0: signal.beta0,
+    isCollectorFull: zoneBC.isAtContact,
     tau: UBE > 0 && UBE >= UCE ? base.tau : transit,
     UjBE: point.UjBE,
     UjBC: point.UjBC,
