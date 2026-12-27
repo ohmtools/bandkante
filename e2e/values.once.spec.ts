@@ -115,7 +115,7 @@ test("every assumption that changed constants violate is named with those that d
     /Voraussetzung verletzt: Die Dotierung überwiegt nicht mehr: .*Betroffen: Bandlücke \(Si\)/,
   );
   await expect(settings).toContainText(
-    /Voraussetzung verletzt: Es gibt kaum noch eine Barriere: .*Betroffen: Bandlücke \(Si\), Effektive Zustandsdichte im Valenzband \(Si\)/,
+    /Voraussetzung verletzt: Es gibt kaum noch eine Barriere: .*Betroffen: Bandlücke \(Si\), Äquivalente Zustandsdichte im Valenzband \(Si\)/,
   );
 });
 

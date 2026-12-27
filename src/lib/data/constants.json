@@ -354,7 +354,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Leitungsband",
+      "de": "Äquivalente Zustandsdichte im Leitungsband",
       "en": "Effective density of states, conduction band"
     },
     "NL_Ge": {
@@ -370,7 +370,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Leitungsband",
+      "de": "Äquivalente Zustandsdichte im Leitungsband",
       "en": "Effective density of states, conduction band"
     },
     "NL_GaAs": {
@@ -386,7 +386,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Leitungsband",
+      "de": "Äquivalente Zustandsdichte im Leitungsband",
       "en": "Effective density of states, conduction band"
     },
     "NL_GaN": {
@@ -402,7 +402,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Leitungsband",
+      "de": "Äquivalente Zustandsdichte im Leitungsband",
       "en": "Effective density of states, conduction band"
     },
     "NL_AlN": {
@@ -418,7 +418,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Leitungsband",
+      "de": "Äquivalente Zustandsdichte im Leitungsband",
       "en": "Effective density of states, conduction band"
     },
     "NV_Si": {
@@ -434,7 +434,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Valenzband",
+      "de": "Äquivalente Zustandsdichte im Valenzband",
       "en": "Effective density of states, valence band"
     },
     "NV_Ge": {
@@ -450,7 +450,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Valenzband",
+      "de": "Äquivalente Zustandsdichte im Valenzband",
       "en": "Effective density of states, valence band"
     },
     "NV_GaAs": {
@@ -466,7 +466,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Valenzband",
+      "de": "Äquivalente Zustandsdichte im Valenzband",
       "en": "Effective density of states, valence band"
     },
     "NV_GaN": {
@@ -482,7 +482,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Valenzband",
+      "de": "Äquivalente Zustandsdichte im Valenzband",
       "en": "Effective density of states, valence band"
     },
     "NV_AlN": {
@@ -498,7 +498,7 @@
       "max": 1e24,
       "trust": [1e17, 1e21],
       "source": "literature",
-      "de": "Effektive Zustandsdichte im Valenzband",
+      "de": "Äquivalente Zustandsdichte im Valenzband",
       "en": "Effective density of states, valence band"
     },
     "match_Si": {

@@ -705,7 +705,7 @@
       "tex": "N_L",
       "text": "N_L",
       "units": ["cm⁻³"],
-      "de": "Effektive Zustandsdichte im Leitungsband bei T",
+      "de": "Äquivalente Zustandsdichte im Leitungsband bei T",
       "en": "Effective density of states, conduction band, at T"
     },
     "NVT": {
@@ -713,7 +713,7 @@
       "tex": "N_V",
       "text": "N_V",
       "units": ["cm⁻³"],
-      "de": "Effektive Zustandsdichte im Valenzband bei T",
+      "de": "Äquivalente Zustandsdichte im Valenzband bei T",
       "en": "Effective density of states, valence band, at T"
     },
     "kT": {

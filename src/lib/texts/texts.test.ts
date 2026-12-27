@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULTS } from "~/lib/constants";
+import { CONSTANTS, DEFAULTS } from "~/lib/constants";
 import type { Device } from "~/lib/device";
 import { DEVICES } from "~/lib/devices";
 import { GUIDE } from "~/lib/guide";
@@ -14,6 +14,7 @@ import {
   SIMULATIONS,
 } from "~/lib/parameters";
 import { chance } from "~/lib/particles/random";
+import { QUANTITIES } from "~/lib/quantities";
 import { valueAt } from "~/lib/scales";
 import type { Simulation } from "~/lib/settings";
 
@@ -40,6 +41,14 @@ describe("the texts", () => {
       expect(places(other), key).toEqual(places(text));
     }
     for (const text of bothIn(EFFECTS)) expect(text.de && text.en).toBeTruthy();
+  });
+
+  it("call N_L and N_V the equivalent densities of states, as p. 41 of the notes does", () => {
+    const names = [
+      ...[QUANTITIES.NLT, QUANTITIES.NVT],
+      ...[CONSTANTS.NL_Si, CONSTANTS.NV_Si],
+    ].map(({ de }) => de);
+    for (const name of names) expect(name).toMatch(/^Äquivalente Zustands/);
   });
 
   it("are all shown somewhere", () => {
