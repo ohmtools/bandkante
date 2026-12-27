@@ -7,7 +7,7 @@ import {
   parametersOf,
   type Settings,
 } from "~/lib/parameters";
-import { rangeOf } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -43,7 +43,7 @@ export function checked<S extends Simulation>(
           : (value === 0 && entry.scale === "logWithNone") ||
             isOnSlider(
               value,
-              rangeOf(
+              scaleOf(
                 simulation,
                 name,
                 settings as unknown as Settings,

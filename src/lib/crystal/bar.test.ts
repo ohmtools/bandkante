@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { type Constant, CONSTANTS, DEFAULTS } from "~/lib/constants";
 import { diffusionAt, evenPlaces } from "~/lib/diffusion";
 import { entryOf, INITIAL, parametersOf } from "~/lib/parameters";
-import { valueAt } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 import type { Material, SettingsOf } from "~/lib/settings";
 import { expectClose, reference } from "../../../test/reference";
 
@@ -18,7 +18,7 @@ const SLIDERS = parametersOf("crystal").filter(
 );
 
 const sliderAt = (name: (typeof SLIDERS)[number], share: number) =>
-  valueAt("crystal", name, share, INITIAL.crystal, DEFAULTS);
+  scaleOf("crystal", name, INITIAL.crystal, DEFAULTS).valueAt(share);
 
 const settingsAt = (
   shareOf: (slider: number) => number,

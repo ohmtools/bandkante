@@ -12,7 +12,7 @@ import {
   type Settings,
   type Values,
 } from "~/lib/parameters";
-import { rangeOf, shareOf, valueAt } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 /** What forbids this setting; the one to name, if there are several */
@@ -56,7 +56,7 @@ const onTheirSliders = <T extends Settings>(
   constants: Constants,
 ) =>
   withVoltages(simulation, settings, (voltage, name) => {
-    const { min, max } = rangeOf(simulation, name, settings, constants);
+    const { min, max } = scaleOf(simulation, name, settings, constants);
     return clamp(voltage, min, max);
   });
 
@@ -68,9 +68,8 @@ function towardsZero<T extends Settings>(
 ): T | undefined {
   const at = (k: number) =>
     withVoltages(simulation, settings, (voltage, name) => {
-      const share = shareOf(simulation, name, voltage, settings, constants);
-      const nearer = 0.5 + (share - 0.5) * k;
-      return valueAt(simulation, name, nearer, settings, constants);
+      const scale = scaleOf(simulation, name, settings, constants);
+      return scale.valueAt(0.5 + (scale.shareOf(voltage) - 0.5) * k);
     });
   const isAllowed = (k: number) => !limitOf(simulation, at(k), constants);
   return isAllowed(0) ? at(lastAllowed(isAllowed).last) : undefined;

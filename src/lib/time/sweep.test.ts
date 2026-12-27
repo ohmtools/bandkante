@@ -14,7 +14,7 @@ import {
 } from "~/lib/parameters";
 import { chance } from "~/lib/particles/random";
 import { placesOf } from "~/lib/places";
-import { valueAt } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { atRest, type Change, changeOf } from "./change";
@@ -42,7 +42,7 @@ function drawn(
       ? choices[Math.floor(share * choices.length)]
       : choices
         ? share < 0.2
-        : valueAt(simulation, name, share, settings, DEFAULTS);
+        : scaleOf(simulation, name, settings, DEFAULTS).valueAt(share);
     settings = { ...settings, [name]: value } as Settings;
   });
   return allowed(simulation, settings, DEFAULTS);

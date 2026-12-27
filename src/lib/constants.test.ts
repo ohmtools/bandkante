@@ -28,7 +28,7 @@ import {
   settingsWith,
   SIMULATIONS,
 } from "./parameters";
-import { valueAt } from "./scales";
+import { scaleOf } from "./scales";
 import type { Simulation } from "./settings";
 
 type Typed = { given: { key: Constant; text: string } };
@@ -258,7 +258,7 @@ describe("in the simulations", () => {
             .filter((name) => entryOf(simulation, name).scale !== "choice")
             .map((name) => [
               name,
-              valueAt(simulation, name, share, initial, DEFAULTS),
+              scaleOf(simulation, name, initial, DEFAULTS).valueAt(share),
             ]),
         );
         // It acts on nothing but the cases of the crystal.

@@ -9,7 +9,7 @@ import {
   SIMULATIONS,
   type Values,
 } from "~/lib/parameters";
-import { rangeOf, writtenParameter } from "~/lib/scales";
+import { scaleOf, writtenParameter } from "~/lib/scales";
 
 import { hasSameScales } from "./same-scales";
 
@@ -32,7 +32,7 @@ test.each(SIMULATIONS)(
           const value = (settings as Values)[one] as number;
           return [
             one,
-            rangeOf(simulation, one, settings, DEFAULTS),
+            scaleOf(simulation, one, settings, DEFAULTS),
             writtenParameter(simulation, one, value, settings, "de"),
           ];
         });

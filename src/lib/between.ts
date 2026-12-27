@@ -6,7 +6,7 @@ import {
   type Settings,
   type Values,
 } from "~/lib/parameters";
-import { shareOf, valueAt } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 import type { Simulation } from "~/lib/settings";
 
 /** On the way from one setting to another: every slider evenly by its place. `k` from 0 to 1 */
@@ -31,12 +31,10 @@ export function between<T extends Settings>(
     else if (isOtherMaterial && entryOf(simulation, name).modelUnit === "V")
       at[name] = mix(a, b, k);
     else {
-      const share = mix(
-        shareOf(simulation, name, a, from, constants),
-        shareOf(simulation, name, b, to, constants),
-        k,
+      const [start, end] = [from, to].map((settings) =>
+        scaleOf(simulation, name, settings, constants),
       );
-      at[name] = valueAt(simulation, name, share, to, constants);
+      at[name] = end.valueAt(mix(start.shareOf(a), end.shareOf(b), k));
     }
   }
   return at as T;

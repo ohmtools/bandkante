@@ -15,7 +15,7 @@ import {
 } from "~/lib/parameters";
 import { chance } from "~/lib/particles/random";
 import { QUANTITIES } from "~/lib/quantities";
-import { valueAt } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 import type { Simulation } from "~/lib/settings";
 
 import { de } from "./de";
@@ -83,7 +83,7 @@ describe("the effects", () => {
             ? choices[Math.floor(share * choices.length)]
             : choices
               ? share < 0.5
-              : valueAt(simulation, name, share, settings, DEFAULTS);
+              : scaleOf(simulation, name, settings, DEFAULTS).valueAt(share);
         return { ...settings, [name]: value };
       }, INITIAL[simulation]);
       const settings = allowed(simulation, wished, DEFAULTS);

@@ -1,7 +1,7 @@
 import type { Limit } from "~/lib/device";
 import { holding, onCard } from "~/lib/hints";
 import { breakdown, effectiveDoping } from "~/lib/physics";
-import { rangeOf } from "~/lib/scales";
+import { scaleOf } from "~/lib/scales";
 
 import type { OperatingPoint } from "./operate";
 import type { BipolarCase, BipolarState } from "./state";
@@ -60,7 +60,7 @@ export function limits(state: BipolarState): readonly Limit[] {
 
   const breakdownOf = (NA: number, ND: number) =>
     breakdown({ T, Wg: constants.Wg_Si }, effectiveDoping(NA, ND), constants);
-  const { min, max } = rangeOf("bipolar", "UCE", settings, constants);
+  const { min, max } = scaleOf("bipolar", "UCE", settings, constants);
   return holding({
     current: currents.some((j) => Math.abs(j) > constants.jMax),
     punch: state.case === "punch",

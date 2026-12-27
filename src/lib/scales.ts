@@ -117,26 +117,6 @@ export function scaleOf(
   });
 }
 
-export const rangeOf = (
-  ...slider: Parameters<typeof scaleOf>
-): Pick<Scale, "min" | "max"> => scaleOf(...slider);
-
-export const valueAt = (
-  simulation: Simulation,
-  parameter: Parameter,
-  share: number,
-  settings: Settings,
-  constants: Constants,
-) => scaleOf(simulation, parameter, settings, constants).valueAt(share);
-
-export const shareOf = (
-  simulation: Simulation,
-  parameter: Parameter,
-  value: number,
-  settings: Settings,
-  constants: Constants,
-) => scaleOf(simulation, parameter, settings, constants).shareOf(value);
-
 /** Direction and number of steps */
 const STEPS: Readonly<Record<string, readonly [1 | -1, number]>> = {
   ArrowRight: [1, 1],
