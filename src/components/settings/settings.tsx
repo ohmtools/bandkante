@@ -41,7 +41,11 @@ const Installing = () => (
         </ol>
       }
     >
-      <Button variant="outline" class="narrow:h-10" onClick={install}>
+      <Button
+        variant="outline"
+        class="narrow:h-10 pointer-coarse:h-10"
+        onClick={install}
+      >
         <Download />
         {text("installApp")}
       </Button>

@@ -148,3 +148,30 @@ for (const { what, userAgent, fingers, isInstalled, says } of [
         await expect(page.getByText(step)).toHaveCount(says ? 1 : 0);
     });
   });
+
+test.describe("on a tablet", () => {
+  test.use({
+    viewport: { width: 834, height: 1194 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("the button that installs is as high under a finger as on a phone", async ({
+    app,
+    page,
+  }) => {
+    await app.open();
+    const general = await app.settings("Allgemein");
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+          prompt: async () => {},
+          userChoice: Promise.resolve({ outcome: "dismissed" }),
+        }),
+      ),
+    );
+    const install = general.getByRole("button", { name: INSTALL });
+    await expect(install).toBeVisible();
+    expect((await install.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+  });
+});
