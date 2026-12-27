@@ -91,6 +91,15 @@ export function materialAt(
   };
 }
 
+/** Electrons and holes swapped: in it a pnp is an npn, a pFET an nFET. */
+export const swapped = (material: MaterialAt): MaterialAt => ({
+  ...material,
+  NLT: material.NVT,
+  NVT: material.NLT,
+  electrons: material.holes,
+  holes: material.electrons,
+});
+
 /** Density of the majorities with full ionisation; N = |N_D − N_A| */
 export const majorities = (N: number, ni: number) =>
   N / 2 + Math.sqrt((N / 2) ** 2 + ni ** 2);

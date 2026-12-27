@@ -1,5 +1,6 @@
+import { negated } from "~/lib/mirror";
 import { excessAlong, excessAtEdge, exponentAt, placeIn } from "~/lib/physics";
-import type { ChargeBlock, Layered, Profile, Region } from "~/lib/profile";
+import type { Layered, Profile, Region } from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
 import type { Part, Transistor } from "./transistor";
@@ -28,10 +29,10 @@ const slopeAlong = (x: number, c1: number, w: number, L: number) =>
 const parabola = (field: number, perCm: number, d: number) =>
   (field + (perCm * d) / 2) * d;
 
+/** Of the npn; `asPnp` turns it. */
 export function layersOf(
   transistor: Transistor,
   point: OperatingPoint,
-  isPnp: boolean,
 ): Layered {
   const { material, emitter, base, collector, UDBC, R } = transistor;
   const { q, eps, UT, Wg, NLT, NVT } = material;
@@ -53,57 +54,42 @@ export function layersOf(
   const ohmic = ({ R: ofPart, W }: Part) => (drop * ofPart) / R / W;
   const [ohmicE, ohmicB, ohmicC] = [emitter, base, collector].map(ohmic);
 
-  const sign = isPnp ? -1 : 1;
-  const block = (
-    from: number,
-    to: number,
-    rho: number,
-    fieldFrom: number,
-    fieldTo: number,
-  ): ChargeBlock => ({
-    from,
-    to,
-    rho: sign * rho,
-    fieldFrom: sign * fieldFrom,
-    fieldTo: sign * fieldTo,
-  });
   const blocks = [
-    block(
-      x1,
-      junctionBE,
-      q * emitter.N,
-      ohmicE + zoneBE.Ea,
-      ohmicE + zoneBE.Ea + steepnessE * (junctionBE - x1),
-    ),
-    block(
-      junctionBE,
-      x2,
-      -q * base.N,
-      ohmicB + steepnessB * (x2 - junctionBE),
-      ohmicB,
-    ),
-    block(
-      x3,
-      junctionBC,
-      -q * base.N,
-      ohmicB,
-      ohmicB - steepnessB * (junctionBC - x3),
-    ),
-    block(
-      junctionBC,
-      x4,
-      q * collector.N,
-      ohmicC - zoneBC.Eb - steepnessC * (x4 - junctionBC),
-      ohmicC - zoneBC.Eb,
-    ),
+    {
+      from: x1,
+      to: junctionBE,
+      rho: q * emitter.N,
+      fieldFrom: ohmicE + zoneBE.Ea,
+      fieldTo: ohmicE + zoneBE.Ea + steepnessE * (junctionBE - x1),
+    },
+    {
+      from: junctionBE,
+      to: x2,
+      rho: -q * base.N,
+      fieldFrom: ohmicB + steepnessB * (x2 - junctionBE),
+      fieldTo: ohmicB,
+    },
+    {
+      from: x3,
+      to: junctionBC,
+      rho: -q * base.N,
+      fieldFrom: ohmicB,
+      fieldTo: ohmicB - steepnessB * (junctionBC - x3),
+    },
+    {
+      from: junctionBC,
+      to: x4,
+      rho: q * collector.N,
+      fieldFrom: ohmicC - zoneBC.Eb - steepnessC * (x4 - junctionBC),
+      fieldTo: ohmicC - zoneBC.Eb,
+    },
   ];
-  const [outer, inner] = isPnp ? (["p", "n"] as const) : (["n", "p"] as const);
   const regions: Region[] = [
-    { kind: outer, from: 0, to: x1 },
+    { kind: "n", from: 0, to: x1 },
     { kind: "depletion", from: x1, to: x2 },
-    { kind: inner, from: x2, to: x3 },
+    { kind: "p", from: x2, to: x3 },
     { kind: "depletion", from: x3, to: x4 },
-    { kind: outer, from: x4, to: end },
+    { kind: "n", from: x4, to: end },
   ];
 
   function profile(places: ArrayLike<number>): Profile {
@@ -112,8 +98,7 @@ export function layersOf(
     const [n, p, WL, WV, WFn, WFp, E, phi] = Array.from({ length: 8 }, array);
 
     const [VBE, VBC] = [zoneBE.barrier, zoneBC.barrier];
-    // Of the band of the mirrored electrons and of that of the holes
-    const [lnNLT, lnNVT] = (isPnp ? [NVT, NLT] : [NLT, NVT]).map(Math.log);
+    const [lnNLT, lnNVT] = [NLT, NVT].map(Math.log);
     const start = UT * (lnNLT - Math.log(emitter.majorities));
 
     const lnProduct = (Uj: number) =>
@@ -219,19 +204,50 @@ export function layersOf(
 
       const L = start + b;
       const V = L - Wg;
-      const Fn = L - UT * (lnNLT - lnN);
-      const Fp = V + UT * (lnNVT - lnP);
-      n[i] = Math.exp(isPnp ? lnP : lnN);
-      p[i] = Math.exp(isPnp ? lnN : lnP);
-      WL[i] = isPnp ? -V : L;
-      WV[i] = isPnp ? -L : V;
-      WFn[i] = isPnp ? -Fp : Fn;
-      WFp[i] = isPnp ? -Fn : Fp;
-      E[i] = sign * field;
-      phi[i] = -sign * b;
+      n[i] = Math.exp(lnN);
+      p[i] = Math.exp(lnP);
+      WL[i] = L;
+      WV[i] = V;
+      WFn[i] = L - UT * (lnNLT - lnN);
+      WFp[i] = V + UT * (lnNVT - lnP);
+      E[i] = field;
+      phi[i] = -b;
     }
     return { n, p, WL, WV, WFn, WFp, E, phi };
   }
 
   return { regions, blocks, profile };
 }
+
+const OTHER: Partial<Record<Region["kind"], Region["kind"]>> = {
+  n: "p",
+  p: "n",
+};
+
+/** The pnp that was computed as this npn: the other carriers, and every sign turned */
+export const asPnp = ({ regions, blocks, profile }: Layered): Layered => ({
+  regions: regions.map(({ kind, ...edges }) => ({
+    kind: OTHER[kind] ?? kind,
+    ...edges,
+  })),
+  blocks: blocks.map(({ from, to, rho, fieldFrom, fieldTo }) => ({
+    from,
+    to,
+    rho: -rho,
+    fieldFrom: -fieldFrom,
+    fieldTo: -fieldTo,
+  })),
+  profile(places) {
+    const { n, p, WL, WV, WFn, WFp, E, phi } = profile(places);
+    return {
+      n: p,
+      p: n,
+      WL: negated(WV),
+      WV: negated(WL),
+      WFn: negated(WFp),
+      WFp: negated(WFn),
+      E: negated(E),
+      phi: negated(phi),
+    };
+  },
+});

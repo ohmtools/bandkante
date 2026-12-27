@@ -1,7 +1,7 @@
 import type { Settings } from "~/lib/parameters";
 import { QUANTITIES, type Quantity } from "~/lib/quantities";
 
-/** pnp and pFET are computed as npn and nFET. What is shown has the other carriers and these signs turned. */
+/** pnp and pFET are computed as npn and nFET of swapped silicon. What is shown has the other carriers and these signs turned. */
 const TURNED: ReadonlySet<Quantity> = new Set<Quantity>([
   ...(["UBE", "UCE", "UGS", "UDS", "UBS"] as const),
   ...(["jE", "jB", "jC", "jnE", "jpE", "jnC", "jpC", "jBC", "jRLZ"] as const),
@@ -17,6 +17,9 @@ export const turned = (
   value: number,
   settings: Settings,
 ) => (TURNED.has(quantity) && isMirrored(settings) ? -value + 0 : value);
+
+/** A curve with its real sign */
+export const negated = (values: Float64Array) => values.map((value) => -value);
 
 /** The quantity that is shown for a computed one */
 export const mirrorOf = (quantity: Quantity, settings: Settings): Quantity =>

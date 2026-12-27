@@ -1,4 +1,5 @@
 import type { Constants } from "~/lib/constants";
+import { isMirrored } from "~/lib/mirror";
 import {
   breakdown,
   builtInVoltage,
@@ -12,6 +13,7 @@ import {
   materialAt,
   minorities,
   mobility,
+  swapped,
 } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
@@ -31,7 +33,7 @@ export interface Part {
   R: number;
 }
 
-/** A transistor without its voltages, counted as an npn: in a pnp the carriers swap how they move. */
+/** A transistor without its voltages, counted as an npn */
 export interface Transistor {
   constants: Constants;
   material: MaterialAt;
@@ -53,10 +55,10 @@ export function transistorOf(
   settings: SettingsOf["bipolar"],
   constants: Constants,
 ): Transistor {
-  const { type, NE, WE, NB, WB, NC, WC, tau0, T } = settings;
-  const material = materialAt("Si", T, constants);
+  const { NE, WE, NB, WB, NC, WC, tau0, T } = settings;
+  const silicon = materialAt("Si", T, constants);
+  const material = isMirrored(settings) ? swapped(silicon) : silicon;
   const { UT, q, ni, lnNi, Wg, electrons, holes } = material;
-  const [n, p] = type === "npn" ? [electrons, holes] : [holes, electrons];
 
   const part = (N: number, W: number, more: Carrier, fewer: Carrier): Part => {
     const D = UT * mobility(fewer, N);
@@ -73,9 +75,9 @@ export function transistorOf(
       R: W / (q * N * mobility(more, N)),
     };
   };
-  const emitter = part(NE, WE, n, p);
-  const base = part(NB, WB, p, n);
-  const collector = part(NC, WC, n, p);
+  const emitter = part(NE, WE, electrons, holes);
+  const base = part(NB, WB, holes, electrons);
+  const collector = part(NC, WC, electrons, holes);
 
   const byHeat = (Math.min(constants.dWB, Wg) / UT) * (1 - T / 300);
   return {

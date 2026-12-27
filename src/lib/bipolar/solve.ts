@@ -1,9 +1,10 @@
 import type { Constants } from "~/lib/constants";
+import { isMirrored } from "~/lib/mirror";
 import type { SettingsOf } from "~/lib/settings";
 
 import { caseOf } from "./effects";
 import { operate } from "./operate";
-import { layersOf } from "./profile";
+import { asPnp, layersOf } from "./profile";
 import { sharesOf } from "./shares";
 import { earlyVoltage, smallSignalAt } from "./small-signal";
 import type { BipolarState } from "./state";
@@ -24,6 +25,7 @@ export function solve(
   const signal = smallSignalAt(transistor, point);
   const hasSmallGain = hasGain && signal.beta0 > 0 && signal.fbeta > 0;
   const Uea = earlyVoltage(transistor, point);
+  const layers = layersOf(transistor, point);
   const transit =
     point.wDiffusion ** 2 / (2 * base.D) +
     zoneBC.w / (2 * material.electrons.vsat);
@@ -74,6 +76,6 @@ export function solve(
     jInjected,
     jAvalanche: point.jAvalanche,
     shares: sharesOf(point),
-    ...layersOf(transistor, point, settings.type === "pnp"),
+    ...(isMirrored(settings) ? asPnp(layers) : layers),
   };
 }

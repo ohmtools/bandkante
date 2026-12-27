@@ -1,9 +1,11 @@
 import type { Constants } from "~/lib/constants";
+import { isMirrored } from "~/lib/mirror";
 import {
   majorities,
   type MaterialAt,
   materialAt,
   mobility,
+  swapped,
 } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
@@ -16,7 +18,7 @@ export type Voltages = Pick<Settings, "UGS" | "UDS" | "UBS">;
 /** Of the channel, cm: currents and capacitances are those of 1 µm. */
 const WIDTH = 1e-4;
 
-/** All that no voltage changes, as an nFET; the silicon is that of T. */
+/** All that no voltage changes, as an nFET; the silicon is that of T, swapped for a pFET. */
 export interface Transistor extends MaterialAt {
   NA: number;
   L: number;
@@ -47,17 +49,19 @@ const fermiPotential = ({ UT, ni, lnNi }: MaterialAt, NA: number) =>
   Math.max(0, UT * (Math.log(majorities(NA, ni)) - lnNi));
 
 export function transistorOf(
-  { type, NA, NK, dox, L, T }: Settings,
+  settings: Settings,
   constants: Constants,
 ): Transistor {
+  const { NA, NK, dox, L, T } = settings;
   const { q, eps0, epsr_SiO2, PhiMH, dK, sigma0, Lsigma, cT } = constants;
   const { mIf, Umin, muChN, muChP, expCh, lambdaL } = constants;
-  const isPfet = type === "pfet";
+  const isPfet = isMirrored(settings);
   const silicon = materialAt("Si", T, constants);
-  const { UT, eps, electrons, holes } = silicon;
+  const material = isPfet ? swapped(silicon) : silicon;
+  const { UT, eps } = material;
 
   const Cox = (eps0 * epsr_SiO2) / dox;
-  const phib = fermiPotential(silicon, NA);
+  const phib = fermiPotential(material, NA);
   const phib300 = fermiPotential(materialAt("Si", 300, constants), NA);
   const gamma = Math.sqrt(2 * q * eps * NA) / Cox;
   const sigma = sigma0 * Math.exp(-L / Lsigma);
@@ -71,7 +75,7 @@ export function transistorOf(
 
   const mu = (isPfet ? muChP : muChN) * (T / 300) ** -expCh;
   return {
-    ...silicon,
+    ...material,
     NA,
     L,
     Cox,
@@ -90,8 +94,8 @@ export function transistorOf(
     threshold,
     subthresholdFactor: (UBS) => 1 + gamma / (2 * rootAt(UBS)) + mIf,
     diode: substrateDiode(
-      silicon,
-      mobility(isPfet ? holes : electrons, NA),
+      material,
+      mobility(material.electrons, NA),
       NA,
       constants,
     ),

@@ -33,9 +33,11 @@ whether something runs. Map, limits, shadows and charts use the same functions.
   it computes more coarsely. Its beginning and its end are exact.
 - **The same picture at the same time.** A process and its particles are pure
   functions of the time, so a step forward and one back lead to the same place.
-- **pnp and pFET are computed as npn and nFET.** Settings, values and links hold
-  those; `mirrored` in the data says what is shown with the other sign. Profiles
-  and charts already have the signs that are shown.
+- **pnp and pFET are computed as npn and nFET** of silicon whose electrons and
+  holes are `swapped`; `asPnp` and `asPfet` turn the finished picture. Settings,
+  values and links hold those of the npn; `mirrored` in the data says what is
+  shown with the other sign. Profiles and charts already have the signs that are
+  shown.
 - **Data stays data**: constants, parameters, quantities and formulas in
   `lib/data/`, effects, guide and presets in `lib/texts/`, keyed by names that
   are types.
