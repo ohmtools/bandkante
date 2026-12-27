@@ -155,14 +155,14 @@ test("Every chart can be chosen and describes the operating point", async ({
   for (const [name, description] of [
     [
       "Kapazitäten über U",
-      "Kapazitäten über U. C′s = 10,7 nF/cm², C′D = 155 nF/cm²",
+      "Kapazitäten über U. C′s = 10,7 nF/cm², C′D = 157 nF/cm²",
     ],
     ["1/Cs² über U", "1/Cs² über U. UD = 732 mV"],
     [
       "CD und gd über f",
-      "CD und gd über f. g′d = 18,3 mS/cm², C′D = 155 nF/cm², τ = 8,65 µs",
+      "CD und gd über f. g′d = 18,5 mS/cm², C′D = 157 nF/cm², τ = 8,65 µs",
     ],
-    ["Kennlinie", "Kennlinie. U = 400 mV, j = 4,92·10⁻⁴ A/cm²"],
+    ["Kennlinie", "Kennlinie. U = 400 mV, j = 4,95·10⁻⁴ A/cm²"],
   ] as const) {
     await pickChart(app, name);
     await expect(

@@ -14,9 +14,9 @@ test("the bipolar transistor starts as an npn in forward active mode", async ({
   await app.open();
   await app.simulation("Bipolartransistor");
   await app.effect(BIPOLAR.active[1]);
-  await expect(app.computed("Emitterstromdichte")).toHaveText("6,47 A/cm²");
+  await expect(app.computed("Emitterstromdichte")).toHaveText("6,49 A/cm²");
   await expect(app.computed("Basisstromdichte")).toHaveText("0,0117 A/cm²");
-  await expect(app.computed("Kollektorstromdichte")).toHaveText("6,46 A/cm²");
+  await expect(app.computed("Kollektorstromdichte")).toHaveText("6,47 A/cm²");
   await expect(app.value("Basis–Emitter")).toHaveText("650 mV");
   await expect(app.value("Kollektor–Emitter")).toHaveText("5,00 V");
   await expect(app.value("Weite des Emitters")).toHaveText("1,00 µm");
@@ -43,7 +43,7 @@ test("the pnp shows voltages and currents with the other sign, its link those of
   });
   await expect(app.value("Basis–Emitter")).toHaveText("−650 mV");
   await expect(app.value("Kollektor–Emitter")).toHaveText("−5,00 V");
-  await expect(app.computed("Emitterstromdichte")).toHaveText("−3,09 A/cm²");
+  await expect(app.computed("Emitterstromdichte")).toHaveText("−3,10 A/cm²");
   await expect(app.computed("Basisstromdichte")).toHaveText("−0,0146 A/cm²");
   await expect(app.computed("Kollektorstromdichte")).toHaveText("−3,08 A/cm²");
   await expect(page).toHaveURL(/type=pnp.*UBE=0\.65&UCE=5/);
@@ -89,7 +89,7 @@ test("without a current gain the values say so: B, γ and α_T are dashes", asyn
 }) => {
   const values = ["Stromverstärkung", "Emitterwirkungsgrad", "Transportfaktor"];
   for (const [given, shown] of [
-    [{}, ["554", "0,998", "1,00"]],
+    [{}, ["555", "0,998", "1,00"]],
     [{ UBE: 0 }, ["–", "–", "–"]],
     // the collector injects as much back
     [{ UCE: -0.05 }, ["–", "–", "–"]],
@@ -188,7 +188,7 @@ test("a wider base passes less current, a drag of its edge says so at once", asy
   await app.slider("Weite der Basis ziehen").press("PageUp");
   await expect(app.value("Weite der Basis")).not.toHaveText("1,00 µm");
   await expect(app.computed("Kollektorstromdichte")).not.toHaveText(
-    "6,46 A/cm²",
+    "6,47 A/cm²",
   );
   const current = Number.parseFloat(
     (await app.computed("Kollektorstromdichte").innerText()).replace(",", "."),
@@ -214,13 +214,13 @@ test("the charts of the transistor and what each one reads out", async ({
   await app.open(bipolar());
   await measurement(app);
   for (const [name, values] of [
-    ["Ausgangskennlinien", "UCE = 5,00 V, jC = 6,46 A/cm², Uea = 201 V"],
+    ["Ausgangskennlinien", "UCE = 5,00 V, jC = 6,47 A/cm², Uea = 201 V"],
     [
       "Übertragungskennlinie",
-      "UBE = 650 mV, jC = 6,46 A/cm², jB = 0,0117 A/cm²",
+      "UBE = 650 mV, jC = 6,47 A/cm², jB = 0,0117 A/cm²",
     ],
-    ["B über IC", "B = 554"],
-    ["β über f", "β₀ = 626, fβ = 283 kHz, fT = 177 MHz"],
+    ["B über IC", "B = 555"],
+    ["β über f", "β₀ = 628, fβ = 283 kHz, fT = 178 MHz"],
   ] as const)
     await expect(await chart(app, name)).toHaveAccessibleName(
       `${name}. ${values}`,

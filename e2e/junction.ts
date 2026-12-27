@@ -18,7 +18,7 @@ const HINTS = {
   "Asymmetrischer Übergang": "Die RLZ liegt fast ganz",
   Generationsstrom: "Der Generationsstrom aus der RLZ überwiegt",
   Diffusionsstrom: "Der Diffusionsstrom der Minoritäten",
-  Wärme: "Höhere T lässt den Sperrstrom",
+  Wärme: "Höhere T lässt den Sperrsättigungsstrom",
   Diffusionskapazität: "In Durchlass dominiert",
   Sperrschichtkapazität: "In Sperrrichtung dominiert",
   Leuchten: "Im direkten Halbleiter",

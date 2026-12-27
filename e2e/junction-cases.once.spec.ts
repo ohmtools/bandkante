@@ -274,7 +274,7 @@ const PRESETS: { name: string; effect: string; values: [string, string][] }[] =
       effect: "Tunneldiode",
       values: [
         ["Stromdichte", "5,00 A/cm²"],
-        ["Größte Feldstärke", "1,20 MV/cm"],
+        ["Größte Feldstärke", "801 kV/cm"],
       ],
     },
     {
@@ -417,7 +417,7 @@ test("Capacitances: both curves in the legend, their values in the description",
   await app.open(junction("U=0.4"));
   await pickChart(app, "Kapazitäten über U");
   const chart = app.panel("Messung").getByRole("img", {
-    name: "Kapazitäten über U. C′s = 10,7 nF/cm², C′D = 155 nF/cm²",
+    name: "Kapazitäten über U. C′s = 10,7 nF/cm², C′D = 157 nF/cm²",
   });
   await expect(chart).toBeVisible();
   await expect(app.panel("Messung").getByRole("tablist")).toHaveCount(0);
@@ -455,7 +455,7 @@ test("Over the frequency: values at the operating point, corner at 1/(2πτ)", a
   await pickChart(app, "CD und gd über f");
   await expect(
     app.panel("Messung").getByRole("img", {
-      name: "CD und gd über f. g′d = 18,3 mS/cm², C′D = 155 nF/cm², τ = 8,65 µs",
+      name: "CD und gd über f. g′d = 18,5 mS/cm², C′D = 157 nF/cm², τ = 8,65 µs",
     }),
   ).toContainText("1/(2πτ) = 18,4 kHz");
 });
@@ -603,11 +603,7 @@ test.describe("in English", () => {
     await expect(app.button("p region")).toBeVisible();
     for (const name of ["p region", "n region", "Voltage", "Light"])
       await expect(app.slider(name)).toBeVisible();
-    for (const name of [
-      "Breakdown voltage",
-      "Start of the ideal slope",
-      "Start of high-level injection",
-    ])
+    for (const name of ["Breakdown voltage", "Start of the ideal slope"])
       await expect(app.button(`${name}: move the slider there`)).toBeVisible();
     await expect(
       page.getByText("Depletion zone stretched", { exact: true }),
@@ -615,5 +611,9 @@ test.describe("in English", () => {
     await expect(app.panel("Measurement")).toContainText(
       "Breakdown voltage: 4,44 V",
     );
+    await page.goto(`/${junction("ND=1e17")}`);
+    await expect(
+      app.button("Start of high-level injection: move the slider there"),
+    ).toBeVisible();
   });
 });
