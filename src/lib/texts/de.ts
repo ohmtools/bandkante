@@ -162,7 +162,6 @@ export const de = {
   "axis.energyLeft": "Energie W in eV, 0 bei W_F links",
   "axis.energySubstrate": "Energie W in eV, 0 bei W_F im Substrat",
   "axis.densities": "Dichten n, p in cm⁻³ (log)",
-  "axis.densitiesLog": "Dichten n, p in cm⁻³ (log)",
   "axis.charge": "Raumladung ϱ in As/cm³",
   "axis.fieldRow": "Feldstärke E in kV/cm",
   "axis.potential": "Potential φ in V",

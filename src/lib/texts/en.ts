@@ -162,7 +162,6 @@ export const en: Record<keyof typeof de, string> = {
   "axis.energyLeft": "Energy W in eV, 0 at W_F on the left",
   "axis.energySubstrate": "Energy W in eV, 0 at W_F in the substrate",
   "axis.densities": "Densities n, p in cm⁻³ (log)",
-  "axis.densitiesLog": "Densities n, p in cm⁻³ (log)",
   "axis.charge": "Space charge ϱ in As/cm³",
   "axis.fieldRow": "Field strength E in kV/cm",
   "axis.potential": "Potential φ in V",

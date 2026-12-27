@@ -100,7 +100,7 @@ function setTitles(
   { lines, exponents }: Densities,
 ) {
   title("axis.energySubstrate", { x: text, y: 14, room: width - 64 - text });
-  title("axis.densitiesLog", {
+  title("axis.densities", {
     x: text,
     y: lower.top + (isLow ? 10 : 14),
     room: width - 6 - text,
