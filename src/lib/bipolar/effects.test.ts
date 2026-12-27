@@ -33,6 +33,20 @@ it("emitterDoping speaks of the doping alone, not of what else lowers γ", () =>
   }
 });
 
+it("says that B falls again at high currents only where it does", () => {
+  const given = { NB: 3e15, WB: 3e-4, tau0: 1e-7, UCE: 5 };
+  const BAt = (UBE: number) => {
+    const { B } = solved({ ...given, UBE }).values;
+    return B!;
+  };
+  for (const UBE of [0.58, 0.6, 0.62, 0.64]) {
+    expect(BAt(UBE + 0.001)).toBeGreaterThan(BAt(UBE));
+    expect(hintsIn({ ...given, UBE }), `at ${UBE} V`).not.toContain(
+      "highCurrent",
+    );
+  }
+});
+
 it("a base that is not doped more than the collector tells of the Early effect on the card", () => {
   for (const given of [{ NC: 1e17 }, { NC: 1e18 }, { NB: 3e15, WB: 3e-4 }])
     expect(bipolar.hintsOnCard(solved(given))).toContain("earlyStrong");

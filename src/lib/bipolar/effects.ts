@@ -31,7 +31,12 @@ export function hints(state: BipolarState) {
 
   return holding({
     lowCurrent: isActive && isLow,
-    highCurrent: isActive && !isLow && nEdge > constants.thStrong * NB,
+    // B falls as the current grows where the next base current brings less than all before it (p. 218).
+    highCurrent:
+      isActive &&
+      !isLow &&
+      nEdge > constants.thStrong * NB &&
+      state.beta0 < (values.B ?? 0),
     earlyStrong: isActive && NB <= NC,
     shortBase: isForward && wB < constants.thShortBase * Ln,
     longBase: isForward && wB > constants.thLongBase * Ln,
