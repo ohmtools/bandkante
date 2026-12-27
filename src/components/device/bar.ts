@@ -38,7 +38,7 @@ function drawLight(
   { lamp, lit }: Places,
 ) {
   if (!("light" in state && state.light) || lamp === null || !lit) return;
-  const { light } = state.settings as { light: number };
+  const { light } = state.settings;
   const strength = (state.light.isStrongEnough ? 1 : 0.3) * light;
   const gradient = context.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, ink("warning", 0.08 + 0.22 * strength));

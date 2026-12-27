@@ -37,7 +37,7 @@ const drawnZone = (barrier: number, width: number, usual: number) =>
 
 function edgesOfJunction({ regions, settings, values }: JunctionState) {
   const zone = regions[1];
-  const drawn = drawnZone(values.UD! - values.Uj!, 0.12, 0.73);
+  const drawn = drawnZone(values.UD - values.Uj, 0.12, 0.73);
   const left = (drawn * (settings.Wp - zone.from)) / (zone.to - zone.from);
   return [0, JUNCTION - left, JUNCTION - left + drawn, 1];
 }
@@ -61,7 +61,7 @@ function edgesOfBipolar(state: BipolarState) {
 
   const inEmitter = WE - emitter.to;
   const inCollector = zoneBC.to - WE - WB;
-  const [bBE, bBC] = [values.bBE!, values.bBC!];
+  const { bBE, bBC } = values;
   const drawnBE = drawnZone(state.UDBE - state.UjBE, 0.06, 0.93);
   const drawnBC = drawnZone(state.UDBC - state.UjBC, 0.06, 0.72);
   const shareBE = bBE / (inEmitter + bBE);

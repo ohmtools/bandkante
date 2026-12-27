@@ -43,7 +43,7 @@ function dopingsOf(state: State): { n: number[]; p: number[] } {
 
 function isFarFromEdges(state: State, { NLT, NVT, UT }: MaterialAt) {
   if (state.simulation === "crystal") {
-    const { WLF = NaN, WFV = NaN } = state.values;
+    const { WLF, WFV } = state.values;
     return Math.min(WLF, WFV) >= 3 * UT;
   }
   const { n, p } = dopingsOf(state);
@@ -57,7 +57,7 @@ function barrierOf(state: State, { UT, lnNi }: MaterialAt) {
     case "crystal":
       return Infinity;
     case "junction":
-      return state.values.UD ?? Infinity;
+      return state.values.UD;
     case "bipolar":
       return Math.min(state.UDBE, state.UDBC);
     case "mosfet":
