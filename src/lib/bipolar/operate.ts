@@ -90,9 +90,10 @@ export function operate(
   const UBC = UjBE - UCE;
   const UCB = -UBC;
 
+  const barrierBE = UDBE - UjBE;
   const zoneBE = zoneBetween(
     material,
-    UDBE - UBE,
+    barrierBE,
     { N: emitter.N, room: MOST_OF_REGION * emitter.W },
     { N: base.N, room: Infinity },
   );
@@ -188,7 +189,7 @@ export function operate(
     UBE,
     UCE,
     UjBE,
-    barrierBE: UDBE - UjBE,
+    barrierBE,
     zoneBE,
     wE,
     isPunched: wB === 0,

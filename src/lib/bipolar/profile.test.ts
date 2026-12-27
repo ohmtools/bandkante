@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { INITIAL } from "~/lib/parameters";
 import { placesOf } from "~/lib/places";
 
 import { expectClose } from "../../../test/reference";
@@ -155,6 +156,17 @@ describe("n and p", () => {
 });
 
 describe("bands", () => {
+  it("runs on without a step through the junction in strong injection", () => {
+    const { regions, profile } = solved({ type: "pnp", NB: 1e16, UBE: 0.87 });
+    const junction = INITIAL.bipolar.WE;
+    expect(regions[1].from).toBeLessThan(junction);
+    expect(regions[1].to).toBeGreaterThan(junction);
+    const { n, p, WFp } = profile([junction * (1 - 1e-9), junction]);
+    expect(n[1] / n[0]).toBeCloseTo(1, 1);
+    expect(p[1] / p[0]).toBeCloseTo(1, 1);
+    expect(WFp[1]).toBeCloseTo(WFp[0], 2);
+  });
+
   it("the Fermi levels of emitter and collector lie |U_CE| apart", () => {
     for (const given of [...SATURATED, ...BLOCKING]) {
       const { regions, profile, settings } = solved(given);
