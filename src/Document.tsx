@@ -33,11 +33,29 @@ export default function Document(props: ParentProps) {
           content="Interaktive Simulationen zu Halbleitern: Kristall, pn-Übergang, Bipolartransistor und MOSFET. Läuft komplett im Browser und offline."
         />
         <link rel="manifest" href={`${BASE}manifest.webmanifest`} />
-        <link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} />
+        {/* Safari before 26 draws no SVG here. */}
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="192x192"
+          href={`${BASE}icon-192.png`}
+        />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          sizes="any"
+          href={`${BASE}favicon.svg`}
+        />
         <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`} />
         <HydrationScript />
       </head>
-      <body>{props.children}</body>
+      <body>
+        <noscript>
+          <p>Bandkante braucht JavaScript.</p>
+          <p lang="en">Bandkante needs JavaScript.</p>
+        </noscript>
+        {props.children}
+      </body>
     </html>
   );
 }
