@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { GUIDE } from "~/lib/guide";
+import { settingsWith } from "~/lib/parameters";
 import type { SettingsOf } from "~/lib/settings";
 import { expectClose, reference } from "../../../test/reference";
 
@@ -258,4 +260,13 @@ describe("the current over time", () => {
     expect(currentAfter({ U: 1, hnu: 1 }, { light: 0.5 })).toBeUndefined();
     expect(currentAfter({}, { light: 0.5 })).toBeUndefined();
   });
+});
+
+test("the guide's step of switching off shows the decay with τ that it speaks of (p. 94)", () => {
+  const { before, set } = GUIDE.crystal.find(({ key }) => key === "lightOff")!;
+  const shown = solved(settingsWith("crystal", before!));
+  const lamp = shown.settings.lamp * shown.settings.length;
+  const process = changed(shown, settingsWith("crystal", set));
+  const left = process.at(shown.tau).excess(lamp) / shown.excess(lamp);
+  expectClose(left, Math.exp(-1), 0.1);
 });

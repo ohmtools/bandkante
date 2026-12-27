@@ -273,11 +273,12 @@
         "NA": 0,
         "light": 0.3,
         "hnu": 1.5,
-        "tau0": 1e-5,
+        "tau0": 1e-8,
         "U": 0
       },
       "set": {
-        "light": 0
+        "light": 0,
+        "tau0": 1e-8
       },
       "lens": "densities"
     },
