@@ -103,7 +103,7 @@ const TITLES: Record<string, Record<string, string[]>> = {
     along: [
       "Spannung im Kanal U in V",
       "Kanalladung Q_K in As/cm²",
-      "Leitungsband W_L in eV",
+      "Leitungsband W_L in eV, 0 bei Source",
       "Ort x im Kanal, Source → Drain",
     ],
   },

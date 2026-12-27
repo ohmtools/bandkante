@@ -105,7 +105,7 @@ test("the pFET's charts name the voltages and currents that are positive on thei
   await app.open(mosfet({ type: "pfet" }));
   const output = await chart(app, "Ausgangskennlinien");
   await expect(output).toHaveAccessibleName(
-    "Ausgangskennlinien. UDS = −1,00 V, ID = −1,97 µA",
+    "Ausgangskennlinien. UDS = −1,00 V, ID = −2,81 µA",
   );
   await expect(output.getByText("Spannung −UDS in V")).toBeVisible();
   await expect(

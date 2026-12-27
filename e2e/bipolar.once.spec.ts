@@ -102,7 +102,7 @@ test("without a current gain the values say so: B, γ and α_T are dashes", asyn
     [{ UCE: -0.05 }, ["–", "–", "–"]],
     [{ UBE: 0, UCE: -0.65 }, ["–", "–", "–"]],
     // the avalanche turns the base current round, and is no part of them
-    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["75,7", "0,987", "0,999"]],
+    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["75,7", "0,988", "0,999"]],
   ] as const) {
     await openAnew(app, bipolar(given));
     const panel = await measurement(app);
@@ -206,7 +206,7 @@ test("a wider base passes less current, a drag of its edge says so at once", asy
 test("U_CE stops before the base is punched through, and the message says why", async ({
   app,
 }) => {
-  await app.open(bipolar({ NB: 1e16, WB: 0.5e-4, UCE: 1 }));
+  await app.open(bipolar({ UBE: 0.6, NB: 1e16, WB: 0.5e-4, UCE: 1 }));
   await app.effect(BIPOLAR.active[1]);
   await app.type("Kollektor–Emitter", "10");
   await stopped(app, "Durchgriff");

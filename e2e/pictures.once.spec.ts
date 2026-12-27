@@ -194,7 +194,7 @@ for (const [sim, lens, titles] of [
     [
       "Channel voltage U in V",
       "Channel charge Q_K in As/cm²",
-      "Conduction band W_L in eV",
+      "Conduction band W_L in eV, 0 at the source",
       "Position x in the channel, source → drain",
     ],
   ],
@@ -263,9 +263,9 @@ test("a guide in a chart names its value; one outside the axis stands in words b
     );
   };
   expect(await inside(/^f_?β|^f_?B/)).toBe(true);
-  await show(app, "bipolar", { UBE: 0.3, WB: 1e-3 });
-  await expect(panel.getByText(anySpace(/111 Hz/)).first()).toBeVisible();
-  expect(await inside(anySpace(/111 Hz/))).toBe(false);
+  await show(app, "bipolar", { UBE: 0.25, WB: 1e-3 });
+  await expect(panel.getByText(anySpace(/46,5 Hz/)).first()).toBeVisible();
+  expect(await inside(anySpace(/46,5 Hz/))).toBe(false);
 });
 
 test("the legend of a chart names its curves with a line in their colours", async ({

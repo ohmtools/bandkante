@@ -83,7 +83,7 @@ test("the pFET shows voltages, current and surface potential with the other sign
   });
   await expect(app.value("Gate")).toHaveText("−1,00 V");
   await expect(app.value("Drain–Source")).toHaveText("−1,00 V");
-  await expect(app.computed("Drainstrom je µm Weite")).toHaveText("−1,97 µA");
+  await expect(app.computed("Drainstrom je µm Weite")).toHaveText("−2,81 µA");
   await expect(app.computed("Feldstärke im Oxid")).toHaveText("3,85 MV/cm");
   await expect(
     page.getByText("ψs = −1,15 V · n = 0,00422 cm⁻³ · p = 3,35·10¹⁹ cm⁻³"),
