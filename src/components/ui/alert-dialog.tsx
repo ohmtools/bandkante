@@ -44,7 +44,10 @@ type AlertDialogDescriptionProps = Omit<
 const AlertDialogDescription = (props: AlertDialogDescriptionProps) => (
   <AlertDialogPrimitive.AlertDialogDescription
     {...props}
-    class={cn("text-sm text-pretty text-muted-foreground", props.class)}
+    class={cn(
+      "text-sm text-pretty wrap-anywhere text-muted-foreground",
+      props.class,
+    )}
   />
 );
 
@@ -53,7 +56,7 @@ const AlertDialogFooter = (props: ComponentProps<"div">) => (
     data-slot="alert-dialog-footer"
     {...props}
     class={cn(
-      "flex flex-col-reverse gap-2 pt-2 compact:pt-0 sm:flex-row sm:flex-wrap sm:justify-end narrow:*:min-h-11",
+      "flex flex-col-reverse gap-2 pt-2 compact:pt-0 sm:flex-row sm:flex-wrap sm:justify-end narrow:*:min-h-11 pointer-coarse:*:min-h-11",
       props.class,
     )}
   />

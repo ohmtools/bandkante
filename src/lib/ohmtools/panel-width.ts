@@ -12,9 +12,9 @@ import { type Column, shownWidth, sizedTo, storedWidth } from "./panel-rules";
 
 /** In px at the usual text size. With larger text `initial` and `max` grow along. */
 export type WidthRange = {
-  /** Default 280 */
+  /** Default 280, less if `max` is */
   min?: number;
-  /** Default 480 */
+  /** Default 480, more if `min` is */
   max?: number;
   /** Default 340, kept within the range */
   initial?: number;
@@ -24,10 +24,12 @@ const within = (width: number, min: number, max: number) =>
   Math.max(min, Math.min(width, max));
 
 export function widthBounds({
-  min = 280,
-  max = 480,
+  min: least,
+  max: most,
   initial = 340,
 }: WidthRange = {}) {
+  const min = least ?? Math.min(280, most ?? 280);
+  const max = most ?? Math.max(480, min);
   const { fontSize } = getComputedStyle(document.documentElement);
   // Not less with smaller text, and `min` stays: widths this device remembers go on counting.
   const scale = Math.max(1, parseFloat(fontSize) / 16);

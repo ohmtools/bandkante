@@ -1,6 +1,12 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-focus.ts (copied by `ohmtools-design add`, do not edit)
 import { useWindowSize } from "@solid-primitives/resize-observer";
-import { type Accessor, createEffect, createMemo } from "solid-js";
+import { createEventListener } from "@solid-primitives/event-listener";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
 import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 import { lastInput } from "~/lib/ohmtools/last-used";
 import { currentStep } from "~/lib/ohmtools/steps";
@@ -39,6 +45,12 @@ export function firstFocus(
 const fitsIn = (scroller: Element, one: Element) =>
   one.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().bottom;
 
+/** How high the on-screen keyboard leaves the window, however large two fingers have made the page */
+const heightLeft = () => {
+  const { height, scale } = window.visualViewport ?? { height: 0, scale: 1 };
+  return Math.round(height * scale);
+};
+
 const PICKED = "[aria-checked=true], [aria-selected=true]";
 
 /** The picked entry of a list, scrolled to the middle */
@@ -63,7 +75,7 @@ type Watched = {
 };
 
 /**
- * What has the focus in a popup stays in sight as the window changes, unless somebody has scrolled away from it, and as
+ * What has the focus in a popup stays in sight as the window changes or the on-screen keyboard comes, unless somebody has scrolled away from it, and as
  * Tab turns round at the ends. The returned function begins to watch the popup's element.
  */
 export function keepFocusInSight({ surface, isOpen, narrow, anchor }: Watched) {
@@ -74,8 +86,14 @@ export function keepFocusInSight({ surface, isOpen, narrow, anchor }: Watched) {
       focused?.scrollIntoView({ block: "nearest" });
   };
   const windowSize = useWindowSize();
+  const [left, setLeft] = createSignal(heightLeft());
+  createEventListener(
+    () => (isOpen() ? window.visualViewport : undefined) ?? undefined,
+    "resize",
+    () => setLeft(heightLeft()),
+  );
   const size = createMemo(
-    () => [narrow(), windowSize.width, windowSize.height] as const,
+    () => [narrow(), windowSize.width, windowSize.height, left()] as const,
   );
   createEffect(
     () => ({ size: size(), anchor: anchor?.(), isOpen: isOpen() }),

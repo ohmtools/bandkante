@@ -19,9 +19,17 @@ const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
 let used: readonly HTMLElement[] = [];
 let touched = false;
 let keyed = false;
+/** What clicks now comes from a pointer, also what a label or a component clicks because of it. */
+let byPointer = false;
 /** `isLeft`: Tab or a press is about to move the focus away. */
 let last:
-  { one: Element; place: HTMLElement | null; isLeft?: boolean } | undefined;
+  | {
+      one: Element;
+      place: HTMLElement | null;
+      isInToast: boolean;
+      isLeft?: boolean;
+    }
+  | undefined;
 
 /** Remembers what is used and keeps the focus from getting lost, for as long as its owner is there: `AppShell` */
 export function followFocus() {
@@ -46,7 +54,12 @@ export function followFocus() {
     (event) => {
       use(event);
       const one = event.target as Element;
-      last = { one, place: one.closest<HTMLElement>(PLACES) };
+      last = {
+        one,
+        place: one.closest<HTMLElement>(PLACES),
+        // Asked now: without motion a toast is gone at once.
+        isInToast: one.closest(TOASTS) !== null,
+      };
     },
     true,
   );
@@ -65,11 +78,20 @@ export function followFocus() {
     () => last && !last.one.isConnected && lookLater(),
   );
   removals.observe(document, { childList: true, subtree: true });
+  const letGo = () => {
+    byPointer = true;
+    setTimeout(() => (byPointer = false));
+  };
+  for (const end of ["pointerup", "pointercancel"] as const)
+    makeEventListener(document, end, letGo, true);
   // Safari does not focus a button that is pressed.
   makeEventListener(
     document,
     "click",
     (event) => {
+      if (event.detail) letGo();
+      // A screen reader's press is a click and nothing else.
+      else if (!byPointer) keyed = true;
       use(event);
       leave(false);
     },
@@ -81,6 +103,7 @@ export function followFocus() {
     (event) => {
       touched = event.pointerType !== "mouse";
       keyed = false;
+      byPointer = true;
       // Menus open on it. A finger may only begin to scroll, and they wait for its click.
       if (event.pointerType !== "touch") use(event);
     },
@@ -106,12 +129,12 @@ export function followFocus() {
 
 function findLostFocus() {
   if (!last || !focusIsLost()) return;
-  const { one, place, isLeft } = last;
+  const { one, place, isInToast, isLeft } = last;
   last = undefined;
   const top = topmost();
   // A control is left on purpose, too, that goes with it, as notes give way to what they say. But nothing leaves
   // what covers the rest.
-  if (one.closest(TOASTS) && !isLeft)
+  if (isInToast && !isLeft)
     // F6 leads back from there, but not to what has gone since, as a popover does.
     used = used.filter((other) => !other.closest(TOASTS));
   else if (

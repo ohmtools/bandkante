@@ -183,6 +183,15 @@ function Region(
       ? element
       : (controlsIn(element).find((one) => !opensKeyboard(one)) ?? element));
 
+  let wasOnTop = true;
+  // Before a popup over it hears of the press and closes: one press leaves one thing.
+  createEventListener(
+    () => (look() ? window : undefined),
+    "pointerdown",
+    () => (wasOnTop = topmost() === element),
+    { capture: true },
+  );
+
   // After a popup's own listener, which is the document's.
   createEventListener(
     () => (props.opening && look() ? window : undefined),
@@ -248,7 +257,7 @@ function Region(
             props.as === "dialog" && QUICKLY,
           )}
           style={stacked()}
-          onClick={() => props.onClose(false)}
+          onClick={() => wasOnTop && props.onClose(false)}
         />
       </Show>
       <div

@@ -28,7 +28,7 @@ export function AppShell(props: {
   locale: Locale;
   /** The app's name, the page's only `<h1>`, for screen readers */
   title: string;
-  /** Logo and name at the left of the header. On phones they give way to the buttons (`truncate`). */
+  /** Logo and name at the left of the header. They give way to the buttons (`truncate`). */
   brand: JSX.Element;
   /** Buttons at the right of the header, the settings last */
   actions?: JSX.Element;
@@ -92,8 +92,8 @@ export function AppShell(props: {
             "relative isolate grid h-dvh overflow-clip pt-(--safe-top) text-sm [--safe-top:env(safe-area-inset-top,0px)] [grid-template:'brand_actions'_auto_'content_content'_minmax(0,1fr)_'views_views'_auto_/_minmax(0,1fr)_minmax(0,max-content)]",
             // On paper always two: its width is not known before.
             oneRow()
-              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_minmax(0,max-content)] compact:print:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]"
-              : "compact:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_minmax(0,max-content)]",
+              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_minmax(0,max-content)] compact:print:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_max-content]"
+              : "compact:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_minmax(0,max-content)]",
             "supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:[--safe-top:calc(env(safe-area-inset-top,0px)+2px)]",
           ]}
         >

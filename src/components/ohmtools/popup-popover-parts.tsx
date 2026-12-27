@@ -14,6 +14,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { controlAt } from "~/lib/ohmtools/controls";
 import { lastInput, topmost } from "~/lib/ohmtools/last-used";
 import { cn } from "~/lib/utils";
 import { PopupFrame, PopupPlace } from "./popup-frame";
@@ -49,10 +50,21 @@ export function LatePopover(
   props: PopoverProps & LateTrigger & { hasTrigger: boolean },
 ) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
+  /** As at a trigger: the click of the control it hangs at decides, also when the press takes the focus out. */
+  const pressesAnchor = (event: Event | undefined) => {
+    const isPress =
+      event instanceof MouseEvent ||
+      (event instanceof FocusEvent && lastInput() !== "keyboard");
+    if (!isPress || !(props.anchor instanceof Element)) return false;
+    const target =
+      event.type === "focusout" ? event.relatedTarget : event.target;
+    return controlAt(target)?.contains(props.anchor) ?? false;
+  };
   const popup = createPopup({
     place: "anchored",
     open: () => props.isOpen(),
-    onOpenChange: (open, event) => props.onOpenChange(open, event),
+    onOpenChange: (open, event) =>
+      (open || !pressesAnchor(event)) && props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
   // UI SDK decides at the opening whether a popover closes as Tab leads out of it: opened as a drawer it does not.

@@ -7,6 +7,9 @@
   }
   [data-popup] {
     --dim: 40%;
+    /* What the on-screen keyboard leaves. Not `--visual-viewport-height`: two fingers that enlarge the page shrink it. */
+    --seen-top: 0px;
+    --seen: calc(100dvh - var(--keyboard-inset, 0px) - var(--seen-top));
     @apply popup-glass text-left text-sm font-normal text-popover-foreground;
     box-sizing: border-box;
     border: 0 solid color-mix(in oklab, var(--foreground) 30%, transparent);
@@ -20,6 +23,10 @@
   }
   .dark [data-popup] {
     --dim: 70%;
+  }
+  /* Safari may have moved the window up. */
+  [data-popup][data-keyboard] {
+    --seen-top: var(--visual-viewport-top, 0px);
   }
   [data-popup]:not([hidden]) {
     display: flex;
@@ -79,20 +86,20 @@
     }
     [data-popup="centred"] {
       position: fixed;
-      inset: 0 env(safe-area-inset-right) var(--keyboard-inset, 0px)
-        env(safe-area-inset-left);
+      inset: var(--seen-top) env(safe-area-inset-right)
+        var(--keyboard-inset, 0px) env(safe-area-inset-left);
       width: fit-content;
       height: fit-content;
       max-width: calc(
         100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)
       );
-      max-height: calc(var(--visual-viewport-height, 100dvh) - 1.5rem);
+      max-height: calc(var(--seen) - 1.5rem);
       margin: auto;
       border-radius: 10px;
     }
     [data-popup="side"] {
       position: fixed;
-      inset: 0 0 var(--keyboard-inset, 0px) auto;
+      inset: var(--seen-top) 0 var(--keyboard-inset, 0px) auto;
       width: 23.75rem;
       height: auto;
       max-width: calc(100vw - 2rem);
@@ -145,7 +152,7 @@
       width: 100% !important;
       max-width: none !important;
       height: auto !important;
-      max-height: calc(var(--visual-viewport-height, 100dvh) - 6rem) !important;
+      max-height: calc(var(--seen) - 6rem) !important;
       margin: 0 !important;
       transform: none !important;
       position-try-fallbacks: none !important;
@@ -180,7 +187,7 @@
     }
 
     [data-popup][data-page] {
-      inset: 0 0 var(--keyboard-inset, 0px) !important;
+      inset: var(--seen-top) 0 var(--keyboard-inset, 0px) !important;
       max-height: none !important;
       border: 0;
       border-radius: 0;

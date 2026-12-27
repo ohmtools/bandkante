@@ -35,7 +35,7 @@ export function Page(props: {
         onBack={() => (props.onBack ?? props.onClose)()}
         actions={props.actions}
       />
-      <PageContent inSubView={props.onBack !== undefined}>
+      <PageContent title={props.title} inSubView={props.onBack !== undefined}>
         {props.children}
       </PageContent>
     </Cover>
@@ -70,7 +70,10 @@ export function PageHeader(props: {
           {props.title}
         </h2>
         <Show when={props.subtitle}>
-          <p class="truncate text-xs text-muted-foreground">{props.subtitle}</p>
+          {/* No `p`: whoever sets distances between paragraphs would push the title out. */}
+          <div class="truncate text-xs text-muted-foreground">
+            {props.subtitle}
+          </div>
         </Show>
       </div>
       <div class="-mr-2 flex items-center gap-2 empty:hidden">
@@ -84,6 +87,7 @@ type Main = { of: string | undefined; top: number };
 
 /** What scrolls in a page and in a panel, and has the focus if a view takes the focused control along */
 export function PageContent(props: {
+  title: string;
   /** What is shown in turn: each begins at its beginning, as a sub view does. */
   of?: string;
   inSubView: boolean;
@@ -113,6 +117,9 @@ export function PageContent(props: {
       ref={element}
       data-surface={props.inSubView ? "" : undefined}
       data-cover-scroller=""
+      // Going into a view inside gives it the focus: it says where one is.
+      role="group"
+      aria-label={props.title}
       tabindex={-1}
       class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none compact:px-6"
     >

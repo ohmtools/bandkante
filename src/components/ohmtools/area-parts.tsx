@@ -64,7 +64,8 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
       else if (
         !frame.querySelector("[data-section]")?.contains(document.activeElement)
       )
-        focusQuietly(frame);
+        // It has the section's name.
+        focusQuietly(frame.closest<HTMLElement>("[data-cover]")!);
     },
   );
 
@@ -114,7 +115,7 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
                     ? "page"
                     : undefined
                 }
-                class="group flex h-14 w-full shrink-0 items-center gap-3 px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold compact:px-6 wide:h-9 wide:gap-2 wide:rounded-md wide:px-2.5 wide:focus-visible:ring-[3px] wide:focus-visible:ring-ring/50"
+                class="group flex h-14 w-full shrink-0 items-center gap-3 px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold compact:px-6 wide:h-9 wide:pointer-coarse:h-11 wide:gap-2 wide:rounded-md wide:px-2.5 wide:focus-visible:ring-[3px] wide:focus-visible:ring-ring/50"
                 onClick={() => props.onSectionChange(section().value)}
               >
                 <Dynamic

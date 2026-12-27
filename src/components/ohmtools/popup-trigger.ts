@@ -40,6 +40,11 @@ export function createTrigger(
       return isOpen() ? "true" : "false";
     },
     onClick: (event) => onOpenChange(!isOpen(), event),
+    onKeyDown: (event) => {
+      if (kind === "dialog" || !/^Arrow(Up|Down)$/.test(event.key)) return;
+      event.preventDefault();
+      if (!isOpen()) onOpenChange(true, event);
+    },
   };
   const [current, setCurrent] = createSignal(early, { ownedWrite: true });
   const [isReal, setIsReal] = createSignal(false);

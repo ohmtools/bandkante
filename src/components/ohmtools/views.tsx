@@ -1,6 +1,13 @@
 // ohmtools/design: solid/src/components/ohmtools/views.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, untrack, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createRenderEffect,
+  For,
+  untrack,
+  useContext,
+} from "solid-js";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { ShellContext } from "./shell-context";
@@ -23,6 +30,15 @@ export function Views(props: {
   const { main, viewsScroller } = useContext(ShellContext);
   const order = createMemo(() => props.views.map(({ value }) => value));
 
+  // Before every other effect: one of a view may scroll to a place of its own.
+  createRenderEffect(
+    () => props.value,
+    (picked, before) => {
+      const element = untrack(main);
+      if (element && before !== undefined && before !== picked)
+        element.scrollTop = 0;
+    },
+  );
   createEffect(
     () => ({ picked: props.value, order: order(), main: main() }),
     ({ picked, order, main }, before) => {
@@ -38,7 +54,7 @@ export function Views(props: {
         <TabsList
           aria-label={props.label}
           scroller={viewsScroller()}
-          class="max-w-none overflow-visible narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
+          class="max-w-none overflow-visible narrow:grid narrow:h-10 pointer-coarse:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
         >
           <For each={props.views} keyed={(view) => view.value}>
             {(view) => {

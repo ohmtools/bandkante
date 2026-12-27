@@ -48,16 +48,15 @@ const TabsList = (props: TabsListProps) => {
   const [list, setList] = createSignal<HTMLElement>();
   let last: HTMLElement | undefined;
   const showLast = () => {
-    const scroller = untrack(() => props.scroller ?? list()!);
-    if (last?.isConnected) showIn(scroller, last.parentElement!);
+    const scroller = untrack(() => props.scroller ?? list());
+    if (scroller && last?.isConnected) showIn(scroller, last.parentElement!);
   };
   createResizeObserver(() => [list(), props.scroller], showLast);
   const glideTo = (mark: HTMLElement) => {
     const from = last;
     last = mark;
-    if (!from) return;
     showLast();
-    if (from.isConnected && !wantsLessMotion()) glide(from, mark);
+    if (from?.isConnected && !wantsLessMotion()) glide(from, mark);
   };
   return (
     <MarkContext value={glideTo}>

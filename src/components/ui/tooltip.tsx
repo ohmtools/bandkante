@@ -24,7 +24,7 @@ const TooltipContent = (props: TooltipContentProps) => (
     sideOffset={4}
     {...props}
     class={cn(
-      "w-fit max-w-xs origin-(--transform-origin) rounded-md border-0 forced-colors:border bg-foreground px-3 py-1.5 text-xs text-background transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+      "w-fit max-w-xs origin-(--transform-origin) rounded-md border-0 forced-colors:border bg-foreground px-3 py-1.5 text-start font-sans text-xs font-normal whitespace-normal text-background transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
       props.class,
     )}
   >
