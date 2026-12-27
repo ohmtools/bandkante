@@ -3,6 +3,7 @@ import type { Paper, Token } from "~/components/canvas/paper";
 import { decades, ticks } from "~/components/canvas/ticks";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { powerOfTen, trimmed } from "~/lib/numbers";
+import { isOneLevel } from "~/lib/profile";
 
 import { wayOver } from "./rows";
 import {
@@ -14,7 +15,7 @@ import {
   type Span,
   widened,
 } from "./sheet";
-import { isOneLevel, type View } from "./view";
+import type { View } from "./view";
 
 const STEPS = 120;
 /** Right edges of gate and oxide, shares of the width */

@@ -1,7 +1,7 @@
 import type { Token } from "~/components/canvas/paper";
 import type { State } from "~/lib/device";
 import { type Places, placesOf } from "~/lib/places";
-import type { Layered, Profile } from "~/lib/profile";
+import { isOneLevel, type Layered, type Profile } from "~/lib/profile";
 
 import type { View as ViewOfDevice } from "../device/view";
 
@@ -38,11 +38,6 @@ export interface Sampled extends Profile {
 const STEPS = 240;
 const evenly = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
 const known = new WeakMap<LayeredState, Sampled>();
-
-/** Nearer to each other two Fermi levels are one line, eV. */
-const ONE_LEVEL = 1e-3;
-export const isOneLevel = (one: number, other: number) =>
-  !(Math.abs(one - other) >= ONE_LEVEL);
 
 /** Electrons and holes have the same one everywhere: W_F */
 export const hasOneLevel = ({ WFn, WFp }: Profile) =>

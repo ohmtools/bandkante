@@ -33,6 +33,11 @@ export const emptyProfile = (places: number) =>
     CURVES.map((curve) => [curve, new Float64Array(places)]),
   ) as unknown as Profile;
 
+/** Nearer to each other two Fermi levels are one line, eV. */
+const ONE_LEVEL = 1e-3;
+export const isOneLevel = (one: number, other: number) =>
+  !(Math.abs(one - other) >= ONE_LEVEL);
+
 /** What crystal, junction and bipolar transistor have in common for the pictures, signs as shown (pnp mirrored) */
 export interface Layered {
   regions: readonly Region[];

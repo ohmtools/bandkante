@@ -1,15 +1,13 @@
 import { isLit } from "~/lib/light";
+import { isOneLevel } from "~/lib/profile";
 import type { Quantity } from "~/lib/quantities";
 
 import type { CrystalState } from "./state";
 
-/** Closer together the two Fermi levels are one line, eV. */
-const ONE_LEVEL = 1e-3;
-
 function levelsPart({ values, excessMax }: CrystalState): boolean {
   const { n, p, UT } = values;
   const apart = Math.log1p(excessMax / n) + Math.log1p(excessMax / p);
-  return excessMax > 0 && UT * apart > ONE_LEVEL;
+  return excessMax > 0 && !isOneLevel(UT * apart, 0);
 }
 
 /** Current of the electrons that diffuse, A/cm²: from the densities shown, at a contact from its one side */
