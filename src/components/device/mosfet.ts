@@ -131,18 +131,29 @@ const curveTo = (
   [[handleX, handleY], [x, y]]: readonly [Point, Point],
 ) => context.quadraticCurveTo(handleX, handleY, x, y);
 
-/** Of the impurities of the wells and those of the substrate */
-const KINDS = {
-  nfet: { well: "donor", substrate: "acceptor" },
-  pfet: { well: "acceptor", substrate: "donor" },
+const N = {
+  ion: "donor",
+  colour: "kind-ue",
+  carriers: "kind-ue-border",
+  asWell: "n⁺",
+  asSubstrate: "nSubstrate",
 } as const;
+const P = {
+  ion: "acceptor",
+  colour: "kind-pr",
+  carriers: "kind-pr-border",
+  asWell: "p⁺",
+  asSubstrate: "pSubstrate",
+} as const;
+/** Kinds of the wells, which is that of the channel, too, and of the substrate */
+const KINDS = { nfet: [N, P], pfet: [P, N] } as const;
 
 export function ionsInMosfet(
   { settings }: MosfetState,
   { surface, wells, zone }: Layout,
   { width, height }: Pick<Paper, "width" | "height">,
 ): Ion[] {
-  const kinds = KINDS[settings.type];
+  const [inWells, inSubstrate] = KINDS[settings.type];
   const [source, drain] = wells;
   const wellAt = (x: number) => {
     if (x < source[0][0]) return depthOn(source, x);
@@ -161,7 +172,7 @@ export function ionsInMosfet(
       return {
         x,
         y,
-        kind: isInWell ? kinds.well : kinds.substrate,
+        kind: (isInWell ? inWells : inSubstrate).ion,
         isBare: !isInWell && y < zone,
       };
     });
@@ -233,10 +244,7 @@ function drawNames(
   { gate, contacts, names }: Parts,
 ) {
   const { width, height } = paper;
-  const isN = state.settings.type === "nfet";
-  const [well, substrate]: Token[] = isN
-    ? ["kind-ue", "kind-pr"]
-    : ["kind-pr", "kind-ue"];
+  const [well, substrate] = KINDS[state.settings.type];
   const name = (text: string, at: Omit<Written, "style" | "colour">) =>
     write(paper, text, { style: "name", colour: "foreground", ...at });
 
@@ -258,21 +266,20 @@ function drawNames(
 
   const inWell = {
     isMiddle: true,
-    halo: { ground: well, opacity: 1 },
+    halo: { ground: well.colour, opacity: 1 },
   } as const;
-  const strong = isN ? "n⁺" : "p⁺";
-  name(strong, { x: 0.1 * width, y: names[0], ...inWell });
-  name(strong, {
+  name(well.asWell, { x: 0.1 * width, y: names[0], ...inWell });
+  name(well.asWell, {
     x: 0.9 * width,
     y: names[1],
     align: "right",
     ...inWell,
   });
-  name(say(language, isN ? "pSubstrate" : "nSubstrate"), {
+  name(say(language, substrate.asSubstrate), {
     x: width - 10.5,
     y: height - 8.5,
     align: "right",
-    halo: { ground: substrate, opacity: 1 },
+    halo: { ground: substrate.colour, opacity: 1 },
   });
 }
 
@@ -292,17 +299,14 @@ export function drawMosfet(paper: Paper, state: MosfetState) {
   const { context, width, height, ink } = paper;
   const layout = layoutOf(state, paper);
   const { surface } = layout;
-  const [well, substrate, carrier]: Token[] =
-    state.settings.type === "nfet"
-      ? ["kind-ue", "kind-pr", "kind-ue-border"]
-      : ["kind-pr", "kind-ue", "kind-pr-border"];
+  const [well, substrate] = KINDS[state.settings.type];
   within(paper, () => {
-    context.fillStyle = ink(substrate);
+    context.fillStyle = ink(substrate.colour);
     context.fillRect(0, surface, width, height - surface);
     drawZone(paper, layout);
-    drawWells(paper, layout, well);
+    drawWells(paper, layout, well.colour);
     drawIons(paper, ionsInMosfet(state, layout, paper));
-    drawChannel(paper, layout, carrier);
+    drawChannel(paper, layout, well.carriers);
     drawGate(paper, layout);
   });
 }
