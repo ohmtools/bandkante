@@ -81,7 +81,9 @@ export function TimeControls() {
             class="h-8 px-2 font-mono text-xs whitespace-nowrap tabular-nums"
           >
             <Gauge class="@max-[22rem]/bar:hidden" />
-            <span class="compact:min-w-[8ch]">{slow()}</span>
+            <span class="wide:min-w-[8ch] @min-[22rem]/bar:min-w-[8ch]">
+              {slow()}
+            </span>
             <ChevronDown class="text-muted-foreground @max-[22rem]/bar:hidden" />
           </Button>
         )}
