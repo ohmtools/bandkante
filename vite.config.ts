@@ -56,7 +56,12 @@ export default defineConfig({
     include: ["@solidjs/diagnostics"],
   },
   server: { port: 3000 },
-  build: { target: "esnext", assetsInlineLimit: 0 },
+  build: {
+    target: "esnext",
+    // Without it the prefixed names go that this Safari needs.
+    cssTarget: ["esnext", "safari17.4"],
+    assetsInlineLimit: 0,
+  },
   test: {
     projects: [
       {
