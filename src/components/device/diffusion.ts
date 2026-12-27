@@ -8,31 +8,27 @@ const LONGEST = 1.25;
 /** From the lower edge of the device */
 const BELOW = 10;
 
-/** The arrow of the diffusion length in the neutral base, as long as it is beside the base; one that is much longer is broken. */
-function lengthOf(
+/** The neutral base, the name of the diffusion length in it and how many bases it is long; null where the zones have met */
+export function lengthInBase(
   { values, settings }: BipolarState,
   { regions }: Places,
-  width: number,
 ) {
-  const base = regions[2];
-  const neutral = base.to - base.from;
-  if (!(neutral > 0)) return null;
-  const share = values.Ln / neutral;
-  const from = base.u0 * width;
-  const length = Math.min(LONGEST, share) * (base.u1 - base.u0) * width;
-  return {
-    from,
-    to: Math.min(width - 8, from + length),
-    isBroken: share > LONGEST,
-    name: settings.type === "npn" ? "L_n" : "L_p",
-  };
+  const { from, to, u0, u1 } = regions[2];
+  if (to <= from) return null;
+  const name = settings.type === "npn" ? "L_n" : "L_p";
+  return { name, u0, u1, share: values.Ln / (to - from) };
 }
 
+/** An arrow as long as the length is beside the base; one that is much longer is broken. */
 export function drawLength(paper: Paper, state: BipolarState, places: Places) {
   const { context, width, height, ink } = paper;
-  const arrow = lengthOf(state, places, width);
-  if (!arrow) return;
-  const { from, to, isBroken, name } = arrow;
+  const length = lengthInBase(state, places);
+  if (!length) return;
+  const { name, u0, u1, share } = length;
+  const from = u0 * width;
+  const wide = Math.min(LONGEST, share) * (u1 - u0) * width;
+  const to = Math.min(width - 8, from + wide);
+  const isBroken = share > LONGEST;
   const y = height - BELOW;
   const colour = ink("muted-foreground");
   // Two slanted strokes, 4 apart, stand in the gap of a broken line.

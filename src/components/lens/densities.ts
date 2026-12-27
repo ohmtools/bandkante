@@ -6,6 +6,7 @@ import { isLit } from "~/lib/light";
 import { powerOfTen } from "~/lib/numbers";
 import type { Span as Part } from "~/lib/places";
 
+import { lengthInBase } from "../device/diffusion";
 import { drawHead } from "../device/frame";
 import {
   createSheet,
@@ -49,7 +50,6 @@ type Length = Part & { name: string };
 /** Diffusion lengths as they are drawn: from one place to another on the screen */
 function lengthsOf(state: LayeredState): Length[] {
   const { places } = sampled(state);
-  const { regions } = places;
   switch (state.simulation) {
     case "crystal": {
       if (!isLit(state)) return [];
@@ -61,7 +61,7 @@ function lengthsOf(state: LayeredState): Length[] {
     }
     case "junction": {
       const { Ln, Lp } = state.values;
-      const [left, , right] = regions;
+      const [left, , right] = places.regions;
       const drawn = (L: number, { from, to, u0, u1 }: typeof left) =>
         Math.min(1, L / (to - from)) * (u1 - u0);
       const inN = {
@@ -74,12 +74,10 @@ function lengthsOf(state: LayeredState): Length[] {
       return [{ name: "L_n", u0: start, u1: left.u1 }, inN];
     }
     case "bipolar": {
-      const base = regions[2];
-      if (base.to <= base.from) return [];
-      const share = state.values.Ln / (base.to - base.from);
-      const length = Math.min(0.6, share * (base.u1 - base.u0));
-      const name = state.settings.type === "npn" ? "L_n" : "L_p";
-      return [{ name, u0: base.u0, u1: base.u0 + length }];
+      const length = lengthInBase(state, places);
+      if (!length) return [];
+      const { name, u0, u1, share } = length;
+      return [{ name, u0, u1: u0 + Math.min(0.6, share * (u1 - u0)) }];
     }
   }
 }
