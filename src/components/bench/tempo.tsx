@@ -66,7 +66,6 @@ export function Tempo() {
           onChange={(slow) => tempo.set(withSlow(tempo.now(), slow))}
           written={writtenSlow(tempo.now().slow)}
           before="1 :"
-          inField={writtenTempo(tempo.now().slow)}
           write={writtenTempo}
           factor={1}
         >
@@ -86,8 +85,6 @@ export function Tempo() {
           scale={STEP}
           value={tempo.now().step}
           onChange={(step) => tempo.set({ ...tempo.now(), step })}
-          written={writtenTime(stepIsReal())}
-          inField={writtenTime(stepIsReal())}
           write={(step) => writtenTime(step / tempo.now().slow)}
           unit={inUnit(stepIsReal(), "tau0").unit}
           factor={
@@ -106,8 +103,6 @@ export function Tempo() {
           scale={PARTICLES}
           value={tempo.now().particles}
           onChange={(particles) => tempo.set({ ...tempo.now(), particles })}
-          written={`${trimmed(tempo.now().particles)}×`}
-          inField={`${trimmed(tempo.now().particles)}×`}
           write={(factor) => `${trimmed(factor)}×`}
           factor={1}
         >
@@ -147,19 +142,19 @@ function Part(props: {
   scale: Scale;
   value: number;
   onChange: (value: number) => void;
-  /** As it is read out */
-  written: string;
+  /** Any value as it stands in the field, and in its range */
+  write: (value: number) => string;
+  /** As it is read out, if that is not what stands in the field */
+  written?: string;
   /** What stands before the field */
   before?: string;
-  inField: string;
-  /** Any value as in the field, for the range */
-  write: (value: number) => string;
   unit?: string;
   /** What is typed times this is the value. */
   factor: number;
   children: JSX.Element;
 }) {
   const { tempo } = useApp();
+  const inField = () => props.write(props.value);
   /** The unit of the value as the field opened: what is typed must not change it. */
   let opened = { unit: "", factor: 1 };
   function type(typed: string) {
@@ -178,7 +173,7 @@ function Part(props: {
         <span class="font-mono text-xs">{props.before}</span>
         <ValueField
           name={props.name}
-          written={props.inField}
+          written={inField()}
           typed={trimmed(props.value / props.factor, 4)}
           range={text("range", {
             min: props.write(props.scale.min),
@@ -196,7 +191,7 @@ function Part(props: {
         name={props.name}
         value={props.value}
         scale={props.scale}
-        written={props.written}
+        written={props.written ?? inField()}
         onChange={props.onChange}
         hasOnlySteps
       />
