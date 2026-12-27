@@ -22,8 +22,12 @@ export const turned = (
   settings: Settings,
 ) => (TURNED.has(quantity) ? real(value, settings) : value);
 
-/** A curve with its real sign */
-export const negated = (values: Float64Array) => values.map((value) => -value);
+/** A curve with its real sign. A loop, for `map` takes several times as long, in every frame. */
+export function negated(values: Float64Array) {
+  const turned = new Float64Array(values.length);
+  for (let i = 0; i < values.length; i++) turned[i] = -values[i];
+  return turned;
+}
 
 /** The quantity that is shown for a computed one */
 export const mirrorOf = (quantity: Quantity, settings: Settings): Quantity =>
