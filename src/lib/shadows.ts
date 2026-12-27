@@ -60,9 +60,12 @@ export function restored(
   let all = [...shadows];
   for (const shadow of deleted) {
     if (refusalOf(all, shadow)) continue;
+    // One frozen since may have taken the colour.
+    const isTaken = all.some(({ color }) => color === shadow.color);
+    const back = isTaken ? { ...shadow, color: freeColour(all) } : shadow;
     const followers = before.slice(before.indexOf(shadow) + 1);
     const at = all.findIndex(({ id }) => followers.some((it) => it.id === id));
-    all = all.toSpliced(at < 0 ? all.length : at, 0, shadow);
+    all = all.toSpliced(at < 0 ? all.length : at, 0, back);
   }
   return all;
 }

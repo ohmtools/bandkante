@@ -61,7 +61,19 @@ it("brings deleted ones back to their places, but no duplicate and no seventh", 
   expect(restored([again], [b], all)).toEqual([again]);
   let others: Shadow[] = [];
   for (const U of [0.3, 0.4, 0.5, 0.6, 0.7]) others = add(others, U);
-  expect(restored(others, [a, b], all)).toEqual([...others, a]);
+  expect(restored(others, [a, b], all).map(({ id }) => id)).toEqual(
+    [...others, a].map(({ id }) => id),
+  );
+});
+
+it("tells one that comes back from one that was frozen since: no two shadows of one colour", () => {
+  const before = add(add([], 0), 0.1);
+  const [first, second] = before as [Shadow, Shadow];
+  const since = add([second], 0.2);
+  const all = restored(since, [first], before);
+  expect(all.map(({ id }) => id)).toEqual(["0", "0.1", "0.2"]);
+  const colours = all.map(({ color }) => color);
+  expect(new Set(colours).size, colours.join()).toBe(3);
 });
 
 it("gives each colour once, one that is free again next", () => {
