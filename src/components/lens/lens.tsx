@@ -2,7 +2,7 @@ import { createMemo, For, Show } from "solid-js";
 
 import { SHADOW_TOKENS } from "~/components/canvas/paper";
 import { Picture } from "~/components/canvas/picture";
-import { placeOfCut } from "~/components/device/cut";
+import { headOf } from "~/components/device/cut";
 import { Subscripted } from "~/components/formula";
 import { LENS_NAMES } from "~/lib/names";
 import { readOff, trimmed } from "~/lib/numbers";
@@ -22,12 +22,7 @@ import "./lens.css";
 export function Lens() {
   const app = useApp();
   const isMosfet = () => app.simulation() === "mosfet";
-  const head = createMemo(() => {
-    const state = app.moment();
-    return state.simulation === "mosfet"
-      ? placeOfCut(state.settings.cut)
-      : app.readHead();
-  });
+  const head = createMemo(() => headOf(app.moment(), app.readHead()));
   const shadows = createMemo(() =>
     app.shadows
       .states()

@@ -1,16 +1,13 @@
 import type { Token } from "~/components/canvas/paper";
 import type { State } from "~/lib/device";
-import type { Language } from "~/lib/language";
 import { type Places, placesOf } from "~/lib/places";
 import type { Layered, Profile } from "~/lib/profile";
 
+import type { View as ViewOfDevice } from "../device/view";
+
 /** What a lens shows */
-export interface View<S extends State = State> {
-  state: S;
+export interface View<S extends State = State> extends ViewOfDevice<S> {
   shadows: readonly { colour: Token; state: S }[];
-  /** Read head or cut, 0 to 1 over the device */
-  head: number | null;
-  language: Language;
 }
 
 export type LayeredState = Extract<State, Layered>;

@@ -1,7 +1,8 @@
 import type { Paper, Token } from "~/components/canvas/paper";
 import type { BipolarState } from "~/lib/bipolar/state";
 
-import { createSheet, drawEdges, drawHead, edgesOf } from "./sheet";
+import { drawHead } from "../device/frame";
+import { createSheet, drawEdges, edgesOf } from "./sheet";
 import { sampled, type View } from "./view";
 
 const NARROWEST = 3;

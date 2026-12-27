@@ -252,12 +252,3 @@ export const edgesOf = ({ regions }: Places) => [
       .flatMap(({ u0, u1 }) => [u0, u1]),
   ),
 ];
-
-export function drawHead(paper: Paper, head: number | null) {
-  if (head === null) return;
-  const x = head * paper.width;
-  segments(paper, [[x, 0, x, paper.height]], {
-    colour: paper.ink("accent-red"),
-    width: 2,
-  });
-}

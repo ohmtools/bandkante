@@ -6,13 +6,13 @@ import { trimmed } from "~/lib/numbers";
 import type { Carrier } from "~/lib/particles";
 
 import { drawCarrier } from "../device/carriers";
+import { drawHead } from "../device/frame";
 import { drawOccupancy, insetOf } from "./occupancy";
 import {
   areaOf,
   createSheet,
   drawEdges,
   drawGrid,
-  drawHead,
   edgesOf,
   extentOf,
   heightAt,

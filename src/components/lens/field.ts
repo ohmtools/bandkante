@@ -9,11 +9,11 @@ import type { Paper, Token } from "~/components/canvas/paper";
 import { trimmed } from "~/lib/numbers";
 import type { Places } from "~/lib/places";
 
+import { drawHead } from "../device/frame";
 import { numberAt, threeRows, titleRow, wayOver } from "./rows";
 import {
   createSheet,
   drawEdges,
-  drawHead,
   edgesOf,
   extentOf,
   scaleOver,

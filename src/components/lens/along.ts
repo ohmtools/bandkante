@@ -6,11 +6,11 @@ import { trimmed } from "~/lib/numbers";
 import { WELL } from "~/lib/places";
 
 import { placeInChannel, placeOfCut } from "../device/cut";
+import { drawHead } from "../device/frame";
 import { numberAt, threeRows, titleRow, wayOver } from "./rows";
 import {
   createSheet,
   drawEdges,
-  drawHead,
   extentOf,
   scaleOver,
   type Span,

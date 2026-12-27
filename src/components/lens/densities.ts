@@ -5,11 +5,11 @@ import { clamp } from "~/lib/clamp";
 import { powerOfTen } from "~/lib/numbers";
 import type { Span as Part } from "~/lib/places";
 
+import { drawHead } from "../device/frame";
 import {
   createSheet,
   drawEdges,
   drawGrid,
-  drawHead,
   edgesOf,
   extentOf,
   heightAt,

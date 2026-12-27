@@ -15,7 +15,7 @@ import { cn } from "~/lib/utils";
 import { useApp } from "~/state/app";
 import { inLanguage, language, text } from "~/state/language";
 
-import { cutAt, placeOfCut } from "./cut";
+import { cutAt, headOf } from "./cut";
 import { drawDevice, drawOnDevice } from "./draw";
 import { drawParticles } from "./particles";
 import { drawThought } from "./thought";
@@ -40,12 +40,7 @@ export function Device() {
       EFFECTS[app.simulation()];
     return inLanguage(titles[app.effect()].title);
   });
-  const head = createMemo(() => {
-    const state = app.moment();
-    return state.simulation === "mosfet"
-      ? placeOfCut(state.settings.cut)
-      : app.readHead();
-  });
+  const head = createMemo(() => headOf(app.moment(), app.readHead()));
   const over = createMemo(() => ({
     state: app.moment(),
     head: head(),
