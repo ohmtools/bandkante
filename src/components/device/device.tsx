@@ -182,16 +182,16 @@ const colourOf = (state: State) =>
 function DiffusionLength(props: { from: number; to: number }) {
   let arrow!: HTMLDivElement;
   const [isTapped, setTapped] = createSignal(false);
-  makeEventListener(document, "pointerdown", ({ pointerType, target }) =>
-    setTapped(
-      pointerType !== "mouse" &&
-        target instanceof Node &&
-        arrow.contains(target),
-    ),
-  );
+  makeEventListener(document, "pointerdown", ({ target }) => {
+    if (!arrow.contains(target as Node)) setTapped(false);
+  });
   return (
     <div
-      ref={arrow}
+      ref={(element) => {
+        arrow = element;
+        // Not sooner, or the same tap would land on the value. iOS sends a click only to what listens itself.
+        element.addEventListener("click", () => setTapped(true));
+      }}
       class="device-length"
       data-tapped={isTapped() ? "" : undefined}
       style={{ "--u0": props.from, "--u1": props.to }}
