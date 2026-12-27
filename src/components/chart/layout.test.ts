@@ -120,3 +120,17 @@ it("a curve that leaves the axes is steep: it never runs along their edge", () =
     outside.map(() => expect.toSatisfy((beyond: number) => beyond > 100)),
   );
 });
+
+it("a curve that ends where the limits do is in the picture up to its end", () => {
+  const chart: Chart = {
+    x: { title: "", from: 0, to: 5 },
+    y: { title: "", log: true },
+    curves: [{ x: [0, 1, 2, 3, 4], y: [NaN, 500, 8, 5, 2], colour: "ring" }],
+    point: null,
+    guides: [],
+    values: "",
+  };
+  const layout = layoutOf(chart, { width: 300, height: 190 });
+  const heights = layout.wayOf(chart.curves[0]).y.slice(1);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(layout.area.top);
+});

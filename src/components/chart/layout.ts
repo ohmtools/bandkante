@@ -169,7 +169,7 @@ export function layoutOf(chart: Chart, { width, height }: Size): Layout {
 const withoutDips = (y: ArrayLike<number>) =>
   Array.from(y, (value, i) =>
     i > 0 && i < y.length - 1
-      ? Math.max(value, Math.min(y[i - 1], y[i + 1]))
+      ? Math.max(value, Math.min(y[i - 1], y[i + 1]) || value)
       : value,
   );
 
