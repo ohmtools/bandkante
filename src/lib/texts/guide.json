@@ -58,7 +58,7 @@
       "set": {
         "material": "Si",
         "ND": 1e16,
-        "NA": 0
+        "NA": 3e15
       },
       "lens": "bands"
     },

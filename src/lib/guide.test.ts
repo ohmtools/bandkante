@@ -53,3 +53,11 @@ it("sends the eye to the device while the two crystals meet there, not to a lens
   const step = GUIDE.junction.find(({ key }) => key === "thoughtExperiment")!;
   expect(step.chart ?? step.lens).toBeUndefined();
 });
+
+it("shows a donor and an acceptor where it explains both", () => {
+  const step = GUIDE.crystal.find(({ key }) => key === "dopants")!;
+  expect(settingsWith("crystal", step.set)).toMatchObject({
+    ND: expect.toSatisfy((ND: number) => ND > 0),
+    NA: expect.toSatisfy((NA: number) => NA > 0),
+  });
+});
