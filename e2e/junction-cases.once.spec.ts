@@ -264,7 +264,7 @@ const PRESETS: { name: string; effect: string; values: [string, string][] }[] =
       name: "Z-Diode",
       effect: "Zener-Effekt",
       values: [
-        ["Stromdichte", "−8,32 A/cm²"],
+        ["Stromdichte", "−8,33 A/cm²"],
         ["Diffusionsspannung", "913 mV"],
         ["Barriere", "5,90 V"],
         ["Größte Feldstärke", "773 kV/cm"],
@@ -293,7 +293,7 @@ const PRESETS: { name: string; effect: string; values: [string, string][] }[] =
       effect: "Solarzelle",
       values: [
         ["Stromdichte", "−0,0153 A/cm²"],
-        ["Barriere", "327 mV"],
+        ["Barriere", "328 mV"],
       ],
     },
     {
