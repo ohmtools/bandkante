@@ -262,4 +262,10 @@ describe("the effects", () => {
     expect(writtenReference(reference, "de")).toBe(german);
     expect(writtenReference(reference, "en")).toBe(english);
   });
+
+  it("name the page of the transit time (p. 230)", () => {
+    const { pages, text } = EFFECTS.bipolar.fastSlow;
+    expect(text.de).toContain("Transitzeit");
+    expect(pages).toMatch(/\b230\b/);
+  });
 });
