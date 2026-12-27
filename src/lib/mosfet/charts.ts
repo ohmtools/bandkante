@@ -188,15 +188,19 @@ function gateCaps(state: MosfetState, options: Options): Chart {
     colour,
     width: 2,
   });
+  const curves = [
+    curve("C_GS", "CGS", "kind-ue-border"),
+    curve("C_GD", "CGD", "kind-pr-border"),
+    curve("C_GB", "CGB", "ring"),
+  ];
+  // The overlaps of a short channel add to C_ox.
+  const heights = curves.flatMap(({ y }) => Array.from(y).filter(isFinite));
+  const axis = capacitanceAxis(options, "C/C_ox");
   const farads = (value: number) => withUnit(value, "CoxTotal");
   return {
     x: { ...voltageAxis(settings, options.language, "U_DS"), from: -1, to: 5 },
-    y: capacitanceAxis(options, "C/C_ox"),
-    curves: [
-      curve("C_GS", "CGS", "kind-ue-border"),
-      curve("C_GD", "CGD", "kind-pr-border"),
-      curve("C_GB", "CGB", "ring"),
-    ],
+    y: { ...axis, to: Math.max(axis.to!, ...heights.map((y) => 1.05 * y)) },
+    curves,
     point: { x: UDS, y: CGS / whole },
     guides: [],
     values: `C_GS = ${farads(CGS)}, C_GD = ${farads(CGD)}`,
