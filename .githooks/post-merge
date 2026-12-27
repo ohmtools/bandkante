@@ -1,0 +1,9 @@
+#!/bin/sh
+# A merge without a conflict runs no pre-commit, and what pre-merge-commit stages is not in its commit: so it is amended.
+[ -n "$SKIP_VERSION_BUMP" ] && exit 0
+merged=$(git rev-parse --git-path MERGE_HEAD)
+# Nothing was committed: a fast-forward, or --squash
+[ -f "$merged" ] || exit 0
+# Git amends nothing in the middle of a merge, and is about to delete this itself.
+rm "$merged"
+exec git commit --quiet --amend --no-edit

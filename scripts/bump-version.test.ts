@@ -118,3 +118,35 @@ test("a merge counts the version that a merge before it has given", () => {
   merge("second");
   expect(inCommit()).toBe("1.2.7");
 });
+
+test("a merge that git makes without a conflict gets a version of its own, too", () => {
+  git("branch", "other");
+  add("a");
+  git("switch", "other");
+  add("b");
+  expect(inCommit(), "no conflict").toBe("1.2.4");
+  expect(git("merge", "-m", "both", "-").isDone).toBe(true);
+  expect(inCommit()).toBe("1.2.5");
+  expect(git("show", "-s", "--format=%s", "HEAD").said).toBe("both");
+  expect(git("show", "-s", "--format=%s", "HEAD^1", "HEAD^2").said).toBe(
+    "b\na",
+  );
+  expect(git("status", "--short").said).toBe("");
+
+  git("switch", "-c", "ahead");
+  add("c");
+  git("switch", "-");
+  expect(git("merge", "--no-ff", "--no-edit", "ahead").isDone).toBe(true);
+  expect(inCommit()).toBe("1.2.7");
+});
+
+test("a merge without a commit of its own changes no version", () => {
+  git("switch", "-c", "ahead");
+  change("one");
+  git("switch", "-");
+  git("merge", "--squash", "ahead");
+  expect(inCommit()).toBe("1.2.3");
+  git("reset", "--hard");
+  git("merge", "ahead");
+  expect(git("rev-parse", "HEAD").said).toBe(git("rev-parse", "ahead").said);
+});
