@@ -40,7 +40,7 @@ export default function MapPanel() {
   );
   return (
     <div class="flex flex-col gap-3 pb-4">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-x-2">
         <span aria-hidden="true" class="text-xs text-muted-foreground">
           {text("mapAxesTitle")}
         </span>

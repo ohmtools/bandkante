@@ -58,7 +58,7 @@ export function ChartCard() {
           value={app.chart()}
           onValueChange={app.setChart}
           variant="ghost"
-          class="-ml-2 h-11 gap-1 pr-1! pl-2 text-left font-semibold"
+          class="-ml-2 min-h-11 gap-1 pr-1! pl-2 text-left font-semibold wrap-anywhere hyphens-auto"
         />
         <Show when={hasChoice(app.chart())}>
           <Tabs
