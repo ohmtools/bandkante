@@ -66,6 +66,34 @@ test("the measurement lists n, p and n_i, each behind its formula", async ({
   await expect(row("Eigenleitungsdichte")).toHaveText("1,5·10¹⁰ cm⁻³");
 });
 
+test("320 × 568: the lines of a formula that wraps keep a distance", async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(app);
+  await app.press(app.button("Messung"));
+  await page
+    .getByRole("definition")
+    .getByRole("button", { name: /^Elektronendichte/ })
+    .click();
+  const parts = page
+    .getByRole("dialog")
+    .locator(".katex-html")
+    .first()
+    .locator(".katex-base");
+  await expect(parts.last()).toBeVisible();
+  const boxes = await parts.evaluateAll((all) =>
+    all.map((one) => one.getBoundingClientRect().toJSON()),
+  );
+  for (const [i, box] of boxes.entries()) {
+    const line = boxes.slice(0, i);
+    if (!line.length || box.left > line.at(-1)!.left) continue;
+    const bottom = Math.max(...line.map((one) => one.bottom));
+    expect(box.top - bottom).toBeGreaterThanOrEqual(4);
+  }
+});
+
 test("under light the listed densities are named what they are, those of equilibrium", async ({
   app,
 }) => {

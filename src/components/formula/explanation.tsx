@@ -85,9 +85,11 @@ export default function Explanation(props: {
   );
 }
 
-/** Wider than the popover it scrolls by itself. */
+/** Wider than the popover it scrolls by itself; the lines of a formula that wraps keep a distance. */
 const Scrolling = (props: { children: JSX.Element }) => (
-  <div class="overflow-x-auto overflow-y-hidden py-1">{props.children}</div>
+  <div class="overflow-x-auto overflow-y-hidden py-1 [&_.katex-base]:my-0.5">
+    {props.children}
+  </div>
 );
 
 const ROW = "flex w-full items-baseline gap-2 py-1.5 text-left";
