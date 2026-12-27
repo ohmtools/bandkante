@@ -239,11 +239,11 @@ function nameParts(
       within: [from + 2, to - 2],
       at: [{ x: (from + to) / 2, y: height - 8 }],
     });
-  if (upper >= 92)
-    name(`${say("substrate")} · ${say(`surface.${surface.state}`)}`, {
-      style: "name",
-      at: [{ x: text, y: upper - 6 }],
-    });
+  name(`${say("substrate")} · ${say(`surface.${surface.state}`)}`, {
+    style: "name",
+    // Low, the bands leave it no room: it stands between the two pictures.
+    at: [{ x: text, y: upper < 92 ? upper + 4 : upper - 6 }],
+  });
 }
 
 /** Gate, oxide and substrate at the cut: the bands, below them the densities */

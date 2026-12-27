@@ -1,6 +1,7 @@
 import { expect, picture, test, WITHOUT_MOTION } from "./app";
+import { guide } from "./app-parts";
 import { boxOf, middle } from "./bench";
-import { openMap, show } from "./pictures";
+import { noteWriting, openMap, show, written } from "./pictures";
 
 test.use(WITHOUT_MOTION);
 
@@ -83,4 +84,27 @@ test("the picture stays while the page with the map is open, and shows the new s
   await app.closePanel("Landkarte der Effekte");
   await app.effect("Sperrbetrieb");
   await expect.poll(() => picture(app.device)).not.toBe(before);
+});
+
+test("the guide's step with the six states under the gate shows which of them it is", async ({
+  app,
+  page,
+}) => {
+  await noteWriting(page);
+  await show(app, "mosfet");
+  const steps = guide(app);
+  await steps.open();
+  await steps.goTo(2);
+  await steps.goTo(3);
+  await expect(page.getByText("Sechs Zustände unter dem Gate")).toBeVisible();
+  const state = /^(Substrat · )?(Verarmung|Schwache Inversion)$/;
+  const outside = page.getByText(state).filter({ visible: true });
+  await expect
+    .poll(async () => {
+      const inLens = (await written(app.lens)).filter(({ text }) =>
+        state.test(text),
+      );
+      return inLens.length + (await outside.count());
+    })
+    .toBeGreaterThan(0);
 });
