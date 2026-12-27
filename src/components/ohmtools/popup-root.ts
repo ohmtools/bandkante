@@ -18,7 +18,7 @@ import {
 } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
-import { createStep } from "~/lib/ohmtools/steps";
+import { createStep, currentStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { type FirstFocus, firstFocus } from "./popup-focus";
 
@@ -135,6 +135,13 @@ function makeRestInert(one: Element) {
   };
 }
 
+function isInSight(one: Element) {
+  const { left, top, width, height } = one.getBoundingClientRect();
+  return one.contains(
+    document.elementFromPoint(left + width / 2, top + height / 2),
+  );
+}
+
 /** What every popup does: spread `root` and `content` on UI SDK's parts and put a `PopupFrame` in. */
 export function createPopup(options: PopupOptions) {
   const step = createStep();
@@ -192,6 +199,15 @@ export function createPopup(options: PopupOptions) {
   };
 
   let surface: HTMLElement | undefined;
+  /** Has somebody scrolled away from what has the focus? */
+  let isFocusLeft = false;
+  const lookForFocus = () => {
+    // Turning the phone scrolls, too, and a drawer that comes in is still out of the window.
+    if ((currentStep() === "narrow") !== narrow()) return;
+    if (surface?.getAnimations().length) return;
+    const focused = document.activeElement;
+    isFocusLeft = !!focused && !isInSight(focused);
+  };
   /** What a phone's camera takes at its sides: UI SDK knows one distance to all edges. */
   const [camera, setCamera] = createSignal(0);
   createLevel(() => {
@@ -227,6 +243,7 @@ export function createPopup(options: PopupOptions) {
     ({ narrow, isOpen, anchor }, before) => {
       if (!before || before.narrow === narrow || !isOpen) return;
       if (!narrow) anchor?.scrollIntoView({ block: "nearest" });
+      if (isFocusLeft) return;
       // An anchored popup gets its height with the next picture.
       const showFocused = () => {
         const focused = document.activeElement;
@@ -294,6 +311,9 @@ export function createPopup(options: PopupOptions) {
     content: {
       ref: (element: HTMLElement) => {
         surface = element;
+        // `scroll` does not bubble.
+        element.addEventListener("scroll", lookForFocus, true);
+        element.addEventListener("focusin", () => (isFocusLeft = false));
       },
       "data-popup": options.place,
       get "data-page"() {
