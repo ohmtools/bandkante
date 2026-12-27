@@ -15,6 +15,7 @@ export function fitsOneRow(widths: {
   short: boolean;
 }): boolean {
   const { header, brand, views, actions, rem, short } = widths;
+  if (!header) return true; // Not measured yet
   if (!views) return false;
   const room = header - brand - actions - GAPS * rem - DIVIDER;
   return room >= (short ? Math.min(views, LEAST_VIEWS * rem) : views);
