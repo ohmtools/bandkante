@@ -5,8 +5,14 @@ import {
   excessAtEdge,
   exponentAt,
   placeIn,
+  type Zone,
 } from "~/lib/physics";
-import type { Layered, Profile, Region } from "~/lib/profile";
+import {
+  emptyProfile,
+  type Layered,
+  type Profile,
+  type Region,
+} from "~/lib/profile";
 
 import type { OperatingPoint } from "./operate";
 import type { Part, Transistor } from "./transistor";
@@ -99,127 +105,135 @@ export function layersOf(
   ];
 
   function profile(places: ArrayLike<number>): Profile {
-    const count = places.length;
-    const array = () => new Float64Array(count);
-    const [n, p, WL, WV, WFn, WFp, E, phi] = Array.from({ length: 8 }, array);
-
     const [VBE, VBC] = [zoneBE.barrier, zoneBC.barrier];
     const [lnNLT, lnNVT] = [NLT, NVT].map(Math.log);
     const start = UT * (lnNLT - Math.log(emitter.majority));
 
-    const lnProduct = (Uj: number) =>
-      2 * material.lnNi + exponentAt(material, Uj);
-    /** From n·p = n_i²·e^(U_j/U_T): in reverse the sum with the excess would be 0. */
-    const atEdge = ({ majority }: Doped, excess: number, Uj: number) =>
-      Math.exp(lnProduct(Uj) - Math.log(majority + excess));
+    /** The holes at the edge in the base, the electrons at the one outside */
+    const edgesOf = (
+      { barrier }: Zone,
+      Uj: number,
+      outside: Doped,
+      excessInBase: number,
+      excessOutside: number,
+    ) => {
+      const lnP = Math.log(base.majority + excessInBase);
+      const lnN = Math.log(outside.majority + excessOutside);
+      const lnProduct = 2 * material.lnNi + exponentAt(material, Uj);
+      return {
+        barrier,
+        lnP,
+        lnN,
+        /** The edges lie above Boltzmann where the injection is strong, so that n·p = n_i²·e^(U_j/U_T). */
+        above: lnProduct + barrier / UT - lnP - lnN,
+        // From that product: in reverse the sum with the excess would be 0.
+        minorityInBase: Math.exp(lnProduct - lnP),
+        minorityOutside: Math.exp(lnProduct - lnN),
+      };
+    };
+    const { excessE, excessC, excessInCollector } = point;
     const excessInEmitter = excessAtEdge(material, emitter.N, UjBE);
-    const pE = atEdge(emitter, excessInEmitter, UjBE);
-    const nE = atEdge(base, point.excessE, UjBE);
-    const nC = atEdge(base, point.excessC, UjBC);
-    const pC = atEdge(collector, point.excessInCollector, UjBC);
-
-    const atBE = {
-      V: VBE,
-      lnP: Math.log(base.majority + point.excessE),
-      lnN: Math.log(emitter.majority + excessInEmitter),
-      above: 0,
-    };
-    const atBC = {
-      V: VBC,
-      lnP: Math.log(base.majority + point.excessC),
-      lnN: Math.log(collector.majority + point.excessInCollector),
-      above: 0,
-    };
-    // The edges lie above Boltzmann where the injection is strong, so that n·p = n_i²·e^(U_j/U_T).
-    atBE.above = lnProduct(UjBE) + VBE / UT - atBE.lnP - atBE.lnN;
-    atBC.above = lnProduct(UjBC) + VBC / UT - atBC.lnP - atBC.lnN;
+    const atBE = edgesOf(zoneBE, UjBE, emitter, excessE, excessInEmitter);
+    const atBC = edgesOf(zoneBC, UjBC, collector, excessC, excessInCollector);
 
     // What U_jBC has beyond U_D drops along ln n in the collector, so its Fermi level stays flat.
     const beyond = Math.max(0, UjBC - UDBC + VBC);
     const height = atBC.lnN - Math.log(collector.majority);
     const perLog = height > 0 ? beyond / height : 0;
 
-    for (let i = 0; i < count; i++) {
-      const x = places[i];
-      let lnN: number;
-      let lnP: number;
-      let b: number;
-      let field = 0;
-      if (x < x1) {
-        const c = minoritiesAlong(x, emitter.minority, pE, wE, emitter);
-        lnP = ln(c);
-        lnN = Math.log(emitter.majority + c - emitter.minority);
-        b = 0;
-      } else if (x >= x2 && x < x3) {
-        const c = minoritiesAlong(x - x2, nE, nC, wB, base);
-        lnN = ln(c);
-        lnP = Math.log(base.majority + c - base.minority);
-        b = VBE;
-      } else if (x >= x4) {
-        const d = x - x4;
-        const c = minoritiesAlong(
-          placeIn(d, wC),
-          pC,
-          collector.minority,
-          wC,
-          collector,
-        );
-        const more = collector.majority + c - collector.minority;
-        lnP = ln(c);
-        lnN = Math.log(more);
-        b = VBE - VBC + perLog * (atBC.lnN - lnN);
-        const slope = slopeAlong(d, point.excessInCollector, wC, collector.L);
-        field = (perLog * slope) / more;
-      } else {
-        const {
-          V,
-          lnP: lnPAtBase,
-          lnN: lnNOutside,
-          above,
-        } = x < x2 ? atBE : atBC;
-        /** From the energy in the base down to that outside, 0 to V */
-        let depth: number;
-        if (x < junctionBE) {
-          depth = VBE - parabola(zoneBE.Ea, steepnessE, x - x1);
-          field = zoneBE.Ea + steepnessE * (x - x1);
-        } else if (x < x2) {
-          depth = parabola(0, steepnessB, x2 - x);
-          field = steepnessB * (x2 - x);
-        } else if (x < junctionBC) {
-          depth = parabola(0, steepnessB, x - x3);
-          field = -steepnessB * (x - x3);
-        } else {
-          depth = VBC - parabola(zoneBC.Eb, steepnessC, x4 - x);
-          field = -zoneBC.Eb - steepnessC * (x4 - x);
-        }
-        b = VBE - depth;
-        lnP = lnPAtBase - depth / UT + (above * depth) / V;
-        lnN = lnNOutside - (V - depth) / UT + above * (1 - depth / V);
-      }
-
+    const inEmitter = (x: number) => {
+      const { majority, minority } = emitter;
+      const c = minoritiesAlong(x, minority, atBE.minorityOutside, wE, emitter);
+      return {
+        lnN: Math.log(majority + c - minority),
+        lnP: ln(c),
+        rise: 0,
+        field: 0,
+      };
+    };
+    const inBase = (x: number) => {
+      const { majority, minority } = base;
+      const [c1, c2] = [atBE.minorityInBase, atBC.minorityInBase];
+      const c = minoritiesAlong(x - x2, c1, c2, wB, base);
+      return {
+        lnN: ln(c),
+        lnP: Math.log(majority + c - minority),
+        rise: VBE,
+        field: 0,
+      };
+    };
+    const inCollector = (x: number) => {
+      const { majority, minority, L } = collector;
+      const d = x - x4;
+      const c1 = atBC.minorityOutside;
+      const c = minoritiesAlong(placeIn(d, wC), c1, minority, wC, collector);
+      const more = majority + c - minority;
+      const lnN = Math.log(more);
+      return {
+        lnN,
+        lnP: ln(c),
+        rise: VBE - VBC + perLog * (atBC.lnN - lnN),
+        field: (perLog * slopeAlong(d, excessInCollector, wC, L)) / more,
+      };
+    };
+    /** `depth`: from the energy in the base down to that outside, 0 to the barrier */
+    const inZone = (
+      { barrier, lnP, lnN, above }: typeof atBE,
+      depth: number,
+      field: number,
+    ) => ({
+      lnN: lnN - (barrier - depth) / UT + above * (1 - depth / barrier),
+      lnP: lnP - depth / UT + (above * depth) / barrier,
+      rise: VBE - depth,
+      field,
+    });
+    /** ln n, ln p, how far the bands rise from the emitter, V, and the field, without the drop across the bulk */
+    const at = (x: number) => {
+      if (x < x1) return inEmitter(x);
       if (x < junctionBE) {
-        b += ohmicE * x;
-        field += ohmicE;
-      } else if (x < junctionBC) {
-        b += ohmicE * emitter.width + ohmicB * (x - junctionBE);
-        field += ohmicB;
-      } else {
-        b += drop - ohmicC * (end - x);
-        field += ohmicC;
+        const depth = VBE - parabola(zoneBE.Ea, steepnessE, x - x1);
+        return inZone(atBE, depth, zoneBE.Ea + steepnessE * (x - x1));
       }
+      if (x < x2) {
+        const depth = parabola(0, steepnessB, x2 - x);
+        return inZone(atBE, depth, steepnessB * (x2 - x));
+      }
+      if (x < x3) return inBase(x);
+      if (x < junctionBC) {
+        const depth = parabola(0, steepnessB, x - x3);
+        return inZone(atBC, depth, -steepnessB * (x - x3));
+      }
+      if (x < x4) {
+        const depth = VBC - parabola(zoneBC.Eb, steepnessC, x4 - x);
+        return inZone(atBC, depth, -zoneBC.Eb - steepnessC * (x4 - x));
+      }
+      return inCollector(x);
+    };
+    const bulkAt = (x: number) => {
+      if (x < junctionBE) return { drops: ohmicE * x, field: ohmicE };
+      if (x >= junctionBC)
+        return { drops: drop - ohmicC * (end - x), field: ohmicC };
+      const drops = ohmicE * emitter.width + ohmicB * (x - junctionBE);
+      return { drops, field: ohmicB };
+    };
 
+    const profile = emptyProfile(places.length);
+    for (let i = 0; i < places.length; i++) {
+      const { lnN, lnP, rise, field } = at(places[i]);
+      const bulk = bulkAt(places[i]);
+      const b = rise + bulk.drops;
       const L = start + b;
       const V = L - Wg;
-      n[i] = Math.exp(lnN);
-      p[i] = Math.exp(lnP);
-      WL[i] = L;
-      WV[i] = V;
-      WFn[i] = L - UT * (lnNLT - lnN);
-      WFp[i] = V + UT * (lnNVT - lnP);
-      E[i] = field;
-      phi[i] = -b;
+      profile.n[i] = Math.exp(lnN);
+      profile.p[i] = Math.exp(lnP);
+      profile.WL[i] = L;
+      profile.WV[i] = V;
+      profile.WFn[i] = L - UT * (lnNLT - lnN);
+      profile.WFp[i] = V + UT * (lnNVT - lnP);
+      profile.E[i] = field + bulk.field;
+      profile.phi[i] = -b;
     }
-    return { n, p, WL, WV, WFn, WFp, E, phi };
+    return profile;
   }
 
   return { regions, blocks, profile };
