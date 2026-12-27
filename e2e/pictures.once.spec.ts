@@ -174,7 +174,7 @@ for (const [sim, lens, titles] of [
       "Potential φ in V",
     ],
   ],
-  ["junction", "densities", ["Densities n, p in cm⁻³"]],
+  ["junction", "densities", ["Densities n, p in cm⁻³ (log)"]],
   ["bipolar", "currents", ["Width of the bands ∝ current density"]],
   [
     "mosfet",
