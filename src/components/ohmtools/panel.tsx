@@ -63,7 +63,7 @@ export function Panel(props: {
       width={
         {
           narrow: undefined,
-          compact: `min(max(380px, ${column.bounds().initial}px), 100vw - 2rem)`,
+          compact: `min(max(23.75rem, ${column.bounds().initial}px), 100vw - 2rem)`,
           wide: `${column.width()}px`,
         }[step()]
       }

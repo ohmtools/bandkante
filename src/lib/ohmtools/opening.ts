@@ -3,6 +3,9 @@ import { type Accessor, createMemo } from "solid-js";
 import { lastUsed, takesFocus, takesFocusBack } from "./last-used";
 
 let openings = 0;
+/** What the last ones were opened by, newest first */
+let openers: readonly WeakRef<HTMLElement>[] = [];
+const REMEMBERED = 8;
 
 /** One time something is open, from the press to its closing, through every turn of the device */
 export type Opening = {
@@ -23,7 +26,13 @@ export function createOpening(
       refs
         .map((one) => one.deref())
         .find((one, i) => one && (i ? takesFocus(one) : takesFocusBack(one)));
-    if (!before) return { order: ++openings, opener: () => find(used) };
+    if (!before) {
+      // What it was opened from may close with all that was used in there.
+      const isInside = used[0]?.deref()?.closest("[data-popup], [data-cover]");
+      const all = isInside ? [...used, ...openers] : used;
+      openers = [...used.slice(0, 1), ...openers].slice(0, REMEMBERED);
+      return { order: ++openings, opener: () => find(all) };
+    }
     const switched = used.slice(0, 1);
     return {
       order: before.order,

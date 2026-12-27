@@ -104,7 +104,7 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
     // Without this on the first of them, the browser takes the gesture over.
     if (event.cancelable) event.preventDefault();
     pulled = Math.max(0, y - from);
-    drawer.style.translate = `0 ${pulled}px`;
+    drawer.style.translate = `0 calc(${pulled}px - var(--lifted, 0px))`;
     drawer.style.setProperty(
       "--sheet-drag",
       String(pulled / drawer.offsetHeight),

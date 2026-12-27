@@ -35,7 +35,7 @@ export function Menu(props: MenuProps & LateTrigger) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const popup = createPopup({
     place: "anchored",
-    open: () => trigger() !== undefined && props.isOpen(),
+    open: () => props.isOpen(),
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: trigger,
   });

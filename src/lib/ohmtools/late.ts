@@ -10,8 +10,8 @@ const nextPaint = () =>
 
 const [lost, setLost] = createRoot(() => createSignal(0));
 /**
- * How many parts fail although the server answers: only the page loaded anew brings them. A new version may have
- * other files, and WebKit never asks again for one that a part imports.
+ * How many parts fail although the server answers: a new version may have other files, and WebKit never asks again
+ * for one that a part imports. Then only the page loaded anew brings them.
  */
 export { lost };
 

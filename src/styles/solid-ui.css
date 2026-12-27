@@ -1,8 +1,6 @@
 /* ohmtools/design: solid/src/styles/solid-ui.css (copied by `ohmtools-design add`, do not edit) */
 /* From Solid UI (style Vega), without what no component here uses: accordion, scroll-fade, shimmer. */
 
-@import "tw-animate-css";
-
 /*!
  * Solid UI shared styles, adapted from shadcn/ui.
  * Copyright (c) 2023 shadcn
@@ -26,11 +24,6 @@
  * SOFTWARE.
  */
 
-@custom-variant data-open (&:where([data-open]:not([data-open="false"])));
-@custom-variant data-closed (&:where([data-closed]:not([data-closed="false"])));
 @custom-variant data-checked (&:where([data-checked]:not([data-checked="false"])));
 @custom-variant data-unchecked (&:where([data-unchecked]:not([data-unchecked="false"])));
 @custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
-@custom-variant data-active (&:where([data-active]:not([data-active="false"])));
-@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
-@custom-variant data-vertical (&:where([data-orientation="vertical"]));

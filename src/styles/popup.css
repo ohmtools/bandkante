@@ -1,6 +1,10 @@
 /* ohmtools/design: solid/src/styles/popup.css (copied by `ohmtools-design add`, do not edit) */
 /* One element for every popup, with two or three looks. It is shown in the top layer. */
 @layer components {
+  /* Above the on-screen keyboard */
+  [data-lifted] {
+    translate: 0 calc(-1 * var(--lifted));
+  }
   [data-popup] {
     --dim: 40%;
     @apply popup-glass text-left text-sm font-normal text-popover-foreground;
@@ -89,7 +93,7 @@
     [data-popup="side"] {
       position: fixed;
       inset: 0 0 var(--keyboard-inset, 0px) auto;
-      width: 380px;
+      width: 23.75rem;
       height: auto;
       max-width: calc(100vw - 2rem);
       max-height: none;

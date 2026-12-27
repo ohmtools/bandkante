@@ -1,6 +1,6 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-trigger.ts (copied by `ohmtools-design add`, do not edit)
 import type { ComponentProps, JSX } from "@solidjs/web";
-import { type Accessor, createSignal, merge } from "solid-js";
+import { type Accessor, createEffect, createSignal, merge } from "solid-js";
 
 /** Gets what makes a control the trigger, to spread on it: `(trigger) => <Button {...trigger}>…</Button>` */
 export type PopupTrigger = (trigger: ComponentProps<"button">) => JSX.Element;
@@ -13,9 +13,10 @@ export type OpenState = {
 
 /** What a popup's late part gets instead of `OpenState` and `trigger` */
 export type LateTrigger = {
+  /** Only once `renderTrigger` was called: UI SDK takes on what is open already without an update and the focus. */
   isOpen: Accessor<boolean>;
   onOpenChange: (open: boolean, event?: Event) => void;
-  /** Hands over what UI SDK makes of the trigger */
+  /** Hands over what UI SDK makes of the trigger; called without one, too */
   renderTrigger: PopupTrigger;
 };
 
@@ -33,24 +34,28 @@ export function createTrigger(
     setOwn(open);
     props.onOpenChange?.(open, event);
   };
-  const [real, setReal] = createSignal<ComponentProps<"button">>(
-    {
-      "aria-haspopup": kind,
-      get "aria-expanded"() {
-        return isOpen() ? "true" : "false";
-      },
-      onClick: (event) => onOpenChange(!isOpen(), event),
+  const early: ComponentProps<"button"> = {
+    "aria-haspopup": kind,
+    get "aria-expanded"() {
+      return isOpen() ? "true" : "false";
     },
-    { ownedWrite: true },
+    onClick: (event) => onOpenChange(!isOpen(), event),
+  };
+  const [current, setCurrent] = createSignal(early, { ownedWrite: true });
+  const [isReal, setIsReal] = createSignal(false);
+  createEffect(
+    () => current() !== early,
+    // The attributes of this flush come first.
+    (isThere) => void (isThere && queueMicrotask(() => setIsReal(true))),
   );
   const late: LateTrigger = {
-    isOpen,
+    isOpen: () => isReal() && isOpen(),
     onOpenChange,
     renderTrigger: (trigger) => {
-      setReal(() => trigger);
+      setCurrent(() => trigger);
       return undefined;
     },
   };
-  const trigger = merge(() => real());
+  const trigger = merge(() => current());
   return { trigger, late };
 }

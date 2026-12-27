@@ -98,7 +98,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground wrap-break-word;
   }
   html {
     @apply font-sans;
@@ -107,12 +107,6 @@
   html,
   body {
     overscroll-behavior: none;
-  }
-}
-
-@layer base {
-  body {
-    @apply wrap-break-word;
   }
 }
 
@@ -139,18 +133,6 @@
   from {
     opacity: 0;
     transform: translateX(48px);
-  }
-}
-@keyframes ohm-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-48px);
-  }
-}
-@keyframes ohm-out-left {
-  to {
-    opacity: 0;
-    transform: translateX(-48px);
   }
 }
 @keyframes ohm-out-right {
@@ -187,13 +169,7 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
 }
 
 /* What scrolls and is only text (`text-stops.ts`). Nothing around it has room for a ring. */
-:where(
-    main,
-    [data-section],
-    [data-cover-scroller],
-    [data-popup-scroller],
-    [data-slot="table-container"] > *
-  )[tabindex="0"]:focus-visible {
+[data-text-stop]:focus-visible {
   outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
   outline-offset: -3px;
 }

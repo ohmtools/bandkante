@@ -2,7 +2,6 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { Check } from "@lucide/solid";
 import * as MenuPrimitive from "@ui-sdk/solid/menu";
-import { omit } from "solid-js";
 
 import { cn } from "~/lib/utils";
 
@@ -43,24 +42,21 @@ type DropdownMenuRadioItemProps = Omit<
   class?: string;
   children?: JSX.Element;
 };
-const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => {
-  const rest = omit(props, "children");
-  return (
-    <MenuPrimitive.MenuRadioItem
-      {...rest}
-      class={cn(
-        entryClass,
-        "pl-8 focus:bg-accent focus:text-accent-foreground narrow:pl-7.5",
-        props.class,
-      )}
-    >
-      <MenuPrimitive.MenuItemIndicator class="absolute left-2">
-        <Check />
-      </MenuPrimitive.MenuItemIndicator>
-      <span class="min-w-0 flex-1">{props.children}</span>
-    </MenuPrimitive.MenuRadioItem>
-  );
-};
+const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => (
+  <MenuPrimitive.MenuRadioItem
+    {...props}
+    class={cn(
+      entryClass,
+      "pl-8 focus:bg-accent focus:text-accent-foreground narrow:pl-7.5",
+      props.class,
+    )}
+  >
+    <MenuPrimitive.MenuItemIndicator class="absolute left-2">
+      <Check />
+    </MenuPrimitive.MenuItemIndicator>
+    <span class="min-w-0 flex-1">{props.children}</span>
+  </MenuPrimitive.MenuRadioItem>
+);
 
 type DropdownMenuLabelProps = Omit<
   ComponentProps<typeof MenuPrimitive.MenuGroupLabel>,

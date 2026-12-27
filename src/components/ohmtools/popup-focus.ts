@@ -1,6 +1,9 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-focus.ts (copied by `ohmtools-design add`, do not edit)
+import { useWindowSize } from "@solid-primitives/resize-observer";
+import { type Accessor, createEffect, createMemo } from "solid-js";
 import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 import { lastInput } from "~/lib/ohmtools/last-used";
+import { currentStep } from "~/lib/ohmtools/steps";
 
 /** The one part of a popup that scrolls */
 const SCROLLER = "[data-popup-scroller]";
@@ -28,12 +31,12 @@ export function firstFocus(
     return now;
   if (narrow) return scroller;
   const control = preferred?.() ?? controlsIn(scroller)[0];
-  if (!control || !isInSight(control, scroller)) return scroller;
+  if (!control || !fitsIn(scroller, control)) return scroller;
   // It would open the keyboard, which covers the popup.
   return lastInput() === "touch" && opensKeyboard(control) ? scroller : control;
 }
 
-const isInSight = (one: Element, scroller: Element) =>
+const fitsIn = (scroller: Element, one: Element) =>
   one.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().bottom;
 
 const PICKED = "[aria-checked=true], [aria-selected=true]";
@@ -49,4 +52,70 @@ export function scrollToPicked(list: HTMLElement) {
   ];
   scroller.scrollTop += entry.top - all.top - (all.height - entry.height) / 2;
   return picked;
+}
+
+type Watched = {
+  surface: () => HTMLElement | undefined;
+  isOpen: Accessor<boolean>;
+  narrow: Accessor<boolean>;
+  /** What it hangs on, but on phones */
+  anchor?: Accessor<Element | undefined> | undefined;
+};
+
+/**
+ * What has the focus in a popup stays in sight as the window changes, unless somebody has scrolled away from it, and as
+ * Tab turns round at the ends. The returned function begins to watch the popup's element.
+ */
+export function keepFocusInSight({ surface, isOpen, narrow, anchor }: Watched) {
+  let isLeft = false;
+  const show = () => {
+    const focused = document.activeElement;
+    if (surface() !== focused && surface()?.contains(focused))
+      focused?.scrollIntoView({ block: "nearest" });
+  };
+  const windowSize = useWindowSize();
+  const size = createMemo(
+    () => [narrow(), windowSize.width, windowSize.height] as const,
+  );
+  createEffect(
+    () => ({ size: size(), anchor: anchor?.(), isOpen: isOpen() }),
+    ({ size, anchor, isOpen }, before) => {
+      if (!before || before.size === size || !isOpen) return;
+      const [isNarrow] = size;
+      if (!isNarrow) anchor?.scrollIntoView({ block: "nearest" });
+      if (isLeft) return;
+      show();
+      // An anchored popup gets its height with the next picture.
+      requestAnimationFrame(() => requestAnimationFrame(show));
+    },
+  );
+  return (element: HTMLElement) => {
+    const look = () => {
+      // Turning the phone scrolls, too, and a drawer that comes in is still out of the window.
+      if ((currentStep() === "narrow") !== narrow()) return;
+      if (element.getAnimations().length) return;
+      const focused = document.activeElement;
+      isLeft = !!focused && !isSeen(focused);
+    };
+    // `scroll` does not bubble.
+    element.addEventListener("scroll", look, true);
+    let isTab = false;
+    element.addEventListener(
+      "keydown",
+      ({ key }) => (isTab = key === "Tab"),
+      true,
+    );
+    element.addEventListener("focusin", () => {
+      isLeft = false;
+      // UI SDK turns round without scrolling.
+      if (isTab && lastInput() === "keyboard") show();
+    });
+  };
+}
+
+function isSeen(one: Element) {
+  const { left, top, width, height } = one.getBoundingClientRect();
+  return one.contains(
+    document.elementFromPoint(left + width / 2, top + height / 2),
+  );
 }

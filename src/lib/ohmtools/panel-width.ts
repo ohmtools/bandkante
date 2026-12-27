@@ -6,10 +6,11 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
 } from "solid-js";
+import { createGathered } from "./gathered";
 import { type Column, shownWidth, sizedTo, storedWidth } from "./panel-rules";
 
+/** In px at the usual text size. With larger text `initial` and `max` grow along. */
 export type WidthRange = {
   /** Default 280 */
   min?: number;
@@ -27,7 +28,14 @@ export function widthBounds({
   max = 480,
   initial = 340,
 }: WidthRange = {}) {
-  return { min, max, initial: within(initial, min, max) };
+  const { fontSize } = getComputedStyle(document.documentElement);
+  // Not less with smaller text, and `min` stays: widths this device remembers go on counting.
+  const scale = Math.max(1, parseFloat(fontSize) / 16);
+  return {
+    min,
+    max: Math.round(max * scale),
+    initial: Math.round(within(initial, min, max) * scale),
+  };
 }
 
 function createKeptWidth(key: Accessor<string>) {
@@ -70,13 +78,7 @@ export type PanelColumn = {
 export function createColumns() {
   const windowSize = useWindowSize();
   const room = () => windowSize.width / 2;
-  const [all, setAll] = createSignal<readonly Accessor<Column | undefined>[]>(
-    [],
-    {
-      ownedWrite: true,
-    },
-  );
-  const columns = createMemo(() => all().flatMap((column) => column() ?? []));
+  const [columns, addColumn] = createGathered<Column>();
   const [sized, setSized] = createSignal<Column | undefined>((last) =>
     columns().find((one) => one === last),
   );
@@ -97,11 +99,7 @@ export function createColumns() {
         return within(kept.width() ?? initial, min, max);
       },
     };
-    const shownColumn = createMemo(() => (shown() ? column : undefined));
-    setAll((others) => [...others, shownColumn]);
-    onCleanup(() =>
-      setAll((others) => others.filter((one) => one !== shownColumn)),
-    );
+    addColumn(createMemo(() => (shown() ? column : undefined)));
     const other = () => columns().find((one) => one !== column);
     const width = createMemo(() =>
       shownWidth(column, { other: other(), sized: sized(), room: room() }),

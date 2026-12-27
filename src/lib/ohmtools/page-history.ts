@@ -20,6 +20,9 @@ type Entry = Pick<NavigationHistoryEntry, "key" | "index" | "getState">;
 type Address = { url: string; state: unknown };
 type Held = Pick<Level, "layer" | "order"> & { key: string };
 
+const isOf = (one: Held, { layer, order }: Level) =>
+  one.layer === layer && one.order === order;
+
 type Doing =
   | { kind: "resting" }
   | { kind: "waitingForPress" }
@@ -99,29 +102,39 @@ export function followBack(browser: Window | undefined): OpenLevel {
     if (doing.kind === "travelling" || doing.kind === "leavingDocument") return;
     // WebKit loses it in a tab that has been to another site.
     if (!navigation.currentEntry) return;
-    held = freeOrOwn(heldBelow()).slice(0, levelsWithEntry(open).length);
+    held = handOut(heldBelow());
     if (!travelOn(here())) addEntries();
   }
 
   function addEntries() {
     if (doing.kind !== "resting" || !navigation.currentEntry) return;
-    const levels = levelsWithEntry(open);
-    held = freeOrOwn(held).map((one, i) => {
-      const { layer, order } = levels[i] ?? one;
-      return { key: one.key, layer, order };
-    });
-    levels.slice(held.length).every(addEntry);
+    held = handOut(held);
+    levelsWithEntry(open)
+      .filter((level) => !held.some((one) => isOf(one, level)))
+      .every(addEntry);
   }
 
-  /** What another level may take over once its own is closed. Below the app's newest entry it may not. */
-  function freeOrOwn(all: readonly Held[]) {
+  /** Below the app's newest entry each level keeps its own; those above it go to the others, from the lowest. */
+  function handOut(all: readonly Held[]) {
     const entries = navigation.entries();
     const newest = appEntryAt(entries, here());
-    return all.filter(
-      ({ key, layer, order }) =>
-        open.some((one) => one.order === order && one.layer === layer) ||
-        entries.findIndex((one) => one.key === key) > newest,
+    const levels = levelsWithEntry(open);
+    const isFree = ({ key }: Held) =>
+      entries.findIndex((one) => one.key === key) > newest;
+    const kept = all.filter(
+      (one) => !isFree(one) && levels.some((level) => isOf(one, level)),
     );
+    const others = levels.filter(
+      (level) => !kept.some((one) => isOf(one, level)),
+    );
+    const free = all.filter(isFree).slice(0, others.length);
+    return [
+      ...kept,
+      ...free.map(({ key }, i) => {
+        const { layer, order } = others[i]!;
+        return { key, layer, order };
+      }),
+    ];
   }
 
   function heldBelow() {

@@ -52,7 +52,7 @@ export function PopupQuestion(props: {
           <PopupFrame
             popup={popup}
             class={cn(
-              "flex flex-col gap-4 compact:grid compact:w-xs compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6 sm:compact:w-lg",
+              "flex w-(--usual-width) flex-col gap-4 [--usual-width:20rem] compact:grid compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6 sm:[--usual-width:32rem]",
               props.class,
             )}
           >

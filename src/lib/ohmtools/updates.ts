@@ -1,5 +1,5 @@
 // ohmtools/design: solid/src/lib/ohmtools/updates.ts (copied by `ohmtools-design add`, do not edit)
-import { createEffect, onSettled } from "solid-js";
+import { createEffect, createMemo, onSettled } from "solid-js";
 import { lost } from "./late";
 import { reloadNewest, takeWaiting } from "./newest";
 import { createStandingToast } from "./standing-toast";
@@ -9,6 +9,8 @@ const HOUR = 3_600_000;
 const LATER = 5000;
 
 interface FollowOptions {
+  /** The worker that the page came from, if one served it. Another tab may have let in a newer one since. */
+  from?: ServiceWorker | null;
   /** Says that there is a new version, again if it is called again */
   offer: (accept: () => void) => void;
   /** Whether nothing would be lost by loading the page anew right now */
@@ -22,12 +24,12 @@ interface FollowOptions {
  */
 export function followUpdates(
   registration: ServiceWorkerRegistration,
-  { offer, isAtRest, reload }: FollowOptions,
+  { from, offer, isAtRest, reload }: FollowOptions,
 ) {
   // The very first worker is no new version.
   const known = new WeakSet<ServiceWorker>();
   const { active, waiting, installing } = registration;
-  const first = active ?? waiting ?? installing;
+  const first = from ?? active ?? waiting ?? installing;
   if (first) known.add(first);
 
   let isWanted = false;
@@ -64,7 +66,8 @@ export function askHourly(ask: () => void) {
   let last = Date.now();
   const look = () => {
     if (document.visibilityState !== "visible" || !navigator.onLine) return;
-    if (Date.now() - last < HOUR) return;
+    // The device's clock may be set back.
+    if (Math.abs(Date.now() - last) < HOUR) return;
     last = Date.now();
     ask();
   };
@@ -99,17 +102,23 @@ export function createOffline(address: string, options: OfflineOptions) {
     title: text(given.because),
     action: { label: text("reload"), onAction: given.accept },
   }));
-  createEffect(lost, (parts) => {
+  // Only one more is a reason to say it again, not one that has come.
+  const most = createMemo<number>((before = 0) =>
+    lost() ? Math.max(before, lost()) : 0,
+  );
+  createEffect(most, (parts) => {
     if (!parts) return undefined;
     return offer({ because: "partMissing", accept: reloadNewest });
   });
 
   async function register() {
     const { serviceWorker } = navigator;
+    const from = serviceWorker.controller;
     const registration = await serviceWorker.register(address, {
       updateViaCache: "none",
     });
     const look = followUpdates(registration, {
+      from,
       offer: (accept) => offer({ because: "updateReady", accept }),
       // On the first visit no worker serves the page: there a new one gets in by itself, not because a tab wants it.
       isAtRest: () => !!serviceWorker.controller && isAtRest(),

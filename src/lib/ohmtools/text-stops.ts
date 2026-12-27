@@ -11,24 +11,23 @@ const scrolls = (one: Element) =>
 
 /**
  * Tab stops, too, at what scrolls and holds nothing it could stop at: from beside it no key would move its text.
- * `AppShell` starts it; the returned function ends it.
+ * `AppShell` starts it; the returned function ends it. `data-text-stop` keeps the element's own `tabindex`.
  */
 export function stopAtTexts() {
   const stop = new AbortController();
-  const before = new WeakMap<Element, string | null>();
   window.addEventListener(
     "keydown",
     ({ key }) => {
       if (key !== "Tab") return;
       for (const one of document.querySelectorAll<HTMLElement>(SCROLLERS)) {
         const isText = scrolls(one) && controlsIn(one).length === 0;
-        if (isText === before.has(one)) continue;
+        const own = one.dataset.textStop;
+        if (isText === (own !== undefined)) continue;
         if (isText) {
-          before.set(one, one.getAttribute("tabindex"));
+          one.dataset.textStop = one.getAttribute("tabindex") ?? "";
           one.tabIndex = 0;
         } else {
-          const own = before.get(one);
-          before.delete(one);
+          delete one.dataset.textStop;
           if (own) one.setAttribute("tabindex", own);
           else one.removeAttribute("tabindex");
         }

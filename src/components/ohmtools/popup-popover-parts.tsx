@@ -1,13 +1,20 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-popover-parts.tsx (copied by `ohmtools-design add`, do not edit)
+import { createEventListener } from "@solid-primitives/event-listener";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, Loading, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Loading,
+  Show,
+} from "solid-js";
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { lastInput } from "~/lib/ohmtools/last-used";
+import { lastInput, topmost } from "~/lib/ohmtools/last-used";
 import { cn } from "~/lib/utils";
 import { PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
@@ -42,15 +49,29 @@ export function LatePopover(
   props: PopoverProps & LateTrigger & { hasTrigger: boolean },
 ) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
-  // UI SDK gives no focus to what is open from the start, as after a press before this code was there.
-  const [isThere, setThere] = createSignal(false);
-  onSettled(() => void setThere(true));
   const popup = createPopup({
     place: "anchored",
-    open: () => isThere() && props.isOpen(),
+    open: () => props.isOpen(),
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
+  // UI SDK decides at the opening whether a popover closes as Tab leads out of it: opened as a drawer it does not.
+  const openedNarrow = createMemo<boolean | undefined>(
+    (before) => popup.opening() && (before ?? popup.narrow()),
+  );
+  createEventListener(
+    () => (openedNarrow() && !popup.narrow() ? document : undefined),
+    "focusin",
+    (event) => {
+      const surface = popup.surface();
+      if (
+        lastInput() === "keyboard" &&
+        surface === topmost() &&
+        !surface?.contains(event.target as Node)
+      )
+        props.onOpenChange(false, event);
+    },
+  );
   const gap = () => (props.hasTrigger ? 4 : 8);
   const [missing, setMissing] = createSignal(0);
   /** UI SDK moves it only along its anchor: with room on neither side it would run over the window's edge. */
@@ -90,7 +111,7 @@ export function LatePopover(
     !props.hasTrigger && !popup.narrow() && lastInput() !== "keyboard";
   return (
     <Popover {...popup.root} modal={popup.narrow()}>
-      <Show when={props.hasTrigger}>
+      <Show when={props.hasTrigger} fallback={props.renderTrigger({})}>
         <PopoverTrigger ref={setTrigger} render={props.renderTrigger} />
       </Show>
       <PopupPlace popup={popup}>

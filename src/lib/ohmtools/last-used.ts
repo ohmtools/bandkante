@@ -13,6 +13,7 @@ const COVERS =
   "[data-popup]:not([data-closed]), [data-cover]:not([data-cover='column'])";
 /** What keeps the focus as the control goes that has it */
 const PLACES = "[data-popup], [data-cover], [data-cover-scroller]";
+const TOASTS = "[data-slot=toast-region]";
 const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
 
 let used: readonly HTMLElement[] = [];
@@ -110,12 +111,14 @@ function findLostFocus() {
   const top = topmost();
   // A control is left on purpose, too, that goes with it, as notes give way to what they say. But nothing leaves
   // what covers the rest.
-  if (
+  if (one.closest(TOASTS) && !isLeft)
+    // F6 leads back from there, but not to what has gone since, as a popover does.
+    used = used.filter((other) => !other.closest(TOASTS));
+  else if (
     isLeft || canHaveFocus(one) ? !top?.contains(place ?? one) : !place && !top
   )
     return;
-  const next = homeIn(place && canHaveFocus(place) ? place : top);
-  if (next) focusQuietly(next);
+  focusHome(place && canHaveFocus(place) ? place : top);
 }
 
 /** What lies on top of the app and can be used: a popup over all else, also an editor's in the page */
@@ -126,11 +129,18 @@ export const topmost = () => {
   return usable.findLast((one) => "popup" in one.dataset) ?? usable.at(-1);
 };
 
-/** Where the focus belongs in `place`: to `wanted`, else to what was used last, else to what scrolls in it */
-export const homeIn = (place: HTMLElement | undefined, wanted?: HTMLElement) =>
-  lastUsedIn(place, wanted) ??
-  place?.querySelector<HTMLElement>(SCROLLERS) ??
-  place;
+/** Gives the focus in `place` to `wanted`, else to what was used last, else to what scrolls in it */
+export function focusHome(
+  place: HTMLElement | undefined,
+  wanted?: HTMLElement,
+) {
+  const home =
+    lastUsedIn(place, wanted) ??
+    place?.querySelector<HTMLElement>(SCROLLERS) ??
+    place;
+  if (home) focusQuietly(home);
+  return home;
+}
 
 export const lastUsedIn = (
   place: HTMLElement | undefined,
