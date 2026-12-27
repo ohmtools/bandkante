@@ -14,6 +14,7 @@ import {
   withoutPanel,
   withPanel,
 } from "./panel-rules";
+import { createUnprinted } from "./printing";
 import { currentStep, QUERIES } from "./steps";
 
 export type Change = {
@@ -57,7 +58,10 @@ export function createPanels<Key extends string>(
   } = {},
 ): Panels<Key> {
   const wideForTwo = createMediaQuery(QUERIES.twoPanels);
-  const room = () => (options.atMost === 2 && wideForTwo() ? 2 : 1);
+  const kept = createUnprinted<Room>(() =>
+    options.atMost === 2 && wideForTwo() ? 2 : 1,
+  );
+  const room = () => kept().value;
   const [open, setOpen] = createSignal<readonly Key[]>((before) =>
     fitting(before ?? options.open ?? [], room()),
   );

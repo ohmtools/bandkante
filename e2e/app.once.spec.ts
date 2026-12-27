@@ -1,4 +1,4 @@
-import { expect, test, WITHOUT_MOTION } from "./app";
+import { expect, frames, test, WITHOUT_MOTION } from "./app";
 import {
   entriesOf,
   expectLanguage,
@@ -334,6 +334,27 @@ test("on paper the device is light, also where the screen is dark", async ({
     (await app.device.screenshot()).toString("base64"),
   );
   expect(light).toBeGreaterThan(128);
+});
+
+test("the measurement and the map beside each other are both open after printing, and on paper", async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1680, height: 900 });
+  await app.open("#sim=junction");
+  await app.openPanel("Landkarte der Effekte");
+  const panels = [app.panel("Messung"), app.panel("Landkarte der Effekte")];
+  for (const panel of panels) await expect(panel).toBeVisible();
+  await page.pdf({ format: "A4" });
+  await frames(page, 2);
+  for (const panel of panels) await expect(panel).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.emulateMedia({ media: "print" });
+  for (const text of ["Größte Feldstärke", "Landkarte der Effekte"])
+    await expect(
+      page.locator("[data-cover]").getByText(text).first(),
+    ).toBeVisible();
 });
 
 test("on paper the areas of the map fill the map, so that the point stands on its own one", async ({

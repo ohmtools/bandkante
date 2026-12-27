@@ -3,7 +3,7 @@ import { createSingletonRoot } from "@solid-primitives/rootless";
 import { createMemo, createSignal } from "solid-js";
 
 import { currentStep, QUERIES, type Step } from "~/lib/ohmtools/steps";
-import { createIsPrinted } from "~/state/printing";
+import { createIsPrinted } from "~/lib/ohmtools/printing";
 
 /** A low window is a step of its own here, however wide it is. */
 export type BenchStep = Step | "short";

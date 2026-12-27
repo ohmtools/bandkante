@@ -1,6 +1,7 @@
+// ohmtools/design: solid/src/lib/ohmtools/printing.ts (copied by `ohmtools-design add`, do not edit)
 import { makeEventListener } from "@solid-primitives/event-listener";
 import { createSingletonRoot } from "@solid-primitives/rootless";
-import { createSignal, flush } from "solid-js";
+import { type Accessor, createMemo, createSignal, flush } from "solid-js";
 
 /** Whether the page is printed, from before its sheets are counted until the window has its width again */
 export const createIsPrinted = createSingletonRoot(() => {
@@ -16,3 +17,11 @@ export const createIsPrinted = createSingletonRoot(() => {
   );
   return isPrinted;
 });
+
+/** What follows from the window's size, but stays as it is while the page is printed: a sheet is narrower. */
+export function createUnprinted<Value>(value: Accessor<Value>) {
+  const isPrinted = createIsPrinted();
+  return createMemo<{ value: Value }>((before) =>
+    before && isPrinted() ? before : { value: value() },
+  );
+}

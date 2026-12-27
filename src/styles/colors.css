@@ -136,3 +136,12 @@
   --sidebar-border: #1f1f1f;
   --sidebar-ring: #525252;
 }
+
+/* The focus is seen at once by those who ask for more contrast. */
+@media (prefers-contrast: more) {
+  :root,
+  .dark {
+    --ring: var(--foreground);
+    --sidebar-ring: var(--sidebar-foreground);
+  }
+}
