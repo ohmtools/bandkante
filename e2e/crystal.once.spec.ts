@@ -266,3 +266,16 @@ test("marks on the thermometer lead to the end of freeze-out and to intrinsic co
   });
   await app.effect(effectName("intrinsic"));
 });
+
+test("the light's note calls the insulator SiO₂ no semiconductor (p. 28)", async ({
+  app,
+  page,
+}) => {
+  await open(app, { material: "SiO2", light: 0.5 });
+  await app.setup(async () => {
+    await app.press(app.button("Licht, Photonenenergie"));
+    const popup = page.getByRole("dialog", { name: "Photonenenergie" });
+    await expect(popup).toBeVisible();
+    await expect(popup).not.toContainText("Halbleiter");
+  });
+});

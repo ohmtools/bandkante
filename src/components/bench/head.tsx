@@ -65,7 +65,12 @@ function Light() {
   const app = useApp();
   const material = createMemo(() => app.settings().material!);
   const T = createMemo(() => app.settings().T);
-  const isDirect = () => ["GaAs", "GaN", "AlN"].includes(material());
+  const hint = () => {
+    if (material() === "SiO2") return "photonHintInsulator";
+    return ["GaAs", "GaN", "AlN"].includes(material())
+      ? "photonHintDirect"
+      : "photonHintIndirect";
+  };
   const Wg = createMemo(
     () => materialAt(material(), T(), app.constants.all()).Wg,
   );
@@ -88,12 +93,10 @@ function Light() {
     >
       <Control parameter="hnu" />
       <PhotonSketch
-        isDirect={isDirect()}
+        isDirect={hint() !== "photonHintIndirect"}
         isStrongEnough={app.settings().hnu! >= Wg()}
       />
-      <p class="text-sm text-muted-foreground">
-        {text(isDirect() ? "photonHintDirect" : "photonHintIndirect")}
-      </p>
+      <p class="text-sm text-muted-foreground">{text(hint())}</p>
     </PopupPopover>
   );
 }
