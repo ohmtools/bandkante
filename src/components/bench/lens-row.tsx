@@ -1,11 +1,7 @@
 import { ChevronDown } from "@lucide/solid";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 
-import {
-  PopupChoice,
-  PopupMenu,
-  PopupOption,
-} from "~/components/ohmtools/popup-menu";
+import { ChoiceMenu } from "~/components/choice-menu";
 import { Shadows } from "~/components/shadows/shadows";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -82,8 +78,12 @@ export function LensRow() {
             </For>
           </TabsList>
         </Tabs>
-        <PopupMenu
+        <ChoiceMenu
           title={text("lens")}
+          options={lenses}
+          written={(lens) => text(LENS_NAMES[lens])}
+          value={app.lens()}
+          onValueChange={app.setLens}
           open={isOpen()}
           onOpenChange={setOpen}
           trigger={(trigger) => (
@@ -98,18 +98,7 @@ export function LensRow() {
               <ChevronDown class="text-muted-foreground" />
             </Button>
           )}
-        >
-          <PopupChoice
-            value={app.lens()}
-            onValueChange={(lens) => app.setLens(lens as Lens)}
-          >
-            <For each={lenses}>
-              {(lens) => (
-                <PopupOption value={lens}>{text(LENS_NAMES[lens])}</PopupOption>
-              )}
-            </For>
-          </PopupChoice>
-        </PopupMenu>
+        />
         <Whole class="flex-1 justify-end font-mono text-xs text-muted-foreground">
           {note() && text(note()!)}
         </Whole>

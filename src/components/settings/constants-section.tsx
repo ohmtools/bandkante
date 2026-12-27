@@ -9,12 +9,8 @@ import {
   Show,
 } from "solid-js";
 
+import { ChoiceMenu } from "~/components/choice-menu";
 import { Subscripted } from "~/components/formula";
-import {
-  PopupChoice,
-  PopupMenu,
-  PopupOption,
-} from "~/components/ohmtools/popup-menu";
 import { PopupQuestion } from "~/components/ohmtools/popup-question";
 import { Button } from "~/components/ui/button";
 import {
@@ -241,8 +237,12 @@ const MaterialMenu = (props: {
 }) => (
   <div class="flex items-center gap-2 pb-2">
     <span aria-hidden="true">{text("materialOf")}</span>
-    <PopupMenu
+    <ChoiceMenu
       title={text("materialChoose")}
+      options={MATERIALS}
+      written={writtenChoice}
+      value={props.material}
+      onValueChange={props.onChange}
       trigger={(trigger) => (
         <Button
           {...trigger}
@@ -254,19 +254,6 @@ const MaterialMenu = (props: {
           <ChevronDown class="text-muted-foreground" />
         </Button>
       )}
-    >
-      <PopupChoice
-        value={props.material}
-        onValueChange={(material) => props.onChange(material as Material)}
-      >
-        <For each={MATERIALS}>
-          {(material) => (
-            <PopupOption value={material}>
-              {writtenChoice(material)}
-            </PopupOption>
-          )}
-        </For>
-      </PopupChoice>
-    </PopupMenu>
+    />
   </div>
 );

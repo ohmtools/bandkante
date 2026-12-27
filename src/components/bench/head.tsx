@@ -2,11 +2,7 @@ import { ChevronDown, Lamp } from "@lucide/solid";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 
-import {
-  PopupChoice,
-  PopupMenu,
-  PopupOption,
-} from "~/components/ohmtools/popup-menu";
+import { ChoiceMenu } from "~/components/choice-menu";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { isMirrored } from "~/lib/mirror";
 import type { Values } from "~/lib/parameters";
@@ -109,29 +105,22 @@ function Light() {
 
 function Contact() {
   const app = useApp();
-  const name = () =>
-    (app.settings() as Values).metal ? text("metal") : text("pRegion");
+  const present = () =>
+    (app.settings() as Values).metal ? "metal" : "pRegion";
   return (
-    <PopupMenu
+    <ChoiceMenu
       title={text("contactChoose")}
-      align="start"
+      options={["pRegion", "metal"] as const}
+      written={text}
+      value={present()}
+      onValueChange={(chosen) => app.change({ metal: chosen === "metal" })}
       trigger={(trigger) => (
         <TitleButton {...trigger}>
-          {name()}
+          {text(present())}
           <ChevronDown class="text-muted-foreground" />
         </TitleButton>
       )}
-    >
-      <PopupChoice
-        value={(app.settings() as Values).metal ? "metal" : "pRegion"}
-        onValueChange={(value: string) =>
-          app.change({ metal: value === "metal" })
-        }
-      >
-        <PopupOption value="pRegion">{text("pRegion")}</PopupOption>
-        <PopupOption value="metal">{text("metal")}</PopupOption>
-      </PopupChoice>
-    </PopupMenu>
+    />
   );
 }
 

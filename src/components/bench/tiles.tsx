@@ -1,11 +1,7 @@
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import { type Component, For, omit } from "solid-js";
 
-import {
-  PopupChoice,
-  PopupMenu,
-  PopupOption,
-} from "~/components/ohmtools/popup-menu";
+import { ChoiceMenu } from "~/components/choice-menu";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { writtenChoice } from "~/lib/names";
 import { entryOf, type Values } from "~/lib/parameters";
@@ -56,11 +52,16 @@ const Tile = (
 
 function MaterialTile() {
   const app = useApp();
-  const simulation = useSimulation();
+  const materials = entryOf(useSimulation(), "material")
+    .choices as readonly Material[];
   const material = () => (app.settings() as Values).material as Material;
   return (
-    <PopupMenu
+    <ChoiceMenu
       title={text("materialChoose")}
+      options={materials}
+      written={writtenChoice}
+      value={material()}
+      onValueChange={(material) => app.change({ material })}
       trigger={(trigger) => (
         <Tile
           {...trigger}
@@ -69,18 +70,7 @@ function MaterialTile() {
           name={`${writtenChoice(material())} ${text("material")}, ${text("materialChoose")}`}
         />
       )}
-    >
-      <PopupChoice
-        value={material()}
-        onValueChange={(material) =>
-          app.change({ material: material as Material })
-        }
-      >
-        <For each={entryOf(simulation, "material").choices as string[]}>
-          {(one) => <PopupOption value={one}>{writtenChoice(one)}</PopupOption>}
-        </For>
-      </PopupChoice>
-    </PopupMenu>
+    />
   );
 }
 

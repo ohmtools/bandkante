@@ -50,11 +50,8 @@ export function ChartCard() {
       <div class="flex flex-wrap items-center justify-between pb-1">
         <Choice
           title={text("chartChoose")}
-          name={`${text("chartChoose")}: ${withoutSubscripts(name())}`}
-          options={chartsOf(app.simulation()).map((chart) => ({
-            value: chart,
-            text: text(nameOf(chart)),
-          }))}
+          options={chartsOf(app.simulation())}
+          written={(chart) => text(nameOf(chart))}
           value={app.chart()}
           onValueChange={app.setChart}
           variant="ghost"
