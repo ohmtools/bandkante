@@ -74,3 +74,8 @@ describe("the effect", () => {
     expect(effectIn(long)).toBe("saturation");
   });
 });
+
+it("names the page of λ where it says that I_D goes on rising in saturation (p. 279)", () => {
+  expect(EFFECTS.mosfet.saturationShort.text.en).toContain("λ");
+  expect(EFFECTS.mosfet.saturationShort.pages).toContain("279");
+});
