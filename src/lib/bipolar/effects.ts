@@ -21,22 +21,27 @@ export function caseOf(
 }
 
 /** Around its maximum B hardly changes, and nobody sees it fall. */
-const CLEARLY_LESS = 0.95;
+const CLEAR_LOSS = 0.05;
 
 export function hints(state: BipolarState) {
   const { settings, constants, case: shown, values, jInjected } = state;
   const { NE, NB, NC, T, type } = settings;
-  const { wB, Ln, jnE, jnC, jpE, jRLZ } = values;
+  const { wB, Ln, nEdge, jnE, jnC, jpE, jRLZ } = values;
   const isActive = shown === "active";
   const isForward = isActive || shown === "saturation";
   const jBase = jpE + jRLZ + jnE - jnC;
   const isLow = jRLZ > constants.thBLow * jBase;
+  // n' grows more slowly than e^(U/U_T) by this share, p' in the emitter does not: so γ sinks (p. 218).
+  const slowed = nEdge / (NB + 2 * nEdge);
 
   return holding({
     lowCurrent: isActive && isLow,
     // B falls as the current grows where the next base current brings less than all before it (p. 218).
     highCurrent:
-      isActive && !isLow && state.beta0 < CLEARLY_LESS * (values.B ?? 0),
+      isActive &&
+      !isLow &&
+      state.beta0 < (1 - CLEAR_LOSS) * (values.B ?? 0) &&
+      slowed > CLEAR_LOSS,
     earlyStrong: isActive && NB <= NC,
     shortBase: isForward && wB < constants.thShortBase * Ln,
     longBase: isForward && wB > constants.thLongBase * Ln,

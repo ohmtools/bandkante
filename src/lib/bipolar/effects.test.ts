@@ -95,3 +95,16 @@ it("says that B falls at high currents wherever it clearly does, also in a highl
     );
   }
 });
+
+it("blames no strong injection where the base only gets wider with its junction's zone (p. 201, 218)", () => {
+  for (const given of [
+    { WB: 1.2e-5 },
+    { type: "pnp", WB: 1e-5, UBE: 0.7 },
+  ] satisfies Given[]) {
+    const { settings, values, beta0, case: shown } = solved(given);
+    expect(shown).toBe("active");
+    expect(beta0).toBeLessThan(0.95 * values.B!);
+    expect(values.nEdge / settings.NB).toBeLessThan(0.02);
+    expect(hintsIn(given)).not.toContain("highCurrent");
+  }
+});
