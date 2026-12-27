@@ -4,8 +4,7 @@ import { constantsWith } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { solved } from "~/lib/devices";
 import { toast } from "~/lib/ohmtools/toasts";
-import type { Settings } from "~/lib/parameters";
-import type { SettingsOf, Simulation } from "~/lib/settings";
+import type { Simulation } from "~/lib/settings";
 import {
   type Colour,
   freeColour,
@@ -33,7 +32,7 @@ function stateOf(simulation: Simulation, shadow: Shadow): State {
   if (known) return known;
   const state = solved(
     simulation,
-    shadow.params as SettingsOf[Simulation],
+    shadow.params,
     constantsWith(shadow.constants),
   );
   states.set(shadow, state);
@@ -90,7 +89,7 @@ export function createShadows(options: {
     /** Its settings and its constants, as by hand */
     apply: (shadow: Shadow) => {
       constants.replace(shadow.constants);
-      settings.open(simulation(), shadow.params as Settings);
+      settings.open(simulation(), shadow.params);
     },
   };
 }
