@@ -124,6 +124,12 @@ describe("the register", () => {
     }
   });
 
+  it("the band gap of GaN names the page that has its 3.44 eV (p. 57)", () => {
+    const { value, source } = CONSTANTS.Wg_GaN;
+    expect(value).toBe(3.44);
+    expect(source).toBe("p. 57");
+  });
+
   it("each default lies in its limits and its trust range", () => {
     for (const [key, { value, min, max, trust }] of ENTRIES) {
       expect(min, key).toBeLessThanOrEqual(trust[0]);
