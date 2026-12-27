@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { scaleOf } from "~/components/chart/scale";
 import type { Curve } from "~/lib/chart";
 
 import { expectClose, reference } from "../../../test/reference";
@@ -150,20 +149,14 @@ it("the transfer characteristic does not call the subthreshold swing S, which p.
 });
 
 it("no curve of the gate capacitances leaves its axis, however much the overlaps count", () => {
-  const { y, curves, point } = chart("gateCaps", {
+  const { y, curves } = chart("gateCaps", {
     L: 2e-5,
     dox: 2e-6,
     NA: 1e16,
     UGS: 0.7,
     UDS: -0.6,
   });
-  const { shareOf } = scaleOf(
-    y,
-    curves.flatMap(({ y }) => Array.from(y)),
-    point!.y,
-    { isUpright: true },
-  );
   for (const curve of curves)
     for (const [UDS, height] of finite(curve))
-      expect(shareOf(height), `${curve.name} at ${UDS} V`).toBeLessThan(1.001);
+      expect(height, `${curve.name} at ${UDS} V`).toBeLessThan(y.to!);
 });
