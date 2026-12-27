@@ -2457,7 +2457,7 @@
         "point": null
       },
       "tolerance": 1.5,
-      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "The text of a guide gives way to the lines of the guides, too; f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "bipolar, output, logarithmic, type pnp, UCE 1",
@@ -3299,7 +3299,7 @@
     },
     {
       "name": "bipolar, betaIc, UBE 0.3, WB 0.001",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -3309,7 +3309,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 0,175",
+        "description": "B über IC. B = 0,174",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 60.7],

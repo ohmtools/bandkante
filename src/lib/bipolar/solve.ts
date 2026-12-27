@@ -18,16 +18,9 @@ export function solve(
   const point = operate(transistor, settings.UBE, settings.UCE);
   const { UBE, UCE, jE, jB, jC, jnE, jnC, zoneBE, zoneBC } = point;
 
-  // Else they are ratios of tiny currents, or the collector injects as much back.
-  const isInjecting = UBE > 0 && jnE > 0 && jnC > 0;
-  // An empty base adds carriers of its own to those of the emitter.
-  const isGenerating = jnC > jnE * (1 + 1e-9);
-  // The notes leave the reverse current of the collector out of B.
-  const jBC = Math.max(0, -(point.jpC + point.jgen));
-  const fromEmitter = jC - jBC;
-  const intoBase = jB + jBC;
-  const hasGain =
-    isInjecting && !isGenerating && fromEmitter > 0 && intoBase > 0;
+  // j_C = j_BC^r + A_V·j_E: only what the emitter's junction sends counts (p. 193 to 201).
+  const { jInjected, jArriving, jIntoBase } = point;
+  const hasGain = UBE > 0 && jC > 0 && jArriving > 0 && jIntoBase > 0;
   const signal = smallSignalAt(transistor, point);
   const hasSmallGain = hasGain && signal.beta0 > 0 && signal.fbeta > 0;
   const Uea = earlyVoltage(transistor, point);
@@ -59,10 +52,12 @@ export function solve(
       Ln: base.L,
       nEdge: point.excessE,
       UBR: transistor.UBR,
-      jBC,
-      ...(hasGain && { B: fromEmitter / intoBase }),
-      ...(isInjecting && { gamma: jnE / jE }),
-      ...(isInjecting && !isGenerating && { alphaT: Math.min(1, jnC / jnE) }),
+      jBC: Math.max(0, point.jBC),
+      ...(hasGain && {
+        B: jArriving / jIntoBase,
+        gamma: jInjected / (jArriving + jIntoBase),
+        alphaT: Math.min(1, jArriving / jInjected),
+      }),
       gm: signal.gm,
       CD: signal.CD,
       ...(hasSmallGain && { fbeta: signal.fbeta }),
@@ -75,7 +70,7 @@ export function solve(
     UjBC: point.UjBC,
     UDBE: transistor.UDBE,
     UDBC: transistor.UDBC,
-    jInjected: point.jInjected,
+    jInjected,
     jAvalanche: point.jAvalanche,
     shares: sharesOf(point),
     ...layersOf(transistor, point, settings.type === "pnp"),

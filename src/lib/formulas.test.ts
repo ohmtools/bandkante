@@ -179,8 +179,11 @@ describe("which formula a value has, and that it gives the value", () => {
     const chosen = inSettings.flatMap(({ expected }) =>
       Object.values(expected.formulas),
     );
-    // No case of the reference needs it: it has a test of its own.
-    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual(["UDsMin"]);
+    // No case of the reference needs them: they have tests of their own.
+    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual([
+      "UDsMin",
+      "Breverse",
+    ]);
   });
 
   it("the emitter's parts are not its current where the bulk carries most of it", () => {
@@ -283,7 +286,7 @@ describe("the register of formulas", () => {
     for (const key of new Set(ofMirrored)) {
       const { tex, mirrored } = FORMULAS[key];
       // The current of the emitter is made of both.
-      if (key !== "jEparts")
+      if (key !== "jEparts" && key !== "gammaAlone")
         expect(mirrored?.tex ?? tex, key).not.toMatch(/_(?:n|\{n)/);
     }
   });
@@ -293,6 +296,7 @@ describe("the register of formulas", () => {
       (key) => typeof FORMULAS[key].cancels === "string",
     );
     expect(inWords.filter((key) => !key.startsWith("Uth")).sort()).toEqual([
+      "Bfactors",
       "Breverse",
       "UD",
       "UDs",
@@ -301,9 +305,28 @@ describe("the register of formulas", () => {
       "pFermi",
     ]);
     const of = (name: string) => (name.startsWith("W") ? 170 : 1.7);
-    for (const key of inWords)
-      expect(digitsOf(key, { of, result: 1e-3 }), key).toBeGreaterThan(4);
+    for (const key of inWords) {
+      const result = key === "Bfactors" ? 1e3 : 1e-3;
+      expect(digitsOf(key, { of, result }), key).toBeGreaterThan(4);
+    }
   });
+});
+
+it("what the junction of the collector adds is no part of B, γ and α_T, nor of their formulas", () => {
+  for (const type of ["npn", "pnp"])
+    for (const from of [
+      { UBE: 0.02 },
+      { UBE: 0.3 },
+      { UBE: 0.3, T: 450 },
+      { UBE: 0.7, UCE: 0.1 },
+      { NB: 5e17, NC: 5e17, UCE: 6.1 },
+    ])
+      for (const quantity of ["B", "gamma", "alphaT"] as const) {
+        const state = stateOf("bipolar", { type, ...from });
+        const { filled } = explanationOf(state, quantity)!;
+        const shown = shownValue(state, quantity);
+        expectClose(evaluate(filled), shown, 0.02);
+      }
 });
 
 describe("the transconductance around the threshold", () => {
@@ -355,7 +378,7 @@ it.each([
 ])("at small currents B leaves the reverse current out: %o", (from) => {
   const state = stateOf("bipolar", from);
   const { key, filled } = explanationOf(state, "B")!;
-  expect(key).toBe("Breverse");
+  expect(["Breverse", "Bfactors"]).toContain(key);
   expectClose(evaluate(filled), shownValue(state, "B"), 0.02);
   expect(formulaOf(state, "jC")).toBe("jCdiff");
 });

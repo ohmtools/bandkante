@@ -786,7 +786,8 @@
       "text": "p′_n",
       "units": ["cm⁻³"],
       "de": "Überschuss der Löcher am Rand des n-Gebiets",
-      "en": "Excess holes at the edge of the n region"
+      "en": "Excess holes at the edge of the n region",
+      "mirrored": "nEdge"
     },
     "nEdge": {
       "kind": "computed",
@@ -794,7 +795,8 @@
       "text": "n′_p",
       "units": ["cm⁻³"],
       "de": "Überschuss der Elektronen am Rand des p-Gebiets",
-      "en": "Excess electrons at the edge of the p region"
+      "en": "Excess electrons at the edge of the p region",
+      "mirrored": "pEdge"
     },
     "pp0": {
       "kind": "computed",

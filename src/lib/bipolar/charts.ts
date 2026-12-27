@@ -181,16 +181,6 @@ function transfer(state: BipolarState, options: Options): Chart {
   };
 }
 
-/** What stands in place of a gain: in the avalanche I_B turns its sign. */
-const withoutGain = (
-  { values, jAvalanche }: BipolarState,
-  { language }: Options,
-) =>
-  say(
-    language,
-    values.jB! < 0 && jAvalanche > -values.jB! ? "noGainAvalanche" : "noGain",
-  );
-
 function betaIc(state: BipolarState, options: Options): Chart {
   const { B, jC } = state.values;
   const { UBE } = state.settings;
@@ -198,7 +188,7 @@ function betaIc(state: BipolarState, options: Options): Chart {
   const points = withOwn(UBE, evenly(from, 0.95, 81))
     .map((UBE) => at(state, { UBE })?.values)
     .filter((values) => values?.B !== undefined);
-  const note = B === undefined ? withoutGain(state, options) : undefined;
+  const note = B === undefined ? say(options.language, "noGain") : undefined;
   return {
     x: {
       title: `${say(options.language, "axis.collectorCurrent")} ${minus(state)}j_C in A/cm²`,
@@ -237,7 +227,7 @@ function betaF(state: BipolarState, options: Options): Chart {
     point: null,
   };
   if (fbeta === undefined) {
-    const note = withoutGain(state, options);
+    const note = say(options.language, "noGain");
     return {
       ...axes,
       y: { ...axes.y, from: 1, to: 1e3 },

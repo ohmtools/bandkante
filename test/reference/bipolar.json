@@ -198,7 +198,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = 0.1 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "npn", "UBE": 0.65, "UCE": 0.1 },
       "expected": {
         "case": "saturation",
@@ -241,7 +241,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": 21.930288, "gamma": 0.9982674, "alphaT": 0.9997161 },
+        "rows": { "B": 529.9227, "gamma": 0.9982674, "alphaT": 0.9997161 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.948354,
@@ -254,11 +254,11 @@
         "zonesU": [0.2396732, 0.2726768, 0.4791466, 0.5084466]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "npn", "UBE": 0.65, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -301,7 +301,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": null, "gamma": 0.992375, "alphaT": 0.9978048 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.65,
         "currents": {
           "one": 0.24725387,
@@ -318,7 +318,7 @@
     },
     {
       "name": "npn, U_BE = 0.65 V, U_CE = 0.02 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "npn", "UBE": 0.65, "UCE": 0.02 },
       "expected": {
         "case": "saturation",
@@ -361,7 +361,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": null, "gamma": 0.9968881, "alphaT": 0.999271 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.65,
         "currents": {
           "one": 0.89633754,
@@ -917,7 +917,7 @@
     },
     {
       "name": "npn, U_BE = 0.4 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "npn", "UBE": 0.4, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -960,7 +960,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2193.206,
-        "rows": { "B": 14.114917, "gamma": 0.9342606, "alphaT": 0.999745 },
+        "rows": { "B": 14.32122, "gamma": 0.9342606, "alphaT": 0.999745 },
         "markUCE": 0.4,
         "currents": {
           "one": 0.8875476,
@@ -973,7 +973,7 @@
         "zonesU": [0.239551, 0.2849049, 0.4783761, 0.5341299]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "npn, U_BE = 0.8 V, U_CE = 5 V",
@@ -1037,7 +1037,7 @@
     },
     {
       "name": "npn, U_BE = 0.86 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "npn", "UBE": 0.86, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -1080,7 +1080,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2452.672,
-        "rows": { "B": null, "gamma": 0.94843722, "alphaT": 0.9921074 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.86,
         "currents": {
           "one": 0.90101536,
@@ -1097,7 +1097,7 @@
     },
     {
       "name": "npn, U_BE = 0.86 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "npn", "UBE": 0.86, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -1140,7 +1140,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2452.672,
-        "rows": { "B": 239.91431, "gamma": 0.9959468, "alphaT": 0.9997098 },
+        "rows": { "B": 243.1574, "gamma": 0.9959468, "alphaT": 0.9997098 },
         "markUCE": 0.86,
         "currents": {
           "one": 0.9461494,
@@ -1153,7 +1153,7 @@
         "zonesU": [0.2398354, 0.2564587, 0.4791718, 0.5076058]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "npn, U_BE = 0.9 V, U_CE = 1 V",
@@ -1396,7 +1396,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = 0.1 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": 0.1 },
       "expected": {
         "case": "saturation",
@@ -1439,7 +1439,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": 3.1612191, "gamma": 0.9957583, "alphaT": 0.9994165 },
+        "rows": { "B": 201.0687, "gamma": 0.9957583, "alphaT": 0.9994165 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.9459703,
@@ -1452,11 +1452,11 @@
         "zonesU": [0.2396732, 0.2726768, 0.4791466, 0.5084466]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -1499,7 +1499,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": null, "gamma": 0.993585, "alphaT": 0.9988257 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.65,
         "currents": {
           "one": 0.22974762,
@@ -1516,7 +1516,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = 0.02 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": 0.02 },
       "expected": {
         "case": "saturation",
@@ -1559,7 +1559,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": null, "gamma": 0.9945123, "alphaT": 0.9990782 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.65,
         "currents": {
           "one": 0.35695194,
@@ -1576,7 +1576,7 @@
     },
     {
       "name": "pnp, U_BE = 0.65 V, U_CE = -0.05 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.65, "UCE": -0.05 },
       "expected": {
         "case": "saturation",
@@ -1619,7 +1619,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": null, "gamma": 0.9837686, "alphaT": 0.9961223 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.65,
         "currents": {
           "one": 0.054039854,
@@ -2115,7 +2115,7 @@
     },
     {
       "name": "pnp, U_BE = 0.4 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.4, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -2158,7 +2158,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2193.206,
-        "rows": { "B": 6.6653652, "gamma": 0.87180425, "alphaT": 0.9994759 },
+        "rows": { "B": 6.772628, "gamma": 0.8718052, "alphaT": 0.9994759 },
         "markUCE": 0.4,
         "currents": {
           "one": 0.82821403,
@@ -2171,7 +2171,7 @@
         "zonesU": [0.239551, 0.2849049, 0.4783761, 0.5341299]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "pnp, U_BE = 0.8 V, U_CE = 5 V",
@@ -2241,7 +2241,7 @@
     },
     {
       "name": "pnp, U_BE = 0.86 V, U_CE = 0 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.86, "UCE": 0 },
       "expected": {
         "case": "saturation",
@@ -2284,7 +2284,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2452.672,
-        "rows": { "B": null, "gamma": 0.96516478, "alphaT": 0.996683 },
+        "rows": { "B": null, "gamma": null, "alphaT": null },
         "markUCE": 0.86,
         "currents": {
           "one": 0.91690654,
@@ -2301,7 +2301,7 @@
     },
     {
       "name": "pnp, U_BE = 0.86 V, U_CE = 0.3 V",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "type": "pnp", "UBE": 0.86, "UCE": 0.3 },
       "expected": {
         "case": "saturation",
@@ -2344,7 +2344,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2452.672,
-        "rows": { "B": 82.354301, "gamma": 0.9896044, "alphaT": 0.9994035 },
+        "rows": { "B": 84.56258, "gamma": 0.9896044, "alphaT": 0.9994035 },
         "markUCE": 0.86,
         "currents": {
           "one": 0.9401242,
@@ -2357,7 +2357,7 @@
         "zonesU": [0.2398354, 0.2564587, 0.4791718, 0.5076058]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "pnp, U_BE = 0.9 V, U_CE = 1 V",
@@ -2778,7 +2778,7 @@
     },
     {
       "name": "NB = 1e15",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 1e15 },
       "expected": {
         "case": "punch",
@@ -2821,7 +2821,7 @@
         "M": 1,
         "UBR": 430.1236,
         "Upt": -0.3093518,
-        "rows": { "B": 115021.78, "gamma": 0.22408456, "alphaT": 0.99999 },
+        "rows": { "B": 25767.62, "gamma": 0.9999704, "alphaT": 0.99999 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.21287776,
@@ -2834,7 +2834,7 @@
         "zonesU": [0.2399975, 0.3143232, 0.3143232, 0.5193409]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "NB = 1e18",
@@ -2897,7 +2897,7 @@
     },
     {
       "name": "WB = 5e-6",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "WB": 0.000005 },
       "expected": {
         "case": "punch",
@@ -2940,7 +2940,7 @@
         "M": 1.000001,
         "UBR": 155.4806,
         "Upt": -0.721698,
-        "rows": { "B": 386400.21, "gamma": 0.057653179, "alphaT": 0.9999998 },
+        "rows": { "B": 21977.28, "gamma": 0.9999524, "alphaT": 0.9999998 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.054769896,
@@ -2953,7 +2953,7 @@
         "zonesU": [0.2396732, 0.2507327, 0.2507327, 0.5146053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "WB = 2e-3",
@@ -3076,7 +3076,7 @@
     },
     {
       "name": "NC = 1e18",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NC": 1e18 },
       "expected": {
         "case": "active",
@@ -3119,7 +3119,7 @@
         "M": 1.018984,
         "UBR": 11.77426,
         "Upt": 72.93558,
-        "rows": { "B": null, "gamma": 0.9987433, "alphaT": 0.9998508 },
+        "rows": { "B": 743.2962, "gamma": 0.9987433, "alphaT": 0.9998508 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.9324403,
@@ -3132,7 +3132,7 @@
         "zonesU": [0.2396732, 0.2686151, 0.3513644, 0.4946894]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "WC = 1e-5",
@@ -3850,7 +3850,7 @@
         "M": 1.000001,
         "UBR": 155.4806,
         "Upt": 2066.411,
-        "rows": { "B": null, "gamma": 0.2151868, "alphaT": null },
+        "rows": { "B": 0.01040496, "gamma": 0.01030008, "alphaT": 0.9997769 },
         "markUCE": 0.001,
         "currents": {
           "one": 0.00041921577,
@@ -3863,11 +3863,11 @@
         "zonesU": [0.2394058, 0.2994183, 0.475074, 0.6441997]
       },
       "tolerance": 0.001,
-      "corrected": "α_T is the share of the injected carriers that cross the base, so at most 1; here the emptied base generates carriers of its own, and there is no such share; the old version showed 1.0002; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "α_T is the share of the injected carriers that cross the base, so at most 1; here the emptied base generates carriers of its own, and there is no such share; the old version showed 1.0002; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "just before punch-through",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 1e16, "WB": 0.00005, "UCE": 3.54915012043406 },
       "expected": {
         "case": "active",
@@ -3910,7 +3910,7 @@
         "M": 1,
         "UBR": 185.1424,
         "Upt": 2.90915,
-        "rows": { "B": 63994.757, "gamma": 0.9999348, "alphaT": 0.9999988 },
+        "rows": { "B": 63749.46, "gamma": 0.9999348, "alphaT": 0.9999988 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.9499381,
@@ -3923,11 +3923,11 @@
         "zonesU": [0.2399707, 0.2692765, 0.4214404, 0.5548819]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "just after punch-through",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 1e16, "WB": 0.00005, "UCE": 3.5691501204340597 },
       "expected": {
         "case": "punch",
@@ -3970,7 +3970,7 @@
         "M": 1,
         "UBR": 185.1424,
         "Upt": 2.90915,
-        "rows": { "B": 64469.506, "gamma": 0.9926563, "alphaT": 0.9999988 },
+        "rows": { "B": 63749.46, "gamma": 0.9999849, "alphaT": 0.9999988 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.9430235,
@@ -3983,11 +3983,11 @@
         "zonesU": [0.2399707, 0.2736579, 0.2736579, 0.5551697]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "beyond the voltage of punch-through",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 1e16, "WB": 0.00005, "UCE": 4.55915012043406 },
       "expected": {
         "case": "punch",
@@ -4030,7 +4030,7 @@
         "M": 1,
         "UBR": 185.1424,
         "Upt": 2.90915,
-        "rows": { "B": 112534.27, "gamma": 0.57375451, "alphaT": 0.9999988 },
+        "rows": { "B": 63749.46, "gamma": 0.9999849, "alphaT": 0.9999988 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.54505208,
@@ -4043,11 +4043,11 @@
         "zonesU": [0.2399707, 0.27221, 0.27221, 0.5685301]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "just before the avalanche",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.143587233127841 },
       "expected": {
         "case": "active",
@@ -4090,7 +4090,7 @@
         "M": 69.29598,
         "UBR": 5.513587,
         "Upt": 716.701,
-        "rows": { "B": null, "gamma": 0.98704, "alphaT": 0.9993051 },
+        "rows": { "B": 75.54949, "gamma": 0.98704, "alphaT": 0.9993051 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.01371884,
@@ -4103,11 +4103,11 @@
         "zonesU": [0.2383162, 0.2736756, 0.3906332, 0.5693668]
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "just after the avalanche",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.18358723312784 },
       "expected": {
         "case": "avalanche",
@@ -4150,7 +4150,7 @@
         "M": 1000,
         "UBR": 5.513587,
         "Upt": 716.701,
-        "rows": { "B": null, "gamma": 0.9870442, "alphaT": 0.9993056 },
+        "rows": { "B": 75.57539, "gamma": 0.9870442, "alphaT": 0.9993056 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.0004752214,
@@ -4163,11 +4163,11 @@
         "zonesU": [0.2383162, 0.2736756, 0.3903539, 0.5696461]
       },
       "tolerance": 0.005,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "avalanche, j_B reversed",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.3 },
       "expected": {
         "case": "avalanche",
@@ -4210,7 +4210,7 @@
         "M": 1000,
         "UBR": 5.513587,
         "Upt": 716.701,
-        "rows": { "B": null, "gamma": 0.9870562, "alphaT": 0.9993069 },
+        "rows": { "B": 75.65043, "gamma": 0.9870562, "alphaT": 0.9993069 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.000144892,
@@ -4223,11 +4223,11 @@
         "zonesU": [0.2383162, 0.2736756, 0.3895459, 0.5704541]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "avalanche, pnp",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 5e17, "NC": 5e17, "UCE": 6.3, "type": "pnp" },
       "expected": {
         "case": "avalanche",
@@ -4270,7 +4270,7 @@
         "M": 1000,
         "UBR": 5.513587,
         "Upt": 716.701,
-        "rows": { "B": null, "gamma": 0.97246422, "alphaT": 0.998814 },
+        "rows": { "B": 33.85369, "gamma": 0.9724642, "alphaT": 0.998814 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.0001338053,
@@ -4283,7 +4283,7 @@
         "zonesU": [0.2383162, 0.2736756, 0.3895459, 0.5704541]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "Zener breakdown at the collector is a limit",
@@ -4329,7 +4329,7 @@
         "M": 1.029605,
         "UBR": 3.278399,
         "Upt": 1458.759,
-        "rows": { "B": 123.67065, "gamma": 0.96496679, "alphaT": 0.9984244 },
+        "rows": { "B": 26.36441, "gamma": 0.9649668, "alphaT": 0.9984244 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.91671845,
@@ -4342,7 +4342,7 @@
         "zonesU": [0.2366976, 0.2730244, 0.4265984, 0.5334016]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "emitter below base is a limit",
@@ -5899,7 +5899,7 @@
     },
     {
       "name": "punched through, zones of very different widths",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "NE": 1.2e18,
         "WE": 0.00021,
@@ -5951,7 +5951,7 @@
         "M": 1.000001,
         "UBR": 351.1997,
         "Upt": -0.6787681,
-        "rows": { "B": 138904.86, "gamma": 0.3195954, "alphaT": 0.9999989 },
+        "rows": { "B": 43412.93, "gamma": 0.999978, "alphaT": 0.9999989 },
         "markUCE": 0.62,
         "currents": {
           "one": 0.30361493,
@@ -5964,11 +5964,11 @@
         "zonesU": [0.2399808, 0.3815114, 0.3815114, 0.3865114]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "a neutral base stays visible",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NC": 1e18, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -6011,7 +6011,7 @@
         "M": 1.660191,
         "UBR": 11.77426,
         "Upt": 72.93558,
-        "rows": { "B": null, "gamma": 0.9989248, "alphaT": 0.9998908 },
+        "rows": { "B": 883.0046, "gamma": 0.9989248, "alphaT": 0.9998908 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.572286,
@@ -6024,11 +6024,11 @@
         "zonesU": [0.2396732, 0.2632139, 0.3339953, 0.5005522]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "U_BE beyond U_D",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NB": 3e15, "NC": 3e15, "UBE": 0.9 },
       "expected": {
         "case": "punch",
@@ -6071,7 +6071,7 @@
         "M": 1,
         "UBR": 255.753,
         "Upt": 3.741355,
-        "rows": { "B": 1483.438, "gamma": 0.9947425, "alphaT": 0.9999965 },
+        "rows": { "B": 1476.499, "gamma": 0.9993129, "alphaT": 0.9999965 },
         "markUCE": 0.9,
         "currents": {
           "one": 0.9450054,
@@ -6084,7 +6084,7 @@
         "zonesU": [0.2399964, 0.2449964, 0.2449964, 0.5573815]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "U_BE beyond U_D, hot pnp",
@@ -6163,7 +6163,7 @@
     },
     {
       "name": "hot, thin, lightly doped pnp in saturation",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "type": "pnp",
         "NE": 1.7e17,
@@ -6215,7 +6215,7 @@
         "M": 1,
         "UBR": 1805.863,
         "Upt": -0.02276541,
-        "rows": { "B": 0.5093174, "gamma": 0.96969675, "alphaT": 0.999991 },
+        "rows": { "B": 41.715, "gamma": 0.9765945, "alphaT": 0.999991 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.92121191,
@@ -6228,7 +6228,7 @@
         "zonesU": [0.2398056, 0.2518056, 0.3773737, 0.3893737]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "Ntau = 1e16",
@@ -6293,7 +6293,7 @@
     },
     {
       "name": "UBR0 = 30, NC = 1e17, UCE = 5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NC": 1e17, "UCE": 5 },
       "constants": { "c.UBR0": 30 },
       "expected": {
@@ -6337,7 +6337,7 @@
         "M": 1.052182,
         "UBR": 9.217895,
         "Upt": 133.383,
-        "rows": { "B": null, "gamma": 0.9986239, "alphaT": 0.999821 },
+        "rows": { "B": 671.6827, "gamma": 0.9986239, "alphaT": 0.999821 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.9030472,
@@ -6350,11 +6350,11 @@
         "zonesU": [0.2396732, 0.2726768, 0.3996699, 0.5603301]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "expAval = 2, NC = 1e17, UCE = 5",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "NC": 1e17, "UCE": 5 },
       "constants": { "c.expAval": 2 },
       "expected": {
@@ -6398,7 +6398,7 @@
         "M": 1.058957,
         "UBR": 18.43579,
         "Upt": 133.383,
-        "rows": { "B": null, "gamma": 0.9986239, "alphaT": 0.999821 },
+        "rows": { "B": 671.6827, "gamma": 0.9986239, "alphaT": 0.999821 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.89727,
@@ -6411,7 +6411,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.3996699, 0.5603301]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "Wg_Si = 1.3, UBE = 0.8",
@@ -6847,7 +6847,7 @@
     },
     {
       "name": "thEqBip = 0.7, UCE = 0.1",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "UCE": 0.1 },
       "constants": { "c.thEqBip": 0.7 },
       "expected": {
@@ -6891,7 +6891,7 @@
         "M": 1,
         "UBR": 155.4806,
         "Upt": 2302.965,
-        "rows": { "B": 21.930288, "gamma": 0.9982674, "alphaT": 0.9997161 },
+        "rows": { "B": 529.9227, "gamma": 0.9982674, "alphaT": 0.9997161 },
         "markUCE": 0.65,
         "currents": {
           "one": 0.948354,
@@ -6904,7 +6904,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.4791466, 0.5084466]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "jMax = 5",

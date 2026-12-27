@@ -16,17 +16,18 @@ export interface SmallSignal {
 
 const STEP = 1e-4;
 
-/** Both voltages move together, so U_BC stays: without the Early effect. */
+/** Both voltages move together, so U_BC stays: without the Early effect. The gain is that of the emitter's junction. */
 export function smallSignalAt(
   transistor: Transistor,
   point: OperatingPoint,
 ): SmallSignal {
-  const { UBE, UCE, wDiffusion, zoneBE, jB, jC } = point;
+  const { UBE, UCE, wDiffusion, zoneBE, jC } = point;
   const next = operate(transistor, UBE + STEP, UCE + STEP);
   const gm = (next.jC - jC) / STEP;
-  const rBE = STEP / (next.jB - jB);
-  const beta0 = gm * rBE;
-  const CD = (gm * wDiffusion ** 2) / (2 * transistor.base.D);
+  const arriving = (next.jArriving - point.jArriving) / STEP;
+  const rBE = STEP / (next.jIntoBase - point.jIntoBase);
+  const beta0 = arriving * rBE;
+  const CD = (arriving * wDiffusion ** 2) / (2 * transistor.base.D);
   const CsBE = transistor.material.eps / zoneBE.w;
   const fbeta = 1 / (2 * Math.PI * rBE * (CD + CsBE));
   const fT = beta0 > 1 ? fbeta * Math.sqrt(beta0 ** 2 - 1) : undefined;

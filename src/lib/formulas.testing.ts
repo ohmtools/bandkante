@@ -108,6 +108,10 @@ function valueOf(
         return argument() / argument();
       case "\\sqrt":
         return Math.sqrt(argument());
+      case "\\tanh":
+        return Math.tanh(atom());
+      case "\\cosh":
+        return Math.cosh(atom());
       case "\\ln":
         return Math.log(power());
       case "\\max":

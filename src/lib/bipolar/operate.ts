@@ -44,6 +44,12 @@ export interface OperatingPoint {
   /** Recombined in the base */
   jLost: number;
   jInjected: number;
+  /** What of it arrives at the collector */
+  jArriving: number;
+  /** What the emitter's junction alone sends into the base contact */
+  jIntoBase: number;
+  /** What flows at the collector's junction for U_BE = 0 */
+  jBC: number;
   jAvalanche: number;
   jE: number;
   jB: number;
@@ -153,6 +159,9 @@ export function operate(
     (excessE + excessC) *
     Math.tanh(wDiffusion / (2 * base.L));
 
+  const jInjected = perSlope * slopeAtStart(excessE, 0, wDiffusion, base.L);
+  const jArriving = perSlope * slopeAtEnd(excessE, 0, wDiffusion, base.L);
+
   const M = multiplication(Math.max(0, UCB), UBR, constants, 1000);
   const toBase = Math.max(0, base.W - zoneBE.wb);
   const Upt =
@@ -182,7 +191,10 @@ export function operate(
     jpE,
     jRLZ,
     jLost,
-    jInjected: perSlope * slopeAtStart(excessE, 0, wDiffusion, base.L),
+    jInjected,
+    jArriving,
+    jIntoBase: jInjected - jArriving + jpE + jRLZ + jForward,
+    jBC: jnC - jArriving - jpC - jgen,
     jAvalanche,
     jE: jnE + jpE + jRLZ + jPunch + jForward,
     jB: jpE + jRLZ + jLost + jpC + jgen - jAvalanche + jForward,

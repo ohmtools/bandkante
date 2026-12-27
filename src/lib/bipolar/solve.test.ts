@@ -4,7 +4,7 @@ import { placesOf } from "~/lib/places";
 
 import { expectClose } from "../../../test/reference";
 import { bipolar } from ".";
-import { casesOf } from "./testing";
+import { casesOf, type Given, solved } from "./testing";
 
 interface Expected {
   case: string;
@@ -61,3 +61,20 @@ describe("case, hints, limits and what the measurement shows", () => {
     },
   );
 });
+
+it.each<Given>([
+  {},
+  { NB: 5e17, NC: 5e17, UCE: 3 },
+  { NB: 5e17, NC: 5e17, UCE: 6.1 },
+  { UBE: 0.02 },
+  { T: 450, UBE: 0.1 },
+  { UBE: 0.8, UCE: 0.1 },
+  { type: "pnp", UBE: 0.9 },
+])(
+  "B is A_V/(1 − A_V) with A_V = γ·α_T, whatever the collector's junction adds (p. 193 to 201): %o",
+  (given) => {
+    const { B, gamma, alphaT } = solved(given).values;
+    const AV = gamma! * alphaT!;
+    expectClose(B, AV / (1 - AV), 1e-6);
+  },
+);

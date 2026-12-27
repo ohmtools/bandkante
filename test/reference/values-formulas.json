@@ -1410,7 +1410,7 @@
     },
     {
       "name": "bipolar: type npn, UBE 0.65, UCE 0",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "UCE": 0 } },
       "expected": {
         "formulas": {
@@ -1418,8 +1418,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1428,8 +1428,8 @@
           "jB": 5.2346485,
           "jC": -3.865585,
           "B": "NaN",
-          "gamma": 0.992375,
-          "alphaT": 0.99780479,
+          "gamma": "NaN",
+          "alphaT": "NaN",
           "wB": 0.000093399058,
           "Ln": 0.0040124116
         },
@@ -1460,6 +1460,7 @@
     },
     {
       "name": "bipolar: type npn, UBE 0",
+      "corrected": "B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "UBE": 0 } },
       "expected": {
         "formulas": {
@@ -1467,8 +1468,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1503,6 +1504,7 @@
     },
     {
       "name": "bipolar: type npn, UBE -1",
+      "corrected": "B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "UBE": -1 } },
       "expected": {
         "formulas": {
@@ -1510,8 +1512,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1544,7 +1546,7 @@
     },
     {
       "name": "bipolar: type npn, UBE 0.5, UCE 7, NC 1e17",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": { "NC": 1e17, "UBE": 0.5, "UCE": 7 }
@@ -1554,17 +1556,17 @@
           "jE": "jEsum",
           "jB": "jBdiff",
           "jC": "jCdiff",
-          "B": "B",
+          "B": "Bfactors",
           "gamma": "gamma",
           "alphaT": "alphaT",
           "wB": "wB",
           "Ln": "LB"
         },
         "results": {
-          "jE": 0.025000291,
-          "jB": -0.00018977527,
-          "jC": 0.025190066,
-          "B": "NaN",
+          "jE": 0.02473846,
+          "jB": -0.0001844449,
+          "jC": 0.024922904,
+          "B": 124.2875,
           "gamma": 0.9920404,
           "alphaT": 0.99984367,
           "wB": 0.000070574494,
@@ -1593,10 +1595,11 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "bipolar: type npn, UBE 0.3, UCE -1",
+      "corrected": "B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "UBE": 0.3, "UCE": -1 } },
       "expected": {
         "formulas": {
@@ -1604,8 +1607,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1638,7 +1641,7 @@
     },
     {
       "name": "bipolar: type npn, NB 1e16, WB 0.000055, UCE 4",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": { "NB": 1e16, "WB": 0.000055, "UCE": 4 }
@@ -1647,18 +1650,18 @@
         "formulas": {
           "jE": "jEsum",
           "jB": "jBdiff",
-          "jC": "jCgain",
-          "B": "B",
+          "jC": "jCdiff",
+          "B": "Bfactors",
           "gamma": "gamma",
           "alphaT": "alphaT",
           "wB": "wB",
           "Ln": "LB"
         },
         "results": {
-          "jE": 933.08853,
-          "jB": 0.014536377,
-          "jC": 933.07399,
-          "B": 64188.089,
+          "jE": 933.0885,
+          "jB": 0.01453638,
+          "jC": 933.074,
+          "B": 63749.46,
           "gamma": 0.99993481,
           "alphaT": 0.99999882,
           "wB": 0.0000030269429,
@@ -1668,19 +1671,19 @@
           "jE": 3,
           "jB": 8,
           "jC": 3,
-          "B": 3,
+          "B": 8,
           "gamma": 3,
           "alphaT": 3,
           "wB": 5,
           "Ln": 3
         },
         "numbers": {
-          "jC": 933.07399,
-          "jB": 0.014536377,
-          "jE": 933.08853,
-          "B": 64188.089,
-          "jnE": 933.07498,
-          "jnC": 933.07389,
+          "jC": 933.074,
+          "jB": 0.01453638,
+          "jE": 933.0885,
+          "B": 63749.46,
+          "jnE": 933.075,
+          "jnC": 933.0739,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
@@ -1689,11 +1692,11 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "bipolar: type npn, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": {
@@ -1711,8 +1714,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1851,7 +1854,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE 0.65, UCE 0",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "type": "pnp", "UCE": 0 } },
       "expected": {
         "formulas": {
@@ -1859,8 +1862,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1869,8 +1872,8 @@
           "jB": -7.9599334,
           "jC": 6.0255712,
           "B": "NaN",
-          "gamma": 0.993585,
-          "alphaT": 0.99882571,
+          "gamma": "NaN",
+          "alphaT": "NaN",
           "wB": 0.000093331561,
           "Ln": 0.0027685537
         },
@@ -1901,6 +1904,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE 0",
+      "corrected": "B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "type": "pnp", "UBE": 0 } },
       "expected": {
         "formulas": {
@@ -1908,8 +1912,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1944,6 +1948,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE -1",
+      "corrected": "B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": { "sim": "bipolar", "from": { "type": "pnp", "UBE": -1 } },
       "expected": {
         "formulas": {
@@ -1951,8 +1956,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -1985,7 +1990,7 @@
     },
     {
       "name": "bipolar: type pnp, UBE 0.5, UCE 7, NC 1e17",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": { "type": "pnp", "NC": 1e17, "UBE": 0.5, "UCE": 7 }
@@ -1995,17 +2000,17 @@
           "jE": "jEsum",
           "jB": "jBdiff",
           "jC": "jCdiff",
-          "B": "Breverse",
+          "B": "Bfactors",
           "gamma": "gamma",
           "alphaT": "alphaT",
           "wB": "wB",
           "Ln": "LB"
         },
         "results": {
-          "jE": -0.012015436,
-          "jB": -2.3181115e-05,
-          "jC": -0.011992254,
-          "B": 515.91828,
+          "jE": -0.01201544,
+          "jB": -2.318112e-5,
+          "jC": -0.01199225,
+          "B": 56.61225,
           "gamma": 0.9832776,
           "alphaT": 0.99967865,
           "wB": 0.000070574494,
@@ -2015,19 +2020,19 @@
           "jE": 3,
           "jB": 5,
           "jC": 3,
-          "B": 3,
+          "B": 5,
           "gamma": 3,
           "alphaT": 3,
           "wB": 3,
           "Ln": 3
         },
         "numbers": {
-          "jC": -0.011992254,
-          "jB": -2.3181115e-05,
-          "jE": -0.012015436,
-          "B": 515.91828,
-          "jnE": -0.011810715,
-          "jnC": -0.011806879,
+          "jC": -0.01199225,
+          "jB": -2.318112e-5,
+          "jE": -0.01201544,
+          "B": 56.61225,
+          "jnE": -0.01181071,
+          "jnC": -0.01180688,
           "WB": 0.0001,
           "bBE": 0.0000074954634,
           "bBC": 0.000021930042,
@@ -2036,10 +2041,11 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "bipolar: type pnp, UBE 0.3, UCE -1",
+      "corrected": "B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": { "type": "pnp", "UBE": 0.3, "UCE": -1 }
@@ -2050,8 +2056,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },
@@ -2084,7 +2090,7 @@
     },
     {
       "name": "bipolar: type pnp, NB 1e16, WB 0.000055, UCE 4",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": { "type": "pnp", "NB": 1e16, "WB": 0.000055, "UCE": 4 }
@@ -2093,18 +2099,18 @@
         "formulas": {
           "jE": "jEsum",
           "jB": "jBdiff",
-          "jC": "jCgain",
-          "B": "B",
+          "jC": "jCdiff",
+          "B": "Bfactors",
           "gamma": "gamma",
           "alphaT": "alphaT",
           "wB": "wB",
           "Ln": "LB"
         },
         "results": {
-          "jE": -358.73353,
-          "jB": -0.017583264,
-          "jC": -358.71595,
-          "B": 20400.775,
+          "jE": -358.7335,
+          "jB": -0.01758326,
+          "jC": -358.716,
+          "B": 20356.26,
           "gamma": 0.99979552,
           "alphaT": 0.999997,
           "wB": 0.0000030269429,
@@ -2114,19 +2120,19 @@
           "jE": 3,
           "jB": 7,
           "jC": 3,
-          "B": 3,
+          "B": 8,
           "gamma": 3,
           "alphaT": 3,
           "wB": 5,
           "Ln": 3
         },
         "numbers": {
-          "jC": -358.71595,
-          "jB": -0.017583264,
-          "jE": -358.73353,
-          "B": 20400.775,
+          "jC": -358.716,
+          "jB": -0.01758326,
+          "jE": -358.7335,
+          "B": 20356.26,
           "jnE": -358.717,
-          "jnC": -358.71591,
+          "jnC": -358.7159,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
@@ -2135,11 +2141,11 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
     },
     {
       "name": "bipolar: type pnp, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
-      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218",
+      "corrected": "the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
       "given": {
         "sim": "bipolar",
         "from": {
@@ -2158,8 +2164,8 @@
           "jB": "jBdiff",
           "jC": "jCdiff",
           "B": "B",
-          "gamma": "gamma",
-          "alphaT": "alphaT",
+          "gamma": "gammaAlone",
+          "alphaT": "alphaTcosh",
           "wB": "wB",
           "Ln": "LB"
         },

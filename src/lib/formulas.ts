@@ -63,6 +63,8 @@ function sizeOfTerms(key: FormulaKey, { of, result }: Numbers): number {
         Math.max(size("jC"), Math.abs(result) * size("jBC")) /
         Math.abs(of("jB") + of("jBC"))
       );
+    case "Bfactors":
+      return result * (1 + result);
     case "UDs":
       return of("UT") * (Math.abs(Math.log(of("NLT") / of("nn0"))) + 1);
     case "j": {
@@ -179,14 +181,18 @@ function formulaInJunction(
   }
 }
 
+const isNear = (one: number, other: number) =>
+  Math.abs(one - other) <= 1e-3 * Math.abs(other);
+
 function formulaInBipolar(
   state: StateOf["bipolar"],
   quantity: Quantity,
 ): FormulaKey | undefined {
   const { jE = 0, jnE = 0, jpE = 0, jRLZ = 0 } = state.values;
-  const { jB = 0, jC = 0, B } = state.values;
-  // Else the reverse current of the collector is part of both.
-  const isRatio = B !== undefined && Math.abs(B * jB - jC) <= 1e-3 * jC;
+  const { jB = 0, jC = 0, jnC = 0, jBC = 0 } = state.values;
+  const { B = 0, gamma = 0, alphaT = 0 } = state.values;
+  // Else what the collector's junction sends is part of the currents that are shown.
+  const isRatio = B > 0 && isNear(B * jB, jC);
   switch (quantity) {
     case "jE": {
       // Beyond U_D and in punch-through the bulk adds a current.
@@ -200,9 +206,12 @@ function formulaInBipolar(
     case "Ln":
       return "LB";
     case "B":
-      return B === undefined || isRatio ? "B" : "Breverse";
+      if (isRatio || !B) return "B";
+      return isNear(B * (jB + jBC), jC - jBC) ? "Breverse" : "Bfactors";
     case "gamma":
+      return isNear(gamma * jE, jnE) ? "gamma" : "gammaAlone";
     case "alphaT":
+      return isNear(alphaT * jnE, jnC) ? "alphaT" : "alphaTcosh";
     case "wB":
       return quantity;
   }

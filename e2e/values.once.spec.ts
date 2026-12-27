@@ -73,9 +73,9 @@ test("a formula fills in more digits where its terms nearly cancel", async ({
   // j_B is the small rest of j_E − j_C.
   await app.open(at("bipolar"));
   const formula = await openFormula(app, "Basisstromdichte");
-  await expect(formula).toContainText("Ergebnis0,0583 A/cm²");
+  await expect(formula).toContainText("Ergebnis0,0117 A/cm²");
   await expect(formula.getByRole("math").nth(1)).toContainText(
-    /6,44\d{2,}.*−.*6,39\d{2,}|6,4\d{3,}.*6,3\d{3,}/s,
+    /6,47\d{2,}.*−.*6,46\d{2,}/s,
   );
 });
 

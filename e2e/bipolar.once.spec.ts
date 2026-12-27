@@ -23,7 +23,7 @@ test("the bipolar transistor starts as an npn in forward active mode", async ({
   await app.effect(BIPOLAR.active[1]);
   await expect(app.computed("Emitterstromdichte")).toHaveText("6,45 A/cm²");
   await expect(app.computed("Basisstromdichte")).toHaveText("0,0583 A/cm²");
-  await expect(app.computed("Kollektorstromdichte")).toHaveText("6,39 A/cm²");
+  await expect(app.computed("Kollektorstromdichte")).toHaveText("6,46 A/cm²");
   await expect(app.value("Basis–Emitter")).toHaveText("650 mV");
   await expect(app.value("Kollektor–Emitter")).toHaveText("5,00 V");
   await expect(app.value("Weite des Emitters")).toHaveText("1,00 µm");
@@ -96,13 +96,13 @@ test("without a current gain the values say so: B, γ and α_T are dashes", asyn
 }) => {
   const values = ["Stromverstärkung", "Emitterwirkungsgrad", "Transportfaktor"];
   for (const [given, shown] of [
-    [{}, ["530", "0,998", "1,00"]],
+    [{}, ["554", "0,998", "1,00"]],
     [{ UBE: 0 }, ["–", "–", "–"]],
     // the collector injects as much back
     [{ UCE: -0.05 }, ["–", "–", "–"]],
     [{ UBE: 0, UCE: -0.65 }, ["–", "–", "–"]],
-    // the avalanche turns the base current round
-    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["–", "0,931", "0,999"]],
+    // the avalanche turns the base current round, and is no part of them
+    [{ NB: 5e17, NC: 5e17, UCE: 6.3 }, ["72,4", "0,987", "0,999"]],
   ] as const) {
     await openAnew(app, bipolar(given));
     const panel = await measurement(app);
@@ -195,7 +195,7 @@ test("a wider base passes less current, a drag of its edge says so at once", asy
   await app.slider("Weite der Basis ziehen").press("PageUp");
   await expect(app.value("Weite der Basis")).not.toHaveText("1,00 µm");
   await expect(app.computed("Kollektorstromdichte")).not.toHaveText(
-    "6,39 A/cm²",
+    "6,46 A/cm²",
   );
   const current = Number.parseFloat(
     (await app.computed("Kollektorstromdichte").innerText()).replace(",", "."),
@@ -221,13 +221,13 @@ test("the charts of the transistor and what each one reads out", async ({
   await app.open(bipolar());
   await measurement(app);
   for (const [name, values] of [
-    ["Ausgangskennlinien", "UCE = 5,00 V, jC = 6,39 A/cm², Uea = 201 V"],
+    ["Ausgangskennlinien", "UCE = 5,00 V, jC = 6,46 A/cm², Uea = 201 V"],
     [
       "Übertragungskennlinie",
-      "UBE = 650 mV, jC = 6,39 A/cm², jB = 0,0121 A/cm²",
+      "UBE = 650 mV, jC = 6,46 A/cm², jB = 0,0117 A/cm²",
     ],
-    ["B über IC", "B = 530"],
-    ["β über f", "β₀ = 597, fβ = 294 kHz, fT = 175 MHz"],
+    ["B über IC", "B = 554"],
+    ["β über f", "β₀ = 626, fβ = 283 kHz, fT = 177 MHz"],
   ] as const)
     await expect(await chart(app, name)).toHaveAccessibleName(
       `${name}. ${values}`,

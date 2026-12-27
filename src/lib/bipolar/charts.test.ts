@@ -140,10 +140,18 @@ it("B rises from the smallest currents to one hump and falls behind it, at any t
 });
 
 it("the reverse current of the collector is no part of B", () => {
-  const { B, jnC, jnE, jE, jB, jC, jBC } = solved({ T: 450, UBE: 0.1 }).values;
+  const { B, jE, jB, jC, jBC } = solved({ T: 450, UBE: 0.1 }).values;
   expect(jB).toBeLessThan(0);
   expect(jC! + jB!).toBeCloseTo(jE!, 12);
-  const AV = ((jnE! / jE!) * jnC!) / jnE!;
-  expectClose(B, AV / (1 - AV), 1e-3);
-  expectClose(jC! - jBC!, AV * jE!, 1e-3);
+  const without = solved({ T: 450, UBE: 0, UCE: 4.9 }).values;
+  expectClose(jBC, without.jC, 0.01);
+  const AV = B! / (1 + B!);
+  expectClose(jC! - jBC!, AV * (jE! - without.jE!), 0.01);
+});
+
+it("B rises with the current up to its highest value, in a hot transistor from the smallest currents on, too", () => {
+  const gains = [0.03, 0.05, 0.1, 0.2, 0.3].map(
+    (UBE) => solved({ T: 450, tau0: 1e-5, UBE }).values.B!,
+  );
+  expect(gains).toEqual(gains.toSorted((a, b) => a - b));
 });
