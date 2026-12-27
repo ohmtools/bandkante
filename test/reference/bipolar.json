@@ -830,6 +830,7 @@
     },
     {
       "name": "npn, U_BE = 0.3 V, U_CE = 5 V",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
       "given": { "type": "npn", "UBE": 0.3, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -872,7 +873,7 @@
         "M": 1.000001,
         "UBR": 155.4806,
         "Upt": 2157.503,
-        "rows": { "B": 2.10596, "gamma": 0.6638327, "alphaT": 0.9997659 },
+        "rows": { "B": 1.97334, "gamma": 0.6638327, "alphaT": 0.9997659 },
         "markUCE": 0.3,
         "currents": {
           "one": 0.6306411,
@@ -1178,6 +1179,7 @@
     },
     {
       "name": "npn, U_BE = 0.2 V, U_CE = 10 V",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
       "given": { "type": "npn", "UBE": 0.2, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -1220,7 +1222,7 @@
         "M": 1.000016,
         "UBR": 155.4806,
         "Upt": 2124.793,
-        "rows": { "B": 1.118483, "gamma": 0.2199269, "alphaT": 0.9997793 },
+        "rows": { "B": 0.281857, "gamma": 0.2199269, "alphaT": 0.9997793 },
         "markUCE": 0.2,
         "currents": {
           "one": 0.2089306,
@@ -1990,6 +1992,7 @@
     },
     {
       "name": "pnp, U_BE = 0.3 V, U_CE = 5 V",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
       "given": { "type": "pnp", "UBE": 0.3, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -2032,7 +2035,7 @@
         "M": 1.000001,
         "UBR": 155.4806,
         "Upt": 2157.503,
-        "rows": { "B": 1.04279, "gamma": 0.4889327, "alphaT": 0.9995187 },
+        "rows": { "B": 0.95579, "gamma": 0.4889327, "alphaT": 0.9995187 },
         "markUCE": 0.3,
         "currents": {
           "one": 0.464486,
@@ -2345,6 +2348,7 @@
     },
     {
       "name": "pnp, U_BE = 0.2 V, U_CE = 10 V",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
       "given": { "type": "pnp", "UBE": 0.2, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -2387,7 +2391,7 @@
         "M": 1.000016,
         "UBR": 155.4806,
         "Upt": 2124.793,
-        "rows": { "B": 0.8798398, "gamma": 0.1205477, "alphaT": 0.9995464 },
+        "rows": { "B": 0.137003, "gamma": 0.1205477, "alphaT": 0.9995464 },
         "markUCE": 0.2,
         "currents": {
           "one": 0.1145203,
@@ -5385,6 +5389,7 @@
     },
     {
       "name": "no emitter doping hint at low current",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
       "given": { "UBE": 0.3, "NE": 1e20 },
       "expected": {
         "case": "active",
@@ -5427,7 +5432,7 @@
         "M": 1.000001,
         "UBR": 155.4806,
         "Upt": 2135.706,
-        "rows": { "B": 2.048338, "gamma": 0.6579469, "alphaT": 0.9997684 },
+        "rows": { "B": 1.922225, "gamma": 0.6579469, "alphaT": 0.9997684 },
         "markUCE": 0.3,
         "currents": {
           "one": 0.6250496,

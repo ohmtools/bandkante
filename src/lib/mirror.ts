@@ -4,7 +4,7 @@ import { QUANTITIES, type Quantity } from "~/lib/quantities";
 /** pnp and pFET are computed as npn and nFET. What is shown has the other carriers and these signs turned. */
 const TURNED: ReadonlySet<Quantity> = new Set<Quantity>([
   ...(["UBE", "UCE", "UGS", "UDS", "UBS"] as const),
-  ...(["jE", "jB", "jC", "jnE", "jpE", "jnC", "jpC", "jRLZ"] as const),
+  ...(["jE", "jB", "jC", "jnE", "jpE", "jnC", "jpC", "jBC", "jRLZ"] as const),
   ...(["ID", "Ich", "IBD", "Uth", "Ut0", "UDSsat", "psis", "Uox"] as const),
 ]);
 

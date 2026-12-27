@@ -19,12 +19,6 @@ export function caseOf(
   return UBC > 0 ? "inverse" : "cutoff";
 }
 
-type Parts = Pick<OperatingPoint, "jpE" | "jRLZ" | "jnE" | "jnC">;
-
-/** The base current that the emitter causes, without avalanche and leakage of the collector */
-export const baseCurrent = ({ jpE, jRLZ, jnE, jnC }: Parts) =>
-  jpE + jRLZ + jnE - jnC;
-
 export function hints(state: BipolarState): readonly string[] {
   const { settings, constants, case: shown, values, jInjected } = state;
   const { NE, NB, NC, T, type } = settings;
@@ -32,7 +26,7 @@ export function hints(state: BipolarState): readonly string[] {
   const { jnE = 0, jnC = 0, jpE = 0, jRLZ = 0 } = values;
   const isActive = shown === "active";
   const isForward = isActive || shown === "saturation";
-  const jBase = baseCurrent({ jpE, jRLZ, jnE, jnC });
+  const jBase = jpE + jRLZ + jnE - jnC;
   const isLow = jRLZ > constants.thBLow * jBase;
 
   const all: [hint: string, holds: boolean][] = [

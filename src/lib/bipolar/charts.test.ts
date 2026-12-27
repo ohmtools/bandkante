@@ -89,7 +89,7 @@ it.each(SETTINGS)(
   (given) => {
     const state = solved(given);
     const hasGain = state.values.B !== undefined;
-    expect(formulaOf(state, "jC") === "jCgain").toBe(hasGain);
+    if (!hasGain) expect(formulaOf(state, "jC")).toBe("jCdiff");
     const { point, note } = chart("betaIc", given);
     expect({ point: point !== null, note: !note }).toEqual({
       point: hasGain,
@@ -129,16 +129,21 @@ it("a family of output curves that lies above 0 begins at 0, not above its small
   expect(chart("output", { UBE: -5 }).y.from).toBe(0);
 });
 
-it("B over j_C has no pole at its smallest currents in a hot transistor", () => {
-  for (const T of [300, 400, 450]) {
-    const { x, y } = chart("betaIc", { T }).curves[0];
-    const hump = Math.max(...Array.from(y).filter((_, i) => x[i] > 10));
-    // Up to half of the base current may leak, which lifts B a little.
-    expect(Math.max(...Array.from(y)), `T = ${T} K`).toBeLessThan(1.5 * hump);
+it("B rises from the smallest currents to one hump and falls behind it, at any temperature", () => {
+  for (const T of [300, 350, 400, 450]) {
+    const { y } = chart("betaIc", { T }).curves[0];
+    const hump = Array.from(y).indexOf(Math.max(...Array.from(y)));
+    expect(hump, `T = ${T} K`).toBeGreaterThan(y.length / 3);
+    for (let i = 1; i < y.length; i++)
+      expect(y[i] > y[i - 1], `T = ${T} K, point ${i}`).toBe(i <= hump);
   }
-  const hot = { T: 400, UBE: 0.2 };
-  expect(solved(hot).values.B).toBeUndefined();
-  expect(chart("betaIc", hot).note).toBe(
-    "Hier gibt es keine Stromverstärkung.",
-  );
+});
+
+it("the reverse current of the collector is no part of B", () => {
+  const { B, jnC, jnE, jE, jB, jC, jBC } = solved({ T: 450, UBE: 0.1 }).values;
+  expect(jB).toBeLessThan(0);
+  expect(jC! + jB!).toBeCloseTo(jE!, 12);
+  const AV = ((jnE! / jE!) * jnC!) / jnE!;
+  expectClose(B, AV / (1 - AV), 1e-3);
+  expectClose(jC! - jBC!, AV * jE!, 1e-3);
 });

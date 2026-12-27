@@ -3285,6 +3285,7 @@
     },
     {
       "name": "bipolar, betaIc, UBE 0.3, WB 0.001",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both.",
       "sim": "bipolar",
       "chart": "betaIc",
       "size": [300, 190],
@@ -3294,7 +3295,7 @@
           "x": "Kollektorstromdichte j_C in A/cm²",
           "y": "Stromverstärkung B"
         },
-        "description": "B über IC. B = 0,222",
+        "description": "B über IC. B = 0,170",
         "area": [44, 22, 292, 152],
         "x": [
           ["10⁻⁶", 60.7],
@@ -3313,7 +3314,7 @@
             "colour": "foreground",
             "width": 2,
             "y": [
-              145.2, 148.9, 147.1, 143.7, 137.7, 128.1, 114.1, 96.3, 77.1, 59.9,
+              151.6, 149.9, 147.7, 144, 138, 128.3, 114.2, 96.3, 77.1, 59.9,
               47, 38.4, 33.2, 30.4, 29.4, 30.3, 35.1, 49.2, 78, 113.1, 136.7
             ]
           }
@@ -3321,7 +3322,7 @@
         "guides": [],
         "below": [],
         "legend": [],
-        "point": { "x": 60.2, "y": 148.5, "foot": 152 }
+        "point": { "x": 60.2, "y": 149.3, "foot": 152 }
       },
       "tolerance": 1.5
     },

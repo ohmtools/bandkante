@@ -179,8 +179,11 @@ describe("which formula a value has, and that it gives the value", () => {
     const chosen = inSettings.flatMap(({ expected }) =>
       Object.values(expected.formulas),
     );
-    // Its barrier is lower than any of the reference: it has a test of its own.
-    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual(["UDsMin"]);
+    // No case of the reference needs them: they have tests of their own.
+    expect(KEYS.filter((key) => !chosen.includes(key))).toEqual([
+      "UDsMin",
+      "Breverse",
+    ]);
   });
 
   it("the emitter's parts are not its current where the bulk carries most of it", () => {
@@ -293,6 +296,7 @@ describe("the register of formulas", () => {
       (key) => typeof FORMULAS[key].cancels === "string",
     );
     expect(inWords.filter((key) => !key.startsWith("Uth")).sort()).toEqual([
+      "Breverse",
       "UD",
       "UDs",
       "j",
@@ -343,6 +347,20 @@ it("the built-in voltage of a metal contact is what its formula gives with a low
   const { key, filled } = explanationOf(state, "UD")!;
   expect(key).toBe("UDsMin");
   expectClose(evaluate(filled), shownValue(state, "UD"), 0.02);
+});
+
+it.each([
+  { UBE: 0.3 },
+  { type: "pnp", UBE: 0.3 },
+  { UBE: 0.02 },
+  { T: 450, UBE: 0.1 },
+  { type: "pnp", T: 450, UBE: 0.1 },
+])("at small currents B leaves the reverse current out: %o", (from) => {
+  const state = stateOf("bipolar", from);
+  const { key, filled } = explanationOf(state, "B")!;
+  expect(key).toBe("Breverse");
+  expectClose(evaluate(filled), shownValue(state, "B"), 0.02);
+  expect(formulaOf(state, "jC")).toBe("jCdiff");
 });
 
 it("a negative barrier of a metal contact has brackets behind the minus", () => {

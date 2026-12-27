@@ -1,7 +1,7 @@
 import type { Constants } from "~/lib/constants";
 import type { SettingsOf } from "~/lib/settings";
 
-import { baseCurrent, caseOf } from "./effects";
+import { caseOf } from "./effects";
 import { operate } from "./operate";
 import { layersOf } from "./profile";
 import { sharesOf } from "./shares";
@@ -20,11 +20,14 @@ export function solve(
 
   // Else they are ratios of tiny currents, or the collector injects as much back.
   const isInjecting = UBE > 0 && jnE > 0 && jnC > 0;
-  // More of it falsifies B, up to a pole where j_B turns its sign.
-  const isLeaking = -(point.jpC + point.jgen) > baseCurrent(point) / 2;
   // An empty base adds carriers of its own to those of the emitter.
   const isGenerating = jnC > jnE * (1 + 1e-9);
-  const hasGain = isInjecting && jC > 0 && jB > 0 && !isLeaking;
+  // The notes leave the reverse current of the collector out of B.
+  const jBC = Math.max(0, -(point.jpC + point.jgen));
+  const fromEmitter = jC - jBC;
+  const intoBase = jB + jBC;
+  const hasGain =
+    isInjecting && !isGenerating && fromEmitter > 0 && intoBase > 0;
   const signal = smallSignalAt(transistor, point);
   const hasSmallGain = hasGain && signal.beta0 > 0 && signal.fbeta > 0;
   const Uea = earlyVoltage(transistor, point);
@@ -56,7 +59,8 @@ export function solve(
       Ln: base.L,
       nEdge: point.excessE,
       UBR: transistor.UBR,
-      ...(hasGain && { B: jC / jB }),
+      jBC,
+      ...(hasGain && { B: fromEmitter / intoBase }),
       ...(isInjecting && { gamma: jnE / jE }),
       ...(isInjecting && !isGenerating && { alphaT: Math.min(1, jnC / jnE) }),
       gm: signal.gm,

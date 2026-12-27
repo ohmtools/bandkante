@@ -947,6 +947,14 @@
       "en": "Hole current at the collector",
       "mirrored": "jnC"
     },
+    "jBC": {
+      "kind": "computed",
+      "tex": "j_{BC}^r",
+      "text": "j_BC",
+      "units": ["A/cm²"],
+      "de": "Sperrstrom des BC-Übergangs",
+      "en": "Reverse current of the BC junction"
+    },
     "DBp": {
       "kind": "computed",
       "tex": "D_p",

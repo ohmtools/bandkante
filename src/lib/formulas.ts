@@ -58,6 +58,11 @@ function sizeOfTerms(key: FormulaKey, { of, result }: Numbers): number {
       return (result * of("WFV")) / of("kT");
     case "UD":
       return 2 * of("UT");
+    case "Breverse":
+      return (
+        Math.max(size("jC"), Math.abs(result) * size("jBC")) /
+        Math.abs(of("jB") + of("jBC"))
+      );
     case "UDs":
       return of("UT") * (Math.abs(Math.log(of("NLT") / of("nn0"))) + 1);
     case "j": {
@@ -178,7 +183,10 @@ function formulaInBipolar(
   state: StateOf["bipolar"],
   quantity: Quantity,
 ): FormulaKey | undefined {
-  const { jE = 0, jnE = 0, jpE = 0, jRLZ = 0, B } = state.values;
+  const { jE = 0, jnE = 0, jpE = 0, jRLZ = 0 } = state.values;
+  const { jB = 0, jC = 0, B } = state.values;
+  // Else the reverse current of the collector is part of both.
+  const isRatio = B !== undefined && Math.abs(B * jB - jC) <= 1e-3 * jC;
   switch (quantity) {
     case "jE": {
       // Beyond U_D and in punch-through the bulk adds a current.
@@ -188,10 +196,11 @@ function formulaInBipolar(
     case "jB":
       return "jBdiff";
     case "jC":
-      return B === undefined ? "jCdiff" : "jCgain";
+      return isRatio ? "jCgain" : "jCdiff";
     case "Ln":
       return "LB";
     case "B":
+      return B === undefined || isRatio ? "B" : "Breverse";
     case "gamma":
     case "alphaT":
     case "wB":

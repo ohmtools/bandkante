@@ -279,6 +279,15 @@
       "tex": "B = \\frac{I_C}{I_B} = \\frac{A_V}{1-A_V}",
       "filled": "B = \\frac{<jC>}{<jB>}"
     },
+    "Breverse": {
+      "result": "B",
+      "pages": "193, 195, 198",
+      "how": "derived",
+      "cancels": "max(|j_C|, B·|j_BC^r|)/|j_B + j_BC^r|",
+      "legend": ["jC", "jB", "jBC"],
+      "tex": "\\begin{aligned}B &= \\frac{A_V}{1-A_V} \\\\ &= \\frac{j_C - j_{BC}^r}{j_B + j_{BC}^r}\\end{aligned}",
+      "filled": "B = \\frac{<jC> - <jBC>}{<jB> + <jBC>}"
+    },
     "gamma": {
       "result": "gamma",
       "pages": "190",
