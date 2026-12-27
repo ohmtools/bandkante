@@ -51,6 +51,16 @@ describe("the texts", () => {
     for (const name of names) expect(name).toMatch(/^Äquivalente Zustands/);
   });
 
+  it("call h and ε₀ as the notes do (p. 7, 8, 81)", () => {
+    expect(CONSTANTS.h.de).toMatch(/Wirkungsquantum/);
+    expect(CONSTANTS.eps0.de).toMatch(/Permittivität|Dielektrizitätskonstante/);
+  });
+
+  it("write the excess by light with a dash, as p. 83 and the cards do", () => {
+    expect(QUANTITIES.dnMean.tex).not.toMatch(/Delta/);
+    expect(QUANTITIES.dnMean.tex).toMatch(/[np]'/);
+  });
+
   it("do not say that the notes know the substrate diode only blocking (p. 313, 320)", () => {
     expect(de["limitReasons.substrate"]).not.toMatch(/kennt sie nur gesperrt/);
     expect(en["limitReasons.substrate"]).not.toMatch(/only treat it reverse/);
@@ -276,6 +286,17 @@ describe("the effects", () => {
   ] as const)("name their pages: %o", (reference, german, english) => {
     expect(writtenReference(reference, "de")).toBe(german);
     expect(writtenReference(reference, "en")).toBe(english);
+  });
+
+  it("let the saturation current, not every reverse current, double about every 7 K (p. 133)", () => {
+    const { de, en } = EFFECTS.junction.temperature.text;
+    expect(de).toMatch(/Sperrsättigungsstrom/);
+    expect(en).toMatch(/saturation current/);
+  });
+
+  it("name the pages that show the straight profile (p. 189) and the junction in reverse (p. 131)", () => {
+    expect(EFFECTS.crystal.shortSample.pages).toMatch(/189/);
+    expect(EFFECTS.junction.reverse.pages).toMatch(/131/);
   });
 
   it("name the page of the transit time (p. 230)", () => {

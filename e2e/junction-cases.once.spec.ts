@@ -62,7 +62,7 @@ const CASES: Case[] = [
     title: "Sperrbetrieb",
     link: ["U=-5"],
     id: "K3.4",
-    pages: "abgeleitet aus S. 127, 140",
+    pages: "S. 127, 131, 140",
     text: "Die Barriere ist erhöht",
     hints: ["Generationsstrom", "Sperrschichtkapazität"],
   },

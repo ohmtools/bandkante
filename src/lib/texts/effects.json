@@ -238,7 +238,7 @@
     "shortSample": {
       "id": "K2.7",
       "kind": "hint",
-      "pages": "p. 95–96, 78",
+      "pages": "p. 95–96, 189",
       "title": {
         "de": "Kurzes Gebiet",
         "en": "Short region"
@@ -426,8 +426,7 @@
     "reverse": {
       "id": "K3.4",
       "kind": "case",
-      "pages": "p. 127, 140",
-      "how": "derived",
+      "pages": "p. 127, 131, 140",
       "title": {
         "de": "Sperrbetrieb",
         "en": "Reverse bias"
@@ -518,8 +517,8 @@
         "en": "Heat"
       },
       "text": {
-        "de": "Höhere T lässt den Sperrstrom stark wachsen (gemessen verdoppelt er sich etwa alle 7 K) und senkt die Durchlassspannung um etwa 2 mV/K.",
-        "en": "A higher T makes the reverse current grow strongly (measured, it doubles about every 7 K) and lowers the forward voltage by about 2 mV/K."
+        "de": "Höhere T lässt den Sperrsättigungsstrom stark wachsen (gemessen verdoppelt er sich etwa alle 7 K) und senkt die Durchlassspannung um etwa 2 mV/K.",
+        "en": "A higher T makes the reverse saturation current grow strongly (measured, it doubles about every 7 K) and lowers the forward voltage by about 2 mV/K."
       }
     },
     "vanish": {

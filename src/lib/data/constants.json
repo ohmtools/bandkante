@@ -133,7 +133,7 @@
       "max": 6.62517e-31,
       "trust": [3.312585e-34, 1.325034e-33],
       "source": "p. 7",
-      "de": "Planck-Konstante",
+      "de": "Planck'sches Wirkungsquantum",
       "en": "Planck constant"
     },
     "c": {
@@ -161,7 +161,7 @@
       "max": 8.8543e-11,
       "trust": [4.42715e-14, 1.77086e-13],
       "source": "p. 81",
-      "de": "Elektrische Feldkonstante",
+      "de": "Permittivität des Vakuums",
       "en": "Vacuum permittivity"
     },
     "Wg_Si": {

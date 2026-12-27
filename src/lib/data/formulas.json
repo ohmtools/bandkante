@@ -29,14 +29,14 @@
       "result": "sigma",
       "pages": "73",
       "legend": ["q", "n", "dnMean", "mun", "p", "mup"],
-      "tex": "\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)",
+      "tex": "\\sigma = q\\,\\big((n+\\overline{n'})\\,\\mu_n + (p+\\overline{n'})\\,\\mu_p\\big)",
       "filled": "\\begin{aligned}\\sigma &= <q> \\\\ &\\quad \\cdot \\bigl[(<n> + <dnMean>) \\\\ &\\quad \\cdot <mun> \\\\ &\\quad + (<p> + <dnMean>) \\\\ &\\quad \\cdot <mup>\\bigr]\\end{aligned}"
     },
     "jCrystal": {
       "result": "j",
       "pages": "70, 73",
       "legend": ["q", "n", "dnMean", "vn", "p", "vp"],
-      "tex": "j = q\\,\\big(-(n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
+      "tex": "j = q\\,\\big(-(n+\\overline{n'})\\,v_n + (p+\\overline{n'})\\,v_p\\big)",
       "filled": "\\begin{aligned}j &= <q> \\\\ &\\quad \\cdot \\bigl[-(<n> + <dnMean>) \\\\ &\\quad \\cdot (<vn>) \\\\ &\\quad + (<p> + <dnMean>) \\\\ &\\quad \\cdot (<vp>)\\bigr]\\end{aligned}"
     },
     "nMaj": {

@@ -3,6 +3,7 @@
   "cases": [
     {
       "name": "sigma, crystal: initial state",
+      "corrected": "the excess by light is n' (p. 83)",
       "given": {
         "formula": "sigma",
         "quantity": "sigma",
@@ -19,7 +20,7 @@
         "result": 1.82296600151085
       },
       "expected": {
-        "latex": "\\sigma = q\\,\\big((n+\\overline{\\Delta n})\\,\\mu_n + (p+\\overline{\\Delta n})\\,\\mu_p\\big)",
+        "latex": "\\sigma = q\\,\\big((n+\\overline{n'})\\,\\mu_n + (p+\\overline{n'})\\,\\mu_p\\big)",
         "digits": 3,
         "filled": "\\begin{aligned}\\sigma &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot 1\\,140\\,\\mathrm{cm^{2}/(V\\cdot s)} \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot 447\\,\\mathrm{cm^{2}/(V\\cdot s)}\\bigr]\\end{aligned}",
         "result": "1,82 S/cm",
@@ -36,7 +37,7 @@
             "value": "9,99·10¹⁵ cm⁻³"
           },
           {
-            "symbol": "\\overline{\\Delta n}",
+            "symbol": "\\overline{n'}",
             "name": "Mittlerer Überschuss durch Licht",
             "value": "0 cm⁻³"
           },
@@ -72,7 +73,7 @@
         "result": 0
       },
       "expected": {
-        "latex": "j = q\\,\\big(-(n+\\overline{\\Delta n})\\,v_n + (p+\\overline{\\Delta n})\\,v_p\\big)",
+        "latex": "j = q\\,\\big(-(n+\\overline{n'})\\,v_n + (p+\\overline{n'})\\,v_p\\big)",
         "digits": 3,
         "filled": "\\begin{aligned}j &= 1{,}6 \\cdot 10^{-19}\\,\\mathrm{A\\cdot s} \\\\ &\\quad \\cdot \\bigl[-(9{,}99 \\cdot 10^{15}\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s}) \\\\ &\\quad + (22\\,500\\,\\mathrm{cm^{-3}} + 0\\,\\mathrm{cm^{-3}}) \\\\ &\\quad \\cdot (0\\,\\mathrm{cm/s})\\bigr]\\end{aligned}",
         "result": "0 A/cm²",
@@ -89,7 +90,7 @@
             "value": "9,99·10¹⁵ cm⁻³"
           },
           {
-            "symbol": "\\overline{\\Delta n}",
+            "symbol": "\\overline{n'}",
             "name": "Mittlerer Überschuss durch Licht",
             "value": "0 cm⁻³"
           },
@@ -106,7 +107,7 @@
           }
         ]
       },
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; the excess by light is n' (p. 83)"
     },
     {
       "name": "nMaj, crystal: initial state",
@@ -484,6 +485,7 @@
     },
     {
       "name": "Emax, junction: initial state",
+      "corrected": "h and epsilon_0 have the names of p. 7 and 8",
       "given": {
         "formula": "Emax",
         "quantity": "Emax",
@@ -518,7 +520,7 @@
           },
           {
             "symbol": "\\varepsilon_0",
-            "name": "Elektrische Feldkonstante",
+            "name": "Permittivität des Vakuums",
             "constant": "eps0",
             "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
           },
@@ -533,6 +535,7 @@
     },
     {
       "name": "w, junction: initial state",
+      "corrected": "h and epsilon_0 have the names of p. 7 and 8",
       "given": {
         "formula": "w",
         "quantity": "w",
@@ -556,7 +559,7 @@
         "legend": [
           {
             "symbol": "\\varepsilon_0",
-            "name": "Elektrische Feldkonstante",
+            "name": "Permittivität des Vakuums",
             "constant": "eps0",
             "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
           },
@@ -580,6 +583,7 @@
     },
     {
       "name": "EmaxReach, junction: U -12, ND 1e14, Wn 0.0001",
+      "corrected": "h and epsilon_0 have the names of p. 7 and 8",
       "given": {
         "formula": "EmaxReach",
         "quantity": "Emax",
@@ -626,7 +630,7 @@
           },
           {
             "symbol": "\\varepsilon_0",
-            "name": "Elektrische Feldkonstante",
+            "name": "Permittivität des Vakuums",
             "constant": "eps0",
             "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
           },
@@ -670,6 +674,7 @@
     },
     {
       "name": "lambda GaAs, junction: material GaAs, ND 1e16, U 1.3",
+      "corrected": "h and epsilon_0 have the names of p. 7 and 8",
       "given": {
         "formula": "lambda",
         "quantity": "lambda",
@@ -691,7 +696,7 @@
         "legend": [
           {
             "symbol": "h",
-            "name": "Planck-Konstante",
+            "name": "Planck'sches Wirkungsquantum",
             "constant": "h",
             "value": "6,63·10⁻³⁴ W·s²"
           },
@@ -860,6 +865,7 @@
     },
     {
       "name": "wS, junction: metal true, U 0.3",
+      "corrected": "h and epsilon_0 have the names of p. 7 and 8",
       "given": {
         "formula": "wS",
         "quantity": "w",
@@ -882,7 +888,7 @@
         "legend": [
           {
             "symbol": "\\varepsilon_0",
-            "name": "Elektrische Feldkonstante",
+            "name": "Permittivität des Vakuums",
             "constant": "eps0",
             "value": "8,85·10⁻¹⁴ A·s/(V·cm)"
           },

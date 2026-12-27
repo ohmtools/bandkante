@@ -390,8 +390,8 @@
     },
     "dnMean": {
       "kind": "computed",
-      "tex": "\\overline{\\Delta n}",
-      "text": "Δn̄",
+      "tex": "\\overline{n'}",
+      "text": "n̄′",
       "units": ["cm⁻³"],
       "de": "Mittlerer Überschuss durch Licht",
       "en": "Mean excess from light"

@@ -144,10 +144,10 @@ for (const { what, hash, says, neverSays } of [
   });
 
 test("pages that are derived or beyond the notes say so", async ({ app }) => {
-  await app.open("#sim=junction&U=-5");
+  await app.open("#sim=junction&material=Ge&NA=1e15&ND=1e14&T=450");
   let panel = await measurement(app);
   await expect(
-    panel.getByText("abgeleitet aus S. 127, 140", { exact: true }),
+    panel.getByText("abgeleitet aus S. 44, 117", { exact: true }),
   ).toBeVisible();
   await leaveMeasurement(app);
   await goTo(app, "crystal");
