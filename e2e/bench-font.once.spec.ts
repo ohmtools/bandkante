@@ -115,7 +115,7 @@ for (const size of [
     await app.press(app.button("Messung"));
     const value = page
       .getByRole("definition")
-      .getByRole("button", { name: /9,99·10¹⁵/ });
+      .getByRole("button", { name: /9,96·10¹⁵/ });
     await expect(value).toBeVisible();
     const { x, width } = await boxOf(value);
     expect(x + width).toBeLessThanOrEqual(size.width);

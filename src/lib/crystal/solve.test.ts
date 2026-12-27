@@ -53,3 +53,35 @@ test("silicon dioxide has no carriers, no ions, and conducts nothing", () => {
   expect(ionised).toBe(1);
   expect(levels).toEqual({ donor: null, acceptor: null });
 });
+
+test("silicon freezes out as in the figures of the notes, as far as one can read them (supplement 001, p. 7)", () => {
+  const read = [
+    { ND: 1e15, T: 50, n: 6.5e13, within: 1.6 },
+    { ND: 1e15, T: 75, n: 3.1e14, within: 2 },
+    { ND: 1e15, T: 100, n: 6.6e14, within: 1.5 },
+    { ND: 5e15, T: 75, n: 1.2e15, within: 1.6 },
+    { ND: 5e15, T: 100, n: 2.2e15, within: 1.8 },
+  ];
+  for (const { n, within, ...given } of read) {
+    const ratio = solved(given).values.n / n;
+    expect(ratio, JSON.stringify(given)).toBeGreaterThan(1 / within);
+    expect(ratio, JSON.stringify(given)).toBeLessThan(within);
+  }
+});
+
+test("at room temperature nearly all shallow impurities are ionised, however many there are (p. 49)", () => {
+  // Acceptors in GaN and both in AlN lie too deep for that.
+  const shallow = [
+    ...(["Si", "Ge", "GaAs", "GaN"] as const).map((m) => [m, "ND"] as const),
+    ...(["Si", "Ge", "GaAs"] as const).map((m) => [m, "NA"] as const),
+  ];
+  for (const [material, kind] of shallow)
+    for (let N = 1e14; N < 1.1e20; N *= 10 ** 0.25) {
+      const given = { material, ND: 0, NA: 0, [kind]: N };
+      const { case: found, ionised } = solved(given);
+      const what = `${material} ${kind} ${N}`;
+      expect(ionised, what).toBeGreaterThan(0.87);
+      // Of germanium with little doping the notes have intrinsic conduction.
+      if (material !== "Ge" || N > 1e15) expect(found, what).toBe("exhaustion");
+    }
+});

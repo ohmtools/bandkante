@@ -34,13 +34,13 @@
       "name": "n, -20 V",
       "given": { "U": -20 },
       "expected": {
-        "n": 9.988207e15,
-        "p": 22526.23,
+        "n": 9957986700000000,
+        "p": 22594.588,
         "lnN": 36.84018,
         "lnP": 10.02244,
         "ni": 1.499989e10,
         "WF": 0.8938181,
-        "ionized": 0.9988207,
+        "ionized": 0.99579867,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -48,25 +48,25 @@
         "vn": 765716.89,
         "vp": -286776.4,
         "E": -666.6667,
-        "sigma": 1.8433284,
-        "j": -1225.2777,
+        "sigma": 1.8377513,
+        "j": -1221.5705,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "n, -1 V",
       "given": { "U": -1 },
       "expected": {
-        "n": 9.988207e15,
-        "p": 22526.23,
+        "n": 9957986700000000,
+        "p": 22594.588,
         "lnN": 36.84018,
         "lnP": 10.02244,
         "ni": 1.499989e10,
         "WF": 0.8938181,
-        "ionized": 0.9988207,
+        "ionized": 0.99579867,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -74,25 +74,25 @@
         "vn": 38398.297,
         "vp": -14740.404,
         "E": -33.33333,
-        "sigma": 1.8433284,
-        "j": -61.443826,
+        "sigma": 1.8377513,
+        "j": -61.257924,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "n, 0.01 V",
       "given": { "U": 0.01 },
       "expected": {
-        "n": 9.988207e15,
-        "p": 22526.23,
+        "n": 9957986700000000,
+        "p": 22594.588,
         "lnN": 36.84018,
         "lnP": 10.02244,
         "ni": 1.499989e10,
         "WF": 0.8938181,
-        "ionized": 0.9988207,
+        "ionized": 0.99579867,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -100,25 +100,25 @@
         "vn": -383.9858,
         "vp": 147.61946,
         "E": 0.3333333,
-        "sigma": 1.8433284,
-        "j": 0.61444279,
+        "sigma": 1.8377513,
+        "j": 0.61258376,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "n, 1 V",
       "given": { "U": 1 },
       "expected": {
-        "n": 9.988207e15,
-        "p": 22526.23,
+        "n": 9957986700000000,
+        "p": 22594.588,
         "lnN": 36.84018,
         "lnP": 10.02244,
         "ni": 1.499989e10,
         "WF": 0.8938181,
-        "ionized": 0.9988207,
+        "ionized": 0.99579867,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -126,25 +126,25 @@
         "vn": -38398.297,
         "vp": 14740.404,
         "E": 33.33333,
-        "sigma": 1.8433284,
-        "j": 61.443826,
+        "sigma": 1.8377513,
+        "j": 61.257924,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "n, 20 V",
       "given": { "U": 20 },
       "expected": {
-        "n": 9.988207e15,
-        "p": 22526.23,
+        "n": 9957986700000000,
+        "p": 22594.588,
         "lnN": 36.84018,
         "lnP": 10.02244,
         "ni": 1.499989e10,
         "WF": 0.8938181,
-        "ionized": 0.9988207,
+        "ionized": 0.99579867,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -152,25 +152,25 @@
         "vn": -765716.89,
         "vp": 286776.4,
         "E": 666.6667,
-        "sigma": 1.8433284,
-        "j": 1225.2777,
+        "sigma": 1.8377513,
+        "j": 1221.5705,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, -20 V",
       "given": { "ND": 0, "NA": 1e16, "U": -20 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
-        "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "WF": 0.20098549,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -178,25 +178,25 @@
         "vn": 765716.89,
         "vp": -286776.4,
         "E": -666.6667,
-        "sigma": 0.70488758,
-        "j": -456.44871,
+        "sigma": 0.69763453,
+        "j": -451.75201,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, -1 V",
       "given": { "ND": 0, "NA": 1e16, "U": -1 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
-        "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "WF": 0.20098549,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -204,25 +204,25 @@
         "vn": 38398.297,
         "vp": -14740.404,
         "E": -33.33333,
-        "sigma": 0.70488758,
-        "j": -23.461618,
+        "sigma": 0.69763453,
+        "j": -23.220206,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, 0.01 V",
       "given": { "ND": 0, "NA": 1e16, "U": 0.01 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
-        "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "WF": 0.20098549,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -230,25 +230,25 @@
         "vn": -383.9858,
         "vp": 147.61946,
         "E": 0.3333333,
-        "sigma": 0.70488758,
-        "j": 0.23495906,
+        "sigma": 0.69763453,
+        "j": 0.23254141,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, 1 V",
       "given": { "ND": 0, "NA": 1e16, "U": 1 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
-        "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "WF": 0.20098549,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -256,25 +256,25 @@
         "vn": -38398.297,
         "vp": 14740.404,
         "E": 33.33333,
-        "sigma": 0.70488758,
-        "j": 23.461618,
+        "sigma": 0.69763453,
+        "j": 23.220206,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, 20 V",
       "given": { "ND": 0, "NA": 1e16, "U": 20 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
-        "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "WF": 0.20098549,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 442.86493,
         "tau": 0.000009803922,
@@ -282,13 +282,13 @@
         "vn": -765716.89,
         "vp": 286776.4,
         "E": 666.6667,
-        "sigma": 0.70488758,
-        "j": 456.44871,
+        "sigma": 0.69763453,
+        "j": 451.75201,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ptc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "undoped, -20 V",
@@ -814,13 +814,13 @@
       "name": "AlN, 10 V on 10 um",
       "given": { "material": "AlN", "length": 0.001, "U": 10, "ND": 1e14 },
       "expected": {
-        "n": 5.977537e13,
-        "p": 3.471025e-79,
+        "n": 55904187000000,
+        "p": 3.7113829e-79,
         "lnN": 31.72161,
         "lnP": -180.6598,
         "ni": 4.555017e-33,
-        "WF": 5.901033,
-        "ionized": 0.5977537,
+        "WF": 5.8993023,
+        "ionized": 0.55904187,
         "mun": 296.0182,
         "mup": 13.82303,
         "tau": 0.000009998,
@@ -828,13 +828,13 @@
         "vn": -2896150.3,
         "vp": 136878.8,
         "E": 1e4,
-        "sigma": 0.002834781,
-        "j": 27.73462,
+        "sigma": 0.0026511944,
+        "j": 25.938461,
         "case": "ohm",
         "hints": ["electronHole", "minorities", "ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "constant vsat_Si",
@@ -1269,13 +1269,13 @@
       "name": "p, light, 0 V",
       "given": { "ND": 0, "NA": 1e16, "light": 0.3, "U": 0 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
         "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
@@ -1291,19 +1291,19 @@
         "hints": ["lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, light, 2 V",
       "given": { "ND": 0, "NA": 1e16, "light": 0.3, "U": 2 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
         "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
@@ -1313,25 +1313,25 @@
         "E": 66.66667,
         "excessMax": 254660730000000,
         "excessMean": 126560480000000,
-        "sigma": 0.74382,
-        "j": 49.445,
+        "sigma": 0.73000149,
+        "j": 48.528046,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p, light, -10 V",
       "given": { "ND": 0, "NA": 1e16, "light": 0.3, "U": -10 },
       "expected": {
-        "n": 22646.76,
-        "p": 9.935044e15,
+        "n": 22882.215,
+        "p": 9832815800000000,
         "lnN": 10.02777,
         "lnP": 36.83484,
         "ni": 1.499989e10,
         "WF": 0.2007181,
-        "ionized": 0.9935044,
+        "ionized": 0.98328158,
         "mun": 1151.9574,
         "mup": 446.9023,
         "tau": 0.000009803922,
@@ -1341,13 +1341,13 @@
         "E": -333.3333,
         "excessMax": 47689671000000,
         "excessMean": 23815707000000,
-        "sigma": 0.71743,
-        "j": -235.65,
+        "sigma": 0.70372055,
+        "j": -231.18132,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "undoped, light, 0 V",
@@ -1687,13 +1687,13 @@
       "name": "p 1e18, light, 0 V",
       "given": { "ND": 0, "NA": 1e18, "light": 0.3, "U": 0 },
       "expected": {
-        "n": 247.8247,
-        "p": 9.078861e17,
+        "n": 240.37303,
+        "p": 9.36031e+17,
         "lnN": 5.512722,
         "lnP": 41.3499,
         "ni": 1.499989e10,
         "WF": 0.08400421,
-        "ionized": 0.9078861,
+        "ionized": 0.936031,
         "mun": 325.7265,
         "mup": 204.2458,
         "tau": 0.000003333333,
@@ -1703,25 +1703,25 @@
         "E": 0,
         "excessMax": 4.287e15,
         "excessMean": 1.7533e15,
-        "sigma": 29.856,
+        "sigma": 30.79187,
         "j": 0,
         "case": "weakInjection",
         "hints": ["lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p 1e18, light, 2 V",
       "given": { "ND": 0, "NA": 1e18, "light": 0.3, "U": 2 },
       "expected": {
-        "n": 247.8247,
-        "p": 9.078861e17,
+        "n": 240.37303,
+        "p": 9.36031e+17,
         "lnN": 5.512722,
         "lnP": 41.3499,
         "ni": 1.499989e10,
         "WF": 0.08400421,
-        "ionized": 0.9078861,
+        "ionized": 0.936031,
         "mun": 325.7265,
         "mup": 204.2458,
         "tau": 0.000003333333,
@@ -1731,25 +1731,25 @@
         "E": 66.66667,
         "excessMax": 7.8912e14,
         "excessMean": 3.7283e14,
-        "sigma": 29.739,
-        "j": 1979.9,
+        "sigma": 30.674176,
+        "j": 2042.1648,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "p 1e18, light, -10 V",
       "given": { "ND": 0, "NA": 1e18, "light": 0.3, "U": -10 },
       "expected": {
-        "n": 247.8247,
-        "p": 9.078861e17,
+        "n": 240.37303,
+        "p": 9.36031e+17,
         "lnN": 5.512722,
         "lnP": 41.3499,
         "ni": 1.499989e10,
         "WF": 0.08400421,
-        "ionized": 0.9078861,
+        "ionized": 0.936031,
         "mun": 325.7265,
         "mup": 204.2458,
         "tau": 0.000003333333,
@@ -1759,13 +1759,13 @@
         "E": -333.3333,
         "excessMax": 1.6443e14,
         "excessMean": 8.1201e13,
-        "sigma": 29.714,
-        "j": -9837.8,
+        "sigma": 30.649454,
+        "j": -10147.376,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "length 0.0001 cm, light, 0 V",
@@ -1925,15 +1925,15 @@
         "vn": -57596.914,
         "vp": 22295.3,
         "E": 50,
-        "excessMax": 8.8086e15,
-        "excessMean": 3.8608e15,
+        "excessMax": 8919534000000000,
+        "excessMean": 3902947800000000,
         "sigma": 2.8382025,
         "j": 141.87748,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "lamp at 0, 0 V",
@@ -2492,6 +2492,7 @@
     },
     {
       "name": "GaAs, light, 0 V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": {
         "material": "GaAs",
         "light": 0.3,
@@ -2500,13 +2501,13 @@
         "tau0": 0.000001
       },
       "expected": {
-        "n": 9.547331e15,
-        "p": 0.0003393842,
+        "n": 9723214900000000,
+        "p": 0.00033324501,
         "lnN": 36.79504,
         "lnP": -7.988378,
         "ni": 1800059,
         "WF": 1.331983,
-        "ionized": 0.9547331,
+        "ionized": 0.97232149,
         "mun": 5767.724,
         "mup": 332.511,
         "tau": 9.803922e-7,
@@ -2516,7 +2517,7 @@
         "E": 0,
         "excessMax": 1.819e15,
         "excessMean": 5.772e14,
-        "sigma": 9.3861,
+        "sigma": 9.5486275,
         "j": 0,
         "case": "strongInjection",
         "hints": ["longSample", "lifetime", "ptc"]
@@ -2533,13 +2534,13 @@
         "tau0": 0.000001
       },
       "expected": {
-        "n": 9.547331e15,
-        "p": 0.0003393842,
+        "n": 9723214900000000,
+        "p": 0.00033324501,
         "lnN": 36.79504,
         "lnP": -7.988378,
         "ni": 1800059,
         "WF": 1.331983,
-        "ionized": 0.9547331,
+        "ionized": 0.97232149,
         "mun": 5767.724,
         "mup": 332.511,
         "tau": 9.803922e-7,
@@ -2549,13 +2550,13 @@
         "E": 333.3333,
         "excessMax": 1.6225e14,
         "excessMean": 7.7787e13,
-        "sigma": 8.898,
-        "j": 2972.0335,
+        "sigma": 9.0608172,
+        "j": 3026.7772,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; electrons in GaAs have their maximum as on p. 72"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; electrons in GaAs have their maximum as on p. 72; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "GaN, light, 0 V",
@@ -2626,6 +2627,7 @@
     },
     {
       "name": "AlN, light, 0 V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": {
         "material": "AlN",
         "light": 0.3,
@@ -2634,13 +2636,13 @@
         "tau0": 0.000001
       },
       "expected": {
-        "n": 1.652204e15,
-        "p": 1.255789e-80,
+        "n": 1403548300000000,
+        "p": 1.4782665e-80,
         "lnN": 35.04089,
         "lnP": -183.979,
         "ni": 4.555017e-33,
-        "WF": 5.986836,
-        "ionized": 0.1652204,
+        "WF": 5.9826198,
+        "ionized": 0.14035483,
         "mun": 248.2299,
         "mup": 11.69911,
         "tau": 9.803922e-7,
@@ -2648,7 +2650,7 @@
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "sigma": 0.06570471,
+        "sigma": 0.055816202,
         "j": 0,
         "case": "photonWeak",
         "hints": ["minorities", "ntc"]
@@ -2665,13 +2667,13 @@
         "tau0": 0.000001
       },
       "expected": {
-        "n": 1.652204e15,
-        "p": 1.255789e-80,
+        "n": 1403548300000000,
+        "p": 1.4782665e-80,
         "lnN": 35.04089,
         "lnP": -183.979,
         "ni": 4.555017e-33,
-        "WF": 5.986836,
-        "ionized": 0.1652204,
+        "WF": 5.9826198,
+        "ionized": 0.14035483,
         "mun": 248.2299,
         "mup": 11.69911,
         "tau": 9.803922e-7,
@@ -2679,25 +2681,25 @@
         "vn": -82741.866,
         "vp": 3898.617,
         "E": 333.3333,
-        "sigma": 0.06570471,
-        "j": 21.90119,
+        "sigma": 0.055816202,
+        "j": 18.605076,
         "case": "photonWeak",
         "hints": ["electronHole", "minorities", "ntc"]
       },
       "tolerance": 0.0001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "light at 50 K, 0 V",
       "given": { "T": 50, "light": 0.3, "U": 0 },
       "expected": {
-        "n": 1.766842e15,
-        "p": 4.867111e-92,
+        "n": 400944050000000,
+        "p": 2.1447926e-91,
         "lnN": 35.10797,
         "lnP": -210.2553,
         "ni": 9.273305e-39,
         "WF": 1.086419,
-        "ionized": 0.1766842,
+        "ionized": 0.040094405,
         "mun": 5963.1557,
         "mup": 4813.9655,
         "tau": 0.000009803922,
@@ -2705,27 +2707,27 @@
         "vn": 0,
         "vp": 0,
         "E": 0,
-        "excessMax": 3976126600000000,
+        "excessMax": 3934633700000000,
         "excessMean": 2072367500000000,
-        "sigma": 5.2659893,
+        "sigma": 3.9261214,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ntc", "fermiEdge"]
       },
       "tolerance": 0.01,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "light at 50 K, 10 V",
       "given": { "T": 50, "light": 0.3, "U": 10 },
       "expected": {
-        "n": 1.766842e15,
-        "p": 4.867111e-92,
+        "n": 400944050000000,
+        "p": 2.1447926e-91,
         "lnN": 35.10797,
         "lnP": -210.2553,
         "ni": 9.273305e-39,
         "WF": 1.086419,
-        "ionized": 0.1766842,
+        "ionized": 0.040094405,
         "mun": 5963.1557,
         "mup": 4813.9655,
         "tau": 0.000009803922,
@@ -2733,27 +2735,27 @@
         "vn": -1949577.5,
         "vp": 1382768.5,
         "E": 333.3333,
-        "excessMax": 13180362000000,
-        "excessMean": 6587924300000,
-        "sigma": 1.699298,
-        "j": 555.36205,
+        "excessMax": 13778743000000,
+        "excessMean": 6886905900000,
+        "sigma": 0.39492586,
+        "j": 128.90512,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ntc", "fermiEdge"]
       },
       "tolerance": 0.01,
-      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "longSample and shortSample are cases of pure diffusion (p. 95-96), so not with a voltage; the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "light at 150 K, 0 V",
       "given": { "T": 150, "light": 0.3, "U": 0 },
       "expected": {
-        "n": 9.859343e15,
-        "p": 4.350983e-16,
+        "n": 9345179400000000,
+        "p": 4.5903701e-16,
         "lnN": 36.8272,
         "lnP": -35.37096,
         "ni": 2.071179,
         "WF": 1.02018,
-        "ionized": 0.9859343,
+        "ionized": 0.93451794,
         "mun": 3451.9052,
         "mup": 1754.2416,
         "tau": 0.000009803922,
@@ -2763,25 +2765,25 @@
         "E": 0,
         "excessMax": 3638798500000000,
         "excessMean": 1906656800000000,
-        "sigma": 7.042632,
+        "sigma": 6.7543467,
         "j": 0,
         "case": "strongInjection",
         "hints": ["lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "light at 150 K, 10 V",
       "given": { "T": 150, "light": 0.3, "U": 10 },
       "expected": {
-        "n": 9.859343e15,
-        "p": 4.350983e-16,
+        "n": 9345179400000000,
+        "p": 4.5903701e-16,
         "lnN": 36.8272,
         "lnP": -35.37096,
         "ni": 2.071179,
         "WF": 1.02018,
-        "ionized": 0.9859343,
+        "ionized": 0.93451794,
         "mun": 3451.9052,
         "mup": 1754.2416,
         "tau": 0.000009803922,
@@ -2791,13 +2793,13 @@
         "E": 333.3333,
         "excessMax": 32724222000000,
         "excessMean": 16348282000000,
-        "sigma": 5.466009,
-        "j": 1809.9856,
+        "sigma": 5.1816721,
+        "j": 1715.8278,
         "case": "fieldLight",
         "hints": ["electronHole", "lifetime", "ptc"]
       },
       "tolerance": 0.01,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "light at 500 K, 0 V",

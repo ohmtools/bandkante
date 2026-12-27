@@ -118,7 +118,7 @@ test("the thermometer has marks only where the case changes with the temperature
   );
   for (const [given, cold, hot] of [
     [{}, true, true],
-    [{ ND: 1e13 }, false, true],
+    [{ ND: 1e13 }, true, true],
     [{ ND: 1e17 }, true, false],
     [{ NA: 1e16 }, false, true],
     [{ ND: 0 }, false, false],

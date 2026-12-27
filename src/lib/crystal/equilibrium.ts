@@ -42,7 +42,7 @@ export const lnSum = (a: number, b: number) => {
 
 /** One kind of impurities: its level nears the band as the doping grows, and with it its degeneracy shrinks. */
 function impurities(N: number, depthAlone: number, g: number, Nion: number) {
-  const nearness = Math.max(0, 1 - Math.cbrt(N / Nion));
+  const nearness = Math.max(0, 1 - Math.sqrt(N / Nion));
   const depth = depthAlone * nearness;
   const lnN = Math.log(N);
   const lnG = depth > 0 ? Math.log(g * nearness) : -Infinity;
@@ -82,20 +82,25 @@ function compute({
   constants,
 }: Given): Omit<Equilibrium, "settings"> {
   const { ND, NA, T, tau0 } = settings;
-  const { gD, gA, Nion } = constants;
+  const { gD, gA, Nion, NL_Si } = constants;
+  const of = (base: string) =>
+    (constants as Readonly<Record<string, number>>)[
+      `${base}_${settings.material}`
+    ] ?? 0;
   const material = materialAt(settings.material, T, constants);
   const { UT, Wg, NLT, NVT, electrons, holes } = material;
+  // The factor f_N of the densities of states only serves n_i: the levels are filled as without it.
   const donors = impurities(
     ND,
-    constants[`dWD_${settings.material as "Si"}`] ?? 0,
-    gD,
-    Nion,
+    of("dWD"),
+    gD * of("match"),
+    (Nion * of("NL")) / NL_Si,
   );
   const acceptors = impurities(
     NA,
-    constants[`dWA_${settings.material as "Si"}`] ?? 0,
-    gA,
-    Nion,
+    of("dWA"),
+    gA * of("match"),
+    (Nion * of("NV")) / NL_Si,
   );
   const lnNL = Math.log(NLT);
   const lnNV = Math.log(NVT);

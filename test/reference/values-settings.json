@@ -148,12 +148,12 @@
       "given": { "sim": "crystal", "from": { "U": 20 } },
       "constants": { "jMax": 100 },
       "expected": {
-        "params": { "U": 1.6275003 },
+        "params": { "U": 1.6324226 },
         "wanted": ["current"],
         "left": []
       },
       "tolerance": 0.0001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "a smaller band gap ends the slider earlier",

@@ -14,6 +14,7 @@
   "cases": [
     {
       "name": "ND over T",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": {},
       "x": {
         "T": [
@@ -30,24 +31,25 @@
       "expected": {
         "rows": [
           "iiiiiiiiiiiiiiii",
-          "eeeeeee.iiiiiiii",
+          "feeeeee.iiiiiiii",
           "feeeeeeeiiiiiiii",
           "feeeeeeeeiiiiiii",
           "feeeeeeeeiiiiiii",
           "feeeeeeeeeiiiiii",
-          "feeeeeeeeeeiiiii",
-          "feeeeeeeeeeeiiii",
+          "ffeeeeeeeeeiiiii",
+          "ffeeeeeeeeeeiiii",
           "f.eeeeeeeeeeeeii",
-          "ffeeeeeeeeeeeee.",
-          "ffeeeeeeeeeeeeee",
-          "ffeeeeeeeeeeeeee",
-          "eeeeeeeeeeeeeeee",
+          "fffeeeeeeeeeeee.",
+          "ffffeeeeeeeeeeee",
+          "ffffeeeeeeeeeeee",
+          "feeeeeeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
         ]
       }
     },
     {
       "name": "ND over T, NA 1e15",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": { "NA": 1e15 },
       "x": {
         "T": [
@@ -63,25 +65,26 @@
       },
       "expected": {
         "rows": [
-          "feeeeeeeeeiiiiii",
-          "feeeeeeeeeiiiiii",
-          "feeeeeeeeeiiiiii",
-          "feeeeeeeeeiiiiii",
-          "feeeeeeeeeiiiiii",
+          "ffeeeeeeeeiiiiii",
+          "ffeeeeeeeeiiiiii",
+          "ffeeeeeeeeiiiiii",
+          "ffeeeeeeeeiiiiii",
+          "ffeeeeeeeeiiiiii",
           "cccccccccciiiiii",
-          "feeeeeeeeeeiiiii",
-          "feeeeeeeeeeeiiii",
+          "ffeeeeeeeeeiiiii",
+          "ffeeeeeeeeeeiiii",
           "f.eeeeeeeeeeeeii",
-          "ffeeeeeeeeeeeee.",
-          "ffeeeeeeeeeeeeee",
-          "ffeeeeeeeeeeeeee",
-          "eeeeeeeeeeeeeeee",
+          "fffeeeeeeeeeeee.",
+          "ffffeeeeeeeeeeee",
+          "ffffeeeeeeeeeeee",
+          "feeeeeeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
         ]
       }
     },
     {
       "name": "NA over T, ND 0",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 0 },
       "x": {
         "T": [
@@ -102,20 +105,21 @@
           "feeeeeeeiiiiiiii",
           "feeeeeeeeiiiiiii",
           "feeeeeeeeiiiiiii",
-          "feeeeeeeeeiiiiii",
+          "ffeeeeeeeeiiiiii",
           "ffeeeeeeeeeiiiii",
-          "ffeeeeeeeeeeiiii",
+          "fffeeeeeeeeeiiii",
           "ff.eeeeeeeeeeeii",
-          "fffeeeeeeeeeeee.",
-          "fff.eeeeeeeeeeee",
-          "ffff.eeeeeeeeeee",
-          "f.eeeeeeeeeeeeee",
+          "ffffeeeeeeeeeee.",
+          "fff.feeeeeeeeeee",
+          "fffe.eeeeeeeeeee",
+          "e.eeeeeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
         ]
       }
     },
     {
       "name": "ND over T, material Ge",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "Ge" },
       "x": {
         "T": [
@@ -142,14 +146,15 @@
           "feeeeeeeeeiiiiii",
           "feeeeeeeeeeeiiii",
           "ffeeeeeeeeeeeeii",
-          "ff.eeeeeeeeeeeee",
-          "feeeeeeeeeeeeeee",
+          "fe.eeeeeeeeeeeee",
+          "eeeeeeeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
         ]
       }
     },
     {
       "name": "ND over T, material GaN",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "GaN" },
       "x": {
         "T": [
@@ -174,10 +179,10 @@
           "feeeeeeeeeeeeeee",
           "ffeeeeeeeeeeeeee",
           "ff.eeeeeeeeeeeee",
-          "fff..eeeeeeeeeee",
-          "fffff..eeeeeeeee",
-          "fffffff...eeeeee",
-          "fff..eeeeeeeeeee",
+          "ffe..eeeeeeeeeee",
+          "eeeee..eeeeeeeee",
+          "eeeeeee...eeeeee",
+          "eee..eeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
         ]
       }
@@ -218,6 +223,7 @@
     },
     {
       "name": "NA over ND, T 60",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": { "T": 60 },
       "x": {
         "ND": [
@@ -233,19 +239,19 @@
       },
       "expected": {
         "rows": [
-          "ieeeffffffffee",
-          "eceeffffffffee",
-          "ffceffffffffee",
-          "fffcffffffffee",
-          "ffffcfffffffee",
-          "fffffcffffffee",
-          "ffffffcfffffee",
-          "fffffffcffffee",
-          "ffffffffcfffee",
-          "fffffffffcffee",
-          "ffffffffffcfee",
-          "fffffffffffcee",
-          "ffffffffffffce",
+          "iefffffffffffe",
+          "fcfffffffffffe",
+          "ffcffffffffffe",
+          "fffcfffffffffe",
+          "ffffcffffffffe",
+          "fffffcfffffffe",
+          "ffffffcffffffe",
+          "fffffffcfffffe",
+          "ffffffffcffffe",
+          "fffffffffcfffe",
+          "ffffffffffcffe",
+          "fffffffffffcfe",
+          "eeeeeeeeeeeece",
           "eeeeeeeeeeeeec"
         ]
       }

@@ -131,8 +131,8 @@ describe("marks on the thermometer", () => {
 describe("where the controls stop", () => {
   test("above j_max, with light, too", () => {
     const strong = { ND: 1e18, length: 1e-4 };
-    expect(limits(solved({ ...strong, U: 0.0194 }))).toEqual([]);
-    expect(limits(solved({ ...strong, U: 0.0195 }))).toEqual(["current"]);
+    expect(limits(solved({ ...strong, U: 0.0205 }))).toEqual([]);
+    expect(limits(solved({ ...strong, U: 0.0206 }))).toEqual(["current"]);
     const lit: Given = {
       material: "GaAs",
       ND: 0,
@@ -186,7 +186,7 @@ test("the card does not call a partly compensated crystal almost as empty as an 
 });
 
 test("the card does not speak of the plateau while donors are frozen out", () => {
-  const state = solved({ material: "GaAs", ND: 1e17 });
+  const state = solved({ ND: 1e17, T: 150 });
   expect(state.case).toBe("freezeout");
   const texts = hintsOnCard(state).map(
     (hint) => textOf(EFFECTS.crystal[hint], state.settings).en,

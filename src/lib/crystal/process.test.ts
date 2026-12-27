@@ -239,7 +239,7 @@ describe("the current over time", () => {
     const { x, y } = currentAfter({ U: 1 }, { light: 0.5 })!;
     expect(x[0]).toBe(0);
     expect(x[x.length - 1] / (6 * 9.8039e-6)).toBeGreaterThan(0.99);
-    expectClose([y[0], y[y.length - 1]], [61.444, 72.36], 0.001);
+    expectClose([y[0], y[y.length - 1]], [61.258, 72.19], 0.001);
   });
 
   test.each<[string, Given, Change]>([

@@ -168,10 +168,11 @@ describe("freeze-out", () => {
   test.each(["Si", "Ge", "GaAs"] as const)(
     "the density has no jump where the levels merge with the band: %s",
     (material) => {
-      const { Nion } = DEFAULTS;
+      const { [`NL_${material}` as const]: NL, NL_Si } = DEFAULTS;
+      const Nion = (DEFAULTS.Nion * NL) / NL_Si;
       const nAt = (ND: number) => solved({ material, ND, T: 100 }).values.n;
       expectClose(nAt(Nion * (1 - 1e-9)), nAt(Nion * (1 + 1e-9)) ?? NaN, 0.01);
-      expect(solved({ ND: Nion }).levels.donor).toBeNull();
+      expect(solved({ material, ND: Nion }).levels.donor).toBeNull();
     },
   );
 

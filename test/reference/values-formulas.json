@@ -13,22 +13,22 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.8433284,
+          "sigma": 1.8377513,
           "j": 0,
-          "n": 9.9882066e15,
-          "p": 22526.227,
+          "n": 9957986700000000,
+          "p": 22594.588,
           "ni": 14999887000
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 9.9882066e15,
+          "n": 9957986700000000,
           "dnMean": 0,
           "mun": 1151.9574,
-          "p": 22526.227,
+          "p": 22594.588,
           "mup": 442.86493,
           "vn": 0,
           "vp": 0,
-          "NDp": 9.9882066e15,
+          "NDp": 9957986700000000,
           "NAm": 0,
           "ni": 14999887000,
           "NLT": 6.30196e19,
@@ -37,7 +37,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: U -2",
@@ -51,22 +51,22 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.8433284,
-          "j": -122.88493,
-          "n": 9.9882066e15,
-          "p": 22526.227,
+          "sigma": 1.8377513,
+          "j": -122.51314,
+          "n": 9957986700000000,
+          "p": 22594.588,
           "ni": 14999887000
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 9.9882066e15,
+          "n": 9957986700000000,
           "dnMean": 0,
           "mun": 1151.9574,
-          "p": 22526.227,
+          "p": 22594.588,
           "mup": 442.86493,
           "vn": 76794.895,
           "vp": -29437.417,
-          "NDp": 9.9882066e15,
+          "NDp": 9957986700000000,
           "NAm": 0,
           "ni": 14999887000,
           "NLT": 6.30196e19,
@@ -75,7 +75,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: ND 0, NA 0",
@@ -126,23 +126,23 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.8761392,
-          "j": 62.452547,
-          "n": 7884.2815,
-          "p": 2.8537363e16,
+          "sigma": 1.8302719,
+          "j": 60.925724,
+          "n": 8081.8647,
+          "p": 2.7839689e+16,
           "ni": 14999887000
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 7884.2815,
+          "n": 8081.8647,
           "dnMean": 0,
           "mun": 978.75312,
-          "p": 2.8537363e16,
+          "p": 2.7839689e+16,
           "mup": 410.36702,
           "vn": -32624.93,
           "vp": 13660.215,
           "ni": 14999887000,
-          "NAm": 2.9537363e16,
+          "NAm": 2.8839689e+16,
           "NDp": 1e15,
           "NLT": 6.30196e19,
           "NVT": 2.340728e19,
@@ -150,7 +150,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: material Ge, T 500",
@@ -205,22 +205,22 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 9.3001262,
-          "j": 928.46524,
-          "n0": 9.5473307e15,
-          "p0": 0.00033938416,
+          "sigma": 9.4622212,
+          "j": 946.63418,
+          "n0": 9723214900000000,
+          "p0": 0.00033324501,
           "ni": 1800059.1
         },
         "digits": { "sigma": 3, "j": 3, "n0": 3, "p0": 3, "ni": 5 },
         "numbers": {
-          "n": 9.5473307e15,
+          "n": 9723214900000000,
           "dnMean": 4.8927239e14,
           "mun": 5767.7243,
-          "p": 0.00033938416,
+          "p": 0.00033324501,
           "mup": 332.51098,
           "vn": -575815.46,
           "vp": 33140.901,
-          "NDp": 9.5473307e15,
+          "NDp": 9723214900000000,
           "NAm": 0,
           "ni": 1800059.1,
           "NLT": 4.23282e17,
@@ -229,7 +229,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70"
+      "corrected": "the electrons drift against the field: v_n = -mu_n E, p. 63 and 70; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: ND 0, NA 1e16, light 1",
@@ -248,21 +248,21 @@
         "results": {
           "sigma": 2.7194984,
           "j": 0,
-          "n0": 22646.765,
-          "p0": 9.935044e15,
+          "n0": 22882.215,
+          "p0": 9832815800000000,
           "ni": 14999887000
         },
         "digits": { "sigma": 3, "j": 3, "n0": 3, "p0": 3, "ni": 5 },
         "numbers": {
-          "n": 22646.765,
+          "n": 22882.215,
           "dnMean": 7.9028701e15,
           "mun": 1151.9574,
-          "p": 9.935044e15,
+          "p": 9832815800000000,
           "mup": 446.90231,
           "vn": 0,
           "vp": 0,
           "ni": 14999887000,
-          "NAm": 9.935044e15,
+          "NAm": 9832815800000000,
           "NDp": 0,
           "NLT": 6.30196e19,
           "NVT": 2.340728e19,
@@ -270,7 +270,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: ND 1.23e17, NA 1.17e17, T 120",
@@ -287,22 +287,22 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.63940692,
+          "sigma": 0.31114702,
           "j": 0,
-          "n": 5.0574163e15,
-          "p": 1.6960994e-25,
+          "n": 2461030600000000,
+          "p": 3.4854831e-25,
           "ni": 0.000029288019
         },
         "digits": { "sigma": 3, "j": 3, "n": 5, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 5.0574163e15,
+          "n": 2461030600000000,
           "dnMean": 0,
           "mun": 789.1687,
-          "p": 1.6960994e-25,
+          "p": 3.4854831e-25,
           "mup": 613.02627,
           "vn": 0,
           "vp": 0,
-          "NDp": 1.2205742e17,
+          "NDp": 1.1946103e+17,
           "NAm": 1.17e17,
           "ni": 0.000029288019,
           "NLT": 1.5942838e19,
@@ -311,7 +311,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: ND 1.17e17, NA 1.23e17, T 120",
@@ -328,23 +328,23 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.28704184,
+          "sigma": 0.16059622,
           "j": 0,
-          "n": 2.9348955e-25,
-          "p": 2.9227209e15,
+          "n": 5.245689e-25,
+          "p": 1635224800000000,
           "ni": 0.000029288019
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 5, "ni": 5 },
         "numbers": {
-          "n": 2.9348955e-25,
+          "n": 5.245689e-25,
           "dnMean": 0,
           "mun": 789.1687,
-          "p": 2.9227209e15,
+          "p": 1635224800000000,
           "mup": 613.02627,
           "vn": 0,
           "vp": 0,
           "ni": 0.000029288019,
-          "NAm": 1.1992272e17,
+          "NAm": 1.1863522e+17,
           "NDp": 1.17e17,
           "NLT": 1.5942838e19,
           "NVT": 5.9216255e18,
@@ -352,7 +352,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: T 50",
@@ -366,22 +366,22 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 1.6879235,
+          "sigma": 0.38303521,
           "j": 0,
-          "n": 1.7668425e15,
-          "p": 4.8671109e-92,
+          "n": 400944050000000,
+          "p": 2.1447926e-91,
           "ni": 9.2733048e-39
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 1.7668425e15,
+          "n": 400944050000000,
           "dnMean": 0,
           "mun": 5963.1557,
-          "p": 4.8671109e-92,
+          "p": 2.1447926e-91,
           "mup": 4813.9655,
           "vn": 0,
           "vp": 0,
-          "NDp": 1.7668425e15,
+          "NDp": 400944050000000,
           "NAm": 0,
           "ni": 9.2733048e-39,
           "NLT": 4.2879407e18,
@@ -390,10 +390,11 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: material AlN, ND 1e16, NA 1e17",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
       "given": { "sim": "crystal", "from": { "material": "AlN", "NA": 1e17 } },
       "expected": {
         "formulas": {
@@ -404,24 +405,24 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.000076784964,
+          "sigma": 9.8783146e-08,
           "j": 0,
-          "n": 3.4631609e-79,
-          "p": 5.9911118e13,
+          "n": 2.6919439e-76,
+          "p": 77075098000,
           "ni": 4.5550175e-33
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 5, "ni": 5 },
         "numbers": {
-          "n": 3.4631609e-79,
+          "n": 2.6919439e-76,
           "dnMean": 0,
           "mun": 165,
-          "p": 5.9911118e13,
+          "p": 77075098000,
           "mup": 8,
           "vn": 0,
           "vp": 0,
           "ni": 4.5550175e-33,
           "NVT": 4.8e20,
-          "WFV": 0.41092233,
+          "WFV": 0.58297551,
           "kT": 0.025849968,
           "NLT": 6.3e18
         }
@@ -440,22 +441,22 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 4.6105462,
+          "sigma": 4.7153971,
           "j": 0,
-          "n": 8.1128476e15,
-          "p": 2.0042575e-153,
+          "n": 8297346200000000,
+          "p": 1.9596911e-153,
           "ni": 4.0323982e-69
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 8.1128476e15,
+          "n": 8297346200000000,
           "dnMean": 0,
           "mun": 3547.3193,
-          "p": 2.0042575e-153,
+          "p": 1.9596911e-153,
           "mup": 675.24508,
           "vn": 0,
           "vp": 0,
-          "NDp": 8.1128476e15,
+          "NDp": 8297346200000000,
           "NAm": 0,
           "ni": 4.0323982e-69,
           "NLT": 4.4263521e17,
@@ -464,7 +465,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: material AlN, ND 1e16, NA 7.77e16, T 92",
@@ -481,30 +482,30 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 5.5809226e-23,
+          "sigma": 2.0312521e-31,
           "j": 0,
-          "n": 9.7435427e-298,
-          "p": 0.000019406448,
+          "n": 2.677066e-289,
+          "p": 7.0632384e-14,
           "ni": 1.3750911e-151
         },
         "digits": { "sigma": 3, "j": 3, "n": 3, "p": 5, "ni": 5 },
         "numbers": {
-          "n": 9.7435427e-298,
+          "n": 2.677066e-289,
           "dnMean": 0,
           "mun": 356.2786,
-          "p": 0.000019406448,
+          "p": 7.0632384e-14,
           "mup": 17.950691,
           "vn": 0,
           "vp": 0,
           "ni": 1.3750911e-151,
           "NVT": 8.1515669e19,
-          "WFV": 0.4494573,
+          "WFV": 0.60349616,
           "kT": 0.0079273236,
           "NLT": 1.0698932e18
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: material AlN, ND 1e17, NA 3.234567e16, T 183.4567",
@@ -526,30 +527,30 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 0.00072170745,
+          "sigma": 0.0017589491,
           "j": 0,
-          "n": 1.8577729e13,
-          "p": 1.7215355e-145,
+          "n": 45277737000000,
+          "p": 7.0635644e-146,
           "ni": 1.7883574e-66
         },
         "digits": { "sigma": 3, "j": 3, "n": 5, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 1.8577729e13,
+          "n": 45277737000000,
           "dnMean": 0,
           "mun": 242.48774,
-          "p": 1.7215355e-145,
+          "p": 7.0635644e-146,
           "mup": 12.107429,
           "vn": 0,
           "vp": 0,
           "NLT": 3.0127218e18,
-          "WLF": 0.18963694,
+          "WLF": 0.1755545,
           "kT": 0.015807833,
           "ni": 1.7883574e-66,
           "NVT": 2.2954071e20
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: material AlN, ND 1.57e14, NA 1.7e13, T 87",
@@ -566,15 +567,15 @@
           "ni": "ni"
         },
         "results": {
-          "sigma": 6.3711638e-13,
+          "sigma": 2.8299893e-13,
           "j": 0,
-          "n": 927.97861,
+          "n": 412.19621,
           "p": 0,
           "ni": 2.1951853e-161
         },
         "digits": { "sigma": 3, "j": 3, "n": 5, "p": 3, "ni": 5 },
         "numbers": {
-          "n": 927.97861,
+          "n": 412.19621,
           "dnMean": 0,
           "mun": 4285.5052,
           "p": 0,
@@ -582,14 +583,14 @@
           "vn": 0,
           "vp": 0,
           "NLT": 9.8386961e17,
-          "WLF": 0.25935805,
+          "WLF": 0.26544152,
           "kT": 0.0074964908,
           "ni": 2.1951853e-161,
           "NVT": 7.4961494e19
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "crystal: material SiO2",

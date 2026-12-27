@@ -588,11 +588,11 @@
       "tex": "W_L - W_D",
       "unit": "eV",
       "scale": 1,
-      "value": 0.044,
+      "value": 0.05,
       "min": 1e-5,
       "max": 2,
       "trust": [0.001, 0.3],
-      "source": "p. 47",
+      "source": "supplement p. 7",
       "de": "Abstand des Donatorniveaus zu W_L",
       "en": "Donor level below W_L"
     },
@@ -1881,8 +1881,8 @@
       "max": 3.7e21,
       "trust": [3.7e17, 3.7e19],
       "source": "model",
-      "de": "Grenzdotierung der vollständigen Ionisation",
-      "en": "Doping of complete ionisation"
+      "de": "Grenzdotierung der vollständigen Ionisation (Donatoren in Si)",
+      "en": "Doping of complete ionisation (donors in Si)"
     },
     "gmaxCrystal": {
       "group": "crystal",
