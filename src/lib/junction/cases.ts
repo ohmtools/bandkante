@@ -1,22 +1,11 @@
 import type { Limit } from "~/lib/device";
+import { holding, onCard } from "~/lib/hints";
 import { isLit } from "~/lib/light";
 import { effectiveDoping, materialAt } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
 
 import type { JunctionCase, JunctionState } from "./state";
 import type { Operation } from "./steady";
-
-export type JunctionHint =
-  | "reverseGen"
-  | "reverseDiff"
-  | "led"
-  | "heat"
-  | "asymmetric"
-  | "capForward"
-  | "capReverse"
-  | "shortRegion"
-  | "longRegion"
-  | "temperature";
 
 /** Direct semiconductors: what recombines gives light, in the others only heat. */
 export const givesLight = ({ material }: SettingsOf["junction"]) =>
@@ -71,8 +60,7 @@ export function isFlattened(
   return state.R * j > steepness * UT;
 }
 
-/** All that apply, in their order */
-export function hints(state: JunctionState): readonly JunctionHint[] {
+export function hints(state: JunctionState) {
   const { settings, constants, values, regions, jn } = state;
   const { NA, ND, U, T, metal } = settings;
   const { thEq, thAsym, thShort, thLong, thTempDev } = constants;
@@ -94,7 +82,7 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
   // Light puts pairs of its own all along a region: neither a straight line nor a decay from the zone.
   const isOfZone = !isLit(state);
 
-  const holds: Record<JunctionHint, boolean> = {
+  return holding({
     reverseGen: !metal && isReverse && generated > diffused + others,
     reverseDiff: !metal && isReverse && diffused > generated + others,
     led: !metal && doesGlow && givesLight(settings),
@@ -112,20 +100,13 @@ export function hints(state: JunctionState): readonly JunctionHint[] {
     shortRegion: !metal && isOfZone && width < thShort * L,
     longRegion: isOfZone && width > thLong * L,
     temperature: Math.abs(T - 300) > thTempDev && state.case !== "thermal",
-  };
-  return (Object.keys(holds) as JunctionHint[]).filter((hint) => holds[hint]);
+  });
 }
 
-/** Those that hold nearly always come last. */
-export function hintsOnCard(state: JunctionState): readonly JunctionHint[] {
-  const all = hints(state);
-  const isUsual = (hint: JunctionHint) =>
-    hint === "heat" || hint === "asymmetric";
-  return [
-    ...all.filter((hint) => !isUsual(hint)),
-    ...all.filter(isUsual),
-  ].slice(0, 2);
-}
+export type JunctionHint = ReturnType<typeof hints>[number];
+
+export const hintsOnCard = (state: JunctionState) =>
+  onCard(hints(state), ["heat", "asymmetric"]);
 
 export function limits({
   values: { j, Uj, w },

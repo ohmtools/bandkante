@@ -1,4 +1,5 @@
 import type { Limit } from "~/lib/device";
+import { holding, onCard } from "~/lib/hints";
 import { breakdown, effectiveDoping } from "~/lib/physics";
 import { rangeOf } from "~/lib/scales";
 
@@ -19,7 +20,7 @@ export function caseOf(
   return UBC > 0 ? "inverse" : "cutoff";
 }
 
-export function hints(state: BipolarState): readonly string[] {
+export function hints(state: BipolarState) {
   const { settings, constants, case: shown, values, jInjected } = state;
   const { NE, NB, NC, T, type } = settings;
   const { wB = 0, Ln = 0, nEdge = 0 } = values;
@@ -29,42 +30,27 @@ export function hints(state: BipolarState): readonly string[] {
   const jBase = jpE + jRLZ + jnE - jnC;
   const isLow = jRLZ > constants.thBLow * jBase;
 
-  const all: [hint: string, holds: boolean][] = [
-    ["lowCurrent", isActive && isLow],
-    ["highCurrent", isActive && !isLow && nEdge > constants.thStrong * NB],
-    ["earlyStrong", isActive && NB <= NC],
-    ["shortBase", isForward && wB < constants.thShortBase * Ln],
-    ["longBase", isForward && wB > constants.thLongBase * Ln],
+  return holding({
+    lowCurrent: isActive && isLow,
+    highCurrent: isActive && !isLow && nEdge > constants.thStrong * NB,
+    earlyStrong: isActive && NB <= NC,
+    shortBase: isForward && wB < constants.thShortBase * Ln,
+    longBase: isForward && wB > constants.thLongBase * Ln,
     // A short emitter and strong injection lower the same share, whatever the doping is.
-    [
-      "emitterDoping",
+    emitterDoping:
       isForward &&
-        NE < constants.thAsym * NB &&
-        jInjected < constants.thGamma * (jInjected + jpE),
-    ],
-    ["earlyWeak", isActive && NB > NC && !state.isCollectorFull],
-    [
-      "baseLifetime",
-      isActive && 1 - 1 / Math.cosh(wB / Ln) > constants.thBaseLoss,
-    ],
-    ["temperature", Math.abs(T - 300) > constants.thTempDev],
-    ["profileEnds", isForward || shown === "cutoff" || shown === "inverse"],
-    ["pnp", type === "pnp"],
-  ];
-  return all.filter(([, holds]) => holds).map(([hint]) => hint);
+      NE < constants.thAsym * NB &&
+      jInjected < constants.thGamma * (jInjected + jpE),
+    earlyWeak: isActive && NB > NC && !state.isCollectorFull,
+    baseLifetime: isActive && 1 - 1 / Math.cosh(wB / Ln) > constants.thBaseLoss,
+    temperature: Math.abs(T - 300) > constants.thTempDev,
+    profileEnds: isForward || shown === "cutoff" || shown === "inverse",
+    pnp: type === "pnp",
+  });
 }
 
-/** They hold for whole ranges of settings and say little about this one. */
-const GENERAL = ["shortBase", "longBase", "earlyWeak", "profileEnds"];
-
-export function hintsOnCard(state: BipolarState): readonly string[] {
-  const all = hints(state);
-  const isGeneral = (hint: string) => GENERAL.includes(hint);
-  return [
-    ...all.filter((hint) => !isGeneral(hint)),
-    ...all.filter(isGeneral),
-  ].slice(0, 2);
-}
+export const hintsOnCard = (state: BipolarState) =>
+  onCard(hints(state), ["shortBase", "longBase", "earlyWeak", "profileEnds"]);
 
 export function limits(state: BipolarState): readonly Limit[] {
   const { settings, constants, values } = state;
@@ -75,13 +61,12 @@ export function limits(state: BipolarState): readonly Limit[] {
   const breakdownOf = (NA: number, ND: number) =>
     breakdown({ T, Wg: constants.Wg_Si }, effectiveDoping(NA, ND), constants);
   const { min, max } = rangeOf("bipolar", "UCE", settings, constants);
-  const all: [limit: Limit, holds: boolean][] = [
-    ["current", currents.some((j) => Math.abs(j) > constants.jMax)],
-    ["punch", state.case === "punch"],
-    ["doping", NE < NB],
-    ["zener", !breakdownOf(NB, NC).isAvalanche],
-    ["breakdown", UBE < 0 && -UBE > breakdownOf(NB, NE).UBR],
-    ["range", UCE < min - 1e-9 || UCE > max + 1e-9],
-  ];
-  return all.filter(([, holds]) => holds).map(([limit]) => limit);
+  return holding({
+    current: currents.some((j) => Math.abs(j) > constants.jMax),
+    punch: state.case === "punch",
+    doping: NE < NB,
+    zener: !breakdownOf(NB, NC).isAvalanche,
+    breakdown: UBE < 0 && -UBE > breakdownOf(NB, NE).UBR,
+    range: UCE < min - 1e-9 || UCE > max + 1e-9,
+  });
 }

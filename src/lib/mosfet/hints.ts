@@ -1,20 +1,8 @@
+import { holding, onCard } from "~/lib/hints";
+
 import { channelOf } from "./channel";
 import type { MosfetState } from "./state";
 import { transistorOf } from "./transistor";
-
-export type Hint =
-  | "depletionType"
-  | "shortChannel"
-  | "bodyEffect"
-  | "oxide"
-  | "pfet"
-  | "tempCross"
-  | "interface"
-  | "substrate"
-  | "quasiFermi";
-
-/** They hold nearly everywhere. */
-const LAST_ON_CARD: readonly Hint[] = ["pfet", "interface"];
 
 const currentAt = ({ settings, constants }: MosfetState, T: number) =>
   channelOf(transistorOf({ ...settings, T }, constants), settings).current;
@@ -26,13 +14,13 @@ const changeOverT = (state: MosfetState) => {
   return Math.abs(change) / (10 * Math.abs(state.values.Ich));
 };
 
-export function hints(state: MosfetState): readonly Hint[] {
+export function hints(state: MosfetState) {
   const { settings, constants } = state;
   const { type, NA, UDS, UBS, cut } = settings;
   const { Uth, a = 0, sigmaD, Eox } = state.values;
   const { byChannelDoping } = transistorOf(settings, constants);
   const isForward = ["triode", "saturation", "pinch"].includes(state.case);
-  const holds: Record<Hint, boolean> = {
+  return holding({
     depletionType: Uth < 0 && Uth + byChannelDoping >= 0,
     shortChannel: sigmaD * Math.abs(UDS) > constants.thDibl,
     bodyEffect: UBS !== 0,
@@ -42,15 +30,8 @@ export function hints(state: MosfetState): readonly Hint[] {
     interface: isForward,
     substrate: NA >= constants.thSubHi || NA <= constants.thSubLo,
     quasiFermi: cut > constants.thCutDrain && UDS > constants.thQuasiU && a > 0,
-  };
-  return (Object.keys(holds) as Hint[]).filter((hint) => holds[hint]);
+  });
 }
 
-export function hintsOnCard(state: MosfetState): readonly Hint[] {
-  const all = hints(state);
-  const isLast = (hint: Hint) => LAST_ON_CARD.includes(hint);
-  return [...all.filter((hint) => !isLast(hint)), ...all.filter(isLast)].slice(
-    0,
-    2,
-  );
-}
+export const hintsOnCard = (state: MosfetState) =>
+  onCard(hints(state), ["pfet", "interface"]);
