@@ -302,6 +302,7 @@ for (const [paper, size] of Object.entries({
     }
     // A sheet has no time to draw the pictures anew: they are scaled, and nothing lies on them.
     const [device, lens] = [await boxOf(app.device), await boxOf(app.lens)];
+    expect(device.width).toBeGreaterThan(600);
     expect(lens.y).toBeGreaterThan(device.y + device.height + 32);
     const ratio = await app.device.evaluate((canvas) => {
       canvas.parentElement!.style.width = "50%";
@@ -372,6 +373,33 @@ for (const [sim, width] of [
     });
     const headings = sheets.toString("latin1").match(/\/Title \([^)]+\)/g);
     expect(headings).toContain("/Title (Landkarte der Effekte)");
+  });
+
+for (const [sim, width, height, last] of [
+  ["crystal", 360, 740, "Eigenleitungsdichte"],
+  ["mosfet", 390, 844, "Gatestromdichte"],
+] as const)
+  test(`${sim}: printed on a phone of ${width}px, the measurement is on the sheets to its last value`, async ({
+    app,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await app.open(`#sim=${sim}`);
+    await app.button("Messung").click();
+    const term = page.getByRole("term").last();
+    await expect(term).toHaveText(last);
+    // What is a heading stands in the outline of the file, if it is on one of its sheets.
+    await term.evaluate((one) => {
+      one.role = "heading";
+      one.ariaLevel = "3";
+    });
+    const sheets = await page.pdf({
+      format: "A4",
+      outline: true,
+      tagged: true,
+    });
+    const headings = sheets.toString("latin1").match(/\/Title \([^)]+\)/g);
+    expect(headings).toContain(`/Title (${last})`);
   });
 
 test("no edge of a sheet runs through the slider of a source", async ({
