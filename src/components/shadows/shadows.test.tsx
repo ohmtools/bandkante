@@ -8,15 +8,17 @@ import { now } from "~/state/testing";
 import { Shadows } from "./shadows";
 
 vi.mock(import("~/lib/ohmtools/toasts"), { spy: true });
-beforeEach(() => page.viewport(1440, 900));
+beforeEach(async () => {
+  // Shown without the app around it, it would warn, sometimes only in the next test.
+  vi.mocked(toast).mockReturnValue("");
+  await page.viewport(1440, 900);
+});
 
 const button = (name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
 const list = () => page.getByRole("dialog", { name: "Schatten verwalten" });
 
 test("greyed out it still takes a press, and says why", async () => {
-  // Shown without the app around it, it would warn, sometimes only in the next test.
-  vi.mocked(toast).mockReturnValue("");
   renderInApp("", () => <Shadows />);
   await userEvent.click(button("Schatten"));
   await expect.element(button("Schatten")).toHaveAttribute("aria-disabled");

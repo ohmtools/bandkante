@@ -1,10 +1,15 @@
-import { expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
+import { toast } from "~/lib/ohmtools/toasts";
 import { now } from "~/state/testing";
 
 import ShadowList from "./shadow-list";
+
+vi.mock(import("~/lib/ohmtools/toasts"), { spy: true });
+// Shown without the app around it, it would warn, sometimes only in the next test.
+beforeEach(() => void vi.mocked(toast).mockReturnValue(""));
 
 test("a shadow that is applied greys out its button, which keeps the focus", async () => {
   const app = renderInApp("#sim=junction&U=0.45", () => <ShadowList />);
