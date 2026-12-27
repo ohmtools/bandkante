@@ -398,3 +398,11 @@ it("the electrons of a crystal drift against the field, the holes along it (p. 6
   expect(shown("v_p")).not.toMatch(/^[-−]/);
   expect(shown("v_n")).toMatch(/^[-−]/);
 });
+
+it.each(["alphaT", "alphaTcosh", "ID", "IDP", "IDrev", "IDPrev"] as const)(
+  "says that %s is derived from its pages, which show neither 1/cosh nor F(u) (p. 190, 274–279, 299, 320)",
+  (key) => {
+    expect(FORMULAS[key].tex).toMatch(/\\cosh|F\(u\)/);
+    expect(FORMULAS[key].how).toBe("derived");
+  },
+);

@@ -310,6 +310,7 @@
     "alphaTcosh": {
       "result": "alphaT",
       "pages": "190",
+      "how": "derived",
       "legend": ["wB", "Ln"],
       "tex": "\\alpha_T \\approx \\frac{1}{\\cosh(w_B/L_n)}",
       "filled": "\\alpha_T \\approx \\frac{1}{\\cosh(<wB> / <Ln>)}",
@@ -330,6 +331,7 @@
     "alphaT": {
       "result": "alphaT",
       "pages": "190",
+      "how": "derived",
       "legend": ["jnC", "jnE"],
       "tex": "\\alpha_T = \\frac{j_{nC}}{j_{nE}} \\approx \\frac{1}{\\cosh(w_B/L_n)}",
       "filled": "\\alpha_T = \\frac{<jnC>}{<jnE>}",
@@ -368,6 +370,7 @@
     "ID": {
       "result": "ID",
       "pages": "274–279, 299, 320",
+      "how": "derived",
       "digits": 5,
       "cancels": ["IBD"],
       "legend": ["K", "a", "UDS", "lambdaM", "IBD", "m", "UT"],
@@ -464,6 +467,7 @@
     "IDP": {
       "result": "ID",
       "pages": "274–279, 299, 320",
+      "how": "derived",
       "digits": 5,
       "cancels": ["IBD"],
       "legend": ["K", "a", "UDS", "lambdaM", "IBD", "m", "UT"],
@@ -473,6 +477,7 @@
     "IDrev": {
       "result": "ID",
       "pages": "274–279, 299, 320",
+      "how": "derived",
       "digits": 5,
       "cancels": ["IBD"],
       "legend": ["K", "aRev", "UDS", "lambdaM", "IBD", "m", "UT"],
@@ -482,6 +487,7 @@
     "IDPrev": {
       "result": "ID",
       "pages": "274–279, 299, 320",
+      "how": "derived",
       "digits": 5,
       "cancels": ["IBD"],
       "legend": ["K", "aRev", "UDS", "lambdaM", "IBD", "m", "UT"],

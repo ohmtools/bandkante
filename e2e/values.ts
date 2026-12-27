@@ -93,7 +93,7 @@ export const VALUES = [
       Kollektorstromdichte: "S. 198",
       Stromverstärkung: "S. 198",
       Emitterwirkungsgrad: "S. 190",
-      Transportfaktor: "S. 190",
+      Transportfaktor: "abgeleitet aus S. 190",
       "Neutrale Basisweite": "S. 187, 201",
       "Diffusionslänge der Elektronen": "S. 89",
     },
@@ -112,7 +112,7 @@ export const VALUES = [
     device: "the n-channel MOSFET",
     hash: at("mosfet"),
     pages: {
-      "Drainstrom je µm Weite": "S. 274–279, 299, 320",
+      "Drainstrom je µm Weite": "abgeleitet aus S. 274–279, 299, 320",
       Schwellspannung: "S. 283, 304, 321",
       Sättigungsspannung: "S. 265, 268",
       Steilheit: "S. 278",
@@ -124,7 +124,7 @@ export const VALUES = [
     device: "the p-channel MOSFET, swapped and with body bias",
     hash: at("mosfet", "type=pfet", "UDS=-0.4", "UBS=-1"),
     pages: {
-      "Drainstrom je µm Weite": "S. 274–279, 299, 320",
+      "Drainstrom je µm Weite": "abgeleitet aus S. 274–279, 299, 320",
       Schwellspannung: "S. 283, 304, 321",
       Sättigungsspannung: "S. 265, 268",
       Steilheit: "abgeleitet aus S. 277",
