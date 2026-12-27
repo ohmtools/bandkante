@@ -334,7 +334,7 @@ export function noteOf(
 ): { kind: "drawn" | "few"; share: number } | null {
   if (state.case !== "active" && state.case !== "saturation") return null;
   const { jnE, jnC } = state.values;
-  const arriving = jnC! / jnE!;
+  const arriving = jnC / jnE;
   if (!(arriving >= 0 && arriving <= 1)) return null;
   if (1 - arriving < LEAST_RECOMBINING)
     return { kind: "drawn", share: 1 - arriving };
