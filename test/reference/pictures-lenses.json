@@ -1246,9 +1246,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -1295,12 +1295,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "crystal, Densities, light 0.6, shadow: initial",
@@ -1384,9 +1384,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -1481,12 +1481,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "crystal, Densities, material SiO2",
@@ -1551,9 +1551,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -1581,12 +1581,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "crystal, Densities, material GaN",
@@ -1678,9 +1678,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -1749,12 +1749,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "junction, Bands, initial",
@@ -3329,9 +3329,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -3444,12 +3444,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves.; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "junction, Densities, U -5, shadow: initial",
@@ -3551,9 +3551,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -3725,12 +3725,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "junction, Densities, material GaN, U -8",
@@ -3849,9 +3849,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -4003,12 +4003,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it"
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "junction, Densities, metal true, U -5",
@@ -4100,9 +4100,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -4224,12 +4224,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves.; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "bipolar, Bands, initial",
@@ -5282,9 +5282,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -5409,12 +5409,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves.; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "bipolar, Densities, type pnp, UBE 0.6, UCE 0.1",
@@ -5515,9 +5515,9 @@
             "halo": "card 85 %"
           },
           {
-            "text": "Dichten n, p in cm⁻³",
+            "text": "Dichten n, p in cm⁻³ (log)",
             "x0": 6,
-            "x1": 146,
+            "x1": 188,
             "y": 14,
             "font": "11 sans",
             "colour": "muted-foreground"
@@ -5605,12 +5605,12 @@
           }
         ],
         "areas": [
-          { "box": [4, 4, 148, 18], "colour": "card 80 %" },
+          { "box": [4, 4, 190, 18], "colour": "card 80 %" },
           { "box": [843, 275, 896, 289], "colour": "card 80 %" }
         ]
       },
       "tolerance": 0.6,
-      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves."
+      "corrected": "every name and number of a lens has a halo and gives way to the lines through it; A name with a curve running through it stands at its next place, if one is free of curves.; the title of the densities says that the axis is logarithmic"
     },
     {
       "name": "bipolar, Currents, initial",

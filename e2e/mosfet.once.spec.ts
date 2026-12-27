@@ -229,7 +229,7 @@ test("the charts of the MOSFET and what each one reads out", async ({
     ["Ausgangskennlinien", "UDS = 1,00 V, ID = 5,62 µA", ""],
     [
       "Übertragungskennlinie",
-      "Uth = 351 mV, S = 80,2 mV/dec, gm = 17,3 µS",
+      "Uth = 351 mV, 80,2 mV je Dekade, gm = 17,3 µS",
       "MOSFET 17,3 µS, Bipolartransistor bei gleichem Strom 218 µS (IC/UT).",
     ],
     ["C(V)", /^C′ox = 1,33 µF\/cm²$/, ""],

@@ -657,7 +657,7 @@
       "tex": "\\varphi_{b,300}",
       "text": "φ_b,300",
       "units": ["µV", "mV", "V"],
-      "de": "Fermi-Potential des Substrats bei 300 K",
+      "de": "Volumenpotential des Substrats bei 300 K",
       "en": "Fermi potential of the substrate at 300 K"
     },
     "gammaBody": {
@@ -665,7 +665,7 @@
       "tex": "\\gamma",
       "text": "γ",
       "units": ["√V"],
-      "de": "Substratsteuerfaktor",
+      "de": "Volumenparameter",
       "en": "Body factor"
     },
     "K": {

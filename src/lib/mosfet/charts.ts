@@ -136,7 +136,7 @@ function transfer(state: MosfetState, options: Options): Chart {
     curves: options.log ? curves.slice(0, 1) : curves,
     point: { x: settings.UGS, y: shown(ID) },
     guides: [],
-    values: `${read(settings, "U_th", "Uth", Uth)}, S = ${written(state.swing * 1000)} mV/dec, g_m = ${withUnit(gm, "gm")}`,
+    values: `${read(settings, "U_th", "Uth", Uth)}, ${say(options.language, "perDecade", { swing: written(state.swing * 1000) })}, g_m = ${withUnit(gm, "gm")}`,
     note: say(options.language, "vsBipolar", {
       gmMosfet: withUnit(gm, "gm"),
       gmBipolar: withUnit(Math.abs(Ich) / UT, "gm"),

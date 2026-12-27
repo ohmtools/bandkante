@@ -135,6 +135,7 @@ export const en: Record<keyof typeof de, string> = {
   withoutLight: "without light",
   vsBipolar:
     "MOSFET {{ gmMosfet }}, bipolar transistor at the same current {{ gmBipolar }} (I_C/U_T).",
+  perDecade: "{{ swing }} mV per decade",
   comparedTo: "{{ value }} compared with U/I = {{ ratio }}",
   noGain: "There is no current gain here.",
   noCarriers: "An insulator has no free charge carriers.",
@@ -160,7 +161,7 @@ export const en: Record<keyof typeof de, string> = {
   "axis.time": "Time",
   "axis.energyLeft": "Energy W in eV, 0 at W_F on the left",
   "axis.energySubstrate": "Energy W in eV, 0 at W_F in the substrate",
-  "axis.densities": "Densities n, p in cm⁻³",
+  "axis.densities": "Densities n, p in cm⁻³ (log)",
   "axis.densitiesLog": "Densities n, p in cm⁻³ (log)",
   "axis.charge": "Space charge ϱ in As/cm³",
   "axis.fieldRow": "Field strength E in kV/cm",

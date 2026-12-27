@@ -141,3 +141,9 @@ it("large currents below U_DS = 0 may leave the picture, or they would flatten t
 it("a family of curves that lies above 0 begins at 0, not above its smallest current", () => {
   expect(chart("output", { UGS: -3, UBS: -3 }).y.from).toBe(0);
 });
+
+it("the transfer characteristic does not call the subthreshold swing S, which p. 219 has for the transconductance", () => {
+  const { values } = chart("transfer", {});
+  expect(values).toMatch(/ mV je Dekade,/);
+  expect(values).not.toMatch(/\bS = /);
+});

@@ -61,6 +61,17 @@ describe("the texts", () => {
     expect(QUANTITIES.dnMean.tex).toMatch(/[np]'/);
   });
 
+  it("tell on which scale the base profile is a straight line: the lens beside it has powers of ten (p. 187)", () => {
+    for (const texts of [de, en])
+      expect(texts["axis.densities"]).toMatch(/\(log\)$/);
+  });
+
+  it("call γ and φ_b of the threshold voltage as p. 321 of the notes does", () => {
+    const { gammaBody, phib300 } = QUANTITIES;
+    expect(gammaBody.de).toMatch(/^Volumenparameter/);
+    expect(phib300.de).toMatch(/^Volumenpotential/);
+  });
+
   it("do not say that the notes know the substrate diode only blocking (p. 313, 320)", () => {
     expect(de["limitReasons.substrate"]).not.toMatch(/kennt sie nur gesperrt/);
     expect(en["limitReasons.substrate"]).not.toMatch(/only treat it reverse/);

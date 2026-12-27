@@ -68,7 +68,7 @@ for (const name of [
 const TITLES: Record<string, Record<string, string[]>> = {
   crystal: {
     bands: ["Energie W in eV", "Ort x →"],
-    densities: ["Dichten n, p in cm⁻³", "Ort x →"],
+    densities: ["Dichten n, p in cm⁻³ (log)", "Ort x →"],
   },
   junction: {
     bands: ["Energie W in eV", "Ort x →"],
@@ -78,11 +78,11 @@ const TITLES: Record<string, Record<string, string[]>> = {
       "Potential φ in V",
       "Ort x →",
     ],
-    densities: ["Dichten n, p in cm⁻³", "Ort x →"],
+    densities: ["Dichten n, p in cm⁻³ (log)", "Ort x →"],
   },
   bipolar: {
     bands: ["Energie W in eV", "Ort x →"],
-    densities: ["Dichten n, p in cm⁻³", "Ort x →"],
+    densities: ["Dichten n, p in cm⁻³ (log)", "Ort x →"],
     currents: [
       "Breite der Bänder ∝ Stromdichte",
       "Ort x →",

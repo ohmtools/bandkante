@@ -1675,6 +1675,7 @@
     },
     {
       "name": "Uth, mosfet: type nfet",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "Uth",
         "quantity": "Uth",
@@ -1705,12 +1706,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,138 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "406 mV"
           },
           {
@@ -2066,6 +2067,7 @@
     },
     {
       "name": "Uth0, mosfet: type nfet, UDS -0.4",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "Uth0",
         "quantity": "Uth",
@@ -2095,12 +2097,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,138 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "406 mV"
           },
           {
@@ -2309,6 +2311,7 @@
     },
     {
       "name": "UthMin0, mosfet: type nfet, NA 1e15, UBS 0.495, UDS -0.05",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "UthMin0",
         "quantity": "Uth",
@@ -2338,12 +2341,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,0138 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "287 mV"
           },
           {
@@ -2365,6 +2368,7 @@
     },
     {
       "name": "UthMin, mosfet: type nfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "UthMin",
         "quantity": "Uth",
@@ -2395,12 +2399,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,0738 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "292 mV"
           },
           {
@@ -2485,6 +2489,7 @@
     },
     {
       "name": "UthP mirrored, mosfet: type pfet",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "UthP",
         "quantity": "Uth",
@@ -2515,12 +2520,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,138 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "406 mV"
           },
           {
@@ -2880,6 +2885,7 @@
     },
     {
       "name": "UthP0 mirrored, mosfet: type pfet, UDS -0.4",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "UthP0",
         "quantity": "Uth",
@@ -2909,12 +2915,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,138 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "406 mV"
           },
           {
@@ -3123,6 +3129,7 @@
     },
     {
       "name": "UthPMin0 mirrored, mosfet: type pfet, NA 1e15, UBS 0.495, UDS -0.05",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "UthPMin0",
         "quantity": "Uth",
@@ -3152,12 +3159,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,0138 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "287 mV"
           },
           {
@@ -3179,6 +3186,7 @@
     },
     {
       "name": "UthPMin mirrored, mosfet: type pfet, NA 1.22e15, NK 9.04e15, dox 0.000001255, L 0.001, T 309.7, UDS 2.2, UBS 0.495",
+      "corrected": "names as in the notes: Volumenparameter, Volumenpotential",
       "given": {
         "formula": "UthPMin",
         "quantity": "Uth",
@@ -3209,12 +3217,12 @@
           },
           {
             "symbol": "\\gamma",
-            "name": "Substratsteuerfaktor",
+            "name": "Volumenparameter",
             "value": "0,0738 √V"
           },
           {
             "symbol": "\\varphi_{b,300}",
-            "name": "Fermi-Potential des Substrats bei 300 K",
+            "name": "Volumenpotential des Substrats bei 300 K",
             "value": "292 mV"
           },
           {

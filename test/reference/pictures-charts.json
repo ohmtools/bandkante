@@ -3783,6 +3783,7 @@
     },
     {
       "name": "mosfet, transfer, logarithmic, initial",
+      "corrected": "the swing is named in words, S is the slope of p. 303",
       "sim": "mosfet",
       "chart": "transfer",
       "log": true,
@@ -3793,7 +3794,7 @@
           "x": "Spannung U_GS in V",
           "y": "Drainstrom je Weite |I_D| in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = 351 mV, S = 80,2 mV/dec, gm = 17,3 µS",
+        "description": "Übertragungskennlinie. Uth = 351 mV, 80,2 mV je Dekade, gm = 17,3 µS",
         "note": "MOSFET 17,3 µS, Bipolartransistor bei gleichem Strom 218 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
@@ -3842,7 +3843,7 @@
           "x": "Spannung U_GS in V",
           "y": "Drainstrom je Weite I_D in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = 351 mV, S = 80,2 mV/dec, gm = 17,3 µS",
+        "description": "Übertragungskennlinie. Uth = 351 mV, 80,2 mV je Dekade, gm = 17,3 µS",
         "note": "MOSFET 17,3 µS, Bipolartransistor bei gleichem Strom 218 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
@@ -3886,7 +3887,7 @@
         "point": { "x": 209.3, "y": 140, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower"
+      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; the swing is named in words, S is the slope of p. 303"
     },
     {
       "name": "mosfet, cv, initial",
@@ -4444,7 +4445,7 @@
     },
     {
       "name": "mosfet, transfer, logarithmic, type pfet, UGS 2, UDS 3",
-      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third",
+      "corrected": "the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; the swing is named in words, S is the slope of p. 303",
       "sim": "mosfet",
       "chart": "transfer",
       "log": true,
@@ -4455,7 +4456,7 @@
           "x": "Spannung −U_GS in V",
           "y": "Drainstrom je Weite |I_D| in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = −351 mV, S = 80,2 mV/dec, gm = 22,2 µS",
+        "description": "Übertragungskennlinie. Uth = −351 mV, 80,2 mV je Dekade, gm = 22,2 µS",
         "note": "MOSFET 22,2 µS, Bipolartransistor bei gleichem Strom 709 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
@@ -4504,7 +4505,7 @@
           "x": "Spannung −U_GS in V",
           "y": "Drainstrom je Weite −I_D in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = −351 mV, S = 80,2 mV/dec, gm = 22,2 µS",
+        "description": "Übertragungskennlinie. Uth = −351 mV, 80,2 mV je Dekade, gm = 22,2 µS",
         "note": "MOSFET 22,2 µS, Bipolartransistor bei gleichem Strom 709 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
@@ -4543,7 +4544,7 @@
         "point": { "x": 250.7, "y": 104.5, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third"
+      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; the holes in the channel move half as fast as the electrons, 100 cm²/Vs (supplement cmos_gatter p. 6, 11); before it was a third; the swing is named in words, S is the slope of p. 303"
     },
     {
       "name": "mosfet, cv, type pfet, UGS 2, UDS 3",
@@ -5106,7 +5107,7 @@
     },
     {
       "name": "mosfet, transfer, logarithmic, NK 1e18, UGS 0",
-      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage",
+      "corrected": "E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage; the swing is named in words, S is the slope of p. 303",
       "sim": "mosfet",
       "chart": "transfer",
       "log": true,
@@ -5117,7 +5118,7 @@
           "x": "Spannung U_GS in V",
           "y": "Drainstrom je Weite |I_D| in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = −252 mV, S = 80,2 mV/dec, gm = 6,61 µS",
+        "description": "Übertragungskennlinie. Uth = −252 mV, 80,2 mV je Dekade, gm = 6,61 µS",
         "note": "MOSFET 6,61 µS, Bipolartransistor bei gleichem Strom 33,3 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
@@ -5184,7 +5185,7 @@
           "x": "Spannung U_GS in V",
           "y": "Drainstrom je Weite I_D in A/µm"
         },
-        "description": "Übertragungskennlinie. Uth = −252 mV, S = 80,2 mV/dec, gm = 6,61 µS",
+        "description": "Übertragungskennlinie. Uth = −252 mV, 80,2 mV je Dekade, gm = 6,61 µS",
         "note": "MOSFET 6,61 µS, Bipolartransistor bei gleichem Strom 33,3 µS (I_C/U_T).",
         "area": [44, 22, 292, 152],
         "x": [
@@ -5266,7 +5267,7 @@
         "point": { "x": 168, "y": 150.2, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage"
+      "corrected": "nothing is negative, so 0 stands at the lower edge; a rounding below 0 took the axis of the old version lower; E_ox and j_G count the whole voltage between gate and channel across the oxide (p. 282); before without flat band voltage and band bending. The limits of the field are those of this voltage; the swing is named in words, S is the slope of p. 303"
     },
     {
       "name": "mosfet, cv, NK 1e18, UGS 0",
