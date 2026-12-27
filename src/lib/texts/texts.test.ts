@@ -144,6 +144,16 @@ describe("the effects", () => {
     }
   });
 
+  it("call no channel uniform that thins out towards the drain (p. 267)", () => {
+    const { solve } = DEVICES.mosfet;
+    const state = solve({ ...INITIAL.mosfet, UDS: 0.55 }, DEFAULTS);
+    const [atSource, atDrain] = state.along([0, 1]).QK;
+    expect(atDrain).toBeLessThan(atSource / 5);
+    const { text } = EFFECTS.mosfet[state.case as "triode"];
+    expect(text.de).not.toContain("gleichmäßiger Kanal");
+    expect(text.en).not.toContain("uniform channel");
+  });
+
   it("promise of a transistor only what its hint asks for", () => {
     const { bipolar } = EFFECTS;
     // A short base, but an emitter that injects badly

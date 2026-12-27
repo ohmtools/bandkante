@@ -1026,8 +1026,8 @@
         "en": "Triode"
       },
       "text": {
-        "de": "Kleines U_DS: gleichmäßiger Kanal, ein steuerbarer Widerstand.",
-        "en": "Small U_DS: a uniform channel, a controllable resistor."
+        "de": "Der Kanal reicht bis zum Drain: ein Widerstand, den U_GS steuert. Mit U_DS wird er zum Drain hin dünner.",
+        "en": "The channel reaches the drain: a resistor that U_GS controls. With U_DS it gets thinner towards the drain."
       }
     },
     "pinch": {
