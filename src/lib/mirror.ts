@@ -11,12 +11,16 @@ const TURNED: ReadonlySet<Quantity> = new Set<Quantity>([
 export const isMirrored = (settings: Settings) =>
   "type" in settings && (settings.type === "pnp" || settings.type === "pfet");
 
-/** The value of a computed quantity with its real sign, or a shown one as it is computed */
+/** A computed voltage or current with its real sign, or a shown one as it is computed */
+export const real = (value: number, settings: Settings) =>
+  isMirrored(settings) ? -value + 0 : value;
+
+/** The same for the value of any quantity */
 export const turned = (
   quantity: Quantity,
   value: number,
   settings: Settings,
-) => (TURNED.has(quantity) && isMirrored(settings) ? -value + 0 : value);
+) => (TURNED.has(quantity) ? real(value, settings) : value);
 
 /** A curve with its real sign */
 export const negated = (values: Float64Array) => values.map((value) => -value);

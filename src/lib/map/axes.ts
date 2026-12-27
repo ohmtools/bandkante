@@ -1,14 +1,9 @@
 import { clamp } from "~/lib/clamp";
 import type { Constants } from "~/lib/constants";
 import type { Language } from "~/lib/language";
-import { isMirrored, mirrorOf } from "~/lib/mirror";
+import { mirrorOf, real } from "~/lib/mirror";
 import { written } from "~/lib/numbers";
-import {
-  entryOf,
-  type Parameter,
-  type Settings,
-  type Values,
-} from "~/lib/parameters";
+import { entryOf, type Parameter, type Settings } from "~/lib/parameters";
 import { QUANTITIES, type Quantity } from "~/lib/quantities";
 import { type Scale, scaleFrom, scaleOf, writtenParameter } from "~/lib/scales";
 import type { Simulation } from "~/lib/settings";
@@ -108,19 +103,16 @@ const COLLECTOR = scaleFrom({
 const difference = (a: number, b: number) =>
   Math.abs(a - b) < 1e-9 ? 0 : a - b;
 
-const collectorOf = (settings: Settings) => {
-  const { UBE, UCE } = settings as Values;
-  return difference(UBE as number, UCE as number);
-};
+const collectorOf = ({ UBE, UCE }: Settings) => difference(UBE!, UCE!);
 
 const collectorAxis = (settings: Settings): Axis => ({
   scale: COLLECTOR,
   read: collectorOf,
   set: (settings, value) => ({
     ...settings,
-    UCE: difference((settings as Values).UBE as number, value),
+    UCE: difference(settings.UBE!, value),
   }),
-  written: (value) => `${written(isMirrored(settings) ? -value + 0 : value)} V`,
+  written: (value) => `${written(real(value, settings))} V`,
   symbol: "U_BC",
   name: (language) => `${QUANTITIES.U[language]} U_BC`,
   unit: "V",
@@ -148,7 +140,7 @@ export function axisOf(
   return {
     scale:
       name === "light" ? LIGHT : scaleOf(simulation, name, settings, constants),
-    read: (settings) => (settings as Values)[name] as number,
+    read: (settings) => settings[name] as number,
     set: (settings, value) =>
       name === "UBE" && other === "UBC"
         ? withEmitter(settings, value)
