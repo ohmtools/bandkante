@@ -61,14 +61,14 @@ export const token = (page: Page, name: string): Promise<Rgb> =>
     return [r!, g!, b!];
   }, name);
 
-/** The pixels of a canvas that have the colour of a token, between two shares of its width: the row of each (0 top, 1 bottom), and their share of all */
+/** The pixels of a canvas that have the colour of a token and at least this `alpha`, between two shares of its width: the row of each (0 top, 1 bottom), and their share of all */
 export const inColour = async (
   canvas: Locator,
   name: string,
-  { from = 0, to = 1, by = 2 } = {},
+  { from = 0, to = 1, by = 2, alpha = 201 } = {},
 ) =>
   (await wholeOf(canvas)).evaluate(
-    (whole, { colour, from, to, by }) => {
+    (whole, { colour, from, to, by, alpha }) => {
       const left = Math.floor(from * whole.width);
       const width = Math.max(1, Math.floor(to * whole.width) - left);
       const { data } = whole
@@ -77,13 +77,13 @@ export const inColour = async (
       const rows: number[] = [];
       for (let i = 0; i < data.length; i += 4)
         if (
-          data[i + 3]! > 200 &&
+          data[i + 3]! >= alpha &&
           colour.every((value, k) => Math.abs(data[i + k]! - value) <= by)
         )
           rows.push(Math.floor(i / 4 / width) / whole.height);
       return { rows, share: (rows.length * 4) / data.length };
     },
-    { colour: await token(canvas.page(), name), from, to, by },
+    { colour: await token(canvas.page(), name), from, to, by, alpha },
   );
 
 export const mixed = (over: Rgb, under: Rgb, opacity: number) =>

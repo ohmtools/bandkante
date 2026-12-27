@@ -131,9 +131,9 @@ export async function standsStill(app: App) {
   return before;
 }
 
-/** How many pixels of a canvas have the colour of a token, from its left edge to a share of its width */
+/** How many pixels of a canvas have the colour of a token, however faint, from its left edge to a share of its width */
 export const pixelsOf = async (canvas: Locator, token: string, to = 1) =>
-  (await inColour(canvas, token, { to })).rows.length;
+  (await inColour(canvas, token, { to, alpha: 0 })).rows.length;
 
 /** Types a value in the pause and waits until a step can go on from it */
 export async function changeInPause(app: App, name: string, text: string) {
