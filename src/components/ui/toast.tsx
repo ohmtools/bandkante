@@ -1,4 +1,5 @@
 // ohmtools/design: solid/src/components/ui/toast.tsx (copied by `ohmtools-design add`, do not edit)
+import { createEventListener } from "@solid-primitives/event-listener";
 import { createMediaQuery } from "@solid-primitives/media";
 import {
   CircleCheck,
@@ -81,27 +82,58 @@ export function Toasters() {
   );
 }
 
-/** Shows the toasts of one queue at one place. */
+const MOST = 3;
+
+/** Shows the toasts of one queue at one place: as many as have room, the others after them. */
 function Toaster(
   props: Pick<
     ComponentProps<typeof ToastPrimitive.ToastRegion>,
-    "toaster" | "side" | "align" | "shortcut"
-  > & { name: (typeof PLACES)[number]["name"] },
+    "side" | "align" | "shortcut"
+  > &
+    Pick<(typeof PLACES)[number], "toaster" | "name">,
 ) {
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
   const hasKey = (item: ToastPrimitive.ToastData) =>
     hover() && (item.action !== undefined || item.duration === Infinity);
+  const [maxVisible, setMaxVisible] = createSignal(MOST);
+  let region!: HTMLElement;
+  const fit = () => {
+    const { length } = props.toaster.toasts();
+    if (!length) return void setMaxVisible(MOST);
+    const { top, bottom } = region.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // A stack without room above the bar begins at the margin of the opposite edge.
+    const free = props.side === "bottom" ? top : innerHeight - bottom;
+    if (free < 1.5 * rem + 1)
+      setMaxVisible(Math.max(1, Math.min(maxVisible(), length) - 1));
+  };
+  onSettled(() => {
+    // UI SDK writes the height of the stack there.
+    const heights = new MutationObserver(fit);
+    heights.observe(region, { attributeFilter: ["style"] });
+    return () => heights.disconnect();
+  });
+  createEventListener(
+    () => window,
+    "resize",
+    () => {
+      setMaxVisible(MOST);
+      fit();
+    },
+  );
   return (
     <ToastPrimitive.ToastRegion
+      ref={region}
       toaster={props.toaster}
       side={props.side}
       align={props.align}
       shortcut={props.shortcut}
+      maxVisible={maxVisible()}
       aria-label={words()[props.name]}
       expanded
       // Anchored only with a toast in it: an anchor costs a second layout whenever the page is laid out.
-      class="group/toaster fixed h-(--height) w-89 [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar)),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"
+      class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar)),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
     >
       {(item) => (
         <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
