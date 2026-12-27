@@ -1,5 +1,5 @@
 import { RotateCcw } from "@lucide/solid";
-import { createMemo, createSignal, createUniqueId, Show } from "solid-js";
+import { createMemo, createUniqueId, Show } from "solid-js";
 
 import { Subscripted, Tex } from "~/components/formula";
 import { IconButton } from "~/components/ohmtools/icon-button";
@@ -18,6 +18,7 @@ import { writtenReference } from "~/lib/texts/references";
 import { readNumber } from "~/lib/typing";
 import { cn } from "~/lib/utils";
 import { useApp } from "~/state/app";
+import { createDraft } from "~/state/draft";
 import { inLanguage, language, text } from "~/state/language";
 
 const WITHOUT_PAGE = {
@@ -56,35 +57,20 @@ export function ConstantRow(props: { constant: Constant }) {
   const isChanged = () => props.constant in constants.changed();
   const warning = createWarning(() => props.constant);
 
-  const [draft, setDraft] = createSignal<string>();
-  const [error, setError] = createSignal<"notANumber" | "limitError">();
+  const draft = createDraft({
+    onType: (text) => {
+      const read = readConstant(props.constant, text);
+      if ("error" in read) return read.error;
+      constants.set(props.constant, read.value);
+      return undefined;
+    },
+    remember: () => {
+      const before = value();
+      return () => constants.set(props.constant, before);
+    },
+  });
   const [errorId, warningId] = [createUniqueId(), createUniqueId()];
   let row!: HTMLDivElement;
-  let before = 0;
-  let hasTaken = false;
-
-  function type(typed: string) {
-    if (draft() === undefined) {
-      before = value();
-      hasTaken = false;
-    }
-    setDraft(typed);
-    const read = readConstant(props.constant, typed);
-    if ("value" in read) {
-      hasTaken = true;
-      setError(undefined);
-      constants.set(props.constant, read.value);
-      return;
-    }
-    setError(read.error);
-    // Once: what counts after that can come from elsewhere.
-    if (hasTaken) constants.set(props.constant, before);
-    hasTaken = false;
-  }
-  function leave() {
-    setDraft(undefined);
-    setError(undefined);
-  }
 
   const source = () => {
     const { source } = entry();
@@ -94,7 +80,7 @@ export function ConstantRow(props: { constant: Constant }) {
   };
   /** The typed prefix stands in the place of its own. */
   const unit = () =>
-    readNumber(draft() ?? "", entry().unit)?.unitBeside ?? entry().unit;
+    readNumber(draft.text() ?? "", entry().unit)?.unitBeside ?? entry().unit;
   return (
     <div
       ref={row}
@@ -121,16 +107,16 @@ export function ConstantRow(props: { constant: Constant }) {
       </div>
       <div class="ml-auto flex items-center gap-2">
         <Input
-          value={draft() ?? shownConstant(props.constant, value())}
-          onValueChange={type}
-          onBlur={leave}
+          value={draft.text() ?? shownConstant(props.constant, value())}
+          onValueChange={draft.type}
+          onBlur={draft.end}
           aria-label={withoutSubscripts(inLanguage(entry()))}
           aria-describedby={
-            [error() && errorId, warning() && warningId]
+            [draft.mistake() && errorId, warning() && warningId]
               .filter(Boolean)
               .join(" ") || undefined
           }
-          aria-invalid={error() ? "true" : undefined}
+          aria-invalid={draft.mistake() ? "true" : undefined}
           inputmode="text"
           autocomplete="off"
           autocorrect="off"
@@ -161,14 +147,14 @@ export function ConstantRow(props: { constant: Constant }) {
           </Show>
         </span>
       </div>
-      <Show when={error()}>
-        {(error) => (
+      <Show when={draft.mistake()}>
+        {(mistake) => (
           <p
             id={errorId}
             role="alert"
             class="basis-full text-xs text-destructive"
           >
-            {text(error(), {
+            {text(mistake(), {
               min: shownConstant(props.constant, entry().min),
               max: shownConstant(props.constant, entry().max),
             })}
@@ -179,7 +165,7 @@ export function ConstantRow(props: { constant: Constant }) {
         {(warning) => (
           <p
             id={warningId}
-            role={draft() === undefined ? undefined : "alert"}
+            role={draft.text() === undefined ? undefined : "alert"}
             class="basis-full text-xs text-warning"
           >
             <Subscripted text={warning()} />

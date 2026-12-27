@@ -1,6 +1,7 @@
-import { createSignal, createUniqueId, flush, Show } from "solid-js";
+import { createUniqueId, flush, Show } from "solid-js";
 
 import { Input } from "~/components/ui/input";
+import { createDraft } from "~/state/draft";
 import { text } from "~/state/language";
 
 import { isMoving } from "./moving";
@@ -22,37 +23,26 @@ export function ValueField(props: {
   remember: () => () => void;
 }) {
   const about = createUniqueId();
-  const [draft, setDraft] = createSignal<string>();
-  const [mistake, setMistake] = createSignal<Mistake>();
-  const isOpen = () => draft() !== undefined;
+  const draft = createDraft({
+    onType: (text) => props.onType(text),
+    remember: () => props.remember(),
+  });
+  const isOpen = () => draft.text() !== undefined;
   let button!: HTMLButtonElement;
   let input!: HTMLInputElement;
   let range!: HTMLSpanElement;
-  let undo = () => {};
-  let hasTaken = false;
 
   /** All within the tap, or iOS shows no keyboard */
   function open() {
-    undo = props.remember();
-    hasTaken = false;
-    setMistake(undefined);
-    setDraft(props.typed);
+    draft.begin(props.typed);
     flush();
     input.focus();
     input.select();
   }
   function close() {
-    setDraft(undefined);
+    draft.end();
     flush();
     button.focus();
-  }
-  function type(text: string) {
-    setDraft(text);
-    const mistake = props.onType(text);
-    setMistake(mistake);
-    // Once: from then on the value belongs to the slider again.
-    if (mistake && hasTaken) undo();
-    hasTaken = !mistake;
   }
 
   return (
@@ -80,11 +70,11 @@ export function ValueField(props: {
       <span class="flex min-w-0">
         <Input
           ref={input}
-          value={draft() ?? ""}
-          onValueChange={type}
+          value={draft.text() ?? ""}
+          onValueChange={draft.type}
           aria-label={props.name}
           aria-describedby={about}
-          aria-invalid={mistake() ? "true" : undefined}
+          aria-invalid={draft.mistake() ? "true" : undefined}
           autocomplete="off"
           autocorrect="off"
           autocapitalize="off"
@@ -93,14 +83,14 @@ export function ValueField(props: {
           onFocus={() => range.showPopover()}
           onBlur={() => {
             if (isMoving() || !isOpen()) return;
-            if (document.hasFocus()) setDraft(undefined);
+            if (document.hasFocus()) draft.end();
             else close();
           }}
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== "Escape") return;
             // An input method's own; in Safari only 229 still tells.
             if (event.isComposing || event.keyCode === 229) return;
-            if (event.key === "Escape" && hasTaken) undo();
+            if (event.key === "Escape") draft.takeBack();
             event.preventDefault();
             event.stopPropagation();
             close();
@@ -114,7 +104,7 @@ export function ValueField(props: {
           class="typed-range w-56 rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs text-muted-foreground shadow-md"
         >
           {props.range}{" "}
-          <Show when={mistake()}>
+          <Show when={draft.mistake()}>
             {(mistake) => (
               <span role="alert" class="block text-destructive">
                 {text(mistake())}
