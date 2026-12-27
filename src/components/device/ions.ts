@@ -27,6 +27,10 @@ export function gridOf(width: number, top: number, bottom: number) {
   return from(STEP / 2, width).map((x) => ({ x, rows }));
 }
 
+/** The grid of a bar, also while it still is two crystals */
+export const gridOfBar = ({ width, height }: Pick<Paper, "width" | "height">) =>
+  gridOf(width, 11, height - 6);
+
 /** Below it nobody would see which impurities are frozen. */
 const LEAST_FROZEN = 0.02;
 /** Spreads the frozen ones without a pattern. */
@@ -65,7 +69,7 @@ export function ionsInBar(
     const rho = blocks.find(({ u0, u1 }) => u >= u0 && u < u1)?.rho;
     return rho === undefined ? undefined : rho > 0 ? "donor" : "acceptor";
   };
-  return gridOf(width, 11, height - 6).flatMap(({ x, rows }) => {
+  return gridOfBar({ width, height }).flatMap(({ x, rows }) => {
     const u = x / width;
     const region = regions.find(({ u1 }) => u < u1)!;
     if (x - region.u0 * width < 3 || region.kind === "metal") return [];

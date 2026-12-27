@@ -3,7 +3,7 @@ import type { JunctionState } from "~/lib/junction/state";
 import { thoughtAt } from "~/lib/particles";
 import { JUNCTION } from "~/lib/places";
 
-import { drawIons, gridOf, type Ion } from "./ions";
+import { drawIons, gridOfBar, type Ion } from "./ions";
 import { drawParticles } from "./particles";
 
 /** Two crystals come together, and between them the depletion zone grows. */
@@ -38,7 +38,7 @@ export function drawThought(
   context.fillRect(from, 0, to - from, height);
   drawIons(
     paper,
-    gridOf(width, 11, height - 6).flatMap(({ x, rows }) =>
+    gridOfBar(paper).flatMap(({ x, rows }) =>
       rows.map((y): Ion => ({
         x,
         y,
