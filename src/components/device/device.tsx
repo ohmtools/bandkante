@@ -24,7 +24,7 @@ import { drawThought } from "./thought";
 import "./device.css";
 
 const STEP = 0.01;
-/** Around the lamp a press takes hold of it: a share of the width, and px from the upper edge. */
+/** Around the middle of the lamp a press takes hold of it, at least on the whole of it: a share of the width, and px from the upper edge. */
 const LAMP = { near: 0.04, high: 40 };
 
 /** Three digits are finer than a pixel, and the link stays short. */
@@ -56,6 +56,7 @@ export function Device() {
   });
   const label = () => `${text("effect")}: ${title()}`;
   let surface!: HTMLDivElement;
+  let lamp!: HTMLDivElement;
 
   const moveHead = (u: number) =>
     app.simulation() === "mosfet"
@@ -82,15 +83,21 @@ export function Device() {
     const { left, top, width } = surface.getBoundingClientRect();
     return { u: (clientX - left) / width, y: clientY - top };
   };
+  /** Where it is drawn: at the end of the device that is not its true place. */
+  const isOnLamp = (event: PointerEvent) => {
+    if (places().lamp === null || placeOf(event).y > LAMP.high) return false;
+    const { left, width } = lamp.getBoundingClientRect();
+    const near = Math.max(LAMP.near * surface.clientWidth, width / 2);
+    return Math.abs(event.clientX - (left + width / 2)) <= near;
+  };
   let move: (u: number) => void = moveHead;
   const pull = followPointer({
     onPress: (event) => {
-      const { u, y } = placeOf(event);
-      const { lamp } = places();
-      const isOnLamp =
-        lamp !== null && Math.abs(u - lamp) <= LAMP.near && y <= LAMP.high;
-      move = isOnLamp ? (u) => moveLamp(u) : moveHead;
-      if (!isOnLamp) moveHead(u);
+      if (isOnLamp(event)) move = (u) => moveLamp(u);
+      else {
+        move = moveHead;
+        moveHead(placeOf(event).u);
+      }
     },
     onMove: (event) => move(placeOf(event).u),
   });
@@ -151,6 +158,7 @@ export function Device() {
             title={title()}
             places={places()}
             head={app.simulation() === "mosfet" ? null : head()}
+            lampRef={(element) => (lamp = element)}
             onRemove={() => {
               app.setReadHead(null);
               surface.focus();
@@ -206,6 +214,7 @@ function Overlays(props: {
   title: string;
   places: Places;
   head: number | null;
+  lampRef: (lamp: HTMLDivElement) => void;
   onRemove: () => void;
 }) {
   const app = useApp();
@@ -239,6 +248,7 @@ function Overlays(props: {
       </div>
       <Show when={props.places.lamp !== null}>
         <div
+          ref={props.lampRef}
           role="img"
           aria-label={text("lamp")}
           class="device-lamp pointer-events-none h-2 w-8 rounded-b-md bg-warning/70 forced-color-adjust-none"

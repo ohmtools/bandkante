@@ -89,3 +89,13 @@ test("Shift and an arrow key move the lamp by as much inside a depletion zone as
   await expect.poll(() => at() - before).toBeCloseTo(18, 0);
   expect(app.readHead()).toBeNull();
 });
+
+test("in the device of a phone a press on the lamp at the edge takes hold of it and sets no read head", async () => {
+  const app = shown("#sim=junction&light=0.5&lamp=0", { width: 330 });
+  const lamp = page.getByRole("img", { name: "Lampe seitlich ziehen" });
+  await expect.element(lamp).toBeVisible();
+  const { left, width } = lamp.element().getBoundingClientRect();
+  const from = surface().element().getBoundingClientRect().left;
+  await surface().click({ position: { x: left + width / 2 - from, y: 4 } });
+  expect(app.readHead()).toBeNull();
+});
