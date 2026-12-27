@@ -1,6 +1,7 @@
 import { carriesByHoles } from "~/lib/crystal/solve";
 import type { State, StateOf } from "~/lib/device";
 import { isFlattened } from "~/lib/junction/cases";
+import { hintsOnCard } from "~/lib/mosfet/hints";
 import type { Run } from "~/lib/time";
 
 /** Where drift bends the profile that diffusion makes, L wide or as wide as the bar, by less than about a third */
@@ -26,6 +27,10 @@ export function effectIn(state: State): string {
     const hasOwnText = ["ideal", "recombination"].includes(state.case);
     if (hasOwnText && isFlattened(state)) return `${state.case}WithBulk`;
   }
+  if (state.simulation === "mosfet" && state.case === "saturation")
+    return hintsOnCard(state).includes("shortChannel")
+      ? "saturationShort"
+      : "saturation";
   return state.case;
 }
 

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULTS } from "~/lib/constants";
+import { DEVICES } from "~/lib/devices";
+import type { Both } from "~/lib/language";
 import { INITIAL } from "~/lib/parameters";
 import type { SettingsOf } from "~/lib/settings";
-import { EFFECTS } from "~/lib/texts/effects";
+import { EFFECTS, textOf } from "~/lib/texts/effects";
 import { begun, type Run } from "~/lib/time";
 
-import { effectOf } from "./effect";
+import { effectIn, effectOf } from "./effect";
 
 type Given = Partial<SettingsOf["junction"]>;
 
@@ -51,5 +53,24 @@ describe("the effect", () => {
       });
       expect(effectOf(run)).toBe(run.change.end.case);
     }
+  });
+
+  it("does not say that I_D hardly depends on U_DS where λ is large (p. 269, 279)", () => {
+    for (const type of ["nfet", "pfet"] as const) {
+      const settings = { ...INITIAL.mosfet, type, L: 1e-5, UGS: 1, UDS: 1 };
+      const state = DEVICES.mosfet.solve(settings, DEFAULTS);
+      expect(DEVICES.mosfet.hintsOnCard(state)).toContain("shortChannel");
+      const { de, en }: Both = textOf(
+        EFFECTS.mosfet[effectIn(state)],
+        settings,
+      );
+      expect(de).not.toContain("kaum noch");
+      expect(en).not.toContain("hardly depends");
+    }
+    const long = DEVICES.mosfet.solve(
+      { ...INITIAL.mosfet, UGS: 1, UDS: 1 },
+      DEFAULTS,
+    );
+    expect(effectIn(long)).toBe("saturation");
   });
 });

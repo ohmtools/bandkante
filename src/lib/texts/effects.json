@@ -1059,6 +1059,23 @@
         "en": "The pinch-off point moves towards the source (ΔL), behind it the holes fly at saturation velocity; I_D hardly depends on U_DS any more."
       }
     },
+    "saturationShort": {
+      "id": "K5.5",
+      "kind": "case",
+      "pages": "p. 266–269",
+      "title": {
+        "de": "Sättigung",
+        "en": "Saturation"
+      },
+      "text": {
+        "de": "Der Abschnürpunkt wandert Richtung Source (ΔL), dahinter fliegen die Elektronen mit Sättigungsgeschwindigkeit; im kurzen Kanal steigt I_D weiter mit U_DS (λ).",
+        "en": "The pinch-off point moves towards the source (ΔL), behind it the electrons fly at saturation velocity; in a short channel I_D goes on rising with U_DS (λ)."
+      },
+      "mirrored": {
+        "de": "Der Abschnürpunkt wandert Richtung Source (ΔL), dahinter fliegen die Löcher mit Sättigungsgeschwindigkeit; im kurzen Kanal steigt |I_D| weiter mit |U_DS| (λ).",
+        "en": "The pinch-off point moves towards the source (ΔL), behind it the holes fly at saturation velocity; in a short channel |I_D| goes on rising with |U_DS| (λ)."
+      }
+    },
     "shortChannel": {
       "id": "K5.6",
       "kind": "hint",
