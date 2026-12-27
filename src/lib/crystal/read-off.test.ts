@@ -16,7 +16,7 @@ const read = (given: Given, lens: "bands" | "densities", share: number) => {
 describe("the read head", () => {
   test("in the bands: densities, field, distance to W_F", () => {
     expect(read({ U: 5 }, "bands", 0.7)).toEqual([
-      "n = 9,96·10¹⁵ cm⁻³",
+      "n = 9,97·10¹⁵ cm⁻³",
       "p = 22\u202f600 cm⁻³",
       "E = 167 V/cm",
       "W_L − W_F = 0,226 eV",

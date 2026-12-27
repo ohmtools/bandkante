@@ -14,39 +14,39 @@
   "cases": [
     {
       "name": "ND 1e13",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e13 },
-      "expected": { "freezeEnd": 60, "intrinsicStart": 400 }
+      "expected": { "freezeEnd": 55, "intrinsicStart": 400 }
     },
     {
       "name": "ND 1e14",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e14 },
-      "expected": { "freezeEnd": 75, "intrinsicStart": 460 }
+      "expected": { "freezeEnd": 65, "intrinsicStart": 460 }
     },
     {
       "name": "ND 1e15",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e15 },
-      "expected": { "freezeEnd": 95, "intrinsicStart": 540 }
+      "expected": { "freezeEnd": 85, "intrinsicStart": 540 }
     },
     {
       "name": "ND 1e16",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e16 },
-      "expected": { "freezeEnd": 125, "intrinsicStart": 645 }
+      "expected": { "freezeEnd": 115, "intrinsicStart": 645 }
     },
     {
       "name": "ND 1e17",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e17 },
-      "expected": { "freezeEnd": 180, "intrinsicStart": null }
+      "expected": { "freezeEnd": 165, "intrinsicStart": null }
     },
     {
       "name": "ND 1e18",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e18 },
-      "expected": { "freezeEnd": 215, "intrinsicStart": null }
+      "expected": { "freezeEnd": 205, "intrinsicStart": null }
     },
     {
       "name": "ND 1e19",
@@ -55,19 +55,19 @@
     },
     {
       "name": "ND 0, NA 1e14",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 0, "NA": 1e14 },
       "expected": { "freezeEnd": 80, "intrinsicStart": 460 }
     },
     {
       "name": "ND 0, NA 1e16",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 0, "NA": 1e16 },
       "expected": { "freezeEnd": 155, "intrinsicStart": 645 }
     },
     {
       "name": "ND 0, NA 1e18",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 0, "NA": 1e18 },
       "expected": { "freezeEnd": 175, "intrinsicStart": null }
     },
@@ -83,13 +83,13 @@
     },
     {
       "name": "ND 1e17, NA 8e16",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 1e17, "NA": 8e16 },
-      "expected": { "freezeEnd": 185, "intrinsicStart": 685 }
+      "expected": { "freezeEnd": 170, "intrinsicStart": 685 }
     },
     {
       "name": "material \"Ge\"",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "Ge" },
       "expected": { "freezeEnd": 60, "intrinsicStart": 470 }
     },
@@ -100,19 +100,19 @@
     },
     {
       "name": "material \"GaAs\"",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "GaAs" },
       "expected": { "freezeEnd": 100, "intrinsicStart": null }
     },
     {
       "name": "material \"GaN\", ND 1e17",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "GaN", "ND": 1e17 },
       "expected": { "freezeEnd": 150, "intrinsicStart": null }
     },
     {
       "name": "material \"AlN\"",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "AlN" },
       "expected": { "freezeEnd": 555, "intrinsicStart": null }
     },
@@ -123,21 +123,21 @@
     },
     {
       "name": "light 0.5, U 5",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "light": 0.5, "U": 5 },
-      "expected": { "freezeEnd": 125, "intrinsicStart": 645 }
+      "expected": { "freezeEnd": 115, "intrinsicStart": 645 }
     },
     {
       "name": "constants {\"thFreeze\":0.5}",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "constants": { "thFreeze": 0.5 } },
-      "expected": { "freezeEnd": 90, "intrinsicStart": 645 }
+      "expected": { "freezeEnd": 85, "intrinsicStart": 645 }
     },
     {
       "name": "constants {\"thIntrinsic\":0.01}",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "constants": { "thIntrinsic": 0.01 } },
-      "expected": { "freezeEnd": 125, "intrinsicStart": 480 }
+      "expected": { "freezeEnd": 115, "intrinsicStart": 480 }
     }
   ]
 }

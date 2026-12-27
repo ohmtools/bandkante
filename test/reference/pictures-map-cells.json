@@ -198,7 +198,7 @@
     },
     {
       "name": "rare neighbours: fieldLight and exhaustion",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "axes": ["U", "length"],
       "given": {

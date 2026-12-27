@@ -14,7 +14,7 @@
   "cases": [
     {
       "name": "ND over T",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": {},
       "x": {
         "T": [
@@ -36,11 +36,11 @@
           "feeeeeeeeiiiiiii",
           "feeeeeeeeiiiiiii",
           "feeeeeeeeeiiiiii",
-          "ffeeeeeeeeeiiiii",
+          "feeeeeeeeeeiiiii",
           "ffeeeeeeeeeeiiii",
           "f.eeeeeeeeeeeeii",
           "fffeeeeeeeeeeee.",
-          "ffffeeeeeeeeeeee",
+          "fffeeeeeeeeeeeee",
           "ffffeeeeeeeeeeee",
           "feeeeeeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
@@ -49,7 +49,7 @@
     },
     {
       "name": "ND over T, NA 1e15",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "NA": 1e15 },
       "x": {
         "T": [
@@ -71,11 +71,11 @@
           "ffeeeeeeeeiiiiii",
           "ffeeeeeeeeiiiiii",
           "cccccccccciiiiii",
-          "ffeeeeeeeeeiiiii",
+          "feeeeeeeeeeiiiii",
           "ffeeeeeeeeeeiiii",
           "f.eeeeeeeeeeeeii",
           "fffeeeeeeeeeeee.",
-          "ffffeeeeeeeeeeee",
+          "fffeeeeeeeeeeeee",
           "ffffeeeeeeeeeeee",
           "feeeeeeeeeeeeeee",
           "eeeeeeeeeeeeeeee"
@@ -84,7 +84,7 @@
     },
     {
       "name": "NA over T, ND 0",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 0 },
       "x": {
         "T": [
@@ -119,7 +119,7 @@
     },
     {
       "name": "ND over T, material Ge",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "Ge" },
       "x": {
         "T": [
@@ -154,7 +154,7 @@
     },
     {
       "name": "ND over T, material GaN",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "material": "GaN" },
       "x": {
         "T": [
@@ -223,7 +223,7 @@
     },
     {
       "name": "NA over ND, T 60",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "T": 60 },
       "x": {
         "ND": [
@@ -239,8 +239,8 @@
       },
       "expected": {
         "rows": [
-          "iefffffffffffe",
-          "fcfffffffffffe",
+          "ieeffffffffffe",
+          "fceffffffffffe",
           "ffcffffffffffe",
           "fffcfffffffffe",
           "ffffcffffffffe",

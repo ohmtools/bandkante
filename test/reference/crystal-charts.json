@@ -24,19 +24,19 @@
   "cases": [
     {
       "name": "densityT, the initial state",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": {},
       "expected": {
         "description": {
-          "de": "Dichte über T. T = 300 K, n = 9,96·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³",
-          "en": "Density over T. T = 300 K, n = 9,96·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³"
+          "de": "Dichte über T. T = 300 K, n = 9,97·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³",
+          "en": "Density over T. T = 300 K, n = 9,97·10¹⁵ cm⁻³, n_i = 1,5·10¹⁰ cm⁻³"
         },
-        "point": [3.3333, 9957986700000000],
+        "point": [3.3333, 9966229100000000],
         "curves": {
           "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
           "n": [
-            400944050000000, 3650367291158525, 6433132651765342, 9345179408601720, 9812534097837676, 9957986669254350,
-            9982663100943544, 1e16, 1.2483e16, 5.4821e16
+            761145120000000, 4928471500000000, 7496767700000000, 9558736000000000, 9863822300000000, 9.9882e15,
+            9.9947e15, 1e16, 1.2483e16, 5.4821e16
           ],
           "ni": [
             9.2733e-39, 2.7679e-17, 4.4031e-10, 2.0712, 161360, 1.5e10,
@@ -48,7 +48,7 @@
     },
     {
       "name": "densityT, p, light, voltage",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 0, "NA": 3e17, "T": 350, "light": 0.3, "U": 5 },
       "expected": {
         "description": {
@@ -60,8 +60,8 @@
         "curves": {
           "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
           "p": [
-            18907708580743588, 69194548651678990, 106148543073083970, 179991376718372030, 224043168676381600, 263916927808733470,
-            279198764621834400, 286374785763011400, 291720114861527200, 302210046720997250
+            1.8907709e+16, 6.9194549e+16, 1.0614854e+17, 1.799904e+17, 2.2404317e+17, 2.6391402e+17,
+            2.7919876e+17, 2.8637479e+17, 2.9591e17, 3.0221005e+17
           ],
           "ni": [
             9.2733e-39, 2.7679e-17, 4.4031e-10, 2.0712, 161360, 1.5e10,
@@ -73,7 +73,7 @@
     },
     {
       "name": "densityT, both dopings, negative voltage",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "given": { "ND": 3e15, "NA": 1e15, "U": -5, "length": 0.001 },
       "expected": {
         "description": {
@@ -84,7 +84,7 @@
         "curves": {
           "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
           "n": [
-            24003532000000, 941454160000000, 1585149100000000, 1951525800000000, 1987318300000000, 1.9992e15,
+            84949346000000, 1277044400000000, 1751875900000000, 1.9894e15, 1990930400000000, 1.9992e15,
             1.9997e15, 2.0172e15, 6.6584e15, 5.0584e16
           ],
           "ni": [
@@ -143,17 +143,17 @@
           "de": "Leitfähigkeit über T. σ = 1,84 S/cm",
           "en": "Conductivity over T. σ = 1,84 S/cm"
         },
-        "point": [3.3333, 1.8377513],
+        "point": [3.3333, 1.8392724],
         "curves": {
           "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
           "sigma": [
-            0.38303521, 3.1498933, 4.9974005, 5.168033, 3.7076975, 1.8377513, 1.0132307, 0.61924099,
-            0.4528809, 1.4694502
+            0.7271473, 4.2527665, 5.8236559, 5.2860003, 3.7270769, 1.823, 1.0144509, 0.61924099,
+            0.46265, 1.4694502
           ]
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "sigmaT, p, light, voltage",
@@ -168,13 +168,13 @@
         "curves": {
           "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
           "sigma": [
-            1.1981828, 5.557866, 8.9893932, 14.798336, 15.86682, 12.109864, 8.0803331, 5.4202059,
-            3.1869798, 2.2302618
+            1.1981828, 5.557866, 8.9893932, 14.798018, 15.86682, 12.10835, 8.0803331, 5.4202059,
+            3.2314093, 2.2302618
           ]
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "sigmaT, both dopings, negative voltage",
@@ -188,13 +188,13 @@
         "curves": {
           "T": [50, 80, 100, 150, 200, 300, 400, 500, 650, 800],
           "sigma": [
-            0.039189676, 1.2797943, 1.8281132, 1.4023916, 0.89065459, 0.39909034, 0.21185462,
-            0.12855526, 0.2847067, 1.418591
+            0.13869364, 1.7359892, 2.020395, 1.4295644, 0.89227339, 0.39595, 0.21185462,
+            0.12855526, 0.28788, 1.418591
           ]
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "sigmaT, undoped GaAs",

@@ -55,7 +55,7 @@ test("the measurement lists n, p and n_i, each behind its formula", async ({
   const panel = await measurement(app);
   const row = (name: string) =>
     panel.getByRole("button", { name: new RegExp(`^${name}: `) });
-  await expect(row("Elektronendichte")).toHaveText("9,96·10¹⁵ cm⁻³");
+  await expect(row("Elektronendichte")).toHaveText("9,97·10¹⁵ cm⁻³");
   await expect(row("Löcherdichte")).toHaveText("22 600 cm⁻³");
   await expect(row("Eigenleitungsdichte")).toHaveText("1,5·10¹⁰ cm⁻³");
 });
@@ -96,7 +96,7 @@ test("under light the listed densities are named what they are, those of equilib
   const row = (name: string) =>
     panel.getByRole("button", { name: new RegExp(`^${name}: `) });
   await expect(row("Elektronendichte im Gleichgewicht")).toHaveText(
-    "9,96·10¹⁵ cm⁻³",
+    "9,97·10¹⁵ cm⁻³",
   );
   await expect(row("Löcherdichte im Gleichgewicht")).toHaveText("22 600 cm⁻³");
   await expect(row("Elektronendichte")).toHaveCount(0);
@@ -233,7 +233,7 @@ test("the read head gives n, p, E and what the lens shows there", async ({
   await readAt(app, 0.7);
   await expect(
     page.getByText(
-      "n = 9,96·10¹⁵ cm⁻³ · p = 22 600 cm⁻³ · E = 167 V/cm · WL − WF = 0,226 eV",
+      "n = 9,97·10¹⁵ cm⁻³ · p = 22 600 cm⁻³ · E = 167 V/cm · WL − WF = 0,226 eV",
     ),
   ).toBeVisible();
 
@@ -255,7 +255,7 @@ test("marks on the thermometer lead to the end of freeze-out and to intrinsic co
   await open(app);
   await app.setup(async () => {
     await app.press(app.button("Ende des Ausfrierens: Regler dorthin setzen"));
-    await expect(app.value("Temperatur")).toHaveText("125 K");
+    await expect(app.value("Temperatur")).toHaveText("115 K");
   });
   await app.effect(effectName("exhaustion"));
   await app.setup(async () => {

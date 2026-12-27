@@ -54,7 +54,7 @@ test("silicon dioxide has no carriers, no ions, and conducts nothing", () => {
   expect(levels).toEqual({ donor: null, acceptor: null });
 });
 
-test("silicon freezes out as in the figures of the notes, as far as one can read them (supplement 001, p. 7)", () => {
+test("a donor 50 meV deep in silicon freezes out as in the figures of the notes, as far as one can read them (supplement 001, p. 7)", () => {
   const read = [
     { ND: 1e15, T: 50, n: 6.5e13, within: 1.6 },
     { ND: 1e15, T: 75, n: 3.1e14, within: 2 },
@@ -63,7 +63,9 @@ test("silicon freezes out as in the figures of the notes, as far as one can read
     { ND: 5e15, T: 100, n: 2.2e15, within: 1.8 },
   ];
   for (const { n, within, ...given } of read) {
-    const ratio = solved(given).values.n / n;
+    // The figure has a deeper donor than phosphorus with its 44 meV (p. 47).
+    const constants = { dWD_Si: 0.05 };
+    const ratio = solved({ ...given, constants }).values.n / n;
     expect(ratio, JSON.stringify(given)).toBeGreaterThan(1 / within);
     expect(ratio, JSON.stringify(given)).toBeLessThan(within);
   }

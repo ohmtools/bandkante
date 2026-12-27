@@ -94,62 +94,62 @@
     },
     {
       "name": "freeze-out, N_D 1e15, below",
-      "given": { "ND": 1e15, "T": 90.906 },
+      "given": { "ND": 1e15, "T": 82.031 },
       "expected": {
         "case": "freezeout",
         "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_D 1e15, above",
-      "given": { "ND": 1e15, "T": 92.743 },
+      "given": { "ND": 1e15, "T": 83.689 },
       "expected": {
         "case": "exhaustion",
         "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_D 1e16, below",
-      "given": { "ND": 1e16, "T": 123.51 },
+      "given": { "ND": 1e16, "T": 112.32 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ptc"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_D 1e16, above",
-      "given": { "ND": 1e16, "T": 126 },
+      "given": { "ND": 1e16, "T": 114.59 },
       "expected": {
         "case": "exhaustion",
-        "hints": ["minorities", "ptc"]
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_D 1e17, below",
-      "given": { "ND": 1e17, "T": 174.48 },
+      "given": { "ND": 1e17, "T": 160.73 },
       "expected": {
         "case": "freezeout",
         "hints": ["minorities", "ntc"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_D 1e17, above",
-      "given": { "ND": 1e17, "T": 178 },
+      "given": { "ND": 1e17, "T": 163.98 },
       "expected": {
         "case": "exhaustion",
         "hints": ["minorities", "ntc"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_D 1e18, below",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
-      "given": { "ND": 1e18, "T": 212.46 },
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "given": { "ND": 1e18, "T": 200.45 },
       "expected": {
         "case": "freezeout",
         "hints": ["minorities", "ntc", "scattering"]
@@ -157,8 +157,8 @@
     },
     {
       "name": "freeze-out, N_D 1e18, above",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
-      "given": { "ND": 1e18, "T": 216.75 },
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "given": { "ND": 1e18, "T": 204.49 },
       "expected": {
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
@@ -171,7 +171,7 @@
         "case": "freezeout",
         "hints": ["minorities", "ptc"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out, N_A 1e16, above",
@@ -180,12 +180,12 @@
         "case": "exhaustion",
         "hints": ["minorities", "ptc"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "freeze-out with both dopings, below",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
-      "given": { "ND": 1e17, "NA": 8e16, "T": 180.04 },
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
+      "given": { "ND": 1e17, "NA": 8e16, "T": 166.01 },
       "expected": {
         "case": "freezeout",
         "hints": ["minorities", "ntc"]
@@ -193,12 +193,12 @@
     },
     {
       "name": "freeze-out with both dopings, above",
-      "given": { "ND": 1e17, "NA": 8e16, "T": 183.67 },
+      "given": { "ND": 1e17, "NA": 8e16, "T": 169.36 },
       "expected": {
         "case": "exhaustion",
         "hints": ["minorities", "ntc"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "strong injection, below",
@@ -448,18 +448,18 @@
     },
     {
       "name": "conductivity falls with T, below",
-      "given": { "T": 121.56 },
+      "given": { "T": 112.99 },
       "expected": {
         "case": "freezeout",
-        "hints": ["minorities", "ntc"]
+        "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "conductivity falls with T, above",
-      "given": { "T": 124.02 },
-      "expected": { "case": "freezeout", "hints": ["minorities", "ptc"] },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "given": { "T": 115.27 },
+      "expected": { "case": "exhaustion", "hints": ["minorities", "ptc", "fermiEdge"] },
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "conductivity rises with T again, below",
@@ -475,13 +475,13 @@
       "name": "conductivity falls with T, N_A, below",
       "given": { "ND": 0, "NA": 1e16, "T": 119.13 },
       "expected": { "case": "freezeout", "hints": ["minorities", "ntc", "fermiEdge"] },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "conductivity falls with T, N_A, above",
       "given": { "ND": 0, "NA": 1e16, "T": 121.54 },
       "expected": { "case": "freezeout", "hints": ["minorities", "ptc"] },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "impurity scattering, n, below",
@@ -490,13 +490,13 @@
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "impurity scattering, n, above",
       "given": { "ND": 1e18, "T": 229.93 },
       "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "impurity scattering, p, below",
@@ -505,31 +505,31 @@
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "scattering"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "impurity scattering, p, above",
       "given": { "ND": 0, "NA": 1e18, "T": 183.24 },
       "expected": { "case": "exhaustion", "hints": ["minorities", "ntc"] },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "Fermi edge, below",
       "given": { "T": 119.88 },
       "expected": {
-        "case": "freezeout",
-        "hints": ["minorities", "ntc", "fermiEdge"]
+        "case": "exhaustion",
+        "hints": ["minorities", "ptc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "Fermi edge, above",
       "given": { "T": 120.12 },
       "expected": {
-        "case": "freezeout",
-        "hints": ["minorities", "ntc"]
+        "case": "exhaustion",
+        "hints": ["minorities", "ptc"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "0 V is no voltage",
@@ -637,7 +637,7 @@
       "name": "scattering follows the carrier of the current: GaN n",
       "given": { "material": "GaN", "ND": 1e18, "T": 350 },
       "expected": { "case": "exhaustion", "hints": ["minorities", "ptc"] },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "scattering follows the carrier of the current: GaN p",
@@ -756,7 +756,7 @@
         "case": "freezeout",
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "thFreeze = 0.5",
@@ -765,7 +765,7 @@
         "case": "exhaustion",
         "hints": ["minorities", "ntc", "fermiEdge"]
       },
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V"
     },
     {
       "name": "thSat default",

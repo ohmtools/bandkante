@@ -131,8 +131,8 @@ describe("marks on the thermometer", () => {
 describe("where the controls stop", () => {
   test("above j_max, with light, too", () => {
     const strong = { ND: 1e18, length: 1e-4 };
-    expect(limits(solved({ ...strong, U: 0.0205 }))).toEqual([]);
-    expect(limits(solved({ ...strong, U: 0.0206 }))).toEqual(["current"]);
+    expect(limits(solved({ ...strong, U: 0.0204 }))).toEqual([]);
+    expect(limits(solved({ ...strong, U: 0.0205 }))).toEqual(["current"]);
     const lit: Given = {
       material: "GaAs",
       ND: 0,

@@ -17,21 +17,21 @@
   "cases": [
     {
       "name": "crystal, ND over T",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "axes": ["T", "ND"],
       "given": {},
       "size": [357, 297],
       "expected": [
-        { "name": "Störstellenerschöpfung", "x": 213.5, "y": 85.5 },
+        { "name": "Störstellenerschöpfung", "x": 199.5, "y": 94.5 },
         { "name": "Eigenleitung", "x": 276.5, "y": 247.5 },
-        { "name": "Ausfrieren", "x": 24.5, "y": 94.5, "vertical": true }
+        { "name": "Ausfrieren", "x": 17.5, "y": 103.5, "vertical": true }
       ],
       "tolerance": 0.5
     },
     {
       "name": "crystal, ND over T, point at 192.5,85.5",
-      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): donor 50 meV deep in Si, levels that near the band later, N_ion with N_L and N_V",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "axes": ["T", "ND"],
       "given": {},
@@ -40,7 +40,7 @@
       "expected": [
         { "name": "Störstellenerschöpfung", "x": 164.5, "y": 130.5 },
         { "name": "Eigenleitung", "x": 276.5, "y": 247.5 },
-        { "name": "Ausfrieren", "x": 24.5, "y": 94.5, "vertical": true }
+        { "name": "Ausfrieren", "x": 17.5, "y": 103.5, "vertical": true }
       ],
       "tolerance": 0.5
     },

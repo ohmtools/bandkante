@@ -103,6 +103,7 @@
     },
     {
       "name": "crystal, T 60",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "size": [900, 200],
       "given": { "T": 60 },
@@ -110,12 +111,13 @@
         "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
         "blocks": [],
         "effect": 0.5,
-        "ions": { "acceptor": [0, 0], "donor": [202, 0], "neutral": [348, 0] }
+        "ions": {"acceptor": [0, 0], "donor": [100, 0], "neutral": [450, 0]}
       },
       "tolerance": 0.001
     },
     {
       "name": "crystal, T 60, NA 3e15",
+      "corrected": "freeze-out as in the figures of the gap supplement (p. 7) and nearly all doping ionised at 300 K (p. 49): levels that near the band later, N_ion with N_L and N_V",
       "sim": "crystal",
       "size": [900, 200],
       "given": { "T": 60, "NA": 3000000000000000 },
@@ -123,7 +125,7 @@
         "regions": [{ "kind": "n", "from": 0, "to": 0.03, "u0": 0, "u1": 1 }],
         "blocks": [],
         "effect": 0.5,
-        "ions": { "acceptor": [139, 0], "donor": [140, 0], "neutral": [271, 0] }
+        "ions": {"acceptor": [102, 0], "donor": [102, 0], "neutral": [346, 0]}
       },
       "tolerance": 0.001
     },
