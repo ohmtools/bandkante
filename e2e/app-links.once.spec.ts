@@ -22,7 +22,7 @@ test("a shared link opens exactly the same state", async ({
   await app.setup(() => app.press(app.button("Link kopieren")));
   await expect(page.getByText("Link kopiert", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Der Link öffnet genau diesen Zustand."),
+    page.getByText("Der Link öffnet genau diesen Zustand.", { exact: true }),
   ).toBeVisible();
   const link = await page.title();
   expect(link).toMatch(

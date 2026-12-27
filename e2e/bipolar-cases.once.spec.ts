@@ -153,7 +153,7 @@ test("values of the measurement open formulas with their pages in the notes", as
     await app.press(row(panel, name));
     const formula = page.getByRole("dialog", { name: `Formel zu ${name}` });
     await expect(formula).toContainText(result);
-    await expect(formula.getByText(/^S\. /)).toBeVisible();
+    await expect(formula.getByText(/^(abgeleitet aus )?S\. /)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(formula).toHaveCount(0);
   }
