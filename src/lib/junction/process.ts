@@ -279,6 +279,17 @@ function timesAlong(
   };
 }
 
+/** The minorities along a region, by how many times as many as at rest are stored. Made here, they hold no state that was shown before. */
+function onTheWay(
+  atRest: (delta: number) => number,
+  more: (share: number) => number,
+  width: number,
+  weight: number,
+) {
+  return (delta: number) =>
+    atRest(delta) + weight * more(placeIn(delta, width) / width);
+}
+
 /** Of U_T: at so low a voltage of the junction there are hardly more minorities than without one. */
 const USED_UP = 0.01;
 
@@ -470,10 +481,7 @@ export function begin(
         );
         stored[0] = steady[0];
         const more = timesAlong(grids[side].places, stored, steady);
-        const { width } = point[side]!;
-        return (delta: number) =>
-          atRest[side](delta) +
-          (1 - fade) * more(placeIn(delta, width) / width);
+        return onTheWay(atRest[side], more, point[side]!.width, 1 - fade);
       };
       const R = bulkResistance(junction, junction.settings.U);
       const gd = conductance(junction, point, junction.settings.U, R);
