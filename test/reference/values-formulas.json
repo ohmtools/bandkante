@@ -1658,10 +1658,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": 933.0885,
-          "jB": 0.01453638,
-          "jC": 933.074,
-          "B": 63749.46,
+          "jE": 2406.351,
+          "jB": 0.0137131,
+          "jC": 2406.337,
+          "B": 172235.3,
           "gamma": 0.99993481,
           "alphaT": 0.99999882,
           "wB": 0.0000030269429,
@@ -1678,12 +1678,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": 933.074,
-          "jB": 0.01453638,
-          "jE": 933.0885,
-          "B": 63749.46,
-          "jnE": 933.075,
-          "jnC": 933.0739,
+          "jC": 2406.337,
+          "jB": 0.0137131,
+          "jE": 2406.351,
+          "B": 172235.3,
+          "jnE": 2406.338,
+          "jnC": 2406.337,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
@@ -1692,7 +1692,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201)"
     },
     {
       "name": "bipolar: type npn, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",
@@ -2107,10 +2107,10 @@
           "Ln": "LB"
         },
         "results": {
-          "jE": -358.7335,
-          "jB": -0.01758326,
-          "jC": -358.716,
-          "B": 20356.26,
+          "jE": -925.1225,
+          "jB": -0.01685719,
+          "jC": -925.1057,
+          "B": 54557.45,
           "gamma": 0.99979552,
           "alphaT": 0.999997,
           "wB": 0.0000030269429,
@@ -2127,12 +2127,12 @@
           "Ln": 3
         },
         "numbers": {
-          "jC": -358.716,
-          "jB": -0.01758326,
-          "jE": -358.7335,
-          "B": 20356.26,
-          "jnE": -358.717,
-          "jnC": -358.7159,
+          "jC": -925.1057,
+          "jB": -0.01685719,
+          "jE": -925.1225,
+          "B": 54557.45,
+          "jnE": -925.106,
+          "jnC": -925.1056,
           "WB": 0.000055,
           "bBE": 0.000017074686,
           "bBC": 0.000034898371,
@@ -2141,7 +2141,7 @@
         }
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201)"
     },
     {
       "name": "bipolar: type pnp, NE 2.3e18, NB 2.45e17, WB 0.000128, NC 4.9e17, WC 0.001, UBE -0.57, UCE 7.05",

@@ -2104,6 +2104,7 @@
     },
     {
       "name": "bipolar, NB over UCE, WB 0.00001, UBE 0",
+      "corrected": "the current goes with the neutral base that is shown, up to punch-through (p. 201)",
       "sim": "bipolar",
       "axes": ["UCE", "NB"],
       "given": { "WB": 0.00001, "UBE": 0 },
@@ -2118,7 +2119,7 @@
           "iiiiiiiiiiiiiiiiiiiiiiieeeecccccccccccccccccccccccc",
           "iiiiiiiiiiiiiiiiiiiiiiieeeecccccccccccccccc..------",
           "iiiiiiiiiiiiiiiiiiiiiiieeeecccccc.-----------------",
-          "iiiiiiiiiii.---------------------------------------",
+          "iiiiiiiiii-.---------------------------------------",
           "---------------------------------------------------",
           "---------------------------------------------------",
           "---------------------------------------------------",

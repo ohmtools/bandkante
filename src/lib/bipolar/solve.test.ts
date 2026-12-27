@@ -78,3 +78,21 @@ it.each<Given>([
     expectClose(B, AV / (1 - AV), 1e-6);
   },
 );
+
+it.each<Given>([
+  { NB: 1e16, NC: 1e18 },
+  { NB: 1e16, WB: 5e-5 },
+  { type: "pnp", NB: 1e15, WB: 3e-4, NC: 1e15 },
+])(
+  "the collector current rises as long as U_CE narrows the neutral base (p. 201): %o",
+  (given) => {
+    let last = solved({ ...given, UCE: 0.5 }).values;
+    for (let UCE = 1; last.wB! > 0; UCE += 0.25) {
+      const { values } = solved({ ...given, UCE });
+      const growth = Math.abs(values.jC! / last.jC!);
+      expect(growth, `U_CE = ${UCE} V`).toBeGreaterThan(1.01);
+      if (values.wB! > 3e-6) expectClose(growth, last.wB! / values.wB!, 0.15);
+      last = values;
+    }
+  },
+);

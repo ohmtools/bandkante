@@ -201,17 +201,17 @@
     },
     {
       "name": "shortly before punch-through there is no Early voltage",
-      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)",
+      "corrected": "f_beta and f_T come from r_BE, C_D and C_SBE alone (p. 228), before with C_SBC, too; f_T is where |beta| is 1 (p. 230), nowhere without a gain above 1; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); the current goes with the neutral base that is shown, up to punch-through (p. 201)",
       "given": { "NB": 2e16, "WB": 0.00004, "UCE": 5 },
       "expected": {
         "gm": 19442.95,
         "rBE": 2.566003,
         "beta": 49890.64,
         "Uea": null,
-        "CD": 1.594285e-8,
+        "CD": 1.605971e-8,
         "CSBE": 8.382004e-8,
         "fbeta": 621718.8,
-        "fT": 3.101795e10,
+        "fT": 3.084174e10,
         "tau": 8.793006e-12
       },
       "tolerance": 0.005

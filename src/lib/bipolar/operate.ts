@@ -74,6 +74,9 @@ function acrossJunction(U: number, UD: number, UT: number): number {
 /** Even where a zone fills a region, a hundredth of it stays neutral. */
 const MOST_OF_REGION = 0.99;
 
+/** In Debye lengths: a base that is used up carries a large current, not an endless one. */
+const LEAST_WIDTH = 0.25;
+
 export function operate(
   transistor: Transistor,
   UBE: number,
@@ -115,7 +118,10 @@ export function operate(
     );
     const wB = Math.max(base.W - zoneBE.wb - zoneBC.wa, 0);
     const wC = collector.W - zoneBC.wb;
-    const wDiffusion = diffusionWidth(wB, base.W, base.LD, base.W - zoneBC.wa);
+    const wDiffusion = Math.hypot(
+      clamp(base.W - zoneBC.wa - base.LD, 0, wB),
+      LEAST_WIDTH * base.LD,
+    );
     const excessC = excessAtEdge(material, base.N, UjBC);
     const excessInCollector = excessAtEdge(material, collector.N, UjBC);
     const jnC = perSlope * slopeAtEnd(excessE, excessC, wDiffusion, base.L);

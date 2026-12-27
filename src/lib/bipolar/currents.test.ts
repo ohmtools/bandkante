@@ -204,7 +204,13 @@ describe("the neutral base", () => {
   });
 
   it("is used up where the control stops, and nothing is infinite there or behind it", () => {
-    const shown = { ...INITIAL.bipolar, NB: 1e16, WB: 0.5e-4, UCE: 1 };
+    const shown = {
+      ...INITIAL.bipolar,
+      UBE: 0.6,
+      NB: 1e16,
+      WB: 0.5e-4,
+      UCE: 1,
+    };
     const wanted = { ...shown, UCE: 10 };
     const { settings, limit } = changeByHand(
       "bipolar",
