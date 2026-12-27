@@ -129,13 +129,14 @@ test("a popup of the setup that is open takes the setup along behind its button,
   await expect.element(button("Aufbau")).not.toBeInTheDocument();
   await userEvent.click(button("Licht, Photonenenergie"));
   await expect.element(photon()).toBeVisible();
-  await page.viewport(...MINI_TURNED);
-  await expect.element(setup()).toBeVisible();
-  await userEvent.click(button("Licht, Photonenenergie"));
-  await expect.element(photon()).toBeVisible();
-  await page.viewport(...MINI);
-  await expect.element(setup()).not.toBeInTheDocument();
-  await expect.element(photon()).toBeVisible();
+  for (let i = 0; i < 2; i++) {
+    await page.viewport(...MINI_TURNED);
+    await expect.element(setup()).toBeVisible();
+    await expect.element(photon()).toBeVisible();
+    await page.viewport(...MINI);
+    await expect.element(setup()).not.toBeInTheDocument();
+    await expect.element(photon()).toBeVisible();
+  }
 });
 
 test("a setup with nothing open in it goes behind its button closed, and gives it the focus", async () => {
@@ -166,18 +167,21 @@ test("a value that goes with the width leaves the focus to the device, its open 
   }
 });
 
-test("what is typed stays as the device is turned", async () => {
-  await page.viewport(...MINI);
-  await renderBench();
-  await userEvent.click(button(/^Temperatur: /));
-  await userEvent.keyboard("31");
-  const field = page.getByRole("textbox", { name: "Temperatur" });
-  for (const size of [MINI_TURNED, MINI]) {
-    await page.viewport(...size);
-    await expect.element(field).toHaveFocus();
-    expect(field.element()).toHaveValue("31");
-  }
-});
+test.for(["Temperatur", "n-Gebiet"])(
+  "what is typed stays as the device is turned: %s",
+  async (name) => {
+    await page.viewport(...MINI);
+    await renderBench();
+    await userEvent.click(button(new RegExp(`^${name}: `)));
+    await userEvent.keyboard("31");
+    const field = page.getByRole("textbox", { name });
+    for (const size of [MINI_TURNED, MINI, MINI_TURNED]) {
+      await page.viewport(...size);
+      await expect.element(field).toHaveFocus();
+      expect(field.element()).toHaveValue("31");
+    }
+  },
+);
 
 test("the time controls stand in the header where it has room, on the bench else", async () => {
   await renderBench();

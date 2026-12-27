@@ -9,9 +9,15 @@ let areMoving = false;
 /** While parts of the bench change their place in the document, a field loses the focus, which it gets back. */
 export const isMoving = () => areMoving;
 
+/** The field or the popup's button in use, until the setup that opens around it is there */
+let awaited: HTMLElement | null = null;
+
 const IN_USE = "[data-setup] :is([aria-expanded=true], input)";
 
-/** Another step moves parts of the bench: what had the focus has it again, else `onLost` finds a place for it. */
+/**
+ * Another step moves parts of the bench: what had the focus has it again, else `onLost` finds a place for it. The
+ * returned function is for the setup as it is there behind its button.
+ */
 export function keepFocus(
   step: Accessor<unknown>,
   setup: {
@@ -27,15 +33,19 @@ export function keepFocus(
       areMoving = true;
       return {
         focused: document.activeElement as HTMLElement | null,
-        isInUse: document.querySelector(IN_USE) !== null,
+        inUse: document.querySelector<HTMLElement>(IN_USE),
         isBehindButton: setup.isBehindButton(),
       };
     },
-    ({ focused, isInUse, isBehindButton }, before) => {
+    ({ focused, inUse, isBehindButton }, before) => {
       areMoving = false;
+      awaited = null;
       if (!before) return;
-      if (isBehindButton !== before.isBehindButton)
-        setup.onMoved(isBehindButton && isInUse);
+      if (isBehindButton !== before.isBehindButton) {
+        if (isBehindButton) awaited = inUse;
+        setup.onMoved(awaited !== null);
+        if (awaited) return;
+      }
       if (!focused || focused === document.body) return;
       if (document.activeElement === focused) return;
       if (focused.isConnected && canHaveFocus(focused))
@@ -43,6 +53,10 @@ export function keepFocus(
       else setup.onLost();
     },
   );
+  return () => {
+    awaited?.focus({ preventScroll: true });
+    awaited = null;
+  };
 }
 
 /** What goes without a counterpart leaves the focus to `home`, not to the page. */
@@ -53,7 +67,7 @@ export function followLostFocus(home: () => HTMLElement | null) {
   const lookLater = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (document.activeElement !== document.body) return;
+      if (awaited || document.activeElement !== document.body) return;
       const isGone = focused && !canHaveFocus(focused);
       focused = undefined;
       const place = isGone && home();

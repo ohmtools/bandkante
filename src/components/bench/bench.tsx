@@ -1,6 +1,13 @@
 import { Wrench } from "@lucide/solid";
 import { Portal } from "@solidjs/web";
-import { createMemo, createSignal, lazy, Loading, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  lazy,
+  Loading,
+  onSettled,
+  Show,
+} from "solid-js";
 
 import { Device } from "~/components/device/device";
 import { createGuideBeside } from "~/components/guide/beside";
@@ -55,6 +62,12 @@ export default function Bench() {
 const looksSame = (some: Regions, others: Regions) =>
   some.every(({ u1 }, i) => Math.abs(u1 - others[i].u1) < 2e-4);
 
+/** Tells that what stands beside it is in the document. */
+function Arriving(props: { onArrived: () => void }) {
+  onSettled(() => props.onArrived());
+  return null;
+}
+
 function BenchOfOne() {
   const app = useApp();
   const { sources } = BENCHES[useSimulation()];
@@ -86,7 +99,7 @@ function BenchOfOne() {
 
   const [isSetupOpen, setSetupOpen] = createSignal(false);
   let bar!: HTMLDivElement;
-  keepFocus(step, {
+  const bringFocus = keepFocus(step, {
     isBehindButton,
     onMoved: setSetupOpen,
     onLost: () => bar.querySelector("button")?.focus(),
@@ -121,6 +134,7 @@ function BenchOfOne() {
               </Button>
             )}
           >
+            <Arriving onArrived={bringFocus} />
             {environment}
             {head}
           </PopupPopover>
