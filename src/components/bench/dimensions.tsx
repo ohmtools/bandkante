@@ -24,8 +24,9 @@ export function Dimensions(props: { regions: Regions }) {
     Math.max(0, (spans()[i]?.u0 ?? 1) - (spans()[i - 1]?.u1 ?? 0));
   return (
     <div class="bench-dimensions @container isolate">
-      {/* An item of a grid lays out the whole grid: this one keeps new values to itself. */}
-      <div class="relative flex h-full items-end font-mono text-xs contain-size contain-layout">
+      {/* An item of a grid lays out the whole grid: this one keeps new values to itself.
+          A large font grows only until three widths, some 13em and 60px together, fill the row. */}
+      <div class="relative flex h-full items-end font-mono text-xs contain-size contain-layout [--text-xs:min(0.75rem,calc((100cqw-60px)/13))]">
         <For each={present()}>
           {(dimension, i) => {
             const from = () => spans()[i()].u0;
