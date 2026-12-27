@@ -36,7 +36,7 @@ export default function Explanation(props: {
     <Show when={explanation()}>
       {(explanation) => (
         <div class="flex flex-col gap-3">
-          <div class="flex items-baseline justify-between gap-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
             <p class="font-semibold">{inLanguage(name())}</p>
             <p class="shrink-0 font-mono text-xs text-muted-foreground">
               {writtenReference(

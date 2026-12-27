@@ -120,3 +120,20 @@ for (const size of [
     const { x, width } = await boxOf(value);
     expect(x + width).toBeLessThanOrEqual(size.width);
   });
+
+test("390 × 844 with a font of 24px: the popover of a formula does not scroll sideways, the pages of the lecture notes stand inside", async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openAnew(app, "#sim=crystal");
+  await app.press(app.button("Messung"));
+  await page
+    .getByRole("definition")
+    .getByRole("button", { name: /^Elektronendichte/ })
+    .click();
+  const pages = page.getByText("abgeleitet aus S. 34, 49");
+  await expect(pages).toBeVisible();
+  const { x, width } = await boxOf(pages);
+  expect(x + width).toBeLessThanOrEqual(390);
+});
