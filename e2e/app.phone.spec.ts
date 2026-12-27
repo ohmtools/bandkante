@@ -174,3 +174,18 @@ test("the guide of the bipolar transistor sends nobody to wires that a phone doe
   await expect(page.locator(".wires")).toBeHidden();
   await expect(page.getByText(/auf den Drähten/)).toHaveCount(0);
 });
+
+test("a finger on the arrow of the diffusion length shows its value, a finger on that its formula", async ({
+  app,
+  page,
+}) => {
+  await app.open("#sim=bipolar");
+  await expect(app.device).toBeVisible();
+  const value = page.getByRole("button", { name: /^Ln = / });
+  const arrow = await boxOf(value.locator(".."));
+  await page.touchscreen.tap(arrow.x + 50, arrow.y + 14);
+  await expect(value).toHaveCSS("opacity", "1");
+  const { x, y } = await boxOf(value);
+  await page.touchscreen.tap(x + 20, y + 8);
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

@@ -1,4 +1,5 @@
-import { createMemo, Show } from "solid-js";
+import { makeEventListener } from "@solid-primitives/event-listener";
+import { createMemo, createSignal, Show } from "solid-js";
 
 import { followPointer } from "~/components/bench/dragging";
 import { Picture } from "~/components/canvas/picture";
@@ -177,6 +178,33 @@ const LIGHT = {
 const colourOf = (state: State) =>
   state.simulation === "junction" ? state.colour : null;
 
+/** WebKit ends the hover of a finger before the next tap finds the value, so a tap is remembered until one elsewhere. */
+function DiffusionLength(props: { from: number; to: number }) {
+  let arrow!: HTMLDivElement;
+  const [isTapped, setTapped] = createSignal(false);
+  makeEventListener(document, "pointerdown", ({ pointerType, target }) =>
+    setTapped(
+      pointerType !== "mouse" &&
+        target instanceof Node &&
+        arrow.contains(target),
+    ),
+  );
+  return (
+    <div
+      ref={arrow}
+      class="device-length"
+      data-tapped={isTapped() ? "" : undefined}
+      style={{ "--u0": props.from, "--u1": props.to }}
+    >
+      <Computed
+        quantity="Ln"
+        hasSymbol
+        class="rounded-sm border border-solid border-border bg-background px-1.5 text-xs"
+      />
+    </div>
+  );
+}
+
 /** What stands on the device as text or takes presses */
 function Overlays(props: {
   title: string;
@@ -240,18 +268,7 @@ function Overlays(props: {
         </div>
       </Show>
       <Show when={base()}>
-        {(base) => (
-          <div
-            class="device-length"
-            style={{ "--u0": base().u0, "--u1": base().u1 }}
-          >
-            <Computed
-              quantity="Ln"
-              hasSymbol
-              class="rounded-sm border border-solid border-border bg-background px-1.5 text-xs"
-            />
-          </div>
-        )}
+        {(base) => <DiffusionLength from={base().u0} to={base().u1} />}
       </Show>
       <Show when={props.head !== null}>
         <button

@@ -25,7 +25,7 @@
   translate: calc(var(--x) - 50%);
 }
 
-/* The arrow of the diffusion length: with the mouse on it or the focus on its value one sees that. */
+/* The arrow of the diffusion length: with the mouse on it, after a tap or with the focus on its value one sees that. */
 .device-length {
   position: absolute;
   bottom: 0;
@@ -38,7 +38,12 @@
   bottom: 16px;
   left: 0;
 }
-.device-length:not(:hover, :focus-within, :has([aria-expanded="true"]))
+.device-length:not(
+    :hover,
+    [data-tapped],
+    :focus-within,
+    :has([aria-expanded="true"])
+  )
   > button {
   opacity: 0;
   pointer-events: none;
