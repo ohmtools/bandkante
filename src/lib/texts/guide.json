@@ -560,8 +560,8 @@
         "en": "Current components ①–④"
       },
       "text": {
-        "de": "① Elektronen kommen vom Emitter bis zum Kollektor durch, ② Löcher diffundieren aus der Basis in den Emitter, ③ Elektronen rekombinieren in der Basis, ④ der Sperrstrom des BC-Übergangs. Die Linse „Ströme“ zeigt die Aufteilung. (S. 188)",
-        "en": "① electrons get from the emitter to the collector, ② holes diffuse from the base into the emitter, ③ electrons recombine in the base, ④ the reverse current of the BC junction. The lens “Currents” shows the split. (p. 188)"
+        "de": "① Elektronen kommen vom Emitter bis zum Kollektor durch, ② Löcher diffundieren aus der Basis in den Emitter oder rekombinieren in der Raumladungszone dazwischen, ③ Elektronen rekombinieren in der Basis, ④ der Sperrstrom des BC-Übergangs. Die Linse „Ströme“ zeigt die Aufteilung. (S. 188)",
+        "en": "① electrons get from the emitter to the collector, ② holes diffuse from the base into the emitter or recombine in the depletion zone between them, ③ electrons recombine in the base, ④ the reverse current of the BC junction. The lens “Currents” shows the split. (p. 188)"
       },
       "set": {},
       "lens": "currents"

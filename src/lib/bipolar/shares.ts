@@ -11,9 +11,10 @@ export function sharesOf(point: OperatingPoint): Shares {
   const atEmitter = point.jpE + point.jRLZ;
   const atCollector = point.jpC + point.jgen;
   const isInverse = UjBC > UjBE;
+  // What recombines in the zone lowers the emitter efficiency like the carriers sent back (p. 218).
   const [injected, back, other] = isInverse
-    ? [-jnC, point.jpC, atEmitter]
-    : [jnE, point.jpE, atCollector];
+    ? [-jnC, atCollector, atEmitter]
+    : [jnE, atEmitter, atCollector];
 
   const largest = Math.max(
     Math.abs(jE),

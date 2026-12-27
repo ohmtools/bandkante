@@ -35,3 +35,10 @@ it("lie between nothing and all", () => {
         }
       }
 });
+
+it("the base current is not drawn smaller than it is where recombination in the zone carries it (p. 218)", () => {
+  const { shares, values } = solved({ UBE: 0.3 });
+  const { injected, back, recombined } = shares;
+  const ofBase = (back + recombined) / (injected + back + recombined);
+  expect(ofBase).toBeGreaterThan((0.8 * values.jB!) / values.jE!);
+});

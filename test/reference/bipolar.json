@@ -665,7 +665,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 4.2788403e-07,
+          "two": 0.1095771,
           "three": 8.112509e-8,
           "four": 0.9999999,
           "inverse": false,
@@ -674,7 +674,7 @@
         "zonesU": [0.2391439, 0.3256097, 0.4746604, 0.6579866]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "npn, U_BE = -5 V, U_CE = 5 V",
@@ -725,7 +725,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 3.3922231e-07,
+          "two": 0.1520654,
           "three": 5.346247e-8,
           "four": 0.9999999,
           "inverse": false,
@@ -734,7 +734,7 @@
         "zonesU": [0.2384997, 0.390026, 0.4732563, 0.7047913]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "npn, U_BE = -5 V, U_CE = 0 V",
@@ -785,7 +785,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 4.642686e-07,
+          "two": 0.2081207,
           "three": 7.509066e-8,
           "four": 0.9999999,
           "inverse": false,
@@ -794,7 +794,7 @@
         "zonesU": [0.2384997, 0.390026, 0.4750736, 0.644214]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "npn, U_BE = 0 V, U_CE = -0.65 V",
@@ -845,7 +845,7 @@
         "markUCE": null,
         "currents": {
           "one": 0.44968961,
-          "two": 0.52599963,
+          "two": 0.5266425,
           "three": 0.023667874,
           "four": 0.04,
           "inverse": true,
@@ -854,11 +854,11 @@
         "zonesU": [0.2394055, 0.2994502, 0.4793984, 0.5000526]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "npn, U_BE = 0.3 V, U_CE = 5 V",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)",
       "given": { "type": "npn", "UBE": 0.3, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -905,7 +905,7 @@
         "markUCE": 0.3,
         "currents": {
           "one": 0.6358382,
-          "two": 0.05,
+          "two": 0.3306966,
           "three": 0.033465168,
           "four": 0.04,
           "inverse": false,
@@ -964,7 +964,7 @@
         "markUCE": 0.4,
         "currents": {
           "one": 0.8875476,
-          "two": 0.05,
+          "two": 0.06503362,
           "three": 0.04671303,
           "four": 0.04,
           "inverse": false,
@@ -973,7 +973,7 @@
         "zonesU": [0.239551, 0.2849049, 0.4783761, 0.5341299]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "npn, U_BE = 0.8 V, U_CE = 5 V",
@@ -1084,7 +1084,7 @@
         "markUCE": 0.86,
         "currents": {
           "one": 0.90101536,
-          "two": 0.051411579,
+          "two": 0.05156265,
           "three": 0.047421861,
           "four": 0.94477434,
           "inverse": false,
@@ -1093,7 +1093,7 @@
         "zonesU": [0.2398354, 0.2564587, 0.4796505, 0.4916505]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "npn, U_BE = 0.86 V, U_CE = 0.3 V",
@@ -1217,7 +1217,7 @@
     },
     {
       "name": "npn, U_BE = 0.2 V, U_CE = 10 V",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)",
       "given": { "type": "npn", "UBE": 0.2, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -1264,7 +1264,7 @@
         "markUCE": 0.2,
         "currents": {
           "one": 0.21098859,
-          "two": 0.05,
+          "two": 0.7779067,
           "three": 0.011104663,
           "four": 0.30781661,
           "inverse": false,
@@ -1863,7 +1863,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 5.9721072e-07,
+          "two": 0.1094205,
           "three": 8.100807e-8,
           "four": 0.9999999,
           "inverse": false,
@@ -1872,7 +1872,7 @@
         "zonesU": [0.2391439, 0.3256097, 0.4746604, 0.6579866]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "pnp, U_BE = -5 V, U_CE = 5 V",
@@ -1923,7 +1923,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 4.7358237e-07,
+          "two": 0.1518834,
           "three": 5.33982e-8,
           "four": 0.9999999,
           "inverse": false,
@@ -1932,7 +1932,7 @@
         "zonesU": [0.2384997, 0.390026, 0.4732563, 0.7047913]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "pnp, U_BE = -5 V, U_CE = 0 V",
@@ -1983,7 +1983,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 6.4794372e-07,
+          "two": 0.2078031,
           "three": 7.497597e-8,
           "four": 0.9999999,
           "inverse": false,
@@ -1992,7 +1992,7 @@
         "zonesU": [0.2384997, 0.390026, 0.4750736, 0.644214]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "pnp, U_BE = 0 V, U_CE = -0.65 V",
@@ -2056,7 +2056,7 @@
     },
     {
       "name": "pnp, U_BE = 0.3 V, U_CE = 5 V",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)",
       "given": { "type": "pnp", "UBE": 0.3, "UCE": 5 },
       "expected": {
         "case": "active",
@@ -2103,7 +2103,7 @@
         "markUCE": 0.3,
         "currents": {
           "one": 0.4660168,
-          "two": 0.05,
+          "two": 0.509456,
           "three": 0.0245272,
           "four": 0.04,
           "inverse": false,
@@ -2162,7 +2162,7 @@
         "markUCE": 0.4,
         "currents": {
           "one": 0.82821403,
-          "two": 0.05,
+          "two": 0.1281958,
           "three": 0.043590212,
           "four": 0.04,
           "inverse": false,
@@ -2171,7 +2171,7 @@
         "zonesU": [0.239551, 0.2849049, 0.4783761, 0.5341299]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201)"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; B, γ and α_T count only what the emitter's junction sends, not the reverse current nor the avalanche (p. 193 to 201); what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "pnp, U_BE = 0.8 V, U_CE = 5 V",
@@ -2420,7 +2420,7 @@
     },
     {
       "name": "pnp, U_BE = 0.2 V, U_CE = 10 V",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)",
       "given": { "type": "pnp", "UBE": 0.2, "UCE": 10 },
       "expected": {
         "case": "active",
@@ -2467,7 +2467,7 @@
         "markUCE": 0.2,
         "currents": {
           "one": 0.11368167,
-          "two": 0.05,
+          "two": 0.8803351,
           "three": 0.0059832459,
           "four": 0.34872494,
           "inverse": false,
@@ -3003,7 +3003,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.86098714,
-          "two": 0.0231418,
+          "two": 0.03098389,
           "three": 0.10802898,
           "four": 5.6453506e-07,
           "inverse": false,
@@ -3012,7 +3012,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "NC = 1e14",
@@ -3555,7 +3555,7 @@
         "markUCE": 0.021,
         "currents": {
           "one": 0,
-          "two": 3.2976045e-06,
+          "two": 0.2318794,
           "three": 6.918653e-7,
           "four": 0.9999993,
           "inverse": false,
@@ -3564,7 +3564,7 @@
         "zonesU": [0.2394122, 0.2987762, 0.478276, 0.5374663]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "U_BE just below the equilibrium threshold",
@@ -3615,7 +3615,7 @@
         "markUCE": 0.019,
         "currents": {
           "one": 0,
-          "two": 3.2183559e-06,
+          "two": 0.231835,
           "three": 6.751279e-7,
           "four": 0.9999993,
           "inverse": false,
@@ -3624,7 +3624,7 @@
         "zonesU": [0.2394116, 0.2988407, 0.4782736, 0.5375483]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "U_BC just above it, U_BE = 0",
@@ -3675,7 +3675,7 @@
         "markUCE": null,
         "currents": {
           "one": 0.002762418,
-          "two": 0.05,
+          "two": 0.9970922,
           "three": 0.00014539042,
           "four": 0.04,
           "inverse": true,
@@ -3684,7 +3684,7 @@
         "zonesU": [0.2394055, 0.2994502, 0.478276, 0.5374663]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "U_BC = 0 is saturation",
@@ -4452,7 +4452,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 3.8131234e-07,
+          "two": 0.1152279,
           "three": 2.103459e-8,
           "four": 1,
           "inverse": false,
@@ -4461,7 +4461,7 @@
         "zonesU": [0.2287007, 0.3529934, 0.4793733, 0.6889111]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "25 K off: no hint",
@@ -4992,7 +4992,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.62000952,
-          "two": 0.014535331,
+          "two": 0.05435941,
           "three": 0.32563107,
           "four": 2.86448e-06,
           "inverse": false,
@@ -5001,7 +5001,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.5768477, 0.7360912]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "longBase: above its border in WB",
@@ -5051,7 +5051,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.6102458,
-          "two": 0.014690135,
+          "two": 0.05493835,
           "three": 0.33481585,
           "four": 2.8949872e-06,
           "inverse": false,
@@ -5060,7 +5060,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.5776504, 0.7368939]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "emitterDoping: below its border in NE",
@@ -5110,7 +5110,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.853609,
-          "two": 0.1011208,
+          "two": 0.1014524,
           "three": 0.04492679,
           "four": 0.04,
           "inverse": false,
@@ -5119,7 +5119,7 @@
         "zonesU": [0.233453, 0.2607244, 0.4753618, 0.6346053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "emitterDoping: above its border in NE",
@@ -5169,7 +5169,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.8557808,
-          "two": 0.09883429,
+          "two": 0.09918729,
           "three": 0.04504109,
           "four": 0.04,
           "inverse": false,
@@ -5178,7 +5178,7 @@
         "zonesU": [0.2335434, 0.2608515, 0.4753618, 0.6346053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "baseLifetime: below its border in WB",
@@ -5289,7 +5289,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.92738577,
-          "two": 0.0062364731,
+          "two": 0.02332324,
           "three": 0.049290993,
           "four": 1.2290227e-06,
           "inverse": false,
@@ -5298,7 +5298,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.5330696, 0.692313]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "N_B = N_C: the Early effect is strong",
@@ -5469,7 +5469,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.011791138,
-          "two": 0.012542938,
+          "two": 0.1605804,
           "three": 0.8269357,
           "four": 1.0647166e-05,
           "inverse": false,
@@ -5478,7 +5478,7 @@
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "long base, long lifetime",
@@ -5528,7 +5528,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.86098714,
-          "two": 0.0231418,
+          "two": 0.03098389,
           "three": 0.10802898,
           "four": 5.6453506e-07,
           "inverse": false,
@@ -5537,11 +5537,11 @@
         "zonesU": [0.2396732, 0.2726768, 0.5953618, 0.7546053]
       },
       "tolerance": 0.001,
-      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "the hint says that the emitter is not doped much higher than the base, so it needs N_E below ten times N_B; the old version asked only for γ, which a thin or strongly driven transistor lowers, too; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "no emitter doping hint at low current",
-      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74",
+      "corrected": "B is the notes' A_V/(1 - A_V), which leaves the reverse current of the collector out (p. 193, 195, 198); before it was j_C/j_B with that current in both; the gap of the emitter is not narrowed: B follows from doping and widths (p. 205) and rises with T as on p. 218; mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)",
       "given": { "UBE": 0.3, "NE": 1e20 },
       "expected": {
         "case": "active",
@@ -5588,7 +5588,7 @@
         "markUCE": 0.3,
         "currents": {
           "one": 0.62883204,
-          "two": 0.05,
+          "two": 0.3380715,
           "three": 0.033096423,
           "four": 0.04,
           "inverse": false,
@@ -5766,7 +5766,7 @@
         "markUCE": null,
         "currents": {
           "one": 0,
-          "two": 0.0048202392,
+          "two": 0.06131204,
           "three": 1.420198e-8,
           "four": 1,
           "inverse": false,
@@ -5775,7 +5775,7 @@
         "zonesU": [0.09483785, 0.2463641, 0.4799302, 0.7127471]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "base-emitter zone across the whole base",
@@ -6591,7 +6591,7 @@
         "markUCE": 0.65,
         "currents": {
           "one": 0.89663054,
-          "two": 0.05,
+          "two": 0.05617838,
           "three": 0.047191081,
           "four": 0.04,
           "inverse": false,
@@ -6600,7 +6600,7 @@
         "zonesU": [0.2396465, 0.2753541, 0.4753082, 0.6363919]
       },
       "tolerance": 0.001,
-      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74"
+      "corrected": "mobility over doping and temperature as on p. 65, 66 and 74; what recombines in the zone at the emitter's junction belongs to ②: it lowers the emitter efficiency (p. 218)"
     },
     {
       "name": "q = 3.20412e-19, UCE = -1",
