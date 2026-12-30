@@ -605,9 +605,7 @@ test.describe("in English", () => {
       await expect(app.slider(name)).toBeVisible();
     for (const name of ["Breakdown voltage", "Start of the ideal slope"])
       await expect(app.button(`${name}: move the slider there`)).toBeVisible();
-    await expect(
-      page.getByText("Depletion zone stretched", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByText("not to scale", { exact: true })).toBeVisible();
     await expect(app.panel("Measurement")).toContainText(
       "Breakdown voltage: 4,44 V",
     );
