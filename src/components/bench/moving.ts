@@ -1,8 +1,7 @@
 import { makeEventListener } from "@solid-primitives/event-listener";
-import { type Accessor, createEffect, onCleanup } from "solid-js";
+import { type Accessor, createEffect } from "solid-js";
 
 import { canHaveFocus } from "~/lib/ohmtools/controls";
-import { focusQuietly } from "~/lib/ohmtools/last-used";
 
 let areMoving = false;
 
@@ -59,40 +58,6 @@ export function keepFocus(
     awaited?.focus({ preventScroll: true });
     awaited = null;
   };
-}
-
-/** What goes without a counterpart leaves the focus to `home`, not to the page. */
-export function followLostFocus(home: () => HTMLElement | null) {
-  let focused: HTMLElement | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  // Later than all that gives the focus back itself.
-  const lookLater = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (awaited || document.activeElement !== document.body) return;
-      const isGone = focused && !canHaveFocus(focused);
-      focused = undefined;
-      const place = isGone && home();
-      if (place) focusQuietly(place);
-    });
-  };
-  makeEventListener(document, "focusin", ({ target }) => {
-    focused = target as HTMLElement;
-  });
-  makeEventListener(
-    document,
-    "focusout",
-    ({ relatedTarget }) => relatedTarget ?? lookLater(),
-  );
-  // Only Chromium says that the focused element is taken out of the document.
-  const removals = new MutationObserver(() => {
-    if (focused && !focused.isConnected) lookLater();
-  });
-  removals.observe(document, { childList: true, subtree: true });
-  onCleanup(() => {
-    clearTimeout(timer);
-    removals.disconnect();
-  });
 }
 
 /** WebKit takes what lies behind the sources for seen, and scrolls nothing. */

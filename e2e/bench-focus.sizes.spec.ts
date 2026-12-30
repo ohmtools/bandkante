@@ -36,6 +36,9 @@ const WINDOWS: Record<string, [Size, Size]> = {
   ],
 };
 
+/** Calculated values below the transistor that stand there only where there is room */
+const VALUE = /^(wB|Ln) = /;
+
 const resize = async (page: Page, [width, height]: Size) => {
   await page.setViewportSize({ width, height });
   await frames(page, 4);
@@ -78,6 +81,7 @@ for (const [what, sizes] of Object.entries(WINDOWS))
           const name = await (
             await reachable(page, i)
           ).evaluate((all, i) => all[i].ariaLabel ?? all[i].innerText, i);
+          if (VALUE.test(name)) continue;
           await resize(page, to);
           if (
             await page.evaluate(() => document.activeElement === document.body)

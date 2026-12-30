@@ -16,6 +16,7 @@ import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { Wires } from "~/components/wires/wires";
 import { untilLoaded } from "~/lib/ohmtools/late";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { placesOf } from "~/lib/places";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
@@ -29,7 +30,7 @@ import { Head } from "./head";
 import { followClockKeys } from "./keys";
 import { LensRow } from "./lens-row";
 import { Links } from "./links";
-import { followLostFocus, keepFocus, showFocused } from "./moving";
+import { keepFocus, showFocused } from "./moving";
 import { SimulationContext, useSimulation } from "./simulation";
 import { Source } from "./sources";
 import { createBenchStep } from "./step";
@@ -105,7 +106,8 @@ function BenchOfOne() {
     onLost: () => bar.querySelector("button")?.focus(),
   });
 
-  followLostFocus(() => bench.querySelector(".bench-device [role=group]"));
+  const focusDevice = () =>
+    focusQuietly(bench.querySelector(".bench-device [role=group]")!);
   showFocused(() => bench);
   keepSwipesOffHandles();
   followClockKeys(() => bench);
@@ -147,7 +149,7 @@ function BenchOfOne() {
       <Show when={!isGuideBeside() && app.panels.isOpen("guide")}>
         <div class="bench-guide">
           <Loading>
-            <GuideCard />
+            <GuideCard onClosed={focusDevice} />
           </Loading>
         </div>
       </Show>

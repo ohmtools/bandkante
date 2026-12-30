@@ -23,7 +23,7 @@ import {
 const BUTTON = "short:size-8";
 
 /** The guide below 64rem, in the bench: what it sets has to stay in sight. */
-export default function GuideCard() {
+export default function GuideCard(props: { onClosed: () => void }) {
   const { guide, panels } = useApp();
   const words = useContext(WordsContext);
   const isShort = createMediaQuery(QUERIES.short);
@@ -72,7 +72,10 @@ export default function GuideCard() {
           name={words().close}
           variant="ghost"
           class={BUTTON}
-          onClick={() => panels.hide("guide")}
+          onClick={() => {
+            panels.hide("guide");
+            props.onClosed();
+          }}
         >
           <X />
         </IconButton>
