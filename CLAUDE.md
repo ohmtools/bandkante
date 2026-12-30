@@ -64,7 +64,9 @@ User decisions, in Ultracode, too:
 - Simple, readable code comes first. What a fix costs shows only once it stands:
   write it, then judge its diff before the commit. If it makes the code clearly
   more complicated for a rare case that does little harm, look for a simpler
-  one, else drop it and name the case in the report.
+  one, else drop it and add the case to `KNOWN_ISSUES.md`.
+- Read `KNOWN_ISSUES.md` before looking for bugs: what stands there is left on
+  purpose.
 - Nobody prints an app. Bad Wi-Fi is common and has to work.
 
 Before fixing a bug:
