@@ -262,9 +262,9 @@ test("the lens of the densities says what one dot stands for", async ({
   page,
 }) => {
   await app.open("#sim=crystal&lens=densities");
-  // 9.97·10¹⁵ electrons per cm³, 205 dots
+  // 9.97·10¹⁵ electrons per cm³, 103 dots
   await expect(
-    page.getByText(/1 Punkt ≙ 4,87·10¹³ Elektronen/).first(),
+    page.getByText(/1 Punkt ≙ 9,73·10¹³ Elektronen/).first(),
   ).toBeVisible();
   await app.open("#sim=crystal&lens=densities&material=SiO2");
   await expect(page.getByText(/1 Punkt ≙/)).toHaveCount(0);
