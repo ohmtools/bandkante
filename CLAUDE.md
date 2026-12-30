@@ -61,6 +61,11 @@ User decisions, in Ultracode, too:
 - With a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is
   only for large things, real doubt and what breaks a rule of the user.
+- Simple, readable code comes first. What a fix costs shows only once it stands:
+  write it, then judge its diff before the commit. If it makes the code clearly
+  more complicated for a rare case that does little harm, look for a simpler
+  one, else drop it and name the case in the report.
+- Nobody prints an app. Bad Wi-Fi is common and has to work.
 
 Before fixing a bug:
 
