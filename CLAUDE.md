@@ -61,3 +61,14 @@ User decisions, in Ultracode, too:
 - With a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is
   only for large things, real doubt and what breaks a rule of the user.
+
+Before fixing a bug:
+
+- Write down in one sentence what shall hold, with a case in which nothing may
+  happen. Test both.
+- Read why the lines are as they are: `git log -L <from>,<to>:<file>`. A shallow
+  clone needs `git fetch --unshallow` first.
+- If an earlier fix has already changed the same behaviour, do not patch it
+  again: an Opus agent thinks the whole rule through anew.
+- A case in `test/reference/` is not changed to suit the code. Only where the
+  lecture notes prove it wrong is it corrected, and the commit names the page.
