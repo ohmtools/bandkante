@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, untrack } from "solid-js";
+import { type Accessor, createSignal } from "solid-js";
 
 export interface Draft<Mistake> {
   /** `undefined` while nobody types */
@@ -19,17 +19,11 @@ export function createDraft<Mistake extends string>(options: {
   onType: (text: string) => Mistake | undefined;
   /** Called as typing begins; what it returns takes back all that was typed. */
   remember: () => () => void;
-  /** The draft of the field that stood in place of this one, if somebody types in it */
-  before?: Draft<Mistake> | undefined;
 }): Draft<Mistake> {
-  const { before } = options;
-  const [text, setText] = createSignal(before && untrack(before.text));
-  const [mistake, setMistake] = createSignal<Mistake | undefined>(
-    // Else TypeScript takes it for a function.
-    (before && untrack(before.mistake)) as undefined,
-  );
-  let undo = () => before?.takeBack();
-  let hasTaken = before !== undefined;
+  const [text, setText] = createSignal<string>();
+  const [mistake, setMistake] = createSignal<Mistake>();
+  let undo = () => {};
+  let hasTaken = false;
 
   function begin(text: string) {
     undo = options.remember();

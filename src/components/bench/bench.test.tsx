@@ -183,32 +183,6 @@ test.for(["Temperatur", "n-Gebiet"])(
   },
 );
 
-test("what one uses in a popup of the setup keeps the focus as the setup goes behind its button", async () => {
-  await page.viewport(...MINI);
-  await renderBench();
-  await userEvent.click(button("Licht, Photonenenergie"));
-  await userEvent.click(photon().getByRole("button", { name: /^Photonen/ }));
-  await userEvent.keyboard("2,");
-  const field = page.getByRole("textbox", { name: "Photonenenergie" });
-  for (const size of [MINI_TURNED, MINI, MINI_TURNED]) {
-    await page.viewport(...size);
-    await expect.poll(() => setup().elements().length).toBe(+(size !== MINI));
-    await expect.element(field).toHaveFocus();
-    expect(field.element()).toHaveValue("2,");
-  }
-});
-
-test("an open menu of the setup keeps the focus as the setup goes behind its button", async () => {
-  await page.viewport(...MINI);
-  await renderBench();
-  await userEvent.click(button(/Material wählen$/));
-  await page.viewport(...MINI_TURNED);
-  await expect.element(setup()).toBeVisible();
-  await expect
-    .element(page.getByRole("menu", { name: "Material wählen" }))
-    .toHaveFocus();
-});
-
 test("the time controls stand in the header where it has room, on the bench else", async () => {
   await renderBench();
   const isOnBench = () =>

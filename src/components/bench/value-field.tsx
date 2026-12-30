@@ -1,19 +1,12 @@
 import { createEventListener } from "@solid-primitives/event-listener";
-import {
-  createUniqueId,
-  flush,
-  onCleanup,
-  onSettled,
-  Show,
-  untrack,
-} from "solid-js";
+import { createUniqueId, flush, Show } from "solid-js";
 
 import { Input } from "~/components/ui/input";
 import { createDraft } from "~/state/draft";
 import { text } from "~/state/language";
 
 import { keepBeside } from "./beside-field";
-import { awaitField, handOver, isMoving, takenOver } from "./moving";
+import { isMoving } from "./moving";
 
 export type Mistake = "notANumber" | "outOfRange";
 
@@ -32,10 +25,7 @@ export function ValueField(props: {
   remember: () => () => void;
 }) {
   const about = createUniqueId();
-  const name = untrack(() => props.name);
-  const before = takenOver(name);
   const draft = createDraft({
-    before,
     onType: (text) => props.onType(text),
     remember: () => props.remember(),
   });
@@ -52,12 +42,6 @@ export function ValueField(props: {
     placeRange,
     { capture: true, passive: true },
   );
-  onSettled(() => {
-    if (before) awaitField(input);
-  });
-  onCleanup(() => {
-    if (isMoving() && untrack(isOpen)) handOver(name, draft);
-  });
 
   /** All within the tap, or iOS shows no keyboard */
   function open() {

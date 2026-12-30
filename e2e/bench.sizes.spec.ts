@@ -340,23 +340,6 @@ test("turned: a popup of the setup stays open, there and back, and the setup ope
   await expect(setup).toBeVisible();
 });
 
-test("turned: what is typed in a popup of the setup goes on being typed there, not at the button under it", async ({
-  app,
-  page,
-}) => {
-  await openAt(app, MINI, "junction");
-  await app.button("Licht, Photonenenergie").click();
-  await app.value("Photonenenergie").click();
-  const field = page.getByRole("textbox", { name: "Photonenenergie" });
-  await field.fill("2,");
-  await page.setViewportSize(MINI_TURNED);
-  await expect(page.getByRole("dialog", { name: "Aufbau" })).toBeVisible();
-  await expect(app.slider("Photonenenergie")).toBeVisible();
-  await expect(field).toBeFocused();
-  await page.keyboard.type("2");
-  await expect(field).toHaveValue("2,2");
-});
-
 test("turned: the gate's field, which stays on the bench, keeps what is typed, and the setup stays shut", async ({
   app,
   page,
