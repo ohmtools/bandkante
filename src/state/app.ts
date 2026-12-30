@@ -71,7 +71,6 @@ export function createApp() {
     settings,
     constants: constants.all,
     isPreparing: parameters.isPreparing,
-    glide: parameters.glide,
   });
 
   const lenses = createStored("bandkante:lens", lensesIn, {

@@ -30,9 +30,6 @@ const sayLimit = (limit: Limit) =>
     description: text(`limitReasons.${limit}`),
   });
 
-/** One glide, told from all others */
-export type Glide = object;
-
 export interface SettingsState {
   /** Of the simulation shown, as far as limits and constants allow them */
   settings: Accessor<Settings>;
@@ -45,9 +42,7 @@ export interface SettingsState {
   /** From a link or a shadow */
   open: (simulation: Simulation, settings: Settings) => void;
   /** As a step of the guide does; `before` holds for a moment first */
-  glideTo: (settings: Settings, before?: Settings) => Glide;
-  /** The last one, on its way or arrived; null once something else has set the settings */
-  glide: Accessor<Glide | null>;
+  glideTo: (settings: Settings, before?: Settings) => void;
   /** On the way to what a step sets first, and while that holds */
   isPreparing: Accessor<boolean>;
   /** Where a glide leads counts at once. */
@@ -72,7 +67,6 @@ export function createSettings(options: {
   let after: Settings | undefined;
   let hold = 0;
   const [isPreparing, setPreparing] = createSignal(false);
-  const [glide, setGlide] = createSignal<Glide | null>(null);
   const [, addFrame, removeFrame] = useGlobalRAF()((now) => {
     if (!way) return;
     // The first frame's time can be earlier than the call.
@@ -94,10 +88,6 @@ export function createSettings(options: {
     clearTimeout(hold);
     setPreparing(false);
   }
-  function interrupt() {
-    stop();
-    setGlide(null);
-  }
   function finish() {
     const [first, last] = [way?.to, after];
     if (first) open(simulation(), first);
@@ -112,7 +102,7 @@ export function createSettings(options: {
     settings,
     ofAll: () => ofEach((one) => allowed(one, wished()[one], constants())),
     change: (patch) => {
-      interrupt();
+      stop();
       const shown = settings();
       const wanted = { ...shown, ...patch } as Settings;
       if (hasSameValues(shown, wanted)) return;
@@ -126,7 +116,7 @@ export function createSettings(options: {
       open(simulation(), next);
     },
     replace: (settings) => {
-      interrupt();
+      stop();
       const limit = limitOf(simulation(), settings, constants());
       if (limit) sayLimit(limit);
       open(simulation(), settings);
@@ -134,21 +124,17 @@ export function createSettings(options: {
     open: (next, settings) => {
       // The simulation that is left keeps what its glide leads to.
       if (next !== simulation()) finish();
-      interrupt();
+      stop();
       open(next, settings);
     },
     glideTo: (to, before) => {
       stop();
-      const glide: Glide = {};
-      setGlide(glide);
       way = { from: settings(), to: before ?? to, began: performance.now() };
       after = before && to;
       setPreparing(before !== undefined);
       if (wantsLessMotion()) finish();
       else addFrame();
-      return glide;
     },
-    glide,
     isPreparing,
     finish,
   };

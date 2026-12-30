@@ -71,19 +71,6 @@ describe("a step", () => {
     expect(app.thought()).toBeNull();
   });
 
-  it("whose way from a metal was stopped by hand shows no thought experiment when the metal goes much later", () => {
-    const app = open();
-    now(() => app.change({ metal: true }));
-    now(app.guide.apply);
-    run(0);
-    run(100);
-    now(() => app.change({ U: 0.2 }));
-    run(2000);
-    expect(app.settings()).toMatchObject({ metal: true, U: 0.2 });
-    now(() => app.change({ metal: false }));
-    expect(app.thought()).toBeNull();
-  });
-
   it("names the pages of the effect it shows, others none", () => {
     const app = open();
     expect(app.guide.reference()).toBeUndefined();

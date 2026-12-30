@@ -16,7 +16,7 @@ import { EFFECTS } from "~/lib/texts/effects";
 import { writtenReference } from "~/lib/texts/references";
 
 import { language } from "./language";
-import type { Glide, SettingsState } from "./settings";
+import type { SettingsState } from "./settings";
 
 /** What a modal dialog makes of the page behind it */
 const COVERED = "main[inert], main > [inert]";
@@ -28,8 +28,8 @@ export function createGuide(options: {
   panels: Panels<PanelName>;
   setLens: (lens: Lens) => void;
   setChart: (chart: string) => void;
-  /** Starts the thought experiment, as part of a glide */
-  think: (glide: Glide) => void;
+  /** Starts the thought experiment */
+  think: () => void;
 }) {
   const { simulation, settings, panels } = options;
   const [places, setPlaces] = createSignal<OfEach<number>>(ofEach(() => 0));
@@ -40,10 +40,10 @@ export function createGuide(options: {
   /** Everything: what the step does not name returns to its start. */
   function apply({ key, set, before, lens, chart }: Step) {
     const of = (set: Step["set"]) => settingsWith(simulation(), set);
-    const glide = settings.glideTo(of(set), before && of(before));
+    settings.glideTo(of(set), before && of(before));
     if (lens) options.setLens(lens);
     if (chart) options.setChart(chart);
-    if (key === "thoughtExperiment") options.think(glide);
+    if (key === "thoughtExperiment") options.think();
   }
   const go = (index: number) => {
     if (index < 0 || index >= steps().length) return;
