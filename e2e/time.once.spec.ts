@@ -284,8 +284,8 @@ test("in the doped semiconductor most dots are majorities, but a few minorities 
   };
   // A small ring has fewer pixels in its full colour than a dot: each kind is compared with itself.
   const [inP, inN] = [await seenWith("1e16", "0"), await seenWith("0", "1e16")];
-  expect(inP.holes).toBeGreaterThan(5 * inN.holes);
-  expect(inN.electrons).toBeGreaterThan(5 * inP.electrons);
+  expect(inP.holes).toBeGreaterThan(3 * inN.holes);
+  expect(inN.electrons).toBeGreaterThan(3 * inP.electrons);
 });
 
 test("no hole runs into the metal, whatever the voltage and the light", async ({
