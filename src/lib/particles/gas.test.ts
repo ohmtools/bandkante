@@ -76,7 +76,7 @@ describe("the majorities of a junction", () => {
     },
   );
 
-  it("move as a crowd to the junction, and without a current everybody stands", () => {
+  it("move as a crowd to the junction, and without a current they stay where they are", () => {
     const given = { U: 0.7 };
     const { u0, u1 } = spanOf(given, 2);
     const isElectronInN = ({ kind, u }: Carrier) =>
@@ -86,7 +86,37 @@ describe("the majorities of a junction", () => {
     expect(drift).toBeLessThan(0);
 
     const still = movesIn(picturesOf({ U: 0 }), isElectronInN);
-    expect(Math.max(...still.map(Math.abs))).toBeLessThan(1e-3);
+    expect(Math.abs(mean(still))).toBeLessThan(0.05 * Math.abs(drift));
+  });
+});
+
+describe("without a voltage", () => {
+  /** How often somebody comes out of the zone on the other side, by kind and direction */
+  function crossingsOf(given: Given) {
+    const { u0, u1 } = spanOf(given, 1);
+    const sides = new Map<string, number>();
+    const count = { electron: [0, 0], hole: [0, 0] };
+    for (const { carriers } of picturesOf(given, { seconds: 60 }))
+      for (const { key, kind, u } of carriers) {
+        if (u > u0 && u < u1) continue;
+        const side = u >= u1 ? 1 : 0;
+        if (sides.has(key) && sides.get(key) !== side) count[kind][side]++;
+        sides.set(key, side);
+      }
+    return count;
+  }
+
+  it("now and then one crosses the zone, as many in one direction as in the other", () => {
+    for (const [left, right] of Object.values(crossingsOf({ U: 0 }))) {
+      expect(left).toBeGreaterThan(5);
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("but in reverse nobody climbs over the barrier", () => {
+    const { electron, hole } = crossingsOf({ U: -1 });
+    expect(electron[0]).toBe(0);
+    expect(hole[1]).toBe(0);
   });
 });
 

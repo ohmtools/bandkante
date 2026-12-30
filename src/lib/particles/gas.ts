@@ -76,6 +76,9 @@ const PACE = 0.13;
 /** A minority is seen for so long at least, s. */
 const LEAST_LIFE = 1.5;
 
+/** Without a voltage so many cross the zone per second in each direction: the two currents cancel. */
+const EXCHANGED = 0.6;
+
 const HEIGHT = { top: 0.1, bottom: 0.9 };
 /** Moves through the zone: down the potential the field pulls, up it only few get, by diffusion. */
 const PULLED = 3;
@@ -281,6 +284,16 @@ function stepAfter(before: Step, state: JunctionState): Step {
     createPair(ZONE, drawBetween(0.3, 0.7)),
   );
   times(paceOf("light pairs"), () => createInLight());
+
+  const { Uj, UT } = state.values;
+  times(EXCHANGED * Math.exp(-Math.abs(Uj) / UT), () => {
+    const kind = isMetal || draw() < 0.5 ? "electron" : "hole";
+    const [from, to] = kind === "electron" ? [IN_N, IN_P] : [IN_P, IN_N];
+    if (isMetal) add(kind, ZONE, 0, drawHeight(), crossing(kind, 0, 1));
+    else if (free(to, kind).length > 0) send(kind, to, from === IN_N ? 1 : 0);
+    else return;
+    send(kind, from, to === IN_N ? 1 : 0);
+  });
 
   /** As many minorities as are stored: they come through the zone and go by themselves. */
   const balanceMinorities = (group: Group) => {
