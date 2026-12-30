@@ -1,0 +1,59 @@
+import { expect, test } from "vitest";
+import { page } from "vitest/browser";
+
+import { renderInApp } from "~/components/testing";
+
+import { LensRow } from "./lens-row";
+import { SimulationContext } from "./simulation";
+
+const WIDE = "700px";
+const NARROW = "340px";
+const tab = () => page.getByRole("tab", { selected: true });
+const menu = () => page.getByRole("button", { name: /^Linse: / });
+
+/** The row in a box: after `resize` the layout is new and what is gone has lost the focus, before the next picture */
+async function rowIn(width: string) {
+  let box!: HTMLDivElement;
+  renderInApp("#sim=mosfet", () => (
+    <SimulationContext value="mosfet">
+      <div ref={box} style={{ width }}>
+        <LensRow />
+      </div>
+    </SimulationContext>
+  ));
+  const resize = async (width: string) => {
+    // Right after a picture there is time until the next one.
+    await new Promise(requestAnimationFrame);
+    await new Promise((done) => setTimeout(done, 1));
+    box.style.width = width;
+    box.getBoundingClientRect();
+    await new Promise((done) => setTimeout(done));
+  };
+  await expect.element(width === WIDE ? tab() : menu()).toBeVisible();
+  return { resize };
+}
+
+test.each([
+  ["menu", WIDE, NARROW, tab, menu],
+  ["tab", NARROW, WIDE, menu, tab],
+])(
+  "the %s that comes has the focus of what goes, also where the browser has already taken it",
+  async (_, from, to, gone, here) => {
+    const { resize } = await rowIn(from);
+    (gone().element() as HTMLElement).focus();
+    await resize(to);
+    await expect.element(here()).toHaveFocus();
+  },
+);
+
+test("who has left the lens before does not get back to it", async () => {
+  const { resize } = await rowIn(WIDE);
+  const one = tab().element() as HTMLElement;
+  one.focus();
+  one.blur();
+  await resize(NARROW);
+  await expect.element(menu()).toBeVisible();
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
+  expect(document.activeElement).toBe(document.body);
+});

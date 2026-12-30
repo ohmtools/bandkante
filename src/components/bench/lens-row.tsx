@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import type { State } from "~/lib/device";
 import { type Lens, LENSES } from "~/lib/lenses";
 import { LENS_NAMES } from "~/lib/names";
+import { canHaveFocus } from "~/lib/ohmtools/controls";
 import type { TextKey } from "~/lib/texts";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
@@ -43,6 +44,8 @@ export function LensRow() {
   const [isOpen, setOpen] = createSignal(false);
   let row!: HTMLDivElement;
   let tabs!: HTMLDivElement;
+  /** Also if the browser has already taken the focus from it, because it is gone */
+  let focused: EventTarget | null = null;
 
   // One of the two comes in place of the other, and gets its focus.
   onSettled(() => {
@@ -56,14 +59,21 @@ export function LensRow() {
       wereTabs = areTabs;
       setOpen(false);
       const [here, gone] = areTabs ? [tab(), menu()] : [menu(), tab()];
-      if (gone === document.activeElement) here?.focus();
+      if (gone && gone === focused) here?.focus();
     });
     turns.observe(tabs);
     return () => turns.disconnect();
   });
 
   return (
-    <div ref={row} class="bench-picker @container/picker">
+    <div
+      ref={row}
+      class="bench-picker @container/picker"
+      onFocusIn={({ target }) => (focused = target)}
+      onFocusOut={({ target }) => {
+        if (canHaveFocus(target)) focused = null;
+      }}
+    >
       <div class="flex items-center justify-end gap-2 @max-[31rem]/picker:flex-wrap">
         <Tabs
           value={app.lens()}
