@@ -76,7 +76,7 @@ describe("the majorities of a junction", () => {
     },
   );
 
-  it("creep as a crowd to the junction, much slower than each one moves to and fro", () => {
+  it("move as a crowd to the junction, more than each one moves to and fro without a current", () => {
     const given = { U: 0.7 };
     const { u0, u1 } = spanOf(given, 2);
     const isElectronInN = ({ kind, u }: Carrier) =>
@@ -84,10 +84,12 @@ describe("the majorities of a junction", () => {
     const moves = movesIn(picturesOf(given), isElectronInN);
     const drift = mean(moves);
     expect(drift).toBeLessThan(0);
-    expect(mean(moves.map(Math.abs))).toBeGreaterThan(2 * Math.abs(drift));
 
-    const still = mean(movesIn(picturesOf({ U: 0 }), isElectronInN));
-    expect(Math.abs(still)).toBeLessThan(Math.abs(drift) / 10);
+    const still = movesIn(picturesOf({ U: 0 }), isElectronInN);
+    expect(Math.abs(mean(still))).toBeLessThan(Math.abs(drift) / 10);
+    const toAndFro = mean(still.map(Math.abs));
+    expect(toAndFro).toBeGreaterThan(0);
+    expect(toAndFro).toBeLessThan(Math.abs(drift) / 2);
   });
 });
 

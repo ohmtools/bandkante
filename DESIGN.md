@@ -46,11 +46,12 @@ A pair flashes amber where it is created and violet where it recombines.
 - Many small dots rather than a few large ones: how dense they stand has to tell
   the density. Minorities stand where the profile has them, in a short base on a
   triangle.
-- In the junction carriers move as a gas: each one flies to and fro at random,
-  and only the depletion zone pulls it one way. No majority crosses its region.
-  For each one that is lost at the junction the crowd moves up a little, and at
-  the contact the next one comes in, so their density stays. The current is not
-  drawn on top: it is those who cross the zone.
+- In the junction carriers move as a gas: each one trembles at random, but so
+  little that one sees where the current goes. Fast they are only in the
+  depletion zone, and no majority flies through its region. For each one that is
+  lost at the junction the crowd moves up a little, and at the contact the next
+  one comes in, so their density stays. The current is not drawn on top: it is
+  those who cross the zone.
 - Two areas of the map that meet always look different, also to those who do not
   tell red from green.
 - A shadow is a thin line in its own colour and dashes and always the steady

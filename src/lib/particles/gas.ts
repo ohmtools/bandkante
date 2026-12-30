@@ -65,21 +65,19 @@ const MEMORY = 60 / PAUSE;
 /** So many steps a new device has behind it, so that some are already on their way. */
 const BEFORE = 20;
 
-/** Between two collisions at most, in widths and heights of the device */
-const STRIDE_U = 0.016;
-const STRIDE_V = 0.065;
+/** Between two collisions at most, in widths and heights of the device: more would hide where the current goes. */
+const STRIDE_U = 0.005;
+const STRIDE_V = 0.02;
 /** To an edge of the region, once somebody leaves it */
 const STRIDE_OUT = 0.03;
 /** Of the way to where the density wants it, in each step */
-const PULL = 0.2;
+const PULL = 0.3;
 /** Of those who are too many or too few, in each step */
 const EASE = 0.3;
 /** Slower than the currents of the other devices: here everybody moves for them, not only those who are drawn on top. */
-const PACE = 0.06;
-/** Pairs that come into being: in reverse hardly anything else is to be seen. */
-const PACE_OF_PAIRS = 0.15;
+const PACE = 0.13;
 /** A minority is seen for so long at least, s. */
-const LEAST_LIFE = 2.5;
+const LEAST_LIFE = 1.5;
 
 const HEIGHT = { top: 0.1, bottom: 0.9 };
 const MARGIN = 0.012;
@@ -175,9 +173,9 @@ function stepAfter(before: Step, state: JunctionState): Step {
   const drawBetween = (from: number, to: number) => mix(from, to, draw());
   const drawHeight = () => drawBetween(HEIGHT.top, HEIGHT.bottom);
   /** Passes per second of a current */
-  const paceOf = (name: Current["name"], pace = PACE) => {
+  const paceOf = (name: Current["name"]) => {
     const { count, rate } = flows.find((flow) => flow.name === name)!;
-    return count * rate * FINER * pace;
+    return count * rate * FINER * PACE;
   };
   const times = (perSecond: number, then: () => void) => {
     for (let n = Math.floor(perSecond * PAUSE + draw()); n > 0; n--) then();
@@ -296,14 +294,14 @@ function stepAfter(before: Step, state: JunctionState): Step {
   );
   times(paceOf("recombination in the depletion zone"), () => meetInZone(0, 1));
   times(paceOf("tunnel"), () => meetInZone(0.4, 0.6));
-  times(paceOf("tunnel backwards", PACE_OF_PAIRS), () =>
+  times(paceOf("tunnel backwards"), () =>
     createPair(ZONE, drawBetween(0.4, 0.6)),
   );
-  times(paceOf("breakdown", PACE_OF_PAIRS), () => createPair(ZONE, draw()));
-  times(paceOf("generation in the depletion zone", PACE_OF_PAIRS), () =>
+  times(paceOf("breakdown"), () => createPair(ZONE, draw()));
+  times(paceOf("generation in the depletion zone"), () =>
     createPair(ZONE, drawBetween(0.3, 0.7)),
   );
-  times(paceOf("light pairs", PACE_OF_PAIRS), () => createInLight());
+  times(paceOf("light pairs"), () => createInLight());
 
   /** As many minorities as are stored: they come through the zone and go by themselves. */
   const balanceMinorities = (group: Group) => {
