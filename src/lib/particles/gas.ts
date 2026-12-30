@@ -18,7 +18,7 @@ import {
 } from "./spot";
 import { type Group, groupsOf } from "./standing";
 
-/** What somebody is about to do; without a task it only drifts and diffuses. `left`: moves until it is done */
+/** What somebody is about to do; without a task it only moves along with the others. `left`: moves until it is done */
 type Task =
   | { to: "contact"; left: number }
   /** Through the depletion zone, to a side of it or to a partner in it */
@@ -34,7 +34,7 @@ type Task =
     }
   | { to: "partner"; x: number; v: number; left: number };
 
-/** One carrier between two collisions: it flies straight from one place in its region to the other. */
+/** One carrier in one step: it goes straight from one place in its region to the other. */
 interface Mote {
   id: number;
   kind: Kind;
@@ -46,9 +46,9 @@ interface Mote {
   task?: Task;
 }
 
-/** What happens between two collisions of all */
+/** All of them in one step */
 interface Step {
-  /** It begins at so many times `PAUSE`. */
+  /** It begins at so many times `STEP`. */
   number: number;
   motes: readonly Mote[];
   /** Pairs that came into being or recombined when it began */
@@ -59,16 +59,13 @@ interface Step {
 /** All steps of the last minute: each moment is looked up in them, so steps back find it as it was. */
 export type Gas = readonly Step[];
 
-/** From one collision to the next, s of particle time */
-export const PAUSE = 0.15;
-const MEMORY = 60 / PAUSE;
+/** How long a step lasts, s of particle time */
+const STEP = 0.15;
+const MEMORY = 60 / STEP;
 /** So many steps a new device has behind it, so that some are already on their way. */
 const BEFORE = 20;
 
-/** Between two collisions at most, in widths and heights of the device: more would hide where the current goes. */
-const STRIDE_U = 0.005;
-const STRIDE_V = 0.02;
-/** To an edge of the region, once somebody leaves it */
+/** In one step at most, in widths of the device, to an edge of the region, once somebody leaves it */
 const STRIDE_OUT = 0.03;
 /** Of the way to where the density wants it, in each step */
 const PULL = 0.3;
@@ -80,7 +77,6 @@ const PACE = 0.13;
 const LEAST_LIFE = 1.5;
 
 const HEIGHT = { top: 0.1, bottom: 0.9 };
-const MARGIN = 0.012;
 /** Moves through the zone: down the potential the field pulls, up it only few get, by diffusion. */
 const PULLED = 3;
 const CLIMBING = 6;
@@ -91,12 +87,6 @@ const [IN_P, IN_N] = [0, 2];
 /** The side of a neutral region at the zone; the contact is at the other one. */
 const doorOf = (region: number) => (region === IN_P ? 1 : 0);
 const other = (kind: Kind): Kind => (kind === "hole" ? "electron" : "hole");
-
-const within = (value: number, from: number, to: number) => {
-  const inside =
-    value < from ? 2 * from - value : value > to ? 2 * to - value : value;
-  return clamp(inside, from, to);
-};
 
 const nearestTo = (all: readonly Mote[], x: number) =>
   all.reduce<Mote | undefined>(
@@ -118,19 +108,8 @@ const crossing = (
   return { to: "crossing", ...way, isPulled, meetsAt };
 };
 
-/** Up and down everybody goes at random, whatever he is about to do. */
-function strayed({ id, v0 }: Mote, number: number) {
-  const stride = STRIDE_V * (2 * chance(id, number, 1) - 1);
-  return within(v0 + stride, HEIGHT.top, HEIGHT.bottom);
-}
-
 /** One move of somebody with a task */
-function moveOn(
-  one: Mote,
-  task: Task,
-  { number, regions }: { number: number; regions: readonly Span[] },
-) {
-  one.v1 = strayed(one, number);
+function moveOn(one: Mote, task: Task, regions: readonly Span[]) {
   if (task.to === "partner") {
     one.x1 = mix(one.x0, task.x, 1 / task.left);
     one.v1 = mix(one.v0, task.v, 1 / task.left);
@@ -178,7 +157,7 @@ function stepAfter(before: Step, state: JunctionState): Step {
     return count * rate * FINER * PACE;
   };
   const times = (perSecond: number, then: () => void) => {
-    for (let n = Math.floor(perSecond * PAUSE + draw()); n > 0; n--) then();
+    for (let n = Math.floor(perSecond * STEP + draw()); n > 0; n--) then();
   };
   const add = (
     kind: Kind,
@@ -199,7 +178,7 @@ function stepAfter(before: Step, state: JunctionState): Step {
     });
   };
 
-  // Everybody goes on from the last collision, and who has done his task is at his goal.
+  // Everybody goes on from the last step, and who has done his task is at his goal.
   for (const { x0: _, v0: __, task, ...mote } of before.motes) {
     const here = { ...mote, x0: mote.x1, v0: mote.v1 };
     if (!task) motes.push(here);
@@ -364,30 +343,18 @@ function stepAfter(before: Step, state: JunctionState): Step {
   for (const group of groups) if (!group.isStored) balanceMajorities(group);
 
   // In order they stand where the density has them: if one is missing, all behind it move up.
-  for (const group of groups) {
-    const region = group.region!;
-    const { u0, u1 } = regions[region];
-    const width = Math.max(u1 - u0, 1e-6);
-    const margin = Math.min(0.25, MARGIN / width);
-    const all = free(region, group.kind).toSorted((a, b) => a.x0 - b.x0);
+  for (const { kind, region, spread } of groups) {
+    const all = free(region!, kind).toSorted((a, b) => a.x0 - b.x0);
     all.forEach((one, i) => {
       const share = (i + 0.5) / all.length;
-      const goal = group.spread?.(share) ?? share;
-      const stride = (STRIDE_U / width) * (2 * chance(one.id, number, 0) - 1);
-      one.x1 = within(
-        one.x0 + PULL * (goal - one.x0) + stride,
-        margin,
-        1 - margin,
-      );
-      one.v1 = strayed(one, number);
+      one.x1 = mix(one.x0, spread?.(share) ?? share, PULL);
     });
   }
-  for (const one of motes)
-    if (one.task) moveOn(one, one.task, { number, regions });
+  for (const one of motes) if (one.task) moveOn(one, one.task, regions);
   return { number, motes, flashes, nextId };
 }
 
-const numberAt = (time: number) => Math.ceil(time / PAUSE - 1e-9) - 1;
+const numberAt = (time: number) => Math.ceil(time / STEP - 1e-9) - 1;
 
 /** A device that has been as it is for a while, at the particle time `time` */
 export function gasOf(state: JunctionState, time = 0): Gas {
@@ -428,7 +395,7 @@ export function gasAt(
 ): { carriers: Carrier[]; flashes: Flash[] } {
   const first = gas[0].number;
   const index = clamp(numberAt(time) - first, 0, gas.length - 1);
-  const share = clamp(time / PAUSE - gas[index].number);
+  const share = clamp(time / STEP - gas[index].number);
   const carriers = gas[index].motes.map(
     ({ id, kind, region, x0, x1, v0, v1 }): Carrier => ({
       key: `${id}`,
@@ -439,9 +406,9 @@ export function gasAt(
     }),
   );
   const flashes = gas
-    .slice(Math.max(0, index - Math.ceil(FLASH / PAUSE)), index + 1)
+    .slice(Math.max(0, index - Math.ceil(FLASH / STEP)), index + 1)
     .flatMap(({ number, flashes }) => {
-      const age = (time - number * PAUSE) / FLASH;
+      const age = (time - number * STEP) / FLASH;
       if (age <= 0 || age >= 1) return [];
       return flashes.map(({ kind, at }): Flash => ({
         kind,

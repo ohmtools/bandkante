@@ -81,7 +81,7 @@ describe("the clock", () => {
     "as many steps back as forward lead to the same picture, %d s after a change",
     (seconds) => {
       const run = later(
-        changed(later(start("junction"), 1, tempo), { U: 0.5 }),
+        changed(later(start("junction", { U: 0.4 }), 1, tempo), { U: 0.5 }),
         seconds,
         tempo,
       );

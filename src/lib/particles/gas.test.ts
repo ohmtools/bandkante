@@ -76,7 +76,7 @@ describe("the majorities of a junction", () => {
     },
   );
 
-  it("move as a crowd to the junction, more than each one moves to and fro without a current", () => {
+  it("move as a crowd to the junction, and without a current everybody stands", () => {
     const given = { U: 0.7 };
     const { u0, u1 } = spanOf(given, 2);
     const isElectronInN = ({ kind, u }: Carrier) =>
@@ -86,10 +86,7 @@ describe("the majorities of a junction", () => {
     expect(drift).toBeLessThan(0);
 
     const still = movesIn(picturesOf({ U: 0 }), isElectronInN);
-    expect(Math.abs(mean(still))).toBeLessThan(Math.abs(drift) / 10);
-    const toAndFro = mean(still.map(Math.abs));
-    expect(toAndFro).toBeGreaterThan(0);
-    expect(toAndFro).toBeLessThan(Math.abs(drift) / 2);
+    expect(Math.max(...still.map(Math.abs))).toBeLessThan(1e-3);
   });
 });
 
