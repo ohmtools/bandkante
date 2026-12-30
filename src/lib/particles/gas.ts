@@ -354,6 +354,23 @@ function stepAfter(before: Step, state: JunctionState): Step {
   return { number, motes, flashes, nextId };
 }
 
+/** Everybody trembles towards another place so often, s of particle time. */
+const TREMBLE = 0.05;
+
+/** Somewhere in a circle of radius 1 */
+function inCircle(id: number, turn: number) {
+  const radius = Math.sqrt(chance(id, turn, 3));
+  const angle = 2 * Math.PI * chance(id, turn, 4);
+  return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
+}
+
+function trembleOf(id: number, time: number) {
+  const turn = Math.floor(time / TREMBLE);
+  const [from, to] = [inCircle(id, turn), inCircle(id, turn + 1)];
+  const share = time / TREMBLE - turn;
+  return { x: mix(from.x, to.x, share), y: mix(from.y, to.y, share) };
+}
+
 const numberAt = (time: number) => Math.ceil(time / STEP - 1e-9) - 1;
 
 /** A device that has been as it is for a while, at the particle time `time` */
@@ -403,6 +420,7 @@ export function gasAt(
       u: uOf(inRegion(region, mix(x0, x1, share), 0), regions),
       v: mix(v0, v1, share),
       opacity: 1,
+      tremble: trembleOf(id, time),
     }),
   );
   const flashes = gas

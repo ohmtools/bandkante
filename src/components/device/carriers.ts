@@ -9,7 +9,9 @@ export const sizeOn = ({ width, height }: Pick<Paper, "width" | "height">) =>
   clamp(Math.sqrt(width * height) / 100, 3.5, 4.5);
 
 /** An electron is a dot, a hole a ring. Each has its own path: one with many hundreds takes longer to fill. */
-export function drawCarriers<Dot extends Pick<Carrier, "kind" | "opacity">>(
+export function drawCarriers<
+  Dot extends Pick<Carrier, "kind" | "opacity" | "tremble">,
+>(
   { context, ink }: Paper,
   carriers: readonly Dot[],
   size: number,
@@ -25,9 +27,16 @@ export function drawCarriers<Dot extends Pick<Carrier, "kind" | "opacity">>(
   for (const carrier of carriers) {
     const { x, y } = placeOf(carrier);
     if (Number.isNaN(y)) continue;
+    const { tremble = { x: 0, y: 0 } } = carrier;
     context.globalAlpha = before * carrier.opacity;
     context.beginPath();
-    context.arc(x, y, radius[carrier.kind], 0, ROUND);
+    context.arc(
+      x + (tremble.x * size) / 2,
+      y + (tremble.y * size) / 2,
+      radius[carrier.kind],
+      0,
+      ROUND,
+    );
     if (carrier.kind === "electron") context.fill();
     else context.stroke();
   }

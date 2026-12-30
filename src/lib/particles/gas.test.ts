@@ -159,6 +159,17 @@ describe("stored minorities", () => {
   });
 });
 
+it("everybody trembles, also without a current, but never farther than the radius of a dot", () => {
+  const all = picturesOf({ U: 0 }, { every: 0.03, seconds: 6 }).flatMap(
+    ({ carriers }) => carriers.map(({ tremble }) => tremble!),
+  );
+  const far = all.map(({ x, y }) => Math.hypot(x, y));
+  expect(far.filter((radius) => radius > 1)).toEqual([]);
+  expect(mean(far)).toBeGreaterThan(0.4);
+  for (const axis of ["x", "y"] as const)
+    expect(Math.abs(mean(all.map((one) => one[axis])))).toBeLessThan(0.02);
+});
+
 it("steps back show the same picture, also from before a change", () => {
   const watch = watched("junction", { U: 0.6 }).wait(1);
   const pictureOf = () => {
