@@ -35,7 +35,7 @@ export default function Guide() {
           <Body atomsHeight={150} />
         </div>
       </Moving>
-      <div class="flex flex-wrap gap-2 print:hidden">
+      <div class="flex flex-wrap gap-2">
         <Button variant="outline" onClick={guide.apply}>
           {text("guideApply")}
         </Button>

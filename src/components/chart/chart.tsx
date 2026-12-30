@@ -86,9 +86,7 @@ export function ChartPicture(props: {
       <svg
         role="img"
         aria-label={description()}
-        // On paper nobody tells the width: it is scaled.
-        viewBox={width() > 0 ? `0 0 ${width()} ${height()}` : undefined}
-        class="block w-full overflow-visible text-[11px] select-none print:h-auto!"
+        class="block w-full overflow-visible text-[11px] select-none"
         style={{ height: `${height()}px` }}
       >
         <Show when={width() > 0}>

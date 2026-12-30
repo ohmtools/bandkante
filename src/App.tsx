@@ -2,7 +2,6 @@ import { createMediaQuery } from "@solid-primitives/media";
 import { createEffect, lazy, Loading, Show } from "solid-js";
 
 import Bench from "~/components/bench/bench";
-import { createGuideBeside } from "~/components/guide/beside";
 import { Brand } from "~/components/header/brand";
 import { HeaderActions } from "~/components/header/header-actions";
 import { AppShell } from "~/components/ohmtools/app-shell";
@@ -12,6 +11,7 @@ import { Settings } from "~/components/settings/settings";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { catchOffer } from "~/lib/ohmtools/installing";
 import { untilLoaded } from "~/lib/ohmtools/late";
+import { createStep } from "~/lib/ohmtools/steps";
 import { createOffline } from "~/lib/ohmtools/updates";
 import { SIMULATIONS } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
@@ -39,19 +39,12 @@ const ROOM_FOR_LONG_NAMES =
 
 followColorScheme();
 catchOffer();
-// Paper is light, and Chromium loses parts of a picture that is drawn anew for it: `print.css` turns its colours.
-addEventListener("beforeprint", () =>
-  document.documentElement.toggleAttribute(
-    "data-drawn-dark",
-    matchMedia("(prefers-color-scheme: dark)").matches,
-  ),
-);
 
 export default function App() {
   const app = createApp();
   createOffline(`${import.meta.env.BASE_URL}sw.js`, { text });
   const { panels } = app;
-  const isGuideBeside = createGuideBeside();
+  const step = createStep();
   const hasRoom = createMediaQuery(ROOM_FOR_LONG_NAMES);
   createEffect(language, (language) => {
     document.documentElement.lang = language;
@@ -100,7 +93,7 @@ export default function App() {
           </Loading>
         </Panel>
         {/* Below that it is a card in the bench: what it sets has to stay in sight. */}
-        <Show when={isGuideBeside()}>
+        <Show when={step() === "wide"}>
           <Panel
             {...panels.panel("guide")}
             title={text("guide")}

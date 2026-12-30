@@ -10,13 +10,13 @@ import {
 } from "solid-js";
 
 import { Device } from "~/components/device/device";
-import { createGuideBeside } from "~/components/guide/beside";
 import { Lens } from "~/components/lens/lens";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { Wires } from "~/components/wires/wires";
 import { untilLoaded } from "~/lib/ohmtools/late";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { createStep } from "~/lib/ohmtools/steps";
 import { placesOf } from "~/lib/places";
 import { useApp } from "~/state/app";
 import { text } from "~/state/language";
@@ -74,7 +74,7 @@ function BenchOfOne() {
   const { sources } = BENCHES[useSimulation()];
   const hasGate = useSimulation() === "mosfet";
   const step = createBenchStep();
-  const isGuideBeside = createGuideBeside();
+  const stepOfDesign = createStep();
   const isBehindButton = () => step() === "narrow" || step() === "short";
   const regions = createMemo(() => placesOf(app.moment()).regions, {
     equals: looksSame,
@@ -146,7 +146,7 @@ function BenchOfOne() {
         </Show>
       </div>
       <Show when={!isBehindButton()}>{head}</Show>
-      <Show when={!isGuideBeside() && app.panels.isOpen("guide")}>
+      <Show when={stepOfDesign() !== "wide" && app.panels.isOpen("guide")}>
         <div class="bench-guide">
           <Loading>
             <GuideCard onClosed={focusDevice} />

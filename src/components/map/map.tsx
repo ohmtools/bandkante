@@ -191,7 +191,7 @@ export function EffectsMap(props: { pair: Pair }) {
   const percent = (share: number) => `${100 * share}%`;
 
   return (
-    <div class="effects-map grid grid-cols-[1rem_minmax(0,1fr)] gap-1 pt-7">
+    <div class="grid grid-cols-[1rem_minmax(0,1fr)] gap-1 pt-7">
       <AxisLine axis={axes()[1]} paper={paper()} isUpright />
       <div
         class="@container relative aspect-[1/0.85] max-h-[420px] min-h-[220px] w-full touch-none rounded-lg bg-card outline outline-border select-none"
