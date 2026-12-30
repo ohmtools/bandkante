@@ -356,10 +356,11 @@ function stepAfter(before: Step, state: JunctionState): Step {
 
 /** Everybody trembles towards another place so often, s of particle time. */
 const TREMBLE = 0.05;
+/** At most so far, in radii of the dot: more would hide where the current goes. */
+export const FARTHEST = 0.4;
 
-/** Somewhere in a circle of radius 1 */
 function inCircle(id: number, turn: number) {
-  const radius = Math.sqrt(chance(id, turn, 3));
+  const radius = FARTHEST * Math.sqrt(chance(id, turn, 3));
   const angle = 2 * Math.PI * chance(id, turn, 4);
   return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
 }

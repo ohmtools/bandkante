@@ -7,7 +7,7 @@ import { placesOf } from "~/lib/places";
 import { momentOf } from "~/lib/time";
 
 import { numberOf } from "./finer";
-import { type Gas, gasAfter, gasAt, gasOf } from "./gas";
+import { FARTHEST, type Gas, gasAfter, gasAt, gasOf } from "./gas";
 import { type Carrier, particlesAt } from "./index";
 import { groupsOf } from "./standing";
 import { watched } from "./testing";
@@ -159,13 +159,13 @@ describe("stored minorities", () => {
   });
 });
 
-it("everybody trembles, also without a current, but never farther than the radius of a dot", () => {
+it("everybody trembles, also without a current, but only around its place", () => {
   const all = picturesOf({ U: 0 }, { every: 0.03, seconds: 6 }).flatMap(
     ({ carriers }) => carriers.map(({ tremble }) => tremble!),
   );
   const far = all.map(({ x, y }) => Math.hypot(x, y));
-  expect(far.filter((radius) => radius > 1)).toEqual([]);
-  expect(mean(far)).toBeGreaterThan(0.4);
+  expect(far.filter((radius) => radius > FARTHEST)).toEqual([]);
+  expect(mean(far)).toBeGreaterThan(0.4 * FARTHEST);
   for (const axis of ["x", "y"] as const)
     expect(Math.abs(mean(all.map((one) => one[axis])))).toBeLessThan(0.02);
 });

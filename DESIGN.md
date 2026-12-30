@@ -47,7 +47,7 @@ A pair flashes amber where it is created and violet where it recombines.
   the density. Minorities stand where the profile has them, in a short base on a
   triangle.
 - In the junction carriers move as a crowd where the current takes them. The
-  thermal motion of each one stays within the radius of its dot: more would hide
+  thermal motion of each one is less than the radius of its dot: more would hide
   where the current goes. They are fast only in the depletion zone, and no
   majority flies through its region. For each one that is lost at the junction
   the crowd moves up a little, and at the contact the next one comes in, so their

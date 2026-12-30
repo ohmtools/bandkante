@@ -12,7 +12,7 @@ export interface Carrier {
   /** From 0 at the upper edge to 1 */
   v: number;
   opacity: number;
-  /** Thermal motion around this place, in radii of the dot: never farther than one, so that it hides no current */
+  /** Thermal motion around this place, in radii of the dot */
   tremble?: { x: number; y: number };
 }
 
