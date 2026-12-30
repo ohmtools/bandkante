@@ -309,7 +309,7 @@ export const en: Record<keyof typeof de, string> = {
   calmer: "calmer",
   faster: "faster",
   notToScaleSpeed:
-    "The particle motion is never to scale: in reality carriers move at about 10⁷ cm/s, that is 100 km/s.",
+    "The particle motion is never to scale: in reality carriers move at about 10⁷ cm/s, that is 100 km/s. For the current, however, the crowd of them in the neutral region of a pn junction often advances by only centimetres to metres per second.",
   "surface.accumulation": "Accumulation",
   "surface.flatband": "Flat band",
   "surface.depletion": "Depletion",

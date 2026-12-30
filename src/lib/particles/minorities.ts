@@ -9,6 +9,8 @@ export interface Minorities {
   ratio: number;
   /** Their mean density over the largest one: 1/2 of a triangle, 1 where they are even */
   fullness: number;
+  /** So many of those that come through one side go on to the other: the contact, where a region is short */
+  toContact: number;
   /** Left of which share of the region this share of them is */
   spread(share: number): number;
 }
@@ -35,7 +37,12 @@ export function minoritiesFrom(
     others += majorities[i];
   }
   const all = until[cells];
+  const [left, right] = [1, cells - 1].map((i) =>
+    Math.abs(minorities[i] - minorities[i - 1]),
+  );
+  const steeper = Math.max(left, right);
   return {
+    toContact: steeper > 0 ? Math.min(left, right) / steeper : 0,
     amount: (all / cells) * width,
     ratio: others > 0 ? all / others : 0,
     fullness: most > 0 ? all / cells / most : 1,

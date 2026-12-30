@@ -10,6 +10,7 @@ import {
   swarmAfter,
   swarmFollowing,
   swarmOf,
+  swarmUntil,
 } from "~/lib/particles";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
@@ -84,7 +85,7 @@ export function begun(
   if (begins === "fade" || lessMotion)
     return {
       ...next,
-      swarm: swarmOf(change.end),
+      swarm: swarmOf(change.end, run.particles),
       followed: change.end,
       shownFor: begins === "fade" ? 0 : run.shownFor,
       ...isForText,
@@ -101,7 +102,7 @@ export function withLessMotion(run: Run, lessMotion: boolean): Run {
     ...run,
     lessMotion,
     t: Infinity,
-    swarm: swarmOf(run.change.end),
+    swarm: swarmOf(run.change.end, run.particles),
     followed: run.change.end,
   });
 }
@@ -118,7 +119,7 @@ export function withTexts(run: Run): Run {
   return {
     ...run,
     // With less motion the time of the particles stands still.
-    swarm: lessMotion ? swarmOf(end, shown) : now(),
+    swarm: lessMotion ? swarmOf(end, particles, shown) : now(),
     followed: end,
     isForText: true,
     textAge: 0,
@@ -139,10 +140,12 @@ export function after(run: Run, seconds: number, tempo: Tempo): Run {
     ? t + seconds / tempo.slow
     : timeAfter(t, seconds, tempo, change.recovery);
   const textAge = run.textAge + seconds;
+  const particles = onGrid(run.particles + seconds * tempo.particles);
   const later = {
     ...run,
     t: next,
-    particles: onGrid(run.particles + seconds * tempo.particles),
+    particles,
+    swarm: swarmUntil(run.swarm, change.at(next), particles),
     shownFor: run.shownFor + seconds,
     isForText: false,
     textAge,

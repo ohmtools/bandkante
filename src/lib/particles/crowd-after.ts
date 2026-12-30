@@ -15,9 +15,8 @@ import {
   type Standing,
 } from "./crowd";
 import { numberOf } from "./finer";
-import { chance } from "./random";
 import { DEVICE, seatOf } from "./seat";
-import { FLASH, inRegion, onDevice, type Spot } from "./spot";
+import { FLASH, onDevice, type Spot } from "./spot";
 import { groupsBetween, withStored } from "./standing";
 
 /** In them all legs of a change begin, s of particle time. */
@@ -174,8 +173,8 @@ function changedByContacts(crowd: Crowd, time: number): Crowd {
 }
 
 /**
- * As many minorities as are stored in the device that is shown at `time`. They come and go through the junction, or
- * recombine in their place. What has once been told stays: steps back and forward find it again.
+ * As many minorities as are stored in the device that is shown at `time`. They come and go through the junction.
+ * What has once been told stays: steps back and forward find it again.
  */
 export function storedAfter(crowd: Crowd, shown: State, time: number): Crowd {
   if (time < crowd.followed) return crowd;
@@ -190,21 +189,10 @@ export function storedAfter(crowd: Crowd, shown: State, time: number): Crowd {
         ];
   });
   const next: Crowd = { ...crowd, groups, spreads, followed: time + EVERY };
-  const { regions } = placesOf(shown);
   const change = changing(next);
   let isSame = spreads.every((one, i) => one === crowd.spreads[i]);
 
-  /** Where it is, as a place in its region */
-  const spotOf = (index: number, region: number, since: number) => {
-    const carriers = [change.at(index)];
-    const [at] = carriersIn({ ...next, carriers }, since, regions);
-    const { u0, u1 } = regions[region];
-    return at && at.u > u0 && at.u < u1
-      ? inRegion(region, (at.u - u0) / (u1 - u0), at.v)
-      : null;
-  };
-
-  groups.forEach(({ isStored, door, region, recombining = 0 }, group) => {
+  groups.forEach(({ isStored, door }, group) => {
     if (!isStored) return;
     const { missing, surplus } = placesToChange(next, group);
     if (missing.length + surplus.length > 0) isSame = false;
@@ -212,26 +200,12 @@ export function storedAfter(crowd: Crowd, shown: State, time: number): Crowd {
     missing.forEach((slot, i) => {
       const leg = { since: time + (i * EVERY) / missing.length, to: null };
       const leaving = change.find(group, slot, time);
-      const isBack =
-        leaving >= 0 && change.at(leaving).legs.at(-1)!.to?.by === "contact";
-      if (isBack) change.send(leaving, leg);
+      if (leaving >= 0) change.send(leaving, leg);
       else change.add(group, slot, gate, leg);
     });
     surplus.forEach((slot, i) => {
       const since = time + (i * EVERY) / surplus.length;
-      const index = change.find(group, slot);
-      const spot =
-        chance(group, slot, change.at(index).id) < recombining
-          ? spotOf(index, region!, since)
-          : null;
-      if (!spot) return change.send(index, { since, to: gate });
-      const leg: Leg = { since, to: { by: "pair", at: spot } };
-      change.send(index, leg);
-      const partner = groups.findIndex(
-        (other) => other.region === region && !other.isStored,
-      );
-      const from = { ...groups[partner].door, v: spot.v };
-      change.add(partner, null, { by: "contact", at: from }, leg);
+      change.send(change.find(group, slot), { since, to: gate });
     });
   });
   return isSame ? crowd : change.done();

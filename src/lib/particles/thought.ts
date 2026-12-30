@@ -29,15 +29,23 @@ const WIDEST_GAP = 0.16;
 const IN_EACH = 13;
 const LEAST_PAIRS = 3;
 
-/** What is there after so many seconds, on the way to the junction of `state`; `time` is that of its particles. */
+/**
+ * What is there after so many seconds, on the way to the junction of `state`, where at the particle time `time` there
+ * are `carriers`.
+ */
 export function thoughtAt(
   seconds: number,
   state: JunctionState,
   time: number,
+  carriers: readonly Carrier[],
 ): Thought {
   const share = clamp(seconds / THOUGHT);
   const gap = WIDEST_GAP * (1 - clamp(share / MEETING)) ** 3;
   const growth = clamp((share - MEETING) / (GROWN - MEETING));
+  /** In the end the carriers of the device take the place of these. */
+  const settled = clamp((share - GROWN) / (1 - GROWN));
+  const faded = (all: readonly Carrier[], by: number) =>
+    by > 0 ? all.map((one) => ({ ...one, opacity: one.opacity * by })) : [];
 
   const places = placesOf(state);
   const { u0, u1 } = places.regions[1];
@@ -50,7 +58,7 @@ export function thoughtAt(
     Math.max(LEAST_PAIRS, Math.round(IN_EACH * inZone)),
   );
 
-  // Who remains stands as in the device, and the pairs beside the junction; the gap pushes all of them together.
+  // Who remains stands in its region, and the pairs beside the junction; the gap pushes all of them together.
   const strip = pairs / IN_EACH;
   const inP = (u: number) => (u * (JUNCTION - gap / 2)) / JUNCTION;
   const inN = (u: number) =>
@@ -90,7 +98,14 @@ export function thoughtAt(
   return {
     gap,
     zone: { u0: mix(JUNCTION, u0, growth), u1: mix(JUNCTION, u1, growth) },
-    carriers: [...at(groups), ...(run < 1 ? running : [])],
+    carriers: [
+      ...faded(at(groups), 1 - settled).map((one) => ({
+        ...one,
+        key: `rest/${one.key}`,
+      })),
+      ...(run < 1 ? running : []),
+      ...faded(carriers, settled),
+    ],
     flashes:
       age >= 0 && age < 1
         ? heights.map((v) => ({

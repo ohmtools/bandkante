@@ -7,6 +7,7 @@ import { INITIAL } from "~/lib/parameters";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { expectClose, reference } from "../../../test/reference";
+import { currentsOf } from "./currents";
 import { flowsOf, noteOf, shiftOf } from "./flows";
 import { dots, type Group, groupsOf } from "./standing";
 
@@ -49,9 +50,14 @@ describe("how many carriers stand and pass", () => {
       tolerance!,
     );
 
-    const flows = flowsOf(state).filter(({ count }) => count >= 0.01);
+    const all =
+      state.simulation === "junction" ? currentsOf(state) : flowsOf(state);
+    const flows = all.filter(({ count }) => count >= 0.01);
     const passing = Object.fromEntries(
-      flows.map(({ name, count, rate }) => [name, { count, rate }]),
+      flows.map(({ name, count, rate }): [string, object] => [
+        name,
+        { count, rate },
+      ]),
     );
     expect(Object.keys(passing).toSorted()).toEqual(
       Object.keys(expected.passing).toSorted(),

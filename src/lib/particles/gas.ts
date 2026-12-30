@@ -1,0 +1,457 @@
+import { clamp } from "~/lib/clamp";
+import type { JunctionState } from "~/lib/junction/state";
+import { mix } from "~/lib/mix";
+import { placesOf, type Span } from "~/lib/places";
+
+import { type Current, currentsOf } from "./currents";
+import { FINER, numberOf } from "./finer";
+import { fieldsOf } from "./minorities";
+import { chance } from "./random";
+import {
+  type Carrier,
+  FLASH,
+  type Flash,
+  inRegion,
+  type Kind,
+  type Spot,
+  uOf,
+} from "./spot";
+import { type Group, groupsOf } from "./standing";
+
+/** What somebody is about to do; without a task it only drifts and diffuses. `left`: moves until it is done */
+type Task =
+  | { to: "contact"; left: number }
+  /** Through the depletion zone, to a side of it or to a partner in it */
+  | {
+      to: "crossing";
+      from: number;
+      goal: number;
+      moves: number;
+      left: number;
+      isPulled: boolean;
+      /** The height where a partner comes, too */
+      meetsAt?: number;
+    }
+  | { to: "partner"; x: number; v: number; left: number };
+
+/** One carrier between two collisions: it flies straight from one place in its region to the other. */
+interface Mote {
+  id: number;
+  kind: Kind;
+  region: number;
+  x0: number;
+  v0: number;
+  x1: number;
+  v1: number;
+  task?: Task;
+}
+
+/** What happens between two collisions of all */
+interface Step {
+  /** It begins at so many times `PAUSE`. */
+  number: number;
+  motes: readonly Mote[];
+  /** Pairs that came into being or recombined when it began */
+  flashes: readonly { kind: Flash["kind"]; at: Spot }[];
+  nextId: number;
+}
+
+/** All steps of the last minute: each moment is looked up in them, so steps back find it as it was. */
+export type Gas = readonly Step[];
+
+/** From one collision to the next, s of particle time */
+export const PAUSE = 0.15;
+const MEMORY = 60 / PAUSE;
+/** So many steps a new device has behind it, so that some are already on their way. */
+const BEFORE = 20;
+
+/** Between two collisions at most, in widths and heights of the device */
+const STRIDE_U = 0.016;
+const STRIDE_V = 0.065;
+/** To an edge of the region, once somebody leaves it */
+const STRIDE_OUT = 0.03;
+/** Of the way to where the density wants it, in each step */
+const PULL = 0.2;
+/** Of those who are too many or too few, in each step */
+const EASE = 0.3;
+/** Slower than the currents of the other devices: here everybody moves for them, not only those who are drawn on top. */
+const PACE = 0.06;
+/** Pairs that come into being: in reverse hardly anything else is to be seen. */
+const PACE_OF_PAIRS = 0.15;
+/** A minority is seen for so long at least, s. */
+const LEAST_LIFE = 2.5;
+
+const HEIGHT = { top: 0.1, bottom: 0.9 };
+const MARGIN = 0.012;
+/** Moves through the zone: down the potential the field pulls, up it only few get, by diffusion. */
+const PULLED = 3;
+const CLIMBING = 6;
+const TO_PARTNER = 2;
+
+const ZONE = 1;
+const [IN_P, IN_N] = [0, 2];
+/** The side of a neutral region at the zone; the contact is at the other one. */
+const doorOf = (region: number) => (region === IN_P ? 1 : 0);
+const other = (kind: Kind): Kind => (kind === "hole" ? "electron" : "hole");
+
+const within = (value: number, from: number, to: number) => {
+  const inside =
+    value < from ? 2 * from - value : value > to ? 2 * to - value : value;
+  return clamp(inside, from, to);
+};
+
+const nearestTo = (all: readonly Mote[], x: number) =>
+  all.reduce<Mote | undefined>(
+    (best, one) =>
+      best && Math.abs(best.x0 - x) <= Math.abs(one.x0 - x) ? best : one,
+    undefined,
+  );
+
+const crossing = (
+  kind: Kind,
+  from: number,
+  goal: number,
+  { meetsAt, more = 0 }: { meetsAt?: number; more?: number } = {},
+): Task => {
+  const isPulled =
+    meetsAt === undefined && goal > from === (kind === "electron");
+  const moves = (isPulled ? PULLED : CLIMBING) + more;
+  const way = { from, goal, moves, left: moves };
+  return { to: "crossing", ...way, isPulled, meetsAt };
+};
+
+/** Up and down everybody goes at random, whatever he is about to do. */
+function strayed({ id, v0 }: Mote, number: number) {
+  const stride = STRIDE_V * (2 * chance(id, number, 1) - 1);
+  return within(v0 + stride, HEIGHT.top, HEIGHT.bottom);
+}
+
+/** One move of somebody with a task */
+function moveOn(
+  one: Mote,
+  task: Task,
+  { number, regions }: { number: number; regions: readonly Span[] },
+) {
+  one.v1 = strayed(one, number);
+  if (task.to === "partner") {
+    one.x1 = mix(one.x0, task.x, 1 / task.left);
+    one.v1 = mix(one.v0, task.v, 1 / task.left);
+  } else if (task.to === "crossing" && one.region === ZONE) {
+    const done = 1 - (task.left - 1) / task.moves;
+    one.x1 = mix(task.from, task.goal, task.isPulled ? done ** 2 : done);
+    if (task.meetsAt !== undefined)
+      one.v1 = mix(one.v0, task.meetsAt, 1 / task.left);
+  } else {
+    const door = doorOf(one.region);
+    const edge = task.to === "contact" ? 1 - door : door;
+    const { u0, u1 } = regions[one.region];
+    const way = (edge - one.x0) * (u1 - u0);
+    // Two who meet in the zone set out together.
+    const isThere =
+      Math.abs(way) <= STRIDE_OUT ||
+      (task.to === "crossing" && task.meetsAt !== undefined);
+    one.x1 = isThere
+      ? edge
+      : one.x0 + (Math.sign(way) * STRIDE_OUT) / (u1 - u0);
+    if (task.to === "crossing" || !isThere) return;
+  }
+  one.task = { ...task, left: task.left - 1 };
+}
+
+/** The step after `before`, in the device as it is shown then */
+function stepAfter(before: Step, state: JunctionState): Step {
+  const number = before.number + 1;
+  let { nextId } = before;
+  const { regions, lit } = placesOf(state);
+  const fields = fieldsOf(state);
+  const isMetal = state.settings.metal;
+  const groups = groupsOf(state);
+  const flows = currentsOf(state);
+  const flashes: Step["flashes"][number][] = [];
+  const motes: Mote[] = [];
+
+  let drawn = 0;
+  const draw = () => chance(number, drawn++, 5);
+  const drawBetween = (from: number, to: number) => mix(from, to, draw());
+  const drawHeight = () => drawBetween(HEIGHT.top, HEIGHT.bottom);
+  /** Passes per second of a current */
+  const paceOf = (name: Current["name"], pace = PACE) => {
+    const { count, rate } = flows.find((flow) => flow.name === name)!;
+    return count * rate * FINER * pace;
+  };
+  const times = (perSecond: number, then: () => void) => {
+    for (let n = Math.floor(perSecond * PAUSE + draw()); n > 0; n--) then();
+  };
+  const add = (
+    kind: Kind,
+    region: number,
+    x: number,
+    v: number,
+    task?: Task,
+  ) => {
+    motes.push({
+      id: nextId++,
+      kind,
+      region,
+      x0: x,
+      v0: v,
+      x1: x,
+      v1: v,
+      task,
+    });
+  };
+
+  // Everybody goes on from the last collision, and who has done his task is at his goal.
+  for (const { x0: _, v0: __, task, ...mote } of before.motes) {
+    const here = { ...mote, x0: mote.x1, v0: mote.v1 };
+    if (!task) motes.push(here);
+    else if (task.left > 0)
+      motes.push(
+        task.to === "crossing" &&
+          mote.region !== ZONE &&
+          mote.x1 === doorOf(mote.region)
+          ? { ...here, region: ZONE, x0: task.from, x1: task.from, task }
+          : { ...here, task },
+      );
+    else if (
+      task.to === "partner" ||
+      (task.to === "crossing" && task.meetsAt !== undefined)
+    ) {
+      if (mote.kind === "hole")
+        flashes.push({
+          kind: "recombination",
+          at: inRegion(mote.region, mote.x1, mote.v1),
+        });
+    } else if (task.to === "crossing") {
+      const region = task.goal === 0 ? IN_P : IN_N;
+      const x = doorOf(region);
+      if (region !== IN_P || !isMetal)
+        motes.push({ ...here, region, x0: x, x1: x });
+    }
+  }
+
+  const free = (region: number, kind: Kind) =>
+    motes.filter(
+      (one) => !one.task && one.region === region && one.kind === kind,
+    );
+  /** Whoever is nearest to the zone goes into it; from a metal comes a new one. */
+  const send = (kind: Kind, region: number, goal: number, meetsAt?: number) => {
+    const from = region === IN_P ? 0 : 1;
+    if (region === IN_P && isMetal)
+      return add(
+        kind,
+        ZONE,
+        from,
+        drawHeight(),
+        crossing(kind, from, goal, { meetsAt, more: 1 }),
+      );
+    const first = nearestTo(free(region, kind), doorOf(region));
+    if (first) first.task = crossing(kind, from, goal, { meetsAt });
+  };
+  const createPair = (region: number, x: number) => {
+    if (region === IN_P && isMetal) return;
+    const v = drawHeight();
+    flashes.push({ kind: "generation", at: inRegion(region, x, v) });
+    for (const kind of ["electron", "hole"] as const)
+      add(
+        kind,
+        region,
+        x,
+        v,
+        region === ZONE
+          ? crossing(kind, x, kind === "electron" ? 1 : 0)
+          : undefined,
+      );
+  };
+  const meetInZone = (from: number, to: number) => {
+    if (!isMetal && free(IN_P, "hole").length === 0) return;
+    if (free(IN_N, "electron").length === 0) return;
+    const goal = drawBetween(from, to);
+    const v = drawHeight();
+    send("electron", IN_N, goal, v);
+    send("hole", IN_P, goal, v);
+  };
+  const createInLight = (from = lit!.u0, to = lit!.u1) => {
+    const u = drawBetween(from, to);
+    const region = regions.findIndex(({ u1 }) => u <= u1);
+    const { u0, u1 } = regions[region];
+    createPair(region, (u - u0) / (u1 - u0));
+  };
+  const recombine = (one: Mote) => {
+    const partner = nearestTo(free(one.region, other(one.kind)), one.x0);
+    if (!partner) return;
+    const task: Task = {
+      to: "partner",
+      x: (one.x0 + partner.x0) / 2,
+      v: (one.v0 + partner.v0) / 2,
+      left: TO_PARTNER,
+    };
+    one.task = partner.task = task;
+  };
+
+  times(paceOf("over the barrier"), () =>
+    state.jTh > 0
+      ? send("electron", IN_N, 0)
+      : add("electron", ZONE, 0, drawHeight(), crossing("electron", 0, 1)),
+  );
+  times(paceOf("recombination in the depletion zone"), () => meetInZone(0, 1));
+  times(paceOf("tunnel"), () => meetInZone(0.4, 0.6));
+  times(paceOf("tunnel backwards", PACE_OF_PAIRS), () =>
+    createPair(ZONE, drawBetween(0.4, 0.6)),
+  );
+  times(paceOf("breakdown", PACE_OF_PAIRS), () => createPair(ZONE, draw()));
+  times(paceOf("generation in the depletion zone", PACE_OF_PAIRS), () =>
+    createPair(ZONE, drawBetween(0.3, 0.7)),
+  );
+  times(paceOf("light pairs", PACE_OF_PAIRS), () => createInLight());
+
+  /** As many minorities as are stored: they come through the zone and go by themselves. */
+  const balanceMinorities = (group: Group) => {
+    const { kind } = group;
+    const region = group.region!;
+    const door = doorOf(region);
+    const isInP = region === IN_P;
+    const inject = () => send(kind, isInP ? IN_N : IN_P, isInP ? 0 : 1);
+    const arriving = paceOf(
+      isInP ? "electrons injected into p" : "holes injected into n",
+    );
+    times(arriving, inject);
+
+    const here = free(region, kind);
+    const onTheWay = motes.filter(
+      ({ kind: its, task }) =>
+        its === kind &&
+        task?.to === "crossing" &&
+        task.meetsAt === undefined &&
+        task.goal === 1 - door,
+    );
+    const wanted = Math.max(
+      numberOf(group.count),
+      Math.ceil(arriving * LEAST_LIFE),
+    );
+    const missing = wanted - here.length - onTheWay.length;
+    const { spread, toContact = 0 } = fields[region].minorities ?? {};
+    for (let n = Math.ceil(missing * EASE); n > 0; n--)
+      if (arriving > 0) inject();
+      else {
+        const { u0, u1 } = regions[region];
+        const from = Math.max(u0, lit?.u0 ?? 1);
+        const to = Math.min(u1, lit?.u1 ?? 0);
+        if (from < to) createInLight(from, to);
+        else createPair(region, spread?.(draw()) ?? draw());
+      }
+
+    const j = isInP ? state.jn : state.values.jpS;
+    const drawnOut = j < 0 ? 1 - (group.recombining ?? 0) : 0;
+    for (let n = Math.ceil((here.length - wanted) * EASE); n > 0; n--) {
+      const left = here.filter(({ task }) => !task);
+      const fate = draw();
+      if (fate < drawnOut) send(kind, region, isInP ? 1 : 0);
+      else if (fate < drawnOut + (1 - drawnOut) * toContact)
+        nearestTo(left, 1 - door)!.task = { to: "contact", left: 1 };
+      else recombine(left[Math.floor(draw() * left.length)]);
+    }
+  };
+  /** A region stays neutral: for whoever goes into the zone or recombines the next one comes in at the contact. */
+  const balanceMajorities = ({ kind, count, ...group }: Group) => {
+    const region = group.region!;
+    const contact = 1 - doorOf(region);
+    const missing = numberOf(count) - free(region, kind).length;
+    for (let n = Math.ceil(missing * EASE); n > 0; n--)
+      add(kind, region, contact, drawHeight());
+    for (let n = Math.ceil(-missing * EASE); n > 0; n--)
+      nearestTo(free(region, kind), contact)!.task = { to: "contact", left: 1 };
+  };
+  for (const group of groups) if (group.isStored) balanceMinorities(group);
+  for (const group of groups) if (!group.isStored) balanceMajorities(group);
+
+  // In order they stand where the density has them: if one is missing, all behind it move up.
+  for (const group of groups) {
+    const region = group.region!;
+    const { u0, u1 } = regions[region];
+    const width = Math.max(u1 - u0, 1e-6);
+    const margin = Math.min(0.25, MARGIN / width);
+    const all = free(region, group.kind).toSorted((a, b) => a.x0 - b.x0);
+    all.forEach((one, i) => {
+      const share = (i + 0.5) / all.length;
+      const goal = group.spread?.(share) ?? share;
+      const stride = (STRIDE_U / width) * (2 * chance(one.id, number, 0) - 1);
+      one.x1 = within(
+        one.x0 + PULL * (goal - one.x0) + stride,
+        margin,
+        1 - margin,
+      );
+      one.v1 = strayed(one, number);
+    });
+  }
+  for (const one of motes)
+    if (one.task) moveOn(one, one.task, { number, regions });
+  return { number, motes, flashes, nextId };
+}
+
+const numberAt = (time: number) => Math.ceil(time / PAUSE - 1e-9) - 1;
+
+/** A device that has been as it is for a while, at the particle time `time` */
+export function gasOf(state: JunctionState, time = 0): Gas {
+  let nextId = 0;
+  const motes = groupsOf(state).flatMap(({ kind, region, count, spread }) =>
+    Array.from({ length: numberOf(count) }, (_, i): Mote => {
+      const share = (i + 0.5) / numberOf(count);
+      const x = spread?.(share) ?? share;
+      const v = mix(HEIGHT.top, HEIGHT.bottom, chance(nextId, 0, 2));
+      const place = { x0: x, x1: x, v0: v, v1: v };
+      return { id: nextId++, kind, region: region!, ...place };
+    }),
+  );
+  const first = { number: numberAt(time) - BEFORE, motes, flashes: [], nextId };
+  return gasAfter([first], state, time);
+}
+
+/** It goes on until `time` in the device as it is shown. What has once been told stays. */
+export function gasAfter(gas: Gas, shown: JunctionState, time: number): Gas {
+  const until = numberAt(time);
+  let last = gas[gas.length - 1];
+  if (last.number >= until) return gas;
+  const steps = gas.filter(({ number }) => number > until - MEMORY);
+  while (last.number < until) steps.push((last = stepAfter(last, shown)));
+  return steps;
+}
+
+/** What would have come after `time` never does. */
+export const gasUntil = (gas: Gas, time: number): Gas =>
+  gas[gas.length - 1].number > numberAt(time)
+    ? gas.filter(({ number }, i) => i === 0 || number <= numberAt(time))
+    : gas;
+
+export function gasAt(
+  gas: Gas,
+  time: number,
+  regions: readonly Span[],
+): { carriers: Carrier[]; flashes: Flash[] } {
+  const first = gas[0].number;
+  const index = clamp(numberAt(time) - first, 0, gas.length - 1);
+  const share = clamp(time / PAUSE - gas[index].number);
+  const carriers = gas[index].motes.map(
+    ({ id, kind, region, x0, x1, v0, v1 }): Carrier => ({
+      key: `${id}`,
+      kind,
+      u: uOf(inRegion(region, mix(x0, x1, share), 0), regions),
+      v: mix(v0, v1, share),
+      opacity: 1,
+    }),
+  );
+  const flashes = gas
+    .slice(Math.max(0, index - Math.ceil(FLASH / PAUSE)), index + 1)
+    .flatMap(({ number, flashes }) => {
+      const age = (time - number * PAUSE) / FLASH;
+      if (age <= 0 || age >= 1) return [];
+      return flashes.map(({ kind, at }): Flash => ({
+        kind,
+        u: uOf(at, regions),
+        v: at.v,
+        age,
+        opacity: 1,
+      }));
+    });
+  return { carriers, flashes };
+}

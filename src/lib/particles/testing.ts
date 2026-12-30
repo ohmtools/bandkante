@@ -142,6 +142,11 @@ export function watched<S extends Simulation>(
 
   const self = {
     now: () => run,
+    /** What stands, in a device where the current passes between them */
+    standing() {
+      if ("gas" in run.swarm) throw new Error("In a junction nobody stands.");
+      return run.swarm.standing;
+    },
     particles: () => shown,
     count,
     change(patch: Partial<SettingsOf[S]>) {

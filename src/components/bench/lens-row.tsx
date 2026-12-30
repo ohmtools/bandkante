@@ -23,7 +23,7 @@ function noteOf(state: State, lens: Lens): TextKey | undefined {
         ? "notToScale"
         : undefined;
     case "junction":
-      return "rlzStretched";
+      return "notToScale";
     case "bipolar": {
       const { isInverse, isExaggerated } = state.shares;
       if (lens === "currents" && isInverse) return "currentsInverse";

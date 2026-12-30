@@ -313,7 +313,7 @@ export const de = {
   calmer: "ruhiger",
   faster: "schneller",
   notToScaleSpeed:
-    "Die Bewegung der Teilchen ist nie maßstäblich: In Wirklichkeit sind sie mit etwa 10⁷ cm/s unterwegs, das sind 100 km/s.",
+    "Die Bewegung der Teilchen ist nie maßstäblich: In Wirklichkeit sind sie mit etwa 10⁷ cm/s unterwegs, das sind 100 km/s. Für den Strom rückt ihre Menge im Bahngebiet eines pn-Übergangs dagegen oft nur Zentimeter bis Meter pro Sekunde vor.",
   "surface.accumulation": "Akkumulation",
   "surface.flatband": "Flachband",
   "surface.depletion": "Verarmung",

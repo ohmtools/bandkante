@@ -15,6 +15,7 @@ import {
   particlesAt,
   swarmAfter,
   swarmOf,
+  swarmUntil,
 } from "./index";
 import { flowsOf } from "./flows";
 import { seatOf } from "./seat";
@@ -44,7 +45,6 @@ const UNDOPED = { ND: 0, NA: 0 };
 describe("where carriers stand", () => {
   it.each<[Simulation, object[]]>([
     ["crystal", [{ T: 450 }, { T: 700 }, { T: 600 }]],
-    ["junction", [{ U: 0.6 }, { U: -5, T: 350 }, { U: -1 }]],
     ["bipolar", [{ UBE: 0 }, { UCE: 0.1 }, { UBE: 0.7, WB: 1e-3 }]],
     ["mosfet", [{ UGS: -2 }, { UGS: 2 }, { UGS: -1 }]],
   ])(
@@ -53,13 +53,13 @@ describe("where carriers stand", () => {
       const watch = watched(simulation);
       for (const patch of changes) watch.wait(0.7).change(patch);
       watch.wait(5);
-      const { change, swarm, particles } = watch.now();
+      const { change, particles } = watch.now();
       const { regions } = placesOf(change.end);
       const at = (carriers: Carrier[]) =>
         carriers
           .map(({ kind, u, v }) => ({ kind, u, v }))
           .toSorted((a, b) => a.u - b.u);
-      const now = at(carriersIn(swarm.standing, particles, regions));
+      const now = at(carriersIn(watch.standing(), particles, regions));
       const fresh = at(carriersIn(crowdOf(change.end), particles, regions));
       expect(now).toHaveLength(fresh.length);
       now.forEach(({ kind, u, v }, i) => {
@@ -113,27 +113,6 @@ describe("where carriers stand", () => {
     const { u } = seatOf(group, 0, 0, { u0: 0.4, u1: 0.4 }, 0);
     expect(u).toBe(0.4);
   });
-
-  it("no majority stands outside its region, not while charge is stored either", () => {
-    const watch = watched("junction", { U: 0.65 });
-    watch.wait(1).change({ U: -5 });
-    expect(watch.now().change.storage).toBeGreaterThan(0);
-    watch.wait(5, () => {
-      const { change, t, swarm, particles } = watch.now();
-      const { regions } = placesOf(change.at(t));
-      const { groups, carriers } = swarm.standing;
-      const majorities = carriers.filter(({ group }) =>
-        ["p: holes", "n: electrons"].includes(groups[group].name),
-      );
-      for (const { u, kind } of carriersIn(
-        { ...swarm.standing, carriers: majorities },
-        particles,
-        regions,
-      ))
-        if (kind === "hole") expect(u).toBeLessThan(regions[0].u1);
-        else expect(u).toBeGreaterThan(regions[2].u0);
-    });
-  });
 });
 
 describe("how carriers of the bar come and go", () => {
@@ -171,11 +150,11 @@ describe("how carriers of the bar come and go", () => {
     const apart = new Map<string, number>();
     let met = 0;
     watch.wait(5, ({ carriers }) => {
-      const { swarm, particles } = watch.now();
+      const { particles } = watch.now();
       const placeOf = new Map(
         carriers.map((carrier) => [carrier.key.split("/")[0], carrier]),
       );
-      const meeting = swarm.standing.carriers.filter(({ legs }) => {
+      const meeting = watch.standing().carriers.filter(({ legs }) => {
         const last = legs.at(-1);
         return last?.to?.by === "pair" && last.since < particles;
       });
@@ -206,7 +185,7 @@ describe("how carriers of the bar come and go", () => {
               expect(distance(dot, other)).toBeGreaterThan(0.015);
         });
       watch.wait(6, () => {
-        const { standing } = watch.now().swarm;
+        const standing = watch.standing();
         const { particles } = watch.now();
         const regions = [{ u0: 0, u1: 1 }];
         const resting = standing.carriers.filter(({ legs, origin }) => {
@@ -252,6 +231,7 @@ it.each<[Simulation, object, object]>([
     const sizes: number[] = [];
     for (let i = 1; i <= 80; i++) {
       const time = 2.7 * i;
+      swarm = swarmUntil(swarm, states[1 - (i % 2)], time);
       const next = swarmAfter(swarm, states[i % 2], time);
       for (const back of [0, 0.4, 1.3, 7, 30, 55]) {
         const at = Math.max(0, time - back);
@@ -352,8 +332,8 @@ describe("where passing carriers begin and end", () => {
   });
 
   it("a pass ends as it began when nothing flows any more", () => {
-    const flowing = solved("junction", { U: 0.6 });
-    const still = solved("junction", { U: 0 });
+    const flowing = solved("bipolar", { UBE: 0.7 });
+    const still = solved("bipolar", { UBE: 0, UCE: 0 });
     const swarm = swarmAfter(swarmOf(flowing), still, 10);
     const passing = (time: number) =>
       particlesAt(swarm, time, still).carriers.filter(
@@ -361,7 +341,7 @@ describe("where passing carriers begin and end", () => {
       ).length;
     expect(passing(10)).toBeGreaterThan(10);
     expect(passing(12)).toBeGreaterThan(0);
-    expect(passing(14)).toBe(0);
+    expect(passing(20)).toBe(0);
   });
 });
 

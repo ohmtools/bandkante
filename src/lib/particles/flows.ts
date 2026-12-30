@@ -2,10 +2,9 @@ import type { BipolarState } from "~/lib/bipolar/state";
 import { clamp } from "~/lib/clamp";
 import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
-import type { JunctionState } from "~/lib/junction/state";
 import { isLit } from "~/lib/light";
 import type { MosfetState } from "~/lib/mosfet/state";
-import { JUNCTION, placesOf, type Places, WELL } from "~/lib/places";
+import { placesOf, type Places, WELL } from "~/lib/places";
 
 import { type Field, fieldsOf } from "./minorities";
 import { inRegion, type Kind, onDevice, type Spot } from "./spot";
@@ -39,14 +38,6 @@ export interface Flow {
 export const FLOWS = [
   "thermal pairs",
   "light pairs",
-  "electrons injected into p",
-  "holes injected into n",
-  "over the barrier",
-  "recombination in the depletion zone",
-  "generation in the depletion zone",
-  "tunnel",
-  "tunnel backwards",
-  "breakdown",
   "through the base",
   "base current into the injecting region",
   "generation at the blocking junction",
@@ -64,12 +55,6 @@ const height = (share: number, { top, bottom } = HEIGHT) =>
 
 const LEFT = (v: number) => onDevice(0, v);
 const RIGHT = (v: number) => onDevice(1, v);
-
-/** For a current density in A/cm² */
-const passing = (j: number, { j0 = 1e-12, perDecade = 1.1, most = 14 } = {}) =>
-  Math.abs(j) > j0
-    ? Math.min(most, perDecade * Math.log10(Math.abs(j) / j0))
-    : 0;
 
 /** Where the drift carries the pairs of the light until they recombine, widths */
 export const shiftOf = ({ ambipolar, settings }: CrystalState) =>
@@ -126,122 +111,6 @@ function inBar(state: CrystalState, { lit }: Places): Flow[] {
     },
   });
   return flows;
-}
-
-function inJunction(state: JunctionState, { regions, lit }: Places): Flow[] {
-  const { settings, values, jn, jTh } = state;
-  const { metal } = settings;
-  const { jpS, jRLZ, jT, jBR, jph, Ln, Lp } = values;
-  const rate = 0.3;
-  /** Holes come from it, and never enter a metal. */
-  const holes = (v: number) => (metal ? inRegion(1, 0, v) : LEFT(v));
-
-  const recombining =
-    (at: (r: number) => Spot) =>
-    (draw: Draw): Pass => {
-      const v = height(draw(0));
-      const place = { ...at(draw(1)), v };
-      return {
-        ways: { electron: [RIGHT(v), place], hole: [holes(v), place] },
-        recombines: true,
-      };
-    };
-  const created =
-    (at: (r: number) => Spot) =>
-    (draw: Draw): Pass => {
-      const v = height(draw(0));
-      const place = { ...at(draw(1)), v };
-      return {
-        ways: { electron: [place, RIGHT(v)], hole: [place, holes(v)] },
-        isCreated: true,
-      };
-    };
-
-  /** From the zone into a region, fewer and fewer over the diffusion length */
-  const depth = (r: number, L: number, region: number) => {
-    const { from, to } = regions[region];
-    return Math.min(1, (-L * Math.log(1 - 0.9 * r)) / (to - from));
-  };
-  const inZone = (r: number) => inRegion(1, r, 0);
-  const inMiddleFifth = (r: number) => inRegion(1, 0.4 + 0.2 * r, 0);
-  const inLight = (r: number) => {
-    const u0 = metal ? Math.max(JUNCTION, lit!.u0) : lit!.u0;
-    return onDevice(u0 + r * Math.max(0, lit!.u1 - u0), 0);
-  };
-  const generated = [jRLZ, jn, jpS].reduce(
-    (sum, j) => sum + Math.max(0, -j),
-    0,
-  );
-  const tunnel = { j0: 1e-9, perDecade: 1.4 };
-
-  // What flows to a metal is one current, whose parts share its carriers.
-  const all = Math.abs(jTh) + Math.abs(jpS) + Math.abs(jRLZ);
-  const countOf = (j: number, options = {}) => {
-    if (!(j > 0)) return 0;
-    return metal ? passing(all) * (j / all) : passing(j, options);
-  };
-
-  return [
-    {
-      name: "electrons injected into p",
-      count: countOf(jn),
-      rate,
-      pass: recombining((r) => inRegion(0, 1 - depth(r, Ln!, 0), 0)),
-    },
-    {
-      name: "over the barrier",
-      count: countOf(Math.abs(jTh)),
-      rate: 0.4,
-      pass(draw) {
-        const v = height(draw(0));
-        const way = [RIGHT(v), inRegion(1, 0, v)];
-        return { ways: { electron: jTh > 0 ? way : way.reverse() } };
-      },
-    },
-    {
-      name: "holes injected into n",
-      count: countOf(jpS),
-      rate,
-      pass: recombining((r) => inRegion(2, depth(r, Lp, 2), 0)),
-    },
-    {
-      name: "recombination in the depletion zone",
-      count: countOf(jRLZ, { perDecade: 0.8, most: 6 }),
-      rate,
-      pass: recombining(inZone),
-    },
-    {
-      name: "tunnel",
-      count: passing(Math.max(0, jT), tunnel),
-      rate,
-      pass: recombining(inMiddleFifth),
-    },
-    {
-      name: "tunnel backwards",
-      count: passing(Math.min(0, jT), tunnel),
-      rate,
-      pass: created(inMiddleFifth),
-    },
-    {
-      name: "generation in the depletion zone",
-      count:
-        settings.U < 0 ? countOf(generated, { perDecade: 0.6, most: 4 }) : 0,
-      rate,
-      pass: created(() => inRegion(1, 0.5, 0)),
-    },
-    {
-      name: "breakdown",
-      count: passing(jBR, { j0: 1e-9, perDecade: 1.6 }),
-      rate,
-      pass: created(inZone),
-    },
-    {
-      name: "light pairs",
-      count: lit ? passing(jph, tunnel) : 0,
-      rate,
-      pass: created(inLight),
-    },
-  ];
 }
 
 /** Injecting is the junction with the higher voltage; from there `reached` of the carriers arrive at the other one. */
@@ -462,7 +331,8 @@ export function flowsOf(state: State, places = placesOf(state)): Flow[] {
     case "crystal":
       return inBar(state, places);
     case "junction":
-      return inJunction(state, places);
+      // Its carriers stand for the current themselves.
+      return [];
     case "bipolar":
       return inBipolar(state);
     case "mosfet":

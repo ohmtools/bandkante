@@ -50,9 +50,9 @@ export function Device() {
   /** Stands in place of the device */
   const thought = createMemo(() => {
     const [state, seconds] = [app.moment(), app.thought()];
-    return state.simulation === "junction" && seconds !== null
-      ? { state, seconds, time: app.clock.particles() }
-      : null;
+    if (state.simulation !== "junction" || seconds === null) return null;
+    const time = app.clock.particles();
+    return { state, seconds, time, particles: app.particles() };
   });
   const label = () => `${text("effect")}: ${title()}`;
   let surface!: HTMLDivElement;

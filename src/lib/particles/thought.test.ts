@@ -5,7 +5,7 @@ import { junction } from "~/lib/junction";
 import { INITIAL } from "~/lib/parameters";
 import { placesOf } from "~/lib/places";
 
-import { carriersIn, crowdOf } from "./crowd";
+import { gasAfter, gasAt, gasOf } from "./gas";
 import type { Carrier } from "./index";
 import { distance } from "./testing";
 import { THOUGHT, thoughtAt } from "./thought";
@@ -34,10 +34,14 @@ describe.each([
 ])("two crystals become the junction %o after %d s", (given, began) => {
   const state = stateWith(given);
   const { regions } = placesOf(state);
+  const gas = gasAfter(gasOf(state), state, began);
+  const there = gasAt(gas, began, regions).carriers;
   const frames = Array.from({ length: 361 }, (_, i) => {
     const seconds = (i * THOUGHT) / 360;
-    return thoughtAt(seconds, state, began + seconds);
+    return thoughtAt(seconds, state, began + seconds, there);
   });
+  /** Before those of the device come */
+  const last = frames[324];
 
   it("they begin apart, with as many electrons as holes", () => {
     const first = frames[0];
@@ -67,15 +71,15 @@ describe.each([
   it("nobody jumps, and each pair meets at one flash", () => {
     const flashes = Math.max(...frames.map(({ flashes }) => flashes.length));
     expect(flashes).toBeGreaterThanOrEqual(6);
-    frames.slice(1).forEach((now, i) => {
+    frames.slice(1, 325).forEach((now, i) => {
       const before = new Map(frames[i].carriers.map((one) => [one.key, one]));
       for (const carrier of now.carriers)
         expect(distance(carrier, before.get(carrier.key)!)).toBeLessThan(0.08);
       const gone = before.size - now.carriers.length;
       expect(gone).toBe(gone && 2 * now.flashes.length);
     });
-    expect(numberOf("hole", frames.at(-1)!)).toBe(IN_EACH - flashes);
-    expect(numberOf("electron", frames.at(-1)!)).toBe(IN_EACH - flashes);
+    expect(numberOf("hole", last)).toBe(IN_EACH - flashes);
+    expect(numberOf("electron", last)).toBe(IN_EACH - flashes);
     expect(frames.at(-1)!.flashes).toEqual([]);
   });
 
@@ -98,14 +102,9 @@ describe.each([
     }
   });
 
-  it("nobody who remains stands in the zone, and all stand where the device has them", () => {
-    const { carriers } = frames.at(-1)!;
-    const fresh = carriersIn(crowdOf(state), began + THOUGHT, regions);
-    const common = carriers.filter((carrier) =>
-      fresh.some((other) => distance(carrier, other) < 1e-6),
-    );
-    expect(common.length).toBeGreaterThanOrEqual(Math.min(carriers.length, 12));
-    for (const { u } of carriers)
+  it("nobody who remains stands in the zone, and at the end all are those of the device", () => {
+    for (const { u } of last.carriers)
       expect(u < regions[1].u0 || u > regions[1].u1).toBe(true);
+    expect(frames.at(-1)!.carriers).toEqual(there);
   });
 });

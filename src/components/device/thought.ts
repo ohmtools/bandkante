@@ -1,6 +1,6 @@
 import type { Paper } from "~/components/canvas/paper";
 import type { JunctionState } from "~/lib/junction/state";
-import { thoughtAt } from "~/lib/particles";
+import { type Particles, thoughtAt } from "~/lib/particles";
 import { JUNCTION } from "~/lib/places";
 
 import { drawIons, gridOfBar, type Ion } from "./ions";
@@ -13,10 +13,21 @@ export function drawThought(
     state,
     seconds,
     time,
-  }: { state: JunctionState; seconds: number; time: number },
+    particles,
+  }: {
+    state: JunctionState;
+    seconds: number;
+    time: number;
+    particles: Particles;
+  },
 ) {
   const { context, width, height, ink } = paper;
-  const { gap, zone, carriers, flashes } = thoughtAt(seconds, state, time);
+  const { gap, zone, carriers, flashes } = thoughtAt(
+    seconds,
+    state,
+    time,
+    particles.carriers,
+  );
   const end = (JUNCTION - gap / 2) * width;
   const start = (JUNCTION + gap / 2) * width;
   const [from, to] = [zone.u0 * width, zone.u1 * width];

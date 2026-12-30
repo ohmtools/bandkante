@@ -6,14 +6,11 @@ import { solved } from "~/lib/devices";
 import { type Patch, settingsWith } from "~/lib/parameters";
 import { placesOf } from "~/lib/places";
 import type { Simulation } from "~/lib/settings";
-import { momentOf } from "~/lib/time";
 
-import { carriersIn, crowdOf } from "./crowd";
-import { FINER, numberOf } from "./finer";
+import { numberOf } from "./finer";
 import { fieldsOf } from "./minorities";
 import { epochsOf, passingIn } from "./passes";
 import { groupsOf } from "./standing";
-import { watched } from "./testing";
 
 const stateWith = (simulation: Simulation, given: Patch): State =>
   solved(simulation, settingsWith(simulation, given), DEFAULTS);
@@ -53,51 +50,6 @@ describe("stored minorities", () => {
     }
     expect(holesOf({ U: 0.6 })).toBeGreaterThan(2 * holesOf({ U: 0.5 }));
     expect(numberOf(holesOf({ U: -5 }))).toBe(1);
-  });
-
-  it("stand where they are most: in a short region they fall linearly to the contact", () => {
-    const state = stateWith("junction", { U: 0.6, Wn: 2e-3 });
-    const { regions } = placesOf(state);
-    const crowd = crowdOf(state);
-    const holes = crowd.groups.findIndex(({ name }) => name === "n: holes");
-    const carriers = crowd.carriers.filter(({ group }) => group === holes);
-    const shares = sharesIn(
-      regions[2],
-      carriersIn({ ...crowd, carriers }, 0, regions),
-    );
-    expect(shares.length).toBeGreaterThan(3 * FINER);
-    expect(farthest(shares, (k) => 1 - Math.sqrt(1 - k))).toBeLessThan(0.06);
-  });
-
-  it("flow off while the diode still conducts, and are gone when it blocks", () => {
-    const watch = watched("junction", { U: 0.7 });
-    const stored = () => {
-      const { swarm, particles } = watch.now();
-      const { regions } = placesOf(momentOf(watch.now()));
-      const { groups, carriers } = swarm.standing;
-      const holes = carriers.filter(
-        ({ group, slot }) => groups[group].name === "n: holes" && slot !== null,
-      );
-      return carriersIn(
-        { ...swarm.standing, carriers: holes },
-        particles,
-        regions,
-      ).length;
-    };
-    const before = stored();
-    watch.change({ U: -5 });
-    const { storage, recovery } = watch.now().change;
-    const numbers: { t: number; count: number }[] = [];
-    // Every dot is compared with every other one: so few frames as tell it
-    while (watch.now().t < 1.2 * recovery!) {
-      watch.step(5);
-      numbers.push({ t: watch.now().t, count: stored() });
-    }
-    const at = (time: number) => numbers.find(({ t }) => t >= time)!.count;
-    expect(at(storage! / 2)).toBeGreaterThan(before / 2);
-    expect(at(storage!)).toBeLessThan(0.95 * before);
-    expect(at(recovery!)).toBeLessThan(before / 2);
-    expect(at(storage!)).toBeGreaterThan(at(recovery!));
   });
 });
 
