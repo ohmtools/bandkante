@@ -73,7 +73,8 @@ describe("The MOSFET", () => {
     drawDevice(below.paper, state);
     drawOnDevice(over.paper, { state, head: 0.5, language: "de" });
     expect(below.drawn().texts).toEqual([]);
-    expect(over.drawn().texts).toHaveLength(6);
+    // Of the parts and of the voltages
+    expect(over.drawn().texts).toHaveLength(6 + 3);
   });
 
   it.each(["nfet", "pfet"] as const)(

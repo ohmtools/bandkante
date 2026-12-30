@@ -1,18 +1,29 @@
 import type { Paper, Token } from "~/components/canvas/paper";
 import { widthOf, write, type Written } from "~/components/canvas/text";
+import { isMirrored } from "~/lib/mirror";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { WELL } from "~/lib/places";
+import { QUANTITIES } from "~/lib/quantities";
 import { say } from "~/lib/texts";
 
+import { placeOfCut } from "./cut";
 import { drawHead, drawOutline, within } from "./frame";
 import { drawIons, gridOf, type Ion } from "./ions";
 import type { View } from "./view";
+import { barrierName, drawVoltage, type Voltage } from "./voltages";
 
 const NARROWEST_OXIDE = 2e-7;
 const WIDEST_OXIDE = 20e-7;
 const CHANNEL_STEPS = 40;
 /** Left half of the pill with E_ox, which hangs over the gate */
 const PILL = 66;
+/** Thinner a depletion zone under the gate has no room for its voltage, px. */
+const LEAST_ZONE = 16;
+/** The same for the substrate and the voltages at source and drain, px */
+const LEAST_BELOW = 110;
+/** So far their arrows begin in the well, and all end in the substrate, px */
+const INTO_WELL = 8;
+const INTO_SUBSTRATE = 6;
 
 type Point = readonly [x: number, y: number];
 /** Quadratic: from the first point towards the second and on to the third */
@@ -158,25 +169,74 @@ const P = {
 /** Kinds of the wells, which is that of the channel, too, and of the substrate */
 const KINDS = { nfet: [N, P], pfet: [P, N] } as const;
 
+/** Lower edge of the depletion zone at x */
+function zoneAt({ zone }: Pick<Layout, "zone">, x: number) {
+  const [[, , from], [to]] = zone;
+  if (x < from[0]) return depthOn(zone[0], x);
+  if (x > to[0]) return depthOn(zone[1], x);
+  return from[1] + ((x - from[0]) / (to[0] - from[0])) * (to[1] - from[1]);
+}
+
+/** From the surface at the cut down into the substrate, and between it and source and drain from n to p; each where its name has room */
+function voltagesInMosfet(
+  paper: Paper,
+  { settings }: MosfetState,
+  layout: Layout,
+): Voltage[] {
+  const { width, height } = paper;
+  const { surface, wells } = layout;
+  const down = (name: string, x: number, top: number, side: 1 | -1) => {
+    const bottom = zoneAt(layout, x);
+    return {
+      name,
+      from: [x, top],
+      to: [x, bottom + INTO_SUBSTRATE],
+      at: {
+        x: side > 0 ? x + 8 : x - 8 - widthOf(paper, name, "symbol"),
+        y: (top + bottom + INTO_SUBSTRATE) / 2 + 4,
+      },
+    } as const satisfies Voltage;
+  };
+  const side = settings.cut > 0.5 ? -1 : 1;
+  const x = placeOfCut(settings.cut) * width + 10 * side;
+  const under = zoneAt(layout, x);
+  const outside = [
+    ["U_BS", 0.03 * width, wells[0], 1],
+    ["U_BD", 0.97 * width, wells[1], -1],
+  ] as const;
+  return [
+    ...(under - surface >= LEAST_ZONE
+      ? [down(QUANTITIES.psis.text, x, surface, side)]
+      : []),
+    ...outside.flatMap(([U, x, well, side]) => {
+      const name = barrierName("U_D", U, settings);
+      const fits =
+        widthOf(paper, name, "symbol") + 12 <= WELL * width - 0.03 * width &&
+        height - surface >= LEAST_BELOW;
+      if (!fits) return [];
+      const voltage = down(name, x, depthOn(well, x) - INTO_WELL, side);
+      const { from, to } = voltage;
+      return isMirrored(settings)
+        ? [{ ...voltage, from: to, to: from }]
+        : voltage;
+    }),
+  ];
+}
+
 export function ionsInMosfet(
   { settings }: MosfetState,
-  { surface, wells, zone }: Layout,
+  layout: Layout,
   { width, height }: Pick<Paper, "width" | "height">,
 ): Ion[] {
+  const { surface, wells } = layout;
   const [inWells, inSubstrate] = KINDS[settings.type];
   const [source, drain] = wells;
   const wellAt = (x: number) => {
     if (x < source[0][0]) return depthOn(source, x);
     return x > drain[0][0] ? depthOn(drain, x) : surface;
   };
-  const [[, , from], [to]] = zone;
-  const zoneAt = (x: number) => {
-    if (x < from[0]) return depthOn(zone[0], x);
-    if (x > to[0]) return depthOn(zone[1], x);
-    return from[1] + ((x - from[0]) / (to[0] - from[0])) * (to[1] - from[1]);
-  };
   return gridOf(width, surface + 9, height - 4).flatMap(({ x, rows }) => {
-    const [well, zone] = [wellAt(x), zoneAt(x)];
+    const [well, zone] = [wellAt(x), zoneAt(layout, x)];
     return rows.map((y): Ion => {
       const isInWell = y < well;
       return {
@@ -323,7 +383,9 @@ export function drawMosfet(paper: Paper, state: MosfetState) {
 
 export function drawOnMosfet(paper: Paper, view: View<MosfetState>) {
   const { context, width, ink } = paper;
-  const parts = partsOf(view.state, paper);
+  const parts = layoutOf(view.state, paper);
+  for (const voltage of voltagesInMosfet(paper, view.state, parts))
+    drawVoltage(paper, voltage);
   drawNames(paper, view, parts);
   drawPinch(paper, parts);
   drawOutline(paper);

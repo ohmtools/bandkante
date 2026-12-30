@@ -33,6 +33,24 @@ export function segments(
   context.stroke();
 }
 
+/** Of an arrow that ends at a point: `way` px long, half of it and a bit wide */
+export function tip(
+  { context }: Paper,
+  at: { x: number; y: number },
+  way: { x: number; y: number },
+  colour: string,
+) {
+  const [x, y] = [at.x - way.x, at.y - way.y];
+  const [aside, down] = [0.6 * way.y, 0.6 * way.x];
+  context.fillStyle = colour;
+  context.beginPath();
+  context.moveTo(at.x, at.y);
+  context.lineTo(x + aside, y - down);
+  context.lineTo(x - aside, y + down);
+  context.closePath();
+  context.fill();
+}
+
 /** Points in px, in their order; NaN is a gap. */
 export interface Way {
   x: ArrayLike<number>;

@@ -1,5 +1,5 @@
 import type { Paper } from "~/components/canvas/paper";
-import { segments } from "~/components/canvas/lines";
+import { segments, tip } from "~/components/canvas/lines";
 import { widthOf, write } from "~/components/canvas/text";
 import type { BipolarState } from "~/lib/bipolar/state";
 import type { Places } from "~/lib/places";
@@ -21,7 +21,7 @@ export function lengthInBase(
 
 /** An arrow as long as the length is beside the base; one that is much longer is broken. */
 export function drawLength(paper: Paper, state: BipolarState, places: Places) {
-  const { context, width, height, ink } = paper;
+  const { width, height, ink } = paper;
   const length = lengthInBase(state, places);
   if (!length) return;
   const { name, u0, u1, share } = length;
@@ -48,13 +48,7 @@ export function drawLength(paper: Paper, state: BipolarState, places: Places) {
     ],
     { colour },
   );
-  context.fillStyle = colour;
-  context.beginPath();
-  context.moveTo(to, y);
-  context.lineTo(to - 5, y - 3);
-  context.lineTo(to - 5, y + 3);
-  context.closePath();
-  context.fill();
+  tip(paper, { x: to, y }, { x: 5, y: 0 }, colour);
 
   const fits = to + 4 + widthOf(paper, name, "symbol", 11) <= width - 8;
   write(paper, name, {

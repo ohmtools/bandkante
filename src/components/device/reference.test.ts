@@ -85,7 +85,9 @@ describe("what stands where in the picture of the device", () => {
     drawDevice(paper, state);
     drawOnDevice(paper, { state, head, language: "de" });
     const drawing = drawn();
-    const { areas, lines, texts } = drawing;
+    // The voltages came after the reference; `voltages.test.ts` holds them.
+    const texts = drawing.texts.filter(({ text }) => !/^(U_D|ψ_s$)/.test(text));
+    const { areas, lines } = drawing;
     for (const kind of ["donor", "acceptor", "neutral"] as const)
       expect(ionsIn(drawing, COLOURS[kind]), kind).toEqual(expected.ions[kind]);
 
@@ -124,7 +126,7 @@ describe("what stands where in the picture of the device", () => {
       const [written] = texts;
       expect(written.text).toBe(name);
       expectClose([written.x0, written.y], [x, y], 0.001, 0.1);
-      const tip = areas.at(-1)!;
+      const tip = areas.find(({ colour }) => colour === "muted-foreground")!;
       expect(tip.box[2]).toBeCloseTo(to, 1);
       const line = lines.find(({ colour }) => colour === "muted-foreground")!;
       expect(line.ways[0][0][0]).toBeCloseTo(from, 1);

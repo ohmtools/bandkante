@@ -55,6 +55,10 @@ A pair flashes amber where it is created and violet where it recombines.
   base and the channel.
 - An equilibrium is no standstill: without a voltage now and then one crosses a
   junction, as many in one direction as in the other.
+- The voltage across each depletion zone is an arrow on the device with the name
+  of the lecture notes: from the n to the p side, under the gate from the
+  surface into the substrate. It is as long as the zone is wide, and so grows
+  with the voltage.
 - Two areas of the map that meet always look different, also to those who do not
   tell red from green.
 - A shadow is a thin line in its own colour and dashes and always the steady

@@ -8,6 +8,7 @@ import { drawHead, drawOutline, within } from "./frame";
 import { drawGlow } from "./glow";
 import { drawIons, ionsInBar } from "./ions";
 import type { View } from "./view";
+import { drawVoltage, voltagesInBar } from "./voltages";
 
 /** The depletion zone shows the page, so that its ions stand out. */
 const FILLS: Readonly<Record<Region["kind"], [Token, number?] | null>> = {
@@ -66,7 +67,10 @@ export function drawBar(paper: Paper, state: LayeredState) {
 }
 
 export function drawOnBar(paper: Paper, { state, head }: View<LayeredState>) {
-  if (state.simulation === "bipolar") drawLength(paper, state, placesOf(state));
+  const places = placesOf(state);
+  if (state.simulation === "bipolar") drawLength(paper, state, places);
+  for (const voltage of voltagesInBar(paper, state, places))
+    drawVoltage(paper, voltage);
   drawOutline(paper);
   drawHead(paper, head);
 }
