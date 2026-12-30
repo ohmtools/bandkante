@@ -175,6 +175,7 @@ for (const [sim, lens, titles] of [
     ],
   ],
   ["junction", "densities", ["Densities n, p in cm⁻³ (log)"]],
+  ["junction", "minorities", ["Minorities n_p, p_n in cm⁻³ (linear)"]],
   ["bipolar", "currents", ["Width of the bands ∝ current density"]],
   [
     "mosfet",

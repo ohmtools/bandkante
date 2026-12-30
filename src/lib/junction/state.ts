@@ -2,6 +2,8 @@ import type { DeviceState } from "~/lib/device";
 import type { LitPart } from "~/lib/light";
 import type { Layered } from "~/lib/profile";
 
+import type { Began } from "~/lib/stored";
+
 import type { valuesOf } from "./describe";
 
 export type JunctionCase =
@@ -26,6 +28,8 @@ export interface JunctionState
   light: LitPart | null;
   /** While stored charge flows off after switching into reverse */
   isStoring: boolean;
+  /** During a process that brings or takes stored charge */
+  began?: Began;
   /** Electrons into the p region, A/cm²; holes into the n region are `values.jpS`. */
   jn: number;
   /** Electrons over the barrier of a metal, A/cm² */

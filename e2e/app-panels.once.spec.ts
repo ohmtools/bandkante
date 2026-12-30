@@ -274,7 +274,7 @@ test.describe("with motion", () => {
     await steps.open();
     await steps.goTo(12);
     await app.press(steps.next);
-    await expect(app.value("Spannung")).toHaveText("600 mV");
+    await expect(app.value("Spannung")).toHaveText("700 mV");
     await expect(app.value("Spannung")).toHaveText("−5,00 V");
     await app.effect("Sperrbetrieb");
   });

@@ -10,6 +10,7 @@ import {
 import { mix } from "~/lib/mix";
 import { effectiveLength, placeIn, root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
+import { begunWith } from "~/lib/stored";
 import { fadeAt, LASTS } from "~/lib/time/glide";
 
 import { describe } from "./describe";
@@ -401,6 +402,7 @@ export function begin(
   };
   if (glide.isSteady) return gliding(glide, end, junctionOn);
 
+  const began = begunWith(shown, end);
   const source = sourceOf(shown, glide, steady, junctionOn);
   const { isReversing } = source;
   const ends = [junctionOn(0), steady.junction];
@@ -505,11 +507,12 @@ export function begin(
       };
       const R = bulkResistance(junction, junction.settings.U);
       const gd = conductance(junction, point, junction.settings.U, R);
-      return describe(
+      const state = describe(
         { junction, point, R, gd, isRunaway: false },
         { p: of("p"), n: of("n") },
         isReversing,
       );
+      return { ...state, began };
     },
     get current() {
       const last = { t: duration(), point: steady.point };

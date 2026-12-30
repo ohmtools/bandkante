@@ -5,8 +5,8 @@ import { clashes, noteWriting, written } from "./pictures";
 
 const LENSES = {
   crystal: ["bands", "densities"],
-  junction: ["bands", "field", "densities"],
-  bipolar: ["bands", "field", "densities", "currents"],
+  junction: ["bands", "field", "densities", "minorities"],
+  bipolar: ["bands", "field", "densities", "minorities", "currents"],
   mosfet: ["cross", "along"],
 };
 

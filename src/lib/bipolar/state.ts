@@ -1,5 +1,6 @@
 import type { DeviceState } from "~/lib/device";
 import type { Layered } from "~/lib/profile";
+import type { Began } from "~/lib/stored";
 
 import type { valuesOf } from "./solve";
 
@@ -16,6 +17,8 @@ export interface BipolarState
   extends
     DeviceState<"bipolar", BipolarCase, ReturnType<typeof valuesOf>>,
     Layered {
+  /** During a change */
+  began?: Began;
   /** Gain for small signals at low frequencies */
   beta0: number;
   /** The zone fills the collector and grows no further. */

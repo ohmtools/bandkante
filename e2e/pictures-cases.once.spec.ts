@@ -79,10 +79,12 @@ const TITLES: Record<string, Record<string, string[]>> = {
       "Ort x →",
     ],
     densities: ["Dichten n, p in cm⁻³ (log)", "Ort x →"],
+    minorities: ["Minoritäten n_p, p_n in cm⁻³ (linear)", "Ort x →"],
   },
   bipolar: {
     bands: ["Energie W in eV", "Ort x →"],
     densities: ["Dichten n, p in cm⁻³ (log)", "Ort x →"],
+    minorities: ["Minoritäten n_p, p_n in cm⁻³ (linear)", "Ort x →"],
     currents: [
       "Breite der Bänder ∝ Stromdichte",
       "Ort x →",
@@ -111,6 +113,7 @@ const TITLES: Record<string, Record<string, string[]>> = {
 const NAMES: Record<string, string[]> = {
   bands: ["W_L", "W_V", "W_F"],
   densities: ["n", "p", "n_i"],
+  minorities: ["n_p", "p_n"],
 };
 
 for (const [sim, lenses] of Object.entries(TITLES))

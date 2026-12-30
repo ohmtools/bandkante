@@ -27,7 +27,7 @@ function noteOf(state: State, lens: Lens): TextKey | undefined {
     case "bipolar": {
       const { isInverse, isExaggerated } = state.shares;
       if (lens === "currents" && isInverse) return "currentsInverse";
-      const hasShares = lens === "currents" || lens === "densities";
+      const hasShares = ["currents", "densities", "minorities"].includes(lens);
       return hasShares && isExaggerated ? "sideExaggerated" : "rlzStretched";
     }
     case "mosfet":

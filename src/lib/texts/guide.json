@@ -476,7 +476,7 @@
         "material": "Si",
         "NA": 1e18,
         "ND": 450000000000000,
-        "U": 0.6,
+        "U": 0.7,
         "tau0": 1e-5,
         "metal": false,
         "light": 0
@@ -484,7 +484,7 @@
       "set": {
         "U": -5
       },
-      "lens": "densities",
+      "lens": "minorities",
       "chart": "iv"
     },
     {
@@ -575,7 +575,7 @@
         "UBE": 0.65,
         "UCE": 5
       },
-      "lens": "densities"
+      "lens": "minorities"
     },
     {
       "key": "profileEnds",

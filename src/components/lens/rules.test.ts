@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { Line, Text } from "~/components/canvas/testing";
+import { type Line, recording, type Text } from "~/components/canvas/testing";
+import { DEFAULTS } from "~/lib/constants";
+import type { State } from "~/lib/device";
 import { type Lens, LENSES } from "~/lib/lenses";
 import type { Simulation } from "~/lib/settings";
+import { atRest, changeOf } from "~/lib/time/change";
 
+import { drawLens } from "./draw";
 import { drawnLens, type Given, stateWith } from "./testing";
 import { valuesAt } from "./read-off";
 
@@ -752,4 +756,49 @@ it.each(
   const own = lines.filter(({ colour }) => colour === "shadow");
   expect(own.every(({ dash }) => dash === "8 3")).toBe(true);
   expect(lines.filter(({ dash }) => dash === "8 3")).toEqual(own);
+});
+
+describe("Stored charge", () => {
+  const curvesOf = ({ lines }: { lines: Line[] }) =>
+    lines.filter(({ ways, width }) => width === 2 && ways[0]?.length > 20);
+  /** How far a line is from the straight one between its ends, as a share of its height */
+  function bentBy({ ways: [way] }: Line) {
+    const [[x0, y0], [x1, y1]] = [way[0], way.at(-1)!];
+    const off = way.map(([x, y]) =>
+      Math.abs(y - y0 - ((x - x0) / (x1 - x0)) * (y1 - y0)),
+    );
+    return Math.max(...off) / Math.abs(y1 - y0);
+  }
+
+  it("falls linearly through a short base, and not through one of many diffusion lengths (p. 206)", () => {
+    const inBase = (WB: number) =>
+      curvesOf(
+        drawnLens("bipolar", "minorities", { UBE: 0.65, UCE: 5, WB }),
+      )[1];
+    expect(bentBy(inBase(2e-4))).toBeLessThan(0.02);
+    expect(bentBy(inBase(5e-2))).toBeGreaterThan(0.3);
+  });
+
+  it("has one axis and the line of its beginning during a process (p. 166)", () => {
+    const from = stateWith("junction", { U: 0.6 });
+    const to = stateWith("junction", { U: -5 });
+    const { change } = changeOf(atRest(from), 0, to.settings, DEFAULTS);
+    const drawnAt = (state: State) => {
+      const { paper, drawn } = recording(900, 290);
+      drawLens(paper, "minorities", {
+        state,
+        shadows: [],
+        head: null,
+        language: "de",
+      });
+      return drawn();
+    };
+    const numbersOf = (drawn: { texts: Text[] }) =>
+      drawn.texts.filter(isNumber).map(({ text, y }) => ({ text, y }));
+    const early = drawnAt(change.at(0.5 * change.storage!));
+    const late = drawnAt(change.at(change.recovery!));
+    expect(numbersOf(late)).toEqual(numbersOf(early));
+    expect(wordsOf(early)).toContain("t = 0");
+    expect(wordsOf(drawnAt(to))).not.toContain("t = 0");
+  });
 });

@@ -8,6 +8,7 @@ import { drawBands, drawOnBands, type OnBands } from "./bands";
 import { drawCurrents } from "./currents";
 import { drawDensities } from "./densities";
 import { drawField } from "./field";
+import { drawMinorities } from "./minorities";
 import type { View } from "./view";
 
 const LENSES: Readonly<
@@ -15,6 +16,7 @@ const LENSES: Readonly<
 > = {
   bands: drawBands,
   densities: drawDensities,
+  minorities: drawMinorities,
   field: drawField,
   currents: drawCurrents,
   cross: drawAcross,

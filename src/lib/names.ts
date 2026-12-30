@@ -5,6 +5,7 @@ export const LENS_NAMES: Readonly<Record<Lens, TextKey>> = {
   bands: "lensBands",
   field: "lensField",
   densities: "lensDensities",
+  minorities: "lensMinorities",
   currents: "lensCurrents",
   cross: "lensCross",
   along: "lensAlong",

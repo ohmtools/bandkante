@@ -3,6 +3,7 @@ import type { Glide, Process } from "~/lib/device";
 import { mix } from "~/lib/mix";
 import { root } from "~/lib/physics";
 import type { SettingsOf } from "~/lib/settings";
+import { begunWith } from "~/lib/stored";
 import { LASTS } from "~/lib/time/glide";
 
 import { operate } from "./operate";
@@ -46,16 +47,18 @@ export function begin(
   glide: Glide<"bipolar">,
 ): Process<"bipolar"> {
   const { constants } = shown;
-  const mayPunch = [shown, solve(glide.to, constants)].some(
-    (state) => state.case === "punch",
-  );
+  const end = solve(glide.to, constants);
+  const began = begunWith(shown, end);
+  const mayPunch = [shown, end].some((state) => state.case === "punch");
   return {
     duration: LASTS * glide.tau,
     at(t) {
       const state = solve(glide.at(t), constants);
-      return state.case === "punch" && !mayPunch
+      const isPunched = state.case === "punch" && !mayPunch;
+      const now = isPunched
         ? solve(withBase(glide, t, shown), constants)
         : state;
+      return { ...now, began };
     },
   };
 }
