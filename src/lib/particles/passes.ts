@@ -1,8 +1,10 @@
 import { clamp } from "~/lib/clamp";
 import type { State } from "~/lib/device";
+import { mix } from "~/lib/mix";
 import { placesOf, type Span } from "~/lib/places";
 
 import { type Flow, FLOWS, flowsOf, type Pass } from "./flows";
+import { FINER, numberOf } from "./finer";
 import { chance } from "./random";
 import {
   type Carrier,
@@ -52,6 +54,21 @@ interface Point {
   v: number;
 }
 
+/** Where it is after this share of the turn */
+function pointAtTime(
+  way: readonly Spot[],
+  times: readonly number[],
+  time: number,
+  pointOf: (spot: Spot) => Point,
+): Point {
+  let i = 0;
+  while (i < times.length - 2 && times[i + 1] <= time) i++;
+  const lasting = times[i + 1] - times[i];
+  const part = lasting > 0 ? clamp((time - times[i]) / lasting) : 1;
+  const [from, to] = [pointOf(way[i]), pointOf(way[i + 1])];
+  return { u: mix(from.u, to.u, part), v: mix(from.v, to.v, part) };
+}
+
 /** At an even speed along the way */
 function pointOn(way: readonly Point[], share: number): Point {
   const lengths = way.slice(1).map((to, i) => lengthBetween(way[i], to));
@@ -60,10 +77,21 @@ function pointOn(way: readonly Point[], share: number): Point {
   while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
   const [from, to] = [way[i], way[i + 1]];
   const part = lengths[i] > 0 ? Math.min(1, left / lengths[i]) : 0;
-  return {
-    u: from.u + (to.u - from.u) * part,
-    v: from.v + (to.v - from.v) * part,
-  };
+  return { u: mix(from.u, to.u, part), v: mix(from.v, to.v, part) };
+}
+
+const known = new WeakMap<Flow, { turn: number; pass: Pass }[]>();
+
+/** What happens in one turn of a lane: it is the same in all of its frames. */
+function passOf(flow: Flow, lane: number, turn: number, seed: number): Pass {
+  const lanes = known.get(flow) ?? [];
+  known.set(flow, lanes);
+  if (lanes[lane]?.turn !== turn)
+    lanes[lane] = {
+      turn,
+      pass: flow.pass((what) => chance(seed, turn, what)),
+    };
+  return lanes[lane].pass;
 }
 
 const WOBBLE = 0.012;
@@ -79,21 +107,24 @@ export function passingIn(
   const flashes: Flash[] = [];
 
   function show(
-    { name, rate, pass }: Flow,
-    flow: number,
+    flow: Flow,
+    number: number,
     lane: number,
     turn: number,
     age: number,
   ) {
-    const seed = 1000 * flow + lane;
+    const { name, rate } = flow;
+    const seed = 1000 * number + lane;
     const {
       ways,
       isCreated,
       recombines,
+      times,
       bow = 0,
-    }: Pass = pass((what) => chance(seed, turn, what));
+    } = passOf(flow, lane, turn, seed);
     // Pairs meet early, so that their flash belongs to the pass.
-    const lasting = 1 / rate - (recombines ? FLASH : 0);
+    const whole = 1 / rate - (recombines ? FLASH : 0);
+    const lasting = whole * (times?.at(-1) ?? 1);
     const share = age / lasting;
     const point = ({ v, ...spot }: Spot) => ({
       u: uOf({ ...spot, v }, regions),
@@ -105,7 +136,10 @@ export function passingIn(
     for (const kind of KINDS) {
       const way = ways[kind];
       if (!way || share > 1) continue;
-      const { u, v } = pointOn(way.map(point), share);
+      const { u, v } =
+        times?.length === way.length
+          ? pointAtTime(way, times, age / whole, point)
+          : pointOn(way.map(point), share);
       const aside = kind === "electron" ? bow : -bow;
       carriers.push({
         key: `${name}/${lane}/${turn}/${kind}`,
@@ -123,7 +157,7 @@ export function passingIn(
         age: age / FLASH,
         opacity: 1,
       });
-    if (recombines && share > 1)
+    if (recombines && share > 1 && age < lasting + FLASH)
       flashes.push({
         kind: "recombination",
         ...point(way[way.length - 1]),
@@ -139,15 +173,16 @@ export function passingIn(
       const { name, count, rate } = flow;
       if (count <= 0 || until <= time - 1 / rate) continue;
       const number = FLOWS.indexOf(name);
-      for (let lane = 0; lane < count; lane++) {
+      const lanes = count * FINER;
+      for (let lane = 0; lane < numberOf(count); lane++) {
         // The lanes are out of step, whatever flows in them.
         const phase = chance(number, lane, 0);
         const turn = Math.floor(time * rate - phase);
         const start = (turn + phase) / rate;
         if (start < since || start >= until) continue;
         const isRunning =
-          lane + 1 <= count ||
-          chance(1000 * number + lane, turn, 102) < count - lane;
+          lane + 1 <= lanes ||
+          chance(1000 * number + lane, turn, 102) < lanes - lane;
         if (isRunning) show(flow, number, lane, turn, time - start);
       }
     }

@@ -1,20 +1,24 @@
 import type { State } from "~/lib/device";
-import { type Places, placesOf } from "~/lib/places";
+import { placesOf, type Span } from "~/lib/places";
 
 import {
   carriersIn,
   type Crowd,
   type Drift,
   driftedAt,
+  EVERY,
   type Gate,
   lastSince,
   type Leg,
   LEG,
+  spreadAt,
   type Standing,
 } from "./crowd";
+import { numberOf } from "./finer";
+import { chance } from "./random";
 import { DEVICE, seatOf } from "./seat";
-import { FLASH, onDevice, type Spot } from "./spot";
-import { groupsOf } from "./standing";
+import { FLASH, inRegion, onDevice, type Spot } from "./spot";
+import { groupsBetween, withStored } from "./standing";
 
 /** In them all legs of a change begin, s of particle time. */
 const SPREAD = 1;
@@ -36,7 +40,7 @@ function withoutLegsBefore(
   crowd: Crowd,
   carrier: Standing,
   time: number,
-  { regions }: Places,
+  regions: readonly Span[],
 ): Standing {
   const first = lastSince(carrier.legs, time);
   if (first <= 0) return carrier;
@@ -55,14 +59,15 @@ function withoutLegsBefore(
   };
 }
 
-/** Until `time` everything stays as it was; from then on the carriers become those of `state`. */
+/** Until `time` everything stays as it was; from then on the carriers become those of `state`, and the stored ones those of `shown`. */
 export function crowdAfter(
   crowd: Crowd,
   state: State,
   time: number,
-  places: Places = placesOf(state),
+  shown: State = state,
 ): Crowd {
-  const groups = groupsOf(state, places);
+  const groups = groupsBetween(state, shown);
+  const { regions } = placesOf(state);
   const forgotten = time - MEMORY;
 
   // What has not begun never comes; what has begun goes on.
@@ -77,7 +82,7 @@ export function crowdAfter(
     const last = legs[legs.length - 1];
     return last && !last.to && last.since + LEG < forgotten
       ? [{ ...kept, origin: null, legs: [] }]
-      : [withoutLegsBefore(crowd, kept, forgotten, places)];
+      : [withoutLegsBefore(crowd, kept, forgotten, regions)];
   });
   const drifts = crowd.drifts.map((drift, i): Drift => {
     const { drift: rate } = groups[i];
@@ -87,19 +92,32 @@ export function crowdAfter(
     return [...before.slice(first), { since: time, at, rate }];
   });
 
-  const known: Crowd = { ...crowd, groups, carriers, drifts };
+  const spreads = crowd.spreads.map((spreading) => {
+    const before = spreading.filter(({ since }) => since < time);
+    return before.slice(Math.max(0, lastSince(before, forgotten)));
+  });
+
+  const known: Crowd = {
+    ...crowd,
+    groups,
+    carriers,
+    drifts,
+    spreads,
+    // While somebody drags a slider they follow no more often.
+    followed: crowd.followed < time + EVERY ? crowd.followed : time,
+  };
   return state.simulation === "crystal"
     ? changedByPairs(
         known,
         state,
         waiting.length > 0 ? Math.min(...waiting) : time,
       )
-    : changedByContacts(known, time);
+    : storedAfter(changedByContacts(known, time), shown, time);
 }
 
 /** Places that are to be filled, from the first on, and those to be left, from the last on */
 function placesToChange({ groups, carriers }: Crowd, index: number) {
-  const wanted = Math.ceil(groups[index].count);
+  const wanted = numberOf(groups[index].count);
   const taken = carriers
     .filter((carrier) => carrier.group === index && isStanding(carrier))
     .map(({ slot }) => slot!)
@@ -123,6 +141,7 @@ function changing(crowd: Crowd) {
           carrier.slot === slot &&
           (isStanding(carrier) || endOf(carrier) > time),
       ),
+    at: (index: number) => carriers[index],
     send(index: number, leg: Leg) {
       const carrier = carriers[index];
       carriers[index] = { ...carrier, legs: [...carrier.legs, leg] };
@@ -136,7 +155,8 @@ function changing(crowd: Crowd) {
 
 function changedByContacts(crowd: Crowd, time: number): Crowd {
   const change = changing(crowd);
-  crowd.groups.forEach(({ door }, group) => {
+  crowd.groups.forEach(({ door, isStored }, group) => {
+    if (isStored) return;
     const gate: Gate = { by: "contact", at: door };
     const { missing, surplus } = placesToChange(crowd, group);
     missing.forEach((slot, i) => {
@@ -151,6 +171,70 @@ function changedByContacts(crowd: Crowd, time: number): Crowd {
     });
   });
   return change.done();
+}
+
+/**
+ * As many minorities as are stored in the device that is shown at `time`. They come and go through the junction, or
+ * recombine in their place. What has once been told stays: steps back and forward find it again.
+ */
+export function storedAfter(crowd: Crowd, shown: State, time: number): Crowd {
+  if (time < crowd.followed) return crowd;
+  const groups = withStored(crowd.groups, shown);
+  const spreads = crowd.spreads.map((spreading, i) => {
+    const { spread } = groups[i];
+    return spread === spreading.at(-1)!.spread
+      ? spreading
+      : [
+          ...spreading,
+          { since: time, from: spreadAt(spreading, time), spread },
+        ];
+  });
+  const next: Crowd = { ...crowd, groups, spreads, followed: time + EVERY };
+  const { regions } = placesOf(shown);
+  const change = changing(next);
+  let isSame = spreads.every((one, i) => one === crowd.spreads[i]);
+
+  /** Where it is, as a place in its region */
+  const spotOf = (index: number, region: number, since: number) => {
+    const carriers = [change.at(index)];
+    const [at] = carriersIn({ ...next, carriers }, since, regions);
+    const { u0, u1 } = regions[region];
+    return at && at.u > u0 && at.u < u1
+      ? inRegion(region, (at.u - u0) / (u1 - u0), at.v)
+      : null;
+  };
+
+  groups.forEach(({ isStored, door, region, recombining = 0 }, group) => {
+    if (!isStored) return;
+    const { missing, surplus } = placesToChange(next, group);
+    if (missing.length + surplus.length > 0) isSame = false;
+    const gate: Gate = { by: "contact", at: door };
+    missing.forEach((slot, i) => {
+      const leg = { since: time + (i * EVERY) / missing.length, to: null };
+      const leaving = change.find(group, slot, time);
+      const isBack =
+        leaving >= 0 && change.at(leaving).legs.at(-1)!.to?.by === "contact";
+      if (isBack) change.send(leaving, leg);
+      else change.add(group, slot, gate, leg);
+    });
+    surplus.forEach((slot, i) => {
+      const since = time + (i * EVERY) / surplus.length;
+      const index = change.find(group, slot);
+      const spot =
+        chance(group, slot, change.at(index).id) < recombining
+          ? spotOf(index, region!, since)
+          : null;
+      if (!spot) return change.send(index, { since, to: gate });
+      const leg: Leg = { since, to: { by: "pair", at: spot } };
+      change.send(index, leg);
+      const partner = groups.findIndex(
+        (other) => other.region === region && !other.isStored,
+      );
+      const from = { ...groups[partner].door, v: spot.v };
+      change.add(partner, null, { by: "contact", at: from }, leg);
+    });
+  });
+  return isSame ? crowd : change.done();
 }
 
 /** Beyond it the intrinsic carriers are so many that all come and go as pairs. */

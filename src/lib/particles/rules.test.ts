@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULTS } from "~/lib/constants";
 import type { State } from "~/lib/device";
@@ -20,6 +20,9 @@ import { flowsOf } from "./flows";
 import { seatOf } from "./seat";
 import { groupsOf } from "./standing";
 import { distance, isStanding, watched } from "./testing";
+
+// The rules do not ask how fine the picture is, and every dot is compared with every other one.
+vi.mock("./finer", () => ({ FINER: 1, numberOf: Math.ceil }));
 
 type Given<S extends Simulation> = Partial<SettingsOf[S]>;
 

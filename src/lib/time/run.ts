@@ -8,6 +8,7 @@ import {
   particlesAt,
   type Swarm,
   swarmAfter,
+  swarmFollowing,
   swarmOf,
 } from "~/lib/particles";
 import type { SettingsOf, Simulation } from "~/lib/settings";
@@ -107,12 +108,17 @@ export function withLessMotion(run: Run, lessMotion: boolean): Run {
 
 /** Numbers, texts and carriers say what the picture shows, also between two of their turns. */
 export function withTexts(run: Run): Run {
-  const { swarm, followed, particles, change } = run;
+  const { swarm, followed, particles, change, lessMotion } = run;
   const { end } = change;
-  const isBehind = followed !== end;
+  const shown = momentOf(run);
+  const now = () =>
+    followed === end
+      ? swarmFollowing(swarm, shown, particles)
+      : swarmAfter(swarm, end, particles, shown);
   return {
     ...run,
-    swarm: isBehind ? swarmAfter(swarm, end, particles) : swarm,
+    // With less motion the time of the particles stands still.
+    swarm: lessMotion ? swarmOf(end, shown) : now(),
     followed: end,
     isForText: true,
     textAge: 0,

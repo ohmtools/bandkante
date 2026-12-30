@@ -8,7 +8,7 @@ import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { expectClose, reference } from "../../../test/reference";
 import { flowsOf, noteOf, shiftOf } from "./flows";
-import { dots, groupsOf } from "./standing";
+import { dots, type Group, groupsOf } from "./standing";
 
 const solved = <S extends Simulation>(
   simulation: S,
@@ -36,19 +36,18 @@ describe("how many carriers stand and pass", () => {
     }) as State;
 
     const groups = groupsOf(state).filter(({ count }) => count > 0);
-    const standing = groups.map(({ name, count }) => [name, count] as const);
-    expect(Object.fromEntries(standing)).toEqual(
-      expect.objectContaining(
-        Object.fromEntries(
-          Object.keys(expected.standing).map((name) => [
-            name,
-            expect.any(Number),
-          ]),
-        ),
-      ),
+    expect(groups.map(({ name }) => name).toSorted()).toEqual(
+      Object.keys(expected.standing).toSorted(),
     );
-    expect(standing).toHaveLength(Object.keys(expected.standing).length);
-    expectClose(Object.fromEntries(standing), expected.standing, tolerance!);
+    // The reference counts the minorities by the logarithm, too; they follow the root of what is stored: stored.test.ts.
+    const majorities = groups.filter(({ isStored }) => !isStored);
+    const numbers = (countOf: (group: Group) => number) =>
+      Object.fromEntries(majorities.map((one) => [one.name, countOf(one)]));
+    expectClose(
+      numbers(({ count }) => count),
+      numbers(({ name }) => expected.standing[name]),
+      tolerance!,
+    );
 
     const flows = flowsOf(state).filter(({ count }) => count >= 0.01);
     const passing = Object.fromEntries(

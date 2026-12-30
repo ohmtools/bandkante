@@ -2,7 +2,7 @@ import type { State } from "~/lib/device";
 import { placesOf } from "~/lib/places";
 
 import { carriersIn, type Crowd, crowdOf, flashesIn } from "./crowd";
-import { crowdAfter } from "./crowd-after";
+import { crowdAfter, storedAfter } from "./crowd-after";
 import { type Epoch, epochsAfter, epochsOf, passingIn } from "./passes";
 import type { Carrier, Flash } from "./spot";
 
@@ -22,10 +22,11 @@ export interface Swarm {
   passing: readonly Epoch[];
 }
 
-export function swarmOf(state: State): Swarm {
+/** `shown`: the device on its way to `state`, which its stored minorities follow */
+export function swarmOf(state: State, shown = state): Swarm {
   const places = placesOf(state);
   return {
-    standing: crowdOf(state, places),
+    standing: crowdOf(state, shown),
     passing: epochsOf(state, places),
   };
 }
@@ -35,12 +36,22 @@ export function swarmAfter(
   { standing, passing }: Swarm,
   state: State,
   time: number,
+  shown = state,
 ): Swarm {
-  const places = placesOf(state);
   return {
-    standing: crowdAfter(standing, state, time, places),
-    passing: epochsAfter(passing, state, time, places),
+    standing: crowdAfter(standing, state, time, shown),
+    passing: epochsAfter(passing, state, time),
   };
+}
+
+/** The same one, but at the particle time `time` as many minorities are stored as in `shown`. */
+export function swarmFollowing(
+  swarm: Swarm,
+  shown: State,
+  time: number,
+): Swarm {
+  const standing = storedAfter(swarm.standing, shown, time);
+  return standing === swarm.standing ? swarm : { ...swarm, standing };
 }
 
 /** Everybody at the particle time `time`, on the device as it is shown */

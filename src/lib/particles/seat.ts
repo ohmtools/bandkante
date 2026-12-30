@@ -3,14 +3,15 @@ import type { Span } from "~/lib/places";
 
 import { mix, smooth } from "~/lib/mix";
 import { chance } from "./random";
-import type { Group } from "./standing";
+import type { Group, Spread } from "./standing";
 
 /** Steps that spread every number of places evenly and do not beat with each other */
 const STEP_U = 0.618034;
 const STEP_V = 0.56984;
 /** The first place, so that none comes near a contact */
 const START = 0.2295;
-const SCATTER = 0.04;
+/** Of the height: less of it, and many dots would stand in rows. */
+const SCATTER = 0.2;
 
 const MARGIN = 0.01;
 const JITTER_U = 0.006;
@@ -48,6 +49,7 @@ export function seatOf(
   { u0, u1 }: Span,
   drifted: number,
   leg?: OnLeg,
+  spread?: Spread,
 ) {
   const width = (u1 - u0) * (to - from);
   const margin = Math.min(MARGIN, width / 4);
@@ -64,6 +66,7 @@ export function seatOf(
     if (lap > lapAt(leg.from)) share *= come;
     else if (lap < lapAt(leg.from)) share = 1 - (1 - share) * come;
   }
+  if (spread) share = spread(share);
   const height =
     0.05 +
     0.9 * ((0.3 + 0.21 * series + slot * STEP_V) % 1) +

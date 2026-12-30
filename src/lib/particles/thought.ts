@@ -83,7 +83,7 @@ export function thoughtAt(
     ...carrier,
     key: `pair/${carrier.kind}/${carrier.key}`,
     u: mix(carrier.u, JUNCTION, run),
-    v: mix(carrier.v, heights[i % pairs], run),
+    v: mix(carrier.v, heights[i % heights.length], run),
   }));
   const met = THOUGHT * mix(MEETING, GROWN, 1 / HASTE);
   const age = (seconds - met) / FLASH;

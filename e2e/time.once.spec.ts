@@ -262,24 +262,30 @@ test("the lens of the densities says what one dot stands for", async ({
   page,
 }) => {
   await app.open("#sim=crystal&lens=densities");
-  // 9.97·10¹⁵ electrons per cm³, 12.8 dots
+  // 9.97·10¹⁵ electrons per cm³, 205 dots
   await expect(
-    page.getByText(/1 Punkt ≙ 7,79·10¹⁴ Elektronen/).first(),
+    page.getByText(/1 Punkt ≙ 4,87·10¹³ Elektronen/).first(),
   ).toBeVisible();
   await app.open("#sim=crystal&lens=densities&material=SiO2");
   await expect(page.getByText(/1 Punkt ≙/)).toHaveCount(0);
 });
 
-test("in the doped semiconductor most dots are majorities, but one or two minorities are there", async ({
+test("in the doped semiconductor most dots are majorities, but a few minorities are there", async ({
   app,
 }) => {
   const [electrons, holes] = ["kind-ue-border", "kind-pr-border"].map(
     (token) => () => pixelsOf(app.device, token),
   );
-  await app.open("#sim=crystal&NA=1e16&ND=0");
-  await expect.poll(holes).toBeGreaterThan(0);
-  await expect.poll(electrons).toBeGreaterThan(0);
-  expect(await holes()).toBeGreaterThan(2 * (await electrons()));
+  const seenWith = async (NA: string, ND: string) => {
+    await app.open(`#sim=crystal&NA=${NA}&ND=${ND}`);
+    await expect.poll(holes).toBeGreaterThan(0);
+    await expect.poll(electrons).toBeGreaterThan(0);
+    return { electrons: await electrons(), holes: await holes() };
+  };
+  // A small ring has fewer pixels in its full colour than a dot: each kind is compared with itself.
+  const [inP, inN] = [await seenWith("1e16", "0"), await seenWith("0", "1e16")];
+  expect(inP.holes).toBeGreaterThan(5 * inN.holes);
+  expect(inN.electrons).toBeGreaterThan(5 * inP.electrons);
 });
 
 test("no hole runs into the metal, whatever the voltage and the light", async ({

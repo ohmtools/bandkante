@@ -7,6 +7,7 @@ import { isLit } from "~/lib/light";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { JUNCTION, placesOf, type Places, WELL } from "~/lib/places";
 
+import { type Field, fieldsOf } from "./minorities";
 import { inRegion, type Kind, onDevice, type Spot } from "./spot";
 import { BASE_CONTACT, BULK, DRAIN_PAD, kindsOf, SOURCE_PAD } from "./standing";
 
@@ -16,6 +17,8 @@ export interface Pass {
   ways: Partial<Record<Kind, readonly Spot[]>>;
   isCreated?: boolean;
   recombines?: boolean;
+  /** When it is at each spot of the way that has as many, as a share of the turn; without them its speed is even. */
+  times?: readonly number[];
   /** How far the electron swings to the right and the hole to the left on the way */
   bow?: number;
 }
@@ -26,7 +29,7 @@ type Draw = (what: number) => number;
 /** Carriers that stand for a current, one after the other */
 export interface Flow {
   name: (typeof FLOWS)[number];
-  /** So many on their way; of 2.4 the third runs in 40 % of its turns. */
+  /** So many on their way, each drawn as `FINER` dots; the last one runs only in a part of its turns. */
   count: number;
   /** Passes per second of particle time */
   rate: number;
@@ -259,6 +262,45 @@ function injectionOf({ values, UjBE, UjBC }: BipolarState) {
 /** So many recombine in the picture, or one would not see it. */
 const LEAST_RECOMBINING = 0.05;
 
+/** How much longer the injected carriers stay on a stretch of the base than elsewhere, where they are most */
+const STAY = 4;
+const PIECES = 16;
+
+/**
+ * The way through the base, for the carriers of a current that loses the share `recombining` on it. They diffuse the
+ * faster the fewer they are: so as many are on every stretch of it as the profile says.
+ */
+function throughBase(
+  fields: readonly Field[],
+  isInverse: boolean,
+  recombining: number,
+) {
+  const { u0, u1, minorities } = fields[2];
+  const { spread = (share: number) => share, fullness = 1 } = minorities ?? {};
+  const [before, after] = isInverse ? [1 - u1, u0] : [u0, 1 - u1];
+  /** Time in the base until this share of all that are in it lies behind */
+  const passed = (share: number) => -Math.log(1 - recombining * share);
+  const stay = (STAY * fullness * (u1 - u0)) / passed(1);
+  const whole = before + stay * passed(1) + after;
+  const spotAt = (share: number, v: number) =>
+    inRegion(2, spread(isInverse ? 1 - share : share), v);
+
+  /** From the injecting side to where a `share` of all lies behind, or through all of it */
+  return (v: number, share = 1) => {
+    const [near, far] = isInverse ? [RIGHT, LEFT] : [LEFT, RIGHT];
+    const shares = Array.from({ length: PIECES + 1 }, (_, i) => i / PIECES);
+    const until = [...shares.filter((one) => one < share), share];
+    const way = [near(v), ...until.map((one) => spotAt(one, v))];
+    const times = [
+      0,
+      ...until.map((one) => (before + stay * passed(one)) / whole),
+    ];
+    return share < 1
+      ? { way, times }
+      : { way: [...way, far(v)], times: [...times, 1] };
+  };
+}
+
 function inBipolar(state: BipolarState): Flow[] {
   const [major, minor] = kindsOf(state);
   if (state.case === "punch")
@@ -275,34 +317,36 @@ function inBipolar(state: BipolarState): Flow[] {
     ];
 
   const { isInverse, j, reached, other } = injectionOf(state);
-  const through = clamp(4 * Math.log10(j / 1e-9) || 0, 0, 35);
+  const count = clamp(4 * Math.log10(j / 1e-9) || 0, 0, 35);
 
   // Regions and shares from the junction that injects: all ways are mirrored for the inverse operation.
   const region = (number: number, u: number, v: number) =>
     isInverse ? inRegion(4 - number, 1 - u, v) : inRegion(number, u, v);
   const [near, far] = isInverse ? [RIGHT, LEFT] : [LEFT, RIGHT];
-  const recombining = Math.max(LEAST_RECOMBINING, 1 - reached);
-  const L = Math.min(4, state.values.Ln / state.values.wB);
+  const recombining = clamp(1 - reached, LEAST_RECOMBINING, 0.98);
+  const through = throughBase(fieldsOf(state), isInverse, recombining);
   return [
     {
       name: "through the base",
-      count: through,
+      count,
       rate: 0.35,
       pass(draw) {
         const v = height(draw(0), { top: 0.12, bottom: 0.8 });
-        if (draw(1) >= recombining)
-          return { ways: { [major]: [near(v), far(v)] } };
-        const depth = -L * Math.log(1 - draw(2) * (1 - Math.exp(-1 / L)));
-        const place = region(2, depth, v);
+        if (draw(1) >= recombining) {
+          const { way, times } = through(v);
+          return { ways: { [major]: way }, times };
+        }
+        const { way, times } = through(v, draw(2));
         return {
-          ways: { [major]: [near(v), place], [minor]: [BASE_CONTACT, place] },
+          ways: { [major]: way, [minor]: [BASE_CONTACT, way.at(-1)!] },
+          times,
           recombines: true,
         };
       },
     },
     {
       name: "base current into the injecting region",
-      count: through > 0 ? 1 : 0,
+      count: count > 0 ? 1 : 0,
       rate: 0.12,
       pass(draw) {
         const v = height(draw(0));

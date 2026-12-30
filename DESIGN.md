@@ -40,8 +40,12 @@ A pair flashes amber where it is created and violet where it recombines.
 
 - **No carrier comes out of nowhere.** It enters at a contact, as one of a pair
   or from an impurity, and leaves the same ways. Every pair has one flash.
-- What is not to scale says so beside the lens. The number of dots follows the
-  logarithm of the density.
+- What is not to scale says so beside the lens. The number of majorities follows
+  the logarithm of their density, that of the minorities the root of theirs, so
+  that one sees stored charge flow off.
+- Many small dots rather than a few large ones: how dense they stand has to tell
+  the density. Minorities stand where the profile has them, in a short base on a
+  triangle.
 - Two areas of the map that meet always look different, also to those who do not
   tell red from green.
 - A shadow is a thin line in its own colour and dashes and always the steady

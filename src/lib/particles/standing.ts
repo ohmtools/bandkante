@@ -8,13 +8,18 @@ import type { MosfetState } from "~/lib/mosfet/state";
 import { placesOf, type Places } from "~/lib/places";
 import type { Region } from "~/lib/profile";
 
+import { FINER } from "./finer";
+import { type Field, fieldsOf } from "./minorities";
 import { inRegion, type Kind, onDevice, type Spot } from "./spot";
+
+/** Left of which share of the region this share of the carriers is */
+export type Spread = (share: number) => number;
 
 /** Carriers of one kind that stand in one region */
 export interface Group {
   name: string;
   kind: Kind;
-  /** How many: a fraction is rounded up on the screen. */
+  /** How many, each drawn as `FINER` dots */
   count: number;
   /** Where they spread: a region, or a part of the whole device */
   region: number | null;
@@ -28,9 +33,15 @@ export interface Group {
   drift: number;
   /** Beside its partner, the one with the same number in the other group */
   aside?: number;
+  /** Minorities of a neutral region: at every moment as many as there are, and where they are */
+  isStored?: boolean;
+  /** Without it they stand evenly. */
+  spread?: Spread;
+  /** Share of those that go which recombine; the others leave through the junction. */
+  recombining?: number;
 }
 
-/** By the logarithm: majorities and minorities differ by up to 10¹². `area`: how much room they have */
+/** By the logarithm: densities differ by up to 10¹². `area`: how much room they have */
 export const dots = (density: number, area: number) =>
   density > 0
     ? Math.max(1, area * clamp(1.6 * (Math.log10(density) - 8), 1, 40))
@@ -54,6 +65,21 @@ function meanDensities(
         PLACES_OF_THE_MEAN,
     );
   return { electron: mean(n), hole: mean(p) };
+}
+
+/** By the root, so that one sees stored charge flow off, and still some of it at a tenth of a volt less */
+const storedAmong = (majorities: number, { minorities }: Field) =>
+  majorities * Math.sqrt(Math.min(1, minorities?.ratio ?? 0)) + Number.EPSILON;
+
+/** Of the minorities that go: what recombines within a lifetime beside what the current `j`, A/cm², draws out */
+function recombiningOf(
+  { constants, settings }: JunctionState,
+  { minorities }: Field,
+  j: number,
+) {
+  if (!minorities) return 0;
+  const lost = (constants.q * minorities.amount) / settings.tau0;
+  return lost / (lost + Math.max(0, -j)) || 0;
 }
 
 const UPRIGHT = { top: 0.12, bottom: 0.88 };
@@ -101,7 +127,8 @@ const RIGHT = onDevice(1, 0.5);
 
 function inJunction(state: JunctionState, { regions }: Places): Group[] {
   const width = (region: number) => regions[region].u1 - regions[region].u0;
-  const inN = meanDensities(state, regions[2]);
+  const fields = fieldsOf(state);
+  const inN = dots(meanDensities(state, regions[2]).electron, width(2) + 0.3);
   const { metal } = state.settings;
   const nRegion: Group[] = [
     {
@@ -109,7 +136,7 @@ function inJunction(state: JunctionState, { regions }: Places): Group[] {
       name: "n: electrons",
       kind: "electron",
       region: 2,
-      count: dots(inN.electron, width(2) + 0.3),
+      count: inN,
       door: RIGHT,
     },
     {
@@ -117,19 +144,22 @@ function inJunction(state: JunctionState, { regions }: Places): Group[] {
       name: "n: holes",
       kind: "hole",
       region: 2,
-      count: dots(inN.hole, 0.6),
+      count: storedAmong(inN, fields[2]),
+      spread: fields[2].minorities?.spread,
+      isStored: true,
+      recombining: recombiningOf(state, fields[2], state.values.jpS),
       door: metal ? inRegion(1, 0, 0.5) : LEFT,
     },
   ];
   if (metal) return nRegion;
-  const inP = meanDensities(state, regions[0]);
+  const inP = dots(meanDensities(state, regions[0]).hole, width(0) + 0.3);
   return [
     {
       ...WHOLE,
       name: "p: holes",
       kind: "hole",
       region: 0,
-      count: dots(inP.hole, width(0) + 0.3),
+      count: inP,
       door: LEFT,
     },
     {
@@ -137,7 +167,10 @@ function inJunction(state: JunctionState, { regions }: Places): Group[] {
       name: "p: electrons",
       kind: "electron",
       region: 0,
-      count: dots(inP.electron, 0.6),
+      count: storedAmong(inP, fields[0]),
+      spread: fields[0].minorities?.spread,
+      isStored: true,
+      recombining: recombiningOf(state, fields[0], state.jn),
       door: RIGHT,
     },
     ...nRegion,
@@ -159,13 +192,15 @@ function inBipolar(state: BipolarState, { regions }: Places): Group[] {
   const { u0, u1 } = regions[2];
   const outer = (name: string, region: number, door: Spot): Group[] => {
     const density = meanDensities(state, regions[region])[major];
+    const count = dots(density, name === "emitter" ? 0.6 : 0.5);
+    const field = fieldsOf(state)[region];
     return [
       {
         ...WHOLE,
         name: `${name}: majorities`,
         kind: major,
         region,
-        count: dots(density, name === "emitter" ? 0.6 : 0.5),
+        count,
         door,
       },
       {
@@ -173,8 +208,10 @@ function inBipolar(state: BipolarState, { regions }: Places): Group[] {
         name: `${name}: minorities`,
         kind: minor,
         region,
-        count: 1,
-        door,
+        count: storedAmong(count, field),
+        spread: field.minorities?.spread,
+        isStored: true,
+        door: BASE_CONTACT,
       },
     ];
   };
@@ -249,6 +286,15 @@ export function groupsOf(state: State, places = placesOf(state)): Group[] {
   }
 }
 
+/** The same groups, but the stored minorities are those of the device as it is shown */
+export function withStored(groups: readonly Group[], shown: State): Group[] {
+  const now = groupsOf(shown);
+  return groups.map((group, i) => (group.isStored ? now[i] : group));
+}
+
+export const groupsBetween = (state: State, shown: State) =>
+  withStored(groupsOf(state), shown);
+
 /** What one dot stands for, cm⁻³: the density in the middle of the region with most dots of its kind */
 export function dotScale(
   state: Exclude<State, MosfetState>,
@@ -257,15 +303,15 @@ export function dotScale(
   const groups = groupsOf(state, places);
   const of = (kind: Kind) => {
     const most = groups
-      .filter((group) => group.kind === kind && group.count > 0)
+      .filter((group) => group.kind === kind && !group.isStored)
       .reduce<Group | null>(
         (most, group) => (most && most.count >= group.count ? most : group),
         null,
       );
-    if (!most) return null;
+    if (!most?.count) return null;
     const { from, to } = places.regions[most.region!];
     const { n, p } = state.profile([(from + to) / 2]);
-    return (kind === "electron" ? n : p)[0] / most.count;
+    return (kind === "electron" ? n : p)[0] / (most.count * FINER);
   };
   return { electron: of("electron"), hole: of("hole") };
 }

@@ -5,7 +5,7 @@ import type { State } from "~/lib/device";
 import { trimmed } from "~/lib/numbers";
 import type { Carrier } from "~/lib/particles";
 
-import { drawCarrier } from "../device/carriers";
+import { drawCarriers } from "../device/carriers";
 import { drawHead } from "../device/frame";
 import { drawOccupancy, insetOf } from "./occupancy";
 import {
@@ -62,14 +62,13 @@ export function drawOnBands(paper: Paper, { carriers, ...bands }: OnBands) {
   const scale = scaleOf(paper, bands);
   const x = u.map((u) => u * paper.width);
   const [WL, WV] = [now.WL, now.WV].map((W): Way => ({ x, y: W.map(scale.y) }));
-  for (const carrier of carriers) {
-    const isElectron = carrier.kind === "electron";
-    const x = carrier.u * paper.width;
+  drawCarriers(paper, carriers, 3, ({ kind, u, v }) => {
+    const isElectron = kind === "electron";
+    const x = u * paper.width;
     const y = heightAt(isElectron ? WL : WV, x);
-    const away = 5 + 9 * carrier.v;
-    if (!Number.isNaN(y))
-      drawCarrier(paper, carrier, x, isElectron ? y - away : y + away, 6);
-  }
+    const away = 4 + 12 * v;
+    return { x, y: isElectron ? y - away : y + away };
+  });
 }
 
 /** At the left, from x0 on: each on its own side of its band, or where it still is nearer to it than to the other one */

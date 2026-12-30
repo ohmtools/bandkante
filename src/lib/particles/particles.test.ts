@@ -1,9 +1,12 @@
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { chance } from "./random";
 import { watched } from "./testing";
+
+// The rules do not ask how fine the picture is, and every dot is compared with every other one.
+vi.mock("./finer", () => ({ FINER: 1, numberOf: Math.ceil }));
 
 type Patch<S extends Simulation> = Partial<SettingsOf[S]>;
 

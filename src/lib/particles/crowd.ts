@@ -1,10 +1,12 @@
 import type { State } from "~/lib/device";
-import { placesOf, type Span } from "~/lib/places";
 
 import { mix, smooth } from "~/lib/mix";
+import type { Span } from "~/lib/places";
+
+import { numberOf } from "./finer";
 import { DEVICE, JITTER_V, seatOf, swayAt } from "./seat";
 import { type Carrier, FLASH, type Flash, type Spot, uOf } from "./spot";
-import { type Group, groupsOf } from "./standing";
+import { type Group, groupsBetween, type Spread } from "./standing";
 
 /** All that is known of the standing carriers, now and a while ago: any moment is looked up in it. */
 export interface Crowd {
@@ -12,7 +14,11 @@ export interface Crowd {
   carriers: readonly Standing[];
   /** For each group */
   drifts: readonly Drift[];
+  /** For each group, how its carriers spread */
+  spreads: readonly Spreading[];
   nextId: number;
+  /** Until this particle time it is settled which minorities come and go. */
+  followed: number;
 }
 
 /** Where a carrier comes from or ends */
@@ -41,6 +47,16 @@ export interface Leg {
 /** The way a group has drifted at the particle time t: at + rate·t, each from its `since` on */
 export type Drift = readonly { since: number; at: number; rate: number }[];
 
+/** How a group spreads: each one comes `from` another within `EVERY`, from its `since` on. */
+export type Spreading = readonly {
+  since: number;
+  from?: Spread;
+  spread?: Spread;
+}[];
+
+/** Stored minorities follow the device this often, s of particle time. */
+export const EVERY = 0.1;
+
 /** How long a leg lasts, s of particle time */
 export const LEG = 1;
 
@@ -58,6 +74,14 @@ export function driftedAt(drift: Drift, time: number) {
   return at + rate * time;
 }
 
+export function spreadAt(spreading: Spreading, time: number) {
+  const { since, from, spread } =
+    spreading[Math.max(0, lastSince(spreading, time))];
+  const come = (time - since) / EVERY;
+  if (!spread || !from || come >= 1) return spread;
+  return (share: number) => mix(from(share), spread(share), come);
+}
+
 interface Point {
   u: number;
   v: number;
@@ -66,12 +90,14 @@ interface Point {
 }
 
 export function carriersIn(
-  { groups, carriers, drifts }: Crowd,
+  { groups, carriers, drifts, spreads }: Crowd,
   time: number,
   regions: readonly Span[],
 ): Carrier[] {
   const drifted = (index: number, time: number) =>
     driftedAt(drifts[index], time);
+  const spreadOf = (index: number, time: number) =>
+    spreadAt(spreads[index], time);
 
   function placeOf(
     index: number,
@@ -87,6 +113,7 @@ export function carriersIn(
       group.region === null ? DEVICE : regions[group.region],
       drifted(index, time),
       leg,
+      spreadOf(index, time),
     );
     return {
       u: u + sway * swayAt(time, index, slot, 0),
@@ -163,13 +190,13 @@ export function flashesIn(
   });
 }
 
-/** Everybody at the place, as if it had never been otherwise */
-export const crowdOf = (state: State, places = placesOf(state)) =>
-  crowdFrom(groupsOf(state, places));
+/** Everybody at the place, as if it had never been otherwise; the stored ones those of `shown` */
+export const crowdOf = (state: State, shown = state) =>
+  crowdFrom(groupsBetween(state, shown));
 
 export function crowdFrom(groups: readonly Group[]): Crowd {
   const carriers = groups.flatMap(({ count }, group) =>
-    Array.from({ length: Math.ceil(count) }, (_, slot) => ({
+    Array.from({ length: numberOf(count) }, (_, slot) => ({
       group,
       slot,
       origin: null,
@@ -182,6 +209,8 @@ export function crowdFrom(groups: readonly Group[]): Crowd {
     drifts: groups.map(({ drift }) => [
       { since: -Infinity, at: 0, rate: drift },
     ]),
+    spreads: groups.map(({ spread }) => [{ since: -Infinity, spread }]),
     nextId: carriers.length,
+    followed: -Infinity,
   };
 }
