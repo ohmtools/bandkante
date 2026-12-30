@@ -583,8 +583,8 @@
         "en": "Stored charge"
       },
       "text": {
-        "de": "Beim Umschalten auf Sperr fließt der Sperrstrom weiter, bis die gespeicherten Minoritäten abgeflossen sind (t_s). Kurze Lebensdauer macht die Diode schnell.",
-        "en": "When switched to reverse the reverse current keeps flowing until the stored minorities have flowed out (t_s). A short lifetime makes the diode fast."
+        "de": "Beim Umschalten auf Sperr bleibt der Strom fast konstant, bis am Rand der RLZ keine Minoritäten mehr sind: die Speicherzeit t_s. Der Rest fließt langsamer ab. Nach der Sperrverzögerungszeit t_rr sind noch 10 % des Stroms da. Kurze Lebensdauer macht die Diode schnell.",
+        "en": "When switched to reverse the current stays almost constant until no minorities are left at the edge of the depletion zone: the storage time t_s. The rest flows out more slowly. After the reverse recovery time t_rr 10 % of the current is left. A short lifetime makes the diode fast."
       }
     },
     "photodiode": {

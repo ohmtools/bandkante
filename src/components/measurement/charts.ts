@@ -33,6 +33,8 @@ export const chartOf = (
 const MARGIN = 1.05;
 /** The current before the change must not flatten all that follows: at most so many times the largest reverse one */
 const MOST = 3;
+/** So many times as long as the recovery takes the chart goes on. */
+const AFTERWARDS = 3;
 
 /**
  * The current of a process as far as it has come, on axes for all of it. `now`: the current at this very
@@ -45,16 +47,25 @@ export function currentOverTime(
     now,
     duration,
     storage,
-  }: { until: number; now?: number; duration: number; storage?: number },
+    recovery,
+  }: {
+    until: number;
+    now?: number;
+    duration: number;
+    storage?: number;
+    recovery?: number;
+  },
   language: Language,
 ): Chart {
   const MICRO = 1e6;
   const [times, currents] = [Array.from(x), Array.from(y)];
   const least = Math.min(0, ...currents);
   const most = Math.max(0, ...currents);
-  const isSeen = (_: number, i: number) => times[i] <= until;
+  // What follows is long and shows nothing more.
+  const end = recovery ? Math.min(duration, AFTERWARDS * recovery) : duration;
+  const isSeen = (_: number, i: number) => times[i] <= Math.min(until, end);
   const [seenTimes, seen] = [times.filter(isSeen), currents.filter(isSeen)];
-  if (now !== undefined && until > 0) {
+  if (now !== undefined && until > 0 && until <= end) {
     seenTimes.push(until);
     seen.push(now);
   }
@@ -62,7 +73,7 @@ export function currentOverTime(
     x: {
       title: `${say(language, "axis.time")} t in µs`,
       from: 0,
-      to: duration * MICRO,
+      to: end * MICRO,
     },
     y: {
       title: `${say(language, "axis.currentDensity")} j in A/cm²`,
@@ -77,7 +88,14 @@ export function currentOverTime(
       },
     ],
     point: null,
-    guides: storage ? [{ axis: "x", at: storage * MICRO, text: "t_s" }] : [],
+    guides: (
+      [
+        [storage, "t_s"],
+        [recovery, "t_rr"],
+      ] as const
+    ).flatMap(([at, text]) =>
+      at ? [{ axis: "x" as const, at: at * MICRO, text }] : [],
+    ),
     values: "",
   };
 }

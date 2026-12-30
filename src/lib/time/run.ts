@@ -13,7 +13,7 @@ import {
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { atRest, type Change, changeOf } from "./change";
-import type { Tempo } from "./tempo";
+import { slowUntil, type Tempo, timeAfter } from "./tempo";
 
 /** One simulation in time: each change, frame and step gives another one, none is altered. */
 export interface Run {
@@ -129,7 +129,9 @@ export function after(run: Run, seconds: number, tempo: Tempo): Run {
   const { change, t, lessMotion } = run;
   if (lessMotion)
     return t === Infinity ? run : withTexts({ ...run, t: Infinity });
-  const next = t + seconds / tempo.slow;
+  const next = change.hasEnded(t)
+    ? t + seconds / tempo.slow
+    : timeAfter(t, seconds, tempo, change.recovery);
   const textAge = run.textAge + seconds;
   const later = {
     ...run,
@@ -148,7 +150,7 @@ export function stepped(run: Run, direction: 1 | -1, tempo: Tempo): Run {
   const { change, lessMotion } = run;
   const step = direction * tempo.step;
   const t = run.t === Infinity ? change.duration : run.t;
-  const next = t + step / tempo.slow;
+  const next = timeAfter(t, step, tempo, change.recovery);
   const isBeginning = Math.abs(next) * tempo.slow < 1e-9;
   return withTexts({
     ...run,
@@ -165,6 +167,12 @@ export const momentOf = ({ change, t }: Run): State => change.at(t);
 
 /** A process is under way, also while it waits in the pause. */
 export const isRunning = ({ change, t }: Run) => !change.hasEnded(t);
+
+/** The slow motion at this moment */
+export const slowOf = ({ change, t }: Run, tempo: Tempo) =>
+  change.hasEnded(t) || t > (change.recovery ?? 0)
+    ? tempo.slow
+    : slowUntil(tempo, change.recovery);
 
 /** The change whose current over time is to be shown: half as long again as the process lasts */
 export function currentShown({ change, t, lessMotion }: Run): Change | null {

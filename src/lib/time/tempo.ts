@@ -85,6 +85,33 @@ export function adjusted(tempo: Tempo, tau: number, isRunning: boolean): Tempo {
   return slow === tempo.slow ? tempo : { ...tempo, slow };
 }
 
+/** So long at most stored charge flows off until the diode blocks, s on the screen: about a tenth of the process, and all that there is to see. */
+const LONGEST_RECOVERY = 5;
+
+/** How slow it runs until then; set by hand it is the same all the time. */
+export function slowUntil(tempo: Tempo, recovery: number | undefined) {
+  if (!tempo.auto || !recovery) return tempo.slow;
+  const slower = SLOW_STEPS.findLast(
+    (slow) => slow * recovery <= LONGEST_RECOVERY,
+  );
+  return Math.max(tempo.slow, slower ?? 0);
+}
+
+/** The time in the device `seconds` on the screen after t, or before it */
+export function timeAfter(
+  t: number,
+  seconds: number,
+  tempo: Tempo,
+  recovery: number | undefined,
+) {
+  const slow = slowUntil(tempo, recovery);
+  if (!recovery || slow === tempo.slow) return t + seconds / tempo.slow;
+  const end = recovery * slow;
+  const seen = t <= recovery ? t * slow : end + (t - recovery) * tempo.slow;
+  const next = seen + seconds;
+  return next <= end ? next / slow : recovery + (next - end) / tempo.slow;
+}
+
 /** What nature shows in an instant, or not in this time at all, takes no longer than this, s on the screen. */
 const LONGEST_GLIDE = 2;
 

@@ -8,8 +8,10 @@ import {
   isDefault,
   isTempo,
   lasts,
+  slowUntil,
   SLOW_STEPS,
   TEMPO,
+  timeAfter,
   withSlow,
 } from "./tempo";
 
@@ -49,6 +51,40 @@ describe("the slow motion adjusts itself", () => {
       expect(seconds).toBeGreaterThanOrEqual(0.6 * (1 - 1e-9));
       expect(seconds).toBeLessThanOrEqual(6 * (1 + 1e-9));
     }
+  });
+});
+
+describe("while stored charge flows off", () => {
+  const RECOVERY = 7e-7;
+  const { junction } = TEMPO;
+  const slow = slowUntil(junction, RECOVERY);
+
+  it("it runs slower, for 2 to 5 s on the screen", () => {
+    for (let decade = -9; decade < -4.5; decade += 0.1) {
+      const recovery = 10 ** decade;
+      const seconds = recovery * slowUntil(junction, recovery);
+      expect(seconds).toBeLessThanOrEqual(5 * (1 + 1e-9));
+      expect(seconds).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("never faster than afterwards, not without such a charge and not set by hand", () => {
+    expect(slowUntil(junction, 1e-3)).toBe(junction.slow);
+    expect(slowUntil(junction, undefined)).toBe(junction.slow);
+    const byHand = withSlow(junction, 3e4);
+    expect(slowUntil(byHand, RECOVERY)).toBe(3e4);
+    expect(timeAfter(0, 0.3, byHand, RECOVERY)).toBeCloseTo(1e-5, 15);
+  });
+
+  it("time goes on at the usual pace from then on, and back the same way", () => {
+    const shown = RECOVERY * slow;
+    expect(timeAfter(0, shown / 2, junction, RECOVERY)).toBeCloseTo(
+      RECOVERY / 2,
+      15,
+    );
+    const later = timeAfter(0, shown + 1, junction, RECOVERY);
+    expect(later).toBeCloseTo(RECOVERY + 1 / junction.slow, 15);
+    expect(timeAfter(later, -shown - 1, junction, RECOVERY)).toBeCloseTo(0, 15);
   });
 });
 

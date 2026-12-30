@@ -102,6 +102,7 @@ export function CurrentCard() {
           now: app.clock.isRunning() ? app.moment().values.j : undefined,
           duration: change.duration,
           storage: change.storage,
+          recovery: change.recovery,
         },
         language(),
       )

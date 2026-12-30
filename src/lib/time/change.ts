@@ -22,10 +22,12 @@ export interface Change {
   isGlide: boolean;
   /** The current over time tells something about it. */
   tellsCurrent: boolean;
-  /** These three may cost the whole process: ask only for what is shown. */
+  /** These four may cost the whole process: ask only for what is shown. */
   readonly duration: number;
   /** Until the stored charge is used up, s */
   readonly storage?: number;
+  /** Until the reverse current is nearly gone, too, s */
+  readonly recovery?: number;
   /** Current density over time, A/cm²; not where none flows */
   readonly current?: Line;
   /** The process itself, where something is changed that is only shown */
@@ -114,6 +116,9 @@ function begin(
     get storage() {
       return process().storage;
     },
+    get recovery() {
+      return process().recovery;
+    },
     get current() {
       return process().current;
     },
@@ -154,6 +159,9 @@ function shownWith(shown: Change, end: State): Change {
     },
     get storage() {
       return change.storage;
+    },
+    get recovery() {
+      return change.recovery;
     },
     get current() {
       return change.current;

@@ -8,7 +8,7 @@ import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { expectClose, reference } from "../../../test/reference";
 import { atRest, type Change, changeOf, pace } from "./change";
-import { adjusted, TEMPO } from "./tempo";
+import { adjusted, slowUntil, TEMPO } from "./tempo";
 
 type Given<S extends Simulation = Simulation> = Partial<SettingsOf[S]>;
 
@@ -108,14 +108,22 @@ const plain = ({ settings, values, case: name, tau }: State) => ({
 it.each([
   ["with stored charge", { U: 0.8, T: 330 }, { U: -2 }],
   ["without", { U: 0 }, { U: 0.6 }],
-])("the whole process takes at most 6 s on the screen, %s", (_, from, to) => {
-  for (const tau0 of [1e-8, 3e-7, 2e-6, 1e-5, 1e-4]) {
-    const { change } = changed(resting("junction", { ...from, tau0 }), 0, to);
-    const { slow } = adjusted(TEMPO.junction, pace(change), false);
-    expect(change.duration * slow).toBeLessThanOrEqual(6 * (1 + 1e-9));
-    expect(change.duration * slow).toBeGreaterThanOrEqual(0.6 * (1 - 1e-9));
-  }
-});
+])(
+  "the whole process takes at most 6 s in its slow motion, %s",
+  (_, from, to) => {
+    for (const tau0 of [1e-8, 3e-7, 2e-6, 1e-5, 1e-4]) {
+      const { change } = changed(resting("junction", { ...from, tau0 }), 0, to);
+      const { slow } = adjusted(TEMPO.junction, pace(change), false);
+      expect(change.duration * slow).toBeLessThanOrEqual(6 * (1 + 1e-9));
+      expect(change.duration * slow).toBeGreaterThanOrEqual(0.6 * (1 - 1e-9));
+      // What flows off is shown slower.
+      const recovery = change.recovery ?? 0;
+      const tempo = { ...TEMPO.junction, slow };
+      const more = recovery * (slowUntil(tempo, recovery) - slow);
+      expect(more).toBeLessThanOrEqual(5 * (1 + 1e-9));
+    }
+  },
+);
 
 describe("on the screen, in the tempo that adjusts itself", () => {
   const MARGIN = 1 + 1e-9;

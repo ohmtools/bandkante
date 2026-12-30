@@ -76,7 +76,7 @@ test("while stored charge flows off, the current over time and the name of what 
   });
   await expect.element(current).toBeVisible();
   expect(card()).toMatch(/^SpeicherladungK3\.11/);
-  now(() => app.tempo.set({ ...app.tempo.now(), slow: 5e3 }));
+  now(() => app.tempo.set({ ...app.tempo.now(), slow: 5e3, auto: false }));
   for (let i = 0; i < 20; i++) now(() => app.clock.step(1));
   expect(current.elements()).toHaveLength(0);
   expect(card()).toMatch(/^Sperrbetrieb/);

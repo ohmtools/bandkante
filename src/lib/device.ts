@@ -74,6 +74,8 @@ export interface Process<S extends Simulation> {
   at(t: number): StateOf[S];
   /** Until the stored charge is used up, s */
   storage?: number;
+  /** Until a tenth of the reverse current is left that flowed off with it, s: t_rr (p. 166) */
+  recovery?: number;
   /** Current density over time for the chart, where it tells something */
   current?: Line;
 }

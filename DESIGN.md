@@ -52,6 +52,8 @@ A pair flashes amber where it is created and violet where it recombines.
 - Every change glides from what is shown to the new state. On the screen that
   takes a few seconds at most, whatever it takes in the device.
 - Light and the switch into reverse act at once, their effects take time.
+- While stored charge flows off, time runs slower by itself: storage and reverse
+  recovery time are to be seen.
 - Pause stops everything that moves by itself. With `prefers-reduced-motion`
   nothing moves; steps still lead through the last change.
 

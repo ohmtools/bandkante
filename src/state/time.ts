@@ -26,6 +26,7 @@ import {
   pace,
   particlesOf,
   type Run,
+  slowOf,
   stepped,
   type Tempo,
   TEMPO,
@@ -135,6 +136,9 @@ export function createTime(options: {
   const effect = read(({ run }) => effectOf(run));
   const thought = read(thoughtShown);
   const tempo = read(({ tempos, simulation }) => tempos[simulation]);
+  const slow = read(({ run, tempos, simulation }) =>
+    slowOf(run, tempos[simulation]),
+  );
 
   function move(change: (place: Place) => Partial<Place>) {
     if (!place) return;
@@ -235,6 +239,8 @@ export function createTime(options: {
     },
     tempo: {
       now: tempo,
+      /** The slow motion of this moment: while stored charge flows off, it is slower than set. */
+      slow,
       set: chooseTempo,
       reset: () => chooseTempo(TEMPO[simulation()]),
     },

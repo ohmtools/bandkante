@@ -7,6 +7,7 @@ export {
   momentOf,
   particlesOf,
   type Run,
+  slowOf,
   stepped,
   withLessMotion,
   withTexts,

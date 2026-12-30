@@ -275,6 +275,21 @@ describe("current over time", () => {
     expect(curves[0].y).toEqual([80, -2, -1.4]);
   });
 
+  it("of stored charge ends some time after the diode has recovered, and names both times", () => {
+    const line = { x: [0, 1e-6, 2e-6, 6e-6, 60e-6], y: [80, -5, -5, -0.1, 0] };
+    const { x, curves, guides } = currentOverTime(
+      line,
+      { until: 60e-6, now: 0, duration: 60e-6, storage: 2e-6, recovery: 4e-6 },
+      "de",
+    );
+    expect(x.to).toBeCloseTo(12, 9);
+    expect(curves[0].x).toHaveLength(4);
+    expect(guides.map(({ at, text }) => [text, Math.round(at)])).toEqual([
+      ["t_s", 2],
+      ["t_rr", 4],
+    ]);
+  });
+
   type Given = { t: number[]; j: number[]; until: number; ts: number | null };
   type Expected = { x: number[]; y: number[]; from: number; to: number };
   const { cases } = reference<Given, Expected>("pictures-chart-layout");

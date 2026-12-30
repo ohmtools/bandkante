@@ -23,7 +23,7 @@ import { Tempo, writtenSlow } from "./tempo";
 export function TimeControls() {
   const { clock, tempo } = useApp();
   const place = createBenchStep();
-  const slow = () => writtenSlow(tempo.now().slow);
+  const slow = () => writtenSlow(tempo.slow());
   /** Of the device, while a process runs */
   const time = () =>
     clock.isRunning() ? withUnit(clock.read(), "tau0") : undefined;

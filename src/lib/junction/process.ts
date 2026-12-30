@@ -445,6 +445,23 @@ export function begin(
   let found: { storage: number | undefined } | undefined;
   const storage = () => (found ??= { storage: findStorage() }).storage;
   const duration = () => (storage() ?? 0) + LASTS * tau;
+  const findRecovery = () => {
+    const from = storage();
+    if (from === undefined) return undefined;
+    const beyond = (t: number) => {
+      const { from, to, share } = march.around(t);
+      return Math.abs(mix(from.point.j, to.point.j, share) - steady.point.j);
+    };
+    const left = beyond(from) / 10;
+    const step = tau / 20;
+    let t = from;
+    while (beyond(t + step) > left) {
+      t += step;
+      if (t > duration()) return undefined;
+    }
+    return root((t) => left - beyond(t), t, t + step, 1e-3 * step);
+  };
+  let recovered: { recovery: number | undefined } | undefined;
   // The duration may cost the whole process: not before it counts.
   const fadeOf = (t: number) => fadeAt(t, LASTS * tau) && fadeAt(t, duration());
 
@@ -454,6 +471,9 @@ export function begin(
     },
     get storage() {
       return storage();
+    },
+    get recovery() {
+      return (recovered ??= { recovery: findRecovery() }).recovery;
     },
     at(t) {
       if (t <= 0) return shown;

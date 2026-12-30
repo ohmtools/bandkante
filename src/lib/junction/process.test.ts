@@ -81,6 +81,7 @@ describe("reference values", () => {
         (j, i) => x[i] > expected.ts! && Math.abs(j) < least,
       );
       expectClose(x[k], expected.trr, SEEN.recovery, 0, "trr");
+      expectClose(process.recovery, expected.trr, SEEN.recovery, 0, "recovery");
     }
 
     const moments = times.map((t) => process.at(t * tau));
@@ -360,6 +361,13 @@ describe("switched into reverse", () => {
     expect(UjOf(process.at(ts))).toBeCloseTo(0, 3);
   });
 
+  test("it recovers when a tenth of the current is left that the resistor held (p. 166)", () => {
+    const { recovery } = process;
+    expect(recovery).toBeGreaterThan(ts);
+    const left = jOf(process.at(recovery!)) - jOf(process.at(Infinity));
+    expect(left / jOf(process.at(ts))).toBeCloseTo(0.1, 2);
+  });
+
   test("the zone opens gradually afterwards", () => {
     const w = Array.from(
       { length: 400 },
@@ -427,6 +435,7 @@ describe("switched into reverse", () => {
   ])("charge holds it up or not: %s", (_, before, change, isHeldUp) => {
     const { process } = begun({ before, change });
     expect(process.storage !== undefined).toBe(isHeldUp);
+    expect(process.recovery !== undefined).toBe(isHeldUp);
     expect(process.at(1e-9).isStoring).toBe(isHeldUp);
   });
 

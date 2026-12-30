@@ -41,7 +41,7 @@ export function Tempo() {
   const { tempo } = app;
   const auto = createUniqueId();
   const process = () => lasts(tempo.now(), app.steady().tau);
-  const stepIsReal = () => tempo.now().step / tempo.now().slow;
+  const stepIsReal = () => tempo.now().step / tempo.slow();
   return (
     <>
       <div class="flex h-9 items-center justify-between">
@@ -62,9 +62,9 @@ export function Tempo() {
         <Part
           name={text("slowMotion")}
           scale={SLOW}
-          value={tempo.now().slow}
+          value={tempo.slow()}
           onChange={(slow) => tempo.set(withSlow(tempo.now(), slow))}
-          written={writtenSlow(tempo.now().slow)}
+          written={writtenSlow(tempo.slow())}
           before="1 :"
           write={writtenTempo}
           factor={1}
@@ -72,7 +72,7 @@ export function Tempo() {
           <div class="flex flex-wrap justify-between gap-x-4">
             <p>
               {text("oneSecondHere", {
-                real: aboutTime(1 / tempo.now().slow),
+                real: aboutTime(1 / tempo.slow()),
               })}
             </p>
             <Show when={process() > 0}>
@@ -85,11 +85,9 @@ export function Tempo() {
           scale={STEP}
           value={tempo.now().step}
           onChange={(step) => tempo.set({ ...tempo.now(), step })}
-          write={(step) => writtenTime(step / tempo.now().slow)}
+          write={(step) => writtenTime(step / tempo.slow())}
           unit={inUnit(stepIsReal(), "tau0").unit}
-          factor={
-            factorOf(inUnit(stepIsReal(), "tau0").unit) * tempo.now().slow
-          }
+          factor={factorOf(inUnit(stepIsReal(), "tau0").unit) * tempo.slow()}
         >
           <p class="flex justify-between">
             <span>{text("inRealTime")}</span>
@@ -118,7 +116,14 @@ export function Tempo() {
           <Switch
             id={auto}
             checked={tempo.now().auto}
-            onCheckedChange={(auto) => tempo.set({ ...tempo.now(), auto })}
+            onCheckedChange={(auto) =>
+              tempo.set({
+                ...tempo.now(),
+                // By hand it goes on as it is.
+                ...(!auto && { slow: tempo.slow() }),
+                auto,
+              })
+            }
           />
           <span class="text-sm font-medium">
             {text("autoAdjust")}
