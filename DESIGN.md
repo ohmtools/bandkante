@@ -46,12 +46,15 @@ A pair flashes amber where it is created and violet where it recombines.
 - Many small dots rather than a few large ones: how dense they stand has to tell
   the density. Minorities stand where the profile has them, in a short base on a
   triangle.
-- In the junction carriers move as a crowd where the current takes them. The
+- In every device carriers move as a crowd where the current takes them. The
   thermal motion of each one is less than the radius of its dot: more would hide
-  where the current goes. They are fast only in the depletion zone, and no
-  majority flies through its region. For each one that is lost at the junction
-  the crowd moves up a little, and at the contact the next one comes in, so their
-  density stays. The current is not drawn on top: it is those who cross the zone.
+  where the current goes. They are fast only in a depletion zone, and no majority
+  flies through its region. For each one that is lost at a junction the crowd
+  moves up a little, and at the contact the next one comes in, so their density
+  stays. The current is not drawn on top: it is those who cross the zones, the
+  base and the channel.
+- An equilibrium is no standstill: without a voltage now and then one crosses a
+  junction, as many in one direction as in the other.
 - Two areas of the map that meet always look different, also to those who do not
   tell red from green.
 - A shadow is a thin line in its own colour and dashes and always the steady

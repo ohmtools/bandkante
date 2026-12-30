@@ -8,33 +8,33 @@ import type { MosfetState } from "~/lib/mosfet/state";
 import { placesOf, type Places } from "~/lib/places";
 import type { Region } from "~/lib/profile";
 
+import { ACCUMULATION, CHANNEL, DRAIN, SOURCE, SUBSTRATE } from "./cells";
 import { FINER } from "./finer";
-import { type Field, fieldsOf } from "./minorities";
-import { inRegion, type Kind, onDevice, type Spot } from "./spot";
+import { type Field, fieldsOf, minoritiesFrom } from "./minorities";
+import type { Kind } from "./spot";
 
 /** Left of which share of the region this share of the carriers is */
 export type Spread = (share: number) => number;
 
-/** Carriers of one kind that stand in one region */
+/** Carriers of one kind that stand in one cell */
 export interface Group {
   name: string;
   kind: Kind;
   /** How many, each drawn as `FINER` dots */
   count: number;
-  /** Where they spread: a region, or a part of the whole device */
-  region: number | null;
-  from: number;
-  to: number;
+  cell: number;
   top: number;
   bottom: number;
-  /** Through it they come and go. */
-  door: Spot;
+  /** In its cell, through it they come and go. */
+  contact?: { x: number; v?: number };
   /** Widths per second, to the right */
-  drift: number;
-  /** Beside its partner, the one with the same number in the other group */
-  aside?: number;
+  drift?: number;
   /** Minorities of a neutral region: at every moment as many as there are, and where they are */
   isStored?: boolean;
+  /** The current itself: everybody of it is on the way to the other side. */
+  isPassing?: boolean;
+  /** So many places ahead they aim, or the current would leave them behind where they should be. */
+  ahead?: number;
   /** Without it they stand evenly. */
   spread?: Spread;
   /** Share of those that go which recombine; the others leave through the junction. */
@@ -83,10 +83,6 @@ function recombiningOf(
 }
 
 const UPRIGHT = { top: 0.12, bottom: 0.88 };
-const WHOLE = { from: 0, to: 1, ...UPRIGHT, drift: 0 };
-
-/** Electrons to the right of their holes, holes to the left of their electrons */
-const ASIDE = 0.012;
 
 /** Widths per second at a velocity in cm/s */
 const driftAt = (v: number) =>
@@ -96,34 +92,24 @@ const driftAt = (v: number) =>
 
 function inBar({ values }: CrystalState): Group[] {
   const { n0, p0, vn, vp } = values;
-  // Pairs and impurities bring them; no door is used.
-  const door = onDevice(0, 0.5);
+  const one = { ...UPRIGHT, cell: 0 };
   return [
     {
-      ...WHOLE,
+      ...one,
       name: "electrons",
       kind: "electron",
-      region: 0,
       count: dots(n0, 1),
-      door,
       drift: driftAt(vn),
-      aside: ASIDE,
     },
     {
-      ...WHOLE,
+      ...one,
       name: "holes",
       kind: "hole",
-      region: 0,
       count: dots(p0, 1),
-      door,
       drift: driftAt(vp),
-      aside: -ASIDE,
     },
   ];
 }
-
-const LEFT = onDevice(0, 0.5);
-const RIGHT = onDevice(1, 0.5);
 
 function inJunction(state: JunctionState, { regions }: Places): Group[] {
   const width = (region: number) => regions[region].u1 - regions[region].u0;
@@ -132,53 +118,49 @@ function inJunction(state: JunctionState, { regions }: Places): Group[] {
   const { metal } = state.settings;
   const nRegion: Group[] = [
     {
-      ...WHOLE,
+      ...UPRIGHT,
       name: "n: electrons",
       kind: "electron",
-      region: 2,
+      cell: 2,
       count: inN,
-      door: RIGHT,
+      contact: { x: 1 },
     },
     {
-      ...WHOLE,
+      ...UPRIGHT,
       name: "n: holes",
       kind: "hole",
-      region: 2,
+      cell: 2,
       count: storedAmong(inN, fields[2]),
       spread: fields[2].minorities?.spread,
       isStored: true,
       recombining: recombiningOf(state, fields[2], state.values.jpS),
-      door: metal ? inRegion(1, 0, 0.5) : LEFT,
     },
   ];
   if (metal) return nRegion;
   const inP = dots(meanDensities(state, regions[0]).hole, width(0) + 0.3);
   return [
     {
-      ...WHOLE,
+      ...UPRIGHT,
       name: "p: holes",
       kind: "hole",
-      region: 0,
+      cell: 0,
       count: inP,
-      door: LEFT,
+      contact: { x: 0 },
     },
     {
-      ...WHOLE,
+      ...UPRIGHT,
       name: "p: electrons",
       kind: "electron",
-      region: 0,
+      cell: 0,
       count: storedAmong(inP, fields[0]),
       spread: fields[0].minorities?.spread,
       isStored: true,
       recombining: recombiningOf(state, fields[0], state.jn),
-      door: RIGHT,
     },
     ...nRegion,
   ];
 }
 
-/** The contact of the base, below its middle */
-export const BASE_CONTACT = inRegion(2, 0.5, 1);
 const NARROWEST_BASE = 0.005;
 
 /** Majorities of emitter, collector and channel, and those of base and substrate */
@@ -189,85 +171,115 @@ export const kindsOf = ({
 
 function inBipolar(state: BipolarState, { regions }: Places): Group[] {
   const [major, minor] = kindsOf(state);
-  const { u0, u1 } = regions[2];
-  const outer = (name: string, region: number, door: Spot): Group[] => {
+  const fields = fieldsOf(state);
+  const outer = (name: string, region: number, x: number): Group[] => {
     const density = meanDensities(state, regions[region])[major];
     const count = dots(density, name === "emitter" ? 0.6 : 0.5);
-    const field = fieldsOf(state)[region];
     return [
       {
-        ...WHOLE,
+        ...UPRIGHT,
         name: `${name}: majorities`,
         kind: major,
-        region,
+        cell: region,
         count,
-        door,
+        contact: { x },
       },
       {
-        ...WHOLE,
+        ...UPRIGHT,
         name: `${name}: minorities`,
         kind: minor,
-        region,
-        count: storedAmong(count, field),
-        spread: field.minorities?.spread,
+        cell: region,
+        count: storedAmong(count, fields[region]),
+        spread: fields[region].minorities?.spread,
         isStored: true,
-        door: BASE_CONTACT,
       },
     ];
   };
-  const isBaseSeen = u1 - u0 >= NARROWEST_BASE;
+  const base = { cell: 2, top: 0.12, bottom: 0.8 };
+  const isBaseSeen = regions[2].u1 - regions[2].u0 >= NARROWEST_BASE;
+  const inBase = isBaseSeen
+    ? dots(meanDensities(state, regions[2])[minor], 0.5)
+    : 0;
   return [
-    ...outer("emitter", 0, LEFT),
+    ...outer("emitter", 0, 0),
     {
-      ...WHOLE,
+      ...base,
       name: "base: majorities",
       kind: minor,
-      region: 2,
-      count: isBaseSeen
-        ? dots(meanDensities(state, regions[2])[minor], 0.5)
-        : 0,
-      bottom: 0.8,
-      door: BASE_CONTACT,
+      count: inBase,
+      // Below its middle
+      contact: { x: 0.5, v: 1 },
     },
-    ...outer("collector", 4, RIGHT),
+    {
+      ...base,
+      name: "base: minorities",
+      kind: major,
+      count: isBaseSeen ? storedAmong(inBase, fields[2]) : 0,
+      spread: fields[2].minorities?.spread,
+      isStored: true,
+      isPassing: true,
+    },
+    ...outer("collector", 4, 1),
   ];
 }
 
-/** Contacts of source, drain and substrate */
+const PLACES_ALONG = 32;
+/** cm⁻²: so many below the oxide are drawn as `IN_CHANNEL`, others by the root as with stored minorities. */
+const MANY = 2e13;
+const IN_CHANNEL = 5;
+/** cm⁻²: fewer are no channel. */
+const FEWEST = 1e7;
+
+/** The carriers of the channel: how many, and where */
+function channelOf({ along, constants }: MosfetState) {
+  const { QK } = along(
+    Array.from({ length: PLACES_ALONG }, (_, i) => (i + 0.5) / PLACES_ALONG),
+  );
+  const { amount, spread } = minoritiesFrom(QK, QK, 1 / constants.q);
+  const count = amount > FEWEST ? IN_CHANNEL * Math.sqrt(amount / MANY) : 0;
+  return { count, spread };
+}
+
+/** Heights of the contacts of source and drain, and of the channel */
 const SURFACE = 1 / 3;
-export const SOURCE_PAD = onDevice(0.09, SURFACE);
-export const DRAIN_PAD = onDevice(0.91, SURFACE);
-export const BULK = onDevice(0.5, 1);
+export const CHANNEL_AT = { top: 0.35, bottom: 0.37 };
 
 function inMosfet(state: MosfetState): Group[] {
   const [channel, substrate] = kindsOf(state);
-  const well = { ...WHOLE, kind: channel, count: 7, top: 0.37, bottom: 0.62 };
+  const well = { kind: channel, count: 7, top: 0.37, bottom: 0.62 };
   return [
-    { ...well, name: "source", region: 0, door: SOURCE_PAD },
-    { ...well, name: "drain", region: 2, door: DRAIN_PAD },
+    {
+      ...well,
+      name: "source",
+      cell: SOURCE,
+      contact: { x: 0.45, v: SURFACE },
+    },
+    { ...well, name: "drain", cell: DRAIN, contact: { x: 0.55, v: SURFACE } },
+    {
+      ...CHANNEL_AT,
+      ...channelOf(state),
+      name: "channel",
+      kind: channel,
+      cell: CHANNEL,
+      isStored: true,
+      isPassing: true,
+    },
     {
       name: "substrate",
       kind: substrate,
       count: 9,
-      region: null,
-      from: 0.03,
-      to: 0.97,
+      cell: SUBSTRATE,
       top: 0.72,
       bottom: 0.95,
-      door: BULK,
-      drift: 0,
+      contact: { x: 0.5, v: 1 },
     },
     {
       name: "accumulation layer",
       kind: substrate,
       count: state.surface.state === "accumulation" ? 6 : 0,
-      region: null,
-      from: 0.2,
-      to: 0.8,
+      cell: ACCUMULATION,
       top: 0.37,
       bottom: 0.43,
-      door: BULK,
-      drift: 0,
     },
   ];
 }
@@ -286,15 +298,6 @@ export function groupsOf(state: State, places = placesOf(state)): Group[] {
   }
 }
 
-/** The same groups, but the stored minorities are those of the device as it is shown */
-export function withStored(groups: readonly Group[], shown: State): Group[] {
-  const now = groupsOf(shown);
-  return groups.map((group, i) => (group.isStored ? now[i] : group));
-}
-
-export const groupsBetween = (state: State, shown: State) =>
-  withStored(groupsOf(state), shown);
-
 /** What one dot stands for, cm⁻³: the density in the middle of the region with most dots of its kind */
 export function dotScale(
   state: Exclude<State, MosfetState>,
@@ -309,7 +312,7 @@ export function dotScale(
         null,
       );
     if (!most?.count) return null;
-    const { from, to } = places.regions[most.region!];
+    const { from, to } = places.regions[most.cell];
     const { n, p } = state.profile([(from + to) / 2]);
     return (kind === "electron" ? n : p)[0] / (most.count * FINER);
   };

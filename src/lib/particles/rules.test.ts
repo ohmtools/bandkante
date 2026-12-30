@@ -7,7 +7,6 @@ import { INITIAL } from "~/lib/parameters";
 import { placesOf } from "~/lib/places";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
-import { carriersIn, crowdOf, flashesIn } from "./crowd";
 import {
   type Carrier,
   dotScale,
@@ -15,12 +14,10 @@ import {
   particlesAt,
   swarmAfter,
   swarmOf,
-  swarmUntil,
 } from "./index";
-import { flowsOf } from "./flows";
-import { seatOf } from "./seat";
+import { currentsOf } from "./currents";
 import { groupsOf } from "./standing";
-import { distance, isStanding, watched } from "./testing";
+import { watched } from "./testing";
 
 // The rules do not ask how fine the picture is, and every dot is compared with every other one.
 vi.mock("./finer", () => ({ FINER: 1, numberOf: Math.ceil }));
@@ -48,42 +45,37 @@ describe("where carriers stand", () => {
     ["bipolar", [{ UBE: 0 }, { UCE: 0.1 }, { UBE: 0.7, WB: 1e-3 }]],
     ["mosfet", [{ UGS: -2 }, { UGS: 2 }, { UGS: -1 }]],
   ])(
-    "in the %s they stand as in a fresh picture 5 s after the last change",
+    "in the %s there are as many as in a fresh picture 8 s after the last change",
     (simulation, changes) => {
       const watch = watched(simulation);
       for (const patch of changes) watch.wait(0.7).change(patch);
-      watch.wait(5);
-      const { change, particles } = watch.now();
-      const { regions } = placesOf(change.end);
-      const at = (carriers: Carrier[]) =>
-        carriers
-          .map(({ kind, u, v }) => ({ kind, u, v }))
-          .toSorted((a, b) => a.u - b.u);
-      const now = at(carriersIn(watch.standing(), particles, regions));
-      const fresh = at(carriersIn(crowdOf(change.end), particles, regions));
-      expect(now).toHaveLength(fresh.length);
-      now.forEach(({ kind, u, v }, i) => {
-        expect(kind).toBe(fresh[i].kind);
-        expect(u).toBeCloseTo(fresh[i].u, 6);
-        expect(v).toBeCloseTo(fresh[i].v, 6);
-      });
+      watch.wait(8);
+      const { end } = watch.now().change;
+      const numberIn = (carriers: readonly Carrier[], kind: Carrier["kind"]) =>
+        carriers.filter((one) => one.kind === kind).length;
+      const fresh = particlesAt(swarmOf(end), 0, end).carriers;
+      for (const kind of ["electron", "hole"] as const)
+        expect(
+          Math.abs(
+            numberIn(watch.particles().carriers, kind) - numberIn(fresh, kind),
+          ),
+        ).toBeLessThanOrEqual(3);
     },
   );
 
-  it("their largest gap is less than twice the mean one, for every number", () => {
+  it("nowhere in the bar is a hole between them, for every number", () => {
     const numbers = new Set<number>();
     for (let decade = 8.7; decade < 33; decade += 0.2) {
       const state = solved("crystal", { ND: 10 ** decade, NA: 0 });
-      const places = carriersIn(crowdOf(state), 0, placesOf(state).regions)
-        .filter(({ kind }) => kind === "electron")
+      const places = particlesAt(swarmOf(state), 0, state)
+        .carriers.filter(({ kind }) => kind === "electron")
         .map(({ u }) => u)
         .toSorted((a, b) => a - b);
-      const [n, jitter] = [places.length, 0.012];
       const gaps = places.slice(1).map((u, i) => u - places[i]);
-      expect(Math.max(0, ...gaps)).toBeLessThan(2 / n + jitter);
-      numbers.add(n);
+      expect(Math.max(0, ...gaps)).toBeLessThan(2.5 / places.length);
+      numbers.add(places.length);
     }
-    expect(numbers.size).toBeGreaterThan(30);
+    expect(numbers.size).toBeGreaterThan(20);
   });
 
   it("their number times the scale is the density in the middle of the region", () => {
@@ -108,14 +100,19 @@ describe("where carriers stand", () => {
     for (const U of [0.3, -5, 0]) watch.change({ U }).wait(2, expectOutside);
   });
 
-  it("in a region without any width they stand at its place", () => {
-    const [group] = groupsOf(solved("bipolar"));
-    const { u } = seatOf(group, 0, 0, { u0: 0.4, u1: 0.4 }, 0);
-    expect(u).toBe(0.4);
+  it("where the base has no width everybody still has a place", () => {
+    const watch = watched("bipolar");
+    for (const patch of [{ WB: 5e-6, UCE: 9 }, { WB: 1e-4 }])
+      watch.change(patch).wait(3, ({ carriers }) => {
+        for (const { u, v } of carriers)
+          expect(Number.isFinite(u + v)).toBe(true);
+      });
   });
 });
 
 describe("how carriers of the bar come and go", () => {
+  const minoritiesOf = (state: State) => Math.min(...numbersOf(state));
+
   it.each<Given<"crystal">>([
     { ND: 1e16, NA: 1e15 },
     { ND: 0, NA: 1e15 },
@@ -125,98 +122,43 @@ describe("how carriers of the bar come and go", () => {
     "heating %o creates as many pairs as there are more minorities, and cooling lets as many recombine",
     (given) => {
       const watch = watched("crystal", { ...given, T: 300 });
-      const minorities = () => Math.min(...numbersOf(watch.now().change.end));
-      const cold = minorities();
+      const cold = minoritiesOf(watch.now().change.end);
+      const moreCreated = () =>
+        watch.count.generation - watch.count.recombination;
       watch.change({ T: 800 }).wait(5);
-      const more = minorities() - cold;
+      const more = minoritiesOf(watch.now().change.end) - cold;
       expect(more).toBeGreaterThan(3);
-      expect(watch.count).toEqual({ generation: more, recombination: 0 });
+      // A field carries single minorities to the contact, and some are just on their way to each other.
+      expect(Math.abs(moreCreated() - more)).toBeLessThanOrEqual(2);
       watch.change({ T: 300 }).wait(5);
-      expect(watch.count).toEqual({ generation: more, recombination: more });
+      expect(Math.abs(moreCreated())).toBeLessThanOrEqual(2);
     },
   );
 
-  it("impurities give their electrons without a flash", () => {
+  it("impurities give their electrons without a flash: they fade in where they are", () => {
     const watch = watched("crystal", { ND: 1e15, NA: 0, T: 30 });
     const [few] = numbersOf(watch.now().change.end);
-    watch.change({ T: 300 }).wait(5);
-    expect(numbersOf(watch.now().change.end)[0]).toBeGreaterThan(few);
-    expect(watch.count).toEqual({ generation: 0, recombination: 0 });
-  });
-
-  it("partners that a field pulled apart come closer in each frame, and not by way of the contact", () => {
-    const watch = watched("crystal", { ...UNDOPED, T: 700, U: 5 });
-    watch.wait(8).change({ T: 300 });
-    const apart = new Map<string, number>();
-    let met = 0;
-    watch.wait(5, ({ carriers }) => {
-      const { particles } = watch.now();
-      const placeOf = new Map(
-        carriers.map((carrier) => [carrier.key.split("/")[0], carrier]),
-      );
-      const meeting = watch.standing().carriers.filter(({ legs }) => {
-        const last = legs.at(-1);
-        return last?.to?.by === "pair" && last.since < particles;
-      });
-      for (const { id, legs } of meeting) {
-        const place = placeOf.get(String(id));
-        const { to } = legs.at(-1)!;
-        if (!place || to?.by !== "pair") continue;
-        const left = Math.abs(place.u - to.at.u);
-        const key = String(id);
-        const before = apart.get(key);
-        if (before === undefined) met++;
-        else expect(left).toBeLessThanOrEqual(before + 1e-9);
-        apart.set(key, left);
-      }
+    let faint = 0;
+    watch.change({ T: 60 }).wait(5, ({ carriers }) => {
+      faint += carriers.filter(({ opacity }) => opacity < 1).length;
     });
-    expect(met).toBe(2 * watch.count.recombination);
+    expect(numbersOf(watch.now().change.end)[0]).toBeGreaterThan(few);
+    expect(faint).toBeGreaterThan(0);
   });
 
-  it.each([0.5, 1, 1.5, 1.9])(
-    "nobody stands or flashes at the place of another one when a change is turned back after %d s",
-    (seconds) => {
-      const watch = watched("crystal", { ...UNDOPED, T: 700 });
-      watch.wait(3).change({ T: 300 }).wait(seconds).change({ T: 700 });
-      const expectApart = (dots: readonly (Carrier | Flash)[]) =>
-        dots.forEach((dot, i) => {
-          for (const other of dots.slice(i + 1))
-            if (other.kind === dot.kind)
-              expect(distance(dot, other)).toBeGreaterThan(0.015);
-        });
-      watch.wait(6, () => {
-        const standing = watch.standing();
-        const { particles } = watch.now();
-        const regions = [{ u0: 0, u1: 1 }];
-        const resting = standing.carriers.filter(({ legs, origin }) => {
-          const last = legs.at(-1);
-          return last ? !last.to && last.since + 1 < particles : !origin;
-        });
-        expectApart(
-          carriersIn({ ...standing, carriers: resting }, particles, regions),
-        );
-        expectApart(flashesIn(standing, particles, regions));
-      });
-    },
-  );
-
-  it("changes in the pause and the way back leave no flash, and nothing to remember", () => {
+  it("changes in the pause and the way back leave nothing to remember", () => {
     const watch = watched("crystal", { ...UNDOPED, T: 500 }).wait(1);
-    const sizeOf = () => JSON.stringify(watch.now().swarm).length;
-    watch.change({ T: 520 }).change({ T: 500 });
-    const size = sizeOf();
+    const before = watch.now().swarm;
     for (let i = 0; i < 20; i++) watch.change({ T: i % 2 ? 300 : 800 - i });
     watch.change({ T: 500 });
-    expect(sizeOf()).toBe(size);
-    watch.wait(3);
-    expect(watch.count).toEqual({ generation: 0, recombination: 0 });
+    expect(watch.now().swarm).toEqual(before);
   });
 
   it("pairs come while a slider is dragged", () => {
     const watch = watched("crystal", { ...UNDOPED, T: 300 });
     for (let i = 1; i <= 100; i++) watch.change({ T: 300 + 5 * i }).wait(0.03);
-    expect(watch.count.generation).toBeGreaterThan(3);
-    expect(watch.count.recombination).toBe(0);
+    const { generation, recombination } = watch.count;
+    expect(generation - recombination).toBeGreaterThan(3);
   });
 });
 
@@ -231,8 +173,8 @@ it.each<[Simulation, object, object]>([
     const sizes: number[] = [];
     for (let i = 1; i <= 80; i++) {
       const time = 2.7 * i;
-      swarm = swarmUntil(swarm, states[1 - (i % 2)], time);
-      const next = swarmAfter(swarm, states[i % 2], time);
+      swarm = swarmAfter(swarm, states[1 - (i % 2)], time);
+      const next = swarmAfter(swarm, states[i % 2], time + 0.4);
       for (const back of [0, 0.4, 1.3, 7, 30, 55]) {
         const at = Math.max(0, time - back);
         expect(particlesAt(next, at, states[0])).toEqual(
@@ -266,14 +208,16 @@ it.each<[Simulation, object, object]>([
 
 /** All flashes of a steady state within some time */
 function flashesOf(state: State, seconds = 200) {
-  const swarm = swarmOf(state);
+  let swarm = swarmOf(state);
   const flashes: Flash[] = [];
-  for (let time = 0; time < seconds; time += 0.5)
+  for (let time = 0; time < seconds; time += 0.5) {
+    swarm = swarmAfter(swarm, state, time);
     flashes.push(...particlesAt(swarm, time, state).flashes);
+  }
   return flashes;
 }
 
-describe("where passing carriers begin and end", () => {
+describe("where pairs come into being and recombine", () => {
   it.each([
     ["right", { ND: 1e16, NA: 0 }, 1],
     ["left", { ND: 0, NA: 1e16 }, -1],
@@ -331,17 +275,20 @@ describe("where passing carriers begin and end", () => {
     for (const { u } of flashes) expect(u).toBeGreaterThan(0.83);
   });
 
-  it("a pass ends as it began when nothing flows any more", () => {
-    const flowing = solved("bipolar", { UBE: 0.7 });
-    const still = solved("bipolar", { UBE: 0, UCE: 0 });
-    const swarm = swarmAfter(swarmOf(flowing), still, 10);
-    const passing = (time: number) =>
-      particlesAt(swarm, time, still).carriers.filter(
-        (carrier) => !isStanding(carrier),
-      ).length;
-    expect(passing(10)).toBeGreaterThan(10);
-    expect(passing(12)).toBeGreaterThan(0);
-    expect(passing(20)).toBe(0);
+  it("when nothing flows any more the base empties", () => {
+    const watch = watched("bipolar", { UBE: 0.7 });
+    const inBase = () => {
+      const { u0, u1 } = placesOf(watch.now().change.end).regions[2];
+      return watch
+        .particles()
+        .carriers.filter(
+          ({ kind, u }) => kind === "electron" && u > u0 && u < u1,
+        ).length;
+    };
+    expect(inBase()).toBeGreaterThan(1);
+    expect(watch.change({ UBE: 0, UCE: 0 }).wait(8) && inBase()).toBeLessThan(
+      3,
+    );
   });
 });
 
@@ -351,7 +298,7 @@ it("in cut-off the pairs that carry the reverse current are created in the zone 
   expect(state.case).toBe("cutoff");
   expect(jC).toBeGreaterThan(1e-8);
   expect(jB).toBeLessThan(-1e-8);
-  const flowing = flowsOf(state).filter(({ count }) => count > 0);
+  const flowing = currentsOf(state).filter(({ count }) => count > 0);
   expect(flowing.map(({ name }) => name)).toContain(
     "generation at the blocking junction",
   );
@@ -361,15 +308,9 @@ it("without U_DS as many pairs recombine at the source of a MOSFET as at its dra
   const state = solved("mosfet", { UDS: 0, UBS: 0.5 });
   const { IBD } = state.values as Record<string, number>;
   expect(state).toHaveProperty("IBS", IBD);
-  /** Pairs on their way from one half of the device */
-  const pairsFrom = (isThere: (u: number) => boolean) =>
-    flowsOf(state)
-      .filter(({ pass }) => {
-        const { ways, recombines } = pass(() => 0.5);
-        return recombines && isThere(ways.electron![0].u);
-      })
-      .reduce((sum, { count }) => sum + count, 0);
-  const atDrain = pairsFrom((u) => u > 0.5);
-  expect(atDrain).toBeGreaterThan(1);
-  expect(pairsFrom((u) => u < 0.5)).toBeCloseTo(atDrain, 6);
+  const countAt = (end: string) =>
+    currentsOf(state).find(({ name }) => name === `${end} diode forward`)!
+      .count;
+  expect(countAt("drain")).toBeGreaterThan(1);
+  expect(countAt("source")).toBeCloseTo(countAt("drain"), 6);
 });

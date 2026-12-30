@@ -7,8 +7,7 @@ import { INITIAL } from "~/lib/parameters";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import { expectClose, reference } from "../../../test/reference";
-import { currentsOf } from "./currents";
-import { flowsOf, noteOf, shiftOf } from "./flows";
+import { currentsOf, noteOf, shiftOf } from "./currents";
 import { dots, type Group, groupsOf } from "./standing";
 
 const solved = <S extends Simulation>(
@@ -36,7 +35,10 @@ describe("how many carriers stand and pass", () => {
       ...(metal && { metal: true }),
     }) as State;
 
-    const groups = groupsOf(state).filter(({ count }) => count > 0);
+    // The reference counts those of the base and the channel with the currents.
+    const groups = groupsOf(state).filter(
+      ({ count, isPassing }) => count > 0 && !isPassing,
+    );
     expect(groups.map(({ name }) => name).toSorted()).toEqual(
       Object.keys(expected.standing).toSorted(),
     );
@@ -50,9 +52,7 @@ describe("how many carriers stand and pass", () => {
       tolerance!,
     );
 
-    const all =
-      state.simulation === "junction" ? currentsOf(state) : flowsOf(state);
-    const flows = all.filter(({ count }) => count >= 0.01);
+    const flows = currentsOf(state).filter(({ count }) => count >= 0.01);
     const passing = Object.fromEntries(
       flows.map(({ name, count, rate }): [string, object] => [
         name,

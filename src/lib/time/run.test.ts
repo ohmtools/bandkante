@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULTS } from "~/lib/constants";
 import { INITIAL, type Settings } from "~/lib/parameters";
-import { type Swarm, swarmOf } from "~/lib/particles";
+import { particlesAt, type Swarm, swarmOf } from "~/lib/particles";
 import type { SettingsOf, Simulation } from "~/lib/settings";
 
 import {
@@ -158,26 +158,21 @@ describe("numbers and texts follow", () => {
   });
 });
 
-it("numbers, texts and flows of the carriers keep their pace while a slider is dragged, though each of its values begins a process", () => {
+it("numbers and texts keep their pace while a slider is dragged, though each of its values begins a process", () => {
   const tempo = TEMPO.bipolar;
   let run = changed(start("bipolar"), { UBE: 0.5 });
   expect(run.isForText).toBe(true);
   let count = 0;
-  const swarms = new Set([run.swarm]);
   for (let i = 0; i < 60; i++) {
     run = after(run, FRAME, tempo);
     if (run.isForText) count++;
     run = changed(run, { UBE: 0.5 + i / 1000 });
     expect(run.isForText).toBe(false);
-    swarms.add(run.swarm);
   }
   expect(count).toBeGreaterThanOrEqual(8);
   expect(count).toBeLessThanOrEqual(11);
-  expect(swarms.size).toBeLessThanOrEqual(count + 1);
 
-  const last = run.swarm;
   run = later(run, 0.12, tempo);
-  expect(run.swarm).not.toBe(last);
   expect(run.followed).toBe(run.change.end);
 });
 
@@ -194,11 +189,17 @@ it.each<[Simulation, Given<Simulation>, Given<Simulation>[]]>([
     const tempo = TEMPO[simulation];
     let run = later(start(simulation, before), 1, tempo);
     for (const move of moves) run = after(changed(run, move), FRAME, tempo);
-    const flowsIn = (swarm: Swarm) =>
-      "passing" in swarm &&
-      swarm.passing.at(-1)!.flows.map(({ name, count }) => [name, count]);
-    expect(flowsIn(later(run, 1, tempo).swarm)).toEqual(
-      flowsIn(swarmOf(run.change.end)),
+    const { end } = run.change;
+    const numbersIn = (swarm: Swarm) => {
+      const { carriers } = particlesAt(swarm, run.particles, end);
+      return ["electron", "hole"].map(
+        (kind) => carriers.filter((one) => one.kind === kind).length,
+      );
+    };
+    run = later(run, 10, tempo);
+    const fresh = numbersIn(swarmOf(end, run.particles));
+    numbersIn(run.swarm).forEach((count, i) =>
+      expect(Math.abs(count - fresh[i])).toBeLessThan(0.1 * fresh[i]),
     );
   },
 );

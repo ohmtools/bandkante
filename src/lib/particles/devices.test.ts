@@ -1,0 +1,147 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULTS } from "~/lib/constants";
+import { solved } from "~/lib/devices";
+import { type Patch, settingsWith } from "~/lib/parameters";
+import type { Simulation } from "~/lib/settings";
+
+import { CHANNEL, DRAIN, SOURCE } from "./cells";
+import { numberOf } from "./finer";
+import { gasAfter, gasOf } from "./gas";
+import type { Mote } from "./motes";
+import type { Kind } from "./spot";
+import { groupsOf } from "./standing";
+
+const mean = (values: readonly number[]) =>
+  values.reduce((sum, value) => sum + value, 0) / values.length;
+
+/** A minute of a steady state, step by step */
+function minuteOf(simulation: Simulation, given: Patch) {
+  const state = solved(simulation, settingsWith(simulation, given), DEFAULTS);
+  return { state, steps: gasAfter(gasOf(state), state, 60) };
+}
+
+/** So many of a kind come out of a cell into another one. */
+function comingOf(
+  steps: readonly { motes: readonly Mote[] }[],
+  kind: Kind,
+  into: number,
+) {
+  let count = 0;
+  steps.slice(1).forEach(({ motes }, i) => {
+    const before = new Map(steps[i].motes.map((one) => [one.id, one]));
+    for (const { id, kind: its, cell } of motes) {
+      const was = before.get(id);
+      if (its === kind && cell === into && was && was.cell !== into) count++;
+    }
+  });
+  return count;
+}
+
+describe("with a current the majorities stay as many as without, everywhere", () => {
+  it.each<[Simulation, Patch]>([
+    ["crystal", { U: 5 }],
+    ["bipolar", {}],
+    ["bipolar", { type: "pnp" }],
+    ["bipolar", { UBE: -1, UCE: -1.65 }],
+    ["mosfet", { UGS: 1.5 }],
+    ["mosfet", { type: "pfet", UGS: 1.5 }],
+    ["mosfet", { UGS: 0, UDS: -0.7 }],
+  ])("%s %o", (simulation, given) => {
+    const { state, steps } = minuteOf(simulation, given);
+    for (const { cell, kind, count, isStored } of groupsOf(state)) {
+      if (isStored) continue;
+      const numbers = steps.map(
+        ({ motes }) =>
+          motes.filter((one) => one.cell === cell && one.kind === kind).length,
+      );
+      expect(Math.abs(mean(numbers) - numberOf(count))).toBeLessThanOrEqual(
+        0.2 * numberOf(count),
+      );
+    }
+  });
+});
+
+describe("the transistor", () => {
+  it("nearly all that come into the base go on to the collector", () => {
+    const { steps } = minuteOf("bipolar", {});
+    const injected = comingOf(steps, "electron", 2);
+    expect(injected).toBeGreaterThan(300);
+    expect(comingOf(steps, "electron", 4) / injected).toBeGreaterThan(0.9);
+  });
+
+  it("without voltages now and then one crosses each junction, as many in both directions", () => {
+    const { steps } = minuteOf("bipolar", { UBE: 0, UCE: 0 });
+    const ways = [0, 4].map((cell) => comingOf(steps, "electron", cell));
+    const back = comingOf(steps, "electron", 2);
+    for (const way of ways) expect(way).toBeGreaterThan(5);
+    expect(Math.abs(ways[0] + ways[1] - back)).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("the MOSFET", () => {
+  /** Where the electrons of the channel are, on average: 0 at the source */
+  const middleOf = (given: Patch) =>
+    mean(
+      minuteOf("mosfet", given).steps.flatMap(({ motes }) =>
+        motes
+          .filter(({ cell, kind }) => cell === CHANNEL && kind === "electron")
+          .map(({ x0 }) => x0),
+      ),
+    );
+
+  it("there is a channel also without a current, evenly from source to drain; with one it thins out", () => {
+    expect(middleOf({ UGS: 1.5, UDS: 0 })).toBeCloseTo(0.5, 1);
+    expect(middleOf({ UGS: 1.5, UDS: 5 })).toBeLessThan(0.45);
+  });
+
+  it("more gate voltage brings more electrons, and below the threshold hardly one is there", () => {
+    const [off, on, more] = [-1, 0.5, 3].map(
+      (UGS) =>
+        groupsOf(minuteOf("mosfet", { UGS, UDS: 0 }).state).find(
+          ({ cell }) => cell === CHANNEL,
+        )!.count,
+    );
+    expect(off).toBe(0);
+    expect(on).toBeGreaterThan(0);
+    expect(more).toBeGreaterThan(2 * on);
+  });
+
+  it.each([
+    ["the drain", { UGS: 1.5, UDS: 1 }, DRAIN, SOURCE],
+    ["the source with a negative U_DS", { UGS: 1.5, UDS: -0.3 }, SOURCE, DRAIN],
+  ])("the electrons of the channel come out at %s", (_, given, to, from) => {
+    const { steps } = minuteOf("mosfet", given);
+    expect(comingOf(steps, "electron", to)).toBeGreaterThan(50);
+    expect(comingOf(steps, "electron", from)).toBeLessThanOrEqual(2);
+  });
+});
+
+it("the light adds pairs, and drives nobody else away from them", () => {
+  const { state, steps } = minuteOf("crystal", { light: 1 });
+  const electrons = steps.flatMap(({ motes }) =>
+    motes.filter(({ kind }) => kind === "electron"),
+  );
+  const others = electrons.filter(({ task }) => !task);
+  expect(electrons.length).toBeGreaterThan(1.3 * others.length);
+  const inTheMiddle = others.filter(({ x0 }) => Math.abs(x0 - 0.5) < 0.1);
+  expect(inTheMiddle.length / others.length).toBeCloseTo(0.2, 1);
+  expect(others.length / steps.length).toBeCloseTo(
+    numberOf(groupsOf(state)[0].count),
+    0,
+  );
+});
+
+it("in the bar a field moves electrons and holes against each other", () => {
+  const { steps } = minuteOf("crystal", { ND: 0, NA: 0, T: 500, U: 5 });
+  const speedOf = (kind: Kind) =>
+    mean(
+      steps.flatMap(({ motes }) =>
+        motes
+          .filter((one) => !one.task && one.kind === kind)
+          .map(({ x0, x1 }) => x1 - x0),
+      ),
+    );
+  expect(speedOf("electron")).toBeLessThan(0);
+  expect(speedOf("hole")).toBeGreaterThan(0);
+});

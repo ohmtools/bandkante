@@ -1,9 +1,9 @@
 import { clamp } from "~/lib/clamp";
 import type { JunctionState } from "~/lib/junction/state";
+import { mix } from "~/lib/mix";
 import { JUNCTION, placesOf, type Span } from "~/lib/places";
 
-import { carriersIn, crowdFrom } from "./crowd";
-import { mix } from "~/lib/mix";
+import { standingOf } from "./gas";
 import { type Carrier, FLASH, type Flash, type Kind } from "./spot";
 import { type Group, groupsOf } from "./standing";
 
@@ -63,7 +63,7 @@ export function thoughtAt(
   const inP = (u: number) => (u * (JUNCTION - gap / 2)) / JUNCTION;
   const inN = (u: number) =>
     1 - ((1 - u) * (1 - JUNCTION - gap / 2)) / (1 - JUNCTION);
-  const regions: Span[] = [
+  const cells: Span[] = [
     { u0: 0, u1: inP(u0) },
     { u0: JUNCTION, u1: JUNCTION },
     { u0: inN(u1), u1: 1 },
@@ -71,17 +71,16 @@ export function thoughtAt(
     { u0: inN(JUNCTION), u1: inN(mix(JUNCTION, 1, strip)) },
   ];
   const groups = groupsOf(state, places).map((group): Group => {
-    const isMajority = (group.kind === "hole") === (group.region === 0);
+    const isMajority = (group.kind === "hole") === (group.cell === 0);
     return { ...group, count: isMajority ? IN_EACH - pairs : 0 };
   });
-  const [holes, electrons] = [3, 4].map((region) => ({
+  const [holes, electrons] = [3, 4].map((cell) => ({
     ...groups[0],
-    kind: (region === 3 ? "hole" : "electron") as Kind,
-    region,
+    kind: (cell === 3 ? "hole" : "electron") as Kind,
+    cell,
     count: pairs,
   }));
-  const at = (groups: readonly Group[]) =>
-    carriersIn(crowdFrom(groups), time, regions);
+  const at = (groups: readonly Group[]) => standingOf(groups, time, cells);
 
   const run = growth * HASTE;
   const downwards = (group: Group) => at([group]).toSorted((a, b) => a.v - b.v);

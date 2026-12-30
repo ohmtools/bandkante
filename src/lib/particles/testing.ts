@@ -43,12 +43,9 @@ const OLDER = FRAME / FLASH;
 const say = ({ key, kind, u, v }: Carrier) =>
   `${kind} ${key} at ${u.toFixed(4)}, ${v.toFixed(4)}`;
 
-/** Who stands has a number as its key, who passes the name of its flow. */
-export const isStanding = ({ key }: Carrier) => /^\d/.test(key);
-
 /**
  * New flashes and the pairs that belong to them: exactly one electron and one hole each, and nobody else.
- * Returns how many belong to carriers that stand.
+ * Returns how many.
  */
 function expectPairs(
   flashes: readonly Flash[],
@@ -57,7 +54,7 @@ function expectPairs(
   near = NEAR,
 ) {
   const left = new Set(carriers);
-  let standing = 0;
+  let count = 0;
   for (const flash of flashes)
     for (const kind of ["electron", "hole"]) {
       const [partner] = [...left]
@@ -68,15 +65,15 @@ function expectPairs(
           `${what}: a ${flash.kind} at ${flash.u}, ${flash.v} has no ${kind}, only ${carriers.map(say).join("; ")}`,
         );
       left.delete(partner);
-      if (kind === "hole" && isStanding(partner)) standing++;
+      if (kind === "hole") count++;
     }
   for (const carrier of left)
     if (!isAtContact(carrier) && carrier.opacity > 0.02)
       expect.fail(`${what} out of nowhere: ${say(carrier)}`);
-  return standing;
+  return count;
 }
 
-/** All rules that hold from one frame to the next, and how many of the standing flash newly; the edges of the regions, `moved` so far, take their carriers along. */
+/** All rules that hold from one frame to the next, and how many flash newly; the edges of the regions, `moved` so far, take their carriers along. */
 function expectSmooth(before: Particles, now: Particles, moved: number) {
   const [last, next] = [before, now].map(
     ({ carriers }) => new Map(carriers.map((one) => [one.key, one])),
@@ -102,7 +99,7 @@ function expectSmooth(before: Particles, now: Particles, moved: number) {
   const vanishing = before.carriers.filter(({ key }) => !next.has(key));
   const of = (kind: Flash["kind"]) =>
     fresh.filter((flash) => flash.kind === kind);
-  const standing = {
+  const count = {
     generation: expectPairs(of("generation"), appearing, "appears"),
     recombination: expectPairs(
       of("recombination"),
@@ -117,7 +114,7 @@ function expectSmooth(before: Particles, now: Particles, moved: number) {
   for (const flash of lasting)
     if (!isOneOf(now.flashes, flash, OLDER)) expect.fail("a flash is cut off");
   for (const { age } of fresh) expect(age).toBeLessThan(OLDER + 1e-6);
-  return standing;
+  return count;
 }
 
 const edgesOf = (run: Run) =>
@@ -137,16 +134,11 @@ export function watched<S extends Simulation>(
   let tempo: Tempo = TEMPO[simulation];
   let shown = particlesOf(run);
   let edges = edgesOf(run);
-  /** Pairs of standing carriers that flashed while it was watched */
+  /** Pairs that flashed while it was watched */
   const count = { generation: 0, recombination: 0 };
 
   const self = {
     now: () => run,
-    /** What stands, in a device where the current passes between them */
-    standing() {
-      if ("gas" in run.swarm) throw new Error("In a junction nobody stands.");
-      return run.swarm.standing;
-    },
     particles: () => shown,
     count,
     change(patch: Partial<SettingsOf[S]>) {

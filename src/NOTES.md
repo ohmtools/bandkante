@@ -19,7 +19,7 @@ whether something runs. Map, limits, shadows and charts use the same functions.
 | How far a control goes                      | `lib/limits.ts`                                              |
 | The steady state of some settings           | `solve` in `lib/{crystal,junction,bipolar,mosfet}/`          |
 | What a change begins, and each moment of it | `lib/time/`; stored charge follows `lib/diffusion.ts`        |
-| Where the carriers are, from the time alone | `lib/particles/`                                             |
+| Where the carriers are, step by step        | `lib/particles/`                                             |
 | Which effect this is, and where it is named | `cases`, `effects`, `hints` of a simulation, `lib/effect.ts` |
 | A value with its formula and the numbers    | `lib/formulas.ts`                                            |
 | Centimetres to places in the picture        | `lib/places.ts`, the only file that knows both               |

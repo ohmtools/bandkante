@@ -8,7 +8,6 @@ import {
   particlesAt,
   type Swarm,
   swarmAfter,
-  swarmFollowing,
   swarmOf,
   swarmUntil,
 } from "~/lib/particles";
@@ -25,7 +24,7 @@ export interface Run {
   /** Particle time, s */
   particles: number;
   swarm: Swarm;
-  /** The steady state that numbers and flows of the carriers belong to: they follow with the texts. */
+  /** The steady state that numbers and texts belong to: they follow with the texts. */
   followed: State;
   /** On the screen since another device came, s */
   shownFor: number;
@@ -113,13 +112,15 @@ export function withTexts(run: Run): Run {
   const { end } = change;
   const shown = momentOf(run);
   const now = () =>
-    followed === end
-      ? swarmFollowing(swarm, shown, particles)
-      : swarmAfter(swarm, end, particles, shown);
+    swarmAfter(
+      followed === end ? swarm : swarmUntil(swarm, particles),
+      shown,
+      particles,
+    );
   return {
     ...run,
     // With less motion the time of the particles stands still.
-    swarm: lessMotion ? swarmOf(end, particles, shown) : now(),
+    swarm: lessMotion ? swarmOf(shown, particles) : now(),
     followed: end,
     isForText: true,
     textAge: 0,
@@ -145,7 +146,7 @@ export function after(run: Run, seconds: number, tempo: Tempo): Run {
     ...run,
     t: next,
     particles,
-    swarm: swarmUntil(run.swarm, change.at(next), particles),
+    swarm: swarmAfter(run.swarm, change.at(next), particles),
     shownFor: run.shownFor + seconds,
     isForText: false,
     textAge,

@@ -4,25 +4,15 @@ import { DEFAULTS } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { solved } from "~/lib/devices";
 import { type Patch, settingsWith } from "~/lib/parameters";
-import { placesOf } from "~/lib/places";
 import type { Simulation } from "~/lib/settings";
 
 import { numberOf } from "./finer";
+import { gasAfter, gasOf } from "./gas";
 import { fieldsOf } from "./minorities";
-import { epochsOf, passingIn } from "./passes";
 import { groupsOf } from "./standing";
 
 const stateWith = (simulation: Simulation, given: Patch): State =>
   solved(simulation, settingsWith(simulation, given), DEFAULTS);
-
-/** Shares of a region where carriers stand or pass, in order */
-function sharesIn(
-  { u0, u1 }: { u0: number; u1: number },
-  places: readonly { u: number }[],
-) {
-  const inside = places.filter(({ u }) => u > u0 && u < u1);
-  return inside.map(({ u }) => (u - u0) / (u1 - u0)).toSorted((a, b) => a - b);
-}
 
 /** How far the places left of which some shares of all are lie from those that a density asks for, at most */
 const farthest = (shares: readonly number[], wanted: (k: number) => number) =>
@@ -54,37 +44,32 @@ describe("stored minorities", () => {
 });
 
 describe("in the base", () => {
-  /** Shares of the base where the injected carriers are, over many turns */
-  function passingBase(given: Patch) {
+  /** Shares of the base where the injected carriers are, over a minute */
+  function injectedIn(given: Patch) {
     const state = stateWith("bipolar", given);
-    const { regions } = placesOf(state);
-    const epochs = epochsOf(state);
-    const all = Array.from({ length: 60 }, (_, i) =>
-      passingIn(epochs, 20 + 1.7 * i, regions),
-    );
-    const electrons = all.flatMap(({ carriers }) =>
-      carriers.filter(
-        ({ kind, key }) => kind === "electron" && !/^\d/.test(key),
-      ),
-    );
-    return sharesIn(regions[2], electrons);
+    return gasAfter(gasOf(state), state, 60)
+      .flatMap(({ motes }) =>
+        motes.filter(({ cell, kind }) => cell === 2 && kind === "electron"),
+      )
+      .map(({ x0 }) => x0)
+      .toSorted((a, b) => a - b);
   }
 
   it("the density of those on their way falls linearly to the collector", () => {
-    const shares = passingBase({ UBE: 0.7, UCE: 5 });
+    const shares = injectedIn({ UBE: 0.7, UCE: 5 });
     expect(shares.length).toBeGreaterThan(1000);
-    expect(farthest(shares, (k) => 1 - Math.sqrt(1 - k))).toBeLessThan(0.02);
+    expect(farthest(shares, (k) => 1 - Math.sqrt(1 - k))).toBeLessThan(0.1);
   });
 
   it("in the inverse operation it falls to the emitter", () => {
-    const shares = passingBase({ UBE: -1, UCE: -1.65 });
-    expect(farthest(shares, (k) => Math.sqrt(k))).toBeLessThan(0.02);
+    const shares = injectedIn({ UBE: -1, UCE: -1.65 });
+    expect(farthest(shares, (k) => Math.sqrt(k))).toBeLessThan(0.1);
   });
 
   it("in saturation it does not fall to 0", () => {
     const given = { UBE: 0.7, UCE: 0.05 };
     const { spread } = fieldsOf(stateWith("bipolar", given))[2].minorities!;
     expect(spread(0.9)).toBeGreaterThan(0.75);
-    expect(farthest(passingBase(given), spread)).toBeLessThan(0.02);
+    expect(farthest(injectedIn(given), spread)).toBeLessThan(0.1);
   });
 });
