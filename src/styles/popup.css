@@ -215,14 +215,4 @@
   [data-popup][data-still]::backdrop {
     transition: none;
   }
-
-  /* On paper the page is alone: as narrow as that is, a column beside it turns into a sheet or a page over it. */
-  @media print {
-    [data-popup],
-    [data-cover]:not([data-cover="column"]),
-    [data-surface]:has(+ [data-cover]),
-    .group\/toaster {
-      display: none !important;
-    }
-  }
 }

@@ -1,5 +1,5 @@
 // ohmtools/design: solid/src/components/ohmtools/shell-context.ts (copied by `ohmtools-design add`, do not edit)
-import { type Accessor, createContext, createMemo, createRoot } from "solid-js";
+import { type Accessor, createContext, createMemo } from "solid-js";
 import { type Covering, inPlaceOfSheet, topmost } from "~/lib/ohmtools/covers";
 import { createGathered } from "~/lib/ohmtools/gathered";
 // With the shell, so that its listeners come before the app's.
@@ -29,13 +29,6 @@ export type Shell = {
 };
 
 export const ShellContext = createContext<Shell>();
-
-const [editors, addEditor] = createRoot(() => createGathered<true>());
-/** Is an editor open as a drawer or a sheet? It lies in the shell, and its modal dialog makes the rest `inert`. */
-export const hasEditor = () => editors().length > 0;
-/** For `PageEditor`, which also stands without a shell */
-export const createEditor = (isOpen: Accessor<boolean>) =>
-  addEditor(() => isOpen() || undefined);
 
 type Covers = { now: readonly Covering[]; inPlace: Covering | undefined };
 

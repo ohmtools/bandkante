@@ -1,4 +1,4 @@
-import { expect, frames, test, WITHOUT_MOTION } from "./app";
+import { expect, test, WITHOUT_MOTION } from "./app";
 import {
   entriesOf,
   expectLanguage,
@@ -9,7 +9,6 @@ import {
   shadowList,
   store,
 } from "./app-parts";
-import { boxOf } from "./bench";
 import { outsideOfLandmarks } from "./look-checks";
 import { PHONES } from "./look-views";
 

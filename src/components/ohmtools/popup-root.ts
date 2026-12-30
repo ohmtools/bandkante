@@ -15,7 +15,7 @@ import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
-import { coverRest } from "./popup-drawer";
+import "./popup-drawer";
 import { type FirstFocus, firstFocus, keepFocusInSight } from "./popup-focus";
 
 export type PopupOptions = {
@@ -86,10 +86,6 @@ export function createPopup(options: PopupOptions) {
     return now && { order: now.order, place: options.place, isPage: isPage() };
   });
   const under = createUnder(shown);
-  const isOnTop = () => {
-    const own = shown();
-    return !!own && popups().every(({ order }) => order <= own.order);
-  };
 
   /** What the app does as it closes may take the popup away, too. */
   let isGone = false;
@@ -154,11 +150,6 @@ export function createPopup(options: PopupOptions) {
     narrow,
     anchor: options.anchor,
   });
-  if (options.place === "anchored")
-    coverRest(
-      () => surface,
-      () => narrow() && isOnTop(),
-    );
 
   return {
     opening,

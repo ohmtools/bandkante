@@ -22,7 +22,7 @@ import {
 import { createLevel } from "~/lib/ohmtools/level";
 import type { Opening } from "~/lib/ohmtools/opening";
 import { cn } from "~/lib/utils";
-import { hasEditor, ShellContext } from "./shell-context";
+import { ShellContext } from "./shell-context";
 
 export type CoverProps = {
   /** From `createOpening`: shown as long as there is one, and while it moves out */
@@ -248,7 +248,7 @@ function Region(
       <Show when={props.as === "sheet" || props.as === "dialog"}>
         <div
           data-surface=""
-          inert={(covered() && !hasEditor()) || !props.opening}
+          inert={covered() || !props.opening}
           data-closing={closing()}
           data-still={still()}
           class={cn(
@@ -269,7 +269,7 @@ function Region(
         }
         aria-label={props.title}
         tabindex={-1}
-        inert={(covered() && !hasEditor()) || !props.opening}
+        inert={covered() || !props.opening}
         data-closing={closing()}
         data-still={still()}
         class={cn(

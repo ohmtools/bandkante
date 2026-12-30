@@ -13,12 +13,12 @@ import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { followFocus } from "~/lib/ohmtools/last-used";
-import { late, lost } from "~/lib/ohmtools/late";
+import { late } from "~/lib/ohmtools/late";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
-import { createCovers, ShellContext, hasEditor } from "./shell-context";
+import { createCovers, ShellContext } from "./shell-context";
 
 const parts = late(() => import("./app-shell-parts"));
 
@@ -90,14 +90,13 @@ export function AppShell(props: {
           ref={setRoot}
           class={[
             "relative isolate grid h-dvh overflow-clip pt-(--safe-top) text-sm [--safe-top:env(safe-area-inset-top,0px)] [grid-template:'brand_actions'_auto_'content_content'_minmax(0,1fr)_'views_views'_auto_/_minmax(0,1fr)_minmax(0,max-content)]",
-            // On paper always two: its width is not known before.
             oneRow()
-              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_minmax(0,max-content)] compact:print:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_max-content]"
+              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_minmax(0,max-content)_minmax(0,1fr)_minmax(0,max-content)]"
               : "compact:[grid-template:'brand_actions'_auto_'views_views'_auto_'content_content'_minmax(0,1fr)_/_minmax(0,1fr)_minmax(0,max-content)]",
             "supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:[--safe-top:calc(env(safe-area-inset-top,0px)+2px)]",
           ]}
         >
-          <header class="contents" inert={covered() && !hasEditor()}>
+          <header class="contents" inert={covered()}>
             <h1 class="sr-only">{props.title}</h1>
             <div
               ref={setBrand}
@@ -111,12 +110,12 @@ export function AppShell(props: {
                 "isolate flex min-w-0 items-center [grid-area:views]",
                 "narrow:border-t narrow:pt-4 narrow:pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[max(1rem,env(safe-area-inset-bottom))] narrow:pl-[max(1rem,env(safe-area-inset-left))] has-[>*>:empty]:hidden",
                 oneRow()
-                  ? "compact:pr-4 compact:print:h-12 compact:print:px-6 compact:print:pb-2"
+                  ? "compact:pr-4"
                   : "compact:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-2 compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
               ]}
             >
               <Show when={oneRow()}>
-                <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block compact:print:hidden" />
+                <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block" />
               </Show>
               <div
                 ref={setViewsScroller}
@@ -139,7 +138,7 @@ export function AppShell(props: {
             <div class="flex min-w-0 flex-1 overflow-clip">
               <main
                 ref={setMain}
-                inert={covered() && !hasEditor()}
+                inert={covered()}
                 class="relative isolate flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
               >
                 {props.children}
@@ -163,19 +162,6 @@ export function AppShell(props: {
           />
         </div>
         <Dynamic component={parts()?.Toasters} />
-        {/* A toast offers it, but not where the toasts themselves are what is lost. */}
-        <Show when={lost() && !parts()}>
-          {/* No `Button`: with it come 11 kB that the first picture does without. */}
-          <div role="alert">
-            <button
-              type="button"
-              class="fixed inset-x-0 bottom-24 mx-auto w-fit rounded-md bg-primary px-4 py-2 text-primary-foreground"
-              onClick={() => location.reload()}
-            >
-              {WORDS[props.locale].reload}
-            </button>
-          </div>
-        </Show>
       </ShellContext>
     </WordsContext>
   );

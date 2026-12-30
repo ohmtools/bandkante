@@ -10,7 +10,7 @@ const nextPaint = () =>
 
 const [lost, setLost] = createRoot(() => createSignal(0));
 /**
- * How many parts fail although the server answers: a new version may have other files, and WebKit never asks again
+ * How many parts have failed although the server answers: a new version may have other files, and WebKit never asks again
  * for one that a part imports. Then only the page loaded anew brings them.
  */
 export { lost };
@@ -33,9 +33,7 @@ export async function untilLoaded<Parts>(
   // How often in a row although the server answers
   for (let failures = 0; ;) {
     try {
-      const parts = await load();
-      if (failures > 1) setLost((lost) => lost - 1);
-      return parts;
+      return await load();
     } catch {
       const [isThere] = await Promise.all([
         failures > 1 || isServerThere(),
