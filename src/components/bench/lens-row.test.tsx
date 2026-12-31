@@ -57,3 +57,33 @@ test("who has left the lens before does not get back to it", async () => {
   await new Promise(requestAnimationFrame);
   expect(document.activeElement).toBe(document.body);
 });
+
+const renderFive = async (width: number) => {
+  renderInApp("#sim=bipolar", () => (
+    <SimulationContext value="bipolar">
+      <div style={{ width: `${width}px` }}>
+        <LensRow />
+      </div>
+    </SimulationContext>
+  ));
+  await document.fonts.ready;
+  await expect.element(tab().or(menu())).toBeVisible();
+};
+const areTabsWhole = () => {
+  const list = page.getByRole("tablist").element();
+  return list.scrollWidth <= list.clientWidth;
+};
+
+test.fails.each([500, 540])(
+  "in a row of %i px the five lenses of the transistor are a menu, or tabs with whole names",
+  async (width) => {
+    await renderFive(width);
+    expect(menu().elements().length > 0 || areTabsWhole()).toBe(true);
+  },
+);
+
+test("in a row with room for them the five lenses of the transistor stay tabs", async () => {
+  await renderFive(700);
+  await expect.element(tab()).toBeVisible();
+  expect(areTabsWhole()).toBe(true);
+});
