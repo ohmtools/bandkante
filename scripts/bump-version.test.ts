@@ -119,7 +119,7 @@ test("a merge counts the version that a merge before it has given", () => {
   expect(inCommit()).toBe("1.2.7");
 });
 
-test.fails("a git that colours all it says gives no version out twice", () => {
+test("a git that colours all it says gives no version out twice", () => {
   git("config", "color.ui", "always");
   change("one");
   git("revert", "--no-edit", "HEAD");

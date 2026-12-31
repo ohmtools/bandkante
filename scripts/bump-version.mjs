@@ -89,7 +89,8 @@ const isLater = (one, other) => {
 
 /** The highest version up to the commits: a revert takes the one of its commit back, which is given out all the same. */
 function highest(commits) {
-  const log = ["log", "--format=", "-p", "-m", "-U0", ...commits, "--", FILE];
+  const how = ["--format=", "-p", "-m", "-U0", "--no-color"];
+  const log = ["log", ...how, ...commits, "--", FILE];
   const given = (tryGit(log) ?? "").matchAll(/^\+ {2}"version": "([^"]+)"/gm);
   return [...given]
     .map(([, version]) => patchOf(version))
