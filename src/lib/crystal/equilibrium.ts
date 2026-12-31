@@ -157,6 +157,6 @@ export function caseInEquilibrium({
   if (NLT === 0) return "insulator";
   if (ND > 0 && NA > 0 && net < thCompRel * N && N > thCompNi * ni)
     return "compensation";
-  if (ni > thIntrinsic * net) return "intrinsic";
+  if (ni >= thIntrinsic * net) return "intrinsic";
   return Math.abs(n - p) < thFreeze * net ? "freezeout" : "exhaustion";
 }

@@ -87,3 +87,11 @@ test("at room temperature nearly all shallow impurities are ionised, however man
       if (material !== "Ge" || N > 1e15) expect(found, what).toBe("exhaustion");
     }
 });
+
+test("without doping it is intrinsic, also where n_i is smaller than any number", () => {
+  const given: Given = { material: "AlN", T: 50, ND: 0, NA: 0 };
+  const cold = solved({ ...given, constants: { Wg_AlN: 8 } });
+  expect(cold.values.ni).toBe(0);
+  expect(cold.case).toBe("intrinsic");
+  expect(solved({ ...given, ND: 1e16 }).case).toBe("freezeout");
+});
