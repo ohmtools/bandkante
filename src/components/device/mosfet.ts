@@ -2,7 +2,7 @@ import type { Paper, Token } from "~/components/canvas/paper";
 import { widthOf, write, type Written } from "~/components/canvas/text";
 import { isMirrored } from "~/lib/mirror";
 import type { MosfetState } from "~/lib/mosfet/state";
-import { WELL } from "~/lib/places";
+import { SURFACE, WELL, zoneInMosfet } from "~/lib/places";
 import { QUANTITIES } from "~/lib/quantities";
 import { say } from "~/lib/texts";
 
@@ -42,7 +42,7 @@ function partsOf(
   { settings, values, pinchedOff }: MosfetState,
   { width, height }: Pick<Paper, "width" | "height">,
 ) {
-  const surface = height / 3;
+  const surface = SURFACE * height;
   const [left, right] = [WELL * width, (1 - WELL) * width];
   const oxide =
     4 +
@@ -78,34 +78,19 @@ export function layoutOf(
   state: MosfetState,
   paper: Pick<Paper, "width" | "height">,
 ) {
-  const { settings, values } = state;
+  const { values } = state;
   const { width, height } = paper;
   const parts = partsOf(state, paper);
   const { surface, left, right } = parts;
   const depth = height - surface;
 
-  /** A zone gets shallower with the doping, but by so little that it stays in the picture (p. 321). */
-  const byDoping = (settings.NA / 1e17) ** -0.1;
-  const [atSource, atDrain] = state
-    .along([0, 1])
-    .zone.map((deep) => 2.99e4 * deep * (settings.NA / 1e17) ** 0.4);
-  /** The more, the more its diode is blocked (p. 266, 301) */
-  const widerBy = (share: number, blocked: number) =>
-    share * Math.sqrt(Math.max(0, blocked)) * byDoping;
   const { QK } = state.along(
     Float64Array.from(
       { length: CHANNEL_STEPS + 1 },
       (_, i) => i / CHANNEL_STEPS,
     ),
   );
-  /** Depth of the depletion zone at the ends of the gate, shares of `depth` */
-  const [dS, dD] = [
-    atSource,
-    atDrain + widerBy(0.08, settings.UDS) * Math.min(1, atDrain / 0.42),
-  ];
-  /** The same below source and drain, from their lower edges on */
-  const belowSource = widerBy(0.04, -settings.UBS);
-  const belowDrain = widerBy(0.04, settings.UDS - settings.UBS);
+  const { byDoping, dS, dD, belowSource, belowDrain } = zoneInMosfet(state);
   const gap = 10 * byDoping;
   const down = (share: number, more = 0) => surface + share * depth + more;
   return {

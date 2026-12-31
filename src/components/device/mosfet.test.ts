@@ -122,7 +122,7 @@ describe("The holes of the substrate", () => {
     expect(atGate.length).toBeGreaterThan(20);
   });
 
-  it.fails("leave the depletion zone, however deep it is", () => {
+  it("leave the depletion zone, however deep it is", () => {
     for (const given of [{ UBS: -3 }, { NA: 1e15, UBS: -3 }]) {
       const { holes, inZone } = holesOf(given);
       // A pair of the reverse current has just come into being there.
