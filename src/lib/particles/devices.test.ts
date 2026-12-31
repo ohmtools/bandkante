@@ -170,7 +170,7 @@ describe("the carriers of the junction show the direction of the current", () =>
     expect(Math.abs(passing({ U: 0 }).charge)).toBeLessThanOrEqual(2);
   });
 
-  it.fails("of a solar cell: backwards, also with a forward voltage", () => {
+  it("of a solar cell: backwards, also with a forward voltage", () => {
     const reverse = passing({ light: 1, U: -1 });
     const short = passing({ light: 1, U: 0 });
     expect(short.j / reverse.j).toBeCloseTo(1, 1);
