@@ -230,6 +230,42 @@ it("a page that comes back from the history reads what other tabs have stored me
   expect(app.constants.changed()).toEqual({ Wg_Si: 1.1 });
 });
 
+it.each<[string, () => void]>([
+  [
+    "is blocked",
+    () => {
+      for (const name of ["getItem", "setItem"] as const)
+        vi.spyOn(Storage.prototype, name).mockImplementation(() => {
+          throw new DOMException("", "SecurityError");
+        });
+    },
+  ],
+  [
+    "is full",
+    () =>
+      void vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("", "QuotaExceededError");
+      }),
+  ],
+])(
+  "a page that comes back from the history keeps what it has where the storage %s",
+  (_, refuse) => {
+    localStorage.setItem("bandkante:constants", '{"Wg_Si":1.15}');
+    refuse();
+    const app = open();
+    now(() => app.constants.set("Wg_Si", 1.1));
+    now(() => app.shadows.freeze());
+    now(() =>
+      dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })),
+    );
+    now(() =>
+      dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+    );
+    expect(app.constants.changed()).toEqual({ Wg_Si: 1.1 });
+    expect(app.shadows.list()).toHaveLength(1);
+  },
+);
+
 describe("the status", () => {
   const statusWith = (
     constants: Partial<Constants>,

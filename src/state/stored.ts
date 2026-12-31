@@ -29,9 +29,13 @@ export function createStored<T>(
 
   if (options.followsTabs) {
     onCleanup(storage.subscribe((text) => set(read(text))));
-    // WebKit may drop the events of a page that sleeps in the history.
+    // WebKit may drop the events of a page that sleeps in the history. What stands there unchanged may
+    // be older than the page: the browser can refuse to store.
+    let before: string | null;
+    makeEventListener(window, "pagehide", () => (before = storage.get()));
     makeEventListener(window, "pageshow", ({ persisted }) => {
-      if (persisted) set(read(storage.get()));
+      const now = storage.get();
+      if (persisted && now !== before) set(read(now));
     });
   }
 
