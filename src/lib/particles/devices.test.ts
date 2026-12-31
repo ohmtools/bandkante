@@ -183,30 +183,27 @@ describe("the carriers of the junction show the direction of the current", () =>
   });
 });
 
-it.fails(
-  "a field pulls the partners of a light pair apart as it moves all others, and without one they stay together",
-  () => {
-    /** How far the electron is to the right of its hole, on average */
-    const apart = (U: number) =>
-      mean(
-        minuteOf("crystal", { light: 1, U }).steps.flatMap(({ motes }) => {
-          const ofLight = new Map(
-            motes.filter(({ task }) => task).map((one) => [one.id, one]),
-          );
-          // The hole of a pair comes right after its electron.
-          return [...ofLight.values()].flatMap(({ id, kind, x1 }) => {
-            const next = ofLight.get(id + 1);
-            return kind === "electron" && next?.kind === "hole"
-              ? [x1 - next.x1]
-              : [];
-          });
-        }),
-      );
-    expect(apart(0)).toBeCloseTo(0, 3);
-    expect(apart(5)).toBeLessThan(-0.005);
-    expect(apart(-5)).toBeGreaterThan(0.005);
-  },
-);
+it("a field pulls the partners of a light pair apart as it moves all others, and without one they stay together", () => {
+  /** How far the electron is to the right of its hole, on average */
+  const apart = (U: number) =>
+    mean(
+      minuteOf("crystal", { light: 1, U }).steps.flatMap(({ motes }) => {
+        const ofLight = new Map(
+          motes.filter(({ task }) => task).map((one) => [one.id, one]),
+        );
+        // The hole of a pair comes right after its electron.
+        return [...ofLight.values()].flatMap(({ id, kind, x1 }) => {
+          const next = ofLight.get(id + 1);
+          return kind === "electron" && next?.kind === "hole"
+            ? [x1 - next.x1]
+            : [];
+        });
+      }),
+    );
+  expect(apart(0)).toBeCloseTo(0, 3);
+  expect(apart(5)).toBeLessThan(-0.005);
+  expect(apart(-5)).toBeGreaterThan(0.005);
+});
 
 describe("in saturation the carriers at the collector show the direction of its current", () => {
   const passing = (UCE: number) => {

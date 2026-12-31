@@ -62,8 +62,8 @@ export function inBar(
     const goal = { ...at, x: clamp(x, 0.02, 0.98) };
     /** The field pulls the partners a little apart on the way. */
     const taskOf = (kind: Kind): Task => {
-      const isRight = (kind === "electron") === state.settings.U > 0;
-      const aside = isRight ? ASIDE : -ASIDE;
+      const charge = kind === "electron" ? -1 : 1;
+      const aside = ASIDE * charge * Math.sign(state.settings.U);
       const halfway = { cell: 0, x: (from + goal.x) / 2 + aside };
       const moves = Math.round(LIFE_IN_LIGHT / STEP / 2);
       const stops = [halfway, goal].map((stop) => ({ ...stop, moves }));
