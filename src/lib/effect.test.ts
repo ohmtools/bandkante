@@ -67,15 +67,27 @@ describe("the effect", () => {
       expect(de).not.toContain("kaum noch");
       expect(en).not.toContain("hardly depends");
     }
-    const long = DEVICES.mosfet.solve(
-      { ...INITIAL.mosfet, UGS: 1, UDS: 1 },
-      DEFAULTS,
-    );
-    expect(effectIn(long)).toBe("saturation");
+    for (const UDS of [1, 3, 5]) {
+      const settings = { ...INITIAL.mosfet, L: 1e-4, UGS: 1, UDS };
+      const long = DEVICES.mosfet.solve(settings, DEFAULTS);
+      expect(effectIn(long)).toBe("saturation");
+    }
   });
 });
 
 it("names the page of λ where it says that I_D goes on rising in saturation (p. 279)", () => {
   expect(EFFECTS.mosfet.saturationShort.text.en).toContain("λ");
   expect(EFFECTS.mosfet.saturationShort.pages).toContain("279");
+});
+
+it("does not say that I_D hardly depends on U_DS where it rises by half, also without DIBL", () => {
+  const at = (UDS: number) => {
+    const own = { NA: 1e17, NK: 0, dox: 2.6e-7, L: 4e-5, UGS: 1, UDS };
+    return DEVICES.mosfet.solve({ ...INITIAL.mosfet, ...own }, DEFAULTS);
+  };
+  expect(at(5).values.ID / at(1).values.ID).toBeGreaterThan(1.4);
+  const state = at(3);
+  const { de, en } = textOf(EFFECTS.mosfet[effectIn(state)], state.settings);
+  expect(de).not.toContain("kaum noch");
+  expect(en).not.toContain("hardly depends");
 });

@@ -17,6 +17,8 @@ const pwa = VitePWA({
       "assets/*.{js,css}",
       "assets/{KaTeX_*,geist-{latin,extra}-wght-*,geist-mono-{latin,extra}-wght-*}.woff2",
     ],
+    // Else the app would be shown at their addresses.
+    navigateFallbackDenylist: [/\/(licenses\.md|LICENSE)$/],
   },
 });
 

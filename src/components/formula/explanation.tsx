@@ -92,7 +92,7 @@ const Scrolling = (props: { children: JSX.Element }) => (
   </div>
 );
 
-const ROW = "flex w-full items-baseline gap-2 py-1.5 text-left";
+const ROW = "flex w-full flex-wrap items-baseline gap-x-2 py-1.5 text-left";
 
 function Row(props: {
   row: LegendRow;
@@ -103,13 +103,13 @@ function Row(props: {
       <span class="w-16 shrink-0">
         <Tex tex={props.row.symbol} />
       </span>
-      <span class="min-w-0 flex-1">
+      <span class="flex-1">
         <Subscripted text={inLanguage(props.row.name)} />
         <span class="block text-xs text-muted-foreground">
           {text(KINDS[props.row.kind])}
         </span>
       </span>
-      <span class="shrink-0 font-mono text-xs">{props.row.value}</span>
+      <span class="ml-auto font-mono text-xs">{props.row.value}</span>
     </>
   );
   return (

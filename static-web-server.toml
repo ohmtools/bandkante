@@ -16,12 +16,16 @@ max-blocking-threads = 8
 
 [advanced]
 
+# To a file that is not newer than the browser's copy the server answers 304:
+# with this date index.html of an image rolled back arrives, too. "no-store"
+# would keep the page out of the browser's back/forward cache.
 # 'unsafe-inline' for the style attributes KaTeX writes
 # Neither Cross-Origin-Opener-Policy nor -Embedder-Policy: WebKit starts two more processes for them
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
 Cache-Control = "no-cache"
+Last-Modified = "Thu, 01 Jan 1970 00:00:00 GMT"
 Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 Cross-Origin-Resource-Policy = "same-origin"
 Permissions-Policy = "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"

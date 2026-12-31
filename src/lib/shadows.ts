@@ -1,4 +1,4 @@
-import type { ChangedConstants } from "~/lib/constants";
+import { type ChangedConstants, hasSameConstants } from "~/lib/constants";
 import type { Language } from "~/lib/language";
 import { mirrorOf } from "~/lib/mirror";
 import { writtenChoice } from "~/lib/names";
@@ -42,7 +42,7 @@ type Frozen = Pick<Shadow, "params" | "constants">;
 
 export const isSameShadow = (one: Frozen, other: Frozen) =>
   hasSameValues(one.params, other.params) &&
-  hasSameValues(one.constants, other.constants);
+  hasSameConstants(one.constants, other.constants);
 
 /** Why a setting cannot be frozen, as the key of its text */
 export function refusalOf(shadows: readonly Shadow[], wanted: Frozen) {
@@ -98,7 +98,7 @@ export function differencesOf(
         value: writtenParameter(simulation, name, value, params, language),
       };
     });
-  return hasSameValues(constants, now.constants)
+  return hasSameConstants(constants, now.constants)
     ? differences
     : [...differences, say(language, "shadowOtherConstants")];
 }

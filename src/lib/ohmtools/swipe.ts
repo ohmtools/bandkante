@@ -36,11 +36,13 @@ type SwipeOptions = {
 
 /**
  * One finger pulls a drawer down and out of the window, also by its content once that is scrolled to
- * its beginning. The style sheet reads `data-pulled`, `data-zoomed`, `--sheet-drag` (0 to 1) and `--sheet-exit`.
+ * its beginning. A finger that has scrolled it there throws nothing. The style sheet reads `data-pulled`,
+ * `data-zoomed`, `--sheet-drag` (0 to 1) and `--sheet-exit`.
  */
 export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
   let start: { x: number; y: number } | undefined;
   let upright = false;
+  let hasScrolled = false;
   let from: number | undefined;
   let pulled = 0;
   let scrollers: Element[] = [];
@@ -60,7 +62,7 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       const [finger] = event.touches;
       const target = event.target as Element;
       start = undefined;
-      upright = false;
+      upright = hasScrolled = false;
       // On a page made larger one finger moves the picture.
       const isZoomed = (window.visualViewport?.scale ?? 1) > 1;
       drawer.toggleAttribute("data-zoomed", isZoomed);
@@ -82,7 +84,9 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
     if (from === undefined) {
       upright ||= Math.abs(y - start.y) >= Math.abs(x - start.x);
       if (!upright) return void (start = undefined);
-      if (y <= start.y || scrollers.some((one) => one.scrollTop > 0)) {
+      const isScrolled = scrollers.some((one) => one.scrollTop > 0);
+      hasScrolled ||= isScrolled;
+      if (y <= start.y || isScrolled) {
         start = { x, y };
         return;
       }
@@ -102,7 +106,12 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
   function release(event: TouchEvent) {
     if (from === undefined) return;
     const height = drawer.offsetHeight;
-    const end = { pulled, height, speed: speed.velocity(event.timeStamp) };
+    const velocity = speed.velocity(event.timeStamp);
+    const end = {
+      pulled,
+      height,
+      speed: hasScrolled ? Math.min(0, velocity) : velocity,
+    };
     letGo();
     if (!leaves(end)) return;
     drawer.style.setProperty(

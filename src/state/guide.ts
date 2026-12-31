@@ -9,7 +9,7 @@ import {
 import { GUIDE, type Step } from "~/lib/guide";
 import type { Lens } from "~/lib/lenses";
 import type { Panels } from "~/lib/ohmtools/open-state";
-import { settingsWith } from "~/lib/parameters";
+import { hasSameValues, settingsWith } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach, type PanelName } from "~/lib/storage";
 import { EFFECTS } from "~/lib/texts/effects";
@@ -64,17 +64,18 @@ export function createGuide(options: {
     (key === "ArrowRight" ? next : back)();
   });
 
-  /** While the measurement stands in the guide's place: the open panels, itself too */
-  let instead: readonly PanelName[] | undefined;
-  createEffect(panels.open, (open) => {
-    const before = instead;
-    if (!before) return;
-    const isAnotherOpened = open.some((panel) => !before.includes(panel));
-    const isClosed = !open.includes("measure");
-    instead = isAnotherOpened || isClosed ? undefined : open;
-    // An effect cannot show it: showing flushes.
-    if (isClosed && !isAnotherOpened)
+  /** The panel that has taken the guide's place: closed, it gives it back, unless another was opened meanwhile. */
+  let instead: PanelName | undefined;
+  createEffect(panels.open, (open, before = []) => {
+    const opened = open.find((panel) => !before.includes(panel));
+    if (opened) {
+      const isReplaced = before.includes("guide") && !open.includes("guide");
+      instead = isReplaced ? opened : undefined;
+    } else if (instead && !open.includes(instead)) {
+      instead = undefined;
+      // An effect cannot show it: showing flushes.
       queueMicrotask(() => panels.show("guide", { still: true }));
+    }
   });
 
   return {
@@ -88,6 +89,12 @@ export function createGuide(options: {
     next,
     back,
     apply: () => apply(step()),
+    /** The step tells of a process, and its setting stands. */
+    tellsProcess: createMemo(() => {
+      const { before, set } = step();
+      const own = settingsWith(simulation(), set);
+      return before !== undefined && hasSameValues(settings.settings(), own);
+    }),
     /** The step names a chart that is not in view. */
     offersChart: createMemo(
       () => step().chart !== undefined && !panels.isOpen("measure"),
@@ -97,9 +104,6 @@ export function createGuide(options: {
       if (!chart) return;
       settings.finish();
       options.setChart(chart);
-      instead = panels.isOpen("guide")
-        ? [...panels.open().filter((panel) => panel !== "guide"), "measure"]
-        : undefined;
       panels.show("measure");
     },
   };

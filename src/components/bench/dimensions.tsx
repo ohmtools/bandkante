@@ -25,7 +25,8 @@ export function Dimensions(props: { regions: Regions }) {
   return (
     <div class="bench-dimensions @container isolate">
       {/* An item of a grid lays out the whole grid: this one keeps new values to itself.
-          A large font grows only until three widths, some 13em and 60px together, fill the row. */}
+          A large font grows only until three widths, some 13em and 60px together, fill the row, and a field
+          up to about a third of it: then it stays on the screen beside two values. */}
       <div class="relative flex h-full items-end font-mono text-xs contain-size contain-layout [--text-xs:min(0.75rem,calc((100cqw-60px)/13))]">
         <For each={present()}>
           {(dimension, i) => {
@@ -45,7 +46,7 @@ export function Dimensions(props: { regions: Regions }) {
                 />
                 <span style={{ flex: `${100 * gapBefore(i())} 1 0` }} />
                 <span
-                  class="flex min-w-max items-center justify-center gap-1.5 px-0.5 whitespace-nowrap"
+                  class="flex min-w-max items-center justify-center gap-1.5 px-0.5 whitespace-nowrap [&_input]:w-[min(7rem,36cqw)]"
                   style={{ flex: `${100 * width()} 1 0` }}
                 >
                   <Value of={dimension} />

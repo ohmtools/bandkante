@@ -20,6 +20,9 @@ export type LateTrigger = {
   renderTrigger: PopupTrigger;
 };
 
+/** Takes back the popup asked for last, if its code is still not there */
+let takeBack: (() => void) | undefined;
+
 /**
  * The state of a popup and its trigger, which stands from the start and becomes a real one with the popup's
  * code. A press before that counts.
@@ -31,19 +34,26 @@ export function createTrigger(
   const [own, setOwn] = createSignal(false);
   const isOpen = () => props.open ?? own();
   const onOpenChange = (open: boolean, event?: Event) => {
+    // It would open later, over or against this one.
+    if (open) {
+      takeBack?.();
+      takeBack = () => !isReal() && isOpen() && onOpenChange(false);
+    }
     setOwn(open);
     props.onOpenChange?.(open, event);
   };
+  // Nothing is to be seen yet that a second press could close.
+  const open = (event: Event) => !isOpen() && onOpenChange(true, event);
   const early: ComponentProps<"button"> = {
     "aria-haspopup": kind,
     get "aria-expanded"() {
       return isOpen() ? "true" : "false";
     },
-    onClick: (event) => onOpenChange(!isOpen(), event),
+    onClick: open,
     onKeyDown: (event) => {
       if (kind === "dialog" || !/^Arrow(Up|Down)$/.test(event.key)) return;
       event.preventDefault();
-      if (!isOpen()) onOpenChange(true, event);
+      open(event);
     },
   };
   const [current, setCurrent] = createSignal(early, { ownedWrite: true });

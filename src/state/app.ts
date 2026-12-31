@@ -108,6 +108,19 @@ export function createApp() {
   const area = createArea<SettingsSection>();
   const [asked, setAsked] = createSignal<{ constant: Constant } | null>(null);
 
+  const guide = createGuide({
+    simulation,
+    settings: parameters,
+    panels,
+    setLens,
+    setChart,
+    think: time.think,
+  });
+  /** While the guide tells of a process, its current stays: who reads first has not missed it. */
+  const current = createMemo(
+    () => time.current() ?? (guide.tellsProcess() ? time.told() : null),
+  );
+
   const address = createMemo(() =>
     linkOf(simulation(), settings(), lens(), constants.changed()),
   );
@@ -141,7 +154,7 @@ export function createApp() {
     /** The device that the present settings lead to: hints, formulas */
     steady: createMemo(() => solved(simulation(), settings(), constants.all())),
     particles: time.particles,
-    current: time.current,
+    current,
     effect: time.effect,
     thought: time.thought,
     clock: time.clock,
@@ -166,14 +179,7 @@ export function createApp() {
     /** Constants, lens, chart and shadows stay. */
     reset: () => parameters.replace(INITIAL[simulation()]),
     panels,
-    guide: createGuide({
-      simulation,
-      settings: parameters,
-      panels,
-      setLens,
-      setChart,
-      think: time.think,
-    }),
+    guide,
     status: createStatus({ simulation, settings, constants }),
     /** The dialog; `constant` is the one to lead to, a new object each time */
     dialog: {

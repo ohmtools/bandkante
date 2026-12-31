@@ -125,3 +125,24 @@ test("with a metal contact no axis belongs to the p region that is gone", async 
   expect(names.length).toBeGreaterThan(1);
   expect(names.filter((name) => name?.includes("NA"))).toEqual([]);
 });
+
+/** What the map calls the state, and the names of its areas */
+async function namesAt(hash: string) {
+  shown(hash);
+  await mapIsThere();
+  const label = map().element().getAttribute("aria-label")!;
+  const [, state] = /Aktueller Zustand: (.*)\.$/.exec(label)!;
+  const names = vi.mocked(draw.drawNames).mock.lastCall![1];
+  return { state, names: names.map(({ text }) => text) };
+}
+const STRONG_FIELD = "#sim=crystal&ND=1e14&U=14.8&length=5.6e-4";
+
+test("the area of a strong field in silicon has the name of the state in it", async () => {
+  const { state, names } = await namesAt(`${STRONG_FIELD}&material=Si`);
+  expect(names).toContain(state);
+});
+
+test("the area of a strong field in GaAs has the name of the state in it", async () => {
+  const { state, names } = await namesAt(`${STRONG_FIELD}&material=GaAs`);
+  expect(names).toContain(state);
+});

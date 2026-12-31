@@ -46,6 +46,27 @@ describe("a change by hand", () => {
       changeByHand("junction", INITIAL.junction, wanted, DEFAULTS),
     ).toEqual({ settings: wanted });
   });
+
+  const stopped = (sim: Simulation, from: Patch, patch: Patch) => {
+    const shown = settingsWith(sim, from);
+    const wanted = { ...shown, ...patch } as Settings;
+    return {
+      ...changeByHand(sim, shown, wanted, DEFAULTS),
+      atTheEnd: limitOf(sim, wanted, DEFAULTS),
+    };
+  };
+
+  it("names what forbids the next step, not what would forbid the end of the slider", () => {
+    const { limit, atTheEnd } = stopped("mosfet", { L: 1.8e-5 }, { UDS: -5 });
+    expect(atTheEnd).toBe("current");
+    expect(limit).toBe("substrate");
+  });
+
+  it("names the current where that is what forbids the next step", () => {
+    const short = { NA: 1e19, ND: 1e19, Wp: 1e-5, Wn: 1e-5 };
+    const { limit } = stopped("junction", short, { U: 1.1 });
+    expect(limit).toBe("current");
+  });
 });
 
 it("a rounding beyond the end of U_CE, as the difference of two voltages leaves it, is no limit", () => {

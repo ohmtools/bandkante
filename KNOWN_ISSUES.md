@@ -22,6 +22,38 @@ What comes from the shared components stands in the
 
 - A control moved within the 0.7 s in which the thought experiment takes the
   metal away: the experiment shows only once the metal is gone. (`35ebe1d`)
+- Esc in a field that was opened while a step of the guide still glides leaves
+  the control at a place on its way. (`09262b3`)
+
+## Junction
+
+- A change between t_s and t_rr ends "stored charge", however small it is: time
+  runs fast again, and the depletion zone opens more slowly than without it. A
+  reference case (`less reverse voltage while the current decays`) holds it.
+  (`386c90d`)
+
+## MOSFET
+
+- On a phone a long name of the effect, such as "Sperrbereich, Unterschwelle",
+  covers the tip of the ψ_s arrow. (`2032abb`)
+- In a hot substrate (from about 350 K) with a forward U_BS the lens may name
+  another state of the surface than the channel has: flat band while it
+  conducts, or threshold while it is closed. The threshold takes φ_b of 300 K,
+  the surface that of T, and a reference case holds both. (`f94db60`)
+- With little doping and a high U_DS only one or two holes are left in the
+  substrate, also below the source, where there is room for more. (`2b18413`)
+
+## Time
+
+- "Adjust automatically" switched off and on again while stored charge flows off:
+  the rest of that process can take a minute. (`59490e3`)
+
+## Storage, several tabs
+
+- After a link, or with two tabs, a simulation can open with another lens, chart
+  or slow motion than the one chosen last. (`4b8f96f`)
+- Where the browser stores nothing, a page that comes back from the history has
+  lost its shadows and changed constants. (`14dce64`)
 
 ## Shadows
 

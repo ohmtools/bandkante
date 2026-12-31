@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
@@ -47,7 +47,7 @@ test("a number and its unit stay on one line, however narrow the text is", () =>
   const [width, setWidth] = createSignal(300);
   renderInApp("", () => (
     <p style={{ width: `${width()}px` }}>
-      <Subscripted text="r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm² bei 300 K" />
+      <Subscripted text="r′_d = 9,06 Ω·cm² im Vergleich zu U/j = 145 Ω·cm² bei 300 K" />
     </p>
   ));
   const words = document.createTreeWalker(
@@ -124,4 +124,44 @@ test("the row of a constant leads to the settings", async () => {
   );
   await expect.element(formula()).not.toBeInTheDocument();
   expect(app.dialog.constant()?.constant).toBeDefined();
+});
+
+/** The rows of the legend of the greatest field strength on a phone, and where their card ends */
+async function legendOnPhone(fontSize: string) {
+  await page.viewport(360, 800);
+  const { style } = document.documentElement;
+  style.fontSize = fontSize;
+  onTestFinished(() => void style.removeProperty("font-size"));
+  renderInApp("#sim=junction&U=-5&Wn=1e-4", () => <Computed quantity="Emax" />);
+  await userEvent.click(
+    page.getByRole("button", { name: /Größte Feldstärke/ }),
+  );
+  const card = page.getByRole("dialog", { name: /^Formel zu/ });
+  await expect.element(card).toBeVisible();
+  const rows = card.getByRole("listitem").elements();
+  expect(rows.length).toBeGreaterThan(0);
+  return { rows, end: card.element().getBoundingClientRect().right };
+}
+
+test("with a font of 24px the names in the legend of a formula stay readable on a phone, and the values inside", async () => {
+  const { rows, end } = await legendOnPhone("24px");
+  for (const row of rows) {
+    // With one letter in each line it would be higher than wide.
+    const { width, height } = row.getBoundingClientRect();
+    expect(height, row.textContent).toBeLessThan(width);
+    for (const part of row.querySelectorAll("span"))
+      expect(
+        part.getBoundingClientRect().right,
+        row.textContent,
+      ).toBeLessThanOrEqual(end);
+  }
+});
+
+test("with the usual font each value in the legend stands beside its name", async () => {
+  const { rows } = await legendOnPhone("16px");
+  // The name, below it the kind of the value
+  for (const row of rows)
+    expect(row.getBoundingClientRect().height, row.textContent).toBeLessThan(
+      80,
+    );
 });

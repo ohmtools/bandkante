@@ -1,4 +1,4 @@
-import { type Accessor, createMemo, createSignal } from "solid-js";
+import { type Accessor, createMemo, createSignal, untrack } from "solid-js";
 
 import {
   type ChangedConstants,
@@ -6,8 +6,8 @@ import {
   type Constants,
   constantsWith,
   DEFAULTS,
+  hasSameConstants,
 } from "~/lib/constants";
-import { hasSameValues } from "~/lib/parameters";
 import { constantsIn } from "~/lib/storage";
 
 import { createStored, fromDevice } from "./stored";
@@ -28,17 +28,17 @@ const KEY = "bandkante:constants";
 
 export const changedOfDevice = () => fromDevice(KEY, constantsIn);
 
-const unlessStored = (ofLink: ChangedConstants | null) =>
-  ofLink && hasSameValues(ofLink, changedOfDevice()) ? null : ofLink;
-
 /** `ofLink`: they hold in this tab in place of the stored ones, and so does what is changed in them. */
 export function createConstants(
   ofLink: ChangedConstants | null,
 ): ConstantsState {
   const stored = createStored(KEY, constantsIn, { followsTabs: true });
-  const [own, setOwn] = createSignal(unlessStored(ofLink));
+  /** What the device has, also where the browser refuses to store it */
+  const unlessStored = (ofLink: ChangedConstants | null) =>
+    ofLink && hasSameConstants(ofLink, stored.value()) ? null : ofLink;
+  const [own, setOwn] = createSignal(untrack(() => unlessStored(ofLink)));
   const changed = createMemo(() => own() ?? stored.value(), {
-    equals: hasSameValues,
+    equals: hasSameConstants,
   });
 
   const replace = (next: ChangedConstants) =>

@@ -2,6 +2,7 @@ import type { BipolarState } from "~/lib/bipolar/state";
 import { clamp } from "~/lib/clamp";
 import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";
+import type { MosfetState } from "~/lib/mosfet/state";
 import type { ChargeBlock, Region } from "~/lib/profile";
 import type { SettingsOf } from "~/lib/settings";
 
@@ -30,6 +31,8 @@ export const JUNCTION = 0.42;
 const EMITTER = 0.24;
 /** Source and drain, each */
 export const WELL = 0.2;
+/** Height of the surface of the MOSFET's semiconductor, from the upper edge */
+export const SURFACE = 1 / 3;
 
 /** Width of a depletion zone, far too wide: `width` where the barrier is `usual` */
 const drawnZone = (barrier: number, width: number, usual: number) =>
@@ -101,6 +104,28 @@ function regionsOfMosfet({ type, L }: SettingsOf["mosfet"]): Region[] {
     { kind: channel, from: 0, to: L },
     { kind: well, from: L, to: 1.25 * L },
   ];
+}
+
+/** How deep the depletion zone of a MOSFET is drawn, in shares of the height below the surface */
+export function zoneInMosfet({ settings, along }: MosfetState) {
+  const { NA, UDS, UBS } = settings;
+  /** A zone gets shallower with the doping, but by so little that it stays in the picture (p. 321). */
+  const byDoping = (NA / 1e17) ** -0.1;
+  const [atSource, atDrain] = along([0, 1]).zone.map(
+    (deep) => 2.99e4 * deep * (NA / 1e17) ** 0.4,
+  );
+  /** The more, the more its diode is blocked (p. 266, 301) */
+  const widerBy = (share: number, blocked: number) =>
+    share * Math.sqrt(Math.max(0, blocked)) * byDoping;
+  return {
+    byDoping,
+    /** At the ends of the gate */
+    dS: atSource,
+    dD: atDrain + widerBy(0.08, UDS) * Math.min(1, atDrain / 0.42),
+    /** Below source and drain, from their lower edges on */
+    belowSource: widerBy(0.04, -UBS),
+    belowDrain: widerBy(0.04, UDS - UBS),
+  };
 }
 
 const edgesOf = (state: State): number[] => {

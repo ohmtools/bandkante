@@ -1,6 +1,6 @@
 /* ohmtools/design: colors.css (copied by `ohmtools-design add`, do not edit) */
 /* The colours of every OhmTools project, under shadcn's names and a few of our own.
-   The themes for React and Solid build on them. */
+   The theme for Solid builds on them. */
 
 :root {
   /* Grounds and the text on them */
@@ -31,7 +31,8 @@
   --accent-red: #dc2626;
   --accent-red-foreground: #ffffff;
 
-  /* Red text, for errors and what destroys something. Amber text, for warnings */
+  /* Red text, for errors and what destroys something, but not on `muted` or `accent`:
+     in light mode it falls just below 4.5:1 there. Amber text, for warnings */
   --destructive: #dc2626;
   --warning: #b45309;
 

@@ -34,6 +34,8 @@ export function valuesOf(
     jpE: point.jpE,
     jpC: point.jpC,
     jRLZ: point.jRLZ,
+    jForward: point.jForward,
+    jInjected,
     wB: point.wB,
     bBE: zoneBE.wb,
     bBC: zoneBC.wa,
@@ -69,6 +71,8 @@ export function solve(
   const transit =
     point.wDiffusion ** 2 / (2 * base.D) +
     zoneBC.w / (2 * material.electrons.vsat);
+  // The collector's junction does not block, and one of the two conducts and stores charge.
+  const isFilled = UBE >= UCE && (UBE > 0 || UBE > UCE);
   return {
     simulation: "bipolar",
     settings,
@@ -77,7 +81,7 @@ export function solve(
     values: valuesOf(transistor, point, signal),
     beta0: signal.beta0,
     isCollectorFull: zoneBC.isAtContact,
-    tau: UBE > 0 && UBE >= UCE ? settings.tau0 : transit,
+    tau: isFilled ? settings.tau0 : transit,
     UjBE: point.UjBE,
     UjBC: point.UjBC,
     UDBE: transistor.UDBE,

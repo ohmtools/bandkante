@@ -230,8 +230,9 @@ export function followBack(browser: Window | undefined): OpenLevel {
       doing = RESTING;
     settleSoon();
   };
-  browser.addEventListener("pointerup", press, true);
-  browser.addEventListener("keydown", press, true);
+  // A screen reader's press is a click and nothing else.
+  for (const type of ["pointerup", "keydown", "click"])
+    browser.addEventListener(type, press, true);
 
   navigation.addEventListener("navigate", ({ destination, navigationType }) => {
     if (destination.sameDocument) return;

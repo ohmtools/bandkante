@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { framesByHand } from "../../test/frames";
@@ -132,6 +132,50 @@ describe("a step", () => {
     expect(app.current()?.storage).toBeGreaterThan(0);
   });
 
+  /** The step has begun its process, and so many seconds have passed since. */
+  function storageFor(app: AppState, seconds: number) {
+    goTo(app, "storage");
+    for (const ms of [0, 350, 700, 1000]) run(ms);
+    wait(900);
+    for (let i = 1; i <= 10 * seconds; i++) run(1000 + 100 * i);
+  }
+
+  it("shows its process with its chart, however long the text was read before", () => {
+    const app = open();
+    storageFor(app, 15);
+    now(app.guide.showChart);
+    // It may begin once more.
+    wait(2000);
+    for (let i = 1; i <= 10; i++) run(20_000 + 100 * i);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+  });
+
+  it("shows the current of its process with less motion, too, until something else is set", () => {
+    const { matchMedia } = window;
+    vi.stubGlobal("matchMedia", (query: string) =>
+      query.includes("reduced-motion")
+        ? Object.assign(new EventTarget(), { matches: true, media: query })
+        : matchMedia.call(window, query),
+    );
+    const app = open();
+    goTo(app, "storage");
+    expect(app.clock.isRunning()).toBe(false);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+    now(() => app.change({ U: -4 }));
+    expect(app.current()).toBeNull();
+  });
+
+  it("does not begin its process again with its chart while it still runs", () => {
+    const app = open();
+    storageFor(app, 1);
+    const before = app.clock.t();
+    expect(before).toBeGreaterThan(0);
+    now(app.guide.showChart);
+    wait(2000);
+    expect(app.clock.t()).toBe(before);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+  });
+
   it("keeps constants and shadows, chooses lens and chart, and remembers its place", () => {
     const app = open();
     now(() => app.constants.set("Wg_Si", 1.1));
@@ -213,6 +257,25 @@ describe("the panels", () => {
     now(() => app.panels.hide("measure"));
     await areOpen(app, ["map"]);
   });
+
+  it.each(["measure", "map"] as const)(
+    "where there is room for one, the guide comes back once %s is closed that was opened from the header",
+    async (name) => {
+      await page.viewport(390, 844);
+      const app = open();
+      show(app, "guide");
+      now(() => app.panels.button(name).onClick());
+      await areOpen(app, [name]);
+      now(() => app.panels.panel(name).onClose());
+      await areOpen(app, ["guide"]);
+      now(() => app.panels.button("guide").onClick());
+      await areOpen(app, []);
+      now(() => app.panels.button(name).onClick());
+      await areOpen(app, [name]);
+      now(() => app.panels.panel(name).onClose());
+      await areOpen(app, []);
+    },
+  );
 
   it("where there is room for one, the chart takes the guide's place until it is closed", async () => {
     await page.viewport(1100, 800);

@@ -300,8 +300,8 @@
         "en": "Velocity maximum in GaAs"
       },
       "text": {
-        "de": "Elektronen in GaAs sind bei etwa 3 kV/cm am schnellsten, mit rund 2·10⁷ cm/s. In größeren Feldern werden sie wieder langsamer: v_D und Strom sinken, obwohl die Spannung steigt.",
-        "en": "Electrons in GaAs are fastest at about 3 kV/cm, with some 2·10⁷ cm/s. In larger fields they get slower again: v_D and the current fall although the voltage rises."
+        "de": "Elektronen in GaAs sind in einem bestimmten Feld am schnellsten, mit rund 2·10⁷ cm/s; je größer ihre Beweglichkeit, desto kleiner ist es. In größeren Feldern werden sie wieder langsamer: v_D und Strom sinken, obwohl die Spannung steigt.",
+        "en": "Electrons in GaAs are fastest in a certain field, with some 2·10⁷ cm/s; the higher their mobility, the smaller it is. In larger fields they get slower again: v_D and the current fall although the voltage rises."
       }
     },
     "fieldLightHeld": {
@@ -313,8 +313,8 @@
         "en": "Field plus light"
       },
       "text": {
-        "de": "Es gibt fast gleich viele Elektronen und Löcher. Sie ziehen in entgegengesetzte Richtungen und halten einander fest: Das Überschussprofil driftet kaum.",
-        "en": "There are almost as many electrons as holes. They pull in opposite directions and hold each other: the excess profile hardly drifts."
+        "de": "Die Elektronen und Löcher des Überschusses halten einander fest, und die Diffusion verteilt sie schneller, als das Feld sie verschiebt: Das Überschussprofil driftet kaum.",
+        "en": "The electrons and holes of the excess hold each other, and diffusion spreads them faster than the field moves them: the excess profile hardly drifts."
       }
     }
   },

@@ -14,9 +14,16 @@ const MINI_TURNED: [number, number] = [1133, 577];
 
 beforeEach(() => page.viewport(1440, 900));
 
-const renderBench = async (hash = "#sim=junction") => {
+const renderBench = async (hash = "#sim=junction", width = "auto") => {
   const app = renderInApp(hash, () => (
-    <div style={{ height: "100dvh", display: "flex", "flex-flow": "column" }}>
+    <div
+      style={{
+        width,
+        height: "100dvh",
+        display: "flex",
+        "flex-flow": "column",
+      }}
+    >
       <TimeSlot />
       <Bench />
     </div>
@@ -220,3 +227,44 @@ test.each([
     expect(getComputedStyle(line).contain).toBe(contain);
   },
 );
+
+test("a press on the next width opens its field, though the one that closes makes it move", async () => {
+  await page.viewport(390, 844);
+  await renderBench("#sim=bipolar");
+  await userEvent.click(button(/^Weite des Emitters: /));
+  await userEvent.keyboard("2");
+  const next = button(/^Weite der Basis: /);
+  const { width, height } = next.element().getBoundingClientRect();
+  await userEvent.click(next, {
+    position: { x: 0.75 * width, y: height / 2 },
+  });
+  await expect
+    .poll(() =>
+      page.getByRole("textbox", { name: "Weite der Basis" }).elements(),
+    )
+    .toHaveLength(1);
+});
+
+test("a field beside the open measurement lies wholly on the screen and below no other control", async () => {
+  await page.viewport(1024, 768);
+  // What the measurement leaves of the window
+  await renderBench("#sim=junction", "694px");
+  for (const name of ["p-Gebiet", "n-Gebiet"]) {
+    await userEvent.click(button(new RegExp(`^${name}: `)));
+    const field = page.getByRole("textbox", { name }).element();
+    const { left, right, top, bottom } = field.getBoundingClientRect();
+    expect.soft(right, name).toBeLessThanOrEqual(694);
+    const isSeen = [left + 2, (left + right) / 2, right - 2].map(
+      (x) => document.elementFromPoint(x, (top + bottom) / 2) === field,
+    );
+    expect.soft(isSeen, name).toEqual([true, true, true]);
+    await userEvent.keyboard("{Escape}");
+  }
+});
+
+test("a field with room beside it is as wide as ever", async () => {
+  await renderBench();
+  await userEvent.click(button(/^p-Gebiet: /));
+  const field = page.getByRole("textbox", { name: "p-Gebiet" }).element();
+  expect(field.getBoundingClientRect().width).toBe(112);
+});

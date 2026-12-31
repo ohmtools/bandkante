@@ -40,7 +40,8 @@ export function Tempo() {
   const app = useApp();
   const { tempo } = app;
   const auto = createUniqueId();
-  const process = () => lasts(tempo.now(), app.steady().tau);
+  const process = () =>
+    lasts(tempo.now(), app.steady().tau, app.current()?.recovery);
   const stepIsReal = () => tempo.now().step / tempo.slow();
   return (
     <>
@@ -67,7 +68,6 @@ export function Tempo() {
           written={writtenSlow(tempo.slow())}
           before="1 :"
           write={writtenTempo}
-          factor={1}
         >
           <div class="flex flex-wrap justify-between gap-x-4">
             <p>
@@ -87,7 +87,7 @@ export function Tempo() {
           onChange={(step) => tempo.set({ ...tempo.now(), step })}
           write={(step) => writtenTime(step / tempo.slow())}
           unit={inUnit(stepIsReal(), "tau0").unit}
-          factor={factorOf(inUnit(stepIsReal(), "tau0").unit) * tempo.slow()}
+          times={tempo.slow()}
         >
           <p class="flex justify-between">
             <span>{text("inRealTime")}</span>
@@ -102,7 +102,6 @@ export function Tempo() {
           value={tempo.now().particles}
           onChange={(particles) => tempo.set({ ...tempo.now(), particles })}
           write={(factor) => `${trimmed(factor)}×`}
-          factor={1}
         >
           <p class="flex justify-between">
             <span>{text("calmer")}</span>
@@ -154,16 +153,17 @@ function Part(props: {
   /** What stands before the field */
   before?: string;
   unit?: string;
-  /** What is typed times this is the value. */
-  factor: number;
+  /** So many times what is typed is the value, if they differ. */
+  times?: number;
   children: JSX.Element;
 }) {
   const { tempo } = useApp();
   const inField = () => props.write(props.value);
   /** The unit of the value as the field opened: what is typed must not change it. */
-  let opened = { unit: "", factor: 1 };
+  let unit = "";
+  const factorIn = (unit: string) => factorOf(unit) * (props.times ?? 1);
   function type(typed: string) {
-    const value = readValue(typed, opened);
+    const value = readValue(typed, { unit, factor: factorIn(unit) });
     if (value === null) return "notANumber";
     const { min, max } = props.scale;
     if (value < min * (1 - ROOM) || value > max * (1 + ROOM))
@@ -179,14 +179,14 @@ function Part(props: {
         <ValueField
           name={props.name}
           written={inField()}
-          typed={trimmed(props.value / props.factor, 4)}
+          typed={trimmed(props.value / factorIn(props.unit ?? ""), 4)}
           range={text("range", {
             min: props.write(props.scale.min),
             max: props.write(props.scale.max),
           })}
           onType={type}
           remember={() => {
-            opened = { unit: props.unit ?? "", factor: props.factor };
+            unit = props.unit ?? "";
             const before = tempo.now();
             return () => tempo.set(before);
           }}

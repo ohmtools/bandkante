@@ -93,7 +93,8 @@ export function injectionOf({ values, UjBE, UjBC }: BipolarState) {
     : [values.jnE, values.jnC];
   return {
     isInverse,
-    j: Math.abs(injected),
+    /** None where the junction blocks: then it draws carriers out of the base. */
+    j: Math.max(0, isInverse ? -injected : injected),
     reached: clamp(arriving / injected || 0),
     /** Voltage of the junction that does not inject */
     other: isInverse ? UjBE : UjBC,

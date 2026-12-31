@@ -31,23 +31,27 @@ export function acrossZones(
     x: from < to ? 1 : 0,
   });
 
-  /** Whoever is nearest to the zone goes through it; from a metal comes a new one. */
-  const cross = (kind: Kind, from: number, to: number) => {
+  /** Through the zone between two regions */
+  const passing = (kind: Kind, from: number, to: number): Task => {
     const isPulled = isPulledTo(kind, to);
     const moves = isPulled ? PULLED : CLIMBING;
     const zone = (from + to) / 2;
-    const through = { ...doorTo(from, to), cell: zone, moves, isPulled };
-    if (isGone(from))
-      return hands.add(
-        kind,
-        { cell: zone, x: 0 },
-        { stops: [through], then: into(to) },
-      );
     const door = doorTo(from, to);
-    hands.send(kind, door, { stops: [door, through], then: into(to) });
+    const through = { ...door, cell: zone, moves, isPulled };
+    return {
+      stops: isGone(from) ? [through] : [door, through],
+      then: into(to),
+    };
+  };
+  /** Whoever is nearest to the zone goes through it; from a metal comes a new one. */
+  const cross = (kind: Kind, from: number, to: number) => {
+    const task = passing(kind, from, to);
+    if (isGone(from)) hands.add(kind, { cell: (from + to) / 2, x: 0 }, task);
+    else hands.send(kind, doorTo(from, to), task);
   };
 
   return {
+    passing,
     cross,
     /** The field in a zone pulls a new pair apart. */
     createIn(zone: number, x: number) {

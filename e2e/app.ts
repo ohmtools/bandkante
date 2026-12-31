@@ -1,6 +1,7 @@
 import {
   expect,
   test as base,
+  type BrowserContext,
   type Locator,
   type Page,
 } from "@playwright/test";
@@ -186,21 +187,27 @@ export const test = base.extend<{
   // WebKit does not know this part of the viewport yet
   expectedErrors: [/interactive-widget/, { option: true }],
   failOnErrors: [
-    async ({ context, expectedErrors }, provide) => {
+    async ({ browser, context, expectedErrors }, provide) => {
       const errors: string[] = [];
-      context.on("weberror", (error) => {
-        const message = String(error.error());
-        if (!expectedErrors.test(message)) errors.push(message);
-      });
-      context.on("console", (message) => {
-        if (
-          ["error", "warning"].includes(message.type()) &&
-          !OF_BROWSERS.test(message.text()) &&
-          !expectedErrors.test(message.text())
-        )
-          errors.push(message.text());
-      });
+      const listenTo = (context: BrowserContext) => {
+        context.on("weberror", (error) => {
+          const message = String(error.error());
+          if (!expectedErrors.test(message)) errors.push(message);
+        });
+        context.on("console", (message) => {
+          if (
+            ["error", "warning"].includes(message.type()) &&
+            !OF_BROWSERS.test(message.text()) &&
+            !expectedErrors.test(message.text())
+          )
+            errors.push(message.text());
+        });
+      };
+      listenTo(context);
+      // Those a test opens itself
+      browser.on("context", listenTo);
       await provide();
+      browser.off("context", listenTo);
       expect(errors, "errors and warnings in the console").toEqual([]);
     },
     { auto: true },

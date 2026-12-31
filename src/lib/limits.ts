@@ -114,7 +114,7 @@ const hasOtherChoice = (from: Values, to: Values) =>
     (name) => typeof to[name] !== "number" && to[name] !== from[name],
   );
 
-/** A control wants `wanted`: what it gets, as far as the limits allow, and what stopped it */
+/** A control wants `wanted`: what it gets, as far as the limits allow, and what forbids the next step */
 export function changeByHand<T extends Settings>(
   simulation: Simulation,
   shown: T,
@@ -131,14 +131,16 @@ export function changeByHand<T extends Settings>(
     return { settings: nearer ?? shown, limit };
   }
 
-  const limit = limitAt(wanted);
   // Only constants forbid what is shown, and then everything: nothing would move any more.
-  if (!limit || limitAt(shown)) return { settings: wanted };
+  if (!limitAt(wanted) || limitAt(shown)) return { settings: wanted };
   const at = wayBetween(simulation, shown, wanted, constants);
   const { last, next } = lastAllowed((k) => !limitAt(at(k)));
-  const [settings, beyond]: [T, Values] = [at(last), at(next)];
+  const [settings, beyond] = [at(last), at(next)];
   const atZero = withVoltages(simulation, settings, (voltage, name) =>
-    voltage * (beyond[name] as number) <= 0 ? 0 : voltage,
+    voltage * ((beyond as Values)[name] as number) <= 0 ? 0 : voltage,
   );
-  return { settings: limitAt(atZero) ? settings : atZero, limit };
+  return {
+    settings: limitAt(atZero) ? settings : atZero,
+    limit: limitAt(beyond),
+  };
 }

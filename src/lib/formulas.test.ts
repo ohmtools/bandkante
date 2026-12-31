@@ -406,3 +406,18 @@ it.each(["alphaT", "alphaTcosh", "ID", "IDP", "IDrev", "IDPrev"] as const)(
     expect(FORMULAS[key].how).toBe("derived");
   },
 );
+
+it("the formula of γ gives the value that is shown in saturation beyond U_D, too", () => {
+  const layers = { NE: 1e17, WE: 1e-4, NB: 1e15, WB: 1e-4, NC: 3e15 };
+  const from = { ...layers, WC: 1e-3, tau0: 1e-6, UBE: 0.9, UCE: 0.1 };
+  const state = stateOf("bipolar", from);
+  const { filled } = explanationOf(state, "gamma")!;
+  expectClose(evaluate(filled), shownValue(state, "gamma"), 0.02);
+});
+
+it("the formula of γ gives the value that is shown where the base is almost punched through, too", () => {
+  const from = { NB: 1e17, NC: 1e17, WB: 3e-5, UBE: 0.07, UCE: 4.985 };
+  const state = stateOf("bipolar", from);
+  const { filled } = explanationOf(state, "gamma")!;
+  expectClose(evaluate(filled), shownValue(state, "gamma"), 0.02);
+});

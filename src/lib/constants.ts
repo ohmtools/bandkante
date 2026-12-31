@@ -57,6 +57,12 @@ export const constantsWith = (changed: ChangedConstants): Constants => ({
   ...changed,
 });
 
+/** Nobody slides them, so no rounding is to be allowed for: q is smaller than any. */
+export const hasSameConstants = (
+  one: ChangedConstants,
+  other: ChangedConstants,
+) => KEYS.every((key) => one[key] === other[key]);
+
 const isWithin = (value: number, from: number, to: number, tolerance = 0) =>
   value >= from - Math.abs(from) * tolerance &&
   value <= to + Math.abs(to) * tolerance;

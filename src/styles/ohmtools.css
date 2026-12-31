@@ -157,13 +157,21 @@ html::view-transition {
   pointer-events: none;
 }
 
-html[data-transition="panel"] [data-vt="panel"] {
-  view-transition-name: panel;
+/* Then only the columns have a name (`cover.tsx`). */
+html[data-transition="panel"] [data-cover="column"] {
+  view-transition-name: var(--column);
 }
-html[data-transition="panel"]::view-transition-new(panel):only-child {
+/* One that gets another width beside a second one is not stretched to it. */
+html[data-transition="panel"]::view-transition-old(*),
+html[data-transition="panel"]::view-transition-new(*) {
+  height: 100%;
+  object-fit: none;
+  object-position: 0 0;
+}
+html[data-transition="panel"]::view-transition-new(*):only-child {
   animation-name: ohm-in-right;
 }
-html[data-transition="panel"]::view-transition-old(panel):only-child {
+html[data-transition="panel"]::view-transition-old(*):only-child {
   animation-name: ohm-out-right;
   animation-duration: var(--duration-out);
 }
@@ -179,7 +187,8 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
 @media (forced-colors: active) {
   [aria-pressed="true"],
   [aria-current="page"],
-  :is([role="tab"], [role="gridcell"])[aria-selected="true"] {
+  [role="tab"][aria-selected="true"],
+  [role="gridcell"][data-selected] {
     forced-color-adjust: none;
     background-color: Highlight;
     &,

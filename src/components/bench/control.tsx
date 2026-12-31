@@ -79,9 +79,9 @@ export function Control(props: {
           </Show>
           <span
             class={[
-              "flex items-center gap-1.5",
+              "flex min-w-0 items-center gap-1.5",
               props.title && "ml-auto",
-              props.isCentred ? `h-6 min-w-0 ${VALUE_IN_SIGHT}` : "shrink-0",
+              props.isCentred && `h-6 ${VALUE_IN_SIGHT}`,
             ]}
           >
             <Show when={!props.title}>

@@ -1,23 +1,17 @@
 const EDGE = 8;
 const GAP = 4;
 
-const placed = new WeakSet<HTMLElement>();
-
-/** Safari before 26 knows no anchors and leaves the box on its field: then it gets the place that `.typed-range` says. */
-export function keepBeside(box: HTMLElement, field: HTMLElement) {
+/**
+ * Puts the box below its field, right edges in line, above it where there is no room: wholly in what the on-screen
+ * keyboard leaves of the window. By script, as CSS anchors know nothing of the keyboard, and Safari has them from 26 on.
+ */
+export function putBeside(box: HTMLElement, field: HTMLElement) {
   const at = field.getBoundingClientRect();
-  const own = box.getBoundingClientRect();
-  const isBeside =
-    Math.abs(own.top - at.bottom - GAP) < 1 ||
-    Math.abs(at.top - own.bottom - GAP) < 1;
-  if (isBeside && !placed.has(box)) return;
-  placed.add(box);
-  const hasRoom = at.bottom + GAP + own.height <= innerHeight;
-  const right = Math.min(innerWidth - at.right, innerWidth - own.width - EDGE);
-  Object.assign(box.style, {
-    top: hasRoom ? `${at.bottom + GAP}px` : "auto",
-    bottom: hasRoom ? "auto" : `${innerHeight - at.top + GAP}px`,
-    left: "auto",
-    right: `${Math.max(EDGE, right)}px`,
-  });
+  const { width, height } = box.getBoundingClientRect();
+  const seen = window.visualViewport!;
+  const below = at.bottom + GAP;
+  const hasRoom = below + height <= seen.offsetTop + seen.height;
+  const left = Math.min(at.right, innerWidth - EDGE) - width;
+  box.style.top = `${hasRoom ? below : at.top - GAP - height}px`;
+  box.style.left = `${Math.max(EDGE, left)}px`;
 }

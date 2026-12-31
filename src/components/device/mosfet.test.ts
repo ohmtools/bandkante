@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { recording } from "~/components/canvas/testing";
+import { particlesAt, swarmOf } from "~/lib/particles";
 import { WELL } from "~/lib/places";
 
 import { type Given, stateWith } from "../lens/testing";
@@ -96,4 +97,39 @@ describe("The MOSFET", () => {
         );
     },
   );
+});
+
+describe("The holes of the substrate", () => {
+  /** All of them, and those that stand in the depletion zone: an ion without its hole lies below them. */
+  function holesOf(given: Given) {
+    const state = stateWith("mosfet", given);
+    const bare = ionsInMosfet(state, layoutOf(state, SIZE), SIZE).filter(
+      ({ isBare }) => isBare,
+    );
+    const holes = particlesAt(swarmOf(state), 0, state)
+      .carriers.filter(({ kind }) => kind === "hole")
+      .map(({ u, v }) => ({ x: u * SIZE.width, y: v * SIZE.height }));
+    const inZone = holes.filter((hole) =>
+      bare.some(({ x, y }) => Math.abs(x - hole.x) < 8 && y > hole.y),
+    );
+    return { holes, inZone };
+  }
+
+  it("fill it below the depletion zone, and in accumulation up to the gate", () => {
+    expect(holesOf({}).holes.length).toBeGreaterThan(50);
+    const { holes } = holesOf({ UGS: -2, UDS: 0 });
+    const atGate = holes.filter(({ y }) => y < 0.45 * SIZE.height);
+    expect(atGate.length).toBeGreaterThan(20);
+  });
+
+  it("leave the depletion zone, however deep it is", () => {
+    for (const given of [{ UBS: -3 }, { NA: 1e15, UBS: -3 }]) {
+      const { holes, inZone } = holesOf(given);
+      // A pair of the reverse current has just come into being there.
+      expect(
+        inZone.length,
+        `${inZone.length} of ${holes.length}`,
+      ).toBeLessThanOrEqual(3);
+    }
+  });
 });

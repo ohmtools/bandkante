@@ -22,7 +22,8 @@ const isServerThere = () =>
     cache: "no-store",
     signal: AbortSignal.timeout(PAUSE),
   }).then(
-    ({ ok }) => ok,
+    // A static one answers 404 to an address that only the app knows, and sends the app along.
+    ({ status }) => status < 500,
     () => false,
   );
 

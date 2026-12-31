@@ -1,7 +1,6 @@
 import { carriesByHoles } from "~/lib/crystal/solve";
 import type { State, StateOf } from "~/lib/device";
 import { isFlattened } from "~/lib/junction/cases";
-import { hintsOnCard } from "~/lib/mosfet/hints";
 import type { Run } from "~/lib/time";
 
 /** Where drift bends the profile that diffusion makes, L wide or as wide as the bar, by less than about a third */
@@ -11,6 +10,9 @@ function isHeldTogether(state: StateOf["crystal"]) {
   const drift = Math.abs(ambipolar * values.E) * tau;
   return drift * reach < 0.3 * L * L;
 }
+
+/** From this share on I_D clearly rises with U_DS beyond the pinch-off; a channel of 1 µm stays below it up to 5 V. */
+const CLEAR_RISE = 0.3;
 
 /** What a state shows, by its key in `EFFECTS`: its case, or that case with a text of its own */
 export function effectIn(state: State): string {
@@ -27,10 +29,10 @@ export function effectIn(state: State): string {
     const hasOwnText = ["ideal", "recombination"].includes(state.case);
     if (hasOwnText && isFlattened(state)) return `${state.case}WithBulk`;
   }
-  if (state.simulation === "mosfet" && state.case === "saturation")
-    return hintsOnCard(state).includes("shortChannel")
-      ? "saturationShort"
-      : "saturation";
+  if (state.simulation === "mosfet" && state.case === "saturation") {
+    const rise = state.values.lambdaM * Math.abs(state.settings.UDS);
+    return rise > CLEAR_RISE ? "saturationShort" : "saturation";
+  }
   return state.case;
 }
 

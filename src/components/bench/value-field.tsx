@@ -1,11 +1,11 @@
-import { createEventListener } from "@solid-primitives/event-listener";
-import { createUniqueId, flush, Show } from "solid-js";
+import { createRAF } from "@solid-primitives/raf";
+import { createEffect, createUniqueId, flush, Show } from "solid-js";
 
 import { Input } from "~/components/ui/input";
 import { createDraft } from "~/state/draft";
 import { text } from "~/state/language";
 
-import { keepBeside } from "./beside-field";
+import { putBeside } from "./beside-field";
 import { isMoving } from "./moving";
 
 export type Mistake = "notANumber" | "outOfRange";
@@ -35,13 +35,13 @@ export function ValueField(props: {
   let input!: HTMLInputElement;
   let range!: HTMLSpanElement;
 
-  const placeRange = () => keepBeside(range, input);
-  createEventListener(
-    () => (isOpen() ? window : undefined),
-    ["scroll", "resize"],
-    placeRange,
-    { capture: true, passive: true },
-  );
+  const placeRange = () => putBeside(range, input);
+  // Scrolling moves the field, and so do the keyboard, a drawer and what else changes: each frame looks anew.
+  const [, follow, rest] = createRAF(placeRange);
+  createEffect(isOpen, (isOpen) => {
+    if (isOpen) follow();
+    else rest();
+  });
 
   /** All within the tap, or iOS shows no keyboard */
   function open() {
@@ -67,6 +67,8 @@ export function ValueField(props: {
             name: props.name,
             value: props.written,
           })}
+          // Else the field in use closes and moves this value away from the press.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={open}
           onKeyDown={(event) => {
             // The press of Enter that closed the field
@@ -109,13 +111,13 @@ export function ValueField(props: {
             event.stopPropagation();
             close();
           }}
-          class="h-6 min-h-6 w-28 min-w-0 bg-background px-1.5 font-mono shadow-none [anchor-name:--typed] compact:text-xs md:text-xs short:text-base"
+          class="h-6 min-h-6 w-28 min-w-0 bg-background px-1.5 font-mono shadow-none compact:text-xs md:text-xs short:text-base"
         />
         <span
           ref={(element) => (range = element)}
           id={about}
           popover="manual"
-          class="typed-range w-56 rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs text-muted-foreground shadow-md"
+          class="fixed inset-auto w-56 max-w-[calc(100vw-16px)] rounded-md border bg-popover px-2 py-1.5 text-left font-sans text-xs text-muted-foreground shadow-md"
         >
           {props.range}{" "}
           <Show when={draft.mistake()}>

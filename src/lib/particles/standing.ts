@@ -5,7 +5,7 @@ import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";
 import { isMirrored } from "~/lib/mirror";
 import type { MosfetState } from "~/lib/mosfet/state";
-import { placesOf, type Places } from "~/lib/places";
+import { placesOf, type Places, SURFACE, zoneInMosfet } from "~/lib/places";
 import type { Region } from "~/lib/profile";
 
 import { ACCUMULATION, CHANNEL, DRAIN, SOURCE, SUBSTRATE } from "./cells";
@@ -240,9 +240,18 @@ function channelOf({ along, constants }: MosfetState) {
   return { count, spread };
 }
 
-/** Heights of the contacts of source and drain, and of the channel */
-const SURFACE = 1 / 3;
 export const CHANNEL_AT = { top: 0.35, bottom: 0.37 };
+
+/** The majorities of the substrate, below the deepest place of the depletion zone: fewer where little room is left */
+function substrateOf(state: MosfetState) {
+  const { dS, dD, belowSource, belowDrain } = zoneInMosfet(state);
+  const down = (share: number) => share * (1 - SURFACE);
+  const underGate = SURFACE + down(Math.max(dS, dD));
+  const underWells = 0.72 + down(Math.max(belowSource, belowDrain));
+  const top = Math.min(0.93, Math.max(underGate, underWells));
+  const bottom = 0.95;
+  return { top, bottom, count: 9 * Math.min(1, (bottom - top) / 0.2) };
+}
 
 function inMosfet(state: MosfetState): Group[] {
   const [channel, substrate] = kindsOf(state);
@@ -267,10 +276,8 @@ function inMosfet(state: MosfetState): Group[] {
     {
       name: "substrate",
       kind: substrate,
-      count: 9,
+      ...substrateOf(state),
       cell: SUBSTRATE,
-      top: 0.72,
-      bottom: 0.95,
       contact: { x: 0.5, v: 1 },
     },
     {

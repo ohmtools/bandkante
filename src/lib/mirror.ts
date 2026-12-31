@@ -5,6 +5,7 @@ import { QUANTITIES, type Quantity } from "~/lib/quantities";
 const TURNED: ReadonlySet<Quantity> = new Set<Quantity>([
   ...(["UBE", "UCE", "UGS", "UDS", "UBS"] as const),
   ...(["jE", "jB", "jC", "jnE", "jpE", "jnC", "jpC", "jBC", "jRLZ"] as const),
+  ...(["jInjected", "jForward"] as const),
   ...(["ID", "Ich", "IBD", "Uth", "Ut0", "UDSsat", "psis", "Uox"] as const),
 ]);
 

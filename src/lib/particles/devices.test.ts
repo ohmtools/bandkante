@@ -38,6 +38,17 @@ function comingOf(
   return count;
 }
 
+/** The charge that passes into a cell, in elementary charges: the current at its edge */
+function chargeInto(
+  steps: readonly { motes: readonly Mote[] }[],
+  cell: number,
+) {
+  const back = steps.toReversed();
+  const net = (kind: Kind) =>
+    comingOf(steps, kind, cell) - comingOf(back, kind, cell);
+  return net("hole") - net("electron");
+}
+
 describe("with a current the majorities stay as many as without, everywhere", () => {
   it.each<[Simulation, Patch]>([
     ["crystal", { U: 5 }],
@@ -145,3 +156,92 @@ it("in the bar a field moves electrons and holes against each other", () => {
   expect(speedOf("electron")).toBeLessThan(0);
   expect(speedOf("hole")).toBeGreaterThan(0);
 });
+
+describe("the carriers of the junction show the direction of the current", () => {
+  const passing = (given: Patch) => {
+    const { state, steps } = minuteOf("junction", given);
+    const { j } = state.values as Record<string, number>;
+    return { j, charge: chargeInto(steps, 2) };
+  };
+
+  it("in the dark", () => {
+    expect(passing({ U: 0.5 }).charge).toBeGreaterThan(100);
+    expect(passing({ U: -1 }).charge).toBeLessThan(0);
+    expect(Math.abs(passing({ U: 0 }).charge)).toBeLessThanOrEqual(2);
+  });
+
+  it("of a solar cell: backwards, also with a forward voltage", () => {
+    const reverse = passing({ light: 1, U: -1 });
+    const short = passing({ light: 1, U: 0 });
+    expect(short.j / reverse.j).toBeCloseTo(1, 1);
+    expect(short.charge).toBeLessThan(reverse.charge / 2);
+    for (const U of [0.3, 0.4]) {
+      const { j, charge } = passing({ light: 1, U });
+      expect(j).toBeLessThan(0);
+      expect(charge, `${U} V`).toBeLessThan(0);
+    }
+  });
+});
+
+it("a field pulls the partners of a light pair apart as it moves all others, and without one they stay together", () => {
+  /** How far the electron is to the right of its hole, on average */
+  const apart = (U: number) =>
+    mean(
+      minuteOf("crystal", { light: 1, U }).steps.flatMap(({ motes }) => {
+        const ofLight = new Map(
+          motes.filter(({ task }) => task).map((one) => [one.id, one]),
+        );
+        // The hole of a pair comes right after its electron.
+        return [...ofLight.values()].flatMap(({ id, kind, x1 }) => {
+          const next = ofLight.get(id + 1);
+          return kind === "electron" && next?.kind === "hole"
+            ? [x1 - next.x1]
+            : [];
+        });
+      }),
+    );
+  expect(apart(0)).toBeCloseTo(0, 3);
+  expect(apart(5)).toBeLessThan(-0.005);
+  expect(apart(-5)).toBeGreaterThan(0.005);
+});
+
+describe("in saturation the carriers at the collector show the direction of its current", () => {
+  const passing = (UCE: number) => {
+    const { state, steps } = minuteOf("bipolar", { UBE: 0.65, UCE });
+    const { jC } = state.values as Record<string, number>;
+    // What flows into the collector from outside leaves it for the base.
+    return { jC, charge: -chargeInto(steps, 4) };
+  };
+
+  it("into it while it still collects", () => {
+    const { jC, charge } = passing(0.2);
+    expect(jC).toBeGreaterThan(0);
+    expect(charge).toBeGreaterThan(0);
+  });
+
+  it("out of it without U_CE", () => {
+    const { jC, charge } = passing(0);
+    expect(jC).toBeLessThan(0);
+    expect(charge).toBeLessThan(0);
+  });
+});
+
+it("no electron climbs over the blocked junction of the emitter, however hot the transistor is", () => {
+  for (const T of [350, 400, 450]) {
+    const { steps } = minuteOf("bipolar", { UBE: -1, UCE: 5, T });
+    expect(comingOf(steps, "electron", 2), `${T} K`).toBeLessThanOrEqual(2);
+  }
+});
+
+it.each([0, 1])(
+  "nobody leaves the bar beside a lamp at %d and comes back",
+  (lamp) => {
+    for (const U of [-5, 0, 5]) {
+      const places = minuteOf("crystal", { light: 1, lamp, U }).steps.flatMap(
+        ({ motes }) => motes.map(({ x1 }) => x1),
+      );
+      expect(Math.min(...places)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...places)).toBeLessThanOrEqual(1);
+    }
+  },
+);
