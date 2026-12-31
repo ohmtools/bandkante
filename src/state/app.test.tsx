@@ -270,22 +270,19 @@ describe("what this device remembers", () => {
     expect([app.lens(), app.chart()]).toEqual(["field", "caps"]);
   });
 
-  it.fails(
-    "is the lens chosen last for each simulation, not that of a link or of another tab's past",
-    () => {
-      localStorage.setItem("bandkante:lens", '{"junction":"field"}');
-      const app = open("#sim=junction&U=0.2&lens=densities");
-      now(() => app.setSimulation("mosfet"));
-      now(() => app.setLens("along"));
-      expect(stored("lens")).toMatchObject({ junction: "field" });
-      storeElsewhere("lens", { junction: "minorities", mosfet: "along" });
-      now(() => app.setLens("cross"));
-      expect(stored("lens")).toMatchObject({
-        junction: "minorities",
-        mosfet: "cross",
-      });
-    },
-  );
+  it("is the lens chosen last for each simulation, not that of a link or of another tab's past", () => {
+    localStorage.setItem("bandkante:lens", '{"junction":"field"}');
+    const app = open("#sim=junction&U=0.2&lens=densities");
+    now(() => app.setSimulation("mosfet"));
+    now(() => app.setLens("along"));
+    expect(stored("lens")).toMatchObject({ junction: "field" });
+    storeElsewhere("lens", { junction: "minorities", mosfet: "along" });
+    now(() => app.setLens("cross"));
+    expect(stored("lens")).toMatchObject({
+      junction: "minorities",
+      mosfet: "cross",
+    });
+  });
 
   it("is the lens chosen by hand in place of that of a link", () => {
     localStorage.setItem("bandkante:lens", '{"junction":"field"}');

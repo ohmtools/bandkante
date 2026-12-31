@@ -82,8 +82,13 @@ export function createApp() {
       : undefined,
   });
   const lens = createMemo(() => lenses.value()[simulation()]);
-  const setLens = (lens: Lens) =>
-    lenses.store({ ...lenses.value(), [simulation()]: lens });
+  const setLens = (lens: Lens) => {
+    const chosen = { [simulation()]: lens };
+    const shown = { ...lenses.value(), ...chosen };
+    // Those of a link are not stored, nor those of before another tab.
+    lenses.store({ ...fromDevice("bandkante:lens", lensesIn), ...chosen });
+    lenses.set(shown);
+  };
 
   const charts = createStored("bandkante:chart", chartsIn);
   const chart = createMemo(() => charts.value()[simulation()]);
