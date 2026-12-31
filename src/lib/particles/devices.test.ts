@@ -233,7 +233,7 @@ it("no electron climbs over the blocked junction of the emitter, however hot the
   }
 });
 
-it.fails.each([0, 1])(
+it.each([0, 1])(
   "nobody leaves the bar beside a lamp at %d and comes back",
   (lamp) => {
     for (const U of [-5, 0, 5]) {

@@ -13,6 +13,8 @@ const MOST_IONISED = 0.99;
 /** s */
 const LIFE_IN_LIGHT = 2.7;
 const ASIDE = 0.02;
+/** A lamp at the edge drives nobody out of the bar. */
+const inside = (x: number) => clamp(x, 0.02, 0.98);
 
 export function inBar(
   hands: Hands,
@@ -59,12 +61,12 @@ export function inBar(
     const from = hands.drawBetween(lit!.u0, lit!.u1);
     const at = { cell: 0, x: from, v: drawHeight() };
     const x = from + shiftOf(state) + ASIDE * (2 * draw() - 1);
-    const goal = { ...at, x: clamp(x, 0.02, 0.98) };
+    const goal = { ...at, x: inside(x) };
     /** The field pulls the partners a little apart on the way. */
     const taskOf = (kind: Kind): Task => {
       const charge = kind === "electron" ? -1 : 1;
       const aside = ASIDE * charge * Math.sign(state.settings.U);
-      const halfway = { cell: 0, x: (from + goal.x) / 2 + aside };
+      const halfway = { cell: 0, x: inside((from + goal.x) / 2 + aside) };
       const moves = Math.round(LIFE_IN_LIGHT / STEP / 2);
       const stops = [halfway, goal].map((stop) => ({ ...stop, moves }));
       return { stops, then: "recombines" };
