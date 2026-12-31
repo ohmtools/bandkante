@@ -2,9 +2,6 @@ import { makeEventListener } from "@solid-primitives/event-listener";
 import { createLocalStorage } from "@ui-sdk/core";
 import { type Accessor, createSignal, onCleanup } from "solid-js";
 
-import type { Simulation } from "~/lib/settings";
-import type { OfEach } from "~/lib/storage";
-
 export interface Stored<T> {
   value: Accessor<T>;
   /** For now only, as a link does */
@@ -44,23 +41,6 @@ export function createStored<T>(
     store: (next) => {
       storage.set(JSON.stringify(next));
       set(next);
-    },
-  };
-}
-
-/** The same for each simulation. A choice for one leaves the others as the device has them: here they may be those of a link, or older than those of another tab. */
-export function createStoredOfEach<T>(
-  key: string,
-  read: (text: string | null) => OfEach<T>,
-  options: { start?: OfEach<T> } = {},
-) {
-  const stored = createStored(key, read, options);
-  return {
-    ...stored,
-    choose: (simulation: Simulation, one: T) => {
-      const shown = { ...stored.value(), [simulation]: one };
-      stored.store({ ...fromDevice(key, read), [simulation]: one });
-      stored.set(shown);
     },
   };
 }

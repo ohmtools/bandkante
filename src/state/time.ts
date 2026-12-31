@@ -35,7 +35,7 @@ import {
   withTexts,
 } from "~/lib/time";
 
-import { createStoredOfEach } from "./stored";
+import { createStored } from "./stored";
 
 /** A tab that was hidden does not jump, s. */
 const LONGEST_FRAME = 0.1;
@@ -77,7 +77,7 @@ export function createTime(options: {
   isPreparing: Accessor<boolean>;
 }) {
   const { simulation, settings, constants, isPreparing } = options;
-  const stored = createStoredOfEach("bandkante:tempo", temposIn);
+  const stored = createStored("bandkante:tempo", temposIn);
   const lessMotion = createMediaQuery("(prefers-reduced-motion: reduce)");
   const [isPaused, setPaused] = createSignal(false);
 
@@ -194,7 +194,7 @@ export function createTime(options: {
     move(({ simulation, tempos }) => ({
       tempos: { ...tempos, [simulation]: tempo },
     }));
-    stored.choose(simulation(), tempo);
+    stored.store({ ...stored.value(), [simulation()]: tempo });
   };
 
   return {

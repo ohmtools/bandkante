@@ -34,7 +34,7 @@ import { createGuide } from "./guide";
 import { createSettings } from "./settings";
 import { createShadows } from "./shadows";
 import { createStatus } from "./status";
-import { createStored, createStoredOfEach, fromDevice } from "./stored";
+import { createStored, fromDevice } from "./stored";
 import { createTime } from "./time";
 
 export type SettingsSection = "general" | "constants" | "about";
@@ -73,7 +73,7 @@ export function createApp() {
     isPreparing: parameters.isPreparing,
   });
 
-  const lenses = createStoredOfEach("bandkante:lens", lensesIn, {
+  const lenses = createStored("bandkante:lens", lensesIn, {
     start: link?.lens
       ? {
           ...fromDevice("bandkante:lens", lensesIn),
@@ -82,11 +82,13 @@ export function createApp() {
       : undefined,
   });
   const lens = createMemo(() => lenses.value()[simulation()]);
-  const setLens = (lens: Lens) => lenses.choose(simulation(), lens);
+  const setLens = (lens: Lens) =>
+    lenses.store({ ...lenses.value(), [simulation()]: lens });
 
-  const charts = createStoredOfEach("bandkante:chart", chartsIn);
+  const charts = createStored("bandkante:chart", chartsIn);
   const chart = createMemo(() => charts.value()[simulation()]);
-  const setChart = (chart: string) => charts.choose(simulation(), chart);
+  const setChart = (chart: string) =>
+    charts.store({ ...charts.value(), [simulation()]: chart });
 
   const [readHeads, setReadHeads] = createSignal<OfEach<number | null>>(
     ofEach(() => null),

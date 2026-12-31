@@ -270,48 +270,6 @@ describe("what this device remembers", () => {
     expect([app.lens(), app.chart()]).toEqual(["field", "caps"]);
   });
 
-  it("is the lens chosen last for each simulation, not that of a link or of another tab's past", () => {
-    localStorage.setItem("bandkante:lens", '{"junction":"field"}');
-    const app = open("#sim=junction&U=0.2&lens=densities");
-    now(() => app.setSimulation("mosfet"));
-    now(() => app.setLens("along"));
-    expect(stored("lens")).toMatchObject({ junction: "field" });
-    storeElsewhere("lens", { junction: "minorities", mosfet: "along" });
-    now(() => app.setLens("cross"));
-    expect(stored("lens")).toMatchObject({
-      junction: "minorities",
-      mosfet: "cross",
-    });
-  });
-
-  it("is the chart and the slow motion chosen last for each simulation, also in another tab", () => {
-    const app = open();
-    now(() => app.setSimulation("mosfet"));
-    const { tempo } = app;
-    storeElsewhere("chart", { junction: "caps" });
-    storeElsewhere("tempo", { junction: { ...tempo.now(), step: 0.1 } });
-    now(() => app.setChart("transfer"));
-    now(() => tempo.set({ ...tempo.now(), step: 0.2 }));
-    expect(stored("chart")).toMatchObject({
-      junction: "caps",
-      mosfet: "transfer",
-    });
-    expect(stored("tempo")).toMatchObject({
-      junction: { step: 0.1 },
-      mosfet: { step: 0.2 },
-    });
-    // What this tab shows stays.
-    now(() => app.setSimulation("junction"));
-    expect([app.chart(), tempo.now().step]).toEqual(["iv", 0.05]);
-  });
-
-  it("is the lens chosen by hand in place of that of a link", () => {
-    localStorage.setItem("bandkante:lens", '{"junction":"field"}');
-    const app = open("#sim=junction&U=0.2&lens=densities");
-    now(() => app.setLens("minorities"));
-    expect(stored("lens")).toMatchObject({ junction: "minorities" });
-  });
-
   it("are the other simulations of this tab, if the address has a link", () => {
     let app = open();
     now(() => app.change({ U: 0.3 }));
