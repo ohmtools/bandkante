@@ -262,22 +262,19 @@ test("the card does not say that there are as many electrons as holes in a doped
   expect(en).not.toContain("almost as many electrons as holes");
 });
 
-test.fails(
-  "the card names a field in which electrons in GaAs are fastest only where they are, or says when it holds",
-  () => {
-    const wrong = [100, 300, 600].filter((T) => {
-      const given = { material: "GaAs", ND: 1e14, T, U: 20 } as const;
-      const state = solved({ ...given, length: 1e-3 });
-      const { settings, constants, values } = state;
-      const { en } = textOf(EFFECTS.crystal[effectIn(state)], settings);
-      const [, named] = /([\d.]+) kV\/cm/.exec(en) ?? [];
-      if (!named || /\d K\b|dop/.test(en)) return false;
-      const { electrons } = materialAt("GaAs", T, constants);
-      const speedAt = (E: number) =>
-        Math.abs(velocity(electrons, values.mun!, E));
-      const E = 1000 * Number(named);
-      return speedAt(E) < 0.9 * Math.max(speedAt(E / 2), speedAt(2 * E));
-    });
-    expect(wrong).toEqual([]);
-  },
-);
+test("the card names a field in which electrons in GaAs are fastest only where they are, or says when it holds", () => {
+  const wrong = [100, 300, 600].filter((T) => {
+    const given = { material: "GaAs", ND: 1e14, T, U: 20 } as const;
+    const state = solved({ ...given, length: 1e-3 });
+    const { settings, constants, values } = state;
+    const { en } = textOf(EFFECTS.crystal[effectIn(state)], settings);
+    const [, named] = /([\d.]+) kV\/cm/.exec(en) ?? [];
+    if (!named || /\d K\b|dop/.test(en)) return false;
+    const { electrons } = materialAt("GaAs", T, constants);
+    const speedAt = (E: number) =>
+      Math.abs(velocity(electrons, values.mun!, E));
+    const E = 1000 * Number(named);
+    return speedAt(E) < 0.9 * Math.max(speedAt(E / 2), speedAt(2 * E));
+  });
+  expect(wrong).toEqual([]);
+});
