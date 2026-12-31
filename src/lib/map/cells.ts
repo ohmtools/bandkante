@@ -1,8 +1,10 @@
 import type { Constants } from "~/lib/constants";
 import type { Device } from "~/lib/device";
 import { DEVICES } from "~/lib/devices";
+import { effectIn } from "~/lib/effect";
 import { hasSameValues, type Settings } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
+import { EFFECTS } from "~/lib/texts/effects";
 
 import { axesOf, type Pair, settingsAt } from "./axes";
 
@@ -52,7 +54,11 @@ export function caseIn({ simulation, pair, settings, constants }: Job) {
   return (column: number, row: number): string => {
     const middle = [(column + 0.5) / COLUMNS, (row + 0.5) / ROWS] as const;
     const state = device.solve(settingsAt(axes, settings, middle), constants);
-    return device.limits(state).length ? NOT_SIMULATED : state.case;
+    if (device.limits(state).length) return NOT_SIMULATED;
+    const effect = effectIn(state);
+    const titleOf = (name: string) => EFFECTS[simulation][name].title.en;
+    // An effect with only a text of its own has the name of its case.
+    return titleOf(effect) === titleOf(state.case) ? state.case : effect;
   };
 }
 

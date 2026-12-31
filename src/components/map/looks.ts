@@ -28,7 +28,10 @@ const LOOKS = {
 /** Areas that touch look different; two cases share a look only where they never meet. */
 const LOOK_OF: {
   readonly [S in Simulation]: Readonly<
-    Record<StateOf[S]["case"], keyof typeof LOOKS>
+    Record<
+      StateOf[S]["case"] | (S extends "crystal" ? "saturationGaAs" : never),
+      keyof typeof LOOKS
+    >
   >;
 } = {
   crystal: {
@@ -37,6 +40,7 @@ const LOOK_OF: {
     insulator: "lime",
     weakInjection: "strongLime",
     saturation: "teal",
+    saturationGaAs: "strongTeal",
     intrinsic: "strongTeal",
     freezeout: "violet",
     strongInjection: "strongViolet",

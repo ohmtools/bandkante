@@ -142,10 +142,7 @@ test("the area of a strong field in silicon has the name of the state in it", as
   expect(names).toContain(state);
 });
 
-test.fails(
-  "the area of a strong field in GaAs has the name of the state in it",
-  async () => {
-    const { state, names } = await namesAt(`${STRONG_FIELD}&material=GaAs`);
-    expect(names).toContain(state);
-  },
-);
+test("the area of a strong field in GaAs has the name of the state in it", async () => {
+  const { state, names } = await namesAt(`${STRONG_FIELD}&material=GaAs`);
+  expect(names).toContain(state);
+});
