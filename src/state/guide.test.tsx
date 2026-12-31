@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { framesByHand } from "../../test/frames";
@@ -140,18 +140,30 @@ describe("a step", () => {
     for (let i = 1; i <= 10 * seconds; i++) run(1000 + 100 * i);
   }
 
-  it.fails(
-    "shows its process with its chart, however long the text was read before",
-    () => {
-      const app = open();
-      storageFor(app, 15);
-      now(app.guide.showChart);
-      // It may begin once more.
-      wait(2000);
-      for (let i = 1; i <= 10; i++) run(20_000 + 100 * i);
-      expect(app.current()?.storage).toBeGreaterThan(0);
-    },
-  );
+  it("shows its process with its chart, however long the text was read before", () => {
+    const app = open();
+    storageFor(app, 15);
+    now(app.guide.showChart);
+    // It may begin once more.
+    wait(2000);
+    for (let i = 1; i <= 10; i++) run(20_000 + 100 * i);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+  });
+
+  it("shows the current of its process with less motion, too, until something else is set", () => {
+    const { matchMedia } = window;
+    vi.stubGlobal("matchMedia", (query: string) =>
+      query.includes("reduced-motion")
+        ? Object.assign(new EventTarget(), { matches: true, media: query })
+        : matchMedia.call(window, query),
+    );
+    const app = open();
+    goTo(app, "storage");
+    expect(app.clock.isRunning()).toBe(false);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+    now(() => app.change({ U: -4 }));
+    expect(app.current()).toBeNull();
+  });
 
   it("does not begin its process again with its chart while it still runs", () => {
     const app = open();

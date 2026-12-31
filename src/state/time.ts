@@ -133,6 +133,9 @@ export function createTime(options: {
   const t = read(({ t }) => t);
   const isUnderWay = read(({ run }) => isRunning(run));
   const current = read(({ run }) => currentShown(run));
+  const told = read(({ run: { change } }) =>
+    change.tellsCurrent ? change : null,
+  );
   const effect = read(({ run }) => effectOf(run));
   const thought = read(thoughtShown);
   const tempo = read(({ tempos, simulation }) => tempos[simulation]);
@@ -205,6 +208,8 @@ export function createTime(options: {
      * of the whole process: read it only where it is drawn.
      */
     current,
+    /** The same for the last change, however long ago it was */
+    told,
     /** What is shown, by its key in `EFFECTS`: "storage" in place of the case while stored charge flows off */
     effect,
     /** Seconds into the thought experiment, while it stands in place of the device */

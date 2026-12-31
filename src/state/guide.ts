@@ -9,7 +9,7 @@ import {
 import { GUIDE, type Step } from "~/lib/guide";
 import type { Lens } from "~/lib/lenses";
 import type { Panels } from "~/lib/ohmtools/open-state";
-import { settingsWith } from "~/lib/parameters";
+import { hasSameValues, settingsWith } from "~/lib/parameters";
 import type { Simulation } from "~/lib/settings";
 import { type OfEach, ofEach, type PanelName } from "~/lib/storage";
 import { EFFECTS } from "~/lib/texts/effects";
@@ -88,6 +88,12 @@ export function createGuide(options: {
     next,
     back,
     apply: () => apply(step()),
+    /** The step tells of a process, and its setting stands. */
+    tellsProcess: createMemo(() => {
+      const { before, set } = step();
+      const own = settingsWith(simulation(), set);
+      return before !== undefined && hasSameValues(settings.settings(), own);
+    }),
     /** The step names a chart that is not in view. */
     offersChart: createMemo(
       () => step().chart !== undefined && !panels.isOpen("measure"),
