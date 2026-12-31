@@ -14,6 +14,7 @@ export {
 } from "./run";
 export {
   adjusted,
+  automatic,
   isDefault,
   isTempo,
   lasts,

@@ -122,18 +122,15 @@ test("a process without stored charge takes three lifetimes in the slow motion t
   await expect.element(page.getByText("Vorgang: etwa 1,5 s")).toBeVisible();
 });
 
-test.fails(
-  "the automatic slow motion switched off and on again lets nobody wait longer than six seconds once the diode has recovered",
-  async () => {
-    const { app, change, stepBehindRecovery } = switchedIntoReverse();
-    await userEvent.click(page.getByRole("switch"));
-    await userEvent.click(page.getByRole("switch"));
-    expect(app.tempo.now().auto).toBe(true);
-    stepBehindRecovery();
-    const rest = change.duration - change.recovery!;
-    expect(rest * app.tempo.slow()).toBeLessThanOrEqual(6);
-  },
-);
+test("the automatic slow motion switched off and on again lets nobody wait longer than six seconds once the diode has recovered", async () => {
+  const { app, change, stepBehindRecovery } = switchedIntoReverse();
+  await userEvent.click(page.getByRole("switch"));
+  await userEvent.click(page.getByRole("switch"));
+  expect(app.tempo.now().auto).toBe(true);
+  stepBehindRecovery();
+  const rest = change.duration - change.recovery!;
+  expect(rest * app.tempo.slow()).toBeLessThanOrEqual(6);
+});
 
 test("the automatic slow motion switched off stays as it is, behind the recovery, too", async () => {
   const { app, stepBehindRecovery } = switchedIntoReverse();

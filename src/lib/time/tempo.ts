@@ -85,6 +85,13 @@ export function adjusted(tempo: Tempo, tau: number, isRunning: boolean): Tempo {
   return slow === tempo.slow ? tempo : { ...tempo, slow };
 }
 
+/** Switched on again: a slow motion in which the process would take too long gives way to the `usual` one. */
+export function automatic(tempo: Tempo, tau: number, usual: number): Tempo {
+  const on = { ...tempo, auto: true };
+  const fits = adjusted(on, tau, true) === on;
+  return fits ? on : adjusted({ ...on, slow: usual }, tau, true);
+}
+
 /** So long at most stored charge flows off until the diode blocks, s on the screen: about a tenth of the process, and all that there is to see. */
 const LONGEST_RECOVERY = 5;
 
