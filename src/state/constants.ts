@@ -6,8 +6,8 @@ import {
   type Constants,
   constantsWith,
   DEFAULTS,
+  hasSameConstants,
 } from "~/lib/constants";
-import { hasSameValues } from "~/lib/parameters";
 import { constantsIn } from "~/lib/storage";
 
 import { createStored, fromDevice } from "./stored";
@@ -29,7 +29,7 @@ const KEY = "bandkante:constants";
 export const changedOfDevice = () => fromDevice(KEY, constantsIn);
 
 const unlessStored = (ofLink: ChangedConstants | null) =>
-  ofLink && hasSameValues(ofLink, changedOfDevice()) ? null : ofLink;
+  ofLink && hasSameConstants(ofLink, changedOfDevice()) ? null : ofLink;
 
 /** `ofLink`: they hold in this tab in place of the stored ones, and so does what is changed in them. */
 export function createConstants(
@@ -38,7 +38,7 @@ export function createConstants(
   const stored = createStored(KEY, constantsIn, { followsTabs: true });
   const [own, setOwn] = createSignal(unlessStored(ofLink));
   const changed = createMemo(() => own() ?? stored.value(), {
-    equals: hasSameValues,
+    equals: hasSameConstants,
   });
 
   const replace = (next: ChangedConstants) =>
