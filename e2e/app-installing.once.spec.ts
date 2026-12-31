@@ -179,23 +179,22 @@ test.describe("on a tablet", () => {
 test.describe("with a service worker", () => {
   test.use({ serviceWorkers: "allow" });
 
-  test.fail(
-    "the licences can still be read once the worker answers",
-    async ({ page }) => {
-      for (const address of ["/licenses.md", "/LICENSE"]) {
-        await page.goto("/");
-        await page.evaluate(
-          async () => void (await navigator.serviceWorker.ready),
-        );
-        // A browser may save it instead of showing it.
-        const saved = page.waitForEvent("download").then(() => "a file");
-        const shown = page
-          .goto(address)
-          .then((answer) => answer!.headerValue("content-type"));
-        expect
-          .soft(await Promise.any([saved, shown]), address)
-          .not.toContain("text/html");
-      }
-    },
-  );
+  test("the licences can still be read once the worker answers", async ({
+    page,
+  }) => {
+    for (const address of ["/licenses.md", "/LICENSE"]) {
+      await page.goto("/");
+      await page.evaluate(
+        async () => void (await navigator.serviceWorker.ready),
+      );
+      // A browser may save it instead of showing it.
+      const saved = page.waitForEvent("download").then(() => "a file");
+      const shown = page
+        .goto(address)
+        .then((answer) => answer!.headerValue("content-type"));
+      expect
+        .soft(await Promise.any([saved, shown]), address)
+        .not.toContain("text/html");
+    }
+  });
 });
