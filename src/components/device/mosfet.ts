@@ -24,6 +24,8 @@ const LEAST_BELOW = 110;
 /** So far their arrows begin in the well, and all end in the substrate, px */
 const INTO_WELL = 8;
 const INTO_SUBSTRATE = 6;
+/** Where the zone reaches the lower edge of the device, the tip stays above it, px. */
+const ABOVE_EDGE = 2;
 
 type Point = readonly [x: number, y: number];
 /** Quadratic: from the first point towards the second and on to the third */
@@ -171,14 +173,17 @@ function voltagesInMosfet(
   const { width, height } = paper;
   const { surface, wells } = layout;
   const down = (name: string, x: number, top: number, side: 1 | -1) => {
-    const bottom = zoneAt(layout, x);
+    const bottom = Math.min(
+      zoneAt(layout, x) + INTO_SUBSTRATE,
+      height - ABOVE_EDGE,
+    );
     return {
       name,
       from: [x, top],
-      to: [x, bottom + INTO_SUBSTRATE],
+      to: [x, bottom],
       at: {
         x: side > 0 ? x + 8 : x - 8 - widthOf(paper, name, "symbol"),
-        y: (top + bottom + INTO_SUBSTRATE) / 2 + 4,
+        y: (top + bottom) / 2 + 4,
       },
     } as const satisfies Voltage;
   };

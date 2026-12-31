@@ -124,7 +124,7 @@ describe("The voltage across a depletion zone", () => {
     expect(lowestTip).toBeGreaterThan(zone[0][2][1]);
   });
 
-  it.fails("has its tip in the device, however deep its zone is", () => {
+  it("has its tip in the device, however deep its zone is", () => {
     const deep = { NA: 1e16, UGS: 3, UDS: 5, UBS: 0, cut: 0.95 };
     for (const size of [DESKTOP, PHONE])
       expect(voltagesIn("mosfet", deep, size).lowestTip).toBeLessThanOrEqual(
