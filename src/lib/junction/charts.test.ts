@@ -301,7 +301,7 @@ describe("U_D stands where the straight line of 1/C_s² meets the axis", () => {
     expectOnLine,
   );
 
-  test.fails("while the reverse current heats the junction, too", () => {
+  test("while the reverse current heats the junction, too", () => {
     expectOnLine({ ND: 1e15, tau0: 1e-8, T: 450, U: -16 });
   });
 });

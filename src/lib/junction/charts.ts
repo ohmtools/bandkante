@@ -144,7 +144,8 @@ const inverseSquare = ({ values }: JunctionState) => values.Cs ** -2;
 
 function invC2(state: JunctionState, options: Options): Chart {
   const { U } = state.settings;
-  const UD = state.values.UD;
+  // The curve reaches the axis as a cold junction, however hot the reverse current makes this one.
+  const { UD } = (atVoltage(state, 0) ?? state).values;
   const end = 0.95 * UD;
   const { min } = scaleOfVoltage(state);
   const straight = [...evenly(min, end, 61), ...(U < end ? [U] : [])];
