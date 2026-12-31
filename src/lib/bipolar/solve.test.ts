@@ -97,19 +97,17 @@ it.each<Given>([
   },
 );
 
-it.fails(
-  "a millivolt at the base does not change how long the charge of a conducting collector junction takes",
-  () => {
-    const inverse = solved({ UBE: 0, UCE: -0.65 });
-    const beside = solved({ UBE: 0.001, UCE: -0.649 });
-    expectClose(inverse.values.jB, beside.values.jB!, 1e-3);
-    expectClose(inverse.tau, beside.tau, 0.05);
-  },
-);
+it("a millivolt at the base does not change how long the charge of a conducting collector junction takes", () => {
+  const inverse = solved({ UBE: 0, UCE: -0.65 });
+  const beside = solved({ UBE: 0.001, UCE: -0.649 });
+  expectClose(inverse.values.jB, beside.values.jB!, 1e-3);
+  expectClose(inverse.tau, beside.tau, 0.05);
+});
 
 it.each<Given>([
   { UBE: 0, UCE: 5 },
   { UBE: -1, UCE: 1 },
+  { UBE: -1, UCE: -1 },
   { UBE: 0.65, UCE: 5 },
 ])(
   "while the collector's junction blocks, a change takes the transit time, not the lifetime: %o",
