@@ -957,6 +957,22 @@
       "de": "Sperrstrom des BC-Übergangs",
       "en": "Reverse current of the BC junction"
     },
+    "jInjected": {
+      "kind": "computed",
+      "tex": "j_{inj}",
+      "text": "j_inj",
+      "units": ["A/cm²"],
+      "de": "In die Basis injizierter Strom bei U_BC = 0",
+      "en": "Current injected into the base at U_BC = 0"
+    },
+    "jForward": {
+      "kind": "computed",
+      "tex": "j_{Bahn}",
+      "text": "j_Bahn",
+      "units": ["A/cm²"],
+      "de": "Zusätzlicher Bahnstrom für U_BE über U_D",
+      "en": "Additional current of the bulk for U_BE above U_D"
+    },
     "DBp": {
       "kind": "computed",
       "tex": "D_p",

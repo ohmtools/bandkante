@@ -40,6 +40,8 @@ export interface OperatingPoint {
   jpC: number;
   jRLZ: number;
   jgen: number;
+  /** Through the bulk beyond U_D */
+  jForward: number;
   /** Recombined in the base */
   jLost: number;
   jInjected: number;
@@ -185,6 +187,7 @@ export function operate(
     jnE,
     jpE,
     jRLZ,
+    jForward,
     jLost,
     jInjected,
     jArriving,

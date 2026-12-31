@@ -300,11 +300,11 @@
       "result": "gamma",
       "pages": "190",
       "how": "derived",
-      "legend": ["jpE", "jRLZ", "Ln", "wB", "q", "DB", "nEdge"],
-      "tex": "\\gamma = \\frac{1}{1 + \\frac{|j_{pE} + j_{RLZ}|\\,L_n\\tanh(w_B/L_n)}{q\\,D_n\\,n'_p}}",
-      "filled": "\\begin{aligned} \\gamma = \\big[&1 + \\frac{|<jpE> + (<jRLZ>)|}{<q> \\cdot <DB>} \\\\ &\\cdot \\frac{<Ln>}{<nEdge>} \\cdot \\tanh(\\frac{<wB>}{<Ln>})\\big]^{-1} \\end{aligned}",
+      "legend": ["jInjected", "jpE", "jRLZ", "jForward"],
+      "tex": "\\gamma = \\frac{j_{inj}}{j_{inj} + j_{pE} + j_{RLZ} + j_{Bahn}}",
+      "filled": "\\begin{aligned} \\gamma = &<jInjected> \\\\ &\\cdot \\big[<jInjected> + (<jpE>) \\\\ &\\quad + (<jRLZ>) \\\\ &\\quad + (<jForward>)\\big]^{-1} \\end{aligned}",
       "mirrored": {
-        "tex": "\\gamma = \\frac{1}{1 + \\frac{|j_{nE} + j_{RLZ}|\\,L_p\\tanh(w_B/L_p)}{q\\,D_p\\,p'_n}}"
+        "tex": "\\gamma = \\frac{j_{inj}}{j_{inj} + j_{nE} + j_{RLZ} + j_{Bahn}}"
       }
     },
     "alphaTcosh": {

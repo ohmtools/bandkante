@@ -34,6 +34,8 @@ export function valuesOf(
     jpE: point.jpE,
     jpC: point.jpC,
     jRLZ: point.jRLZ,
+    jForward: point.jForward,
+    jInjected,
     wB: point.wB,
     bBE: zoneBE.wb,
     bBC: zoneBC.wa,
