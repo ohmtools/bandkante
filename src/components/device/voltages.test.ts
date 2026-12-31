@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { recording } from "~/components/canvas/testing";
+import type { StateOf } from "~/lib/device";
 import { placesOf } from "~/lib/places";
 import type { Simulation } from "~/lib/settings";
 
 import { type Given, stateWith } from "../lens/testing";
 import { drawOnDevice } from "./draw";
+import { layoutOf } from "./mosfet";
 
 const DESKTOP = [936, 232] as const;
 const PHONE = [326, 130] as const;
@@ -23,11 +25,13 @@ function voltagesIn(
   drawOnDevice(paper, { state, head: null, language: "de" });
   const { texts, lines } = drawn();
   const names = texts.filter(isVoltage);
+  const tips = drawn().areas.filter(({ colour }) => colour === "foreground");
+  const lowestTip = Math.max(...tips.map(({ box }) => box[3]));
   const arrows = lines
     .filter((line) => line.colour === "foreground" && line.width === 1.5)
     .map(({ ways: [[from, to]] }) => ({ from, to }));
   expect(arrows).toHaveLength(names.length);
-  return { state, names, arrows };
+  return { state, names, arrows, lowestTip };
 }
 
 /** -1: to the left or up */
@@ -81,6 +85,25 @@ describe("The voltage across a depletion zone", () => {
   it("is not there under the gate without a depletion zone", () => {
     const { names } = voltagesIn("mosfet", { UGS: -2, UDS: 0 });
     expect(names.map(({ text }) => text)).not.toContain("ψ_s");
+  });
+
+  it("leads down from the gate to below its zone", () => {
+    const { state, arrows, lowestTip } = voltagesIn("mosfet", { UDS: 0 });
+    const [width, height] = DESKTOP;
+    const { surface, zone } = layoutOf(state as StateOf["mosfet"], {
+      width,
+      height,
+    });
+    expect(arrows[0].from[1]).toBeCloseTo(surface, 6);
+    expect(lowestTip).toBeGreaterThan(zone[0][2][1]);
+  });
+
+  it.fails("has its tip in the device, however deep its zone is", () => {
+    const deep = { NA: 1e16, UGS: 3, UDS: 5, UBS: 0, cut: 0.95 };
+    for (const size of [DESKTOP, PHONE])
+      expect(voltagesIn("mosfet", deep, size).lowestTip).toBeLessThanOrEqual(
+        size[1],
+      );
   });
 
   it.each<[Simulation, Given]>([
