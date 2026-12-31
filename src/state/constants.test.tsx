@@ -37,20 +37,17 @@ const paste = async (link: string) => {
   now(() => {});
 };
 
-test.fails(
-  "a pasted link without constants opens with none, also where the browser stores nothing",
-  async () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new DOMException("", "QuotaExceededError");
-    });
-    const app = open("#sim=junction&U=0.4");
-    now(() => app.constants.set("Wg_Si", 1));
-    await paste("#sim=junction&U=0.45&ND=1e16");
-    expect(app.constants.changed()).toEqual({});
-    wait(250);
-    expect(location.hash).not.toContain("c.Wg_Si");
-  },
-);
+test("a pasted link without constants opens with none, also where the browser stores nothing", async () => {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("", "QuotaExceededError");
+  });
+  const app = open("#sim=junction&U=0.4");
+  now(() => app.constants.set("Wg_Si", 1));
+  await paste("#sim=junction&U=0.45&ND=1e16");
+  expect(app.constants.changed()).toEqual({});
+  wait(250);
+  expect(location.hash).not.toContain("c.Wg_Si");
+});
 
 test("after a pasted link with the constants of the device the next change is still stored", async () => {
   const app = open("#sim=junction&U=0.4");
