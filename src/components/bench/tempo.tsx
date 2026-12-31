@@ -115,7 +115,14 @@ export function Tempo() {
           <Switch
             id={auto}
             checked={tempo.now().auto}
-            onCheckedChange={tempo.setAuto}
+            onCheckedChange={(auto) =>
+              tempo.set({
+                ...tempo.now(),
+                // By hand it goes on as it is.
+                ...(!auto && { slow: tempo.slow() }),
+                auto,
+              })
+            }
           />
           <span class="text-sm font-medium">
             {text("autoAdjust")}

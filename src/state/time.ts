@@ -19,7 +19,6 @@ import { type OfEach, ofEach, temposIn } from "~/lib/storage";
 import {
   adjusted,
   after,
-  automatic,
   begun,
   currentShown,
   isRunning,
@@ -248,15 +247,6 @@ export function createTime(options: {
       /** The slow motion of this moment: while stored charge flows off, it is slower than set. */
       slow,
       set: chooseTempo,
-      setAuto: (auto: boolean) => {
-        const { slow: usual } = TEMPO[simulation()];
-        chooseTempo(
-          auto
-            ? automatic(tempo(), pace(run().change), usual)
-            : // By hand it goes on as it is.
-              { ...tempo(), slow: slow(), auto },
-        );
-      },
       reset: () => chooseTempo(TEMPO[simulation()]),
     },
   };

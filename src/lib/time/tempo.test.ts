@@ -5,7 +5,6 @@ import { SIMULATIONS } from "~/lib/parameters";
 import { expectClose, reference } from "../../../test/reference";
 import {
   adjusted,
-  automatic,
   isDefault,
   isTempo,
   lasts,
@@ -52,20 +51,6 @@ describe("the slow motion adjusts itself", () => {
       expect(seconds).toBeGreaterThanOrEqual(0.6 * (1 - 1e-9));
       expect(seconds).toBeLessThanOrEqual(6 * (1 + 1e-9));
     }
-  });
-});
-
-describe("switched on again", () => {
-  const { junction } = TEMPO;
-  const setTo = (slow: number) =>
-    automatic(withSlow(junction, slow), 1e-5, junction.slow);
-
-  it("it is the usual one again where a process would take too long", () => {
-    expect(setTo(1e6)).toEqual(junction);
-  });
-
-  it("it stays where a process takes no longer than a few seconds", () => {
-    expect(setTo(2e4)).toEqual({ ...junction, slow: 2e4 });
   });
 });
 
