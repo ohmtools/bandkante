@@ -21,20 +21,17 @@ function shown() {
 }
 const card = () => page.getByRole("region", { name: "Anleitung" });
 
-test.fails(
-  "the focus stays in the card where a step takes away what had it",
-  async () => {
-    const app = shown();
-    const slider = page.getByRole("slider", { name: "Atomabstand" });
-    slider.element().focus();
-    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
-    expect(app.guide.index()).toBe(1);
-    await expect.element(slider).not.toBeInTheDocument();
-    await expect
-      .poll(() => card().element().contains(document.activeElement))
-      .toBe(true);
-  },
-);
+test("the focus stays in the card where a step takes away what had it", async () => {
+  const app = shown();
+  const slider = page.getByRole("slider", { name: "Atomabstand" });
+  slider.element().focus();
+  await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+  expect(app.guide.index()).toBe(1);
+  await expect.element(slider).not.toBeInTheDocument();
+  await expect
+    .poll(() => card().element().contains(document.activeElement))
+    .toBe(true);
+});
 
 test("the focus stays where it is on what the next step has, too", async () => {
   const app = shown();
@@ -43,4 +40,16 @@ test("the focus stays where it is on what the next step has, too", async () => {
   await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
   expect(app.guide.index()).toBe(1);
   expect(document.activeElement).toBe(next.element());
+});
+
+test("the focus stays in the card where the next step has no chart to show", async () => {
+  const app = shown();
+  now(app.guide.next);
+  const showChart = page.getByRole("button", { name: "Diagramm zeigen" });
+  showChart.element().focus();
+  await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+  await expect.element(showChart).not.toBeInTheDocument();
+  await expect
+    .poll(() => card().element().contains(document.activeElement))
+    .toBe(true);
 });

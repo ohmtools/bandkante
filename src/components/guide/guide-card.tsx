@@ -29,10 +29,23 @@ export default function GuideCard(props: { onClosed: () => void }) {
   const isShort = createMediaQuery(QUERIES.short);
   const showChart = createShowChart();
   const heading = createUniqueId();
+  let card: HTMLElement | undefined;
   let scroller!: HTMLDivElement;
-  createEffect(guide.step, () => void scroller.scrollTo(0, 0));
+  createEffect(
+    () => {
+      guide.step();
+      return card?.contains(document.activeElement);
+    },
+    (hadFocus) => {
+      scroller.scrollTo(0, 0);
+      // The step before may have taken along what had it.
+      if (hadFocus && document.activeElement === document.body)
+        scroller.focus();
+    },
+  );
   return (
     <section
+      ref={(element) => (card = element)}
       aria-labelledby={heading}
       class="rounded-lg border bg-card p-3 text-card-foreground short:py-1.5"
     >
