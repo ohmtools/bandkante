@@ -228,3 +228,13 @@ describe("in saturation the carriers at the collector show the direction of its 
     expect(charge).toBeLessThan(0);
   });
 });
+
+it.fails(
+  "no electron climbs over the blocked junction of the emitter, however hot the transistor is",
+  () => {
+    for (const T of [350, 400, 450]) {
+      const { steps } = minuteOf("bipolar", { UBE: -1, UCE: 5, T });
+      expect(comingOf(steps, "electron", 2), `${T} K`).toBeLessThanOrEqual(2);
+    }
+  },
+);
