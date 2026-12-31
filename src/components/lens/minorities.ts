@@ -79,19 +79,22 @@ export function drawMinorities(paper: Paper, view: View<Stored>) {
   for (const { carrier, way } of ways)
     areaTo(paper, way, area.bottom, ink(COLOURS[carrier], 0.18));
   const { regions } = now.places;
-  const isInZone = (x: number) =>
+  const isMinorityAt = (carrier: "n" | "p", x: number) =>
     regions.some(
-      ({ kind, from, to }) => kind === "depletion" && x > from && x < to,
+      ({ kind, from, to }) =>
+        kind === (carrier === "n" ? "p" : "n") && x >= from && x <= to,
     );
-  // A wider zone has taken a part of it, and is drawn far too wide.
+  // A wider zone, or in place of a shorter base the collector, has taken a part of it.
   const began = (state.began?.lines ?? [])
     .map(({ x, ...line }) => {
-      const outside = Array.from(x, (_, i) => i).filter((i) => !isInZone(x[i]));
+      const left = Array.from(x, (_, i) => i).filter((i) =>
+        isMinorityAt(line.carrier, x[i]),
+      );
       return wayOf(
         {
           ...line,
-          x: Float64Array.from(outside, (i) => x[i]),
-          density: Float64Array.from(outside, (i) => line.density[i]),
+          x: Float64Array.from(left, (i) => x[i]),
+          density: Float64Array.from(left, (i) => line.density[i]),
         },
         now.places,
       );

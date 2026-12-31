@@ -832,7 +832,7 @@ describe("Stored charge", () => {
       expect(Math.abs(right - base[1])).toBeLessThan(10);
     });
 
-    it.fails("does not leave it when it becomes shorter", () => {
+    it("does not leave it when it becomes shorter", () => {
       const { lines, base } = beginningOf({ ...GIVEN, WB: 2e-3 }, { WB: 5e-5 });
       for (const [left, right] of lines)
         if (left < base[1] - 1) expect(right).toBeLessThanOrEqual(base[1] + 1);
