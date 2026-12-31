@@ -86,7 +86,7 @@ it("cases that meet rarely look different", () => {
   }
 });
 
-it.fails(
+it(
   "cases that meet with light on a compensated crystal or a metal contact look different, for the red-green blind, too",
   { timeout: 30_000 },
   () => {

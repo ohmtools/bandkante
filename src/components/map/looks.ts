@@ -59,7 +59,7 @@ const LOOK_OF: {
     photodiode: "violet",
     recombination: "strongViolet",
     strong: "blue",
-    schottky: "blue",
+    schottky: "strongTeal",
     tunnel: "blue",
     reverse: "strongBlue",
   },
@@ -82,7 +82,7 @@ const LOOK_OF: {
   },
 };
 
-const STRIPED = ["avalanche", "tunnel"];
+const STRIPED = ["avalanche", "tunnel", "compensation"];
 
 /** `undefined`: not simulated */
 export function lookOf(simulation: Simulation, name: string): Look | undefined {
