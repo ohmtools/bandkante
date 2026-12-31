@@ -285,3 +285,20 @@ test.fails(
     expect(Math.max(...Array.from(gd.y))).toBeLessThan(1.01);
   },
 );
+
+describe("U_D stands where the straight line of 1/C_s² meets the axis", () => {
+  const expectOnLine = (given: Given) => {
+    const { curves, guides } = chart("invC2", given);
+    const [far, near] = [-3, -1].map((U) => valueAt(curves[0], U));
+    expectClose(guides[0].at, -1 + (2 * near) / (far - near), 0.05);
+  };
+
+  test.each<Given>([{ U: -3 }, { U: 0.5 }, { ND: 1e15, T: 450, U: -1 }])(
+    "%o",
+    expectOnLine,
+  );
+
+  test.fails("while the reverse current heats the junction, too", () => {
+    expectOnLine({ ND: 1e15, tau0: 1e-8, T: 450, U: -16 });
+  });
+});
