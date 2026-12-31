@@ -252,18 +252,15 @@ test("the card tells whether the field moves the excess, whatever the doping, th
   expect(said.fieldLightHeld).toBeGreaterThan(20);
 });
 
-test.fails(
-  "the card does not say that there are as many electrons as holes in a doped crystal with little light",
-  () => {
-    const state = solved({ ND: 1e16, light: 0.05, tau0: 1e-8, U: 0.5 });
-    const { settings, values } = state;
-    const excess = state.excess(settings.lamp * settings.length);
-    expect(values.n! / (values.p! + excess)).toBeGreaterThan(1000);
-    const { de, en } = textOf(EFFECTS.crystal[effectIn(state)], settings);
-    expect(de).not.toContain("fast gleich viele Elektronen und Löcher");
-    expect(en).not.toContain("almost as many electrons as holes");
-  },
-);
+test("the card does not say that there are as many electrons as holes in a doped crystal with little light", () => {
+  const state = solved({ ND: 1e16, light: 0.05, tau0: 1e-8, U: 0.5 });
+  const { settings, values } = state;
+  const excess = state.excess(settings.lamp * settings.length);
+  expect(values.n! / (values.p! + excess)).toBeGreaterThan(1000);
+  const { de, en } = textOf(EFFECTS.crystal[effectIn(state)], settings);
+  expect(de).not.toContain("fast gleich viele Elektronen und Löcher");
+  expect(en).not.toContain("almost as many electrons as holes");
+});
 
 test.fails(
   "the card names a field in which electrons in GaAs are fastest only where they are, or says when it holds",

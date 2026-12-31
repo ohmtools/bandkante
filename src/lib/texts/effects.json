@@ -313,8 +313,8 @@
         "en": "Field plus light"
       },
       "text": {
-        "de": "Es gibt fast gleich viele Elektronen und Löcher. Sie ziehen in entgegengesetzte Richtungen und halten einander fest: Das Überschussprofil driftet kaum.",
-        "en": "There are almost as many electrons as holes. They pull in opposite directions and hold each other: the excess profile hardly drifts."
+        "de": "Die Elektronen und Löcher des Überschusses halten einander fest, und die Diffusion verteilt sie schneller, als das Feld sie verschiebt: Das Überschussprofil driftet kaum.",
+        "en": "The electrons and holes of the excess hold each other, and diffusion spreads them faster than the field moves them: the excess profile hardly drifts."
       }
     }
   },
