@@ -58,9 +58,9 @@ test("who has left the lens before does not get back to it", async () => {
   expect(document.activeElement).toBe(document.body);
 });
 
-const renderFive = async (width: number) => {
-  renderInApp("#sim=bipolar", () => (
-    <SimulationContext value="bipolar">
+const renderIn = async (simulation: "junction" | "bipolar", width: number) => {
+  renderInApp(`#sim=${simulation}`, () => (
+    <SimulationContext value={simulation}>
       <div style={{ width: `${width}px` }}>
         <LensRow />
       </div>
@@ -74,16 +74,22 @@ const areTabsWhole = () => {
   return list.scrollWidth <= list.clientWidth;
 };
 
-test.fails.each([500, 540])(
-  "in a row of %i px the five lenses of the transistor are a menu, or tabs with whole names",
-  async (width) => {
-    await renderFive(width);
+test.each([
+  ["bipolar", 500],
+  ["bipolar", 540],
+  ["bipolar", 576],
+  ["junction", 500],
+  ["junction", 512],
+] as const)(
+  "%s: in a row of %i px the lenses are a menu, or tabs with whole names",
+  async (simulation, width) => {
+    await renderIn(simulation, width);
     expect(menu().elements().length > 0 || areTabsWhole()).toBe(true);
   },
 );
 
 test("in a row with room for them the five lenses of the transistor stay tabs", async () => {
-  await renderFive(700);
+  await renderIn("bipolar", 700);
   await expect.element(tab()).toBeVisible();
   expect(areTabsWhole()).toBe(true);
 });
