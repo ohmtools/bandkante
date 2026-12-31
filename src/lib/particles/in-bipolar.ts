@@ -19,11 +19,17 @@ export function inBipolar(
   const [major, minor] = kindsOf(state);
   const { cross, createIn, exchange } = acrossZones(hands, regions);
   const paceOf = (name: string) => PACE * hands.paceOf(name);
-  const { isInverse, reached } = injectionOf(state);
+  const { isInverse, j, reached } = injectionOf(state);
   const [injecting, blocking] = isInverse
     ? [COLLECTOR, EMITTER]
     : [EMITTER, COLLECTOR];
   const recombining = clamp(1 - reached, LEAST_RECOMBINING, 0.98);
+
+  const { jpE, jpC } = state.values;
+  const largest = Math.max(j, jpE, jpC);
+  /** In proportion: near U_CE = 0 more holes go from the base into the collector than electrons through the base. */
+  const besideOthers = (j: number) =>
+    largest > 0 ? paceOf("through the base") * (Math.max(0, j) / largest) : 0;
 
   times(paceOf("punch-through"), () => cross(major, EMITTER, BASE));
   // Between the two zones nothing holds them.
@@ -44,7 +50,7 @@ export function inBipolar(
     if (!group.isStored) hands.keepNeutral(group);
     else if (cell === BASE)
       hands.keepStored(group, {
-        arriving: paceOf("through the base"),
+        arriving: besideOthers(j),
         towards: isInverse ? "left" : "right",
         come: () => cross(major, injecting, BASE),
         go: () =>
@@ -52,10 +58,12 @@ export function inBipolar(
       });
     else
       hands.keepStored(group, {
-        arriving:
+        arriving: Math.max(
           cell === injecting
             ? paceOf("base current into the injecting region")
             : 0,
+          besideOthers(cell === EMITTER ? jpE : jpC),
+        ),
         come: () => cross(minor, BASE, cell),
         // During a change the stored charge flows back.
         go: () => (state.began ? cross(minor, cell, BASE) : lose(group)),

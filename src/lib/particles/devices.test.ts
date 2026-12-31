@@ -219,7 +219,7 @@ describe("in saturation the carriers at the collector show the direction of its 
     expect(charge).toBeGreaterThan(0);
   });
 
-  it.fails("out of it without U_CE", () => {
+  it("out of it without U_CE", () => {
     const { jC, charge } = passing(0);
     expect(jC).toBeLessThan(0);
     expect(charge).toBeLessThan(0);
