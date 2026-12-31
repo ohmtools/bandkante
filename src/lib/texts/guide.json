@@ -352,7 +352,7 @@
         "U": 0.3,
         "tau0": 1e-5
       },
-      "lens": "densities"
+      "lens": "minorities"
     },
     {
       "key": "asymmetric",
