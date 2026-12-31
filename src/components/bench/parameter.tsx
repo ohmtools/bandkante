@@ -129,6 +129,8 @@ export function ParameterField(props: { parameter: Parameter }) {
       written={shown.written()}
       typed={typed()}
       range={range()}
+      // What Esc brings back is where a step of the guide leads, no place on its way.
+      onOpen={app.arrive}
       onType={(text) => {
         const read = readParameter(text, ...inQuestion());
         if ("error" in read) return read.error;

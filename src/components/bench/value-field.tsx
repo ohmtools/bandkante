@@ -21,6 +21,8 @@ export function ValueField(props: {
   range: string;
   /** Takes over what is typed, or says why not */
   onType: (text: string) => Mistake | undefined;
+  /** Before it opens */
+  onOpen?: () => void;
   /** Called when it opens; what it returns takes back all that was typed. */
   remember: () => () => void;
 }) {
@@ -45,6 +47,8 @@ export function ValueField(props: {
 
   /** All within the tap, or iOS shows no keyboard */
   function open() {
+    props.onOpen?.();
+    flush();
     draft.begin(props.typed);
     flush();
     input.focus();
