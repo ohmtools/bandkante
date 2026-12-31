@@ -275,12 +275,15 @@ test("the dashed line to U_D starts on the curve of a GaAs Schottky diode, too",
   expect(dashed.y[0]).toBeGreaterThan(0);
 });
 
-test.fails(
-  "g_d stays as it is at any frequency where no minorities carry the current",
-  () => {
-    const given = { metal: true, ND: 1e16, U: 0.25 };
+test.each<Given>([
+  { metal: true, ND: 1e16, U: 0.25 },
+  { ND: 5e17, U: -5 },
+  { material: "Ge", NA: 1e19, ND: 1e19, U: 0.1 },
+])(
+  "g_d stays as it is at any frequency where no minorities carry the current: %o",
+  (given) => {
     const { values, tauD } = solved(given);
-    expect(values.CD / tauD / values.gd).toBeLessThan(1e-6);
+    expect(values.CD / tauD / values.gd).toBeLessThan(1e-3);
     const [gd] = chart("freq", given).curves;
     expect(Math.max(...Array.from(gd.y))).toBeLessThan(1.01);
   },

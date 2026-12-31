@@ -180,7 +180,13 @@ function invC2(state: JunctionState, options: Options): Chart {
 export const changeAt = (f: number, tau: number) =>
   Math.sqrt((Math.hypot(1, 2 * Math.PI * f * tau) + 1) / 2);
 
-function freq({ values, tauD }: JunctionState, { language }: Options): Chart {
+/** Cases of a pn junction whose current is not one of minorities that diffuse */
+const WITHOUT_DIFFUSION = ["tunnel", "zener", "avalanche"];
+
+function freq(state: JunctionState, { language }: Options): Chart {
+  const { values, tauD, settings } = state;
+  const isByDiffusion =
+    !settings.metal && !WITHOUT_DIFFUSION.includes(state.case);
   const x = evenly(1, 10, 91).map((power) => 10 ** power);
   const change = x.map((f) => changeAt(f, tauD));
   const corner = 1 / (2 * Math.PI * tauD);
@@ -188,7 +194,13 @@ function freq({ values, tauD }: JunctionState, { language }: Options): Chart {
     x: { title: `${say(language, "axis.frequency")} f in Hz`, log: true },
     y: { title: say(language, "axis.relativeToDc"), log: true },
     curves: [
-      { name: "g′_d", x, y: change, colour: "foreground", width: 2 },
+      {
+        name: "g′_d",
+        x,
+        y: isByDiffusion ? change : x.map(() => 1),
+        colour: "foreground",
+        width: 2,
+      },
       {
         name: "C′_D",
         x,
