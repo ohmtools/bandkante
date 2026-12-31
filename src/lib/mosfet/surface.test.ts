@@ -152,3 +152,23 @@ describe("the bands along the channel", () => {
     expect(Math.max(...closed)).toBeGreaterThan(0.4);
   });
 });
+
+describe.each(TYPES)(
+  "under the gate of a hot %s with a forward voltage at the substrate",
+  (type) => {
+    const at = (UGS: number) =>
+      solved({ type, T: 450, UBS: 0.5, NA: 1e15, UGS, UDS: 1 });
+
+    it.fails("the surface is inverted while the channel is open", () => {
+      const { values, surface } = at(0);
+      expect(values.a).toBeGreaterThan(0.1);
+      expect(["threshold", "strong"]).toContain(surface.state);
+    });
+
+    it("the surface is not inverted while the channel is closed", () => {
+      const { values, surface } = at(-0.5);
+      expect(values.a).toBeLessThan(-0.1);
+      expect(["threshold", "strong"]).not.toContain(surface.state);
+    });
+  },
+);
