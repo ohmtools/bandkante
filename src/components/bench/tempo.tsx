@@ -40,7 +40,8 @@ export function Tempo() {
   const app = useApp();
   const { tempo } = app;
   const auto = createUniqueId();
-  const process = () => lasts(tempo.now(), app.steady().tau);
+  const process = () =>
+    lasts(tempo.now(), app.steady().tau, app.current()?.recovery);
   const stepIsReal = () => tempo.now().step / tempo.slow();
   return (
     <>

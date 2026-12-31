@@ -103,21 +103,18 @@ test("a typed step is taken as it is typed, also where the slow motion has chang
   expect(app.tempo.now().step / app.tempo.slow()).toBeCloseTo(300e-9, 12);
 });
 
-test.fails(
-  "how long a process takes counts the slower part while stored charge flows off",
-  async () => {
-    const { app, change } = switchedIntoReverse();
-    const about = page.getByText(/^Vorgang: etwa/);
-    await expect.element(about).toBeVisible();
-    const seconds = Number(
-      /etwa ([\d,]+) s/.exec(about.element().textContent)![1].replace(",", "."),
-    );
-    const untilRecovery = change.recovery! * app.tempo.slow();
-    const rest = (change.duration - change.recovery!) * app.tempo.now().slow;
-    expect(seconds).toBeGreaterThanOrEqual(untilRecovery);
-    expect(seconds).toBeLessThanOrEqual(1.05 * (untilRecovery + rest));
-  },
-);
+test("how long a process takes counts the slower part while stored charge flows off", async () => {
+  const { app, change } = switchedIntoReverse();
+  const about = page.getByText(/^Vorgang: etwa/);
+  await expect.element(about).toBeVisible();
+  const seconds = Number(
+    /etwa ([\d,]+) s/.exec(about.element().textContent)![1].replace(",", "."),
+  );
+  const untilRecovery = change.recovery! * app.tempo.slow();
+  const rest = (change.duration - change.recovery!) * app.tempo.now().slow;
+  expect(seconds).toBeGreaterThanOrEqual(untilRecovery);
+  expect(seconds).toBeLessThanOrEqual(1.05 * (untilRecovery + rest));
+});
 
 test("a process without stored charge takes three lifetimes in the slow motion that is set", async () => {
   const app = render();

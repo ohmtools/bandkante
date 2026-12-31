@@ -122,5 +122,6 @@ export function glideTime(tempo: Tempo, tau: number, isRunning: boolean) {
   return Math.min(tau, LONGEST_GLIDE / (LASTS * slow));
 }
 
-/** "Process: about …", s on the screen until 95 % of a change are done */
-export const lasts = ({ slow }: Tempo, tau: number) => 3 * tau * slow;
+/** "Process: about …", s on the screen until 95 % of a change are done, those after the `recovery` if charge has to flow off first */
+export const lasts = (tempo: Tempo, tau: number, recovery = 0) =>
+  recovery * slowUntil(tempo, recovery) + 3 * tau * tempo.slow;
