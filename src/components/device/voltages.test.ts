@@ -82,6 +82,11 @@ describe("The voltage across a depletion zone", () => {
     expect(namesOf("crystal", { U: 5 })).toEqual([]);
   });
 
+  it("is in the middle of a junction with room for the name of the effect above it", () => {
+    const [{ from, to }] = voltagesIn("junction", {}).arrows;
+    expect([from[1], to[1]]).toEqual([DESKTOP[1] / 2, DESKTOP[1] / 2]);
+  });
+
   it("is not there under the gate without a depletion zone", () => {
     const { names } = voltagesIn("mosfet", { UGS: -2, UDS: 0 });
     expect(names.map(({ text }) => text)).not.toContain("ψ_s");

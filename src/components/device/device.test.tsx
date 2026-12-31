@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
@@ -99,3 +99,80 @@ test("in the device of a phone a press on the lamp at the edge takes hold of it 
   await surface().click({ position: { x: left + width / 2 - from, y: 4 } });
   expect(app.readHead()).toBeNull();
 });
+
+/** Where the names of the voltages and the tips of their arrows are drawn over the carriers, on the page */
+function voltagesDrawn() {
+  const names: DOMRect[] = [];
+  const tips: DOMRect[] = [];
+  const pen = CanvasRenderingContext2D.prototype;
+  const { clearRect, fillText, moveTo, closePath } = pen;
+  const isOnTop = ({ canvas }: CanvasRenderingContext2D) =>
+    canvas.getAttribute("role") === "img";
+  const note = (
+    context: CanvasRenderingContext2D,
+    list: DOMRect[],
+    [x, y, width, height]: [number, number, number, number],
+  ) => {
+    if (!isOnTop(context)) return;
+    const { left, top } = context.canvas.getBoundingClientRect();
+    list.push(new DOMRect(left + x, top + y, width, height));
+  };
+  let start: [number, number] = [0, 0];
+  // Only the last picture counts.
+  vi.spyOn(pen, "clearRect").mockImplementation(function (
+    this: CanvasRenderingContext2D,
+    ...box
+  ) {
+    if (isOnTop(this)) names.length = tips.length = 0;
+    clearRect.apply(this, box);
+  });
+  vi.spyOn(pen, "fillText").mockImplementation(function (
+    this: CanvasRenderingContext2D,
+    text,
+    x,
+    y,
+  ) {
+    if (this.font.includes("KaTeX_Math")) {
+      const { width, actualBoundingBoxAscent: high } = this.measureText(text);
+      note(this, names, [x, y - high, width, high]);
+    }
+    fillText.call(this, text, x, y);
+  });
+  vi.spyOn(pen, "moveTo").mockImplementation(function (
+    this: CanvasRenderingContext2D,
+    x,
+    y,
+  ) {
+    start = [x, y];
+    moveTo.call(this, x, y);
+  });
+  // Only the tips of arrows are closed there.
+  vi.spyOn(pen, "closePath").mockImplementation(function (
+    this: CanvasRenderingContext2D,
+  ) {
+    note(this, tips, [...start, 0, 0]);
+    closePath.call(this);
+  });
+  return { names, tips };
+}
+
+const areOnEachOther = (a: DOMRect, b: DOMRect) =>
+  a.left <= b.right &&
+  b.left <= a.right &&
+  a.top < b.bottom &&
+  b.top < a.bottom;
+
+const effectNamed = (name: string) =>
+  page.getByText(name).element().getBoundingClientRect();
+
+test.fails(
+  "the name of the effect does not cover that of the voltage in the low device beside an open guide",
+  async () => {
+    const { names } = voltagesDrawn();
+    shown("#sim=junction", { width: 330, height: 96 });
+    await expect.poll(() => names.length).toBeGreaterThan(0);
+    await document.fonts.ready;
+    const effect = effectNamed("Gleichgewicht");
+    expect(names.filter((name) => areOnEachOther(name, effect))).toEqual([]);
+  },
+);
