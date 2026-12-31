@@ -207,3 +207,24 @@ it.fails(
     expect(apart(-5)).toBeGreaterThan(0.005);
   },
 );
+
+describe("in saturation the carriers at the collector show the direction of its current", () => {
+  const passing = (UCE: number) => {
+    const { state, steps } = minuteOf("bipolar", { UBE: 0.65, UCE });
+    const { jC } = state.values as Record<string, number>;
+    // What flows into the collector from outside leaves it for the base.
+    return { jC, charge: -chargeInto(steps, 4) };
+  };
+
+  it("into it while it still collects", () => {
+    const { jC, charge } = passing(0.2);
+    expect(jC).toBeGreaterThan(0);
+    expect(charge).toBeGreaterThan(0);
+  });
+
+  it.fails("out of it without U_CE", () => {
+    const { jC, charge } = passing(0);
+    expect(jC).toBeLessThan(0);
+    expect(charge).toBeLessThan(0);
+  });
+});
