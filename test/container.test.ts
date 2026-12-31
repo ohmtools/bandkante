@@ -42,3 +42,10 @@ test("browsers keep the files that exist for a year, and no worker, so that an o
     fs.rmSync(folder, { recursive: true });
   }
 });
+
+test("every file is newer than the browser's copy, so that the page of an older image arrives", () => {
+  const [, all] = read(CONFIGURATION).split("[[advanced.headers]]");
+  expect(all).toContain('source = "**"');
+  const [, date] = /^Last-Modified = "(.*)"$/m.exec(all) ?? [];
+  expect(Date.parse(date)).toBe(0);
+});
