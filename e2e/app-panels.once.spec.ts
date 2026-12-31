@@ -197,7 +197,7 @@ test("opening the guide sets nothing; its steps set the device, the lens and the
     },
     {
       title: "Kurzes Bahngebiet K3.1",
-      lens: "Dichten",
+      lens: "Minoritäten",
       effect: "Ideale Diode",
     },
     {
