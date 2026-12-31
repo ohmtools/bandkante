@@ -84,7 +84,7 @@ function stepAfter(before: Step, state: State): Step {
   // In order they stand where the density has them, also those who are leaving: once one is gone, all behind it move up.
   // Pairs that recombine are there beside them.
   for (const group of groups) {
-    const { cell, kind, top, bottom, spread, ahead = 0 } = group;
+    const { cell, kind, bottom, spread, ahead = 0 } = group;
     const all = step.motes
       .filter(
         (one) =>
@@ -95,10 +95,12 @@ function stepAfter(before: Step, state: State): Step {
       .toSorted((a, b) => a.x0 - b.x0);
     all.forEach((one, i) => {
       if (one.task) return;
+      const share = clamp((i + 0.5 + ahead) / all.length);
+      const x = spread?.(share) ?? share;
+      const top = group.topAt?.(x) ?? group.top;
       if (one.home < top || one.home > bottom)
         one.home = heightOf(one.id, top, bottom);
-      const share = clamp((i + 0.5 + ahead) / all.length);
-      moveTo(one, spread?.(share) ?? share, cells);
+      moveTo(one, x, cells);
     });
   }
   for (const one of step.motes) if (one.task) moveOn(one, cells);
@@ -113,7 +115,7 @@ function motesOf(groups: readonly Group[]): Mote[] {
     return Array.from({ length: count }, (_, i): Mote => {
       const share = (i + 0.5) / count;
       const x = group.spread?.(share) ?? share;
-      const v = heightOf(id, group.top, group.bottom);
+      const v = heightOf(id, group.topAt?.(x) ?? group.top, group.bottom);
       const place = { x0: x, x1: x, v0: v, v1: v, home: v };
       return { id: id++, kind: group.kind, cell: group.cell, ...place };
     });

@@ -6,6 +6,8 @@ export const [SOURCE, CHANNEL, PINCHED, DRAIN, SUBSTRATE, ACCUMULATION] = [
   0, 1, 2, 3, 4, 5,
 ];
 
+export const SUBSTRATE_SPAN: Span = { u0: 0.03, u1: 0.97 };
+
 /** Where carriers stand together on the screen: in the other devices the regions, from the left */
 export function cellsOf(
   state: State,
@@ -19,7 +21,7 @@ export function cellsOf(
     { u0: WELL, u1: end },
     { u0: end, u1: 1 - WELL },
     { u0: 1 - WELL, u1: 1 },
-    { u0: 0.03, u1: 0.97 },
+    SUBSTRATE_SPAN,
     { u0: 0.2, u1: 0.8 },
   ];
 }

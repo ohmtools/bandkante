@@ -122,6 +122,16 @@ describe("The holes of the substrate", () => {
     expect(atGate.length).toBeGreaterThan(20);
   });
 
+  it("stay below the source where only the zone at the drain is deep", () => {
+    const { holes } = holesOf({ NA: 1e16, UGS: 3, UDS: 5 });
+    const [atSource, atDrain] = [
+      holes.filter(({ x }) => x < 0.3 * SIZE.width),
+      holes.filter(({ x }) => x > 0.6 * SIZE.width && x < 0.8 * SIZE.width),
+    ];
+    expect(atSource.length).toBeGreaterThan(12);
+    expect(atDrain.length).toBeLessThan(6);
+  });
+
   it("leave the depletion zone, however deep it is", () => {
     for (const given of [{ UBS: -3 }, { NA: 1e15, UBS: -3 }]) {
       const { holes, inZone } = holesOf(given);
