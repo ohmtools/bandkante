@@ -417,3 +417,13 @@ it.fails(
     expectClose(evaluate(filled), shownValue(state, "gamma"), 0.02);
   },
 );
+
+it.fails(
+  "the formula of γ gives the value that is shown where the base is almost punched through, too",
+  () => {
+    const from = { NB: 1e17, NC: 1e17, WB: 3e-5, UBE: 0.07, UCE: 4.985 };
+    const state = stateOf("bipolar", from);
+    const { filled } = explanationOf(state, "gamma")!;
+    expectClose(evaluate(filled), shownValue(state, "gamma"), 0.02);
+  },
+);
