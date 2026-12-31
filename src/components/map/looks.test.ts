@@ -85,3 +85,22 @@ it("cases that meet rarely look different", () => {
     expect(one, name).not.toEqual(other);
   }
 });
+
+it.fails(
+  "cases that meet with light on a compensated crystal or a metal contact look different, for the red-green blind, too",
+  { timeout: 30_000 },
+  () => {
+    const lit = [
+      ["crystal", { NA: 1e16, light: 0.5 }],
+      ["junction", { metal: true, light: 0.5 }],
+    ] as const;
+    const same = lit.flatMap(([simulation, set]) =>
+      meetingsIn(simulation, [settingsWith(simulation, set)]).filter(
+        ([one, other]) =>
+          seenBy(lookOf(simulation, one)!) ===
+          seenBy(lookOf(simulation, other)!),
+      ),
+    );
+    expect(same).toEqual([]);
+  },
+);
