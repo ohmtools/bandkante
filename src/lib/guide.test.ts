@@ -61,3 +61,14 @@ it("shows a donor and an acceptor where it explains both", () => {
     NA: expect.toSatisfy((NA: number) => NA > 0),
   });
 });
+
+it.fails(
+  "shows a straight line where it speaks of one, not in the lens with powers of ten",
+  () => {
+    const bent = Object.values(GUIDE)
+      .flat()
+      .filter(({ text }) => text.en.includes("straight line"))
+      .filter(({ lens }) => lens === "densities");
+    expect(bent.map(({ key }) => key)).toEqual([]);
+  },
+);
