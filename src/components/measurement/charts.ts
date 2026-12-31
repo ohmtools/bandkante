@@ -2,6 +2,7 @@ import type { Chart, Line } from "~/lib/chart";
 import type { Device, State } from "~/lib/device";
 import { DEVICES } from "~/lib/devices";
 import type { Language } from "~/lib/language";
+import { mix } from "~/lib/mix";
 import type { Simulation } from "~/lib/settings";
 import { say, type TextKey } from "~/lib/texts";
 
@@ -68,6 +69,13 @@ export function currentOverTime(
   if (now !== undefined && until > 0 && until <= end) {
     seenTimes.push(until);
     seen.push(now);
+  }
+  // The axis ends between two computed moments.
+  const next = times.findIndex((t) => t > end);
+  if (until > end && next > 0) {
+    const share = (end - times[next - 1]) / (times[next] - times[next - 1]);
+    seenTimes.push(end);
+    seen.push(mix(currents[next - 1], currents[next], share));
   }
   return {
     x: {

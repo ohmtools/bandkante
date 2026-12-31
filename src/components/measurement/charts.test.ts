@@ -283,33 +283,30 @@ describe("current over time", () => {
       "de",
     );
     expect(x.to).toBeCloseTo(12, 9);
-    expect(curves[0].x).toHaveLength(4);
+    expect(curves[0].x).toHaveLength(5);
     expect(guides.map(({ at, text }) => [text, Math.round(at)])).toEqual([
       ["t_s", 2],
       ["t_rr", 4],
     ]);
   });
 
-  it.fails(
-    "goes on to the end of the axis once the process has passed it",
-    () => {
-      const { x, curves } = currentOverTime(
-        { x: [0, 1e-6, 2e-6, 6e-6, 60e-6], y: [80, -5, -5, -0.1, 0] },
-        {
-          until: 20e-6,
-          now: 0,
-          duration: 60e-6,
-          storage: 2e-6,
-          recovery: 4e-6,
-        },
-        "de",
-      );
-      expect(Array.from(curves[0].x).at(-1)).toBeCloseTo(x.to!, 9);
-      const last = Array.from(curves[0].y).at(-1)!;
-      expect(last).toBeGreaterThanOrEqual(-0.1);
-      expect(last).toBeLessThanOrEqual(0);
-    },
-  );
+  it("goes on to the end of the axis once the process has passed it", () => {
+    const { x, curves } = currentOverTime(
+      { x: [0, 1e-6, 2e-6, 6e-6, 60e-6], y: [80, -5, -5, -0.1, 0] },
+      {
+        until: 20e-6,
+        now: 0,
+        duration: 60e-6,
+        storage: 2e-6,
+        recovery: 4e-6,
+      },
+      "de",
+    );
+    expect(Array.from(curves[0].x).at(-1)).toBeCloseTo(x.to!, 9);
+    const last = Array.from(curves[0].y).at(-1)!;
+    expect(last).toBeGreaterThanOrEqual(-0.1);
+    expect(last).toBeLessThanOrEqual(0);
+  });
 
   type Given = { t: number[]; j: number[]; until: number; ts: number | null };
   type Expected = { x: number[]; y: number[]; from: number; to: number };
