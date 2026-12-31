@@ -283,14 +283,3 @@
     outline-offset: 2px;
   }
 }
-
-/* Below its field, right edges in line, above it where there is no room, wholly on the screen */
-.typed-range {
-  position: fixed;
-  position-anchor: --typed;
-  position-try-fallbacks: flip-block;
-  inset: auto;
-  top: calc(anchor(bottom) + 4px);
-  right: clamp(8px, anchor(right), 100vw - min(14rem, 100vw - 16px) - 8px);
-  max-width: calc(100vw - 16px);
-}
