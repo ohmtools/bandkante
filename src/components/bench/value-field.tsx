@@ -67,6 +67,8 @@ export function ValueField(props: {
             name: props.name,
             value: props.written,
           })}
+          // Else the field in use closes and moves this value away from the press.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={open}
           onKeyDown={(event) => {
             // The press of Enter that closed the field

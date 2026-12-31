@@ -228,25 +228,22 @@ test.each([
   },
 );
 
-test.fails(
-  "a press on the next width opens its field, though the one that closes makes it move",
-  async () => {
-    await page.viewport(390, 844);
-    await renderBench("#sim=bipolar");
-    await userEvent.click(button(/^Weite des Emitters: /));
-    await userEvent.keyboard("2");
-    const next = button(/^Weite der Basis: /);
-    const { width, height } = next.element().getBoundingClientRect();
-    await userEvent.click(next, {
-      position: { x: 0.75 * width, y: height / 2 },
-    });
-    await expect
-      .poll(() =>
-        page.getByRole("textbox", { name: "Weite der Basis" }).elements(),
-      )
-      .toHaveLength(1);
-  },
-);
+test("a press on the next width opens its field, though the one that closes makes it move", async () => {
+  await page.viewport(390, 844);
+  await renderBench("#sim=bipolar");
+  await userEvent.click(button(/^Weite des Emitters: /));
+  await userEvent.keyboard("2");
+  const next = button(/^Weite der Basis: /);
+  const { width, height } = next.element().getBoundingClientRect();
+  await userEvent.click(next, {
+    position: { x: 0.75 * width, y: height / 2 },
+  });
+  await expect
+    .poll(() =>
+      page.getByRole("textbox", { name: "Weite der Basis" }).elements(),
+    )
+    .toHaveLength(1);
+});
 
 test.fails(
   "a field beside the open measurement lies wholly on the screen and below no other control",
