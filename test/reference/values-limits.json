@@ -104,24 +104,24 @@
     },
     {
       "name": "punch-through over U_CE",
-      "corrected": "the current goes with the neutral base that is shown, up to punch-through (p. 201)",
+      "corrected": "the reason is what forbids the next step: right behind the stop the base is punched through and the current still allowed; `current`, named meanwhile, holds only at the wanted value",
       "given": {
         "sim": "bipolar",
         "from": { "NB": 1e16, "WB": 0.00006 },
         "patch": { "UCE": 10 }
       },
-      "expected": { "params": { "UCE": 6.05792559 }, "limit": "current" },
+      "expected": { "params": { "UCE": 6.05792559 }, "limit": "punch" },
       "tolerance": 0.0001
     },
     {
       "name": "punch-through over the base width",
-      "corrected": "the current goes with the neutral base that is shown, up to punch-through (p. 201)",
+      "corrected": "the reason is what forbids the next step: right behind the stop the base is punched through and the current still allowed; `current`, named meanwhile, holds only at the wanted value",
       "given": {
         "sim": "bipolar",
         "from": { "NB": 1e16, "UCE": 5 },
         "patch": { "WB": 0.000005 }
       },
-      "expected": { "params": { "WB": 0.0000560810075 }, "limit": "current" },
+      "expected": { "params": { "WB": 0.0000560810075 }, "limit": "punch" },
       "tolerance": 0.0001
     },
     {
