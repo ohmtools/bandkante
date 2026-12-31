@@ -32,6 +32,8 @@ What comes from the shared components stands in the
 
 ## MOSFET
 
+- On a phone a long name of the effect, such as "Sperrbereich, Unterschwelle",
+  covers the tip of the ψ_s arrow. (`2032abb`)
 - In a hot substrate (from about 350 K) with a forward U_BS the lens may name
   another state of the surface than the channel has: flat band while it
   conducts, or threshold while it is closed. The threshold takes φ_b of 300 K,
