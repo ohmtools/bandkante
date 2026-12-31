@@ -307,7 +307,9 @@ test("the guide says where to look, on which page, and that constants are change
   await expect(
     page.getByText("S. 96, 125–127, 189", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Schau auf die Linse „Dichten“")).toBeVisible();
+  await expect(
+    page.getByText("Schau auf die Linse „Minoritäten“"),
+  ).toBeVisible();
   await steps.goTo(5);
   await expect(
     page.getByText("Schau auf das Diagramm „Kennlinie“"),
