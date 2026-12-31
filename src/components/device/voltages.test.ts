@@ -99,7 +99,7 @@ describe("The voltage across a depletion zone", () => {
     }
   });
 
-  it.fails.each<Given>([
+  it.each<Given>([
     { UGS: -2, UDS: 0, cut: 0 },
     { UGS: -2, UDS: 0, cut: 1 },
     { UGS: -2, UDS: 3, cut: 1 },

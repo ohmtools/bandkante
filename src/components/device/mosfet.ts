@@ -1,5 +1,6 @@
 import type { Paper, Token } from "~/components/canvas/paper";
 import { widthOf, write, type Written } from "~/components/canvas/text";
+import { clamp } from "~/lib/clamp";
 import { isMirrored } from "~/lib/mirror";
 import type { MosfetState } from "~/lib/mosfet/state";
 import { SURFACE, WELL, zoneInMosfet } from "~/lib/places";
@@ -189,7 +190,9 @@ function voltagesInMosfet(
   };
   const side = settings.cut > 0.5 ? -1 : 1;
   const x = placeOfCut(settings.cut) * width + 10 * side;
-  const under = zoneAt(layout, x);
+  // At its ends the zone of source or drain lies there instead.
+  const [[, , [from]], [[to]]] = layout.zone;
+  const under = zoneAt(layout, clamp(x, from, to));
   const outside = [
     ["U_BS", 0.03 * width, wells[0], 1],
     ["U_BD", 0.97 * width, wells[1], -1],
