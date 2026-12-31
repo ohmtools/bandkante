@@ -176,3 +176,18 @@ test.fails(
     expect(names.filter((name) => areOnEachOther(name, effect))).toEqual([]);
   },
 );
+
+test.fails(
+  "a long name of the effect does not cover the tip of an arrow in the device of a phone",
+  async () => {
+    const { tips } = voltagesDrawn();
+    shown("#sim=mosfet&UGS=0&UDS=1&NA=1e15&UBS=-1", {
+      width: 330,
+      height: 170,
+    });
+    await expect.poll(() => tips.length).toBeGreaterThan(0);
+    await document.fonts.ready;
+    const effect = effectNamed("Sperrbereich, Unterschwelle");
+    expect(tips.filter((tip) => areOnEachOther(tip, effect))).toEqual([]);
+  },
+);
