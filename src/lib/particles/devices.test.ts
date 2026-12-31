@@ -38,6 +38,17 @@ function comingOf(
   return count;
 }
 
+/** The charge that passes into a cell, in elementary charges: the current at its edge */
+function chargeInto(
+  steps: readonly { motes: readonly Mote[] }[],
+  cell: number,
+) {
+  const back = steps.toReversed();
+  const net = (kind: Kind) =>
+    comingOf(steps, kind, cell) - comingOf(back, kind, cell);
+  return net("hole") - net("electron");
+}
+
 describe("with a current the majorities stay as many as without, everywhere", () => {
   it.each<[Simulation, Patch]>([
     ["crystal", { U: 5 }],
@@ -144,4 +155,30 @@ it("in the bar a field moves electrons and holes against each other", () => {
     );
   expect(speedOf("electron")).toBeLessThan(0);
   expect(speedOf("hole")).toBeGreaterThan(0);
+});
+
+describe("the carriers of the junction show the direction of the current", () => {
+  const passing = (given: Patch) => {
+    const { state, steps } = minuteOf("junction", given);
+    const { j } = state.values as Record<string, number>;
+    return { j, charge: chargeInto(steps, 2) };
+  };
+
+  it("in the dark", () => {
+    expect(passing({ U: 0.5 }).charge).toBeGreaterThan(100);
+    expect(passing({ U: -1 }).charge).toBeLessThan(0);
+    expect(Math.abs(passing({ U: 0 }).charge)).toBeLessThanOrEqual(2);
+  });
+
+  it.fails("of a solar cell: backwards, also with a forward voltage", () => {
+    const reverse = passing({ light: 1, U: -1 });
+    const short = passing({ light: 1, U: 0 });
+    expect(short.j / reverse.j).toBeCloseTo(1, 1);
+    expect(short.charge).toBeLessThan(reverse.charge / 2);
+    for (const U of [0.3, 0.4]) {
+      const { j, charge } = passing({ light: 1, U });
+      expect(j).toBeLessThan(0);
+      expect(charge, `${U} V`).toBeLessThan(0);
+    }
+  });
 });
