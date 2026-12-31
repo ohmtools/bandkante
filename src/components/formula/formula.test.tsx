@@ -143,22 +143,19 @@ async function legendOnPhone(fontSize: string) {
   return { rows, end: card.element().getBoundingClientRect().right };
 }
 
-test.fails(
-  "with a font of 24px the names in the legend of a formula stay readable on a phone, and the values inside",
-  async () => {
-    const { rows, end } = await legendOnPhone("24px");
-    for (const row of rows) {
-      // With one letter in each line it would be higher than wide.
-      const { width, height } = row.getBoundingClientRect();
-      expect(height, row.textContent).toBeLessThan(width);
-      for (const part of row.querySelectorAll("span"))
-        expect(
-          part.getBoundingClientRect().right,
-          row.textContent,
-        ).toBeLessThanOrEqual(end);
-    }
-  },
-);
+test("with a font of 24px the names in the legend of a formula stay readable on a phone, and the values inside", async () => {
+  const { rows, end } = await legendOnPhone("24px");
+  for (const row of rows) {
+    // With one letter in each line it would be higher than wide.
+    const { width, height } = row.getBoundingClientRect();
+    expect(height, row.textContent).toBeLessThan(width);
+    for (const part of row.querySelectorAll("span"))
+      expect(
+        part.getBoundingClientRect().right,
+        row.textContent,
+      ).toBeLessThanOrEqual(end);
+  }
+});
 
 test("with the usual font each value in the legend stands beside its name", async () => {
   const { rows } = await legendOnPhone("16px");
