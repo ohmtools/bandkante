@@ -320,6 +320,27 @@ describe("what this device remembers", () => {
     });
   });
 
+  it("is the chart and the slow motion chosen last for each simulation, also in another tab", () => {
+    const app = open();
+    now(() => app.setSimulation("mosfet"));
+    const { tempo } = app;
+    storeElsewhere("chart", { junction: "caps" });
+    storeElsewhere("tempo", { junction: { ...tempo.now(), step: 0.1 } });
+    now(() => app.setChart("transfer"));
+    now(() => tempo.set({ ...tempo.now(), step: 0.2 }));
+    expect(stored("chart")).toMatchObject({
+      junction: "caps",
+      mosfet: "transfer",
+    });
+    expect(stored("tempo")).toMatchObject({
+      junction: { step: 0.1 },
+      mosfet: { step: 0.2 },
+    });
+    // What this tab shows stays.
+    now(() => app.setSimulation("junction"));
+    expect([app.chart(), tempo.now().step]).toEqual(["iv", 0.05]);
+  });
+
   it("is the lens chosen by hand in place of that of a link", () => {
     localStorage.setItem("bandkante:lens", '{"junction":"field"}');
     const app = open("#sim=junction&U=0.2&lens=densities");
