@@ -65,8 +65,9 @@ schreiben und „Publish release“ drücken. Oder gleich mit Beschreibung:
 „Draft a new release“ anfangen: Releases sind unveränderlich, das ZIP ließe sich
 nicht mehr anhängen. Für ein Unterverzeichnis die Repository-Variable
 `BASE_PATH` setzen; im Image liegen die Dateien trotzdem unter `/`, der Proxy
-muss das Präfix also entfernen (in Caddy `handle_path /bandkante/*` um
-`reverse_proxy`).
+muss das Präfix also entfernen und die Adresse ohne Schrägstrich am Ende
+umleiten (in Caddy `redir /bandkante /bandkante/` und `handle_path /bandkante/*`
+um `reverse_proxy`).
 
 **Image:** `ghcr.io/ohmtools/bandkante` enthält nur die gebaute App und
 [static-web-server](https://static-web-server.net) auf Port 8080 und sendet alle

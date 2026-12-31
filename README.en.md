@@ -62,8 +62,10 @@ description right away:
 `gh workflow run release.yml -f version=minor -F notes=@notes.md`. Never start
 with “Draft a new release”: releases are immutable, so the ZIP could no longer
 be attached. For a subdirectory, set the repository variable `BASE_PATH`; the
-image still has the files at `/`, so the proxy has to strip the prefix (in Caddy
-`handle_path /bandkante/*` around `reverse_proxy`).
+image still has the files at `/`, so the proxy has to strip the prefix and
+redirect the address without a slash at the end (in Caddy
+`redir /bandkante /bandkante/` and `handle_path /bandkante/*` around
+`reverse_proxy`).
 
 **Image:** `ghcr.io/ohmtools/bandkante` contains only the built app and
 [static-web-server](https://static-web-server.net) on port 8080 and sends all
