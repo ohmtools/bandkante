@@ -132,6 +132,38 @@ describe("a step", () => {
     expect(app.current()?.storage).toBeGreaterThan(0);
   });
 
+  /** The step has begun its process, and so many seconds have passed since. */
+  function storageFor(app: AppState, seconds: number) {
+    goTo(app, "storage");
+    for (const ms of [0, 350, 700, 1000]) run(ms);
+    wait(900);
+    for (let i = 1; i <= 10 * seconds; i++) run(1000 + 100 * i);
+  }
+
+  it.fails(
+    "shows its process with its chart, however long the text was read before",
+    () => {
+      const app = open();
+      storageFor(app, 15);
+      now(app.guide.showChart);
+      // It may begin once more.
+      wait(2000);
+      for (let i = 1; i <= 10; i++) run(20_000 + 100 * i);
+      expect(app.current()?.storage).toBeGreaterThan(0);
+    },
+  );
+
+  it("does not begin its process again with its chart while it still runs", () => {
+    const app = open();
+    storageFor(app, 1);
+    const before = app.clock.t();
+    expect(before).toBeGreaterThan(0);
+    now(app.guide.showChart);
+    wait(2000);
+    expect(app.clock.t()).toBe(before);
+    expect(app.current()?.storage).toBeGreaterThan(0);
+  });
+
   it("keeps constants and shadows, chooses lens and chart, and remembers its place", () => {
     const app = open();
     now(() => app.constants.set("Wg_Si", 1.1));
