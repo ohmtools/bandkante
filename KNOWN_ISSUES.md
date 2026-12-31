@@ -23,6 +23,13 @@ What comes from the shared components stands in the
 - A control moved within the 0.7 s in which the thought experiment takes the
   metal away: the experiment shows only once the metal is gone. (`35ebe1d`)
 
+## MOSFET
+
+- In a hot substrate (from about 350 K) with a forward U_BS the lens may name
+  another state of the surface than the channel has: flat band while it
+  conducts, or threshold while it is closed. The threshold takes φ_b of 300 K,
+  the surface that of T, and a reference case holds both. (`f94db60`)
+
 ## Shadows
 
 - A double press on "delete shadow" deletes the next one, too. Both can be
