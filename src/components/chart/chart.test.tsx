@@ -116,6 +116,26 @@ test("a shadow lies behind the curves in its colour, with its own operating poin
   expect(inks.at(-1)).toBe("var(--foreground)");
 });
 
+test.fails(
+  "a dashed curve far beyond the axes is not drawn in thousands of dashes: each frame makes them anew",
+  async () => {
+    const far = { x: [0, 1, 2, 3, 4], y: [-1e9, 1e9, 1e9, 1e9, 1e9] };
+    const { all } = shown({}, [
+      {
+        colour: "amber",
+        chart: { ...CHART, curves: [{ ...far, colour: "foreground" }] },
+      },
+    ]);
+    const dashed = () =>
+      all("path[stroke-dasharray]").map((path) =>
+        (path as SVGPathElement).getTotalLength(),
+      );
+    await expect.poll(() => dashed().length).toBeGreaterThan(0);
+    // Of twenty pictures
+    expect(Math.max(...dashed())).toBeLessThan(6000);
+  },
+);
+
 test("it takes the width of its place", async () => {
   const { all, setWidth } = shown();
   const right = () =>
