@@ -245,25 +245,22 @@ test("a press on the next width opens its field, though the one that closes make
     .toHaveLength(1);
 });
 
-test.fails(
-  "a field beside the open measurement lies wholly on the screen and below no other control",
-  async () => {
-    await page.viewport(1024, 768);
-    // What the measurement leaves of the window
-    await renderBench("#sim=junction", "694px");
-    for (const name of ["p-Gebiet", "n-Gebiet"]) {
-      await userEvent.click(button(new RegExp(`^${name}: `)));
-      const field = page.getByRole("textbox", { name }).element();
-      const { left, right, top, bottom } = field.getBoundingClientRect();
-      expect.soft(right, name).toBeLessThanOrEqual(694);
-      const isSeen = [left + 2, (left + right) / 2, right - 2].map(
-        (x) => document.elementFromPoint(x, (top + bottom) / 2) === field,
-      );
-      expect.soft(isSeen, name).toEqual([true, true, true]);
-      await userEvent.keyboard("{Escape}");
-    }
-  },
-);
+test("a field beside the open measurement lies wholly on the screen and below no other control", async () => {
+  await page.viewport(1024, 768);
+  // What the measurement leaves of the window
+  await renderBench("#sim=junction", "694px");
+  for (const name of ["p-Gebiet", "n-Gebiet"]) {
+    await userEvent.click(button(new RegExp(`^${name}: `)));
+    const field = page.getByRole("textbox", { name }).element();
+    const { left, right, top, bottom } = field.getBoundingClientRect();
+    expect.soft(right, name).toBeLessThanOrEqual(694);
+    const isSeen = [left + 2, (left + right) / 2, right - 2].map(
+      (x) => document.elementFromPoint(x, (top + bottom) / 2) === field,
+    );
+    expect.soft(isSeen, name).toEqual([true, true, true]);
+    await userEvent.keyboard("{Escape}");
+  }
+});
 
 test("a field with room beside it is as wide as ever", async () => {
   await renderBench();
