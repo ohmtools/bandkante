@@ -968,7 +968,7 @@
         "point": { "x": 223.8, "y": 67.6, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the hint names U/j: its unit is Ω·cm², that of U/I would be Ω"
     },
     {
       "name": "junction, iv, linear, U 0.45",
@@ -1013,7 +1013,7 @@
         "point": { "x": 223.8, "y": 144.9, "foot": 145 }
       },
       "tolerance": 1.5,
-      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)"
+      "corrected": "g_d is the slope at the point itself; the old version took the mean over the next 0.1 mV; mobility over doping and temperature as on p. 65, 66 and 74; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the hint names U/j: its unit is Ω·cm², that of U/I would be Ω"
     },
     {
       "name": "junction, caps, U 0.45",
@@ -1312,11 +1312,11 @@
         "point": { "x": 98.7, "y": 130, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down"
+      "corrected": "the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; the hint names U/j: its unit is Ω·cm², that of U/I would be Ω"
     },
     {
       "name": "junction, iv, linear, U -5",
-      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139)",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the hint names U/j: its unit is Ω·cm², that of U/I would be Ω",
       "sim": "junction",
       "chart": "iv",
       "log": false,
@@ -1655,11 +1655,11 @@
         "point": { "x": 242.3, "y": 57.5, "foot": 152 }
       },
       "tolerance": 1.5,
-      "corrected": "the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)"
+      "corrected": "the axis begins where the curve does; the old version had a rounding of 10^-16 at U = 0 that took it farther down; the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); the hint names U/j: its unit is Ω·cm², that of U/I would be Ω"
     },
     {
       "name": "junction, iv, linear, material GaAs, U 0.9",
-      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92)",
+      "corrected": "the minorities at the edge of the zone follow the ideal law (p. 127) up to about the doping, then n_i*e^(U/2U_T) (p. 139); the lifetime that is set holds in every region, whatever its doping (p. 87, 89, 92); the hint names U/j: its unit is Ω·cm², that of U/I would be Ω",
       "sim": "junction",
       "chart": "iv",
       "log": false,
