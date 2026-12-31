@@ -4,6 +4,7 @@ import { type Line, recording, type Text } from "~/components/canvas/testing";
 import { DEFAULTS } from "~/lib/constants";
 import type { State } from "~/lib/device";
 import { type Lens, LENSES } from "~/lib/lenses";
+import { placesOf } from "~/lib/places";
 import type { Simulation } from "~/lib/settings";
 import { atRest, changeOf } from "~/lib/time/change";
 
@@ -800,5 +801,41 @@ describe("Stored charge", () => {
     expect(numbersOf(late)).toEqual(numbersOf(early));
     expect(wordsOf(early)).toContain("t = 0");
     expect(wordsOf(drawnAt(to))).not.toContain("t = 0");
+  });
+
+  describe("the line of its beginning in the base", () => {
+    /** Where the lines of the beginning are and where the base is, px, soon after a change */
+    function beginningOf(from: Given, to: Given) {
+      const { settings } = stateWith("bipolar", { ...from, ...to });
+      const before = atRest(stateWith("bipolar", from));
+      const { change } = changeOf(before, 0, settings, DEFAULTS);
+      const state = change.at(0.1 * change.duration);
+      const { paper, drawn } = recording(900, 290);
+      drawLens(paper, "minorities", {
+        state,
+        shadows: [],
+        head: null,
+        language: "de",
+      });
+      const { u0, u1 } = placesOf(state).regions[2];
+      const lines = drawn()
+        .lines.filter(({ dash }) => dash === "2 3")
+        .map(({ ways: [way] }) => [way[0][0], way.at(-1)![0]]);
+      return { lines, base: [900 * u0, 900 * u1] };
+    }
+    const GIVEN = { UBE: 0.65, UCE: 5 };
+
+    it("spans it when a voltage changes", () => {
+      const { lines, base } = beginningOf({ ...GIVEN, WB: 2e-3 }, { UBE: 0.6 });
+      const [, [left, right]] = lines;
+      expect(Math.abs(left - base[0])).toBeLessThan(10);
+      expect(Math.abs(right - base[1])).toBeLessThan(10);
+    });
+
+    it.fails("does not leave it when it becomes shorter", () => {
+      const { lines, base } = beginningOf({ ...GIVEN, WB: 2e-3 }, { WB: 5e-5 });
+      for (const [left, right] of lines)
+        if (left < base[1] - 1) expect(right).toBeLessThanOrEqual(base[1] + 1);
+    });
   });
 });
