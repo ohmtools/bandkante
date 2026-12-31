@@ -71,8 +71,8 @@ const MORE_AT_THE_LEFT = 0.6;
 const POINT = 7;
 /** Around the letters, in the colour of the ground */
 const EDGE = 2;
-/** Nothing lies farther out: there no curve is in view, and a line that leaves is steep. */
-const FAR = 1e5;
+/** Nothing lies farther out: a line that leaves is steep, but so short that its dashes cost no time. */
+const FAR = 2e3;
 
 export function layoutOf(chart: Chart, { width, height }: Size): Layout {
   const { curves, point, bars = [] } = chart;
