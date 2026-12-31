@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, frames, test, WITHOUT_MOTION } from "./app";
+import { type App, expect, frames, test, WITHOUT_MOTION } from "./app";
 import { boxOf, link } from "./bench";
 import { field } from "./values";
 
@@ -38,5 +38,41 @@ test.fail(
     const { y, height } = await boxOf(range(page));
     expect(y).toBeGreaterThanOrEqual(0);
     expect(y + height).toBeLessThanOrEqual(SEEN);
+  },
+);
+
+/** Opens a field that the keyboard lifts, and says how far from it its range is then. */
+async function gapOnceLifted(app: App) {
+  const { page } = app;
+  await app.open(link("junction"));
+  const typed = await field(app, "Spannung");
+  const before = await boxOf(typed);
+  await openKeyboard(page);
+  const lifted = await boxOf(typed);
+  expect(lifted.y).toBeLessThan(before.y - 50);
+  const box = await boxOf(range(page));
+  return Math.min(
+    Math.abs(box.y - lifted.y - lifted.height),
+    Math.abs(lifted.y - box.y - box.height),
+  );
+}
+
+test("the range goes along with a field that the keyboard lifts", async ({
+  app,
+}) => {
+  expect(await gapOnceLifted(app)).toBeLessThan(6);
+});
+
+test.fail(
+  "the range goes along with a field that the keyboard lifts, also in a browser without anchors",
+  async ({ app, page }) => {
+    await page.addInitScript(() =>
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = "input { anchor-name: none !important }";
+        document.head.append(style);
+      }),
+    );
+    expect(await gapOnceLifted(app)).toBeLessThan(6);
   },
 );
