@@ -78,8 +78,10 @@ test.each([
   ["bipolar", 500],
   ["bipolar", 540],
   ["bipolar", 576],
+  ["bipolar", 592],
   ["junction", 500],
   ["junction", 512],
+  ["junction", 520],
 ] as const)(
   "%s: in a row of %i px the lenses are a menu, or tabs with whole names",
   async (simulation, width) => {

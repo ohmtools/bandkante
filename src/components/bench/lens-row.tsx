@@ -40,11 +40,11 @@ function noteOf(state: State, lens: Lens): TextKey | undefined {
 export function LensRow() {
   const app = useApp();
   const lenses: readonly Lens[] = LENSES[useSimulation()];
-  /** Where the tabs have room, in German and English; else the menu stands there. */
+  /** Where the tabs have room, in German and English, with some px to spare: not every browser sets them equally wide. */
   const [tabsFrom, menuUntil] =
     lenses.length > 4
-      ? ["@[36rem]/picker:flex", "@[36rem]/picker:hidden"]
-      : ["@[32rem]/picker:flex", "@[32rem]/picker:hidden"];
+      ? ["@[37rem]/picker:flex", "@[37rem]/picker:hidden"]
+      : ["@[32.5rem]/picker:flex", "@[32.5rem]/picker:hidden"];
   const note = createMemo(() => noteOf(app.numbers(), app.lens()));
   const [isOpen, setOpen] = createSignal(false);
   let row!: HTMLDivElement;
@@ -79,7 +79,7 @@ export function LensRow() {
         if (canHaveFocus(target)) focused = null;
       }}
     >
-      <div class="flex items-center justify-end gap-2 @max-[32rem]/picker:flex-wrap">
+      <div class="flex items-center justify-end gap-2 @max-[32.5rem]/picker:flex-wrap">
         <Tabs
           value={app.lens()}
           onValueChange={app.setLens}
