@@ -3,6 +3,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { renderInApp } from "~/components/testing";
 import { TEMPO } from "~/lib/time";
+import { now } from "~/state/testing";
 
 import { Tempo } from "./tempo";
 
@@ -77,3 +78,30 @@ test("an own slow motion ends the automatic one, until it is switched on again",
   await userEvent.click(page.getByRole("switch"));
   expect(app.tempo.now()).toMatchObject({ slow: 2e4, auto: true });
 });
+
+/** Stored charge flows off, in the pause: time goes on by steps. */
+function switchedIntoReverse() {
+  const app = renderInApp("#sim=junction&U=0.6", () => <Tempo />);
+  now(() => {
+    app.clock.toggle();
+    app.change({ U: -5 });
+  });
+  const change = app.current()!;
+  const stepBehindRecovery = () => {
+    while (app.clock.t() <= change.recovery!) now(() => app.clock.step(1));
+  };
+  return { app, change, stepBehindRecovery };
+}
+
+test.fails(
+  "a typed step is taken as it is typed, also where the slow motion has changed since the field opened",
+  async () => {
+    const { app, stepBehindRecovery } = switchedIntoReverse();
+    const before = app.tempo.slow();
+    await userEvent.click(button(/^Schrittweite: /));
+    stepBehindRecovery();
+    expect(app.tempo.slow()).toBeLessThan(before);
+    await userEvent.keyboard("300n{Enter}");
+    expect(app.tempo.now().step / app.tempo.slow()).toBeCloseTo(300e-9, 12);
+  },
+);
