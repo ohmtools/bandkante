@@ -146,8 +146,6 @@ export function createApp() {
     /** As the controls show them: what the limits allow of what was wished */
     settings,
     change: parameters.change,
-    /** Where a step of the guide leads counts at once. */
-    arrive: parameters.finish,
     constants,
     moment: time.moment,
     numbers: time.numbers,
