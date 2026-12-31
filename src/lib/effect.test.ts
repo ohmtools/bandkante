@@ -67,11 +67,11 @@ describe("the effect", () => {
       expect(de).not.toContain("kaum noch");
       expect(en).not.toContain("hardly depends");
     }
-    const long = DEVICES.mosfet.solve(
-      { ...INITIAL.mosfet, UGS: 1, UDS: 1 },
-      DEFAULTS,
-    );
-    expect(effectIn(long)).toBe("saturation");
+    for (const UDS of [1, 3, 5]) {
+      const settings = { ...INITIAL.mosfet, UGS: 1, UDS };
+      const long = DEVICES.mosfet.solve(settings, DEFAULTS);
+      expect(effectIn(long)).toBe("saturation");
+    }
   });
 });
 

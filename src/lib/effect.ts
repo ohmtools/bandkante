@@ -11,8 +11,8 @@ function isHeldTogether(state: StateOf["crystal"]) {
   return drift * reach < 0.3 * L * L;
 }
 
-/** From this share on one sees I_D rise with U_DS beyond the pinch-off. */
-const CLEAR_RISE = 0.1;
+/** From this share on I_D clearly rises with U_DS beyond the pinch-off; a channel of 1 µm stays below it up to 5 V. */
+const CLEAR_RISE = 0.3;
 
 /** What a state shows, by its key in `EFFECTS`: its case, or that case with a text of its own */
 export function effectIn(state: State): string {
