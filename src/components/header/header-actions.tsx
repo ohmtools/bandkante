@@ -31,6 +31,7 @@ const ACTION = "narrow:size-[min(2.5rem,40px)]";
 
 /** The guide leads the focus here, when it opens the measurement. */
 export const MEASUREMENT_BUTTON = "open-measurement";
+const SETTINGS_BUTTON = "open-settings";
 
 export function HeaderActions() {
   const { panels, dialog } = useApp();
@@ -64,6 +65,7 @@ export function HeaderActions() {
         <BookOpen />
       </NamedButton>
       <IconButton
+        id={SETTINGS_BUTTON}
         name={text("settings")}
         variant="ghost"
         class={ACTION}
@@ -107,6 +109,12 @@ function NamedButton(props: Omit<IconButtonProps, "tip" | "variant">) {
 function Status() {
   const { dialog, status } = useApp();
   const isUnreliable = () => status.kind() === "unreliable";
+  /** The settings give the focus back to what was used last: to this, or if it has gone with the last change, to their button. */
+  function open(note: HTMLElement) {
+    document.getElementById(SETTINGS_BUTTON)!.focus();
+    note.focus();
+    dialog.showConstant(status.constant()!);
+  }
   return (
     <Show when={status.kind()}>
       <NamedButton
@@ -118,7 +126,7 @@ function Status() {
             ? "text-warning hover:text-warning"
             : "text-muted-foreground",
         ].join(" ")}
-        onClick={() => dialog.showConstant(status.constant()!)}
+        onClick={({ currentTarget }) => open(currentTarget)}
       >
         <Show when={isUnreliable()} fallback={<Sigma />}>
           <TriangleAlert />

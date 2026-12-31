@@ -39,17 +39,14 @@ test("the settings give the focus back to the note on changed constants", async 
   await expect.element(status()).toHaveFocus();
 });
 
-test.fails(
-  "the focus stays in the header when the note has gone with the last changed constant",
-  async () => {
-    await visitConstants(async () => {
-      const back = page.getByRole("button", { name: /^Zurück zum Standard/ });
-      (back.element() as HTMLElement).focus();
-      await userEvent.keyboard("{Enter}");
-      await expect.element(status()).not.toBeInTheDocument();
-    });
-    await expect
-      .poll(() => document.activeElement?.closest("header"))
-      .not.toBeNull();
-  },
-);
+test("the focus stays in the header when the note has gone with the last changed constant", async () => {
+  await visitConstants(async () => {
+    const back = page.getByRole("button", { name: /^Zurück zum Standard/ });
+    (back.element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(status()).not.toBeInTheDocument();
+  });
+  await expect
+    .poll(() => document.activeElement?.closest("header"))
+    .not.toBeNull();
+});
