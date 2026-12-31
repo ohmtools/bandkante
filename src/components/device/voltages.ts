@@ -14,6 +14,8 @@ const TIP = 6;
 const BEYOND = 8;
 /** From the lower edge of a transistor, below the handle of its base and above its diffusion length, px */
 const LOW = 23;
+/** In a low device an arrow with its name has room below the name of the effect, px. */
+const BELOW_EFFECT = 54;
 /** Between an arrow and its name, px */
 const APART = 9;
 /** From the edge of the device to a name, px */
@@ -77,7 +79,7 @@ export function voltagesInBar(
   const { width, height } = paper;
   const names = namesOf(state);
   const isAlone = names.length === 1;
-  const y = isAlone ? height / 2 : height - LOW;
+  const y = isAlone ? Math.max(height / 2, BELOW_EFFECT) : height - LOW;
   const zones = regions.flatMap((region, i) =>
     region.kind === "depletion" ? [i] : [],
   );

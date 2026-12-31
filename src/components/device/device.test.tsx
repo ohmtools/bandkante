@@ -165,17 +165,14 @@ const areOnEachOther = (a: DOMRect, b: DOMRect) =>
 const effectNamed = (name: string) =>
   page.getByText(name).element().getBoundingClientRect();
 
-test.fails(
-  "the name of the effect does not cover that of the voltage in the low device beside an open guide",
-  async () => {
-    const { names } = voltagesDrawn();
-    shown("#sim=junction", { width: 330, height: 96 });
-    await expect.poll(() => names.length).toBeGreaterThan(0);
-    await document.fonts.ready;
-    const effect = effectNamed("Gleichgewicht");
-    expect(names.filter((name) => areOnEachOther(name, effect))).toEqual([]);
-  },
-);
+test("the name of the effect does not cover that of the voltage in the low device beside an open guide", async () => {
+  const { names } = voltagesDrawn();
+  shown("#sim=junction", { width: 330, height: 96 });
+  await expect.poll(() => names.length).toBeGreaterThan(0);
+  await document.fonts.ready;
+  const effect = effectNamed("Gleichgewicht");
+  expect(names.filter((name) => areOnEachOther(name, effect))).toEqual([]);
+});
 
 test.fails(
   "a long name of the effect does not cover the tip of an arrow in the device of a phone",
