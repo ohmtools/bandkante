@@ -100,7 +100,9 @@ Group=65534
 
 [Service]
 Restart=always
-MemoryMax=64M
+# Podman's helpers count, too; if it is too little, the service restarts
+MemoryMax=256M
+OOMPolicy=stop
 CPUQuota=10%
 TasksMax=32
 
