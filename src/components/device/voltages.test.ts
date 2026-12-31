@@ -87,6 +87,27 @@ describe("The voltage across a depletion zone", () => {
     expect(names.map(({ text }) => text)).not.toContain("ψ_s");
   });
 
+  it("is there under the gate with a depletion zone, also at the ends of the channel", () => {
+    for (const cut of [0, 1]) {
+      const { names } = voltagesIn("mosfet", { UGS: 1, UDS: 3, cut });
+      expect(names.map(({ text }) => text)).toContain("ψ_s");
+    }
+  });
+
+  it.fails.each<Given>([
+    { UGS: -2, UDS: 0, cut: 0 },
+    { UGS: -2, UDS: 0, cut: 1 },
+    { UGS: -2, UDS: 3, cut: 1 },
+  ])(
+    "is not there in accumulation at an end of the channel, beside the zone of source or drain: %o",
+    (given) => {
+      const { state, names } = voltagesIn("mosfet", given);
+      const { along, settings } = state as StateOf["mosfet"];
+      expect(along([settings.cut]).zone[0]).toBe(0);
+      expect(names.map(({ text }) => text)).not.toContain("ψ_s");
+    },
+  );
+
   it("leads down from the gate to below its zone", () => {
     const { state, arrows, lowestTip } = voltagesIn("mosfet", { UDS: 0 });
     const [width, height] = DESKTOP;
