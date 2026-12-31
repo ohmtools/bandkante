@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import { appsByHand, now, wait } from "./testing";
 
@@ -30,3 +30,36 @@ test.fails(
     expect(app.constants.all().q).toBe(1.8e-19);
   },
 );
+
+const paste = async (link: string) => {
+  const heard = new Promise((done) =>
+    addEventListener("hashchange", done, { once: true }),
+  );
+  location.hash = link;
+  await heard;
+  now(() => {});
+};
+
+test.fails(
+  "a pasted link without constants opens with none, also where the browser stores nothing",
+  async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("", "QuotaExceededError");
+    });
+    const app = open("#sim=junction&U=0.4");
+    now(() => app.constants.set("Wg_Si", 1));
+    await paste("#sim=junction&U=0.45&ND=1e16");
+    expect(app.constants.changed()).toEqual({});
+    wait(250);
+    expect(location.hash).not.toContain("c.Wg_Si");
+  },
+);
+
+test("after a pasted link with the constants of the device the next change is still stored", async () => {
+  const app = open("#sim=junction&U=0.4");
+  now(() => app.constants.set("Wg_Si", 1.15));
+  await paste("#sim=junction&U=0.45&c.Wg_Si=1.15");
+  expect(app.constants.changed()).toEqual({ Wg_Si: 1.15 });
+  now(() => app.constants.set("Wg_Si", 1.2));
+  expect(localStorage.getItem(KEY)).toBe('{"Wg_Si":1.2}');
+});
