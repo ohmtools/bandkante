@@ -258,6 +258,25 @@ describe("the panels", () => {
     await areOpen(app, ["map"]);
   });
 
+  it.each(["measure", "map"] as const)(
+    "where there is room for one, the guide comes back once %s is closed that was opened from the header",
+    async (name) => {
+      await page.viewport(390, 844);
+      const app = open();
+      show(app, "guide");
+      now(() => app.panels.button(name).onClick());
+      await areOpen(app, [name]);
+      now(() => app.panels.panel(name).onClose());
+      await areOpen(app, ["guide"]);
+      now(() => app.panels.button("guide").onClick());
+      await areOpen(app, []);
+      now(() => app.panels.button(name).onClick());
+      await areOpen(app, [name]);
+      now(() => app.panels.panel(name).onClose());
+      await areOpen(app, []);
+    },
+  );
+
   it("where there is room for one, the chart takes the guide's place until it is closed", async () => {
     await page.viewport(1100, 800);
     const app = open();
