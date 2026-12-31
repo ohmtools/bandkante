@@ -238,3 +238,16 @@ it.fails(
     }
   },
 );
+
+it.fails.each([0, 1])(
+  "nobody leaves the bar beside a lamp at %d and comes back",
+  (lamp) => {
+    for (const U of [-5, 0, 5]) {
+      const places = minuteOf("crystal", { light: 1, lamp, U }).steps.flatMap(
+        ({ motes }) => motes.map(({ x1 }) => x1),
+      );
+      expect(Math.min(...places)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...places)).toBeLessThanOrEqual(1);
+    }
+  },
+);
