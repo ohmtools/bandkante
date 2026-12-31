@@ -23,6 +23,13 @@ What comes from the shared components stands in the
 - A control moved within the 0.7 s in which the thought experiment takes the
   metal away: the experiment shows only once the metal is gone. (`35ebe1d`)
 
+## Junction
+
+- A change between t_s and t_rr ends "stored charge", however small it is: time
+  runs fast again, and the depletion zone opens more slowly than without it. A
+  reference case (`less reverse voltage while the current decays`) holds it.
+  (`386c90d`)
+
 ## MOSFET
 
 - In a hot substrate (from about 350 K) with a forward U_BS the lens may name

@@ -449,21 +449,6 @@ describe("switched into reverse", () => {
     expect(next.storage !== undefined).toBe(isHeldUp);
     expect(next.at(1e-9).isStoring).toBe(isHeldUp);
   });
-
-  test.fails(
-    "a change by 1 mV between t_s and t_rr changes next to nothing: the diode still recovers",
-    () => {
-      const at = ts + 0.1 * (process.recovery! - ts);
-      const next = changed(process.at(at), { U: -4.999 });
-      for (const later of [0.02, 0.05, 0.1, 0.2, 0.5]) {
-        const [Uj, expected] = [next, process].map((one, i) =>
-          UjOf(one.at(later * tau + i * at)),
-        );
-        expectClose(Uj, expected, SEEN.Uj, 0, `Uj ${later} τ later`);
-      }
-      expect(next.recovery).toBeGreaterThan(0);
-    },
-  );
 });
 
 test.each([-0.01, -0.1, -5])(
