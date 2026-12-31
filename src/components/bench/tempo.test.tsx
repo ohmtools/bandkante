@@ -93,18 +93,15 @@ function switchedIntoReverse() {
   return { app, change, stepBehindRecovery };
 }
 
-test.fails(
-  "a typed step is taken as it is typed, also where the slow motion has changed since the field opened",
-  async () => {
-    const { app, stepBehindRecovery } = switchedIntoReverse();
-    const before = app.tempo.slow();
-    await userEvent.click(button(/^Schrittweite: /));
-    stepBehindRecovery();
-    expect(app.tempo.slow()).toBeLessThan(before);
-    await userEvent.keyboard("300n{Enter}");
-    expect(app.tempo.now().step / app.tempo.slow()).toBeCloseTo(300e-9, 12);
-  },
-);
+test("a typed step is taken as it is typed, also where the slow motion has changed since the field opened", async () => {
+  const { app, stepBehindRecovery } = switchedIntoReverse();
+  const before = app.tempo.slow();
+  await userEvent.click(button(/^Schrittweite: /));
+  stepBehindRecovery();
+  expect(app.tempo.slow()).toBeLessThan(before);
+  await userEvent.keyboard("300n{Enter}");
+  expect(app.tempo.now().step / app.tempo.slow()).toBeCloseTo(300e-9, 12);
+});
 
 test.fails(
   "how long a process takes counts the slower part while stored charge flows off",
