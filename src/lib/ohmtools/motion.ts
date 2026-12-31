@@ -8,6 +8,7 @@ export const wantsLessMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const POPUP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+const TOAST = "[data-slot=toast-region] li";
 
 let running: ViewTransition | undefined;
 
@@ -17,13 +18,18 @@ let running: ViewTransition | undefined;
  * as `change` returns, in Solid by `flush`.
  */
 export function moveColumns(change: () => void) {
-  if (document.hidden || wantsLessMotion() || !document.startViewTransition)
+  // The pictures lie over everything, a toast and a popup in the top layer too.
+  if (
+    document.hidden ||
+    wantsLessMotion() ||
+    document.querySelector(TOAST) ||
+    !document.startViewTransition
+  )
     return change();
   const { dataset } = document.documentElement;
   const transition = document.startViewTransition(change);
   running = transition;
   dataset.transition = "panel";
-  // The pictures lie over everything, a popup in the top layer too.
   const onPopup = (event: Event) => {
     if (
       (event as ToggleEvent).newState === "open" &&
@@ -39,6 +45,9 @@ export function moveColumns(change: () => void) {
   };
   transition.finished.then(end, end);
 }
+
+/** For what comes over the shell without being a popup: the pictures would lie over it. */
+export const endMoveOfColumns = () => running?.skipTransition();
 
 type SlideOptions = { distance?: number; delay?: number; duration?: number };
 

@@ -40,6 +40,12 @@
     overflow-y: auto;
     overscroll-behavior: none;
     outline: none;
+    /* It scrolls, and nothing in it shrinks: what has an `overflow` of its own would vanish. */
+    grid-auto-rows: minmax(max-content, auto);
+
+    > * {
+      flex-shrink: 0;
+    }
   }
   /* The finger that scrolls it moves the larger picture on. */
   [data-zoomed] > [data-popup-scroller] {

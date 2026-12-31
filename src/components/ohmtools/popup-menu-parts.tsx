@@ -85,7 +85,8 @@ export function PopupItem(props: {
 }) {
   return (
     <DropdownMenuItem
-      onSelect={() => props.onSelect()}
+      // UI SDK would keep the menu open until a promise is done, and its error to itself.
+      onSelect={() => void props.onSelect()}
       destructive={props.destructive}
       disabled={props.disabled}
     >

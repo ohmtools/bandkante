@@ -142,7 +142,10 @@ export function focusHome(
 ) {
   const home =
     lastUsedIn(place, wanted) ??
-    place?.querySelector<HTMLElement>(SCROLLERS) ??
+    // An editor that is closed has one, too.
+    [...(place?.querySelectorAll<HTMLElement>(SCROLLERS) ?? [])].find(
+      canHaveFocus,
+    ) ??
     place;
   if (home) focusQuietly(home);
   return home;
