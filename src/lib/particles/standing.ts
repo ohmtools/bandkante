@@ -4,25 +4,11 @@ import type { CrystalState } from "~/lib/crystal/state";
 import type { State } from "~/lib/device";
 import type { JunctionState } from "~/lib/junction/state";
 import { isMirrored } from "~/lib/mirror";
-import { mix } from "~/lib/mix";
 import type { MosfetState } from "~/lib/mosfet/state";
-import {
-  placesOf,
-  type Places,
-  SURFACE,
-  WELL,
-  zoneInMosfet,
-} from "~/lib/places";
+import { placesOf, type Places, SURFACE, zoneInMosfet } from "~/lib/places";
 import type { Region } from "~/lib/profile";
 
-import {
-  ACCUMULATION,
-  CHANNEL,
-  DRAIN,
-  SOURCE,
-  SUBSTRATE,
-  SUBSTRATE_SPAN,
-} from "./cells";
+import { ACCUMULATION, CHANNEL, DRAIN, SOURCE, SUBSTRATE } from "./cells";
 import { FINER } from "./finer";
 import { type Field, fieldsOf, minoritiesFrom } from "./minorities";
 import type { Kind } from "./spot";
@@ -38,8 +24,6 @@ export interface Group {
   count: number;
   cell: number;
   top: number;
-  /** Instead of `top` where that changes along the cell, `x` as a share of it */
-  topAt?: (x: number) => number;
   bottom: number;
   /** In its cell, through it they come and go. */
   contact?: { x: number; v?: number };
@@ -258,30 +242,15 @@ function channelOf({ along, constants }: MosfetState) {
 
 export const CHANNEL_AT = { top: 0.35, bottom: 0.37 };
 
-/** The majorities of the substrate, below the depletion zone: fewer where little room is left */
+/** The majorities of the substrate, below the deepest place of the depletion zone: fewer where little room is left */
 function substrateOf(state: MosfetState) {
   const { dS, dD, belowSource, belowDrain } = zoneInMosfet(state);
-  const { u0, u1 } = SUBSTRATE_SPAN;
-  const [top, bottom] = [0.72, 0.95];
   const down = (share: number) => share * (1 - SURFACE);
-  const [atSource, atDrain] = [SURFACE + down(dS), SURFACE + down(dD)];
-  /** Straight from each edge of the device to the end of the gate, and below the gate */
-  const topAt = (x: number) => {
-    const u = mix(u0, u1, x);
-    const edge =
-      u < WELL
-        ? mix(top + down(belowSource), atSource, u / WELL)
-        : u < 1 - WELL
-          ? mix(atSource, atDrain, (u - WELL) / (1 - 2 * WELL))
-          : mix(top + down(belowDrain), atDrain, (1 - u) / WELL);
-    return clamp(edge, top, 0.93);
-  };
-  const room = Array.from(
-    { length: PLACES_ALONG },
-    (_, i) => bottom - topAt((i + 0.5) / PLACES_ALONG),
-  );
-  const { amount, spread } = minoritiesFrom(room, room, 1);
-  return { top, topAt, bottom, spread, count: 9 * Math.min(1, amount / 0.2) };
+  const underGate = SURFACE + down(Math.max(dS, dD));
+  const underWells = 0.72 + down(Math.max(belowSource, belowDrain));
+  const top = Math.min(0.93, Math.max(underGate, underWells));
+  const bottom = 0.95;
+  return { top, bottom, count: 9 * Math.min(1, (bottom - top) / 0.2) };
 }
 
 function inMosfet(state: MosfetState): Group[] {
