@@ -68,7 +68,7 @@ describe("the effect", () => {
       expect(en).not.toContain("hardly depends");
     }
     for (const UDS of [1, 3, 5]) {
-      const settings = { ...INITIAL.mosfet, UGS: 1, UDS };
+      const settings = { ...INITIAL.mosfet, L: 1e-4, UGS: 1, UDS };
       const long = DEVICES.mosfet.solve(settings, DEFAULTS);
       expect(effectIn(long)).toBe("saturation");
     }
