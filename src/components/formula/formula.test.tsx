@@ -47,7 +47,7 @@ test("a number and its unit stay on one line, however narrow the text is", () =>
   const [width, setWidth] = createSignal(300);
   renderInApp("", () => (
     <p style={{ width: `${width()}px` }}>
-      <Subscripted text="r′_d = 9,06 Ω·cm² im Vergleich zu U/I = 145 Ω·cm² bei 300 K" />
+      <Subscripted text="r′_d = 9,06 Ω·cm² im Vergleich zu U/j = 145 Ω·cm² bei 300 K" />
     </p>
   ));
   const words = document.createTreeWalker(

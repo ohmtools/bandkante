@@ -915,7 +915,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
         "description": "Kennlinie. U = 450 mV, j = 0,00320 A/cm²",
-        "note": "r′_d = 8,48 Ω·cm² im Vergleich zu U/I = 141 Ω·cm²",
+        "note": "r′_d = 8,48 Ω·cm² im Vergleich zu U/j = 141 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -980,7 +980,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
         "description": "Kennlinie. U = 450 mV, j = 0,00320 A/cm²",
-        "note": "r′_d = 8,48 Ω·cm² im Vergleich zu U/I = 141 Ω·cm²",
+        "note": "r′_d = 8,48 Ω·cm² im Vergleich zu U/j = 141 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1259,7 +1259,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
         "description": "Kennlinie. U = −5,00 V, j = −4,93·10⁻⁸ A/cm²",
-        "note": "r′_d = 2,33·10⁸ Ω·cm² im Vergleich zu U/I = 1,01·10⁸ Ω·cm²",
+        "note": "r′_d = 2,33·10⁸ Ω·cm² im Vergleich zu U/j = 1,01·10⁸ Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1325,7 +1325,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
         "description": "Kennlinie. U = −5,00 V, j = −4,93·10⁻⁸ A/cm²",
-        "note": "r′_d = 2,33·10⁸ Ω·cm² im Vergleich zu U/I = 1,01·10⁸ Ω·cm²",
+        "note": "r′_d = 2,33·10⁸ Ω·cm² im Vergleich zu U/j = 1,01·10⁸ Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1603,7 +1603,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte |j| in A/cm²" },
         "description": "Kennlinie. U = 900 mV, j = 0,00154 A/cm²",
-        "note": "r′_d = 17,1 Ω·cm² im Vergleich zu U/I = 584 Ω·cm²",
+        "note": "r′_d = 17,1 Ω·cm² im Vergleich zu U/j = 584 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],
@@ -1668,7 +1668,7 @@
       "expected": {
         "titles": { "x": "Spannung U in V", "y": "Stromdichte j in A/cm²" },
         "description": "Kennlinie. U = 900 mV, j = 0,00154 A/cm²",
-        "note": "r′_d = 17,1 Ω·cm² im Vergleich zu U/I = 584 Ω·cm²",
+        "note": "r′_d = 17,1 Ω·cm² im Vergleich zu U/j = 584 Ω·cm²",
         "area": [44, 22, 292, 152],
         "x": [
           ["−16", 44],

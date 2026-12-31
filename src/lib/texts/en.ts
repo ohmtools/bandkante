@@ -136,7 +136,7 @@ export const en: Record<keyof typeof de, string> = {
   vsBipolar:
     "MOSFET {{ gmMosfet }}, bipolar transistor at the same current {{ gmBipolar }} (I_C/U_T).",
   perDecade: "{{ swing }} mV per decade",
-  comparedTo: "{{ value }} compared with U/I = {{ ratio }}",
+  comparedTo: "{{ value }} compared with U/j = {{ ratio }}",
   noGain: "There is no current gain here.",
   noCarriers: "An insulator has no free charge carriers.",
   "axis.voltage": "Voltage",

@@ -206,7 +206,7 @@ test("The tunnel diode has no breakdown voltage to go to: it conducts from 0 V o
   await expect(mark(app, MARKS.breakdown)).toHaveCount(0);
   await app.type("Spannung", "-2");
   const panel = await measurement(app);
-  await expect(panel).toContainText("im Vergleich zu U/I = ");
+  await expect(panel).toContainText("im Vergleich zu U/j = ");
   await expect(panel).not.toContainText("Durchbruchspannung");
 });
 
@@ -228,7 +228,7 @@ const NOTES: { rule: string; link: string[]; shown?: string }[] = [
   {
     rule: "forward: the differential resistance beside the one of the line to the origin",
     link: ["U=0.35"],
-    shown: "r′d = 354 Ω·cm² im Vergleich zu U/I = 4 430 Ω·cm²",
+    shown: "r′d = 354 Ω·cm² im Vergleich zu U/j = 4 430 Ω·cm²",
   },
   {
     rule: "breakdown: the breakdown voltage",
